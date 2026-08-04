@@ -1,0 +1,14 @@
+# Raw full-field data dumps (100MB+, exceed GitHub's per-file limit; regenerable from the
+# corresponding run_*.py / *_summary.json + the committed plotting scripts)
+results/*slice_data.npz
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Editors/OS
+.DS_Store

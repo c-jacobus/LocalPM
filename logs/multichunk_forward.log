@@ -1,0 +1,71 @@
+q_grid shape: (256, 256, 256, 3), grad_phi_ini_grid shape: (256, 256, 256, 3)
+=== monolithic reference ===
+=== chunk (0,0,0): core=[0:128)x[0:128)x[0:128) ===
+=== chunk (0,0,1): core=[0:128)x[0:128)x[128:256) ===
+=== chunk (0,1,0): core=[0:128)x[128:256)x[0:128) ===
+=== chunk (0,1,1): core=[0:128)x[128:256)x[128:256) ===
+=== chunk (1,0,0): core=[128:256)x[0:128)x[0:128) ===
+=== chunk (1,0,1): core=[128:256)x[0:128)x[128:256) ===
+=== chunk (1,1,0): core=[128:256)x[128:256)x[0:128) ===
+=== chunk (1,1,1): core=[128:256)x[128:256)x[128:256) ===
+
+assembled vs monolithic: rel_rms = 9.8259
+
+k-resolved 1-r(k), amp_ratio, ASSEMBLED vs MONOLITHIC, k<0.1:
+  k=0.0067 (n=   92)  1-r=0.96757  amp_ratio=174.1991
+  k=0.0125 (n=  368)  1-r=0.94784  amp_ratio=71.1287
+  k=0.0185 (n=  848)  1-r=0.97208  amp_ratio=42.4458
+  k=0.0246 (n= 1468)  1-r=0.97956  amp_ratio=23.7789
+  k=0.0306 (n= 2264)  1-r=0.98938  amp_ratio=20.8752
+  k=0.0366 (n= 3248)  1-r=0.99388  amp_ratio=19.2977
+  k=0.0427 (n= 4508)  1-r=0.99937  amp_ratio=17.8549
+  k=0.0487 (n= 5816)  1-r=0.99540  amp_ratio=13.7986
+  k=0.0547 (n= 7112)  1-r=0.99837  amp_ratio=12.0030
+  k=0.0607 (n= 9164)  1-r=0.99257  amp_ratio=10.7166
+  k=0.0668 (n=10928)  1-r=0.99159  amp_ratio=9.8213
+  k=0.0728 (n=12884)  1-r=0.98894  amp_ratio=9.4272
+  k=0.0789 (n=15424)  1-r=0.98374  amp_ratio=8.7010
+  k=0.0850 (n=17786)  1-r=0.99518  amp_ratio=7.4883
+  k=0.0910 (n=20300)  1-r=0.99914  amp_ratio=7.4160
+  k=0.0971 (n=22832)  1-r=0.99921  amp_ratio=6.6829
+  --> max(1-r) k<0.1: 0.99937   max|amp_ratio-1| k<0.1: 173.19911
+
+residual RMS: overall=6.413899e+00  near-seam(<=3 cells)=1.060103e+00  deep-interior(>=20 cells)=8.226469e+00  ratio(near-seam/deep-interior)=0.1289
+
+residual power spectrum at harmonics of k_F(super)=0.00314 (EVEN n commensurate with L_core=1000 chunk periodicity):
+  n= 1 (k=0.0031, odd         , n_modes=    6)  mean_power=4.614219e+12
+  n= 2 (k=0.0063, EVEN (comb) , n_modes=   38)  mean_power=1.956132e+13
+  n= 3 (k=0.0094, odd         , n_modes=   66)  mean_power=1.174296e+13
+  n= 4 (k=0.0126, EVEN (comb) , n_modes=  138)  mean_power=2.560473e+12
+  n= 5 (k=0.0157, odd         , n_modes=  158)  mean_power=1.929523e+12
+  n= 6 (k=0.0188, EVEN (comb) , n_modes=  270)  mean_power=1.646156e+12
+  n= 7 (k=0.0220, odd         , n_modes=  410)  mean_power=6.352211e+11
+  n= 8 (k=0.0251, EVEN (comb) , n_modes=  438)  mean_power=2.051591e+11
+  n= 9 (k=0.0283, odd         , n_modes=  630)  mean_power=3.492761e+11
+  n=10 (k=0.0314, EVEN (comb) , n_modes=  738)  mean_power=3.367056e+11
+  n=11 (k=0.0346, odd         , n_modes=  894)  mean_power=1.484918e+11
+  n=12 (k=0.0377, EVEN (comb) , n_modes= 1142)  mean_power=1.475926e+11
+  n=13 (k=0.0408, odd         , n_modes= 1194)  mean_power=1.663484e+11
+  n=14 (k=0.0440, EVEN (comb) , n_modes= 1370)  mean_power=1.500328e+11
+  n=15 (k=0.0471, odd         , n_modes= 1854)  mean_power=6.760913e+10
+  n=16 (k=0.0503, EVEN (comb) , n_modes= 1758)  mean_power=7.127540e+10
+  n=17 (k=0.0534, odd         , n_modes= 2274)  mean_power=6.015437e+10
+  n=18 (k=0.0565, EVEN (comb) , n_modes= 2550)  mean_power=3.965282e+10
+  n=19 (k=0.0597, odd         , n_modes= 2726)  mean_power=3.006706e+10
+  n=20 (k=0.0628, EVEN (comb) , n_modes= 3066)  mean_power=3.519949e+10
+  n=21 (k=0.0660, odd         , n_modes= 3290)  mean_power=2.776193e+10
+  n=22 (k=0.0691, EVEN (comb) , n_modes= 3654)  mean_power=2.098744e+10
+  n=23 (k=0.0723, odd         , n_modes= 3894)  mean_power=2.643756e+10
+  n=24 (k=0.0754, EVEN (comb) , n_modes= 4538)  mean_power=1.923743e+10
+  n=25 (k=0.0785, odd         , n_modes= 4638)  mean_power=1.373908e+10
+  n=26 (k=0.0817, EVEN (comb) , n_modes= 5126)  mean_power=1.346042e+10
+  n=27 (k=0.0848, odd         , n_modes= 5562)  mean_power=1.278872e+10
+  n=28 (k=0.0880, EVEN (comb) , n_modes= 5666)  mean_power=9.295793e+09
+  n=29 (k=0.0911, odd         , n_modes= 6606)  mean_power=7.164980e+09
+  n=30 (k=0.0942, EVEN (comb) , n_modes= 6750)  mean_power=9.327357e+09
+  n=31 (k=0.0974, odd         , n_modes= 6986)  mean_power=7.686648e+09
+  n=32 (k=0.1005, EVEN (comb) , n_modes= 7710)  mean_power=4.517566e+09
+
+mean power at EVEN harmonics (comb): 1.551900e+12
+mean power at ODD harmonics (non-comb): 1.239965e+12
+ratio (even/odd): 1.2516

@@ -1,0 +1,41 @@
+{
+  "config": {
+    "res_super": 320,
+    "boxsize_super": 2000.0,
+    "res_sub_core": 160,
+    "n_p": 6,
+    "tau": 0.006283185307179587
+  },
+  "results": {
+    "0.0": {
+      "buffer_mpc": 0.0,
+      "buf_cells": 0,
+      "rel_rms_C_vs_A": 0.847799900127081,
+      "rel_rms_B_vs_A": 0.41129224087480265
+    },
+    "25.0": {
+      "buffer_mpc": 25.0,
+      "buf_cells": 4,
+      "rel_rms_C_vs_A": 0.624103300610783,
+      "rel_rms_B_vs_A": 0.41129224087480265
+    },
+    "50.0": {
+      "buffer_mpc": 50.0,
+      "buf_cells": 8,
+      "rel_rms_C_vs_A": 0.17474295745743973,
+      "rel_rms_B_vs_A": 0.41129224087480265
+    },
+    "100.0": {
+      "buffer_mpc": 100.0,
+      "buf_cells": 16,
+      "rel_rms_C_vs_A": 0.09716857958764392,
+      "rel_rms_B_vs_A": 0.41129224087480265
+    },
+    "200.0": {
+      "buffer_mpc": 200.0,
+      "buf_cells": 32,
+      "rel_rms_C_vs_A": 0.05579455455277997,
+      "rel_rms_B_vs_A": 0.41129224087480265
+    }
+  }
+}

@@ -1,0 +1,10 @@
+q_grid shape: (256, 256, 256, 3), grad_phi_ini_grid shape: (256, 256, 256, 3)
+=== complementary-mask-pair grad (checkpointed) ===
+cmp grad done in 212.9s: std=2.341741e-02 max|.|=2.285963e+00
+=== monolithic grad (checkpointed) ===
+mono grad done in 54.9s: std=2.344296e-02 max|.|=2.222732e+00
+
+EXTERIOR region: corr=0.1231  rel_rms=6.4477  std_ratio(cmp/mono)=6.5074
+INTERIOR region (sanity check): corr=0.9933  rel_rms=0.1161
+
+(comparison: current single-channel-ghost method: exterior corr=0.7958, rel_rms=0.745, std_ratio=1.23; interior corr=0.9914, rel_rms=0.131)

@@ -1,0 +1,22 @@
+q_grid shape: (256, 256, 256, 3), grad_phi_ini_grid shape: (256, 256, 256, 3)
+=== reference (monolithic, also warm-up) ===
+L_core=500 ref core stats: std=0.6723
+=== periodic sub-box (L_core=500) ===
+periodic (L_core=500): rel_rms=0.4421  max(1-r) k<0.1=0.10763
+=== open+buffered (L_core=500, b=100.0) ===
+b=100.0, L_core=500: rel_rms=0.1414
+  k_F(core)=0.01257
+    k=0.01257  amp_ratio=0.9836
+    k=0.01777  amp_ratio=1.0053
+    k=0.02177  amp_ratio=1.0025
+    k=0.02513  amp_ratio=0.9598
+    k=0.0178 (n= 26)  1-r=0.00021  amp_ratio=0.9976
+    k=0.0290 (n= 54)  1-r=0.00029  amp_ratio=1.0005
+    k=0.0406 (n=122)  1-r=0.00043  amp_ratio=0.9999
+    k=0.0518 (n=186)  1-r=0.00050  amp_ratio=0.9994
+    k=0.0619 (n=230)  1-r=0.00083  amp_ratio=1.0002
+    k=0.0728 (n=402)  1-r=0.00099  amp_ratio=1.0006
+    k=0.0842 (n=482)  1-r=0.00145  amp_ratio=1.0010
+    k=0.0947 (n=600)  1-r=0.00175  amp_ratio=1.0030
+  --> max(1-r) k<0.1: 0.00175   max|amp_ratio-1| k<0.1: 0.00301
+  overhead at L_core=500, b=100: 2.744x

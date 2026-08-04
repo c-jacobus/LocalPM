@@ -1,0 +1,41 @@
+{
+  "gate": "B",
+  "n_bullfrog_steps": 6,
+  "res": 256,
+  "res_pm": 256,
+  "boxsize": 1000.0,
+  "z_init": 49.0,
+  "k_split_hint": 0.15,
+  "cs_scan": [
+    {
+      "label": "c/10",
+      "cs": 0.1,
+      "k_split_measured": Infinity,
+      "k_split_times_cs": Infinity,
+      "functional_form_pass": false
+    },
+    {
+      "label": "c/30",
+      "cs": 0.03333333333333333,
+      "k_split_measured": Infinity,
+      "k_split_times_cs": Infinity,
+      "functional_form_pass": false
+    },
+    {
+      "label": "c/100",
+      "cs": 0.01,
+      "k_split_measured": Infinity,
+      "k_split_times_cs": Infinity,
+      "functional_form_pass": false
+    }
+  ],
+  "scaling_ratio_max_over_min": NaN,
+  "scaling_tolerance": 0.4,
+  "scaling_pass": false,
+  "all_functional_form_pass": false,
+  "k_split_at_design_point": Infinity,
+  "pass_k_split_threshold_at_design_point": false,
+  "kill_triggered": true,
+  "kill_message": "KILL CONDITION MET: measured k_split=inf h/Mpc at cs=c/30 exceeds the 0.5 h/Mpc kill threshold (DESIGN.md sec 6). Per DESIGN.md sec 8: STOP THE PROGRAM -- do not proceed to Gate C.",
+  "pass": false
+}

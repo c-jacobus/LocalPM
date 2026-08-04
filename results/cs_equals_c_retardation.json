@@ -1,0 +1,1170 @@
+{
+  "tau=0": {
+    "cs": 1.0,
+    "tau": 0.0,
+    "m_substeps": 3056,
+    "deta": 2.7060745163051605,
+    "rows": [
+      {
+        "k": 0.008590190487532531,
+        "measured_error": 0.0011987803909758732,
+        "predicted_undamped": 0.0015078321715230646,
+        "predicted_damped": 0.0015078321715230644
+      },
+      {
+        "k": 0.014987447659255497,
+        "measured_error": 0.0007133373941559107,
+        "predicted_undamped": 0.0004953398123656523,
+        "predicted_damped": 0.0004953398123656522
+      },
+      {
+        "k": 0.021372780364757968,
+        "measured_error": 0.0003442191509062109,
+        "predicted_undamped": 0.00024357715218328648,
+        "predicted_damped": 0.00024357715218328648
+      },
+      {
+        "k": 0.02772469122985863,
+        "measured_error": 6.038183422241161e-05,
+        "predicted_undamped": 0.00014475219496903533,
+        "predicted_damped": 0.00014475219496903533
+      },
+      {
+        "k": 0.034273690416623065,
+        "measured_error": 0.0002294381536248613,
+        "predicted_undamped": 9.47189456254405e-05,
+        "predicted_damped": 9.47189456254405e-05
+      },
+      {
+        "k": 0.040431959051299815,
+        "measured_error": 5.889058965591332e-05,
+        "predicted_undamped": 6.80626767145626e-05,
+        "predicted_damped": 6.80626767145626e-05
+      },
+      {
+        "k": 0.04672652484503041,
+        "measured_error": 6.28817555929917e-05,
+        "predicted_undamped": 5.096025923322956e-05,
+        "predicted_damped": 5.096025923322955e-05
+      },
+      {
+        "k": 0.05294568550763257,
+        "measured_error": 5.772902904821464e-06,
+        "predicted_undamped": 3.969149369385133e-05,
+        "predicted_damped": 3.969149369385132e-05
+      },
+      {
+        "k": 0.05915768681868885,
+        "measured_error": 3.2816097349730455e-05,
+        "predicted_undamped": 3.179334526461368e-05,
+        "predicted_damped": 3.179334526461367e-05
+      },
+      {
+        "k": 0.0654731243523693,
+        "measured_error": 4.993463950109245e-05,
+        "predicted_undamped": 2.595568306889702e-05,
+        "predicted_damped": 2.5955683068897016e-05
+      },
+      {
+        "k": 0.0717679763086641,
+        "measured_error": 1.1742870273279138e-05,
+        "predicted_undamped": 2.1602160751634827e-05,
+        "predicted_damped": 2.1602160751634823e-05
+      },
+      {
+        "k": 0.07791443019660321,
+        "measured_error": 1.3714456819746701e-05,
+        "predicted_undamped": 1.832832580450718e-05,
+        "predicted_damped": 1.832832580450717e-05
+      },
+      {
+        "k": 0.08389820838077527,
+        "measured_error": 3.1003104198346065e-05,
+        "predicted_undamped": 1.5807137123744833e-05,
+        "predicted_damped": 1.580713712374483e-05
+      },
+      {
+        "k": 0.09003834840777396,
+        "measured_error": 2.7303151150404048e-05,
+        "predicted_undamped": 1.3724721925906273e-05,
+        "predicted_damped": 1.3724721925906272e-05
+      },
+      {
+        "k": 0.09654614364898982,
+        "measured_error": 7.5160229139337176e-06,
+        "predicted_undamped": 1.1936822372736226e-05,
+        "predicted_damped": 1.1936822372736224e-05
+      },
+      {
+        "k": 0.10289425371498523,
+        "measured_error": 3.4687615287909424e-06,
+        "predicted_undamped": 1.050936197946378e-05,
+        "predicted_damped": 1.0509361979463778e-05
+      },
+      {
+        "k": 0.10894553954814903,
+        "measured_error": 1.8547930505041776e-05,
+        "predicted_undamped": 9.374318092272788e-06,
+        "predicted_damped": 9.374318092272785e-06
+      },
+      {
+        "k": 0.1150918034986038,
+        "measured_error": 8.589672293157768e-05,
+        "predicted_undamped": 8.399816584210353e-06,
+        "predicted_damped": 8.39981658421035e-06
+      },
+      {
+        "k": 0.12132320148737702,
+        "measured_error": 2.55264573079117e-06,
+        "predicted_undamped": 7.5591135669257e-06,
+        "predicted_damped": 7.559113566925697e-06
+      },
+      {
+        "k": 0.12752079319544818,
+        "measured_error": 2.42568589550185e-05,
+        "predicted_undamped": 6.8422128979445866e-06,
+        "predicted_damped": 6.8422128979445866e-06
+      },
+      {
+        "k": 0.1337867499530586,
+        "measured_error": 5.15450144881191e-05,
+        "predicted_undamped": 6.216306031378159e-06,
+        "predicted_damped": 6.216306031378158e-06
+      },
+      {
+        "k": 0.1400847035532024,
+        "measured_error": 2.309263861832722e-05,
+        "predicted_undamped": 5.669923030093959e-06,
+        "predicted_damped": 5.6699230300939584e-06
+      },
+      {
+        "k": 0.14620697339401642,
+        "measured_error": 3.0030602176989163e-05,
+        "predicted_undamped": 5.20502021151446e-06,
+        "predicted_damped": 5.205020211514459e-06
+      },
+      {
+        "k": 0.15238948023155086,
+        "measured_error": 8.413477357915866e-06,
+        "predicted_undamped": 4.791247642849459e-06,
+        "predicted_damped": 4.791247642849459e-06
+      },
+      {
+        "k": 0.1587008569012962,
+        "measured_error": 5.337770756952409e-06,
+        "predicted_undamped": 4.417738964602193e-06,
+        "predicted_damped": 4.4177389646021925e-06
+      },
+      {
+        "k": 0.16499000060688387,
+        "measured_error": 4.6983636709185816e-05,
+        "predicted_undamped": 4.087364285775382e-06,
+        "predicted_damped": 4.0873642857753815e-06
+      },
+      {
+        "k": 0.17107003099809415,
+        "measured_error": 1.4350239524563158e-05,
+        "predicted_undamped": 3.8019878616843527e-06,
+        "predicted_damped": 3.8019878616843527e-06
+      },
+      {
+        "k": 0.17726465632794441,
+        "measured_error": 2.0942761953302025e-05,
+        "predicted_undamped": 3.5409051060689107e-06,
+        "predicted_damped": 3.5409051060689103e-06
+      },
+      {
+        "k": 0.18352846243531726,
+        "measured_error": 3.1402400102797934e-05,
+        "predicted_undamped": 3.3033283284343314e-06,
+        "predicted_damped": 3.3033283284343314e-06
+      },
+      {
+        "k": 0.18976618164530318,
+        "measured_error": 5.199763045782291e-05,
+        "predicted_undamped": 3.0897330326390836e-06,
+        "predicted_damped": 3.089733032639084e-06
+      },
+      {
+        "k": 0.19602282868253793,
+        "measured_error": 6.610339817458843e-05,
+        "predicted_undamped": 2.8956448204865474e-06,
+        "predicted_damped": 2.8956448204865465e-06
+      },
+      {
+        "k": 0.2022273142268833,
+        "measured_error": 3.537815816967438e-06,
+        "predicted_undamped": 2.720689409201606e-06,
+        "predicted_damped": 2.7206894092016058e-06
+      },
+      {
+        "k": 0.20841664895243625,
+        "measured_error": 9.350893482817924e-05,
+        "predicted_undamped": 2.5614965578354664e-06,
+        "predicted_damped": 2.5614965578354668e-06
+      },
+      {
+        "k": 0.21455708254047878,
+        "measured_error": 2.7520398533376067e-06,
+        "predicted_undamped": 2.416979037421731e-06,
+        "predicted_damped": 2.4169790374217305e-06
+      },
+      {
+        "k": 0.22081116545524998,
+        "measured_error": 0.00021844169949503112,
+        "predicted_undamped": 2.282004698003809e-06,
+        "predicted_damped": 2.282004698003808e-06
+      },
+      {
+        "k": 0.2270929669215597,
+        "measured_error": 0.000148189276187205,
+        "predicted_undamped": 2.157502092134392e-06,
+        "predicted_damped": 2.157502092134392e-06
+      },
+      {
+        "k": 0.23329907547908332,
+        "measured_error": 5.2561564963804486e-06,
+        "predicted_undamped": 2.044243185047936e-06,
+        "predicted_damped": 2.0442431850479354e-06
+      },
+      {
+        "k": 0.23949353626654687,
+        "measured_error": 2.287909529608001e-06,
+        "predicted_undamped": 1.9398627374929678e-06,
+        "predicted_damped": 1.9398627374929673e-06
+      },
+      {
+        "k": 0.24569624122094852,
+        "measured_error": 4.785211691449298e-05,
+        "predicted_undamped": 1.8431537711535587e-06,
+        "predicted_damped": 1.8431537711535585e-06
+      },
+      {
+        "k": 0.25192541182686046,
+        "measured_error": 8.003992942051674e-05,
+        "predicted_undamped": 1.7531320918946515e-06,
+        "predicted_damped": 1.7531320918946509e-06
+      },
+      {
+        "k": 0.2581128020155728,
+        "measured_error": 1.5479269107609994e-05,
+        "predicted_undamped": 1.6700885680942103e-06,
+        "predicted_damped": 1.67008856809421e-06
+      },
+      {
+        "k": 0.26435835088326687,
+        "measured_error": 7.147862414536021e-05,
+        "predicted_undamped": 1.5921080057178415e-06,
+        "predicted_damped": 1.592108005717841e-06
+      },
+      {
+        "k": 0.27059871953092746,
+        "measured_error": 0.00011535387754757487,
+        "predicted_undamped": 1.5195224460346353e-06,
+        "predicted_damped": 1.519522446034635e-06
+      },
+      {
+        "k": 0.2767392784855256,
+        "measured_error": 7.842250928369321e-05,
+        "predicted_undamped": 1.4528373139376494e-06,
+        "predicted_damped": 1.4528373139376488e-06
+      },
+      {
+        "k": 0.28298567690797444,
+        "measured_error": 3.7472299607044235e-05,
+        "predicted_undamped": 1.3894076473375573e-06,
+        "predicted_damped": 1.3894076473375573e-06
+      },
+      {
+        "k": 0.28923571112422836,
+        "measured_error": 2.7296089723738426e-05,
+        "predicted_undamped": 1.3300095764662363e-06,
+        "predicted_damped": 1.3300095764662361e-06
+      },
+      {
+        "k": 0.2954214478444706,
+        "measured_error": 2.9650884996401672e-05,
+        "predicted_undamped": 1.2748953867526826e-06,
+        "predicted_damped": 1.2748953867526822e-06
+      },
+      {
+        "k": 0.3016398694683709,
+        "measured_error": 8.402290866038609e-05,
+        "predicted_undamped": 1.2228722947517132e-06,
+        "predicted_damped": 1.222872294751713e-06
+      },
+      {
+        "k": 0.30786029631827244,
+        "measured_error": 1.6795282408832435e-05,
+        "predicted_undamped": 1.1739544003661233e-06,
+        "predicted_damped": 1.173954400366123e-06
+      },
+      {
+        "k": 0.3140859194409142,
+        "measured_error": 0.0001306670834191337,
+        "predicted_undamped": 1.1278767898299608e-06,
+        "predicted_damped": 1.1278767898299606e-06
+      },
+      {
+        "k": 0.32033692708678746,
+        "measured_error": 2.9976110343721274e-05,
+        "predicted_undamped": 1.084287831205318e-06,
+        "predicted_damped": 1.0842878312053178e-06
+      },
+      {
+        "k": 0.3265514424889301,
+        "measured_error": 0.00015343207364115763,
+        "predicted_undamped": 1.0434109283936351e-06,
+        "predicted_damped": 1.0434109283936354e-06
+      },
+      {
+        "k": 0.33272900710828746,
+        "measured_error": 9.005895700364697e-05,
+        "predicted_undamped": 1.0050259281884307e-06,
+        "predicted_damped": 1.0050259281884307e-06
+      },
+      {
+        "k": 0.3389550089436256,
+        "measured_error": 3.328509445721384e-05,
+        "predicted_undamped": 9.684439310217337e-07,
+        "predicted_damped": 9.684439310217333e-07
+      },
+      {
+        "k": 0.3451634927086158,
+        "measured_error": 3.393861852662994e-07,
+        "predicted_undamped": 9.339182973973923e-07,
+        "predicted_damped": 9.339182973973924e-07
+      },
+      {
+        "k": 0.3513790718251071,
+        "measured_error": 6.859906928946558e-05,
+        "predicted_undamped": 9.011701783094593e-07,
+        "predicted_damped": 9.011701783094591e-07
+      },
+      {
+        "k": 0.35761857715278184,
+        "measured_error": 1.4722838552527762e-05,
+        "predicted_undamped": 8.699983967196912e-07,
+        "predicted_damped": 8.699983967196911e-07
+      },
+      {
+        "k": 0.36385669606757814,
+        "measured_error": 0.00013799086512467085,
+        "predicted_undamped": 8.404228480929006e-07,
+        "predicted_damped": 8.404228480929005e-07
+      },
+      {
+        "k": 0.3700682973680576,
+        "measured_error": 1.5267770621107957e-06,
+        "predicted_undamped": 8.124466086306639e-07,
+        "predicted_damped": 8.124466086306637e-07
+      },
+      {
+        "k": 0.37626243484253574,
+        "measured_error": 0.00014988971084117786,
+        "predicted_undamped": 7.859173403077747e-07,
+        "predicted_damped": 7.859173403077746e-07
+      },
+      {
+        "k": 0.38249180419677803,
+        "measured_error": 7.25193820476644e-05,
+        "predicted_undamped": 7.605264566280787e-07,
+        "predicted_damped": 7.605264566280787e-07
+      },
+      {
+        "k": 0.38867898788265776,
+        "measured_error": 8.415481677626069e-06,
+        "predicted_undamped": 7.365063029164769e-07,
+        "predicted_damped": 7.365063029164767e-07
+      },
+      {
+        "k": 0.39487563151630184,
+        "measured_error": 3.799462945530685e-05,
+        "predicted_undamped": 7.135722084543732e-07,
+        "predicted_damped": 7.135722084543732e-07
+      },
+      {
+        "k": 0.40111416803085315,
+        "measured_error": 9.431076195021149e-05,
+        "predicted_undamped": 6.91548413937207e-07,
+        "predicted_damped": 6.915484139372069e-07
+      },
+      {
+        "k": 0.4073701134179605,
+        "measured_error": 9.458108788240605e-05,
+        "predicted_undamped": 6.704714141445049e-07,
+        "predicted_damped": 6.704714141445049e-07
+      },
+      {
+        "k": 0.4135993368620715,
+        "measured_error": 0.00013699023740587624,
+        "predicted_undamped": 6.504275474977891e-07,
+        "predicted_damped": 6.504275474977891e-07
+      },
+      {
+        "k": 0.41981288240247744,
+        "measured_error": 0.00011993618212069457,
+        "predicted_undamped": 6.313164004757139e-07,
+        "predicted_damped": 6.313164004757137e-07
+      },
+      {
+        "k": 0.42601567391386724,
+        "measured_error": 3.3064436573582157e-05,
+        "predicted_undamped": 6.130662922944691e-07,
+        "predicted_damped": 6.130662922944691e-07
+      },
+      {
+        "k": 0.4321733344832798,
+        "measured_error": 0.00010793529017871784,
+        "predicted_undamped": 5.957206575224896e-07,
+        "predicted_damped": 5.957206575224895e-07
+      },
+      {
+        "k": 0.43838218198274326,
+        "measured_error": 0.00021561747886633675,
+        "predicted_undamped": 5.789656611925514e-07,
+        "predicted_damped": 5.789656611925514e-07
+      },
+      {
+        "k": 0.44466883370177335,
+        "measured_error": 0.0001123018418243138,
+        "predicted_undamped": 5.627107493302983e-07,
+        "predicted_damped": 5.627107493302984e-07
+      },
+      {
+        "k": 0.45090609332592674,
+        "measured_error": 1.5508396886465547e-05,
+        "predicted_undamped": 5.472507756139403e-07,
+        "predicted_damped": 5.472507756139402e-07
+      },
+      {
+        "k": 0.45708549935389203,
+        "measured_error": 0.0001142502740523188,
+        "predicted_undamped": 5.325540678867031e-07,
+        "predicted_damped": 5.325540678867031e-07
+      },
+      {
+        "k": 0.46328645762671233,
+        "measured_error": 5.219570575731858e-05,
+        "predicted_undamped": 5.18393303987268e-07,
+        "predicted_damped": 5.183933039872679e-07
+      },
+      {
+        "k": 0.4695121833700605,
+        "measured_error": 2.3294190928391245e-05,
+        "predicted_undamped": 5.047366740716071e-07,
+        "predicted_damped": 5.047366740716071e-07
+      },
+      {
+        "k": 0.4757260834972048,
+        "measured_error": 7.946456996232865e-05,
+        "predicted_undamped": 4.916371204248659e-07,
+        "predicted_damped": 4.916371204248659e-07
+      },
+      {
+        "k": 0.48193811078778276,
+        "measured_error": 0.0003327052270638564,
+        "predicted_undamped": 4.790447140771559e-07,
+        "predicted_damped": 4.790447140771558e-07
+      },
+      {
+        "k": 0.488177209563447,
+        "measured_error": 3.6187335585746716e-05,
+        "predicted_undamped": 4.6687819684387513e-07,
+        "predicted_damped": 4.668781968438751e-07
+      },
+      {
+        "k": 0.4944174486362062,
+        "measured_error": 0.00010858356203580222,
+        "predicted_undamped": 4.55167259920288e-07,
+        "predicted_damped": 4.551672599202878e-07
+      },
+      {
+        "k": 0.5006594966235148,
+        "measured_error": 0.00017046921537811066,
+        "predicted_undamped": 4.438882788852684e-07,
+        "predicted_damped": 4.4388827888526837e-07
+      },
+      {
+        "k": 0.5068805465551401,
+        "measured_error": 7.4950523830663585e-06,
+        "predicted_undamped": 4.330592769252412e-07,
+        "predicted_damped": 4.3305927692524115e-07
+      },
+      {
+        "k": 0.513066088904835,
+        "measured_error": 0.00013272460996904822,
+        "predicted_undamped": 4.2268026624313047e-07,
+        "predicted_damped": 4.226802662431304e-07
+      },
+      {
+        "k": 0.5192422009365218,
+        "measured_error": 0.00011163653113488436,
+        "predicted_undamped": 4.126849488743396e-07,
+        "predicted_damped": 4.1268494887433966e-07
+      },
+      {
+        "k": 0.5254678105489192,
+        "measured_error": 0.0002787794439671476,
+        "predicted_undamped": 4.0296410346172074e-07,
+        "predicted_damped": 4.0296410346172063e-07
+      },
+      {
+        "k": 0.5316994683292173,
+        "measured_error": 8.063625150356302e-05,
+        "predicted_undamped": 3.93573765644728e-07,
+        "predicted_damped": 3.93573765644728e-07
+      },
+      {
+        "k": 0.5379153158329282,
+        "measured_error": 0.00012876291171171061,
+        "predicted_undamped": 3.8453048371494035e-07,
+        "predicted_damped": 3.8453048371494024e-07
+      },
+      {
+        "k": 0.5440953174740734,
+        "measured_error": 6.126544689344371e-05,
+        "predicted_undamped": 3.7584486187717045e-07,
+        "predicted_damped": 3.7584486187717034e-07
+      },
+      {
+        "k": 0.5503041888959123,
+        "measured_error": 0.0002921409631484462,
+        "predicted_undamped": 3.6741167867855717e-07,
+        "predicted_damped": 3.674116786785571e-07
+      },
+      {
+        "k": 0.5565377401574344,
+        "measured_error": 0.00015272956484091438,
+        "predicted_undamped": 3.592273162271585e-07,
+        "predicted_damped": 3.5922731622715843e-07
+      },
+      {
+        "k": 0.5627508556377836,
+        "measured_error": 0.00012052541501517133,
+        "predicted_undamped": 3.513389233862959e-07,
+        "predicted_damped": 3.5133892338629587e-07
+      },
+      {
+        "k": 0.568972961506984,
+        "measured_error": 0.00018205414581695667,
+        "predicted_undamped": 3.436966800631783e-07,
+        "predicted_damped": 3.436966800631784e-07
+      },
+      {
+        "k": 0.5751970288458516,
+        "measured_error": 1.2129011376149634e-05,
+        "predicted_undamped": 3.362988065014953e-07,
+        "predicted_damped": 3.3629880650149525e-07
+      },
+      {
+        "k": 0.581437915793017,
+        "measured_error": 0.0001205725858524076,
+        "predicted_undamped": 3.291181979330105e-07,
+        "predicted_damped": 3.291181979330105e-07
+      },
+      {
+        "k": 0.5876164978686773,
+        "measured_error": 0.00018111973666523618,
+        "predicted_undamped": 3.222334589231719e-07,
+        "predicted_damped": 3.222334589231719e-07
+      },
+      {
+        "k": 0.5938388779569717,
+        "measured_error": 0.0004365358200357772,
+        "predicted_undamped": 3.1551596568361365e-07,
+        "predicted_damped": 3.1551596568361365e-07
+      },
+      {
+        "k": 0.6000656750268323,
+        "measured_error": 0.00010320684243991796,
+        "predicted_undamped": 3.090018106386848e-07,
+        "predicted_damped": 3.090018106386847e-07
+      }
+    ]
+  },
+  "tau=2c*k_F": {
+    "cs": 1.0,
+    "tau": 0.012566370614359173,
+    "m_substeps": 3056,
+    "deta": 2.7060745163051605,
+    "rows": [
+      {
+        "k": 0.008590190487532531,
+        "measured_error": 0.02677671789416569,
+        "predicted_undamped": 0.0015078321715230646,
+        "predicted_damped": 0.0583124408340857
+      },
+      {
+        "k": 0.014987447659255497,
+        "measured_error": 0.010590259588999396,
+        "predicted_undamped": 0.0004953398123656523,
+        "predicted_damped": 0.019156292090626335
+      },
+      {
+        "k": 0.021372780364757968,
+        "measured_error": 0.004779717420545837,
+        "predicted_undamped": 0.00024357715218328648,
+        "predicted_damped": 0.00941986684159678
+      },
+      {
+        "k": 0.02772469122985863,
+        "measured_error": 0.0028404063816396263,
+        "predicted_undamped": 0.00014475219496903533,
+        "predicted_damped": 0.005598006173465438
+      },
+      {
+        "k": 0.034273690416623065,
+        "measured_error": 0.001866022386209365,
+        "predicted_undamped": 9.47189456254405e-05,
+        "predicted_damped": 0.0036630687532495016
+      },
+      {
+        "k": 0.040431959051299815,
+        "measured_error": 0.0013578036444651387,
+        "predicted_undamped": 6.80626767145626e-05,
+        "predicted_damped": 0.002632190030086996
+      },
+      {
+        "k": 0.04672652484503041,
+        "measured_error": 0.001014083308078395,
+        "predicted_undamped": 5.096025923322956e-05,
+        "predicted_damped": 0.0019707877027359956
+      },
+      {
+        "k": 0.05294568550763257,
+        "measured_error": 0.0007885399206637445,
+        "predicted_undamped": 3.969149369385133e-05,
+        "predicted_damped": 0.0015349903797989015
+      },
+      {
+        "k": 0.05915768681868885,
+        "measured_error": 0.0006347683167621243,
+        "predicted_undamped": 3.179334526461368e-05,
+        "predicted_damped": 0.0012295450380182347
+      },
+      {
+        "k": 0.0654731243523693,
+        "measured_error": 0.0005183717635872664,
+        "predicted_undamped": 2.595568306889702e-05,
+        "predicted_damped": 0.0010037849449348918
+      },
+      {
+        "k": 0.0717679763086641,
+        "measured_error": 0.00043269947158852684,
+        "predicted_undamped": 2.1602160751634827e-05,
+        "predicted_damped": 0.0008354210398931295
+      },
+      {
+        "k": 0.07791443019660321,
+        "measured_error": 0.0003689870458903899,
+        "predicted_undamped": 1.832832580450718e-05,
+        "predicted_damped": 0.0007088119183606519
+      },
+      {
+        "k": 0.08389820838077527,
+        "measured_error": 0.00031993321085421744,
+        "predicted_undamped": 1.5807137123744833e-05,
+        "predicted_damped": 0.000611309909479903
+      },
+      {
+        "k": 0.09003834840777396,
+        "measured_error": 0.00027891794096046585,
+        "predicted_undamped": 1.3724721925906273e-05,
+        "predicted_damped": 0.0005307766012581369
+      },
+      {
+        "k": 0.09654614364898982,
+        "measured_error": 0.00024325209515041468,
+        "predicted_undamped": 1.1936822372736226e-05,
+        "predicted_damped": 0.0004616331057945757
+      },
+      {
+        "k": 0.10289425371498523,
+        "measured_error": 0.00021596698412384985,
+        "predicted_undamped": 1.050936197946378e-05,
+        "predicted_damped": 0.00040642888526012423
+      },
+      {
+        "k": 0.10894553954814903,
+        "measured_error": 0.00019376193373443762,
+        "predicted_undamped": 9.374318092272788e-06,
+        "predicted_damped": 0.0003625332974315002
+      },
+      {
+        "k": 0.1150918034986038,
+        "measured_error": 0.0001748492041452332,
+        "predicted_undamped": 8.399816584210353e-06,
+        "predicted_damped": 0.00032484637006330487
+      },
+      {
+        "k": 0.12132320148737702,
+        "measured_error": 0.00015873475856731378,
+        "predicted_undamped": 7.5591135669257e-06,
+        "predicted_damped": 0.00029233383592302983
+      },
+      {
+        "k": 0.12752079319544818,
+        "measured_error": 0.00014491053863541214,
+        "predicted_undamped": 6.8422128979445866e-06,
+        "predicted_damped": 0.00026460911387942804
+      },
+      {
+        "k": 0.1337867499530586,
+        "measured_error": 0.00013295177489514032,
+        "predicted_undamped": 6.216306031378159e-06,
+        "predicted_damped": 0.0002404033980089171
+      },
+      {
+        "k": 0.1400847035532024,
+        "measured_error": 0.0001226088762236177,
+        "predicted_undamped": 5.669923030093959e-06,
+        "predicted_damped": 0.00021927311107323492
+      },
+      {
+        "k": 0.14620697339401642,
+        "measured_error": 0.00011387499752657515,
+        "predicted_undamped": 5.20502021151446e-06,
+        "predicted_damped": 0.00020129390979738387
+      },
+      {
+        "k": 0.15238948023155086,
+        "measured_error": 0.00010606978920946197,
+        "predicted_undamped": 4.791247642849459e-06,
+        "predicted_damped": 0.0001852920702792141
+      },
+      {
+        "k": 0.1587008569012962,
+        "measured_error": 9.916580256430496e-05,
+        "predicted_undamped": 4.417738964602193e-06,
+        "predicted_damped": 0.00017084735745728842
+      },
+      {
+        "k": 0.16499000060688387,
+        "measured_error": 9.333579838310957e-05,
+        "predicted_undamped": 4.087364285775382e-06,
+        "predicted_damped": 0.00015807076714703598
+      },
+      {
+        "k": 0.17107003099809415,
+        "measured_error": 8.834470764029767e-05,
+        "predicted_undamped": 3.8019878616843527e-06,
+        "predicted_damped": 0.00014703439575270368
+      },
+      {
+        "k": 0.17726465632794441,
+        "measured_error": 8.403048545013725e-05,
+        "predicted_undamped": 3.5409051060689107e-06,
+        "predicted_damped": 0.0001369375341608414
+      },
+      {
+        "k": 0.18352846243531726,
+        "measured_error": 8.053989493794766e-05,
+        "predicted_undamped": 3.3033283284343314e-06,
+        "predicted_damped": 0.0001277497199922556
+      },
+      {
+        "k": 0.18976618164530318,
+        "measured_error": 7.766951443255454e-05,
+        "predicted_undamped": 3.0897330326390836e-06,
+        "predicted_damped": 0.00011948934242257003
+      },
+      {
+        "k": 0.19602282868253793,
+        "measured_error": 7.575598106002168e-05,
+        "predicted_undamped": 2.8956448204865474e-06,
+        "predicted_damped": 0.00011198336291007148
+      },
+      {
+        "k": 0.2022273142268833,
+        "measured_error": 7.494424389009602e-05,
+        "predicted_undamped": 2.720689409201606e-06,
+        "predicted_damped": 0.00010521730680526566
+      },
+      {
+        "k": 0.20841664895243625,
+        "measured_error": 7.502520182967043e-05,
+        "predicted_undamped": 2.5614965578354664e-06,
+        "predicted_damped": 9.906083667429566e-05
+      },
+      {
+        "k": 0.21455708254047878,
+        "measured_error": 8.452713720308314e-05,
+        "predicted_undamped": 2.416979037421731e-06,
+        "predicted_damped": 9.347190607726347e-05
+      },
+      {
+        "k": 0.22081116545524998,
+        "measured_error": 8.891139191180564e-05,
+        "predicted_undamped": 2.282004698003809e-06,
+        "predicted_damped": 8.82520392180246e-05
+      },
+      {
+        "k": 0.2270929669215597,
+        "measured_error": 5.832111065073864e-05,
+        "predicted_undamped": 2.157502092134392e-06,
+        "predicted_damped": 8.343714603855594e-05
+      },
+      {
+        "k": 0.23329907547908332,
+        "measured_error": 3.121746586753904e-05,
+        "predicted_undamped": 2.044243185047936e-06,
+        "predicted_damped": 7.905708077456766e-05
+      },
+      {
+        "k": 0.23949353626654687,
+        "measured_error": 2.1401370813634024e-05,
+        "predicted_undamped": 1.9398627374929678e-06,
+        "predicted_damped": 7.502037245434637e-05
+      },
+      {
+        "k": 0.24569624122094852,
+        "measured_error": 2.0724121431059395e-05,
+        "predicted_undamped": 1.8431537711535587e-06,
+        "predicted_damped": 7.128034356764603e-05
+      },
+      {
+        "k": 0.25192541182686046,
+        "measured_error": 2.2201403342414494e-05,
+        "predicted_undamped": 1.7531320918946515e-06,
+        "predicted_damped": 6.77989323438308e-05
+      },
+      {
+        "k": 0.2581128020155728,
+        "measured_error": 2.3686531872457728e-05,
+        "predicted_undamped": 1.6700885680942103e-06,
+        "predicted_damped": 6.458738754479935e-05
+      },
+      {
+        "k": 0.26435835088326687,
+        "measured_error": 2.4655528953254624e-05,
+        "predicted_undamped": 1.5921080057178415e-06,
+        "predicted_damped": 6.157164281162553e-05
+      },
+      {
+        "k": 0.27059871953092746,
+        "measured_error": 2.5163427394669924e-05,
+        "predicted_undamped": 1.5195224460346353e-06,
+        "predicted_damped": 5.87645391867171e-05
+      },
+      {
+        "k": 0.2767392784855256,
+        "measured_error": 2.5371103083204893e-05,
+        "predicted_undamped": 1.4528373139376494e-06,
+        "predicted_damped": 5.6185622982806386e-05
+      },
+      {
+        "k": 0.28298567690797444,
+        "measured_error": 2.5311345328460355e-05,
+        "predicted_undamped": 1.3894076473375573e-06,
+        "predicted_damped": 5.373260549810349e-05
+      },
+      {
+        "k": 0.28923571112422836,
+        "measured_error": 2.510853472148522e-05,
+        "predicted_undamped": 1.3300095764662363e-06,
+        "predicted_damped": 5.143550204139444e-05
+      },
+      {
+        "k": 0.2954214478444706,
+        "measured_error": 2.482897930644601e-05,
+        "predicted_undamped": 1.2748953867526826e-06,
+        "predicted_damped": 4.9304069254983016e-05
+      },
+      {
+        "k": 0.3016398694683709,
+        "measured_error": 2.440869252939848e-05,
+        "predicted_undamped": 1.2228722947517132e-06,
+        "predicted_damped": 4.729217858730448e-05
+      },
+      {
+        "k": 0.30786029631827244,
+        "measured_error": 2.386998143399932e-05,
+        "predicted_undamped": 1.1739544003661233e-06,
+        "predicted_damped": 4.540037532434158e-05
+      },
+      {
+        "k": 0.3140859194409142,
+        "measured_error": 2.3328383840004463e-05,
+        "predicted_undamped": 1.1278767898299608e-06,
+        "predicted_damped": 4.3618414447719634e-05
+      },
+      {
+        "k": 0.32033692708678746,
+        "measured_error": 2.2836145566640376e-05,
+        "predicted_undamped": 1.084287831205318e-06,
+        "predicted_damped": 4.19326972844816e-05
+      },
+      {
+        "k": 0.3265514424889301,
+        "measured_error": 2.2451054874972343e-05,
+        "predicted_undamped": 1.0434109283936351e-06,
+        "predicted_damped": 4.035186354071078e-05
+      },
+      {
+        "k": 0.33272900710828746,
+        "measured_error": 2.2144475654073403e-05,
+        "predicted_undamped": 1.0050259281884307e-06,
+        "predicted_damped": 3.886739922455188e-05
+      },
+      {
+        "k": 0.3389550089436256,
+        "measured_error": 2.1895762337131863e-05,
+        "predicted_undamped": 9.684439310217337e-07,
+        "predicted_damped": 3.745266250141844e-05
+      },
+      {
+        "k": 0.3451634927086158,
+        "measured_error": 2.1644394560427216e-05,
+        "predicted_undamped": 9.339182973973923e-07,
+        "predicted_damped": 3.611745159001767e-05
+      },
+      {
+        "k": 0.3513790718251071,
+        "measured_error": 2.1346487932838443e-05,
+        "predicted_undamped": 9.011701783094593e-07,
+        "predicted_damped": 3.485098255400169e-05
+      },
+      {
+        "k": 0.35761857715278184,
+        "measured_error": 2.1026888259445542e-05,
+        "predicted_undamped": 8.699983967196912e-07,
+        "predicted_damped": 3.36454752674644e-05
+      },
+      {
+        "k": 0.36385669606757814,
+        "measured_error": 2.0771052112733557e-05,
+        "predicted_undamped": 8.404228480929006e-07,
+        "predicted_damped": 3.2501699148340146e-05
+      },
+      {
+        "k": 0.3700682973680576,
+        "measured_error": 2.060054149322088e-05,
+        "predicted_undamped": 8.124466086306639e-07,
+        "predicted_damped": 3.141977316266891e-05
+      },
+      {
+        "k": 0.37626243484253574,
+        "measured_error": 2.043926037842425e-05,
+        "predicted_undamped": 7.859173403077747e-07,
+        "predicted_damped": 3.0393805937226676e-05
+      },
+      {
+        "k": 0.38249180419677803,
+        "measured_error": 2.020945980085731e-05,
+        "predicted_undamped": 7.605264566280787e-07,
+        "predicted_damped": 2.9411863496774663e-05
+      },
+      {
+        "k": 0.38867898788265776,
+        "measured_error": 1.9992182517358792e-05,
+        "predicted_undamped": 7.365063029164769e-07,
+        "predicted_damped": 2.8482931339345888e-05
+      },
+      {
+        "k": 0.39487563151630184,
+        "measured_error": 1.9805378136505958e-05,
+        "predicted_undamped": 7.135722084543732e-07,
+        "predicted_damped": 2.759600038531677e-05
+      },
+      {
+        "k": 0.40111416803085315,
+        "measured_error": 1.967006374081759e-05,
+        "predicted_undamped": 6.91548413937207e-07,
+        "predicted_damped": 2.674427348959264e-05
+      },
+      {
+        "k": 0.4073701134179605,
+        "measured_error": 1.9576068000071167e-05,
+        "predicted_undamped": 6.704714141445049e-07,
+        "predicted_damped": 2.592916201592611e-05
+      },
+      {
+        "k": 0.4135993368620715,
+        "measured_error": 1.952895946988331e-05,
+        "predicted_undamped": 6.504275474977891e-07,
+        "predicted_damped": 2.515400493279907e-05
+      },
+      {
+        "k": 0.41981288240247744,
+        "measured_error": 1.957466482660486e-05,
+        "predicted_undamped": 6.313164004757139e-07,
+        "predicted_damped": 2.4414918944952953e-05
+      },
+      {
+        "k": 0.42601567391386724,
+        "measured_error": 1.9707453684292275e-05,
+        "predicted_undamped": 6.130662922944691e-07,
+        "predicted_damped": 2.3709131939188554e-05
+      },
+      {
+        "k": 0.4321733344832798,
+        "measured_error": 1.9861680391253245e-05,
+        "predicted_undamped": 5.957206575224896e-07,
+        "predicted_damped": 2.303832366193245e-05
+      },
+      {
+        "k": 0.43838218198274326,
+        "measured_error": 2.0056005950230826e-05,
+        "predicted_undamped": 5.789656611925514e-07,
+        "predicted_damped": 2.239035716365967e-05
+      },
+      {
+        "k": 0.44466883370177335,
+        "measured_error": 2.1435660817137325e-05,
+        "predicted_undamped": 5.627107493302983e-07,
+        "predicted_damped": 2.1761730447681416e-05
+      },
+      {
+        "k": 0.45090609332592674,
+        "measured_error": 2.265637998744019e-05,
+        "predicted_undamped": 5.472507756139403e-07,
+        "predicted_damped": 2.1163846399537623e-05
+      },
+      {
+        "k": 0.45708549935389203,
+        "measured_error": 2.3226913726470677e-05,
+        "predicted_undamped": 5.325540678867031e-07,
+        "predicted_damped": 2.059548016091658e-05
+      },
+      {
+        "k": 0.46328645762671233,
+        "measured_error": 2.2952632784178917e-05,
+        "predicted_undamped": 5.18393303987268e-07,
+        "predicted_damped": 2.0047840494747907e-05
+      },
+      {
+        "k": 0.4695121833700605,
+        "measured_error": 2.1928216726974092e-05,
+        "predicted_undamped": 5.047366740716071e-07,
+        "predicted_damped": 1.9519697217936418e-05
+      },
+      {
+        "k": 0.4757260834972048,
+        "measured_error": 1.9337560999366232e-05,
+        "predicted_undamped": 4.916371204248659e-07,
+        "predicted_damped": 1.9013097769135065e-05
+      },
+      {
+        "k": 0.48193811078778276,
+        "measured_error": 1.6836810281084524e-05,
+        "predicted_undamped": 4.790447140771559e-07,
+        "predicted_damped": 1.852611124372628e-05
+      },
+      {
+        "k": 0.488177209563447,
+        "measured_error": 1.4439089200291022e-05,
+        "predicted_undamped": 4.6687819684387513e-07,
+        "predicted_damped": 1.805559514138981e-05
+      },
+      {
+        "k": 0.4944174486362062,
+        "measured_error": 1.295912632248708e-05,
+        "predicted_undamped": 4.55167259920288e-07,
+        "predicted_damped": 1.7602697710650816e-05
+      },
+      {
+        "k": 0.5006594966235148,
+        "measured_error": 1.1943819020143742e-05,
+        "predicted_undamped": 4.438882788852684e-07,
+        "predicted_damped": 1.7166505323530573e-05
+      },
+      {
+        "k": 0.5068805465551401,
+        "measured_error": 1.1190298315866265e-05,
+        "predicted_undamped": 4.330592769252412e-07,
+        "predicted_damped": 1.6747714991282625e-05
+      },
+      {
+        "k": 0.513066088904835,
+        "measured_error": 1.0779630507773419e-05,
+        "predicted_undamped": 4.2268026624313047e-07,
+        "predicted_damped": 1.634632718583105e-05
+      },
+      {
+        "k": 0.5192422009365218,
+        "measured_error": 1.0473411601652494e-05,
+        "predicted_undamped": 4.126849488743396e-07,
+        "predicted_damped": 1.5959777963912818e-05
+      },
+      {
+        "k": 0.5254678105489192,
+        "measured_error": 1.03158215192245e-05,
+        "predicted_undamped": 4.0296410346172074e-07,
+        "predicted_damped": 1.5583843404559262e-05
+      },
+      {
+        "k": 0.5316994683292173,
+        "measured_error": 1.020988333433337e-05,
+        "predicted_undamped": 3.93573765644728e-07,
+        "predicted_damped": 1.5220690575811514e-05
+      },
+      {
+        "k": 0.5379153158329282,
+        "measured_error": 1.0004111495764967e-05,
+        "predicted_undamped": 3.8453048371494035e-07,
+        "predicted_damped": 1.4870959450268515e-05
+      },
+      {
+        "k": 0.5440953174740734,
+        "measured_error": 9.939115348855942e-06,
+        "predicted_undamped": 3.7584486187717045e-07,
+        "predicted_damped": 1.45350601246754e-05
+      },
+      {
+        "k": 0.5503041888959123,
+        "measured_error": 9.734021940266402e-06,
+        "predicted_undamped": 3.6741167867855717e-07,
+        "predicted_damped": 1.4208923366487375e-05
+      },
+      {
+        "k": 0.5565377401574344,
+        "measured_error": 9.634712798023415e-06,
+        "predicted_undamped": 3.592273162271585e-07,
+        "predicted_damped": 1.389240926085596e-05
+      },
+      {
+        "k": 0.5627508556377836,
+        "measured_error": 9.494365677764627e-06,
+        "predicted_undamped": 3.513389233862959e-07,
+        "predicted_damped": 1.3587341197250324e-05
+      },
+      {
+        "k": 0.568972961506984,
+        "measured_error": 9.430072502425446e-06,
+        "predicted_undamped": 3.436966800631783e-07,
+        "predicted_damped": 1.3291792481660288e-05
+      },
+      {
+        "k": 0.5751970288458516,
+        "measured_error": 9.427901096481506e-06,
+        "predicted_undamped": 3.362988065014953e-07,
+        "predicted_damped": 1.3005694285514263e-05
+      },
+      {
+        "k": 0.581437915793017,
+        "measured_error": 9.350171640054583e-06,
+        "predicted_undamped": 3.291181979330105e-07,
+        "predicted_damped": 1.2727998385260624e-05
+      },
+      {
+        "k": 0.5876164978686773,
+        "measured_error": 9.26868439965478e-06,
+        "predicted_undamped": 3.222334589231719e-07,
+        "predicted_damped": 1.2461744657722886e-05
+      },
+      {
+        "k": 0.5938388779569717,
+        "measured_error": 9.211479957138557e-06,
+        "predicted_undamped": 3.1551596568361365e-07,
+        "predicted_damped": 1.2201958831101717e-05
+      },
+      {
+        "k": 0.6000656750268323,
+        "measured_error": 9.168373803158936e-06,
+        "predicted_undamped": 3.090018106386848e-07,
+        "predicted_damped": 1.1950036708855325e-05
+      }
+    ]
+  }
+}

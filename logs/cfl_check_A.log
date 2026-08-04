@@ -1,0 +1,2 @@
+q_grid shape: (256, 256, 256, 3), grad_phi_ini_grid shape: (256, 256, 256, 3)
+[runA] saved pos_super: shape=(16777216, 3) std=577.431497 max=2012.595738

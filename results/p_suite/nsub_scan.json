@@ -1,0 +1,80 @@
+{
+  "config": {
+    "res_pm": 192,
+    "cs": 1.0,
+    "tau": 0.012566370614359173,
+    "n_p": 6
+  },
+  "results": [
+    {
+      "n_sub": 967,
+      "deta_worst": 2.7068665794973517,
+      "max_1-r": 2.467466596600687e-07,
+      "max_|Pratio-1|": 0.0006982765839109728,
+      "ghost_width_phys_Mpc_h": 2617.539982373939,
+      "ghost_width_cells": 502.5676766157963,
+      "deta_over_deta_max_cfl": 1.0001984949332465,
+      "status": "ok"
+    },
+    {
+      "n_sub": 480,
+      "deta_worst": 5.453208296612373,
+      "max_1-r": NaN,
+      "max_|Pratio-1|": NaN,
+      "ghost_width_phys_Mpc_h": 2617.539982373939,
+      "ghost_width_cells": 502.5676766157963,
+      "deta_over_deta_max_cfl": 2.0149832179176026,
+      "status": "FAILED: non-finite positions (numerical blowup)"
+    },
+    {
+      "n_sub": 240,
+      "deta_worst": 10.906416593224746,
+      "max_1-r": NaN,
+      "max_|Pratio-1|": NaN,
+      "ghost_width_phys_Mpc_h": 2617.539982373939,
+      "ghost_width_cells": 502.5676766157963,
+      "deta_over_deta_max_cfl": 4.029966435835205,
+      "status": "FAILED: non-finite positions (numerical blowup)"
+    },
+    {
+      "n_sub": 120,
+      "deta_worst": 21.81283318644949,
+      "max_1-r": NaN,
+      "max_|Pratio-1|": NaN,
+      "ghost_width_phys_Mpc_h": 2617.539982373939,
+      "ghost_width_cells": 502.5676766157963,
+      "deta_over_deta_max_cfl": 8.05993287167041,
+      "status": "FAILED: non-finite positions (numerical blowup)"
+    },
+    {
+      "n_sub": 60,
+      "deta_worst": 43.62566637289898,
+      "max_1-r": NaN,
+      "max_|Pratio-1|": NaN,
+      "ghost_width_phys_Mpc_h": 2617.539982373939,
+      "ghost_width_cells": 502.5676766157963,
+      "deta_over_deta_max_cfl": 16.11986574334082,
+      "status": "FAILED: non-finite positions (numerical blowup)"
+    },
+    {
+      "n_sub": 30,
+      "deta_worst": 87.25133274579797,
+      "max_1-r": NaN,
+      "max_|Pratio-1|": NaN,
+      "ghost_width_phys_Mpc_h": 2617.539982373939,
+      "ghost_width_cells": 502.5676766157963,
+      "deta_over_deta_max_cfl": 32.23973148668164,
+      "status": "FAILED: non-finite positions (numerical blowup)"
+    },
+    {
+      "n_sub": 15,
+      "deta_worst": 174.50266549159593,
+      "max_1-r": 1.1428330883111109,
+      "max_|Pratio-1|": 30.065038962155796,
+      "ghost_width_phys_Mpc_h": 2617.539982373939,
+      "ghost_width_cells": 502.5676766157963,
+      "deta_over_deta_max_cfl": 64.47946297336328,
+      "status": "ok"
+    }
+  ]
+}

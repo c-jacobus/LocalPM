@@ -1,0 +1,65 @@
+2026-08-02 15:23:50.800833: W external/xla/xla/tsl/framework/bfc_allocator.cc:501] Allocator (GPU_0_bfc) ran out of memory trying to allocate 3.00GiB (rounded to 3221225472)requested by op 
+2026-08-02 15:23:50.801120: W external/xla/xla/tsl/framework/bfc_allocator.cc:512] ***************__________________________________**********************___***********__*******_____*
+E0802 15:23:50.801143  136012 pjrt_stream_executor_client.cc:3077] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 3221225472 bytes. [tf-allocator-allocation-error='']
+q_grid shape: (256, 256, 256, 3), grad_phi_ini_grid shape: (256, 256, 256, 3)
+=== chunk (0,0,0) mono grad ===
+Traceback (most recent call last):
+  File "/home/users/jacobus/LocalPM/investigations/multichunk_grad_mono_one.py", line 51, in <module>
+    main()
+  File "/home/users/jacobus/LocalPM/investigations/multichunk_grad_mono_one.py", line 42, in main
+    g_mono, _ = jax.grad(scalar_mono_chunk, argnums=(0, 1))(
+  File "/home/users/jacobus/LocalPM/investigations/multichunk_grad_mono_one.py", line 21, in scalar_mono_chunk
+    out = run_no_split_checkpointed(cosmo, q_full, gp, gm, bwt.BOXSIZE_SUPER, bwt.RES_SUPER,
+  File "/home/users/jacobus/LocalPM/investigations/checkpointed_monolithic.py", line 34, in run_no_split_checkpointed
+    delta0 = scatter(mesh0, x, n_part_tot, res_pm, boxsize, dtype_num=dtype_num, worder=worder)
+  File "/home/groups/ophilcox/hyppm/DISCO-DJ/src/discodj/core/scatter_and_gather.py", line 482, in scatter
+    return scatter_or_gather(do_gather=False, mesh=mesh, positions=positions, n_part_tot=n_part_tot, res=res,
+  File "/home/groups/ophilcox/hyppm/DISCO-DJ/src/discodj/core/scatter_and_gather.py", line 128, in scatter_or_gather
+    return scatter_jax_for_bwd(params, mesh, positions, weight)
+  File "/home/groups/ophilcox/hyppm/DISCO-DJ/src/discodj/core/scatter_and_gather.py", line 198, in scatter_fwd
+    return scatter_or_gather_core(False, *params, mesh, positions, weight), (mesh, positions, weight)
+  File "/home/groups/ophilcox/hyppm/DISCO-DJ/src/discodj/core/scatter_and_gather.py", line 451, in scatter_or_gather_core
+    out = scan_fct(loop_body,
+  File "/home/groups/ophilcox/hyppm/DISCO-DJ/src/discodj/core/scatter_and_gather.py", line 333, in loop_body
+    kernel = compute_kernel(pos, neighbor_coords)
+  File "/home/groups/ophilcox/hyppm/DISCO-DJ/src/discodj/core/scatter_and_gather.py", line 281, in compute_kernel
+    return np.prod(kernel_func(abs_diff), axis=-1)
+  File "/home/groups/ophilcox/hyppm/DISCO-DJ/src/discodj/core/scatter_and_gather.py", line 59, in cic_kernel
+    return np.where(abs_diff > 1.0, 0.0, 1 - abs_diff)
+  File "/home/groups/ophilcox/hyppm/venv/lib/python3.12/site-packages/jax/_src/numpy/lax_numpy.py", line 2858, in where
+    return util._where(condition, x, y)
+jax._src.source_info_util.JaxStackTraceBeforeTransformation: jaxlib.xla_extension.XlaRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 3221225472 bytes.
+
+The preceding stack trace is the source of the JAX operation that, once transformed by JAX, triggered the following exception.
+
+--------------------
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/users/jacobus/LocalPM/investigations/multichunk_grad_mono_one.py", line 51, in <module>
+    main()
+  File "/home/users/jacobus/LocalPM/investigations/multichunk_grad_mono_one.py", line 42, in main
+    g_mono, _ = jax.grad(scalar_mono_chunk, argnums=(0, 1))(
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/jacobus/LocalPM/investigations/multichunk_grad_mono_one.py", line 21, in scalar_mono_chunk
+    out = run_no_split_checkpointed(cosmo, q_full, gp, gm, bwt.BOXSIZE_SUPER, bwt.RES_SUPER,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/jacobus/LocalPM/investigations/checkpointed_monolithic.py", line 34, in run_no_split_checkpointed
+    delta0 = scatter(mesh0, x, n_part_tot, res_pm, boxsize, dtype_num=dtype_num, worder=worder)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/groups/ophilcox/hyppm/DISCO-DJ/src/discodj/core/scatter_and_gather.py", line 482, in scatter
+    return scatter_or_gather(do_gather=False, mesh=mesh, positions=positions, n_part_tot=n_part_tot, res=res,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/groups/ophilcox/hyppm/DISCO-DJ/src/discodj/core/scatter_and_gather.py", line 128, in scatter_or_gather
+    return scatter_jax_for_bwd(params, mesh, positions, weight)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/groups/ophilcox/hyppm/DISCO-DJ/src/discodj/core/scatter_and_gather.py", line 198, in scatter_fwd
+    return scatter_or_gather_core(False, *params, mesh, positions, weight), (mesh, positions, weight)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/groups/ophilcox/hyppm/DISCO-DJ/src/discodj/core/scatter_and_gather.py", line 451, in scatter_or_gather_core
+    out = scan_fct(loop_body,
+          ^^^^^^^^^^^^^^^^^^^
+jaxlib.xla_extension.XlaRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 3221225472 bytes.
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.

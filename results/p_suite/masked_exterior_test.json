@@ -1,0 +1,15 @@
+{
+  "config": {
+    "b_list": [
+      100.0
+    ]
+  },
+  "results": {
+    "100.0": {
+      "homogeneous_no_ext": 0.18044635034825873,
+      "homogeneous_plus_masked_ext": 0.13854965416203188,
+      "dynamic_2lpt_no_ext (original best)": 0.10460980398279575,
+      "dynamic_2lpt_plus_masked_ext": 0.19325307474911882
+    }
+  }
+}

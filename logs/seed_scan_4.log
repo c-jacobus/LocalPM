@@ -1,0 +1,11 @@
+=== seed 4: monolithic reference ===
+=== seed 4: chunk (0,0,0) ===
+=== seed 4: chunk (0,0,1) ===
+=== seed 4: chunk (0,1,0) ===
+=== seed 4: chunk (0,1,1) ===
+=== seed 4: chunk (1,0,0) ===
+=== seed 4: chunk (1,0,1) ===
+=== seed 4: chunk (1,1,0) ===
+=== seed 4: chunk (1,1,1) ===
+
+seed 4 summary: rel_rms=0.1086  max(1-r)=0.00110  max|amp-1|=0.00330  seam_ratio=1.3741  even/odd=0.9241

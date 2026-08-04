@@ -1,0 +1,103 @@
+[1m========================================================== test session starts ==========================================================[0m
+platform linux -- Python 3.12.1, pytest-9.1.1, pluggy-1.6.0 -- /home/groups/ophilcox/hyppm/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/users/jacobus/LocalPM
+configfile: pyproject.toml
+plugins: jaxtyping-0.3.11
+[1mcollecting ... [0mcollected 1 item
+
+tests/test_e_crosscorr.py::test_field_level_accuracy [31mFAILED[0m
+
+=============================================================== FAILURES ================================================================
+[31m[1m_______________________________________________________ test_field_level_accuracy _______________________________________________________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_field_level_accuracy[39;49;00m():[90m[39;49;00m
+        dj = _build_dj()[90m[39;49;00m
+        cosmo = dj.cosmo[90m[39;49;00m
+        q = jnp.asarray(dj.q).reshape(-[94m1[39;49;00m, [94m3[39;49;00m)[90m[39;49;00m
+        grad_phi_ini, grad_inv_mu2 = forcesplit.extract_kernels(dj._lpt.psi)[90m[39;49;00m
+        grad_phi_ini = jnp.asarray(grad_phi_ini).reshape(-[94m1[39;49;00m, [94m3[39;49;00m)[90m[39;49;00m
+        grad_inv_mu2 = jnp.asarray(grad_inv_mu2).reshape(-[94m1[39;49;00m, [94m3[39;49;00m)[90m[39;49;00m
+        n_part_tot = q.shape[[94m0[39;49;00m][90m[39;49;00m
+    [90m[39;49;00m
+        [90m# --- hyppm split-force BullFrog: production path, normal SPLIT mode (force_kernels=None) ---[39;49;00m[90m[39;49;00m
+        out_ours = driver.run(cosmo, q, grad_phi_ini, grad_inv_mu2, BOXSIZE, RES_PM, A_INI, A_END, N_P,[90m[39;49;00m
+                              CS, k_split=K_SPLIT_PREDICTED, safety=[94m0.9[39;49;00m, dtype_num=[94m64[39;49;00m, worder=[94m2[39;49;00m)[90m[39;49;00m
+        pos_ours = jnp.asarray(out_ours[[33m"[39;49;00m[33mpos[39;49;00m[33m"[39;49;00m]).reshape(-[94m1[39;49;00m, [94m3[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+        [90m# --- DISCO-DJ's own reference: unsplit FFT BullFrog at matched N_p (same a_ini/a_end/N_p[39;49;00m[90m[39;49;00m
+        [90m# schedule, same ICs -- see _build_dj docstring) ---[39;49;00m[90m[39;49;00m
+        X_final, P_final, a_final = dj.run_nbody([90m[39;49;00m
+            a_ini=A_INI, a_end=A_END, n_steps=N_P, time_var=[33m"[39;49;00m[33mD[39;49;00m[33m"[39;49;00m, stepper=[33m"[39;49;00m[33mbullfrog[39;49;00m[33m"[39;49;00m, method=[33m"[39;49;00m[33mpm[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            res_pm=RES_PM, antialias=[94m0[39;49;00m, grad_kernel_order=[94m4[39;49;00m, laplace_kernel_order=[94m0[39;49;00m, worder=[94m2[39;49;00m,[90m[39;49;00m
+            deconvolve=[94mFalse[39;49;00m, nlpt_order_ics=[94m2[39;49;00m, exact_growth=[94mTrue[39;49;00m, convert_to_numpy=[94mFalse[39;49;00m)[90m[39;49;00m
+        pos_fft = jnp.asarray(X_final).reshape(-[94m1[39;49;00m, [94m3[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+        [90m# --- Build final CIC density on the common mesh (res_pm) for both methods ---[39;49;00m[90m[39;49;00m
+        mesh0 = jnp.zeros((RES_PM,) * [94m3[39;49;00m, dtype=jnp.float64)[90m[39;49;00m
+        delta_ours = onp.asarray(scatter(mesh0, pos_ours, n_part_tot, RES_PM, BOXSIZE, dtype_num=[94m64[39;49;00m, worder=[94m2[39;49;00m))[90m[39;49;00m
+        delta_fft = onp.asarray(scatter(mesh0, pos_fft, n_part_tot, RES_PM, BOXSIZE, dtype_num=[94m64[39;49;00m, worder=[94m2[39;49;00m))[90m[39;49;00m
+    [90m[39;49;00m
+        k_r, r_k, n_modes_r = diagnostics.cross_correlation_coefficient(delta_ours, delta_fft, BOXSIZE)[90m[39;49;00m
+    [90m[39;49;00m
+        [90m# Literal DESIGN.md quantity: P/P_FFT (plain power ratio), NOT[39;49;00m[90m[39;49;00m
+        [90m# diagnostics.transfer_function's sqrt(P/P_ref) -- see module docstring.[39;49;00m[90m[39;49;00m
+        k_t, p_ours, n_modes_t = diagnostics.power_spectrum(delta_ours, BOXSIZE)[90m[39;49;00m
+        _, p_fft, _ = diagnostics.power_spectrum(delta_fft, BOXSIZE)[90m[39;49;00m
+        [94mwith[39;49;00m onp.errstate(divide=[33m"[39;49;00m[33mignore[39;49;00m[33m"[39;49;00m, invalid=[33m"[39;49;00m[33mignore[39;49;00m[33m"[39;49;00m):[90m[39;49;00m
+            t_k = p_ours / p_fft[90m[39;49;00m
+    [90m[39;49;00m
+        [90m# --- Pass condition 1: 1 - r(k) < 1e-3 for all k < k_split ---[39;49;00m[90m[39;49;00m
+        low_k_r = (n_modes_r > [94m0[39;49;00m) & (k_r < K_SPLIT_PREDICTED)[90m[39;49;00m
+        one_minus_r_low_k = [94m1.0[39;49;00m - r_k[low_k_r][90m[39;49;00m
+        max_one_minus_r_low_k = [96mfloat[39;49;00m(onp.max(one_minus_r_low_k)) [94mif[39;49;00m onp.any(low_k_r) [94melse[39;49;00m [96mfloat[39;49;00m([33m"[39;49;00m[33mnan[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        cond1 = [96mbool[39;49;00m(onp.any(low_k_r)) [95mand[39;49;00m [96mbool[39;49;00m(onp.all(one_minus_r_low_k < [94m1e-3[39;49;00m))[90m[39;49;00m
+    [90m[39;49;00m
+        [90m# --- Pass condition 2: 1 - r(k) < 1e-2 at k = k_Nyquist / 2 (nearest populated bin) ---[39;49;00m[90m[39;49;00m
+        idx_half_nyq = _nearest_valid(k_r, n_modes_r, K_HALF_NYQUIST)[90m[39;49;00m
+        k_at_half_nyq = [96mfloat[39;49;00m(k_r[idx_half_nyq])[90m[39;49;00m
+        r_at_half_nyq = [96mfloat[39;49;00m(r_k[idx_half_nyq])[90m[39;49;00m
+        one_minus_r_half_nyq = [94m1.0[39;49;00m - r_at_half_nyq[90m[39;49;00m
+        cond2 = one_minus_r_half_nyq < [94m1e-2[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        [90m# --- Pass condition 3: |P/P_FFT - 1| < 0.01 for all k < k_split (literal ratio, not sqrt) ---[39;49;00m[90m[39;49;00m
+        low_k_t = (n_modes_t > [94m0[39;49;00m) & (k_t < K_SPLIT_PREDICTED)[90m[39;49;00m
+        t_dev_low_k = onp.abs(t_k[low_k_t] - [94m1.0[39;49;00m)[90m[39;49;00m
+        max_t_dev_low_k = [96mfloat[39;49;00m(onp.max(t_dev_low_k)) [94mif[39;49;00m onp.any(low_k_t) [94melse[39;49;00m [96mfloat[39;49;00m([33m"[39;49;00m[33mnan[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        cond3 = [96mbool[39;49;00m(onp.any(low_k_t)) [95mand[39;49;00m [96mbool[39;49;00m(onp.all(t_dev_low_k < [94m0.01[39;49;00m))[90m[39;49;00m
+    [90m[39;49;00m
+        passed = cond1 [95mand[39;49;00m cond2 [95mand[39;49;00m cond3[90m[39;49;00m
+    [90m[39;49;00m
+        result = {[90m[39;49;00m
+            [33m"[39;49;00m[33mgate[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mE[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            [33m"[39;49;00m[33mres[39;49;00m[33m"[39;49;00m: RES, [33m"[39;49;00m[33mres_pm[39;49;00m[33m"[39;49;00m: RES_PM, [33m"[39;49;00m[33mboxsize[39;49;00m[33m"[39;49;00m: BOXSIZE,[90m[39;49;00m
+            [33m"[39;49;00m[33mz_init[39;49;00m[33m"[39;49;00m: Z_INIT, [33m"[39;49;00m[33ma_ini[39;49;00m[33m"[39;49;00m: A_INI, [33m"[39;49;00m[33ma_end[39;49;00m[33m"[39;49;00m: A_END, [33m"[39;49;00m[33mn_p[39;49;00m[33m"[39;49;00m: N_P, [33m"[39;49;00m[33mcs[39;49;00m[33m"[39;49;00m: CS,[90m[39;49;00m
+            [33m"[39;49;00m[33mk_split_predicted[39;49;00m[33m"[39;49;00m: [96mfloat[39;49;00m(K_SPLIT_PREDICTED),[90m[39;49;00m
+            [33m"[39;49;00m[33mk_nyquist[39;49;00m[33m"[39;49;00m: [96mfloat[39;49;00m(K_NYQUIST), [33m"[39;49;00m[33mk_half_nyquist[39;49;00m[33m"[39;49;00m: [96mfloat[39;49;00m(K_HALF_NYQUIST),[90m[39;49;00m
+            [33m"[39;49;00m[33mk_r[39;49;00m[33m"[39;49;00m: k_r.tolist(), [33m"[39;49;00m[33mr_k[39;49;00m[33m"[39;49;00m: r_k.tolist(), [33m"[39;49;00m[33mn_modes_r[39;49;00m[33m"[39;49;00m: n_modes_r.tolist(),[90m[39;49;00m
+            [33m"[39;49;00m[33mk_t[39;49;00m[33m"[39;49;00m: k_t.tolist(), [33m"[39;49;00m[33mt_k[39;49;00m[33m"[39;49;00m: t_k.tolist(), [33m"[39;49;00m[33mn_modes_t[39;49;00m[33m"[39;49;00m: n_modes_t.tolist(),[90m[39;49;00m
+            [33m"[39;49;00m[33mmax_one_minus_r_low_k[39;49;00m[33m"[39;49;00m: max_one_minus_r_low_k,[90m[39;49;00m
+            [33m"[39;49;00m[33mk_at_half_nyquist_bin[39;49;00m[33m"[39;49;00m: k_at_half_nyq,[90m[39;49;00m
+            [33m"[39;49;00m[33mr_at_half_nyquist[39;49;00m[33m"[39;49;00m: r_at_half_nyq,[90m[39;49;00m
+            [33m"[39;49;00m[33mone_minus_r_at_half_nyquist[39;49;00m[33m"[39;49;00m: one_minus_r_half_nyq,[90m[39;49;00m
+            [33m"[39;49;00m[33mmax_abs_transfer_dev_low_k[39;49;00m[33m"[39;49;00m: max_t_dev_low_k,[90m[39;49;00m
+            [33m"[39;49;00m[33mcond1_r_low_k_pass[39;49;00m[33m"[39;49;00m: cond1,[90m[39;49;00m
+            [33m"[39;49;00m[33mcond2_r_half_nyquist_pass[39;49;00m[33m"[39;49;00m: cond2,[90m[39;49;00m
+            [33m"[39;49;00m[33mcond3_transfer_low_k_pass[39;49;00m[33m"[39;49;00m: cond3,[90m[39;49;00m
+            [33m"[39;49;00m[33mpass[39;49;00m[33m"[39;49;00m: [96mbool[39;49;00m(passed),[90m[39;49;00m
+        }[90m[39;49;00m
+    [90m[39;49;00m
+        OUT_DIR.mkdir(parents=[94mTrue[39;49;00m, exist_ok=[94mTrue[39;49;00m)[90m[39;49;00m
+        [94mwith[39;49;00m [96mopen[39;49;00m(OUT_DIR / [33m"[39;49;00m[33mgate_e.json[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mw[39;49;00m[33m"[39;49;00m) [94mas[39;49;00m f:[90m[39;49;00m
+            json.dump(result, f, indent=[94m2[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+>       [94massert[39;49;00m cond1, ([33mf[39;49;00m[33m"[39;49;00m[33m1 - r(k) reached [39;49;00m[33m{[39;49;00mmax_one_minus_r_low_k[33m}[39;49;00m[33m for some k < k_split = [39;49;00m[33m"[39;49;00m[90m[39;49;00m
+                       [33mf[39;49;00m[33m"[39;49;00m[33m{[39;49;00mK_SPLIT_PREDICTED[33m}[39;49;00m[33m (must be < 1e-3)[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+[1m[31mE       AssertionError: 1 - r(k) reached 0.002067654357724158 for some k < k_split = 0.10006922855944561 (must be < 1e-3)[0m
+[1m[31mE       assert False[0m
+
+[1m[31mtests/test_e_crosscorr.py[0m:210: AssertionError
+[36m[1m======================================================== short test summary info ========================================================[0m
+[31mFAILED[0m tests/test_e_crosscorr.py::[1mtest_field_level_accuracy[0m - AssertionError: 1 - r(k) reached 0.002067654357724158 for some k < k_split = 0.10006922855944561 (must be < 1e-3)
+[31m========================================================== [31m[1m1 failed[0m[31m in 49.82s[0m[31m ===========================================================[0m
+EXIT=1

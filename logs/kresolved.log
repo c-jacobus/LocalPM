@@ -1,0 +1,27 @@
+q_grid shape: (256, 256, 256, 3), grad_phi_ini_grid shape: (256, 256, 256, 3)
+=== tiled grad (checkpointed) ===
+=== monolithic grad (checkpointed) ===
+
+[real-space, for reference] exterior corr=0.7958 std_ratio=1.2299  (rel_rms^2 should equal std_ratio^2 - 2*corr*std_ratio + 1 = 0.5552)
+
+||grad_mono_ext|| = 5.658855e-01   ||grad_mono_int|| = 1.663147e+02   ratio = 0.0034
+
+k-resolved r(k), FULL (unmasked) gradient field, k<0.1:
+  k=0.0113 (n=1380)  r=0.9954  amp_ratio=0.9826
+  k=0.0224 (n=6948)  r=0.9921  amp_ratio=0.9978
+  k=0.0341 (n=16536)  r=0.9945  amp_ratio=1.0003
+  k=0.0461 (n=30972)  r=0.9955  amp_ratio=0.9989
+  k=0.0581 (n=48828)  r=0.9960  amp_ratio=1.0008
+  k=0.0701 (n=71436)  r=0.9963  amp_ratio=1.0000
+  k=0.0821 (n=99630)  r=0.9962  amp_ratio=1.0032
+  k=0.0942 (n=129396)  r=0.9959  amp_ratio=0.9999
+
+k-resolved r(k), EXTERIOR-MASKED field (leakage caveat: masking a ~22%-of-volume cavity), k<0.1:
+  k=0.0113 (n=1380)  r=0.9325  amp_ratio=1.3423
+  k=0.0224 (n=6948)  r=0.9029  amp_ratio=1.3023
+  k=0.0341 (n=16536)  r=0.8692  amp_ratio=1.2923
+  k=0.0461 (n=30972)  r=0.8196  amp_ratio=1.2334
+  k=0.0581 (n=48828)  r=0.7012  amp_ratio=1.1539
+  k=0.0701 (n=71436)  r=0.6153  amp_ratio=1.0516
+  k=0.0821 (n=99630)  r=0.3982  amp_ratio=0.7496
+  k=0.0942 (n=129396)  r=0.4289  amp_ratio=0.8460

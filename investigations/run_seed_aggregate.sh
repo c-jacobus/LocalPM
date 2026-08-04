@@ -1,0 +1,7 @@
+#!/bin/bash
+module --force purge >/dev/null 2>&1
+ml devel python/3.12.1 >/dev/null 2>&1
+unset PYTHONPATH
+source /home/groups/ophilcox/hyppm/venv/bin/activate
+cd /home/users/jacobus/LocalPM/investigations
+exec python3 multi_chunk_seed_scan_aggregate.py

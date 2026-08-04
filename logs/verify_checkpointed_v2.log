@@ -1,0 +1,5 @@
+q_grid shape: (256, 256, 256, 3), grad_phi_ini_grid shape: (256, 256, 256, 3)
+refactor WITHOUT checkpoint vs original: max|diff| = 8.858915e-07 (relative: 5.078128e-13)
+shapes: orig=(3652264, 3) ckpt=(3652264, 3)
+n_part: orig=3652264 ckpt=3652264  boxsize: orig=1203.125 ckpt=1203.125  res: orig=154 ckpt=154
+refactor WITH checkpoint vs original: max|pos_orig - pos_ckpt| = 2.941233e-07 (relative: 1.685981e-13)

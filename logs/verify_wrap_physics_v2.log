@@ -1,0 +1,6 @@
+q_grid shape: (256, 256, 256, 3), grad_phi_ini_grid shape: (256, 256, 256, 3)
+=== (a) rolled-grid + original function ===
+=== (b) unrolled grid + generalized wraparound function ===
+shapes: a=(3652264, 3) b=(3652264, 3)
+n_part: a=3652264 b=3652264  boxsize: a=1203.125 b=1203.125  res: a=154 b=154
+max|pos_a - pos_b| = 9.234933e+05  (relative: 1.002229e+00)

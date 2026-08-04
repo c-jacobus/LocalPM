@@ -1,0 +1,70 @@
+# HYP-PM
+
+Hyperbolic residual gravity solver built on DISCO-DJ. See DESIGN.md for full spec.
+
+## Non-negotiables
+- Static regular mesh only. Never add mesh deformation, metrics, or limiters.
+- Force is always split: analytic 2LPT long-range + hyperbolic residual.
+  Never feed BullFrog an unsplit retarded force (breaks ZA consistency).
+- CIC deposition only. Never use NUFFT -- it is a global spectral op.
+- No dark energy, no second field, no lightcone, no multi-GPU in Trial 1.
+- Field solver must stay bit-reversible: every `step` needs a `step_inverse`.
+- The hyperbolic residual force (`forcesplit.hyperbolic_acceleration`) uses a LOCAL
+  central-difference gradient of phi_res, never an FFT/spectral derivative -- that would
+  reintroduce the global operation the whole design is trying to avoid. The only sanctioned
+  FFT anywhere in the solve path is the one-off initial warm start (`driver.fft_poisson_solve`,
+  called once at t_i); DISCO-DJ's FFT Poisson solve is otherwise used only as an offline
+  reference in Gates C and E.
+- Never use DISCO-DJ's internal "superconformal time" (`Cosmology.compute_superconft` /
+  `a_to_superconft` / `superconft_to_a`) for the field solve's CFL bookkeeping -- it is a
+  differently-normalized time variable used only for the growth-ODE integration, with
+  integrand 1/(E(a) a^3), not the physical conformal time's 1/(E(a) a^2). Use
+  `driver.conformal_time_increments` instead.
+- 2LPT kernels must come from `dj.with_lpt(n_order=2, exact_growth=True)`, read directly as
+  `dj._lpt.psi["psi_1"]` / `["psi_2_ex"]` (bare, time-independent). The non-exact-growth
+  `psi["psi_2"]` already has the -3/7 EdS coefficient folded in -- pairing it with `D2plus(a)`
+  would silently double-apply that factor.
+
+## Conventions
+- Comoving units, conformal time eta in h^-1 Mpc, c = 1, DISCO-DJ normalisation grad^2 phi = delta.
+- float64 for gates (JAX_ENABLE_X64=1), float32 only for timing benchmarks.
+- Field solver functions are pure and jit/scan-able. No global state.
+- Outputs go to $HYPPM_OUT. Gate results are committed as JSON, not left on $SCRATCH.
+
+## Environment
+- Source (this repo: hyppm/, tests/, slurm/, DESIGN.md, CLAUDE.md) lives at $HOME/LocalPM.
+- The venv and the DISCO-DJ clone (heavy: CUDA wheels, a native extension) live at
+  $GROUP_HOME/hyppm/venv and $GROUP_HOME/hyppm/DISCO-DJ -- kept off $HOME deliberately (15GB
+  quota; DISCO-DJ + JAX CUDA wheels are large). hyppm itself is pip-installed editable FROM
+  $HOME/LocalPM (`pip install -e $HOME/LocalPM`), so edits here take effect immediately.
+- Required modules: `ml devel python/3.12.1 cmake/3.31.4`, `ml math gsl/2.8 openblas/0.3.28`,
+  `ml load gcc/14.2.0`. DISCO-DJ requires Python >= 3.10 and a native pybind11/scikit-build-core
+  extension (GSL + a C++ compiler); scipy (a JAX dependency) has no manylinux wheel compatible
+  with Sherlock's glibc 2.17, so it must build from source against the OpenBLAS module above --
+  without `openblas` loaded, the scipy build fails at the meson configure step.
+- Activate with `source $GROUP_HOME/hyppm/venv/bin/activate` after loading the modules above, or
+  just `source slurm/activate.sh` (does both plus sets `HYPPM_OUT`/`JAX_ENABLE_X64`).
+- `jax[cuda12]` must stay pinned to `==0.5.3` (glibc 2.17 constraint) -- installing `diffrax` or
+  `discodj` afterward silently upgrades it via their own unpinned `jax` dependency. Re-run
+  `pip install "jax[cuda12]==0.5.3" --extra-index-url https://pypi.nvidia.com/` as the LAST setup
+  step and verify `jax.devices()` shows a `CudaDevice`, not just that import succeeds. See
+  RESULTS.md's Environment section for the full story (scipy/OpenBLAS, cudnn wheel-stub, etc).
+
+## Workflow
+- Never run compute on the login node. Use `sh_dev` or `sbatch slurm/gate.sbatch`.
+- Each gate is a standalone pytest that writes a JSON result file to `$HYPPM_OUT`.
+- Do not start a gate until the previous one has a committed PASS.
+
+## Known issues (see RESULTS.md for full investigation writeups)
+- Gate B's own comparison formula in DESIGN.md, `(H/(cs k))^2`, is INCOMPLETE: it omits the
+  damping term's contribution to the retardation error. The correct formula is
+  `(H^2 + tau*H)/(cs k)^2`; since `tau = 2 cs k_split` is typically 10-90x larger than `H` (in
+  these units) across this project's cs range, the damping term dominates the error budget.
+  Confirmed via a decoupled field-solve-only test and a tau=0 ablation (RESULTS.md, "Gate B: root
+  cause confirmed"). This is a documentation issue upstream, not a bug in `hyperbolic.py`.
+- Gate E's `P/P_FFT` discrepancy (up to 17% at the fiducial res_pm=130) is CIC aliasing from the
+  field-mesh/particle-grid resolution gap, not a force-accuracy defect -- damping and
+  `grad_kernel_order` were both tested directly and ruled out. At an intermediate `res_pm=192`,
+  Gate E's r(k) and P/P_FFT conditions both pass outright (RESULTS.md, "Gate E: root cause
+  confirmed"). `res_pm=130` remains the fiducial default (set by the field solve's CFL, not tuned
+  for this comparison) -- this is a diagnostic finding, not a proposed config change.

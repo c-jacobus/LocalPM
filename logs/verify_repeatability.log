@@ -1,0 +1,3 @@
+q_grid shape: (256, 256, 256, 3), grad_phi_ini_grid shape: (256, 256, 256, 3)
+max|pos1 - pos2| (same function, same process, called twice) = 1.491735e-08
+relative to max|pos|: 1.290179e-14

@@ -1,0 +1,19 @@
+{
+  "tag": "128",
+  "res_super": 128,
+  "boxsize_super": 1000.0,
+  "dx": 7.8125,
+  "res_sub_core": 64,
+  "buf_cells": 13,
+  "near_seam_cells": 3,
+  "interior_margin_cells": 20,
+  "rel_rms": 0.10648187847911227,
+  "max_1mr_science_band": 0.001039077340646788,
+  "max_ampdev_science_band": 0.0018499834429281936,
+  "rms_near_seam": 0.09453354291314595,
+  "rms_deep_interior": 0.05950402386846686,
+  "rms_overall": 0.07032974877664774,
+  "seam_ratio": 1.5886916004556524,
+  "even_odd_power_ratio": 1.0034100036072653,
+  "wall_time_s": 253.92657113075256
+}

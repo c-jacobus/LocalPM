@@ -1,0 +1,22 @@
+q_grid shape: (256, 256, 256, 3), grad_phi_ini_grid shape: (256, 256, 256, 3)
+b=100.0, buf_cells=13, core+buffer=[51:205)^3, bump region x=slice(206, 222, None) (outside hi_cb=205), eps=0.002
+max abs bump magnitude in grad_phi_ini: 4.283875e-02
+=== monolithic, eps=0 (also serves as numerical warm-up; recomputed fresh each run -- see module docstring) ===
+=== monolithic, eps=0.002 ===
+diff_mono: std=1.963565e-06  max|.|=4.760978e-04
+=== tiled, eps=0 (recomputed fresh each run) ===
+=== tiled, eps=0.002 ===
+diff_tiled: std=3.504164e-05  max|.|=9.694775e-03
+
+rel_rms(diff_tiled vs diff_mono) = 17.8743
+k-binned JVP comparison (diff_tiled vs diff_mono), science band:
+  k=0.0133 (n= 92)  1-r=0.81135  amp_ratio=33.3022
+  k=0.0249 (n=368)  1-r=0.79907  amp_ratio=67.1674
+  k=0.0365 (n=752)  1-r=0.83253  amp_ratio=76.8293
+  k=0.0477 (n=1304)  1-r=0.85440  amp_ratio=73.9873
+  k=0.0594 (n=2108)  1-r=0.93392  amp_ratio=64.1560
+  k=0.0710 (n=2896)  1-r=0.94468  amp_ratio=61.2875
+  k=0.0826 (n=4112)  1-r=0.98023  amp_ratio=52.6716
+  k=0.0944 (n=5246)  1-r=0.98718  amp_ratio=46.2436
+--> max(1-r) k<0.1: 0.98718   max|amp_ratio-1| k<0.1: 75.82934
+wrote /home/users/jacobus/LocalPM/results/p_suite/jvp_exterior_test_eps0.002.json

@@ -1,0 +1,11 @@
+{
+  "gate": "A",
+  "n": 8,
+  "dx": 7.6923076923076925,
+  "asymmetry_inf_norm": 0.0,
+  "lambda_max": -2.7755575615628914e-17,
+  "lambda_min": -0.20280000000000042,
+  "lambda_max_analytic": 0.2028,
+  "lambda_min_analytic": -0.2028,
+  "pass": true
+}

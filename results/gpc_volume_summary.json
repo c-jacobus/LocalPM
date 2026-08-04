@@ -1,0 +1,19 @@
+{
+  "res": 256,
+  "res_pm": 192,
+  "res_viz": 256,
+  "boxsize": 1000.0,
+  "z_init": 49.0,
+  "n_p": 6,
+  "cs": 0.03333333333333333,
+  "n_part_tot": 16777216,
+  "final_a_ours": 1.0,
+  "final_a_fft": 1.0,
+  "slice_thickness_cells": 4,
+  "slice_mid_index": 128,
+  "residual_std": 0.43633511665386243,
+  "residual_max_abs": 24.5639662394074,
+  "delta_ours_std": 1.2407973513030732,
+  "delta_fft_std": 1.1195935385037596,
+  "wall_time_s": 75.59906888008118
+}

@@ -1,0 +1,39 @@
+[wraparound indexing check] max|diff| = 0.000000e+00 (expect exactly 0.0)
+PASS: wraparound indexing is correct.
+q_grid shape: (256, 256, 256, 3), grad_phi_ini_grid shape: (256, 256, 256, 3)
+Traceback (most recent call last):
+  File "/home/users/jacobus/LocalPM/investigations/verify_multi_chunk_general.py", line 55, in <module>
+    check_physics_nonwrapping()
+  File "/home/users/jacobus/LocalPM/investigations/verify_multi_chunk_general.py", line 40, in check_physics_nonwrapping
+    pos_gen, n_gen, boxsize_gen, res_gen = run_open_buffered_subbox_general(
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/jacobus/LocalPM/investigations/multi_chunk_tiling.py", line 119, in run_open_buffered_subbox_general
+    lphi = bwt.apply_laplacian_open_xyz(phi, bwt.DX, ghosts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/jacobus/LocalPM/investigations/buffer_width_test.py", line 120, in apply_laplacian_open_xyz
+    phi_zm1 = jnp.concatenate([ghosts["z_lo"][:, :, None], phi[:, :, :-1]], axis=2)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/groups/ophilcox/hyppm/venv/lib/python3.12/site-packages/jax/_src/numpy/lax_numpy.py", line 4653, in concatenate
+    arrays_out = [lax.concatenate(arrays_out[i:i+k], axis)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/groups/ophilcox/hyppm/venv/lib/python3.12/site-packages/jax/_src/lax/lax.py", line 1884, in concatenate
+    return concatenate_p.bind(*operands, dimension=dimension)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/groups/ophilcox/hyppm/venv/lib/python3.12/site-packages/jax/_src/core.py", line 502, in bind
+    return self._true_bind(*args, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/groups/ophilcox/hyppm/venv/lib/python3.12/site-packages/jax/_src/core.py", line 520, in _true_bind
+    return self.bind_with_trace(prev_trace, args, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/groups/ophilcox/hyppm/venv/lib/python3.12/site-packages/jax/_src/core.py", line 525, in bind_with_trace
+    return trace.process_primitive(self, args, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/groups/ophilcox/hyppm/venv/lib/python3.12/site-packages/jax/_src/core.py", line 1029, in process_primitive
+    return primitive.impl(*args, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/groups/ophilcox/hyppm/venv/lib/python3.12/site-packages/jax/_src/dispatch.py", line 88, in apply_primitive
+    outs = fun(*args)
+           ^^^^^^^^^^
+TypeError: Cannot concatenate arrays with shapes that differ in dimensions other than the one being concatenated: concatenating along dimension 2 for shapes (180, 256, 1), (180, 180, 179).
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.

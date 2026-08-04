@@ -1,0 +1,21 @@
+q_grid shape: (256, 256, 256, 3), grad_phi_ini_grid shape: (256, 256, 256, 3)
+=== tiled grad ===
+Traceback (most recent call last):
+  File "/home/users/jacobus/LocalPM/investigations/test_one_chunk_grad_memory.py", line 56, in <module>
+    main()
+  File "/home/users/jacobus/LocalPM/investigations/test_one_chunk_grad_memory.py", line 42, in main
+    g_tiled, _ = jax.grad(scalar_tiled_chunk, argnums=(0, 1))(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/jacobus/LocalPM/investigations/test_one_chunk_grad_memory.py", line 26, in scalar_tiled_chunk
+    pos_c, n_part_c, boxsize_c, res_c = run_open_buffered_subbox_general_checkpointed(
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/jacobus/LocalPM/investigations/checkpointed_multi_chunk.py", line 20, in run_open_buffered_subbox_general_checkpointed
+    q_local, grad_phi_ini_local, grad_inv_mu2_local = extract_cube_general(
+                                                      ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/jacobus/LocalPM/investigations/multi_chunk_tiling.py", line 83, in extract_cube_general
+    gp_np = onp.asarray(grad_phi_ini_grid)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax.errors.TracerArrayConversionError: The numpy.ndarray conversion method __array__() was called on traced array with shape float64[256,256,256,3]
+See https://jax.readthedocs.io/en/latest/errors.html#jax.errors.TracerArrayConversionError
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.

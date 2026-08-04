@@ -1,0 +1,240 @@
+"""BullFrog outer loop with a subcycled hyperbolic residual field solve (DESIGN.md sec 4, 5).
+
+The outer loop over BullFrog steps is a plain Python loop: there are only
+O(10) steps, and each needs a different (but statically known at trace time)
+number of field substeps, so the outer loop cannot itself be a single
+jax.lax.scan. The inner loop over m_n field substeps IS a jax.lax.scan, per
+DESIGN.md sec 4.
+
+Every function here that takes a `cosmo` argument requires
+`cosmo.compute_timetables(...)` (equivalently DiscoDJ's `with_timetables()`)
+to have already been called -- growth/time lookups raise KeyError otherwise.
+"""
+import numpy as onp
+import jax
+import jax.numpy as jnp
+
+from discodj.nbody.steppers.dkd_pi_integrator import DKDPiIntegrator
+from discodj.core.kernels import inv_laplace_kernel
+from discodj.core.grids import get_fourier_grid
+
+from . import hyperbolic
+from .forcesplit import growth_D, growth_E, a_of_D, psi_2lpt, total_acceleration, residual_density
+
+__all__ = [
+    "HUBBLE_DISTANCE", "bullfrog_schedule", "conformal_time_increments", "subcycle_counts",
+    "initial_state", "fft_poisson_solve", "field_subcycle",
+    "bullfrog_kick_forward", "bullfrog_kick_inverse", "run",
+]
+
+HUBBLE_DISTANCE = 2997.92458  # c / (100 km/s/Mpc), in Mpc/h -- independent of h
+
+
+def bullfrog_schedule(cosmo, a_ini, a_end, n_steps, dtype_num=64):
+    """BullFrog's (alpha, beta, ddrift1, ddrift2) weights and the D/a grid at step boundaries.
+
+    Reuses DISCO-DJ's DKDPiIntegrator.bullfrog() UNMODIFIED (DESIGN.md sec 3)
+    -- these are the global-scalar-per-step weights, not rederived here.
+
+    :return: dict with "alpha", "beta", "ddrift1", "ddrift2" (n_steps,) each,
+        and "all_a", "all_D" (n_steps + 1,) step-boundary grids (numpy).
+    """
+    time_dict = {"time_var": "D", "a_ini": a_ini, "a_end": a_end, "n_steps": n_steps}
+    stepper = DKDPiIntegrator(cosmo=cosmo, time_dict=time_dict, integrator_name="bullfrog",
+                             use_diffrax=False, dtype_num=dtype_num)
+    args = stepper.get_integrator_args()
+    all_a, all_D = stepper.all_a_and_internal
+    return {**args, "all_a": onp.asarray(all_a), "all_D": onp.asarray(all_D)}
+
+
+def conformal_time_increments(cosmo, a_nodes, n_sub=4096):
+    """Delta-eta (h^-1 Mpc, c = 1) between consecutive scale factors in a_nodes.
+
+    Standard conformal time, d(eta) = (c/H0) da / (a^2 E(a)). This is
+    deliberately NOT DISCO-DJ's internal "superconformal time" (a
+    differently-defined time variable used only for the growth-ODE/BullFrog
+    bookkeeping -- its integrand is 1/(E(a) a^3), not the physical
+    1/(E(a) a^2); see Cosmology.compute_superconft). Using it here would
+    silently mis-set the field solve's CFL. See DESIGN.md sec 5.
+
+    :param cosmo: DISCO-DJ Cosmology with timetables computed
+    :param a_nodes: increasing 1D array of scale factors (e.g. BullFrog step boundaries)
+    :param n_sub: quadrature points per sub-interval
+    :return: numpy array, length len(a_nodes) - 1, Delta-eta per interval (h^-1 Mpc)
+    """
+    a_nodes = onp.asarray(a_nodes)
+    d_etas = onp.empty(len(a_nodes) - 1)
+    for i in range(len(a_nodes) - 1):
+        a_sub = onp.linspace(a_nodes[i], a_nodes[i + 1], n_sub)
+        integrand = 1.0 / (a_sub ** 2 * onp.asarray(cosmo.E(a_sub)))
+        d_etas[i] = HUBBLE_DISTANCE * onp.trapezoid(integrand, a_sub)
+    return d_etas
+
+
+def subcycle_counts(cosmo, all_a, dx, cs, safety=0.9, min_m=4):
+    """Per-BullFrog-step field-substep count m_n (DESIGN.md sec 5, "clock mismatch").
+
+    BullFrog steps uniformly in D; the field solve's CFL is uniform in eta.
+    m_n = round(Delta_eta_n / deta_max_stable), asserted >= min_m -- fails
+    loudly (DESIGN.md sec 5) rather than silently violating the CFL.
+
+    :return: (m_n: list of Python ints, deta_n: numpy array of actual field substep sizes)
+    """
+    d_etas = conformal_time_increments(cosmo, all_a)
+    deta_max = float(hyperbolic.max_stable_deta(dx, cs, safety=safety))
+    m_n = onp.round(d_etas / deta_max).astype(int)
+    if onp.any(m_n < min_m):
+        raise ValueError(f"Subcycle count fell below {min_m} (got {m_n.tolist()}); increase n_bullfrog_steps "
+                         f"or decrease cs/resolution.")
+    deta_actual = d_etas / m_n
+    return m_n.tolist(), deta_actual
+
+
+def initial_state(cosmo, q, grad_phi_ini, grad_inv_mu2, a_ini):
+    """2LPT initial positions and Pi = dPsi/dD momenta at a_ini (flat particle ordering).
+
+    :return: (x0, pi0), each flat (n_part_tot, dim)
+    """
+    D_i = growth_D(cosmo, a_ini)
+    E_i = growth_E(cosmo, a_ini)
+    dEdD_i = cosmo.get_interpolated_property(a_ini, "a", "D2plusda") / cosmo.Dplusda(a_ini)
+    x0 = q + psi_2lpt(D_i, E_i, grad_phi_ini, grad_inv_mu2)
+    pi0 = grad_phi_ini + dEdD_i * grad_inv_mu2
+    return x0, pi0
+
+
+def fft_poisson_solve(delta, boxsize):
+    """One-off FFT solve of grad^2 phi = delta.
+
+    The ONLY sanctioned use of an FFT anywhere in the hyperbolic solve path:
+    the initial warm start for phi^0 (DESIGN.md sec 5), avoiding a
+    full-amplitude transient. DISCO-DJ's Poisson kernel/grid helpers are used
+    unmodified (DESIGN.md sec 3); Gates C and E separately use the same
+    reference solve for comparison.
+    """
+    dtype_num = 64 if delta.dtype == jnp.float64 else 32
+    k_vecs = get_fourier_grid(delta.shape, boxsize=boxsize, sparse_k_vecs=True, full=False,
+                              relative=False, dtype_num=dtype_num, with_jax=True)["k_vecs"]
+    fdelta = jnp.fft.rfftn(delta)
+    fphi = inv_laplace_kernel(k_vecs, order=0, with_jax=True) * fdelta
+    return jnp.fft.irfftn(fphi, s=delta.shape)
+
+
+def field_subcycle(phi, phi_prev, delta_res, dx, deta, cs, tau, m, inverse=False):
+    """Run m field substeps with a frozen source (DESIGN.md sec 4: recomputed once per BullFrog step).
+
+    :param inverse: if True, apply hyperbolic.step_inverse m times instead
+        (used by Gate D to undo a forward field_subcycle call with the same arguments)
+    :return: (phi, phi_prev) after m (inverse) substeps
+    """
+    step_fn = hyperbolic.step_inverse if inverse else hyperbolic.step
+
+    def body(carry, _):
+        a, b = carry
+        return step_fn(a, b, delta_res, dx, deta, cs, tau), None
+
+    (phi, phi_prev), _ = jax.lax.scan(body, (phi, phi_prev), None, length=m)
+    return phi, phi_prev
+
+
+def bullfrog_kick_forward(x0, pi0, q, D_mid, E_mid, grad_phi_ini, grad_inv_mu2, phi_res, dx, boxsize, res_pm,
+                          alpha, beta, ddrift1, ddrift2, dtype_num=64, worder=2):
+    """One BullFrog drift-kick-drift step (DISCO-DJ's DriftKickDrift.step, reimplemented directly
+    so the force can be the split total_acceleration rather than DISCO-DJ's own FFT force).
+    """
+    x_mid = x0 + ddrift1 * pi0
+    A_mid = total_acceleration(x_mid, q, D_mid, E_mid, grad_phi_ini, grad_inv_mu2, phi_res, dx, boxsize, res_pm,
+                              dtype_num=dtype_num, worder=worder)
+    pi1 = alpha * pi0 + beta * A_mid
+    x1 = x_mid + ddrift2 * pi1
+    return x1, pi1
+
+
+def bullfrog_kick_inverse(x1, pi1, q, D_mid, E_mid, grad_phi_ini, grad_inv_mu2, phi_res, dx, boxsize, res_pm,
+                          alpha, beta, ddrift1, ddrift2, dtype_num=64, worder=2):
+    """Exact inverse of bullfrog_kick_forward (DESIGN.md Gate D)."""
+    x_mid = x1 - ddrift2 * pi1
+    A_mid = total_acceleration(x_mid, q, D_mid, E_mid, grad_phi_ini, grad_inv_mu2, phi_res, dx, boxsize, res_pm,
+                              dtype_num=dtype_num, worder=worder)
+    pi0 = (pi1 - beta * A_mid) / alpha
+    x0 = x_mid - ddrift1 * pi0
+    return x0, pi0
+
+
+def run(cosmo, q, grad_phi_ini, grad_inv_mu2, boxsize, res_pm, a_ini, a_end, n_bullfrog_steps,
+       cs, k_split=None, tau=None, safety=0.9, dtype_num=64, worder=2, collect_all=False,
+       force_kernels=None):
+    """Run the full split-force BullFrog integration with a subcycled hyperbolic residual solve.
+
+    :param cosmo: DISCO-DJ Cosmology with timetables already computed
+    :param q: Lagrangian grid, flat (n_part_tot, dim)
+    :param grad_phi_ini, grad_inv_mu2: time-independent 2LPT kernels used for the INITIAL CONDITIONS,
+        flat (n_part_tot, dim)
+    :param boxsize: box size (Mpc/h)
+    :param res_pm: field-mesh resolution per dimension (may be coarser than the particle grid)
+    :param a_ini, a_end: scale-factor range
+    :param n_bullfrog_steps: number of BullFrog (outer) steps N_p
+    :param cs: hyperbolic solver wave speed
+    :param k_split: sets the default critical damping tau = 2 cs k_split (ignored if tau is given)
+    :param tau: damping coefficient; None => critical damping (k_split required then);
+        0. for the undamped ablation (DESIGN.md sec 5)
+    :param safety: CFL safety factor
+    :param dtype_num: 32 or 64 (DESIGN.md: use 64 for gates)
+    :param worder: mass-assignment order (2 = CIC)
+    :param collect_all: if True, also return a per-step (a, pos, pi) history
+    :param force_kernels: (grad_phi_ini, grad_inv_mu2) to use for the FORCE / residual-density
+        source instead of the kernels used for the initial conditions. None (default): use the
+        same kernels as the ICs -- the production split scheme. Pass all-zero-shaped kernels here
+        to run the "unsplit hyperbolic, no analytic long-range force" ablation from realistic 2LPT
+        ICs (DESIGN.md Gate B) without duplicating this loop.
+    :return: dict with final "pos", "pi", "a", and (if collect_all) "history"
+    """
+    dx = boxsize / res_pm
+    dtype = getattr(jnp, f"float{dtype_num}")
+    force_phi_ini, force_mu2 = force_kernels if force_kernels is not None else (grad_phi_ini, grad_inv_mu2)
+
+    if tau is None:
+        if k_split is None:
+            raise ValueError("Must supply either tau or k_split (to set critical damping).")
+        tau = float(hyperbolic.critical_damping(cs, k_split))
+
+    schedule = bullfrog_schedule(cosmo, a_ini, a_end, n_bullfrog_steps, dtype_num=dtype_num)
+    m_n, deta_n = subcycle_counts(cosmo, schedule["all_a"], dx, cs, safety=safety)
+
+    x, pi = initial_state(cosmo, q, grad_phi_ini, grad_inv_mu2, a_ini)
+    x, pi = x.astype(dtype), pi.astype(dtype)
+
+    delta_res_0 = residual_density(x, q, growth_D(cosmo, a_ini), growth_E(cosmo, a_ini),
+                                   force_phi_ini, force_mu2, boxsize, res_pm,
+                                   dtype_num=dtype_num, worder=worder)
+    phi = fft_poisson_solve(delta_res_0, boxsize).astype(dtype)
+    phi_prev = phi
+
+    history = [] if collect_all else None
+
+    for n in range(n_bullfrog_steps):
+        alpha_n = float(schedule["alpha"][n])
+        beta_n = float(schedule["beta"][n])
+        ddrift1_n = float(schedule["ddrift1"][n])
+        ddrift2_n = float(schedule["ddrift2"][n])
+        D_mid = 0.5 * (schedule["all_D"][n] + schedule["all_D"][n + 1])
+        a_mid = float(a_of_D(cosmo, D_mid))
+        E_mid = growth_E(cosmo, a_mid)
+
+        x_mid = x + ddrift1_n * pi
+        delta_res = residual_density(x_mid, q, D_mid, E_mid, force_phi_ini, force_mu2,
+                                     boxsize, res_pm, dtype_num=dtype_num, worder=worder)
+
+        phi, phi_prev = field_subcycle(phi, phi_prev, delta_res, dx, deta_n[n], cs, tau, m_n[n])
+
+        x, pi = bullfrog_kick_forward(x, pi, q, D_mid, E_mid, force_phi_ini, force_mu2, phi, dx,
+                                      boxsize, res_pm, alpha_n, beta_n, ddrift1_n, ddrift2_n,
+                                      dtype_num=dtype_num, worder=worder)
+
+        if collect_all:
+            history.append({"a": float(schedule["all_a"][n + 1]), "pos": x, "pi": pi})
+
+    out = {"pos": x, "pi": pi, "a": float(schedule["all_a"][-1])}
+    if collect_all:
+        out["history"] = history
+    return out

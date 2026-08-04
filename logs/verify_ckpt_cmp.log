@@ -1,0 +1,2 @@
+q_grid shape: (256, 256, 256, 3), grad_phi_ini_grid shape: (256, 256, 256, 3)
+max|pos_orig - pos_ckpt| = 1.084991e-07  (relative: 9.872077e-14)

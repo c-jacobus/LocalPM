@@ -1,0 +1,20 @@
+q_grid shape: (256, 256, 256, 3), grad_phi_ini_grid shape: (256, 256, 256, 3)
+k_mask: 16879 modes < k=0.1 (of 2097152 total)
+=== tiled grad, band-limited observable (checkpointed) ===
+=== monolithic grad, band-limited observable (checkpointed) ===
+
+EXTERIOR (band-limited observable): corr=0.6484  rel_rms=0.9006  std_ratio=1.1286
+INTERIOR (sanity check): corr=0.9984
+||grad_mono_ext||/||grad_mono_int|| = 0.0028
+
+(comparison: real-space-observable result was exterior corr=0.7958, std_ratio=1.23)
+
+k-resolved r(k), FULL (unmasked) gradient field, band-limited observable, k<0.1:
+  k=0.0113 (n=1380)  r=0.9993  amp_ratio=1.0035
+  k=0.0224 (n=6948)  r=0.9996  amp_ratio=0.9999
+  k=0.0341 (n=16536)  r=0.9998  amp_ratio=1.0005
+  k=0.0461 (n=30972)  r=0.9997  amp_ratio=0.9999
+  k=0.0581 (n=48828)  r=0.9997  amp_ratio=1.0001
+  k=0.0701 (n=71436)  r=0.9997  amp_ratio=1.0003
+  k=0.0821 (n=99630)  r=0.9996  amp_ratio=0.9997
+  k=0.0942 (n=129396)  r=0.9993  amp_ratio=0.9999

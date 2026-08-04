@@ -1,0 +1,322 @@
+[1m========================================================== test session starts ==========================================================[0m
+platform linux -- Python 3.12.1, pytest-9.1.1, pluggy-1.6.0 -- /home/groups/ophilcox/hyppm/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/users/jacobus/LocalPM
+configfile: pyproject.toml
+plugins: jaxtyping-0.3.11
+[1mcollecting ... [0mcollected 5 items
+
+tests/test_b_ksplit.py::test_predicted_error_formula_sanity [32mPASSED[0m
+tests/test_b_ksplit.py::test_ksplit[c/10-0.1] [31mFAILED[0m
+tests/test_b_ksplit.py::test_ksplit[c/30-0.03333333333333333] [31mFAILED[0m
+tests/test_b_ksplit.py::test_ksplit[c/100-0.01] [31mFAILED[0m
+tests/test_b_ksplit.py::test_ksplit_scaling_summary [31mFAILED[0m
+
+=============================================================== FAILURES ================================================================
+[31m[1m_________________________________________________________ test_ksplit[c/10-0.1] _________________________________________________________[0m
+
+gate_b_ics = {'cosmo': Cosmology(Omega_c=0.259622, Omega_b=0.0488911, h=0.67742, sigma8=0.8105, n_s=0.96822, Omega_k=0.0, w0=-1.0, ...,
+       [ 0.90563046,  0.17906999,  1.75041951],
+       [-0.89928913, -2.12261017,  0.59973753]], dtype=float64), ...}
+cs_label = 'c/10', cs = 0.1
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mcs_label,cs[39;49;00m[33m"[39;49;00m, CS_SCAN)[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_ksplit[39;49;00m(gate_b_ics, cs_label, cs):[90m[39;49;00m
+        cosmo = gate_b_ics[[33m"[39;49;00m[33mcosmo[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+        q = gate_b_ics[[33m"[39;49;00m[33mq[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+        grad_phi_ini = gate_b_ics[[33m"[39;49;00m[33mgrad_phi_ini[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+        grad_inv_mu2 = gate_b_ics[[33m"[39;49;00m[33mgrad_inv_mu2[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+        delta_lin_final = gate_b_ics[[33m"[39;49;00m[33mdelta_lin_final[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+        n_part_tot = gate_b_ics[[33m"[39;49;00m[33mn_part_tot[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+    [90m[39;49;00m
+        [90m# Unsplit hyperbolic ablation (DESIGN.md Gate B): real 2LPT ICs (via grad_phi_ini/grad_inv_mu2,[39;49;00m[90m[39;49;00m
+        [90m# used for x0/pi0 inside driver.run), but the FORCE/residual-density kernels are zeroed --[39;49;00m[90m[39;49;00m
+        [90m# delta_res = delta_actual (no 2LPT subtraction) and the total force is pure hyperbolic[39;49;00m[90m[39;49;00m
+        [90m# acceleration, with no analytic long-range term at all (driver.run's force_kernels docstring).[39;49;00m[90m[39;49;00m
+        zero_kernels = (jnp.zeros_like(grad_phi_ini), jnp.zeros_like(grad_inv_mu2))[90m[39;49;00m
+        run_result = driver.run([90m[39;49;00m
+            cosmo=cosmo, q=q, grad_phi_ini=grad_phi_ini, grad_inv_mu2=grad_inv_mu2,[90m[39;49;00m
+            boxsize=BOXSIZE, res_pm=RES_PM, a_ini=A_INI, a_end=A_END,[90m[39;49;00m
+            n_bullfrog_steps=N_BULLFROG_STEPS, cs=cs, k_split=K_SPLIT_HINT, safety=[94m0.9[39;49;00m,[90m[39;49;00m
+            dtype_num=[94m64[39;49;00m, worder=[94m2[39;49;00m, collect_all=[94mFalse[39;49;00m, force_kernels=zero_kernels,[90m[39;49;00m
+        )[90m[39;49;00m
+        pos_final = run_result[[33m"[39;49;00m[33mpos[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+    [90m[39;49;00m
+        mesh0 = jnp.zeros((RES_PM,) * [94m3[39;49;00m, dtype=jnp.float64)[90m[39;49;00m
+        delta_hyp = scatter(mesh0, pos_final, n_part_tot, RES_PM, BOXSIZE, dtype_num=[94m64[39;49;00m, worder=[94m2[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+        k, error, n_modes = diagnostics.fractional_growth_error(delta_hyp, delta_lin_final, BOXSIZE)[90m[39;49;00m
+        k_split_measured = diagnostics.find_k_split(k, error, threshold=K_SPLIT_THRESHOLD)[90m[39;49;00m
+        predicted_error = ([94m1.0[39;49;00m / (driver.HUBBLE_DISTANCE * cs * k)) ** [94m2[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        [90m# PASS condition 1: measured error tracks the predicted (H/(cs k))^2 form over roughly a decade[39;49;00m[90m[39;49;00m
+        [90m# in k. The comparison window is chosen PER cs as [k where predicted=EPS_HI, k where[39;49;00m[90m[39;49;00m
+        [90m# predicted=EPS_LO] rather than one fixed [0.01, 0.3] window for every cs, because the predicted[39;49;00m[90m[39;49;00m
+        [90m# k_split (and with it the "leading-order regime" of the formula) itself scales as 1/cs: a fixed[39;49;00m[90m[39;49;00m
+        [90m# window would sit deep in the nonlinear/retardation-saturated regime (error -> O(1), where the[39;49;00m[90m[39;49;00m
+        [90m# quadratic-in-1/k form is not expected to hold) for the slow c/100 solver, and would dip below[39;49;00m[90m[39;49;00m
+        [90m# the box fundamental mode for the fast c/10 solver. EPS_HI = 0.3 (not ~1) is deliberately below[39;49;00m[90m[39;49;00m
+        [90m# saturation, to stay inside the formula's regime of validity; EPS_LO = 1e-3 matches DESIGN.md's[39;49;00m[90m[39;49;00m
+        [90m# own quoted floor. The window is additionally clipped to stay within the resolvable k range of[39;49;00m[90m[39;49;00m
+        [90m# the res_pm mesh (away from both the fundamental mode and the Nyquist frequency).[39;49;00m[90m[39;49;00m
+        k_fundamental = [94m2.0[39;49;00m * onp.pi / BOXSIZE[90m[39;49;00m
+        k_nyquist_pm = onp.pi * RES_PM / BOXSIZE[90m[39;49;00m
+        k_lo = [96mmax[39;49;00m([94m1.0[39;49;00m / (driver.HUBBLE_DISTANCE * cs * onp.sqrt(FUNCTIONAL_FORM_EPS_HI)), [94m2.0[39;49;00m * k_fundamental)[90m[39;49;00m
+        k_hi = [96mmin[39;49;00m([94m1.0[39;49;00m / (driver.HUBBLE_DISTANCE * cs * onp.sqrt(FUNCTIONAL_FORM_EPS_LO)), [94m0.9[39;49;00m * k_nyquist_pm)[90m[39;49;00m
+        [94massert[39;49;00m k_lo < k_hi, ([90m[39;49;00m
+            [33mf[39;49;00m[33m"[39;49;00m[33mcs=[39;49;00m[33m{[39;49;00mcs_label[33m}[39;49;00m[33m: functional-form comparison window is empty ([[39;49;00m[33m{[39;49;00mk_lo[33m}[39;49;00m[33m, [39;49;00m[33m{[39;49;00mk_hi[33m}[39;49;00m[33m] h/Mpc) -- [39;49;00m[33m"[39;49;00m[90m[39;49;00m
+            [33mf[39;49;00m[33m"[39;49;00m[33mwiden RES_PM or revisit FUNCTIONAL_FORM_EPS_HI/LO for this cs.[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+        mask = (k >= k_lo) & (k <= k_hi) & (n_modes > [94m0[39;49;00m) & onp.isfinite(error)[90m[39;49;00m
+        rel_dev = onp.abs(error[mask] / predicted_error[mask] - [94m1.0[39;49;00m)[90m[39;49;00m
+        [90m# Median (not max) rel. deviation: a single noisy bin (few modes at the low-k end of the window)[39;49;00m[90m[39;49;00m
+        [90m# should not fail an otherwise-good functional-form match; "within 20%" is read as the typical,[39;49;00m[90m[39;49;00m
+        [90m# not every-single-bin-without-exception, agreement. Both are reported in the JSON regardless.[39;49;00m[90m[39;49;00m
+        median_rel_dev = [96mfloat[39;49;00m(onp.median(rel_dev)) [94mif[39;49;00m rel_dev.size [94melse[39;49;00m [96mfloat[39;49;00m([33m"[39;49;00m[33minf[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        max_rel_dev = [96mfloat[39;49;00m(onp.max(rel_dev)) [94mif[39;49;00m rel_dev.size [94melse[39;49;00m [96mfloat[39;49;00m([33m"[39;49;00m[33minf[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        functional_form_pass = [96mbool[39;49;00m(rel_dev.size > [94m0[39;49;00m [95mand[39;49;00m median_rel_dev < FUNCTIONAL_FORM_TOL)[90m[39;49;00m
+    [90m[39;49;00m
+        is_design_point = [96mbool[39;49;00m(onp.isclose(cs, CS_DESIGN_POINT))[90m[39;49;00m
+        k_split_threshold_pass = [96mbool[39;49;00m(k_split_measured <= PASS_K_SPLIT_AT_DESIGN_POINT) [94mif[39;49;00m is_design_point [94melse[39;49;00m [94mNone[39;49;00m[90m[39;49;00m
+        kill_triggered = [96mbool[39;49;00m(is_design_point [95mand[39;49;00m k_split_measured > KILL_K_SPLIT)[90m[39;49;00m
+    [90m[39;49;00m
+        passed = functional_form_pass [95mand[39;49;00m (k_split_threshold_pass [95mis[39;49;00m [95mnot[39;49;00m [94mFalse[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+        result_json = {[90m[39;49;00m
+            [33m"[39;49;00m[33mgate[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mB[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mcs_label[39;49;00m[33m"[39;49;00m: cs_label, [33m"[39;49;00m[33mcs[39;49;00m[33m"[39;49;00m: cs, [33m"[39;49;00m[33mk_split_hint[39;49;00m[33m"[39;49;00m: K_SPLIT_HINT,[90m[39;49;00m
+            [33m"[39;49;00m[33mres[39;49;00m[33m"[39;49;00m: RES, [33m"[39;49;00m[33mres_pm[39;49;00m[33m"[39;49;00m: RES_PM, [33m"[39;49;00m[33mboxsize[39;49;00m[33m"[39;49;00m: BOXSIZE, [33m"[39;49;00m[33mz_init[39;49;00m[33m"[39;49;00m: Z_INIT,[90m[39;49;00m
+            [33m"[39;49;00m[33mn_bullfrog_steps[39;49;00m[33m"[39;49;00m: N_BULLFROG_STEPS,[90m[39;49;00m
+            [33m"[39;49;00m[33mk[39;49;00m[33m"[39;49;00m: k.tolist(), [33m"[39;49;00m[33mmeasured_error[39;49;00m[33m"[39;49;00m: error.tolist(), [33m"[39;49;00m[33mpredicted_error[39;49;00m[33m"[39;49;00m: predicted_error.tolist(),[90m[39;49;00m
+            [33m"[39;49;00m[33mn_modes[39;49;00m[33m"[39;49;00m: n_modes.tolist(),[90m[39;49;00m
+            [33m"[39;49;00m[33mk_split_measured[39;49;00m[33m"[39;49;00m: [96mfloat[39;49;00m(k_split_measured),[90m[39;49;00m
+            [33m"[39;49;00m[33mfunctional_form_window_k[39;49;00m[33m"[39;49;00m: [[96mfloat[39;49;00m(k_lo), [96mfloat[39;49;00m(k_hi)],[90m[39;49;00m
+            [33m"[39;49;00m[33mfunctional_form_median_rel_dev[39;49;00m[33m"[39;49;00m: median_rel_dev,[90m[39;49;00m
+            [33m"[39;49;00m[33mfunctional_form_max_rel_dev[39;49;00m[33m"[39;49;00m: max_rel_dev,[90m[39;49;00m
+            [33m"[39;49;00m[33mfunctional_form_tol[39;49;00m[33m"[39;49;00m: FUNCTIONAL_FORM_TOL,[90m[39;49;00m
+            [33m"[39;49;00m[33mfunctional_form_pass[39;49;00m[33m"[39;49;00m: functional_form_pass,[90m[39;49;00m
+            [33m"[39;49;00m[33mis_design_point[39;49;00m[33m"[39;49;00m: is_design_point,[90m[39;49;00m
+            [33m"[39;49;00m[33mk_split_threshold_pass[39;49;00m[33m"[39;49;00m: k_split_threshold_pass,[90m[39;49;00m
+            [33m"[39;49;00m[33mkill_triggered[39;49;00m[33m"[39;49;00m: kill_triggered,[90m[39;49;00m
+            [33m"[39;49;00m[33mkill_message[39;49;00m[33m"[39;49;00m: ([90m[39;49;00m
+                [33mf[39;49;00m[33m"[39;49;00m[33mKILL CONDITION MET at cs=c/30: measured k_split=[39;49;00m[33m{[39;49;00mk_split_measured[33m:[39;49;00m[33m.4f[39;49;00m[33m}[39;49;00m[33m h/Mpc > [39;49;00m[33m"[39;49;00m[90m[39;49;00m
+                [33mf[39;49;00m[33m"[39;49;00m[33m{[39;49;00mKILL_K_SPLIT[33m}[39;49;00m[33m h/Mpc. Per DESIGN.md sec 6 & 8: the analytic long-range term would have [39;49;00m[33m"[39;49;00m[90m[39;49;00m
+                [33mf[39;49;00m[33m"[39;49;00m[33mto cover essentially the whole resolved range, the residual channel would be empty, [39;49;00m[33m"[39;49;00m[90m[39;49;00m
+                [33mf[39;49;00m[33m"[39;49;00m[33mand the hyperbolic-residual architecture is not viable -- STOP THE PROGRAM, do not [39;49;00m[33m"[39;49;00m[90m[39;49;00m
+                [33mf[39;49;00m[33m"[39;49;00m[33mproceed to Gate C.[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+            ) [94mif[39;49;00m kill_triggered [94melse[39;49;00m [94mNone[39;49;00m,[90m[39;49;00m
+            [33m"[39;49;00m[33mpass[39;49;00m[33m"[39;49;00m: [96mbool[39;49;00m(passed),[90m[39;49;00m
+        }[90m[39;49;00m
+    [90m[39;49;00m
+        OUT_DIR.mkdir(parents=[94mTrue[39;49;00m, exist_ok=[94mTrue[39;49;00m)[90m[39;49;00m
+        safe_label = cs_label.replace([33m"[39;49;00m[33m/[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m"[39;49;00m)  [90m# "c/30" -> "c30" (filesystem-safe)[39;49;00m[90m[39;49;00m
+        [94mwith[39;49;00m [96mopen[39;49;00m(OUT_DIR / [33mf[39;49;00m[33m"[39;49;00m[33mgate_b_[39;49;00m[33m{[39;49;00msafe_label[33m}[39;49;00m[33m.json[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mw[39;49;00m[33m"[39;49;00m) [94mas[39;49;00m f:[90m[39;49;00m
+            json.dump(result_json, f, indent=[94m2[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+        _measured_k_split[cs_label] = [96mfloat[39;49;00m(k_split_measured)[90m[39;49;00m
+        _functional_form_pass[cs_label] = functional_form_pass[90m[39;49;00m
+    [90m[39;49;00m
+        [94massert[39;49;00m [95mnot[39;49;00m kill_triggered, result_json[[33m"[39;49;00m[33mkill_message[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+>       [94massert[39;49;00m functional_form_pass, ([90m[39;49;00m
+            [33mf[39;49;00m[33m"[39;49;00m[33mcs=[39;49;00m[33m{[39;49;00mcs_label[33m}[39;49;00m[33m: measured growth error does not track the predicted (H/(cs k))^2 form [39;49;00m[33m"[39;49;00m[90m[39;49;00m
+            [33mf[39;49;00m[33m"[39;49;00m[33mwithin [39;49;00m[33m{[39;49;00mFUNCTIONAL_FORM_TOL[33m:[39;49;00m[33m.0%[39;49;00m[33m}[39;49;00m[33m (median rel. dev. [39;49;00m[33m{[39;49;00mmedian_rel_dev[33m:[39;49;00m[33m.3f[39;49;00m[33m}[39;49;00m[33m, max [39;49;00m[33m"[39;49;00m[90m[39;49;00m
+            [33mf[39;49;00m[33m"[39;49;00m[33m{[39;49;00mmax_rel_dev[33m:[39;49;00m[33m.3f[39;49;00m[33m}[39;49;00m[33m) over k in [[39;49;00m[33m{[39;49;00mk_lo[33m:[39;49;00m[33m.4f[39;49;00m[33m}[39;49;00m[33m, [39;49;00m[33m{[39;49;00mk_hi[33m:[39;49;00m[33m.4f[39;49;00m[33m}[39;49;00m[33m] h/Mpc.[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+[1m[31mE       AssertionError: cs=c/10: measured growth error does not track the predicted (H/(cs k))^2 form within 20% (median rel. dev. 53.341, max 169.175) over k in [0.0126, 0.1055] h/Mpc.[0m
+[1m[31mE       assert False[0m
+
+[1m[31mtests/test_b_ksplit.py[0m:244: AssertionError
+[31m[1m_________________________________________________ test_ksplit[c/30-0.03333333333333333] _________________________________________________[0m
+
+gate_b_ics = {'cosmo': Cosmology(Omega_c=0.259622, Omega_b=0.0488911, h=0.67742, sigma8=0.8105, n_s=0.96822, Omega_k=0.0, w0=-1.0, ...,
+       [ 0.90563046,  0.17906999,  1.75041951],
+       [-0.89928913, -2.12261017,  0.59973753]], dtype=float64), ...}
+cs_label = 'c/30', cs = 0.03333333333333333
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mcs_label,cs[39;49;00m[33m"[39;49;00m, CS_SCAN)[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_ksplit[39;49;00m(gate_b_ics, cs_label, cs):[90m[39;49;00m
+        cosmo = gate_b_ics[[33m"[39;49;00m[33mcosmo[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+        q = gate_b_ics[[33m"[39;49;00m[33mq[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+        grad_phi_ini = gate_b_ics[[33m"[39;49;00m[33mgrad_phi_ini[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+        grad_inv_mu2 = gate_b_ics[[33m"[39;49;00m[33mgrad_inv_mu2[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+        delta_lin_final = gate_b_ics[[33m"[39;49;00m[33mdelta_lin_final[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+        n_part_tot = gate_b_ics[[33m"[39;49;00m[33mn_part_tot[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+    [90m[39;49;00m
+        [90m# Unsplit hyperbolic ablation (DESIGN.md Gate B): real 2LPT ICs (via grad_phi_ini/grad_inv_mu2,[39;49;00m[90m[39;49;00m
+        [90m# used for x0/pi0 inside driver.run), but the FORCE/residual-density kernels are zeroed --[39;49;00m[90m[39;49;00m
+        [90m# delta_res = delta_actual (no 2LPT subtraction) and the total force is pure hyperbolic[39;49;00m[90m[39;49;00m
+        [90m# acceleration, with no analytic long-range term at all (driver.run's force_kernels docstring).[39;49;00m[90m[39;49;00m
+        zero_kernels = (jnp.zeros_like(grad_phi_ini), jnp.zeros_like(grad_inv_mu2))[90m[39;49;00m
+        run_result = driver.run([90m[39;49;00m
+            cosmo=cosmo, q=q, grad_phi_ini=grad_phi_ini, grad_inv_mu2=grad_inv_mu2,[90m[39;49;00m
+            boxsize=BOXSIZE, res_pm=RES_PM, a_ini=A_INI, a_end=A_END,[90m[39;49;00m
+            n_bullfrog_steps=N_BULLFROG_STEPS, cs=cs, k_split=K_SPLIT_HINT, safety=[94m0.9[39;49;00m,[90m[39;49;00m
+            dtype_num=[94m64[39;49;00m, worder=[94m2[39;49;00m, collect_all=[94mFalse[39;49;00m, force_kernels=zero_kernels,[90m[39;49;00m
+        )[90m[39;49;00m
+        pos_final = run_result[[33m"[39;49;00m[33mpos[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+    [90m[39;49;00m
+        mesh0 = jnp.zeros((RES_PM,) * [94m3[39;49;00m, dtype=jnp.float64)[90m[39;49;00m
+        delta_hyp = scatter(mesh0, pos_final, n_part_tot, RES_PM, BOXSIZE, dtype_num=[94m64[39;49;00m, worder=[94m2[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+        k, error, n_modes = diagnostics.fractional_growth_error(delta_hyp, delta_lin_final, BOXSIZE)[90m[39;49;00m
+        k_split_measured = diagnostics.find_k_split(k, error, threshold=K_SPLIT_THRESHOLD)[90m[39;49;00m
+        predicted_error = ([94m1.0[39;49;00m / (driver.HUBBLE_DISTANCE * cs * k)) ** [94m2[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        [90m# PASS condition 1: measured error tracks the predicted (H/(cs k))^2 form over roughly a decade[39;49;00m[90m[39;49;00m
+        [90m# in k. The comparison window is chosen PER cs as [k where predicted=EPS_HI, k where[39;49;00m[90m[39;49;00m
+        [90m# predicted=EPS_LO] rather than one fixed [0.01, 0.3] window for every cs, because the predicted[39;49;00m[90m[39;49;00m
+        [90m# k_split (and with it the "leading-order regime" of the formula) itself scales as 1/cs: a fixed[39;49;00m[90m[39;49;00m
+        [90m# window would sit deep in the nonlinear/retardation-saturated regime (error -> O(1), where the[39;49;00m[90m[39;49;00m
+        [90m# quadratic-in-1/k form is not expected to hold) for the slow c/100 solver, and would dip below[39;49;00m[90m[39;49;00m
+        [90m# the box fundamental mode for the fast c/10 solver. EPS_HI = 0.3 (not ~1) is deliberately below[39;49;00m[90m[39;49;00m
+        [90m# saturation, to stay inside the formula's regime of validity; EPS_LO = 1e-3 matches DESIGN.md's[39;49;00m[90m[39;49;00m
+        [90m# own quoted floor. The window is additionally clipped to stay within the resolvable k range of[39;49;00m[90m[39;49;00m
+        [90m# the res_pm mesh (away from both the fundamental mode and the Nyquist frequency).[39;49;00m[90m[39;49;00m
+        k_fundamental = [94m2.0[39;49;00m * onp.pi / BOXSIZE[90m[39;49;00m
+        k_nyquist_pm = onp.pi * RES_PM / BOXSIZE[90m[39;49;00m
+        k_lo = [96mmax[39;49;00m([94m1.0[39;49;00m / (driver.HUBBLE_DISTANCE * cs * onp.sqrt(FUNCTIONAL_FORM_EPS_HI)), [94m2.0[39;49;00m * k_fundamental)[90m[39;49;00m
+        k_hi = [96mmin[39;49;00m([94m1.0[39;49;00m / (driver.HUBBLE_DISTANCE * cs * onp.sqrt(FUNCTIONAL_FORM_EPS_LO)), [94m0.9[39;49;00m * k_nyquist_pm)[90m[39;49;00m
+        [94massert[39;49;00m k_lo < k_hi, ([90m[39;49;00m
+            [33mf[39;49;00m[33m"[39;49;00m[33mcs=[39;49;00m[33m{[39;49;00mcs_label[33m}[39;49;00m[33m: functional-form comparison window is empty ([[39;49;00m[33m{[39;49;00mk_lo[33m}[39;49;00m[33m, [39;49;00m[33m{[39;49;00mk_hi[33m}[39;49;00m[33m] h/Mpc) -- [39;49;00m[33m"[39;49;00m[90m[39;49;00m
+            [33mf[39;49;00m[33m"[39;49;00m[33mwiden RES_PM or revisit FUNCTIONAL_FORM_EPS_HI/LO for this cs.[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+        mask = (k >= k_lo) & (k <= k_hi) & (n_modes > [94m0[39;49;00m) & onp.isfinite(error)[90m[39;49;00m
+        rel_dev = onp.abs(error[mask] / predicted_error[mask] - [94m1.0[39;49;00m)[90m[39;49;00m
+        [90m# Median (not max) rel. deviation: a single noisy bin (few modes at the low-k end of the window)[39;49;00m[90m[39;49;00m
+        [90m# should not fail an otherwise-good functional-form match; "within 20%" is read as the typical,[39;49;00m[90m[39;49;00m
+        [90m# not every-single-bin-without-exception, agreement. Both are reported in the JSON regardless.[39;49;00m[90m[39;49;00m
+        median_rel_dev = [96mfloat[39;49;00m(onp.median(rel_dev)) [94mif[39;49;00m rel_dev.size [94melse[39;49;00m [96mfloat[39;49;00m([33m"[39;49;00m[33minf[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        max_rel_dev = [96mfloat[39;49;00m(onp.max(rel_dev)) [94mif[39;49;00m rel_dev.size [94melse[39;49;00m [96mfloat[39;49;00m([33m"[39;49;00m[33minf[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        functional_form_pass = [96mbool[39;49;00m(rel_dev.size > [94m0[39;49;00m [95mand[39;49;00m median_rel_dev < FUNCTIONAL_FORM_TOL)[90m[39;49;00m
+    [90m[39;49;00m
+        is_design_point = [96mbool[39;49;00m(onp.isclose(cs, CS_DESIGN_POINT))[90m[39;49;00m
+        k_split_threshold_pass = [96mbool[39;49;00m(k_split_measured <= PASS_K_SPLIT_AT_DESIGN_POINT) [94mif[39;49;00m is_design_point [94melse[39;49;00m [94mNone[39;49;00m[90m[39;49;00m
+        kill_triggered = [96mbool[39;49;00m(is_design_point [95mand[39;49;00m k_split_measured > KILL_K_SPLIT)[90m[39;49;00m
+    [90m[39;49;00m
+        passed = functional_form_pass [95mand[39;49;00m (k_split_threshold_pass [95mis[39;49;00m [95mnot[39;49;00m [94mFalse[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+        result_json = {[90m[39;49;00m
+            [33m"[39;49;00m[33mgate[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mB[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mcs_label[39;49;00m[33m"[39;49;00m: cs_label, [33m"[39;49;00m[33mcs[39;49;00m[33m"[39;49;00m: cs, [33m"[39;49;00m[33mk_split_hint[39;49;00m[33m"[39;49;00m: K_SPLIT_HINT,[90m[39;49;00m
+            [33m"[39;49;00m[33mres[39;49;00m[33m"[39;49;00m: RES, [33m"[39;49;00m[33mres_pm[39;49;00m[33m"[39;49;00m: RES_PM, [33m"[39;49;00m[33mboxsize[39;49;00m[33m"[39;49;00m: BOXSIZE, [33m"[39;49;00m[33mz_init[39;49;00m[33m"[39;49;00m: Z_INIT,[90m[39;49;00m
+            [33m"[39;49;00m[33mn_bullfrog_steps[39;49;00m[33m"[39;49;00m: N_BULLFROG_STEPS,[90m[39;49;00m
+            [33m"[39;49;00m[33mk[39;49;00m[33m"[39;49;00m: k.tolist(), [33m"[39;49;00m[33mmeasured_error[39;49;00m[33m"[39;49;00m: error.tolist(), [33m"[39;49;00m[33mpredicted_error[39;49;00m[33m"[39;49;00m: predicted_error.tolist(),[90m[39;49;00m
+            [33m"[39;49;00m[33mn_modes[39;49;00m[33m"[39;49;00m: n_modes.tolist(),[90m[39;49;00m
+            [33m"[39;49;00m[33mk_split_measured[39;49;00m[33m"[39;49;00m: [96mfloat[39;49;00m(k_split_measured),[90m[39;49;00m
+            [33m"[39;49;00m[33mfunctional_form_window_k[39;49;00m[33m"[39;49;00m: [[96mfloat[39;49;00m(k_lo), [96mfloat[39;49;00m(k_hi)],[90m[39;49;00m
+            [33m"[39;49;00m[33mfunctional_form_median_rel_dev[39;49;00m[33m"[39;49;00m: median_rel_dev,[90m[39;49;00m
+            [33m"[39;49;00m[33mfunctional_form_max_rel_dev[39;49;00m[33m"[39;49;00m: max_rel_dev,[90m[39;49;00m
+            [33m"[39;49;00m[33mfunctional_form_tol[39;49;00m[33m"[39;49;00m: FUNCTIONAL_FORM_TOL,[90m[39;49;00m
+            [33m"[39;49;00m[33mfunctional_form_pass[39;49;00m[33m"[39;49;00m: functional_form_pass,[90m[39;49;00m
+            [33m"[39;49;00m[33mis_design_point[39;49;00m[33m"[39;49;00m: is_design_point,[90m[39;49;00m
+            [33m"[39;49;00m[33mk_split_threshold_pass[39;49;00m[33m"[39;49;00m: k_split_threshold_pass,[90m[39;49;00m
+            [33m"[39;49;00m[33mkill_triggered[39;49;00m[33m"[39;49;00m: kill_triggered,[90m[39;49;00m
+            [33m"[39;49;00m[33mkill_message[39;49;00m[33m"[39;49;00m: ([90m[39;49;00m
+                [33mf[39;49;00m[33m"[39;49;00m[33mKILL CONDITION MET at cs=c/30: measured k_split=[39;49;00m[33m{[39;49;00mk_split_measured[33m:[39;49;00m[33m.4f[39;49;00m[33m}[39;49;00m[33m h/Mpc > [39;49;00m[33m"[39;49;00m[90m[39;49;00m
+                [33mf[39;49;00m[33m"[39;49;00m[33m{[39;49;00mKILL_K_SPLIT[33m}[39;49;00m[33m h/Mpc. Per DESIGN.md sec 6 & 8: the analytic long-range term would have [39;49;00m[33m"[39;49;00m[90m[39;49;00m
+                [33mf[39;49;00m[33m"[39;49;00m[33mto cover essentially the whole resolved range, the residual channel would be empty, [39;49;00m[33m"[39;49;00m[90m[39;49;00m
+                [33mf[39;49;00m[33m"[39;49;00m[33mand the hyperbolic-residual architecture is not viable -- STOP THE PROGRAM, do not [39;49;00m[33m"[39;49;00m[90m[39;49;00m
+                [33mf[39;49;00m[33m"[39;49;00m[33mproceed to Gate C.[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+            ) [94mif[39;49;00m kill_triggered [94melse[39;49;00m [94mNone[39;49;00m,[90m[39;49;00m
+            [33m"[39;49;00m[33mpass[39;49;00m[33m"[39;49;00m: [96mbool[39;49;00m(passed),[90m[39;49;00m
+        }[90m[39;49;00m
+    [90m[39;49;00m
+        OUT_DIR.mkdir(parents=[94mTrue[39;49;00m, exist_ok=[94mTrue[39;49;00m)[90m[39;49;00m
+        safe_label = cs_label.replace([33m"[39;49;00m[33m/[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m"[39;49;00m)  [90m# "c/30" -> "c30" (filesystem-safe)[39;49;00m[90m[39;49;00m
+        [94mwith[39;49;00m [96mopen[39;49;00m(OUT_DIR / [33mf[39;49;00m[33m"[39;49;00m[33mgate_b_[39;49;00m[33m{[39;49;00msafe_label[33m}[39;49;00m[33m.json[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mw[39;49;00m[33m"[39;49;00m) [94mas[39;49;00m f:[90m[39;49;00m
+            json.dump(result_json, f, indent=[94m2[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+        _measured_k_split[cs_label] = [96mfloat[39;49;00m(k_split_measured)[90m[39;49;00m
+        _functional_form_pass[cs_label] = functional_form_pass[90m[39;49;00m
+    [90m[39;49;00m
+        [94massert[39;49;00m [95mnot[39;49;00m kill_triggered, result_json[[33m"[39;49;00m[33mkill_message[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+>       [94massert[39;49;00m functional_form_pass, ([90m[39;49;00m
+            [33mf[39;49;00m[33m"[39;49;00m[33mcs=[39;49;00m[33m{[39;49;00mcs_label[33m}[39;49;00m[33m: measured growth error does not track the predicted (H/(cs k))^2 form [39;49;00m[33m"[39;49;00m[90m[39;49;00m
+            [33mf[39;49;00m[33m"[39;49;00m[33mwithin [39;49;00m[33m{[39;49;00mFUNCTIONAL_FORM_TOL[33m:[39;49;00m[33m.0%[39;49;00m[33m}[39;49;00m[33m (median rel. dev. [39;49;00m[33m{[39;49;00mmedian_rel_dev[33m:[39;49;00m[33m.3f[39;49;00m[33m}[39;49;00m[33m, max [39;49;00m[33m"[39;49;00m[90m[39;49;00m
+            [33mf[39;49;00m[33m"[39;49;00m[33m{[39;49;00mmax_rel_dev[33m:[39;49;00m[33m.3f[39;49;00m[33m}[39;49;00m[33m) over k in [[39;49;00m[33m{[39;49;00mk_lo[33m:[39;49;00m[33m.4f[39;49;00m[33m}[39;49;00m[33m, [39;49;00m[33m{[39;49;00mk_hi[33m:[39;49;00m[33m.4f[39;49;00m[33m}[39;49;00m[33m] h/Mpc.[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+[1m[31mE       AssertionError: cs=c/30: measured growth error does not track the predicted (H/(cs k))^2 form within 20% (median rel. dev. 106.617, max 658.643) over k in [0.0183, 0.3164] h/Mpc.[0m
+[1m[31mE       assert False[0m
+
+[1m[31mtests/test_b_ksplit.py[0m:244: AssertionError
+[31m[1m________________________________________________________ test_ksplit[c/100-0.01] ________________________________________________________[0m
+
+gate_b_ics = {'cosmo': Cosmology(Omega_c=0.259622, Omega_b=0.0488911, h=0.67742, sigma8=0.8105, n_s=0.96822, Omega_k=0.0, w0=-1.0, ...,
+       [ 0.90563046,  0.17906999,  1.75041951],
+       [-0.89928913, -2.12261017,  0.59973753]], dtype=float64), ...}
+cs_label = 'c/100', cs = 0.01
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mcs_label,cs[39;49;00m[33m"[39;49;00m, CS_SCAN)[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_ksplit[39;49;00m(gate_b_ics, cs_label, cs):[90m[39;49;00m
+        cosmo = gate_b_ics[[33m"[39;49;00m[33mcosmo[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+        q = gate_b_ics[[33m"[39;49;00m[33mq[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+        grad_phi_ini = gate_b_ics[[33m"[39;49;00m[33mgrad_phi_ini[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+        grad_inv_mu2 = gate_b_ics[[33m"[39;49;00m[33mgrad_inv_mu2[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+        delta_lin_final = gate_b_ics[[33m"[39;49;00m[33mdelta_lin_final[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+        n_part_tot = gate_b_ics[[33m"[39;49;00m[33mn_part_tot[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+    [90m[39;49;00m
+        [90m# Unsplit hyperbolic ablation (DESIGN.md Gate B): real 2LPT ICs (via grad_phi_ini/grad_inv_mu2,[39;49;00m[90m[39;49;00m
+        [90m# used for x0/pi0 inside driver.run), but the FORCE/residual-density kernels are zeroed --[39;49;00m[90m[39;49;00m
+        [90m# delta_res = delta_actual (no 2LPT subtraction) and the total force is pure hyperbolic[39;49;00m[90m[39;49;00m
+        [90m# acceleration, with no analytic long-range term at all (driver.run's force_kernels docstring).[39;49;00m[90m[39;49;00m
+        zero_kernels = (jnp.zeros_like(grad_phi_ini), jnp.zeros_like(grad_inv_mu2))[90m[39;49;00m
+>       run_result = driver.run([90m[39;49;00m
+            cosmo=cosmo, q=q, grad_phi_ini=grad_phi_ini, grad_inv_mu2=grad_inv_mu2,[90m[39;49;00m
+            boxsize=BOXSIZE, res_pm=RES_PM, a_ini=A_INI, a_end=A_END,[90m[39;49;00m
+            n_bullfrog_steps=N_BULLFROG_STEPS, cs=cs, k_split=K_SPLIT_HINT, safety=[94m0.9[39;49;00m,[90m[39;49;00m
+            dtype_num=[94m64[39;49;00m, worder=[94m2[39;49;00m, collect_all=[94mFalse[39;49;00m, force_kernels=zero_kernels,[90m[39;49;00m
+        )[90m[39;49;00m
+
+[1m[31mtests/test_b_ksplit.py[0m:162: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+[1m[31mhyppm/driver.py[0m:202: in run
+    [0mm_n, deta_n = subcycle_counts(cosmo, schedule[[33m"[39;49;00m[33mall_a[39;49;00m[33m"[39;49;00m], dx, cs, safety=safety)[90m[39;49;00m
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[90m[39;49;00m
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cosmo = Cosmology(Omega_c=0.259622, Omega_b=0.0488911, h=0.67742, sigma8=0.8105, n_s=0.96822, Omega_k=0.0, w0=-1.0, wa=0.0, dtype_num=64, requires_jacfwd=False, is_derivative=False)
+all_a = array([0.02      , 0.14753283, 0.27702899, 0.41308154, 0.56437923,
+       0.74758293, 1.        ]), dx = 7.8125, cs = 0.01
+safety = 0.9, min_m = 4
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92msubcycle_counts[39;49;00m(cosmo, all_a, dx, cs, safety=[94m0.9[39;49;00m, min_m=[94m4[39;49;00m):[90m[39;49;00m
+    [90m    [39;49;00m[33m"""Per-BullFrog-step field-substep count m_n (DESIGN.md sec 5, "clock mismatch").[39;49;00m
+    [33m[39;49;00m
+    [33m    BullFrog steps uniformly in D; the field solve's CFL is uniform in eta.[39;49;00m
+    [33m    m_n = round(Delta_eta_n / deta_max_stable), asserted >= min_m -- fails[39;49;00m
+    [33m    loudly (DESIGN.md sec 5) rather than silently violating the CFL.[39;49;00m
+    [33m[39;49;00m
+    [33m    :return: (m_n: list of Python ints, deta_n: numpy array of actual field substep sizes)[39;49;00m
+    [33m    """[39;49;00m[90m[39;49;00m
+        d_etas = conformal_time_increments(cosmo, all_a)[90m[39;49;00m
+        deta_max = [96mfloat[39;49;00m(hyperbolic.max_stable_deta(dx, cs, safety=safety))[90m[39;49;00m
+        m_n = onp.round(d_etas / deta_max).astype([96mint[39;49;00m)[90m[39;49;00m
+        [94mif[39;49;00m onp.any(m_n < min_m):[90m[39;49;00m
+>           [94mraise[39;49;00m [96mValueError[39;49;00m([33mf[39;49;00m[33m"[39;49;00m[33mSubcycle count fell below [39;49;00m[33m{[39;49;00mmin_m[33m}[39;49;00m[33m (got [39;49;00m[33m{[39;49;00mm_n.tolist()[33m}[39;49;00m[33m); increase n_bullfrog_steps [39;49;00m[33m"[39;49;00m[90m[39;49;00m
+                             [33mf[39;49;00m[33m"[39;49;00m[33mor decrease cs/resolution.[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+[1m[31mE           ValueError: Subcycle count fell below 4 (got [6, 4, 3, 3, 2, 2]); increase n_bullfrog_steps or decrease cs/resolution.[0m
+
+[1m[31mhyppm/driver.py[0m:87: ValueError
+[31m[1m______________________________________________________ test_ksplit_scaling_summary ______________________________________________________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_ksplit_scaling_summary[39;49;00m():[90m[39;49;00m
+    [90m    [39;49;00m[33m"""PASS condition 3 (DESIGN.md Gate B): k_split scales as 1/cs across the scan, checked as[39;49;00m
+    [33m    k_split * cs being roughly constant across the three cs values (generous 40% tolerance,[39;49;00m
+    [33m    max/min ratio). Also re-reports the overall Gate B verdict (all three PASS conditions, plus the[39;49;00m
+    [33m    KILL check) in one summary JSON.[39;49;00m
+    [33m[39;49;00m
+    [33m    Depends on test_ksplit having already populated _measured_k_split / _functional_form_pass for[39;49;00m
+    [33m    all three cs values -- see the module-level comment on those dicts for the execution-order[39;49;00m
+    [33m    assumption this relies on.[39;49;00m
+    [33m    """[39;49;00m[90m[39;49;00m
+        missing = [label [94mfor[39;49;00m label, _ [95min[39;49;00m CS_SCAN [94mif[39;49;00m label [95mnot[39;49;00m [95min[39;49;00m _measured_k_split][90m[39;49;00m
+        [94mif[39;49;00m missing:[90m[39;49;00m
+>           pytest.fail([90m[39;49;00m
+                [33mf[39;49;00m[33m"[39;49;00m[33mtest_ksplit did not populate k_split for [39;49;00m[33m{[39;49;00mmissing[33m}[39;49;00m[33m; run the full parametrized [39;49;00m[33m"[39;49;00m[90m[39;49;00m
+                [33mf[39;49;00m[33m"[39;49;00m[33mtest_ksplit sweep before this summary test (e.g. `pytest tests/test_b_ksplit.py`).[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+[1m[31mE           Failed: test_ksplit did not populate k_split for ['c/100']; run the full parametrized test_ksplit sweep before this summary test (e.g. `pytest tests/test_b_ksplit.py`).[0m
+
+[1m[31mtests/test_b_ksplit.py[0m:266: Failed
+[36m[1m======================================================== short test summary info ========================================================[0m
+[31mFAILED[0m tests/test_b_ksplit.py::[1mtest_ksplit[c/10-0.1][0m - AssertionError: cs=c/10: measured growth error does not track the predicted (H/(cs k))^2 form within 20% (median rel. dev. 53.341, m...
+[31mFAILED[0m tests/test_b_ksplit.py::[1mtest_ksplit[c/30-0.03333333333333333][0m - AssertionError: cs=c/30: measured growth error does not track the predicted (H/(cs k))^2 form within 20% (median rel. dev. 106.617, ...
+[31mFAILED[0m tests/test_b_ksplit.py::[1mtest_ksplit[c/100-0.01][0m - ValueError: Subcycle count fell below 4 (got [6, 4, 3, 3, 2, 2]); increase n_bullfrog_steps or decrease cs/resolution.
+[31mFAILED[0m tests/test_b_ksplit.py::[1mtest_ksplit_scaling_summary[0m - Failed: test_ksplit did not populate k_split for ['c/100']; run the full parametrized test_ksplit sweep before this summary test (e....
+[31m===================================================== [31m[1m4 failed[0m, [32m1 passed[0m[31m in 59.12s[0m[31m ======================================================[0m
+EXIT=1

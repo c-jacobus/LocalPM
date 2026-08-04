@@ -1,0 +1,6 @@
+[wraparound indexing check] max|diff| = 0.000000e+00 (expect exactly 0.0)
+PASS: wraparound indexing is correct.
+q_grid shape: (256, 256, 256, 3), grad_phi_ini_grid shape: (256, 256, 256, 3)
+shapes: orig=(5832000, 3) gen=(5832000, 3)
+n_part: orig=5832000 gen=5832000  boxsize: orig=1406.25 gen=1406.25  res: orig=180 gen=180
+[physics check, non-wrapping window] max|pos_orig - pos_gen| = 1.704029e-08  (relative: 3.838669e-14)

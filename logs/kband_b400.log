@@ -1,0 +1,15 @@
+q_grid shape: (256, 256, 256, 3), grad_phi_ini_grid shape: (256, 256, 256, 3)
+b=400.0: rel_rms=0.0187
+  k=0.00628  amp_ratio=1.0119  e^-kb_pred=8.1003e-02
+  k=0.00889  amp_ratio=0.9799  e^-kb_pred=2.8601e-02
+  k=0.01088  amp_ratio=0.9944  e^-kb_pred=1.2867e-02
+  k=0.01257  amp_ratio=1.0048  e^-kb_pred=6.5614e-03
+  k=0.0133 (n= 92)  1-r=0.00001  amp_ratio=0.9997  e^-kb_pred=4.8291e-03
+  k=0.0249 (n=368)  1-r=0.00001  amp_ratio=1.0002  e^-kb_pred=4.7223e-05
+  k=0.0365 (n=752)  1-r=0.00001  amp_ratio=0.9999  e^-kb_pred=4.6345e-07
+  k=0.0477 (n=1304)  1-r=0.00001  amp_ratio=1.0002  e^-kb_pred=5.0744e-09
+  k=0.0594 (n=2108)  1-r=0.00002  amp_ratio=0.9998  e^-kb_pred=4.8119e-11
+  k=0.0710 (n=2896)  1-r=0.00002  amp_ratio=0.9998  e^-kb_pred=4.6879e-13
+  k=0.0826 (n=4112)  1-r=0.00003  amp_ratio=1.0000  e^-kb_pred=4.4339e-15
+  k=0.0944 (n=5246)  1-r=0.00003  amp_ratio=1.0000  e^-kb_pred=4.0170e-17
+  --> max(1-r) k<0.1: 0.00003   max|amp_ratio-1| k<0.1: 0.00026

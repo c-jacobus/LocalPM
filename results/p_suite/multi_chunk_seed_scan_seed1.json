@@ -1,0 +1,11 @@
+{
+  "seed": 1,
+  "rel_rms": 0.09914232876213189,
+  "max_1mr_science_band": 0.0009344062368100703,
+  "max_ampdev_science_band": 0.0008177329053092874,
+  "rms_near_seam": 0.09974021810440423,
+  "rms_deep_interior": 0.05333392763653432,
+  "rms_overall": 0.06510126169232798,
+  "seam_ratio": 1.8701082504953392,
+  "even_odd_power_ratio": 0.9357166873058851
+}

@@ -1,0 +1,9 @@
+q_grid shape: (256, 256, 256, 3), grad_phi_ini_grid shape: (256, 256, 256, 3)
+exterior region: 13124952 cells (78.2% of volume)
+=== tiled grad (checkpointed) ===
+tiled grad done in 176.8s: std=2.346952e-02 max|.|=2.303183e+00
+=== monolithic grad (checkpointed) ===
+mono grad done in 57.3s: std=2.344296e-02 max|.|=2.222732e+00
+
+EXTERIOR region (the FLI-relevant, previously-untested question): corr=0.7958  rel_rms=0.7445  std_ratio(tiled/mono)=1.2299
+INTERIOR region (core+buffer, sanity check -- both schemes evolve real particles here): corr=0.9914  rel_rms=0.1314

@@ -1,0 +1,47 @@
+=== eps=0.01 ===
+q_grid shape: (256, 256, 256, 3), grad_phi_ini_grid shape: (256, 256, 256, 3)
+b=100.0, buf_cells=13, core+buffer=[51:205)^3, bump region x=slice(206, 222, None) (outside hi_cb=205), eps=0.01
+max abs bump magnitude in grad_phi_ini: 2.141937e-01
+=== monolithic, eps=0 (also serves as numerical warm-up) ===
+=== monolithic, eps=0.01 ===
+diff_mono: std=5.557656e-04  max|.|=1.949279e-01
+=== tiled, eps=0 ===
+=== tiled, eps=0.01 ===
+diff_tiled: std=1.635923e-04  max|.|=3.553047e-02
+
+rel_rms(diff_tiled vs diff_mono) = 1.0424
+k-binned JVP comparison (diff_tiled vs diff_mono), science band:
+  k=0.0133 (n= 92)  1-r=0.81058  amp_ratio=0.2502
+  k=0.0249 (n=368)  1-r=0.96043  amp_ratio=0.3085
+  k=0.0365 (n=752)  1-r=0.94777  amp_ratio=0.2833
+  k=0.0477 (n=1304)  1-r=0.92494  amp_ratio=0.2469
+  k=0.0594 (n=2108)  1-r=0.94946  amp_ratio=0.2251
+  k=0.0710 (n=2896)  1-r=0.98133  amp_ratio=0.2128
+  k=0.0826 (n=4112)  1-r=0.97532  amp_ratio=0.2251
+  k=0.0944 (n=5246)  1-r=0.99276  amp_ratio=0.2225
+--> max(1-r) k<0.1: 0.99276   max|amp_ratio-1| k<0.1: 0.78721
+wrote /home/users/jacobus/LocalPM/results/p_suite/jvp_exterior_test_eps0.01.json
+=== eps=0.002 ===
+q_grid shape: (256, 256, 256, 3), grad_phi_ini_grid shape: (256, 256, 256, 3)
+b=100.0, buf_cells=13, core+buffer=[51:205)^3, bump region x=slice(206, 222, None) (outside hi_cb=205), eps=0.002
+max abs bump magnitude in grad_phi_ini: 4.283875e-02
+=== monolithic, eps=0 (loaded from cache) ===
+=== monolithic, eps=0.002 ===
+diff_mono: std=1.376524e+00  max|.|=5.648260e+01
+=== tiled, eps=0 (loaded from cache) ===
+=== tiled, eps=0.002 ===
+diff_tiled: std=4.726885e+00  max|.|=5.355288e+02
+
+rel_rms(diff_tiled vs diff_mono) = 3.5398
+k-binned JVP comparison (diff_tiled vs diff_mono), science band:
+  k=0.0133 (n= 92)  1-r=0.37433  amp_ratio=1.8799
+  k=0.0249 (n=368)  1-r=0.97762  amp_ratio=5.4600
+  k=0.0365 (n=752)  1-r=0.90502  amp_ratio=7.8282
+  k=0.0477 (n=1304)  1-r=0.89125  amp_ratio=6.9325
+  k=0.0594 (n=2108)  1-r=0.93824  amp_ratio=7.1178
+  k=0.0710 (n=2896)  1-r=0.97314  amp_ratio=6.0942
+  k=0.0826 (n=4112)  1-r=0.99803  amp_ratio=5.2375
+  k=0.0944 (n=5246)  1-r=0.99597  amp_ratio=4.5796
+--> max(1-r) k<0.1: 0.99803   max|amp_ratio-1| k<0.1: 6.82818
+wrote /home/users/jacobus/LocalPM/results/p_suite/jvp_exterior_test_eps0.002.json
+=== ALL DONE ===

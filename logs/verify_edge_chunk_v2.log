@@ -1,0 +1,14 @@
+q_grid shape: (256, 256, 256, 3), grad_phi_ini_grid shape: (256, 256, 256, 3)
+=== monolithic reference ===
+=== edge chunk (0,0,0), core+buffer wraps on all 3 axes ===
+rel_rms (edge chunk vs monolithic) = 0.0760
+(comparison: the SAME b=100 config, CENTERED chunk, gave rel_rms=0.105 all session)
+  k=0.0133 (n= 92)  1-r=0.00005  amp_ratio=1.0003
+  k=0.0249 (n=368)  1-r=0.00006  amp_ratio=1.0003
+  k=0.0365 (n=752)  1-r=0.00009  amp_ratio=0.9999
+  k=0.0477 (n=1304)  1-r=0.00014  amp_ratio=1.0003
+  k=0.0594 (n=2108)  1-r=0.00022  amp_ratio=1.0003
+  k=0.0710 (n=2896)  1-r=0.00027  amp_ratio=0.9999
+  k=0.0826 (n=4112)  1-r=0.00039  amp_ratio=1.0003
+  k=0.0944 (n=5246)  1-r=0.00046  amp_ratio=0.9998
+--> max(1-r) k<0.1: 0.00046  (comparison: centered chunk gave 0.00096)
