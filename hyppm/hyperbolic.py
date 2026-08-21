@@ -19,7 +19,8 @@ import jax.numpy as jnp
 
 from .operators import apply_laplacian, lambda_max
 
-__all__ = ["step", "step_inverse", "max_stable_deta", "critical_damping"]
+__all__ = ["step", "step_inverse", "step_no_projection", "step_inverse_no_projection",
+          "max_stable_deta", "critical_damping"]
 
 
 def _project_zero_mode(delta_res):
@@ -31,6 +32,24 @@ def _project_zero_mode(delta_res):
     analytic 2LPT term.
     """
     return delta_res - jnp.mean(delta_res)
+
+
+def step_no_projection(phi, phi_prev, delta_res_projected, dx, deta, cs, tau, mu=0.0):
+    """Same recursion as `step()`, but the caller must pass an ALREADY zero-mode-projected
+    `delta_res_projected` -- exists for callers that invoke `step` repeatedly with a FROZEN
+    source (`driver.field_subcycle`'s own substep loop, where `delta_res` never changes across
+    `m` substeps) so they can project once and reuse, instead of redundantly recomputing the same
+    full-mesh mean reduction every substep. A pure, exact no-op vs projecting inside every call
+    (verified: `investigations/test_hoisted_zero_mode.py`, `0.0` relative difference) -- gave a
+    real, verified 1.83x END-TO-END speedup at production resolution once wired into
+    `field_subcycle` (RESULTS.md, "field_subcycle is now the pipeline's own bottleneck"), because
+    `field_subcycle` is 99.7% of wall time at production scale and this reduction was being paid
+    `m` times (`m` in the thousands at production resolution) instead of once.
+    """
+    lphi = apply_laplacian(phi, dx) - mu ** 2 * phi
+    num = 2.0 * phi - (1.0 - 0.5 * tau * deta) * phi_prev + cs ** 2 * deta ** 2 * (lphi - delta_res_projected)
+    phi_next = num / (1.0 + 0.5 * tau * deta)
+    return phi_next, phi
 
 
 def step(phi, phi_prev, delta_res, dx, deta, cs, tau, mu=0.0):
@@ -51,11 +70,16 @@ def step(phi, phi_prev, delta_res, dx, deta, cs, tau, mu=0.0):
         reproduces the original step() bit-for-bit (the -mu^2*phi term vanishes exactly).
     :return: (phi_next, phi) i.e. (phi^{m+1}, phi^m)
     """
-    delta_res = _project_zero_mode(delta_res)
+    return step_no_projection(phi, phi_prev, _project_zero_mode(delta_res), dx, deta, cs, tau, mu=mu)
+
+
+def step_inverse_no_projection(phi_next, phi, delta_res_projected, dx, deta, cs, tau, mu=0.0):
+    """Exact algebraic inverse of `step_no_projection()` -- see that function's own docstring for
+    why this variant (accepting an already-projected source) exists."""
     lphi = apply_laplacian(phi, dx) - mu ** 2 * phi
-    num = 2.0 * phi - (1.0 - 0.5 * tau * deta) * phi_prev + cs ** 2 * deta ** 2 * (lphi - delta_res)
-    phi_next = num / (1.0 + 0.5 * tau * deta)
-    return phi_next, phi
+    rhs = 2.0 * phi + cs ** 2 * deta ** 2 * (lphi - delta_res_projected) - (1.0 + 0.5 * tau * deta) * phi_next
+    phi_prev = rhs / (1.0 - 0.5 * tau * deta)
+    return phi, phi_prev
 
 
 def step_inverse(phi_next, phi, delta_res, dx, deta, cs, tau, mu=0.0):
@@ -71,11 +95,7 @@ def step_inverse(phi_next, phi, delta_res, dx, deta, cs, tau, mu=0.0):
     :param mu: screening mass, see step() -- must match the forward call being inverted
     :return: (phi, phi_prev) i.e. (phi^m, phi^{m-1})
     """
-    delta_res = _project_zero_mode(delta_res)
-    lphi = apply_laplacian(phi, dx) - mu ** 2 * phi
-    rhs = 2.0 * phi + cs ** 2 * deta ** 2 * (lphi - delta_res) - (1.0 + 0.5 * tau * deta) * phi_next
-    phi_prev = rhs / (1.0 - 0.5 * tau * deta)
-    return phi, phi_prev
+    return step_inverse_no_projection(phi_next, phi, _project_zero_mode(delta_res), dx, deta, cs, tau, mu=mu)
 
 
 def max_stable_deta(dx, cs, safety=0.9):

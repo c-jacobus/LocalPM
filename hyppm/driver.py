@@ -21,6 +21,7 @@ from discodj.core.scatter_and_gather import scatter
 
 from . import hyperbolic
 from .forcesplit import growth_D, growth_E, a_of_D, psi_2lpt, total_acceleration, residual_density
+from .operators import apply_laplacian
 
 __all__ = [
     "HUBBLE_DISTANCE", "bullfrog_schedule", "conformal_time_increments", "subcycle_counts",
@@ -123,20 +124,64 @@ def fft_poisson_solve(delta, boxsize):
     return jnp.fft.irfftn(fphi, s=delta.shape)
 
 
-def field_subcycle(phi, phi_prev, delta_res, dx, deta, cs, tau, m, inverse=False):
+def precompute_poisson_kernel(shape, boxsize, dtype_num=64):
+    """Precompute `fft_poisson_solve`'s own Poisson kernel once, as a plain constant array.
+
+    `get_fourier_grid`/`inv_laplace_kernel` depend only on `shape`/`boxsize`, never on the
+    density being solved for -- rebuilding them every call inside a region that is both called
+    once per BullFrog step AND re-executed on every `jax.checkpoint` backward-pass recompute is
+    pure redundant work. At large `shape` (e.g. a decoupled ghost mesh, res_ghost=576) this is not
+    just wasted compute: it is what caused a gradient-only OOM inside `get_fourier_grid`/
+    `inv_laplace_kernel` (absent in the forward pass alone, since checkpoint's recompute adds a
+    second live copy on top of whatever else backward already needs resident). Precomputing once
+    outside any checkpointed closure and passing the result into `fft_poisson_solve_precomputed`
+    removes that redundant reconstruction from every recompute. `stop_gradient` is a no-op on the
+    actual gradient (the kernel has no dependence on any differentiated input) but tells XLA this
+    is opaque constant data, not a subgraph to re-derive residuals for.
+    """
+    k_vecs = get_fourier_grid(shape, boxsize=boxsize, sparse_k_vecs=True, full=False,
+                              relative=False, dtype_num=dtype_num, with_jax=True)["k_vecs"]
+    return jax.lax.stop_gradient(inv_laplace_kernel(k_vecs, order=0, with_jax=True))
+
+
+def fft_poisson_solve_precomputed(delta, kernel):
+    """Same computation as `fft_poisson_solve`, given an already-built kernel
+    (`precompute_poisson_kernel`) instead of rebuilding it from `boxsize` on every call."""
+    fdelta = jnp.fft.rfftn(delta)
+    fphi = kernel * fdelta
+    return jnp.fft.irfftn(fphi, s=delta.shape)
+
+
+def field_subcycle(phi, phi_prev, delta_res, dx, deta, cs, tau, m, inverse=False, unroll=8):
     """Run m field substeps with a frozen source (DESIGN.md sec 4: recomputed once per BullFrog step).
+
+    `delta_res`'s own zero-mode projection is computed ONCE here rather than by `hyperbolic.step`/
+    `step_inverse` on every substep -- `delta_res` is frozen for the whole call, so this is a
+    pure, exact no-op (verified: `investigations/test_hoisted_zero_mode.py`, 0.0 relative
+    difference), not an approximation. Combined with `unroll` (also verified to change nothing
+    mathematically at any value tested), this gave a real 1.83x END-TO-END speedup at production
+    resolution (RESULTS.md, "field_subcycle is now the pipeline's own bottleneck") -- `m` is in
+    the thousands at production resolution (CFL-bound, ~1/dx), so a reduction paid once instead of
+    `m` times is a large saving once `field_subcycle` dominates the pipeline's own wall time
+    (measured 99.7% of it at RES_PM=512, up from 32% at the smaller RES_PM=192 fiducial config --
+    substep count scales with resolution, so this fix matters more the finer the mesh).
 
     :param inverse: if True, apply hyperbolic.step_inverse m times instead
         (used by Gate D to undo a forward field_subcycle call with the same arguments)
+    :param unroll: jax.lax.scan's own unroll factor (default 8 -- this project's own measured
+        sweet spot; returns diminish sharply past this point, e.g. 1.813x at 8 vs 1.833x at 16).
+        A pure compile/scheduling choice: verified to change nothing about the computed result at
+        every value tested.
     :return: (phi, phi_prev) after m (inverse) substeps
     """
-    step_fn = hyperbolic.step_inverse if inverse else hyperbolic.step
+    delta_res_projected = delta_res - jnp.mean(delta_res)
+    step_fn = hyperbolic.step_inverse_no_projection if inverse else hyperbolic.step_no_projection
 
     def body(carry, _):
         a, b = carry
-        return step_fn(a, b, delta_res, dx, deta, cs, tau), None
+        return step_fn(a, b, delta_res_projected, dx, deta, cs, tau), None
 
-    (phi, phi_prev), _ = jax.lax.scan(body, (phi, phi_prev), None, length=m)
+    (phi, phi_prev), _ = jax.lax.scan(body, (phi, phi_prev), None, length=m, unroll=unroll)
     return phi, phi_prev
 
 
@@ -388,7 +433,7 @@ def run_kernelsplit_matched(cosmo, q, grad_phi_ini, grad_inv_mu2, boxsize, res_p
 def run_no_split(cosmo, q, grad_phi_ini, grad_inv_mu2, boxsize, res_pm, a_ini, a_end,
                  n_bullfrog_steps, cs=1.0, tau=None, k_split_hint=None, safety=0.9,
                  dtype_num=64, worder=2, collect_all=False, check_momentum=True,
-                 n_sub_override=None):
+                 n_sub_override=None, apply_correction=False, warm_start_predictor=None):
     """NO FORCE SPLIT AT ALL (RESULTS.md, "fourteenth session" -- a strategic reset of this whole
     program's direction). Every open problem in `kernelsplit.py` (aliasing, restriction,
     prolongation, telescoping, the FIR cost) descends from one choice: cs << c, adopted to reduce
@@ -440,6 +485,49 @@ def run_no_split(cosmo, q, grad_phi_ini, grad_inv_mu2, boxsize, res_pm, a_ini, a
         the actual question for whether a finite, USEFUL ghost width exists for domain
         decomposition -- the frozen-source config validated in Gate E4 relaxes fully to the
         elliptic solution every step, at N_sub~509, and doesn't by itself answer this)
+    :param apply_correction: if True, replace the plain local-gradient force with a corrected one,
+        `-D1[c0*phi + c1*delta_actual + c2*apply_laplacian(delta_actual, dx)]`, `(c0, c1, c2)` from
+        `kernelsplit.refit_composite_ratio(res_pm, boxsize)`. This targets the ordinary FD-vs-
+        spectral-gradient (`u*cot(u)`) discretization systematic every finite-difference PM force
+        carries (CLAUDE.md, "eighteenth session" correction and its "thirty-first session"
+        refit) -- a real, verified accuracy win in the k<0.1 science band (P_ratio deviation
+        ~27% smaller at the fiducial RES_PM=192 than the uncorrected force, at negligible extra
+        cost: one extra Laplacian stencil application on the already-computed source per BullFrog
+        step, reusing `delta_actual`). Default `False` PRESERVES EXISTING BEHAVIOR EXACTLY --
+        this project's own history has dozens of investigation scripts treating `run_no_split`'s
+        UNCORRECTED output as a stable reference/baseline for their own separate comparisons
+        (float32 accuracy, jit-wrapping regression checks, chunked-scatter equality checks, etc.);
+        flipping the default would silently change what all of those are comparing against. Gate
+        E4 (`tests/test_e4_no_split.py`) deliberately calls this with the default OFF: E4 tests a
+        different, EXACT claim (does the hyperbolic stepper reproduce the elliptic solve of its
+        OWN matched discrete operators, i.e. `lambda_disc`-based) that the correction deliberately
+        departs from on purpose (moving toward the TRUE spectral answer, away from the matched-
+        operator one) -- testing E4 with the correction on would be testing the wrong claim, not
+        exercising a regression. `apply_correction=True` is the RECOMMENDED setting for new,
+        accuracy-sensitive production work (see `investigations/run_no_split_production.py` for a
+        version that ALSO adds `jax.jit`-wrapping, a separate, use-case-conditional efficiency
+        change not included here).
+    :param warm_start_predictor: `None` (default) or `"growth_scaled"`. `None` preserves the
+        original behavior exactly (`phi`/`phi_prev` carried across BullFrog steps unmodified --
+        this IS already "recycling," `MOVING_MESH_IMPLEMENTATION.md`'s predictor #1, so this
+        parameter only adds the GENUINELY new lever, predictor #2). `"growth_scaled"` rescales
+        BOTH carries by `D(a_n)/D(a_prev)` (H-13) immediately before each step's own field solve --
+        exactly removes the linear-growth component of the inter-step change, leaving only the
+        nonlinear residual for the truncated substep budget to correct. Verified
+        (`MOVING_MESH_RESULTS.md`, Track A §6.1): at the fiducial config this is a strict
+        improvement even at the FULL CFL-required substep budget (`max(1-r)`: `2.4e-7 -> 1.2e-8`,
+        ~21x; `max|P_ratio-1|`: `7.0e-4 -> 1.4e-4`, ~5x, both against the same matched-operator
+        monolithic reference Gate E4 uses) at zero extra cost (two scalar multiplies on already-
+        resident arrays) -- i.e. `run_no_split`'s own previously-quoted `2.4e-7` accuracy floor was
+        partly solver-limited, not architecture-limited. It ALSO lets the substep budget be cut in
+        half (`budget_frac=0.5`) while still clearing Gate E4's own tolerance, which plain
+        recycling cannot do (already fails at `0.5x`). One honest exception: at very aggressive
+        truncation (`budget_frac<=0.1`) the phase/correlation metric (`1-r`) can cross over and
+        become WORSE than plain recycling, though amplitude accuracy (`P_ratio`) stays better
+        throughout every budget tested -- not yet fully understood, flagged not hidden. Default
+        `None` preserves existing behavior exactly (verified bit-identical, see the promotion
+        checklist in `MOVING_MESH_RESULTS.md`); `"growth_scaled"` is the RECOMMENDED setting for
+        new work, same status as `apply_correction=True`.
     :return: dict with final "pos", "pi", "a", and (if collect_all) "history"
     """
     from . import kernelsplit
@@ -452,6 +540,9 @@ def run_no_split(cosmo, q, grad_phi_ini, grad_inv_mu2, boxsize, res_pm, a_ini, a
         if k_split_hint is None:
             raise ValueError("Must supply either tau or k_split_hint (to set critical damping).")
         tau = float(hyperbolic.critical_damping(cs, k_split_hint))
+
+    if apply_correction:
+        c0, c1, c2 = kernelsplit.refit_composite_ratio(res_pm, boxsize)
 
     schedule = bullfrog_schedule(cosmo, a_ini, a_end, n_bullfrog_steps, dtype_num=dtype_num)
     if n_sub_override is None:
@@ -478,13 +569,26 @@ def run_no_split(cosmo, q, grad_phi_ini, grad_inv_mu2, boxsize, res_pm, a_ini, a
         ddrift1_n = float(schedule["ddrift1"][n])
         ddrift2_n = float(schedule["ddrift2"][n])
 
+        if warm_start_predictor == "growth_scaled":
+            a_n = float(schedule["all_a"][n + 1])
+            a_prev = float(schedule["all_a"][n])
+            gscale = growth_D(cosmo, a_n) / growth_D(cosmo, a_prev)
+            phi = phi * gscale
+            phi_prev = phi_prev * gscale
+        elif warm_start_predictor is not None:
+            raise ValueError(f"unknown warm_start_predictor: {warm_start_predictor!r}")
+
         x_mid = x + ddrift1_n * pi
         mesh0 = jnp.zeros(shape, dtype=dtype)
         delta_actual = scatter(mesh0, x_mid, n_part_tot, res_pm, boxsize, dtype_num=dtype_num, worder=worder)
 
         phi, phi_prev = field_subcycle(phi, phi_prev, delta_actual, dx, deta_n[n], cs, tau, m_n[n])
 
-        A_mid = kernelsplit.short_range_acceleration(phi, x_mid, dx, boxsize, res_pm,
+        if apply_correction:
+            phi_force = c0 * phi + c1 * delta_actual + c2 * apply_laplacian(delta_actual, dx)
+        else:
+            phi_force = phi
+        A_mid = kernelsplit.short_range_acceleration(phi_force, x_mid, dx, boxsize, res_pm,
                                                      dtype_num=dtype_num, worder=worder)
 
         if n == 0 and check_momentum:

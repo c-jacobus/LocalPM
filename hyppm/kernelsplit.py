@@ -47,6 +47,7 @@ damping of a box-scale k_split -- there is no box-scale mode in this channel by 
 neither concept applies). Local central-difference gradient force extraction, exactly as in the
 original `forcesplit.hyperbolic_acceleration`.
 """
+import numpy as onp
 import jax
 import jax.numpy as jnp
 
@@ -60,7 +61,7 @@ from .operators import gradient
 __all__ = [
     "green_split_kernels", "long_range_force", "short_range_source",
     "short_range_relaxation", "short_range_acceleration",
-    "default_n_sub", "default_tau", "lambda_disc", "D1_symbol",
+    "default_n_sub", "default_tau", "lambda_disc", "refit_composite_ratio", "D1_symbol",
     "screened_split_kernels", "long_range_force_screened",
     "long_range_force_matched", "assert_momentum_conserved",
 ]
@@ -180,6 +181,101 @@ def lambda_disc(k_vecs, dx):
     (axis-aligned worse than diagonal within a k-shell) contributor to the split's residual error.
     """
     return -(4.0 / dx ** 2) * sum(jnp.sin(kv * dx / 2.0) ** 2 for kv in k_vecs)
+
+
+def refit_composite_ratio(res_pm, boxsize, k_lo_frac=0.596831, k_hi_frac=1.160505,
+                          science_weight=1.0, k_science=0.1):
+    """Local polynomial correction for the FD-vs-spectral composite-ratio (`u*cot(u)`) systematic
+    every finite-difference PM force carries (CLAUDE.md, "eighteenth session" correction; the
+    refit mechanism resolving the original correction's own `k~0.18`-`k_Nyquist/2` regression is
+    documented in RESULTS.md, "the 1-r regression and the S4 surprise, resolved"). Returns
+    `(c0, c1, c2)` for `phi_corrected = c0*phi + c1*delta_res + c2*apply_laplacian(delta_res, dx)`
+    (see `driver.run_no_split`'s own `apply_correction` parameter for how these are used) --
+    `c0` PINNED at 1.0 (known exactly at `lambda_disc=0`; an unpinned fit trades it away for a
+    marginally better aggregate fit, regressing the k<0.1 science band -- verified, not assumed).
+
+    RESOLUTION-DEPENDENT: the fit is calibrated in terms of `lambda_disc`, itself a function of
+    `dx=boxsize/res_pm` -- refit fresh for whatever `(res_pm, boxsize)` this is called with, never
+    reuse coefficients fit at a different resolution (the mesh-cost-tradeoff investigation found
+    the correction does not transfer usefully across resolutions on its own). This is a one-time,
+    non-jittable numpy computation over the mesh's own k-grid (cheap relative to the dynamics it
+    corrects -- verified negligible even at res_pm=512); call it ONCE per configuration, not per
+    step or per substep.
+
+    Target: `1/T_3D(k)` for `k<=k_lo` (the range T_3D, the exact 3D shell-averaged composite
+    ratio, is validated against measured dynamics), `1.0` for `k>=k_hi` (T_3D itself diverges from
+    the MEASURED dynamical ratio above `k~0.18`; extrapolating it further injects spurious high-k
+    force), smoothstep-blended in between -- fit only over `k<=k_Nyquist/2` (this project's own
+    reporting convention: quoting P(k)/r(k) results past this point is inflated by
+    unrepresentable modes, not a real discrepancy).
+
+    `k_lo`/`k_hi` are specified as FRACTIONS of `k_Nyquist/2` (`k_lo_frac`, `k_hi_frac`), not
+    absolute `h/Mpc` -- a genuine latent bug, caught by a later critique: the ORIGINAL fixed
+    absolute values (`k_lo=0.18, k_hi=0.35`) were tuned against this project's own fiducial
+    `res_pm=192, boxsize=1000` config, where `k_Nyquist/2=0.302` -- i.e. `k_hi` sits just PAST that
+    config's own fit-domain edge, so the blend never fully saturates within the fit and no long
+    flat "target=1.0" tail exists to dilute it. At any OTHER `dx` (e.g. a finer mesh, where
+    `k_Nyquist/2` is larger), the SAME absolute `k_hi=0.35` would leave a large uncorrected tail
+    inside the fit domain, silently regressing the correction (confirmed directly: this exact
+    failure mode broke an analogous fit for the 2LPT/phi2 correction at `res=256, boxsize=500,
+    k_Nyquist/2=0.804`, RESULTS.md). The defaults here (`k_lo_frac=0.596831, k_hi_frac=1.160505`)
+    are chosen to reproduce the ORIGINAL absolute values (`0.18, 0.35`) EXACTLY at the fiducial
+    config -- this is a pure re-parametrization, verified to reproduce the fiducial `(c0,c1,c2)`
+    and the full dynamical accuracy numbers bit-for-bit; only OTHER resolutions' behavior changes
+    (correctly, not silently).
+
+    `science_weight` (default `1.0`, preserving the original unweighted fit EXACTLY): weight
+    applied to fit-domain modes with `k<=k_science` in the least-squares objective, per
+    `MOVING_MESH_IMPLEMENTATION.md`/`NEXT_STEPS_2LPT_AND_SAMPLER.md`'s "weighted-refit" finding --
+    the plain equal-per-mode-weighted fit is dominated by the much larger number of modes above
+    `k_science` (a "sliver geometry" effect: `lambda_disc~k^2` compresses `k<0.1` into a tiny
+    fraction of the fit variable's own range), so equal weighting effectively starves the
+    science band of influence over the fit. `science_weight=100.0` was measured to improve BOTH
+    the science band AND the wide band simultaneously (unlike narrowing the taper, which regresses
+    both) -- `k<0.1` `max|P_ratio-1|` `2.485%->1.394%` (44% smaller), `k<=k_Nyquist/2`
+    `4.919%->2.633%` (46% smaller), at the fiducial config. `science_weight=100.0` is the
+    RECOMMENDED setting for new work (same status as `apply_correction=True`/
+    `warm_start_predictor="growth_scaled"` elsewhere in this project); default `1.0` preserves
+    existing behavior exactly for every caller that does not opt in.
+    """
+    dx = boxsize / res_pm
+    k_nyq = onp.pi * res_pm / boxsize
+    k_lo = k_lo_frac * (k_nyq / 2.0)
+    k_hi = k_hi_frac * (k_nyq / 2.0)
+    shape = (res_pm,) * 3
+    grid = get_fourier_grid(shape, boxsize=boxsize, sparse_k_vecs=False, full=False,
+                            relative=False, dtype_num=64, with_jax=False)
+    kx, ky, kz = onp.broadcast_arrays(*grid["k_vecs"])
+    kmag2 = kx ** 2 + ky ** 2 + kz ** 2
+    kmag = onp.sqrt(kmag2)
+
+    lam = onp.asarray(lambda_disc([jnp.asarray(kx), jnp.asarray(ky), jnp.asarray(kz)], dx))
+    sin2_sum = sum(onp.sin(ki * dx) ** 2 for ki in (kx, ky, kz)) / dx ** 2
+    with onp.errstate(divide="ignore", invalid="ignore"):
+        Fdisc2 = sin2_sum / lam ** 2
+        Fideal2 = onp.where(kmag2 > 0, 1.0 / kmag2, 0.0)
+        T3d = onp.where(kmag2 > 0, onp.sqrt(Fdisc2 / Fideal2), 1.0)
+
+    mask_fit = (kmag > 0) & (kmag <= k_nyq / 2)
+    lam_fit = lam[mask_fit]
+    t_fit = T3d[mask_fit]
+    kmag_fit = kmag[mask_fit]
+
+    def blend_weight(k):
+        t = onp.clip((k - k_lo) / (k_hi - k_lo), 0.0, 1.0)
+        return t * t * (3 - 2 * t)
+
+    w = blend_weight(kmag_fit)
+    target_refit = (1.0 - w) * (1.0 / t_fit) + w * 1.0
+
+    target_c0pinned = target_refit - 1.0
+    design_c0pinned = onp.stack([lam_fit, lam_fit ** 2], axis=-1)
+
+    row_weight = onp.where(kmag_fit <= k_science, science_weight, 1.0)
+    sqrt_w = onp.sqrt(row_weight)
+    c12, *_ = onp.linalg.lstsq(design_c0pinned * sqrt_w[:, None], target_c0pinned * sqrt_w,
+                               rcond=None)
+    return float(1.0), float(c12[0]), float(c12[1])
 
 
 def screened_split_kernels(shape, boxsize, dx, mu, dtype_num=64):

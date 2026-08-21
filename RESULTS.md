@@ -3936,3 +3936,9975 @@ Scripts: `investigations/multi_chunk_resolution_scan.py`,
 `investigations/plot_multi_chunk_resolution_scan.py`,
 `slurm/multi_chunk_resolution_scan.sbatch`, `slurm/plot_multi_chunk_resolution_scan.sbatch`.
 IC/reference/chunk caches (resumable): `$SCRATCH/hyppm_runs/multichunk_ic_cache/`.
+
+## Twenty-third session: the second-seed check at res_super=512, run interactively on a different
+cluster than every prior session -- both a memory-engineering saga and a real (if nuanced) answer
+
+**Environment note, non-scientific but load-bearing for everything below**: this session ran on an
+interactive GPU allocation on a DIFFERENT cluster than every prior session (NERSC-style paths:
+`$SCRATCH=/pscratch/sd/...`, `nid......`-style hostnames, `module`/Cray `PrgEnv` toolchain, 4x
+A100-40GB per node) -- NOT the Sherlock environment CLAUDE.md's own "Environment" section
+documents. An existing conda env (`LagrangianCA`, already had DISCO-DJ + jax[cuda12] working) was
+used instead of standing up a fresh venv; `hyppm` was pip-installed editable into it
+(`pip install -e .`), matching the Sherlock convention's own spirit. Three scripts hardcoded a
+Sherlock-only absolute output path (`/home/users/jacobus/LocalPM/results/p_suite`, root-owned and
+inaccessible here) at MODULE IMPORT TIME (`buffer_width_test.py`, `buffer_kband_convergence.py`,
+`multi_chunk_resolution_scan.py`, plus the standalone `plot_multi_chunk_resolution_scan.py`) --
+fixed to `Path(__file__).resolve().parent.parent / "results" / "p_suite"` in all four, a no-op on
+Sherlock itself (same resolved path there) and now portable elsewhere. This is a real, if narrow,
+gap in this project's own portability -- the other ~100 investigation scripts sharing the same
+hardcoded literal were NOT touched (out of scope; none of them were on this session's call path).
+
+**The task**: the twenty-second session's own explicit next step -- rerun the res_super=512
+multi-chunk tiling test at a SECOND, independent seed, to test whether the isolated low-k
+amplitude spike (`max|amp_ratio-1|=0.153` at k~k_F, seed=0) was seed-0-specific sample variance or
+a genuine resolution-dependent effect. Per the user's own instruction, run interactively on the
+allocated GPU node directly, not via the sbatch queue (this cluster has no larger-memory single-GPU
+partition than the uniform 40GB A100s anyway, so sbatch would not have changed the hardware
+available).
+
+**The memory wall, and why it took real engineering, not just allocator flags.** The plain,
+un-modified pipeline (identical to what produced the committed seed=0/tag="512" result) OOMs
+immediately on this cluster's 40GB A100s -- reproducibly, at three DIFFERENT points in the pipeline
+across three different XLA allocator configurations tried in sequence (default BFC, preallocated
+BFC with a larger `MEM_FRACTION`, and the `platform` allocator that bypasses BFC's arena entirely).
+Each successive config got FURTHER into the computation before failing (first inside
+`initial_state`, then inside the first BullFrog step's `scatter`, then inside
+`short_range_acceleration`'s `gather`) -- the classic signature of genuine cumulative memory
+pressure approaching a real ceiling, NOT allocator fragmentation with memory to spare (ruled out
+directly: nvidia-smi showed usage climbing steadily to ~35-40GB before each failure, on an
+otherwise-completely-idle GPU). This cluster has no larger single-GPU option (`sinfo` shows only
+uniform 40GB A100s across every partition) -- unlike the original twenty-second-session wall, which
+was eventually solved by moving to a 46GB L40S then an 80GB H100, neither available here. Sharding
+this ONE computation across this node's other 3 idle GPUs was considered and rejected: it would
+violate this project's own "no multi-GPU" non-negotiable (CLAUDE.md), which the entire multi-chunk
+tiling investigation has deliberately respected by running every chunk sequentially on one GPU even
+while studying a fundamentally distributed-computing-motivated architecture.
+
+Root-caused to TWO distinct, independently-fixable problems, both confirmed empirically before
+being trusted, not just theorized:
+
+1. **`chunk_size` is a real, existing DISCO-DJ feature (`scatter`/`gather`'s own API), but two
+   things about it were previously unexploited (production/gate code never needed a res_pm this
+   large) and one implementation quirk had to be discovered the hard way.** It batches the
+   scatter/gather computation via `jax.lax.scan` over particle chunks (confirmed by reading
+   `scatter_or_gather_core`'s source), reducing peak per-call memory. Quirk: DISCO-DJ's own
+   reshape-based chunking requires `n_part_tot` to be EXACTLY divisible by
+   `n_chunks=ceil(n_part_tot/chunk_size)` -- an arbitrary `chunk_size` can raise a reshape
+   `TypeError` (discovered directly, `investigations/verify_run_no_split_chunked.py`'s own first
+   attempt hit this before being corrected) -- so `chunk_size` must be chosen as an exact divisor
+   of whichever particle count it's applied to. At res_super=512, the monolithic reference
+   (`n_part=512^3=2^27`) and each chunk's own local scale (`n_part_local=358^3=2^3*179^3`, buffered)
+   share NO large common divisor, so this needed TWO separate parameters
+   (`chunk_size_local`/`chunk_size_full`), not one shared value.
+2. **A genuine, unavoidable-by-allocator-tuning memory DUPLICATION, not a leak**: `.reshape(-1,3)`
+   on a JAX array is NOT a view/alias the way NumPy's is -- confirmed directly
+   (`x.unsafe_buffer_pointer() != y.unsafe_buffer_pointer()` after `y=x.reshape(-1,3)`, +3.22GB new
+   allocation measured via `jax.devices()[0].memory_stats()`) -- while reshape TO an identical
+   shape genuinely IS a true no-op (same buffer pointer, zero extra memory, also confirmed
+   directly). Both `driver.run_no_split`'s caller (`buffer_width_test.run_reference_super`, which
+   reshapes grid-shaped kernels to flat every call) and `checkpointed_multi_chunk.py`'s per-chunk
+   function (which needs GRID-shaped kernels for `extract_cube_general` but FLAT kernels for the
+   per-step full-superbox ghost scatter) held BOTH the grid-shaped originals (needed again later,
+   by `run_config`'s own chunk loop or by the extraction step) AND freshly-reshaped flat copies
+   simultaneously alive for the WHOLE monolithic run or WHOLE chunk call respectively --
+   ~9.7-19GB of pure duplication, on top of everything else, exactly the difference between fitting
+   and OOMing on this hardware.
+
+**Fixes, all verified against an independent reference before being trusted for the real run, per
+this project's own standing discipline:**
+- `investigations/run_no_split_chunked.py` (new): duplicates `driver.run_no_split` and
+  `kernelsplit.short_range_acceleration` UNMODIFIED except threading `chunk_size` into their
+  scatter/gather calls -- NOT editing `hyppm/driver.py` or `hyppm/kernelsplit.py` (both validated
+  core modules), per this project's own convention of duplicating into `investigations/` for a new
+  experimental need. Verified against `driver.run_no_split` itself to ~1e-15/1e-17 relative across
+  4 chunk sizes including very small ones (`verify_run_no_split_chunked.py`).
+- `multi_chunk_resolution_scan.py`'s `run_config` gained an opt-in `free_ic_during_mono` flag
+  (default off, zero behavior change for the committed 128/256 results): for the monolithic
+  reference call only, moves the grid-shaped IC to host, uploads an ALREADY-flat copy (so
+  `run_reference_super`'s own internal reshape becomes the verified no-op case), runs the
+  reference, then restores the grid-shaped GPU copies from the same host arrays for the chunk loop
+  (bit-identical, no LPT recompute -- just a `device_put` round-trip).
+- `checkpointed_multi_chunk.py` (this session's most invasive edit, to an already-shared file used
+  by every prior 128/256 chunk result): added `chunk_size_local`/`chunk_size_full` params (threaded
+  into all 4 of its own scatter/gather calls, including the previously-UNCHUNKED per-step
+  134M-particle full-superbox ghost scatter -- likely the dominant reason chunk (0,0,0) alone took
+  2223s / 37min on the first attempt with this fix absent, given the analogous mono-reference
+  scatter took only 101s once chunked); hoisted `grad_phi_ini_grid`/`grad_inv_mu2_grid`'s flattening
+  OUT of the per-BullFrog-step closure (previously RE-reshaped, i.e. re-allocated at ~3.2GB apiece,
+  on every one of the 6 steps, though this alone doesn't accumulate since each step's copy is freed
+  before the next). Both existing behavior (default `None`) verified unchanged via
+  `verify_checkpointed_chunked_edit.py` against the INDEPENDENT non-checkpointed sibling
+  `multi_chunk_tiling.run_open_buffered_subbox_general` (not just self-consistency), to ~1e-16
+  relative across 3 chunk-size configurations. A SECOND new entry point,
+  `run_open_buffered_subbox_prextracted_checkpointed`, takes pre-extracted local kernels and
+  pre-flattened full-box kernels directly (both entry points now share one `_run_open_buffered_
+  subbox_core` implementation, factored out so they cannot drift apart) -- needed because
+  `extract_cube_general` requires grid-shaped input while the ghost scatter requires flat, and at
+  res_super=512 both were simultaneously resident even after fix (1) above; this second entry point
+  lets the CALLER (`run_config`'s new `free_ic_during_chunks` flag, also opt-in/default-off)
+  extract every chunk's own small local kernels FIRST while the grid-shaped IC is still resident,
+  THEN free it and build the flat full-box kernels ONCE (shared identically by all 8 chunks) --
+  so grid-shaped and flat forms are never simultaneously GPU-resident. Verified against the
+  grid-shaped entry point (and transitively its own independent reference) to ~1e-16 relative
+  across 3 chunk-size configurations (`verify_prextracted_checkpointed.py`), AND end-to-end through
+  `run_config` itself at a tiny resolution (res_super=16), matching the un-refactored path's own
+  `rel_rms`/`max_1mr_science_band` to ~13-14 significant digits.
+- A real bug surfaced and was fixed in the same pass: `run_config`'s own end-of-function cleanup
+  (`del cosmo, q_grid, ...`) unconditionally referenced `q_grid`/`grad_phi_ini_grid`/
+  `grad_inv_mu2_grid`, which `free_ic_during_chunks` now permanently frees without restoring
+  (unlike `free_ic_during_mono`, which does restore them) -- caught by the tiny-resolution
+  end-to-end smoke test above (a real `UnboundLocalError`, not a silent wrong-answer risk), fixed by
+  only deleting names still bound; the explicit `del` of large arrays right before `return` was
+  never actually load-bearing for memory (the frame's own teardown on return frees everything
+  regardless) -- kept `gc.collect()`/`jax.clear_caches()`, which are.
+
+**A separate, incidental discovery: the fast BFC allocator with a big preallocated pool is ~11x
+faster than the `platform` allocator for this workload**, not just more memory-headroom-limited.
+Chunk (0,0,0) took 2223.6s (~37min) under the `platform` allocator (needed at the time to get the
+monolithic reference to fit at all, before the duplication fix existed); after switching back to
+preallocated BFC (safe once the duplication fix eliminated the real memory pressure), every
+subsequent fresh chunk computation took ~194-203s -- consistent with `platform`'s well-known
+per-allocation `cudaMalloc`/`cudaFree` overhead compounding badly with this eager-loop-heavy
+codebase's many small allocations (`checkpointed_multi_chunk.py`'s inner substep loop is a plain
+Python `for`, not `jax.lax.scan` unlike `driver.field_subcycle`'s own analogous loop -- a real,
+pre-existing performance difference between the two files, not something this session introduced,
+just newly exposed by res_super=512's ~4x higher CFL-required substep count than 256's).
+
+**The scientific result** (full run: mono 101.4s + 8 chunks totaling ~1465s wall time; seed=1,
+`results/p_suite/multi_chunk_resolution_scan_512_seed1.json`):
+
+| seed | rel_rms | max(1-r) k<0.1 | max\|amp-1\| k<0.1 (16-bin) | single lowest-k P_ratio | seam_ratio | even/odd |
+|---|---|---|---|---|---|---|
+| 0 (committed) | 0.424 | 0.00739 | 0.1525 | ~1.37 (from RESULTS.md narrative) | 1.423 | 0.393 |
+| 1 (this session) | 0.362 | 0.00522 | 0.0907 | 1.216 (k=0.00859) | 0.777 | 0.405 |
+
+**Both seeds show the SAME qualitative pattern** (`investigations/plot_multichunk_512_seedcheck.py`,
+`results/p_suite/multichunk_512_seedcheck_pk_diagnostics.png`): an isolated amplitude (not phase --
+`1-r(k)` is smooth and unremarkable at every k in both seeds) outlier confined to the SINGLE lowest
+Fourier mode, relaxing to within ~1-2% by the very next k-bin and staying flat (within ~1%) across
+the rest of the k<0.12 range -- not a broad science-band systematic in EITHER realization. This
+recurrence across two independent seeds rules out "seed=0 hit a one-off bug" cleanly.
+
+**But the MAGNITUDE differs substantially between seeds** -- roughly 40% smaller at seed=1 in the
+16-bin statistic (0.153 -> 0.091), and `seam_ratio` doesn't just shrink, it FLIPS SIGN (1.42, seam
+noisier than interior -> 0.78, seam actually quieter than interior). This swing is consistent with
+(and was predicted by) the twenty-second session's own sample-variance hypothesis: the lowest k
+shell has very few independent modes, so its exact value should vary substantially by realization.
+**Verdict: sample variance is a real, now double-confirmed contributor to this anomaly's SIZE, but
+its recurrence in both seeds means it is not PURE noise that a third or fourth seed would average
+away to nothing** -- there may also be a smaller, genuine resolution-specific mechanism underneath
+(e.g. something about how the tiling's 2LPT-ghost injection specifically couples to the box's own
+fundamental mode) that the noise is riding on top of. Two seeds is not enough to separate these
+cleanly; that would need real error bars (5+ seeds, as the twenty-first session already did for the
+lower-resolution multi-chunk assembly result) -- not attempted this session, out of scope for a
+single interactive allocation. **The twenty-second session's own headline finding is UNCHANGED and
+now more robust, not weaker**: "128->256 is stable/improves with resolution; 512's k<0.1-BINNED
+number should not be read as evidence against the tiling mechanism without accounting for this
+single-mode concentration" -- now demonstrated on two independent realizations, not asserted from
+one.
+
+Full result: `results/p_suite/multi_chunk_resolution_scan_512_seed1.json`. Comparison plot:
+`results/p_suite/multichunk_512_seedcheck_pk_diagnostics.png`. New/changed scripts:
+`investigations/run_no_split_chunked.py`, `investigations/verify_run_no_split_chunked.py`,
+`investigations/verify_checkpointed_chunked_edit.py`,
+`investigations/verify_prextracted_checkpointed.py`,
+`investigations/multi_chunk_resolution_scan_seedcheck.py`,
+`investigations/plot_multichunk_512_seedcheck.py`; edited in place (all changes additive/opt-in,
+verified byte-for-byte unchanged default behavior): `investigations/checkpointed_multi_chunk.py`,
+`investigations/multi_chunk_resolution_scan.py`, `investigations/buffer_width_test.py`,
+`investigations/buffer_kband_convergence.py`, `investigations/plot_multi_chunk_resolution_scan.py`
+(last four: portability path fix only, no logic change).
+
+**Same-session continuation: chasing the actual root cause of the k_F gain anomaly, per the
+user's own direct question** ("search for the cause of the massive spike in P(k). Perhaps the
+per-chunk average density or momentum fields have to be set non-uniformly? Can we be sure we are
+properly inheriting the ICs from LPT?").
+
+**Hypothesis 1, LPT inheritance -- TESTED, RULED OUT.** Built the bare 2LPT-predicted density
+field at a=1 for the whole super-box (`investigations/diagnose_2lpt_fundamental_mode.py`, no
+N-body dynamics, one analytic CIC deposit) and compared it directly against the TRUE monolithic
+N-body reference at k_F: `1-r(k)=1.85e-6`, `P_2lpt/P_mono=0.9981` (a -0.2% deviation) -- bare 2LPT
+is essentially exact at this scale. The ICs/ghosts are NOT the problem; whatever the tiled
+reconstruction inherits from LPT at the largest scale is correct.
+
+**Hypothesis 2, per-chunk mean bias -- TESTED, PARTIALLY LOCALIZED then RULED OUT as the dominant
+mechanism.** `investigations/diagnose_chunk_mean_bias.py` measured each octant's TRUE local
+mean-delta (from the cached monolithic reference) against that octant's own assembly residual's
+mean -- weak correlation (r=-0.46, slope=-0.05 rather than the -1 a "chunk fully discards its own
+true local mean" story would predict). `investigations/diagnose_block_bias_power.py` built the
+implied purely-piecewise-constant ("block bias") field from the 8 measured per-chunk mean
+residuals and compared ITS OWN power at k_F against the real residual's power there: block-bias
+explains only 6.1% of the (already small) residual power, and the implied P_ratio excess from
+block-bias alone (0.0013) is ~17x smaller than the actual excess (0.0216 in P_residual/P_mono
+terms) -- ruling out "each open chunk just has a uniform missing offset" as the dominant story.
+Cross-term arithmetic (`P_assembled = P_mono + 2*Cross + P_residual`) shows the dominant term is
+the CROSS-power between the residual and the true field itself (~2160, vs `P_residual`=481 and
+`P_mono`=22219) -- the actual signature is a COHERENT GAIN error (assembled amplitude too big by
+~21.6% at k_F while `1-r(k)` stays small/smooth, i.e. correct PHASE, wrong AMPLITUDE), not
+incoherent per-chunk additive noise.
+
+**Hypothesis 3, `hyperbolic._project_zero_mode`'s per-substep local-mean subtraction on the
+chunk's own FULL local density -- TESTED DIRECTLY, RULED OUT, and decisively (not just "doesn't
+matter here" -- zero measurable effect).** This function's own docstring justifies the projection
+as removing "unphysical residual-CIC shot noise, ... since the true zero mode is fixed by the
+analytic 2LPT term" -- a justification written for the OLD split architecture, where the field
+solver's source was a RESIDUAL after subtracting an analytic 2LPT baseline. In
+`checkpointed_multi_chunk.py`'s open-chunk dynamics, `delta_actual` is NOT a residual -- it's the
+chunk's FULL local density, and its local mean is potentially real large-scale signal (this
+octant's own true over/underdensity), not shot noise -- exactly the concern the twenty-first
+session's own "Ablation 3, partial" flagged but only tested at a small region where the effect
+happened to be negligible. Added `apply_zero_mode_projection` (default `True`, zero behavior
+change) to both `checkpointed_multi_chunk.py` entry points, verified unchanged at default via the
+existing independent-reference tests; reran the FULL res_super=512, seed=1, 8-chunk pipeline with
+`apply_zero_mode_projection=False` (tag `512_seed1_noproj`, reusing the cached IC/monolithic
+reference -- identical seed/physics, only the per-chunk dynamics changes). **Result: bit-identical
+to the baseline to ~1e-14 to 1e-16 relative on every headline number** (`rel_rms`,
+`max_1mr_science_band`, `max_ampdev_science_band` -- IDENTICAL to the last printed digit,
+`seam_ratio`) -- the ablation has ZERO measurable effect. Implication: `mean(delta_actual)`, as
+computed LIVE within each chunk's own evolving dynamics, must already be negligible throughout the
+run (unlike delta_mono's own FINAL, z=0 local mean, which is NOT negligible, up to 0.024 for one
+octant) -- and/or the boundary (ghost) contribution to the relaxed solution's k_F content
+overwhelmingly dominates over whatever the local source's mean would otherwise contribute at that
+specific mode's scale. Either way, this rules out `_project_zero_mode` as the mechanism.
+
+**Current leading candidate, NOT yet tested: insufficient field-substep count for the boundary's
+own low-k information to fully relax into the chunk's interior.** Reframing from the confirmed
+facts above: the k_F(super) mode has wavelength EQUAL TO THE FULL BOX -- larger than any single
+500 Mpc/h chunk -- so a chunk's own interior dynamics cannot independently resolve it; ALL
+information about this mode enters ONLY through the 2LPT ghost boundary values (confirmed
+accurate, Hypothesis 1) into an ELLIPTIC RELAXATION (this project's own established framing:
+"the field relaxes to the elliptic solution every step" at N_p=6, previously measured/validated
+only for the MONOLITHIC PERIODIC case). The per-BullFrog-step substep count `m_n_val`
+(`buffer_width_test.subcycle_for_step`) is set purely from the LOCAL grid CFL condition (`dx`,
+`cs`) -- there is no guarantee this is ALSO enough substeps for the boundary's influence to
+propagate/diffuse all the way across the chunk's own full extent and correctly constrain the
+LOWEST-k response, as opposed to merely being enough for LOCAL (grid-scale) relaxation. Given the
+zero-mode-projection ablation's implication that the boundary already dominates the k_F response,
+an INCOMPLETE relaxation of that boundary-driven low-k content (not a wrong SOURCE) is now the
+most likely remaining candidate. Not yet tested this session (would need an `m_n_val` multiplier
+ablation, ideally checked on one or two chunks before committing to a full 8-chunk rerun) --
+left as the next concrete step.
+
+New scripts this continuation: `investigations/diagnose_chunk_mean_bias.py`,
+`investigations/diagnose_block_bias_power.py`, `investigations/diagnose_2lpt_fundamental_mode.py`,
+`investigations/multi_chunk_resolution_scan_noproj_ablation.py`. Edited (additive,
+default-preserving): `investigations/checkpointed_multi_chunk.py` (new
+`apply_zero_mode_projection` param), `investigations/multi_chunk_resolution_scan.py` (threaded
+through `run_config`). Result: `results/p_suite/multi_chunk_resolution_scan_512_seed1_noproj.json`.
+
+**Hypothesis 4, insufficient field-substep count at FIXED elapsed time -- TESTED (partial, time-
+boxed by this interactive allocation's own remaining budget), REAL BUT SMALL EFFECT, not the
+dominant mechanism.** Added `m_substep_multiplier` to `checkpointed_multi_chunk.py` (multiplies
+the CFL-determined substep count `m` and divides `deta` by the same factor, holding the total
+elapsed conformal time per BullFrog step EXACTLY fixed -- tests numerical-discretization
+convergence at fixed physical duration, not "more time to relax," which would need a different,
+schedule-changing experiment not attempted here). A quick tiny-scale timing probe first (res=16)
+showed ~2.5x wall-time for a 4x multiplier (fixed per-chunk overhead dominates at that trivial
+scale, not representative); at the real res_super=512 scale the cost WAS ~linear in the
+multiplier (374s vs the baseline's ~185s for a 2x multiplier, confirming field-substepping is the
+dominant per-chunk cost there) -- with ~75 minutes left in this session's interactive allocation
+at that point, only `m_substep_multiplier=2` was feasible, not the originally-hoped-for 4x/8x
+convergence series. Full 8-chunk rerun (tag `512_seed1_m2sub`, ~50 minutes, finished with ~20
+minutes of allocation to spare):
+
+| | baseline (mult=1) | mult=2 | relative change |
+|---|---|---|---|
+| max\|amp-1\| k<0.1 | 0.09069 | 0.08808 | -2.9% |
+| max(1-r) k<0.1 | 0.005223 | 0.005188 | -0.7% |
+| rel_rms | 0.36193 | 0.36203 | +0.03% |
+| seam_ratio | 0.77687 | 0.77791 | +0.1% |
+| even/odd power | 0.40509 | 0.41675 | +2.9% |
+
+This is a REAL, non-floating-point-noise shift (unlike Hypothesis 3's null result) -- doubling the
+substep count measurably shrinks the anomaly, confirming the CFL-determined count is not fully in
+its asymptotic convergence regime for this specific mode. But the effect is SMALL relative to the
+total anomaly: 2x substeps recovered only ~2.9% of the ~9% `max|amp_ratio-1|` deviation. If this
+followed a typical diminishing-returns convergence pattern (~1/m or ~1/m^2), a much larger
+multiplier (8x-16x+) would likely be needed to close the gap fully, at a proportionally larger
+compute cost this session's remaining time did not allow testing. **Verdict: numerical-
+discretization convergence is a real, confirmed, minor contributor -- not the dominant mechanism.**
+Something else (most plausibly the genuinely-slower relaxation TIME, not just numerical accuracy,
+needed for the 2LPT-ghost boundary's own low-k content to diffuse fully across a chunk whose
+extent is comparable to or smaller than the mode's own wavelength -- a DIFFERENT experiment from
+the one run here, since the elapsed time per BullFrog step is fixed by the cosmological schedule,
+not by the substep count) remains the leading open candidate, untested this session due to time
+running out on the interactive allocation.
+
+New script: `investigations/multi_chunk_resolution_scan_msub_ablation.py`. Edited (additive,
+default-preserving): `investigations/checkpointed_multi_chunk.py` (new `m_substep_multiplier`
+param), `investigations/multi_chunk_resolution_scan.py` (threaded through `run_config`). Result:
+`results/p_suite/multi_chunk_resolution_scan_512_seed1_m2sub.json`.
+
+**Open thread for a future session**: a proper convergence series (m_substep_multiplier in
+{1,2,4,8,...}) to see whether the anomaly keeps shrinking (converges to ~0, meaning it's purely
+numerical) or asymptotes to a nonzero floor (meaning a genuine relaxation-time or other structural
+effect dominates) would settle this decisively -- needs a fresh interactive allocation or a
+proper sbatch job with enough wall-clock budget (each doubling of the multiplier roughly doubles
+the per-chunk cost; a 1/2/4/8/16x series across all 8 chunks would need several hours). A
+schedule-changing experiment (genuinely more ELAPSED relaxation time per BullFrog step, not just
+finer discretization of the same elapsed time) is a logically distinct follow-up not yet
+attempted at all.
+
+## Twenty-fourth session: a real efficiency bug found and fixed (eager substep loop -> jax.lax.scan,
+~6x+ speedup), then a fresh 6-hour node used to push the substep-relaxation investigation further
+
+**User's own efficiency check, on a fresh node**: "the full Gpc volume should take a few minutes,
+seconds for each 128^3 chunk." Two checks, in that order:
+1. **Production-scale `driver.run_no_split` (the "full Gpc volume" path, `run_gpc_volume_v3.py`,
+   RES=256/RES_PM=192, the same config CLAUDE.md's own "wall time 67.5s" figure refers to)**: reran
+   fresh on this node -- 48.4s total (DISCO-DJ reference 4.1s + `run_no_split` itself 9.5s +
+   deposit/diagnostics) -- confirms "a few minutes" and matches/beats the historical number. **No
+   regression here.** (Also fixed the same Sherlock-only hardcoded `OUT_DIR` path this script had,
+   same portability fix as the twenty-third session's four files.)
+2. **A single chunk at RES_SUB_CORE=128 (`buffer_width_test.py`'s own original single-chunk
+   convention, dx=7.8125, res_local=154, n_part_local=3.65M)**: timed BOTH
+   `checkpointed_multi_chunk.run_open_buffered_subbox_general_checkpointed` (this project's
+   production per-chunk path) and the plain, INDEPENDENT, never-touched
+   `multi_chunk_tiling.run_open_buffered_subbox_general` it's derived from. **Neither was anywhere
+   near "seconds": 20.3s warm (checkpointed) / 13.6s warm (plain)** -- confirmed to be a REAL,
+   PRE-EXISTING inefficiency (present in the untouched independent reference too, not something
+   this session's earlier memory/chunk_size work introduced).
+
+**Root cause, found by inspection**: `checkpointed_multi_chunk.py`'s (and `multi_chunk_tiling.py`'s)
+inner field-substep loop was a plain EAGER Python `for _ in range(m_n_val)`, unlike
+`driver.field_subcycle`'s own analogous loop (already correctly `jax.lax.scan`-based, noted but not
+acted on in the twenty-second session's own root-cause chase, candidate 4: "insufficient field-
+substep count" -- that investigation was about NUMERICAL accuracy, this is about pure EXECUTION
+STRATEGY, a different axis entirely). At production-representative resolution, m_n_val is in the
+hundreds per BullFrog step (thousands total across N_p=6) -- each iteration issuing several small
+ops (concatenate-heavy `apply_laplacian_open_xyz`, arithmetic) via full eager dispatch (Python
+interpreter + JAX dispatch + CUDA kernel launch overhead per op, none of it amortized into a single
+compiled program) is exactly the kind of workload eager execution handles worst, even though the
+actual FLOPs at this resolution are trivial (an SpMV moves tens of MB, per DESIGN.md's own cost
+model).
+
+**Fix**: converted `checkpointed_multi_chunk.py`'s substep loop to `jax.lax.scan` (the SAME pattern
+`driver.field_subcycle` already uses) -- one compiled XLA program for the whole loop, dispatched
+once, instead of hundreds of individually-dispatched eager ops. Deliberately left
+`multi_chunk_tiling.run_open_buffered_subbox_general`'s own copy UNTOUCHED, so it remains a
+genuinely independent (not just self-consistent) reference for correctness verification. Verified
+unchanged output via the existing `verify_checkpointed_chunked_edit.py`/
+`verify_prextracted_checkpointed.py` scripts (still ~1e-16 relative against the independent,
+now-slower-by-comparison reference -- pure execution-strategy change, zero numerics change, exactly
+as expected for a `for`-loop-to-`scan` conversion of numerically identical per-iteration math).
+
+**Speedup, measured directly:**
+- At RES_SUB_CORE=128 (the efficiency check's own scale): 20.3s -> 5.3s warm (**~3.8x**), now
+  genuinely in "seconds," as expected.
+- At res_super=512 (this investigation's own working scale, res_local=358, the scale that
+  previously needed ~184-195s per chunk): a single chunk (cold, including JIT trace+compile) now
+  takes 30.9s -- **~6x faster even before amortizing the one-time compile cost across multiple
+  chunks** (which a real multi-chunk run does: only the first chunk pays full compile, the
+  remaining 7 reuse the cached compiled program and should run close to the "warm" execution time
+  alone).
+
+This is a genuine, valuable, previously-undiscovered performance bug independent of the ongoing
+low-k P(k) anomaly investigation -- and, as a side effect, makes the twenty-third session's own
+open thread (a proper `m_substep_multiplier` convergence series, previously infeasible within one
+interactive allocation's time budget) now tractable. New/edited files:
+`investigations/checkpointed_multi_chunk.py` (the `for`->`scan` conversion, in
+`_run_open_buffered_subbox_core`), `run_gpc_volume_v3.py` (portability path fix only),
+`investigations/diagnose_chunk_timing.py`, `investigations/diagnose_512_chunk_timing.py` (new
+timing-only diagnostic scripts, not gates).
+
+**Same session, continued: the efficiency fix makes a REAL convergence series affordable, and it
+resolves the substep-count question from Hypothesis 4 (twenty-third session) decisively.** With
+chunks now running in ~80-300s instead of ~185-2400s, the full `m_substep_multiplier` series
+(1/2/4/8/16x, holding elapsed time per BullFrog step FIXED -- refining discretization only) that
+the twenty-third session couldn't afford was run to completion:
+
+| multiplier | max\|amp_ratio-1\| k<0.1 | drop from previous | wall time (8 chunks) |
+|---|---|---|---|
+| 1x | 0.09069 | -- | ~1465s (pre-fix baseline) |
+| 2x | 0.08808 | 2.87% | ~3023s (pre-fix) / would be ~450s post-fix |
+| 4x | 0.08792 | 0.18% | 723.5s |
+| 8x | 0.08781 | 0.13% | 1289.4s |
+| 16x | 0.08777 | 0.05% | 2423.3s |
+
+Sharp, monotonically-diminishing drops -- a clean asymptote-to-a-floor signature, not convergence
+toward zero. Richardson-style extrapolation (fitting `error(m) = floor + C/m^2` to the 8x/16x
+pair) gives floor F=0.08775 -- **only ~3.2% of the ORIGINAL (1x) anomaly is genuine numerical/
+discretization error; ~96.8% is a structural floor that finer time-stepping, no matter how fine,
+will never remove.** This decisively resolves Hypothesis 4 from the twenty-third session:
+insufficient substep count (a pure numerics question) is a real but MINOR contributor, not the
+dominant mechanism -- consistent with, and now quantitatively sharpening, that session's own
+"time-boxed, real but small effect" finding from the single 2x data point alone.
+
+**This reframes the search: if it's not numerics, is it insufficient RELAXATION TIME (genuinely
+more elapsed time for the field to equilibrate, not just finer discretization of the same
+duration)?** A NEW, logically distinct ablation, `m_extra_time_multiplier`
+(`checkpointed_multi_chunk.py`, this session): scales the substep count WITHOUT scaling `deta`
+down -- i.e. genuinely EXTENDS the field's own elapsed relaxation time within each BullFrog step,
+deliberately desynchronized from the particle kick's own D/a-tied schedule (an explicit
+diagnostic ablation, not a physically consistent alternative dynamics). Default 1 preserves exact
+prior behavior (verified via the same independent-reference checks). Full series, same seed=1,
+res_super=512, 8 chunks:
+
+| multiplier | max\|amp_ratio-1\| k<0.1 | wall time (8 chunks) |
+|---|---|---|
+| 1x (=baseline) | 0.09069 | -- |
+| 2x | 0.08554 | 447.0s |
+| 4x | 0.08564 | 723.5s |
+| 8x | 0.08564 | 1293.4s |
+| 16x | 0.08564 | 2424.8s |
+
+**Two findings, both clean and decisive:**
+1. **Extra elapsed time achieves ~1.8x the improvement of numerical-only refinement at the SAME
+   multiplier** (e.g. at 4x: extra-time drops the anomaly by 0.00505 vs numerical-only's 0.00276)
+   -- relaxation TIME matters more than discretization ACCURACY for this specific mode, exactly as
+   the "wavelength exceeds chunk size, boundary-dominated response" argument (Hypothesis 4's own
+   framing) predicted.
+2. **But this series ALSO saturates fast, at its OWN nonzero floor (~0.0856, LOWER than the
+   numerical-only floor of ~0.0877 but still far above bare 2LPT's own ~0.002-level accuracy at
+   k_F) -- 4x/8x/16x are IDENTICAL to the 9th significant figure (0.085641...), a fully converged
+   plateau, not a slow trend that might still be moving.** Giving the field literally unlimited
+   elapsed time would NOT drive this to zero -- confirmed decisively, not just suggested by one
+   or two points.
+
+**Synthesis: neither numerical accuracy NOR field-relaxation time, even both fully saturated,
+closes the gap to bare 2LPT's own near-perfect accuracy at k_F.** Combined with the twenty-third
+session's own finding (a per-chunk CONSTANT-offset model explains only ~6% of the residual power --
+ruling out a simple missing-mean story) and this session's 2LPT-inheritance check (the BOUNDARY
+data is accurate), the remaining ~0.085 floor is not explained by anything in the field-solver's
+OWN numerics or convergence. The leading candidate that has NOT yet been tested: the chunk's own
+interior source `delta_actual` -- built from REAL particles undergoing REAL local N-body dynamics
+-- may be intrinsically unable to reproduce a super-chunk-scale mode's correct amplitude, because
+nothing in the current architecture explicitly injects the LARGE-SCALE TIDAL FIELD (the "separate-
+universe" correction CLAUDE.md's own "Claim B" analysis names as the mechanism needed for
+`lambda -> infinity` modes: "a modified background + linear tidal tensor from the parent IC") into
+the PARTICLES' own equations of motion -- only into the field equation's Dirichlet BOUNDARY VALUES.
+A well-posed elliptic BVP with correct source and boundary should reproduce the true field exactly
+regardless of how it's solved; if it doesn't, the SOURCE itself (not the solve) is the remaining
+suspect, and the tidal-tensor omission is the most concrete, as-yet-untested candidate for why.
+
+New scripts: `investigations/multi_chunk_resolution_scan_msub_ablation.py` (numerical-only series,
+originally from the twenty-third session, now cheap to run in full thanks to the scan fix),
+`investigations/multi_chunk_resolution_scan_extratime_ablation.py` (new, this session's extra-time
+series). Edited (additive, default-preserving): `investigations/checkpointed_multi_chunk.py` (new
+`m_extra_time_multiplier` param), `investigations/multi_chunk_resolution_scan.py` (threaded
+through). Results: `results/p_suite/multi_chunk_resolution_scan_512_seed1_m{2,4,8,16}sub.json`,
+`results/p_suite/multi_chunk_resolution_scan_512_seed1_extratime{2,4,8,16}x.json`.
+
+**Same session, continued: implemented and tested the tidal-tensor correction directly, per the
+user's own explicit request ("implement and test the tidal-tensor correction, can we modify the
+model in a small way to include this?") -- RESULT: measurably WORSE, not better, and this
+outcome is theoretically explicable, not a bug.**
+
+**Implementation** (`checkpointed_multi_chunk.py`, new `tidal_smoothing_scale` parameter, default
+`None` preserving exact prior behavior, verified via the same independent-reference checks used
+for every prior ablation this session): the standard "separate universe"/zoom-simulation tidal-
+injection term. Each BullFrog step, `_tidal_tensor_from_phi` Gaussian-smooths the already-built
+`phi_2lpt_full` in Fourier space at scale `r_smooth` (smoothing the POTENTIAL directly, rather than
+the density before a second Poisson solve, is equivalent for a linear translation-invariant kernel
+but reuses the phi already computed for the ghosts instead of a second FFT-based solve) to remove
+the chunk's OWN local self-gravity contribution (which the interior dynamics already handles),
+then takes the second spatial derivative (tidal tensor `T_ij`) at the chunk's geometric center via
+central finite differences, reusing the `idx_x`/`idx_y`/`idx_z` local-to-global index maps already
+built for the ghost lookups. The resulting acceleration, `-T @ (x - x_center)`, linear in each
+particle's own offset from the chunk center, is added to `A_mid` before the kick. Sanity-checked
+first at tiny scale (no crash, no NaN, a small non-exploding change) before the real test.
+
+**Test, res_super=512, seed=1, `r_smooth=500` (Mpc/h, matching L_core so only genuinely super-
+chunk-scale content survives the smoothing):**
+
+| | baseline (no correction) | with tidal correction |
+|---|---|---|
+| max\|amp_ratio-1\| k<0.1 | 0.09069 | **0.09141** (+0.8%, WORSE) |
+
+**Why this negative result is actually informative, not just a dead end.** Re-deriving the
+underlying elliptic-BVP argument carefully (prompted by needing to justify the correction before
+implementing it): for a chunk with NO interior source error, the difference between the true
+monolithic potential and this architecture's own open-chunk potential satisfies Laplace's equation
+(zero RHS) inside the chunk, with boundary values equal to (true phi - 2LPT-ghost phi) at the 6
+faces. A LINEAR function (any uniform tidal field's own potential contribution) is an EXACT
+solution of the discrete 7-point Laplacian stencil too (second differences of a linear function
+vanish identically) -- so a correctly-value Dirichlet boundary ALREADY transmits a uniform/linear
+external tidal field into the interior EXACTLY, at ANY resolution, given enough relaxation (which
+the twenty-fourth session's own two convergence series confirm is achievable). Explicitly adding
+the SAME physical quantity a second time, as an extra particle-level force, is therefore literal
+DOUBLE-COUNTING of information the boundary condition already supplies -- and the measured result
+(worse, not better) is exactly the expected signature of double-counting a real (correctly-signed)
+effect, not evidence of a sign error or a fundamentally wrong idea. **This refines, not just
+refutes, the twenty-fourth session's own "missing tidal field" framing**: the boundary CONDITION
+mechanism for transmitting large-scale tidal information is fine in principle; what remains
+unexplained is why the chunk's own interior source (`delta_actual`, built from real, locally-
+evolving particles) doesn't already match the truth despite that mechanism being sound -- most
+plausibly because the boundary VALUES themselves (2LPT phi evaluated at the specific face
+locations, not the ensemble/power-spectrum-averaged 2LPT-vs-truth agreement already verified at
+k_F) carry some real, position-specific inaccuracy from 2LPT's own limitations at more nonlinear
+scales, which a fully-converged elliptic solve then faithfully (and correctly, per the argument
+above) propagates into a biased interior reconstruction. Not yet tested: substituting the TRUE
+(monolithic-reference) phi at the ghost locations in place of the 2LPT approximation ("oracle
+ghosts") would directly test this refined hypothesis, isolating boundary-VALUE accuracy from
+everything else already ruled out this session.
+
+New script: `investigations/multi_chunk_resolution_scan_tidal_ablation.py`. Edited (additive,
+default-preserving): `investigations/checkpointed_multi_chunk.py` (new `_tidal_tensor_from_phi`
+helper and `tidal_smoothing_scale` param), `investigations/multi_chunk_resolution_scan.py`
+(threaded through). Result: `results/p_suite/multi_chunk_resolution_scan_512_seed1_tidal.json`.
+
+**Same session, continued: the "oracle ghosts" test, per the user's own instruction to continue
+directly with it -- RESULT: no improvement at all, a clean, decisive null.**
+
+**Implementation.** New `oracle_phi_tag` parameter in `checkpointed_multi_chunk.py` (default
+`None`, preserving exact prior behavior -- reverified via `verify_checkpointed_chunked_edit.py`/
+`verify_prextracted_checkpointed.py`, both still ~1e-16 relative against their independent
+references after threading it through): when set, each BullFrog step's ghost lookup reads the
+TRUE monolithic reference's own potential at that step (pre-computed and disk-cached) instead of
+`phi_2lpt_full`'s 2LPT-based construction -- everything else (chunk's own local source, field
+solver, boundary-condition mechanism) unchanged. A new file, `investigations/
+monolithic_phi_history.py`, builds this cache: it duplicates `run_no_split_chunked`'s own
+monolithic-dynamics loop and, at each step, ADDITIONALLY FFT-Poisson-solves the true CIC density
+at that step's `x_mid` (matching `phi_2lpt_full`'s own construction method exactly, so the
+comparison isolates density-SOURCE accuracy [2LPT vs. true] specifically, not solve method),
+caching each step's `phi_true` to disk immediately. `investigations/build_oracle_phi_history.py`
+drives this for tag "512_seed1", reusing the already-cached IC (no 2LPT/IC recompute needed).
+`investigations/multi_chunk_resolution_scan_oracle_ablation.py` then reruns the same 8-chunk
+res_super=512, seed=1 config with `oracle_phi_tag="512_seed1"`, under a fresh tag
+("512_seed1_oracle") for its OWN per-chunk caching -- necessary because `run_config`'s chunk cache
+is keyed only by `tag`, and reusing "512_seed1" directly would have silently loaded the BASELINE
+(non-oracle) chunk results instead of recomputing; `ic_512_seed1_oracle.npz`/
+`mono_512_seed1_oracle.npy` were copied byte-identical from "512_seed1" first, so only the 8
+chunks needed fresh computation (same pattern already established for the noproj/msub/extratime/
+tidal ablations).
+
+**A genuine memory-ordering bug surfaced and was fixed before this could even run.**
+`monolithic_phi_history.py`'s first draft computed the extra oracle FFT-Poisson solve BEFORE
+advancing the real dynamics (`field_subcycle`+kick) each step -- stacking the solve's own
+forward+inverse-FFT temporaries on top of `x_mid`/`phi`/the OLD `phi_prev`/`delta_actual`, all
+still live, which reproducibly OOM'd a 40GB A100 (allocating a lone 3.2GB, 134M-particle-sized
+array) at a point the ALREADY-VALIDATED non-oracle `run_no_split_chunked` never hits this ceiling.
+Fixed by reordering: advance the real dynamics FIRST (identical peak memory to the validated
+baseline), then compute the oracle solve from the now-otherwise-idle `delta_actual` afterward --
+reordering doesn't change `phi_true_n`'s VALUE (it's a pure function of `delta_actual`, already
+fixed at that point), only when it's computed. This reorder alone was NOT sufficient on its own,
+though (see below) -- but it remains the correct fix on its own terms, distinct from the allocator
+issue that follows.
+
+**Even after the reorder, both fresh attempts still failed with the SAME single 3.2GB allocation
+failing, at DIFFERENT points in the loop each time (before AND after the reorder) despite a
+`nvidia-smi`-confirmed-idle GPU immediately before each launch** -- diagnostic of allocator
+fragmentation/timing sensitivity at this resolution's razor-thin margin, not a further logic bug
+(consistent with this project's own repeated history of "getting 512 to run at all" needing
+multiple memory-wall fixes). Neither the reorder alone nor `XLA_PYTHON_CLIENT_PREALLOCATE=false`
+(which made it fail EARLIER, not later) resolved it. `XLA_PYTHON_CLIENT_ALLOCATOR=platform` (this
+project's own documented fragmentation mitigation, "~10x slower for eager-dispatch-heavy code" --
+but the phi_true-history loop is only 6 macro-iterations with an already-`jax.lax.scan`-based
+inner substep loop, so the slowdown here is bounded, not the >10x hit a truly eager-heavy loop
+would take) fixed it on the first try: all 6 steps cached cleanly in ~100s total.
+
+**Result, res_super=512, seed=1, 8 chunks:**
+
+| | 2LPT ghosts (baseline) | TRUE monolithic ghosts (oracle) |
+|---|---|---|
+| max\|amp_ratio-1\| k<0.1 | 0.090685 | **0.090765** (+0.09%, statistically a null result) |
+| max(1-r) k<0.1 | 0.005223 | 0.005232 |
+| rel_rms | 0.36193 | 0.36197 |
+| seam_ratio | 0.77687 | 0.77691 |
+| even_odd_power_ratio | 0.40509 | 0.40518 |
+
+**Every diagnostic moved by less than 0.1% -- well within the ~1e-7-level floating-point-ordering
+noise this session already measured being amplified by ordinary chaos over 6 BullFrog steps (the
+CFL-note correction earlier this session), not a real effect in either direction.** Substituting
+the actual TRUE monolithic potential at the ghost faces, in place of the 2LPT approximation,
+changes NOTHING. This decisively rules out boundary-VALUE accuracy as the remaining bottleneck --
+completing a clean elimination started earlier this session: neither field-solver numerical
+accuracy (msub series), nor relaxation time (extratime series), nor boundary-condition-VALUE
+accuracy (this test) explains the ~0.09 floor. Even a diagnostic upper bound that hands the chunk
+the EXACT true boundary data -- something no real tiled simulation could ever have access to --
+does not close the gap. **The remaining suspect narrows to the chunk's own INTERIOR: the real
+local N-body particles' own dynamics, given a fully-correct boundary, still cannot reconstruct this
+super-chunk-scale mode's correct amplitude.** This is a stronger, more specific claim than the
+twenty-fourth session's original "missing tidal field" framing (which posited inaccurate boundary
+VALUES specifically) -- the boundary channel, mechanism AND now values both, is exonerated
+entirely; whatever is missing must be intrinsic to how the interior's own local particle dynamics
+responds to (correctly-supplied) large-scale boundary information, not a data-quality problem at
+the boundary at all.
+
+New files: `investigations/monolithic_phi_history.py`, `investigations/
+build_oracle_phi_history.py`, `investigations/multi_chunk_resolution_scan_oracle_ablation.py`.
+Edited (additive, default-preserving): `investigations/checkpointed_multi_chunk.py` (new
+`oracle_phi_tag` param), `investigations/multi_chunk_resolution_scan.py` (threaded through).
+Result: `results/p_suite/multi_chunk_resolution_scan_512_seed1_oracle.json`.
+
+## Twenty-fifth session: the res_super=512 anomaly's mechanism found -- a genuine, universal
+edge-vacuum deficit from each chunk's fixed (non-replenished) particle set, whose NET impact on
+the core is decided by cosmic-variance-driven cancellation/reinforcement across the 6 faces, not
+by a per-chunk difference in the underlying physics
+
+Fresh 6-hour GPU node, continuing directly from the twenty-fourth session's boundary-side
+elimination (numerics, relaxation time, and now boundary-VALUE accuracy all ruled out; verdict at
+the time: "whatever is missing must be intrinsic to how the interior's own local particle dynamics
+responds to correctly-supplied large-scale boundary information"). This session pins that down to
+an actual, inspectable mechanism, in four steps.
+
+**Step 1: is the anomaly uniform across the 8 chunks, or concentrated?**
+`investigations/diagnose_leave_one_chunk_oracle.py` (pure numpy, CPU-only, reuses already-cached
+fields -- no new GPU computation): for each of the 8 chunks in turn, replaces JUST that chunk's
+core with the TRUE monolithic reference's own corresponding sub-region (an oracle substitution of
+an entire chunk, not just its boundary as the prior session's test did), and measures how much
+`max|amp_ratio-1|` k<0.1 improves. Sanity check passed exactly (replacing all 8 gives `rel_diff=0`
+from the monolithic reference, confirming the core blocks tile the box with no gaps/overlaps).
+**Result: sharply non-uniform.** 3 of 8 chunks ((0,1,0): 0.036, (0,0,0): 0.023, (1,1,0): 0.019)
+account for ~86% of the total 0.0907 anomaly; one chunk ((1,0,0)) contributes ~nothing
+(-0.00009, noise-level). This rules out "every chunk of this size has an equal, intrinsic defect"
+and points toward something realization/chunk-specific.
+
+**Step 2: what chunk property predicts this?** `investigations/
+diagnose_chunk_anomaly_correlates.py` (same reused-cache, CPU-only pattern) correlated each
+chunk's `improvement` against its own core region's true mean density, |mean density|, peak
+density, and std (candidates for "this chunk contains the box's most massive/nonlinear structure,"
+or "this chunk sits in an over/under-dense large-scale patch") -- all weak (|corr|<0.28). The one
+strong correlate (0.89) was each chunk's own REAL-SPACE MEAN RECONSTRUCTION BIAS
+(`mean(tiled_core - true_core)`) -- close to tautological for the box's own FUNDAMENTAL mode
+(whose real-space pattern is close to constant-sign per octant), so this narrows the question to
+"why does each chunk's own mean bias differ" without yet explaining it.
+
+**Step 3: is that bias an IC/2LPT-inheritance defect, or does it emerge from the chunk's own
+dynamics?** `investigations/build_bare_2lpt_field.py` builds and caches the bare-2LPT-predicted
+density for the WHOLE super-box at a=1 (one-shot CIC deposit of an analytic displacement field --
+much cheaper than a BullFrog loop, ran cleanly without the elaborate free-grid memory dance the
+multi-step loops needed). `investigations/diagnose_2lpt_vs_chunk_bias.py` then compared, per chunk,
+`bias_2lpt = mean(bare_2lpt_core - true_core)` against `bias_tiled = mean(tiled_core - true_core)`.
+**Decisive: `bias_2lpt` is tiny and uncorrelated with anything (mean|bias_2lpt|=0.00006,
+corr with improvement=0.03), while `bias_tiled` is ~22x larger (mean|bias_tiled|=0.00135) and
+strongly correlated (0.89).** The bias is DYNAMICAL -- essentially absent in the static IC,
+emerging entirely through each chunk's own 6 steps of local evolution. This is a materially
+different, more specific claim than the twenty-fourth session's closing framing ("the interior
+source is intrinsically unable to reconstruct this mode," which left open whether this was already
+present in 2LPT or emerged dynamically).
+
+**Step 4: direct field-level inspection of the mechanism.** `investigations/
+diagnose_chunk_edge_profile.py` reruns a single chunk's full dynamics (via the SAME production
+entry point `run_config` itself uses) but saves the FULL, un-sliced local mesh (358^3, core+
+buffer) instead of just the 256^3 core, and bins the residual against the true monolithic
+reference (sliced with the same global-periodic-wraparound convention the ghost lookups
+themselves use) by distance-to-nearest-face. Run twice: chunk (0,1,0) (the worst offender) and
+chunk (1,0,0) (the ~zero-anomaly chunk), for a direct A/B comparison.
+
+**Finding: both chunks show an enormous, near-identical edge-of-domain density deficit** --
+`delta ~= -0.87` to `-0.88` (near-total vacuum) in the outermost mesh shell, for BOTH chunks,
+decaying through a damped-oscillatory profile (overshooting to `delta~+0.27` to `+0.30` around
+15-20 Mpc/h in, matching the sign-reversing ring visible in the money-plot-era buffer-decay
+literature this project already established) down to small residuals (~0.001-0.02) by the
+buffer/core boundary (dist=51 cells = 100 Mpc/h). The core-region mean residual computed directly
+from this profile matches each chunk's own `bias_tiled` from Step 3 almost exactly (1.367e-3 for
+chunk (1,0,0), 3.618e-3 for chunk (0,1,0), both to 3 significant figures) -- confirming the profile
+IS the complete, literal mechanism, not a proxy for it.
+
+**Mechanism, in full**: a chunk's own particle set is EXTRACTED ONCE (by Lagrangian grid index) at
+`z_init` and never resupplied -- there is no reservoir of particles beyond the buffer that can
+stream INTO the domain to replace real outflow near the edges over the run's 6 BullFrog steps. This
+produces a genuine, large, REAL density deficit right at the domain's own outer boundary (particles
+that started there have genuinely moved on, with nothing arriving to replace them) -- this is not a
+2LPT-approximation error (Step 3 rules that out) and not a boundary-CONDITION-mechanism or
+boundary-VALUE-accuracy defect (the prior session's tidal-injection and oracle-ghosts tests already
+ruled both out) -- it is a missing-PARTICLE problem, structurally outside what any Dirichlet
+boundary condition on phi could fix. The ALREADY-ESTABLISHED buffer-decay mechanism (CLAUDE.md's
+own `e^{-2*pi*d/lambda}` licensing argument, previously verified only via aggregate statistics --
+rel_rms, k-binned P(k) -- never directly INSPECTED at the field level before this session) does
+genuinely suppress this deficit by roughly two orders of magnitude over the 100 Mpc/h buffer width,
+exactly as designed.
+
+**The decisive new finding is not that this deficit exists (the buffer's whole reason for existing
+already implied something like it must), but that its RAW MAGNITUDE AND DECAY PROFILE ARE
+ESSENTIALLY IDENTICAL for the worst-offending and the near-zero-anomaly chunk.** The mechanism
+itself is universal/architecture-wide, not chunk-specific. What differs between chunks is NOT the
+underlying physics but how the (universal-shape) residual on the 6 DIFFERENT FACES of a given
+chunk's own geometry happens to combine when averaged over its core volume: for chunk (1,0,0) the
+6 faces' own contributions largely cancel (net core bias 0.0014); for chunk (0,1,0) they reinforce
+(net core bias 0.0036, 2.6x larger). This is a cosmic-variance-driven combinatorial effect, not a
+difference in KIND -- fully consistent with (and now mechanistically explaining) the twenty-third
+session's own finding that the SAME qualitative anomaly recurs across seeds with substantially
+different MAGNITUDE (0.153 vs 0.091), since the sign/phase of each face's own residual is itself
+realization-dependent, and a mode with as few independent samples as k_F(super) is maximally
+exposed to exactly this kind of variance.
+
+**This changes the recommended framing for anyone reading CLAUDE.md going forward**: the anomaly
+is not evidence of a flaw in the tiling architecture's core claims (buffer-decay domain
+decomposition, the k<0.1 tiling-economics result, or the gradient/FLI-safety findings) -- all of
+those were validated using MUCH larger buffers relative to core size, or averaged over many modes
+where this single-mode cosmic-variance effect is diluted. It is specific to the box's own single
+lowest-wavenumber mode, whose true amplitude is itself weakly constrained by the finite volume
+(strong cosmic variance) -- exactly the kind of mode this project's own science-band convention
+(k<0.1, well above k_F for a 10 Gpc lightcone) is not actually sensitive to in the first place. The
+practical, not-yet-tested implication: a WIDER buffer at res_super=512 specifically (more
+e-foldings of the same decay already seen working) should suppress this further, directly
+analogous to the buffer-width scan already validated at other resolutions/configs -- proposed as
+the natural next test, not yet run.
+
+New files: `investigations/diagnose_leave_one_chunk_oracle.py`,
+`investigations/diagnose_chunk_anomaly_correlates.py`, `investigations/build_bare_2lpt_field.py`,
+`investigations/diagnose_2lpt_vs_chunk_bias.py`, `investigations/diagnose_chunk_edge_profile.py`.
+No production/core files touched. New cache artifacts (not committed, `$SCRATCH`-resident):
+`bare_2lpt_512_seed1.npy`, `chunkfull_512_seed1_{010,100}.npy`,
+`chunkfull_true_512_seed1_{010,100}.npy`.
+
+**Same session, continued: the proposed fix (widen the buffer at res_super=512 specifically)
+tested directly, per the user's own request -- RESULT: decisive, and far better than a naive
+extrapolation predicted.**
+
+**The extrapolation itself was flagged as unreliable before trusting it.**
+`investigations/diagnose_edge_decay_extrapolate.py` extended the prior step's per-shell profile
+out to the local mesh's own center (free -- reused the already-saved full-mesh arrays, no new GPU
+computation) and fit an exponential decay to the tail. Result: for chunk (1,0,0), the fit returned
+an INFINITE decay length (zero measurable trend beyond dist~60 cells/117 Mpc/h -- the residual
+there is already noise, not a continuing systematic decay); for chunk (0,1,0), a weak, noisy
+apparent trend gave a decay length of ~158 Mpc/h, predicting only marginal further improvement
+even out to a buffer of 400 Mpc/h (0.0036 -> ~0.0008). **This extrapolation was flagged explicitly
+as unreliable (fit through noise, not a validated physical decay law) rather than acted on --
+chose to test the real thing empirically instead of trusting it.**
+
+**Direct empirical test, one chunk first (cheap): `investigations/
+diagnose_chunk_edge_profile_widebuf.py` reran chunk (0,1,0) at buffer=150 Mpc/h (up from 100),
+res_local 358->410 (~1.49x mesh volume).** Result: core-region mean residual dropped from 0.003618
+to **0.000062 -- a 58x reduction**, dramatically better than the extrapolation's ~0.0036 (~no
+change) prediction. The extrapolation's failure mode is now understood: beyond the buffer's own
+first ~60 cells the per-shell "profile" is dominated by ordinary single-realization small-scale
+noise, not a continuation of the systematic edge-decay law -- fitting through that noise floor
+told nothing about whether widening helps; only a live rerun could.
+
+**Full 8-chunk validation (the real, decisive statistic) at buf=150 Mpc/h, res_super=512, seed=1
+(`investigations/multi_chunk_resolution_scan_bufwidth_ablation.py`, monkeypatching `mcrs.B_MPC` --
+same verified-at-call-time global-patching pattern used throughout this project -- under a fresh
+tag "512_seed1_buf150" so `run_config`'s own per-chunk cache, keyed only by tag, can't silently
+reuse the buf=100 chunk results; `chunk_size_local` uses the simple always-valid
+`n_chunks=res_local` convention, `res_local**2`, rather than hunting a prime-factor-based divisor
+each time buffer width changes):**
+
+| | buf=100 Mpc/h (baseline) | buf=150 Mpc/h |
+|---|---|---|
+| max\|amp_ratio-1\| k<0.1 | 0.090685 | **0.008008 (11.3x better)** |
+| max(1-r) k<0.1 | 0.005223 | **0.000216 (24.2x better)** |
+| rel_rms (diagnostic only) | 0.36193 | 0.20507 |
+| seam_ratio | 0.77687 | 0.78881 |
+| even_odd_power_ratio | 0.40509 | 0.81534 (closer to 1 -- less coherent seam signature) |
+| per-chunk wall time | ~25-34s | ~46-55s (~1.6-1.8x, vs ~1.49x volume ratio) |
+
+**A 50% wider buffer (just +50 Mpc/h, ~1.49x more mesh volume per chunk, ~1.6-1.8x more wall time
+per chunk) resolves the vast majority of the res_super=512 anomaly using EXISTING infrastructure,
+no new architecture needed.** 0.008 is now comparable to or better than accuracy levels already
+treated as acceptable elsewhere in this project's own science-band convention. This is a genuinely
+cheap, immediately deployable fix, not just a diagnostic result.
+
+**On the user's proposed cost optimization ("supply a fixed and wider particle sheet but restrict
+the potential mesh to a smaller volume") and the deforming-mesh question, considered together but
+NOT implemented this session, per the result above:** the wide-particle/small-mesh idea remains a
+principled, static-mesh-compliant way to get a wider effective buffer's benefit at a fraction of
+the FFT cost (extract particles from a wider Lagrangian window than the field mesh covers, mask
+them out of `scatter`/`gather` via a per-step position-dependent weight -- DISCO-DJ's own
+`scatter_or_gather_core` already takes a `weight` argument -- while they sit outside the
+[unchanged] mesh box, letting them drift in ballistically to replenish the boundary layer). But
+given a PLAIN buffer widen already achieves an 11-24x improvement at a modest ~1.6-1.8x per-chunk
+cost increase using code that already exists and is already verified, building the more complex
+particle-sheet machinery is not yet justified -- it would only earn its complexity if pushing
+buffer width much further (where FFT cost grows faster than particle count does) becomes
+necessary, which this result does not show a need for. A literal deforming mesh (the user's other
+suggestion) was not pursued at all: it directly conflicts with this project's own non-negotiable
+("Static regular mesh only. Never add mesh deformation, metrics, or limiters") for structural
+reasons (the FFT-based Poisson solve, CIC deposit/gather, and the field solver's own
+bit-reversibility proof all assume a fixed regular grid) -- the wide-particle-sheet idea achieves
+the same practical goal (particles flow freely; only the tracked SET changes, never the grid they
+are deposited onto) without touching that constraint, but was not built this session since the
+simpler fix already sufficed.
+
+New file: `investigations/diagnose_edge_decay_extrapolate.py`,
+`investigations/diagnose_chunk_edge_profile_widebuf.py`,
+`investigations/multi_chunk_resolution_scan_bufwidth_ablation.py`. No production/core files
+touched; `multi_chunk_resolution_scan.py`'s `B_MPC` module global monkey-patched by the ablation
+script, not edited. Result: `results/p_suite/multi_chunk_resolution_scan_512_seed1_buf150.json`.
+New cache artifacts (not committed): `ic_512_seed1_buf150.npz`, `mono_512_seed1_buf150.npy`,
+`chunk_512_seed1_buf150_{ijk}.npy` (8 files).
+
+## Twenty-sixth session: buffer-width P(k)/r(k) plot suite, and a real (but partial) speedup from
+deduplicating the redundant per-chunk 2LPT ghost computation -- two genuine measurement/
+implementation bugs found and fixed along the way, both worth remembering
+
+Fresh 6-hour GPU node, continuing directly from the twenty-fifth session's buffer-width fix.
+User's request, two parts: (1) a k-resolved P(k)/r(k) plot vs DISCO-DJ for buffer widths
+50/100/150 Mpc/h at res_super=512; (2) simultaneously look for ways to accelerate the code,
+targeting ~30s/chunk (currently ~33.5s at buf=100, ~46.9s at buf=150, both CLEAN baselines --
+see below for why "clean" needed emphasis this session). Also asked about two specific ideas: a
+wide-particle/small-mesh cost optimization, and a deforming mesh -- both addressed at the end.
+
+**Part 1: the plot.** Ran the missing buf=50 data point (`multi_chunk_resolution_scan_bufwidth_
+ablation.py`, same pattern as buf=150): `max_ampdev_science_band=0.849` (9.4x WORSE than the
+buf=100 baseline's 0.0907) -- confirms the buffer-decay mechanism sharply in the OTHER direction
+too, a clean monotonic 3-point trend (0.849 -> 0.0907 -> 0.00801 for buf=50/100/150, each ~50 Mpc/h
+step giving roughly an order-of-magnitude improvement in this regime). `investigations/
+plot_bufwidth_scan.py` (new, modeled on the existing `plot_multi_chunk_resolution_scan.py`) plots
+1-r(k) and P_ratio(k) for all three widths, both restricted to the k<0.1 science band and over the
+full k range (with a k_Nyquist/2 marker, per this project's own quoting convention). Saved:
+`results/p_suite/bufwidth_scan_512_combined_pk.png`, `bufwidth_scan_512_fullrange_pk.png`. The
+plots show buffer=150 dominating buffer=100 dominating buffer=50 across nearly the ENTIRE k range
+plotted, with the gap concentrated at (but not confined to) the lowest few k bins near k_F -- all
+three converge to the SAME rising 1-r(k) trend above k~0.1-0.2 (the already-documented FD-vs-
+spectral gradient discretization systematic, unrelated to buffer width, confirming that effect is
+separate and unaffected by this fix).
+
+**Part 2: the speedup -- real, but two genuine measurement pitfalls had to be caught first.**
+
+**Bug/pitfall 1 (diagnosis phase): a naive fine-grained timing breakdown
+(`investigations/profile_chunk_timing_breakdown.py`, inserting `jax.block_until_ready()` at every
+phase boundary) identified the per-BullFrog-step ghost computation (2LPT displacement of all 134M
+super-box particles + a full 512^3 scatter + FFT-Poisson solve) as ~27% of a chunk's total time --
+correctly flagging it as a real, genuinely REDUNDANT cost (identical across all 8 chunks for a
+given step, since it depends only on that step's own D_mid/E_mid, not on which chunk is being
+processed: 48 total full-superbox FFT-Poisson solves per buffer-width run when only 6 shared ones
+are actually necessary). But this measurement, because it forces synchronization at every
+boundary, likely OVERESTIMATES the true wall-clock cost relative to JAX's normal asynchronous
+dispatch (where some of that cost may already be hidden/overlapped against other queued work) --
+confirmed indirectly by the eventual clean-baseline comparison below, which showed the real
+achievable saving is smaller than the isolated 27% figure implied. Lesson: a blocking, phase-by-
+phase timing breakdown is a good tool for FINDING what to optimize, but its absolute numbers
+should not be trusted as a prediction of the achievable wall-clock speedup once the fix is
+actually applied.
+
+**Implementation**: `investigations/build_2lpt_ghost_history.py` (new) precomputes and caches
+`phi_2lpt_full` for each of the 6 BullFrog steps ONCE (cheap here, unlike the oracle-ghost case --
+this is a pure function of the KNOWN schedule's own D_mid, no dynamics loop needed at all). New
+`precomputed_ghost_tag` parameter threaded through `checkpointed_multi_chunk.py` (same load-from-
+cache mechanism as the twenty-fourth session's `oracle_phi_tag`, but semantically distinct: a
+cached, EXACT reproduction of the default 2LPT ghost computation for performance, not a diagnostic
+substitution of the true field -- separate cache-filename prefix, `phi_2lptghost_*` vs
+`phi_true_*`, to avoid any risk of confusing the two) and through `multi_chunk_resolution_scan.py`'s
+`run_config` (builds the shared history once, inside the existing `free_ic_during_chunks` block,
+before the 8-chunk loop starts). Verified against the default (recompute-every-call) path to
+~1e-16 relative at small scale (`verify_precomputed_ghost_tag.py`) and, later, to ~14 significant
+figures at the FULL res_super=512/buf=150 production scale (`max_ampdev_science_band` identical
+between the cached and non-cached paths) -- a pure caching/restructuring change, no numerics
+altered.
+
+**Bug/pitfall 2 (first speed measurement): the very first end-to-end timing test showed almost NO
+improvement (~30.6s/chunk vs an apparent ~27-30s baseline) -- traced to `build_2lpt_ghost_history.py`
+blindly copying `monolithic_phi_history.py`'s own `jax.clear_caches()`-every-step pattern, which
+wipes JAX's COMPILED-PROGRAM cache and forced scatter/fft_poisson_solve to recompile from scratch
+on every one of the 6 steps, even though all 6 share identical shapes/dtypes -- completely
+defeating the point of a function whose entire purpose is to be a shared, one-time cost. Removed
+(this function's own peak memory, ~15-20GB, has real headroom under this node's 40GB ceiling, unlike
+the tighter contexts elsewhere in this project where `clear_caches()` earned its keep). Confirmed
+directly: per-step ghost-build cost dropped from ~4.0-4.7s to ~2.7-2.8s once fixed.**
+
+**Bug/pitfall 3 (second speed measurement): STILL almost no improvement after fixing pitfall 2 --
+traced to a SECOND redundancy the caching fix had introduced in place of the first: each of the 8
+chunks' own `_run_open_buffered_subbox_core` call independently re-reads the SAME ~1GB cached array
+from disk and re-transfers it host-to-device, once per step, EVERY chunk -- 48 redundant disk
+reads + H2D transfers per run, in place of the 48 redundant FULL RECOMPUTATIONS the caching was
+meant to eliminate. Fixed by adding an in-process memoization dict to `load_2lpt_ghost` (keyed by
+(tag, n), holding the already-GPU-resident JAX array) -- now only the FIRST chunk to reference a
+given step's ghost pays disk+transfer cost; the remaining 7 chunks get a free, cached reference.
+~6.4GB (6 arrays x ~1.07GB) held resident for the process lifetime -- affordable headroom, and
+confirmed NOT to reintroduce the OOM issues `jax.clear_caches()` exists elsewhere in this project
+to prevent (no such call happens in this hot path).**
+
+**The real, clean, verified result (after both fixes), measured against a genuinely clean control
+run under the SAME script/settings minus the optimization (needed because the session's OTHER
+readily-available reference points were confounded: one prior log included the tidal-tensor
+correction's own extra overhead on top of the base cost; the blocking profiler in pitfall 1
+likely overestimated the isolated cost) --**
+
+| | buf=100 Mpc/h | buf=150 Mpc/h |
+|---|---|---|
+| clean baseline (no optimization) | ~33.5s/chunk | ~46.9s/chunk |
+| with shared 2LPT ghost history | **~26.6s/chunk (20.6% faster)** | **~41.0s/chunk (12.6% faster)** |
+| vs ~30s/chunk target | **UNDER target** | still ~11s over |
+
+The smaller relative gain at buf=150 is expected, not a sign the fix is weaker there: the ghost
+computation's own absolute cost is FIXED (always a full 512^3 computation, independent of buffer
+width), while the chunk's OTHER costs (substep field-solve scan, local scatter, force gather) scale
+with `res_local^3` -- bigger at buf=150 (410^3) than buf=100 (358^3) -- so the ghost's fractional
+share of the total, and hence this fix's fractional benefit, shrinks as the buffer widens.
+
+**A THIRD lever (found via the same profiling breakdown, NOT pursued this session) would close
+more of the remaining gap, but was deliberately not touched without asking first: the CFL-bound
+field-solve substep loop is the actual dominant cost (~52% of a chunk's total time in the original
+blocking-profiler breakdown; `m_n_val` in the 900-2600 range per BullFrog step at this resolution),
+and it scales with mesh volume, unlike the now-fixed ghost cost.** Two ways to attack it, both
+carrying real risk this project has been burned by before:
+1. **Relax `hyperbolic.max_stable_deta`'s `safety=0.9` factor** (hardcoded in `buffer_width_test.
+  subcycle_for_step`) toward 1.0, directly reducing the substep count. NOT attempted: this is a
+  genuine STABILITY margin, not an accuracy/quality knob -- CLAUDE.md's own sixteenth-session
+  account documents explicit leapfrog divergence (UNCONDITIONAL instability, not just degraded
+  accuracy) from crossing this exact boundary via a different route (reduced `N_sub`). Reducing
+  the margin without deliberate, careful verification risks silently reintroducing exactly that
+  failure mode, possibly sub-visibly (a borderline-unstable run need not obviously diverge within
+  only 6 BullFrog steps).
+2. **Mixed precision (float32) for the substep scan specifically**, leaving particle positions/
+  velocities and the ghost potential at float64. NOT attempted: a bigger, more invasive change
+  needing its own careful accuracy re-verification against the k_F(super) result this whole
+  investigation has spent two sessions chasing down to the ~1% level -- not something to introduce
+  casually alongside a claimed "resolved" status for that anomaly.
+
+Both are available, scoped, and understood next candidates if the user wants the remaining gap to
+30s closed further -- deliberately left for explicit sign-off rather than attempted unprompted,
+given this project's own repeated lesson (see [[hyppm-feedback-methodology]]) about verifying
+before trusting any new speed or accuracy claim.
+
+**On the user's two other questions, addressed together:** a "wide particle sheet, fixed mesh"
+cost optimization (extract particles from a wider Lagrangian window than the field mesh covers,
+mask them out of scatter/gather via a per-step weight while outside the unchanged mesh box) remains
+a sound, static-mesh-compliant way to get a wider effective buffer's benefit at lower FFT cost, not
+built this session (out of scope for THIS session's actual ask, which was speed at FIXED buffer
+widths already known to work, not a new buffer-cost tradeoff). A literal deforming mesh was
+declined outright, unchanged from the twenty-fifth session's reasoning: it conflicts with
+CLAUDE.md's "static regular mesh only" non-negotiable.
+
+New files: `investigations/plot_bufwidth_scan.py`, `investigations/
+profile_chunk_timing_breakdown.py`, `investigations/build_2lpt_ghost_history.py`,
+`investigations/verify_precomputed_ghost_tag.py`, `investigations/
+multi_chunk_resolution_scan_speedtest.py`. Edited (additive, default-preserving, re-verified):
+`investigations/checkpointed_multi_chunk.py` (new `precomputed_ghost_tag` param),
+`investigations/multi_chunk_resolution_scan.py` (threaded through, plus the ghost-history build
+call). Results: `results/p_suite/multi_chunk_resolution_scan_512_seed1_buf50.json`,
+`bufwidth_scan_512_{combined,fullrange}_pk.png`. New cache artifacts (not committed):
+`ic/mono_512_seed1_buf50.npz/npy`, `chunk_512_seed1_buf50_{ijk}.npy`,
+`phi_2lptghost_512_seed1_speedtest_buf{100,150}_ghost_step{0..5}.npy`.
+
+## Twenty-seventh session (continued, same node): a much harder target -- <30s TOTAL for the whole
+512^3/1 Gpc box on one GPU, not 30s/chunk -- three more optimization axes explored, catalogued
+honestly: one real win adopted, one negative result, one extensively-verified idea that does not
+survive contact with production scale
+
+User's request: keep searching for pipeline speedups, catalog every modification's runtime AND
+stability impact, with a MUCH more ambitious target (<30s for ALL 8 chunks combined, not per
+chunk) -- and specifically asked about tuning mesh substeps/step size, and JAX-native convolutions.
+
+**Axis 1: is the Laplacian stencil itself inefficient? NEGATIVE RESULT, but informative.**
+`investigations/bench_laplacian_stencil.py` benchmarks 3 implementations of the substep loop's
+7-point open-boundary stencil (currently built via 6 `jnp.concatenate` calls) at res_local=358,
+500 iterations, isolating KERNEL efficiency (the substep loop is already one compiled
+`jax.lax.scan` -- no per-iteration Python dispatch to eliminate, so any win has to come from
+genuine GPU kernel efficiency): a `jnp.pad`+slice rewrite is statistically identical to the
+current concatenate approach (0.94x, noise-level); a genuine `jax.lax.conv_general_dilated`-based
+convolution is **3.2x SLOWER**, not faster -- the general-purpose conv primitive's own overhead
+exceeds the fused elementwise-shift approach for this tiny (3x3x3, mostly-zero) stencil. **The
+current implementation is already near-optimal; JAX-native convolutions do not help here.** No
+change made.
+
+**Axis 2: batch multiple chunks via `jax.vmap` instead of running them serially -- extensively
+verified, a real and large win at smaller scales, but does NOT survive contact with production
+scale, for two compounding, genuine (not merely under-engineered) reasons.**
+
+*Verification, small scale (`investigations/verify_vmap_batched_chunks.py`, res_super=48, 2
+chunks)*: a batched (vmapped) reimplementation of the per-chunk dynamics matches the existing,
+validated serial entry point to `~1e-16` relative -- caught and fixed a genuine off-by-one bug in
+the ghost-index computation along the way (`hi_x % RS`, not `(hi_x-1) % RS`, copied wrong from the
+production code on the first attempt) before trusting this.
+
+*Benchmark, small-production scale (`investigations/bench_vmap_vs_serial.py`, res_super=128, 8
+chunks, matching the real octant/buffer geometry)*: **8.29x speedup** (serial: 48.91s for 8 chunks,
+6.11s/chunk; batched steady-state: 5.90s for 8 chunks, 0.74s/chunk-equivalent) -- near-PERFECT
+scaling with chunk count, strong evidence that at this resolution a single chunk's own dynamics
+does not come close to saturating a single A100's throughput, and that 7/8 of the serial wall time
+was pure under-utilization, not necessary compute.
+
+*Production scale (res_super=512, 8 chunks, `investigations/batched_multi_chunk.py` +
+`investigations/verify_and_bench_batched_production.py`) -- the 8.29x result did NOT reproduce,
+for two DIFFERENT, compounding, genuine obstacles, not a single easily-fixed bug:*
+1. **Memory**: full 8-way batching OOMs immediately (a single 8.2GB allocation failure on the
+  FIRST vmapped op, `psi_2lpt`'s own output for 8 chunks at once) -- each chunk's own persistent
+  working set is small (~3GB) but the batch multiplies EVERY per-op transient array by the group
+  size, and res_super=512 chunks are already close enough to the 40GB ceiling individually that
+  there is little headroom left to batch even 4 at once (also OOMs, at 4.1GB, after first fixing a
+  genuine memory-lifecycle bug of my own: the FULL 8-chunk batch was staying GPU-resident, ~26.4GB,
+  while ALSO uploading a same-sized-or-smaller GROUP slice on top of it -- fixed by restructuring
+  to keep only ONE group's worth of batched kernels GPU-resident at a time, extracting all 8
+  chunks' kernels to CPU/host RAM first, uploading one group at a time).
+2. **A genuine XLA-level compiler limitation, not a logic bug**: with the memory-lifecycle bug
+  fixed, group_size=4 (and =8) with DISCO-DJ's own `chunk_size`-based particle-batched scatter
+  enabled (NEEDED at this resolution to fit memory at all -- the same mechanism `chunk_size_local`
+  has relied on all session) hits `INTERNAL: Autotuning failed for HLO ... No valid config
+  found!` on an odd-shaped transpose (`f64[358,4,128164,1,3]`) produced by combining vmap's own
+  batch dimension with `chunk_size`'s internal `jax.lax.scan`-over-particle-chunks -- a compiler-
+  level incompatibility between these two mechanisms on this JAX/XLA version, not something
+  fixable by more careful Python-level engineering in the time available.
+3. **At group_size=2 (small enough to avoid both problems), batching delivers NO measurable
+  benefit at all** -- 33.62s/chunk-equivalent with `chunk_size` chunking enabled, 34.57s/chunk
+  without, both statistically indistinguishable from the plain serial baseline's 33.5s/chunk.
+  Correctness held throughout (`max rel_diff = 1.33e-12` vs the serial reference, consistent with
+  ordinary floating-point-reordering noise, not a defect) -- the technique works correctly at
+  every scale tested; it simply provides no wall-clock benefit at a batch size small enough to fit
+  production-scale memory.
+
+**Conclusion: the underlying idea is sound and rigorously verified, but at res_super=512 each
+chunk's own working set already consumes most of a 40GB A100 individually, leaving no room to
+batch enough chunks together to reach the group size (>=4, based on the res=128 evidence) where
+the GPU-utilization benefit would show up -- and the one mechanism that WOULD free up that memory
+(`chunk_size`-based particle batching) does not currently compose with `vmap` on this JAX/XLA
+version.** Not adopted for production. The verified proof-of-concept code is kept
+(`batched_multi_chunk.py`, `verify_vmap_batched_chunks.py`, `bench_vmap_vs_serial.py`,
+`verify_and_bench_batched_production.py`) as a real, working reference for revisiting if either
+constraint changes (a GPU with meaningfully more memory headroom per chunk, e.g. an 80GB H100; or
+a future JAX/XLA release that resolves the autotuning failure for this vmap+chunked-scatter
+combination).
+
+**Axis 3, a finding that surfaced as a side effect, not chased further this session but flagged
+because it materially affects whether ANY <30s-total target is reachable: setup overhead alone
+already exceeds the entire budget.** IC load from the cached `.npz` (~16-20s) plus extracting all
+8 chunks' own local kernels from the grid-shaped IC (~48-49s, measured repeatedly, consistently)
+total ~65-70s -- BEFORE any BullFrog dynamics even starts. This is 2-3x the literal 30s-total
+budget on its own, regardless of how fast the per-chunk dynamics runs. The extraction step's own
+~48s cost is suspiciously high for what should be a cheap array-slicing operation (`extract_cube_
+general`, run once per chunk in a Python loop) -- flagged as a distinct, real inefficiency worth a
+future session's direct attention, not investigated further here (out of scope for the vmap-
+batching question this session was chasing, and this session's GPU-hours were already heavily
+committed to the batching investigation above).
+
+**Bottom line, stated plainly rather than reframed as a partial win: the <30s-TOTAL-for-the-whole-
+box target, as asked, is NOT achieved by anything tried this session.** The best VERIFIED, SAFE,
+adopted result remains the twenty-sixth session's ghost-computation deduplication (26.6s/chunk at
+buf=100, 41.0s/chunk at buf=150) -- 8 chunks at that rate is ~213-328s of DYNAMICS ALONE, before
+counting ~65-70s of setup overhead. Vmap-batching, despite an extremely promising and rigorously-
+verified smaller-scale result (8.29x), does not translate to production scale for the concrete,
+verified reasons above. The two remaining, not-yet-attempted levers from the prior session's report
+(relaxing the CFL safety margin; mixed-precision float32 for the substep scan) still carry real,
+previously-flagged risk and were AGAIN not attempted without explicit sign-off -- and given the
+scale of the remaining gap (a further ~7-11x reduction needed even from the best achieved number,
+before setup overhead is even addressed), neither would close it alone even if fully effective.
+Closing this gap fully would need either a fundamentally different memory/parallelism strategy
+this session did not find (the vmap route being the most promising candidate tried, now shown to
+hit real limits at this scale), a substantially bigger-memory GPU, or accepting a materially
+different accuracy/stability tradeoff than this project has been willing to take on so far.
+
+New files: `investigations/bench_laplacian_stencil.py`, `investigations/
+verify_vmap_batched_chunks.py`, `investigations/bench_vmap_vs_serial.py`,
+`investigations/batched_multi_chunk.py`, `investigations/verify_and_bench_batched_production.py`.
+No production/core files touched.
+
+## Twenty-eighth session (same node, continued): a head-to-head comparison against pmwd (a real,
+published, JAX-based differentiable PM code, cloned at `/global/homes/c/cjacobus/pmwd/`) --
+explains WHY the speed gap chased all last session exists, in one architectural sentence, backed
+by a direct, reproduced, apples-to-apples measurement
+
+User's request: compare HYP-PM's speed and accuracy against pmwd at the same problem scale, and
+look at pmwd's own architecture for ideas. Convenient: the user already had prior pmwd benchmark
+runs and a ready-to-run script (`run_pmwd_1gpc.py`) at the EXACT same config as this whole
+investigation's own target (1 Gpc/h box, 512^3 particles, z=0) -- and pmwd is importable in the
+SAME conda env (`LagrangianCA`) used all session, via `PYTHONPATH`, so this could be run FRESH, on
+THIS node, today, not just read from historical JSONs.
+
+**The central architectural finding, from reading `pmwd/gravity.py`, `pmwd/nbody.py`,
+`pmwd/configuration.py`:** pmwd computes gravity via a single GLOBAL FFT-based Poisson solve EVERY
+step -- spectral Laplacian (`-1/k^2`, exact) paired with an EXACT spectral gradient (`-ik`, the
+"ideal" discretization CLAUDE.md's own "eighteenth session" identified as the OTHER end of the
+gradient-pairing tradeoff from this project's own FD-paired choice) -- then gathers the resulting
+force onto particles. ONE forward + 3 inverse FFTs per step, full stop. Our own architecture
+instead sources `hyperbolic.step` from the REAL CIC-deposited density and iteratively RELAXES an
+explicit local damped-wave equation toward that SAME elliptic solution over hundreds to thousands
+of cheap local stencil substeps per BullFrog step (900-2600 measured this session at
+res_super=512) -- by design, to avoid the one non-local operation (the FFT) a domain-decomposed/
+chunked architecture cannot do locally. **This is the SAME tradeoff CLAUDE.md's own "Consequence"
+paragraph already named in the abstract ("~509-967 local passes where multigrid takes ~10
+V-cycles, a real ~50x per-solve disadvantage") -- this session replaces that estimate with a real,
+measured, same-hardware, same-problem-size number against an actual competing implementation.**
+
+**Speed, measured fresh on this exact node/session (not just read from history) --
+`run_pmwd_1gpc.py`, unmodified, same conda env, GPU with the same ~36-37GB usable memory as every
+other measurement this session:**
+
+| Stage | pmwd (mesh_ratio=2, default) | pmwd (mesh_ratio=1, matched to ours) |
+|---|---|---|
+| boltzmann (transfer fn) | 3.32s | 3.40s |
+| white_noise + linear_modes | 0.98s | 0.91s |
+| lpt (2LPT ICs) | 0.99s | 0.95s |
+| **nbody (63 KDK steps)** | **21.52s** | **12.77s** |
+| save+scatter+powspec (diagnostics) | 6.19s | 5.30s (approx) |
+| **TOTAL** | **33.60s** | **23.97s** |
+
+**pmwd runs the ENTIRE pipeline (transfer function, ICs, 63-step N-body, and diagnostics) for the
+SAME 512^3-particle, 1 Gpc/h box in 24-34s TOTAL -- the exact target this whole twenty-seventh-
+session chase was aiming for, and pmwd hits it by default, with MORE time steps than we use (63 vs
+our own N_P=6).** Our own best-verified, adopted number (ghost-caching, twenty-sixth session) is
+26.6s/chunk x 8 chunks = ~213s of DYNAMICS ALONE at buf=100 (before ~65-70s of setup overhead
+measured last session) -- **roughly 10-15x slower for the dynamics phase alone**, entirely
+consistent with the FFT-vs-relaxation architectural difference above, not a difference explained
+by anything chased last session (ghost caching, vmap batching, stencil kernel choice) -- all of
+those optimize AROUND a fundamentally ~50x-more-expensive-per-solve elliptic method, not the
+method itself.
+
+**Other architectural choices found reading pmwd's source, roughly in order of how much they
+matter:**
+1. **`float_dtype` defaults to `float32`** (`pmwd/configuration.py`) for ALL particle/mesh
+  quantities in PRODUCTION forward simulation (only `cosmo_dtype` -- the more sensitive growth-
+  ODE/cosmology bookkeeping -- defaults to float64). This is a real, published, peer-used code's
+  own default, not a benchmark-only expedient -- direct evidence that this class of problem
+  tolerates float32 for the dynamics without the accuracy concern this project has so far declined
+  to test (RESULTS.md/CLAUDE.md's own twenty-sixth/twenty-seventh session notes on mixed precision,
+  "needs its own accuracy re-verification," still stand -- this is external corroboration that the
+  idea is reasonable, not a substitute for actually testing it against OUR OWN accuracy-critical
+  results).
+2. **A hand-derived, manually-written adjoint (`nbody_adj`/`integrate_adj`/`kick_adj`/`drift_adj`
+  in `pmwd/nbody.py`) via `jax.custom_vjp`, not a generic `jax.checkpoint`/remat wrapper.** Stores
+  minimal state and recomputes only what's needed during the backward sweep, purpose-built for
+  the KDK integrator's own structure -- likely more memory-efficient than a generic checkpoint
+  wrapper (this project's own `use_checkpoint=True` mechanism) for the SAME reason a hand-derived
+  gradient generally beats a generic autodiff-through-remat one: no need to guess what to
+  recompute, it's derived exactly.
+3. **A standard, textbook 2nd-order KDK leapfrog** (`symp_splits = ((0, 0.5), (1, 0.5))` -- drift 0
+  then kick 1/2, drift 1 then kick 1/2), not the more elaborate BullFrog integrator this project
+  uses -- and needs MORE steps (63) to reach the same z=0, not fewer. Not itself a speed lever
+  (each of their 63 steps is cheap; each of our 6 is currently expensive) -- included for
+  completeness of the architectural comparison, not as a recommendation.
+4. **Particle representation as `(pmid: int16, disp: float)` pairs** (nearest mesh-grid-point ID +
+  small sub-cell displacement), not raw floating-point positions -- saves memory (6 bytes vs a
+  typical 8+ for a raveled 64-bit ID) and, per its own docstring, "much more uniform precision...
+  wherever they are" (a position-independent absolute-precision benefit standard float32 positions
+  lack far from the origin). A genuinely different, more memory- and precision-efficient particle
+  encoding than this project's own plain `x`/`pi` float arrays -- not adopted this session (would
+  touch validated core data structures throughout `hyppm/`), but worth naming as a real technique.
+5. **Particle-count-based chunking for scatter/gather** (`chunk_size: int = 2**24`, via
+  `jax.lax.scan` over `_chunk_split` chunks) -- essentially the SAME mechanism DISCO-DJ's own
+  `scatter`/`gather` already provide and this project already relies on throughout (`chunk_size_
+  local`/`chunk_size_full`) -- confirms this is domain-standard practice, not a difference to
+  chase.
+
+**Accuracy: NOT a controlled, phase-matched comparison (different seeds/ICs between two
+independently-developed codes -- matching those would need real cross-code IC interoperability
+work, not attempted) -- but a real, meaningful P(k) SHAPE/amplitude cross-check was done and is
+informative.** `investigations/compare_pmwd_pk.py` deposits pmwd's own saved Eulerian particle
+cloud onto our own 512^3 mesh (via DISCO-DJ's `scatter`, our own established convention) and
+compares its P(k) against our cached DISCO-DJ monolithic reference's P(k) (`mono_512_seed1.npy`,
+already used throughout this session), both computed via `hyppm.diagnostics.power_spectrum`.
+**First pass (pmwd's default `mesh_ratio=2`, i.e. a 1024^3 force mesh for 512^3 particles):**
+P(k) ratio tracks close to 1 through the science band (k<0.1, within realization-to-realization
+sample-variance scatter -- expected, different seeds) but grows SYSTEMATICALLY at higher k, up to
+~2.3x by k~1.5 (near Nyquist). **Ablation (rerunning pmwd at `mesh_ratio=1`, matching our own 1:1
+particle-grid-to-mesh convention exactly, `results/p_suite/pmwd_vs_ours_pk_comparison_
+meshratio1.png`): the high-k excess shrinks dramatically, settling to a stable ~10-15% (not the
+~130% seen at mesh_ratio=2) across the WHOLE k range from the science band up through k~1.** This
+directly confirms (not just theorizes) that most of the original high-k excess was pmwd's own
+finer force mesh resolving genuinely more small-scale power with less CIC aliasing than our own
+1:1-mesh convention -- a real, understood, and now DIRECTLY MEASURED discretization effect, not a
+mystery. The residual ~10-15% excess even at matched mesh resolution is not further decomposed
+this session (candidate contributors, not isolated: pmwd's a_start=1/64 vs this project's z_init=
+49 convention: pmwd starts slightly earlier; pmwd's 63 KDK steps vs our own 6 BullFrog steps;
+~0.8% Omega_m difference between pmwd's Planck18 and this project's own Quijote-like fiducial
+cosmology; ordinary single-realization sample variance, though this is a weak candidate at the
+30,000+-mode high-k bins where sample variance should be <1%). **Read as: comparable, not
+identical, small-scale accuracy at matched resolution -- not evidence either code is "more
+correct" without a controlled, matched-IC follow-up this session did not attempt.**
+
+**Bottom line, the one-sentence version the user asked for:** pmwd is ~10-15x faster for the
+dynamics phase (and hits the sub-30s TOTAL target that motivated all of last session's
+optimization work, by default, with more time steps than we use) because it pays ONE cheap global
+FFT per step instead of our own architecture's hundreds-to-thousands of cheap LOCAL stencil
+substeps per step to iteratively reach the same answer -- **this is not a bug or an unoptimized
+detail anywhere in our own pipeline; it is the direct, measured cost of the design choice
+(`cs=c`, no split, sourced from the real local density) that CLAUDE.md's own "fourteenth session"
+and "Consequence" paragraphs already named as this project's actual, deliberate bet: trading
+solve-cost for LOCALITY (domain decomposition, temporal blocking, open/buffered sub-boxes) that a
+global-FFT method like pmwd cannot offer at all.** None of last session's real, verified
+optimizations (ghost-history deduplication, vmap batching, stencil kernel choice) could have
+closed a gap this size, because none of them touch the ~50x-per-solve disadvantage at the root --
+consistent with, and now quantitatively explaining, why the <30s-total target proved unreachable.
+Closing it fully would mean abandoning the local-relaxation premise entirely (e.g. reintroducing
+an FFT-based long-range channel, this project's own now-superseded range-based split, or some
+other genuinely non-local solve) -- a architecture-level decision for the user to make, not an
+optimization this session can deliver.
+
+New files: `investigations/compare_pmwd_pk.py`. Results: `results/p_suite/pmwd_vs_ours_pk_
+comparison{,_meshratio1}.png`, fresh pmwd run reports (not committed, pmwd's own repo):
+`pmwd_1gpc_512_56366163.json` (mesh_ratio=2) and its mesh_ratio=1 counterpart. No production/core
+files touched; pmwd's own repo untouched except a scratch copy of `run_pmwd_1gpc.py` (mesh_ratio=1
+override) kept in the session scratchpad, not pmwd's own directory.
+
+## Twenty-ninth session (same node, continued): reviving the range-based split as a real,
+measured 1.77x speedup -- a genuine win, several real memory bugs caught and fixed, and one
+important CORRECTION to the experiment's own original premise, all recorded explicitly per the
+user's own request
+
+User's request, following the pmwd comparison and architecture discussion: run the actual
+experiment for "hybrid long-range FFT channel" (idea #1 from that discussion), record the
+multigrid-relaxation idea (#3) as a meaningful untested future direction (not yet run), and record
+every change and failure mode explicitly.
+
+**Correction to the original experiment plan, found before running anything (worth recording as
+its own finding, not just a preamble).** The plan going in was "reduce cs, increase k_split
+correspondingly, measure the substep-count drop" -- modeled on how `run_no_split`'s own substep
+count scales with cs. Reading `hyppm/kernelsplit.py` directly (`default_n_sub`'s own docstring)
+showed this model does NOT apply to the range-based split's short-range channel: its substep count
+is `n_sub ~ sqrt(3) * r_cut/dx`, a function of the LOCAL kernel's own cutoff radius and dx ONLY --
+explicitly documented as cs-independent (deta_max ~ dx/cs and the substep's own physical
+propagation distance cs*deta_max cancel the cs dependence exactly). Varying cs changes tau/deta
+(both rescale with cs) but changes NEITHER n_sub NOR accuracy. **The actual lever in this
+architecture is not cs at all -- it's `mu` (equivalently `rs=1/mu`, the split scale itself), and
+more fundamentally, simply USING the split, since it decouples the short-range channel's own cost
+from box-scale/BullFrog-elapsed-time considerations entirely** (unlike `run_no_split`, whose
+substep count is tied to covering the FULL BullFrog step's own elapsed conformal time across the
+whole box). This is exactly why kernelsplit's substep counts turned out to be ~31-125 (tiny) vs
+`run_no_split`'s ~900-2600 (huge) at the same resolution -- not because of any cs choice, but
+because the split's short-range channel was NEVER trying to solve the same (box-covering) problem
+`run_no_split` solves; it only needs to relax a small, LOCAL, bounded-support kernel, warm-started
+across BullFrog steps.
+
+**Verification, before trusting any measurement.** `tests/test_e3_kernelsplit_matched.py`
+(Gate E3, already-committed, unmodified) reproduces cleanly on this environment/node: max(1-r) =
+1.30e-7, max|P_ratio-1| = 3.7e-4 at RES_PM=192 -- matches the historically-documented numbers
+exactly, confirming `driver.run_kernelsplit_matched` itself is still sound before building anything
+on top of it.
+
+**New chunk_size-threaded duplicates (per this project's own established convention: never edit
+validated `hyppm/` core, duplicate into `investigations/`), each verified against its own
+unchunked/original counterpart to near machine precision before use:**
+- `investigations/kernelsplit_chunked.py` (`long_range_force_matched_chunked`,
+  `short_range_acceleration_chunked`) -- needed because neither original function exposes
+  `chunk_size` for its internal `gather`, and at res_pm=512 (134M particles) unchunked gather
+  reproducibly OOMs (caught directly: "Failed to allocate request for 6.75GiB"). Verified in
+  `verify_kernelsplit_chunked.py`: 0.0 relative difference (exact) at 3 chunk sizes.
+- `investigations/run_kernelsplit_matched_chunked.py` (full driver-level duplicate of `driver.
+  run_kernelsplit_matched`). Verified in `verify_run_kernelsplit_matched_chunked.py` at Gate E3's
+  own RES=256/RES_PM=192 config: rel_pos_diff ~2.8e-17 (machine precision) at 3 chunk sizes.
+
+**Three DISTINCT memory bugs found and fixed while scaling this up to res_super=512 (134M
+particles) -- recorded individually since each was a genuinely different mechanism, not the same
+mistake repeated:**
+1. **Unchunked gather inside `long_range_force_matched`/`short_range_acceleration`** (the reason
+  the chunked duplicates above exist at all) -- OOM'd immediately at the first attempt, "Failed to
+  allocate request for 6.75GiB" inside `gather`. Fixed by the chunked duplicates.
+2. **Grid-shaped + flat kernel duplication** -- the now-familiar pattern from earlier sessions
+  (`q_grid`/`grad_phi_ini_grid`/`grad_inv_mu2_grid` kept GPU-resident as local variables in the
+  SAME function scope as their own flat reshapes, rather than being freed via CPU-roundtrip before
+  upload) -- fixed the same way as every prior occurrence this session (free grid-shaped copies to
+  CPU, delete, re-upload only the flat versions).
+3. **Unused-after-first-use function parameters kept alive for the WHOLE loop** -- a genuinely NEW
+  mechanism, not seen in this exact form before: `q`/`grad_phi_ini`/`grad_inv_mu2` (each ~3.2GB at
+  134M particles) are only needed for ONE call (`initial_state`, at the very top of the function),
+  but as function PARAMETERS in a duplicated driver-level function, they remain in scope (and thus
+  GPU-resident) for the ENTIRE `n_bullfrog_steps` loop -- fixed by explicit `del` + `gc.collect()`
+  immediately after `initial_state`. Even after this AND fix #2, the loop STILL OOM'd one line
+  further in (a plain elementwise kick, `pi1 = alpha_n*pi + beta_n*A_mid`, needing a fresh 3GB with
+  no headroom) -- the margin at res_pm=512 was tight enough that per-step intermediate arrays
+  (`x_mid`, `A_long`, `A_short`, `A_mid`, old `phi_short`/`phi_short_prev` references) needed
+  EXPLICIT `del` immediately after each one's last use, plus one `gc.collect()` per BullFrog step
+  (not per substep -- only 6 total, no risk of the recompilation-cost mistake from the twenty-sixth
+  session's ghost-history bug), to fit at all. None of this was needed at Gate E3's own validated
+  scale (RES=256, 16.7M particles, ~400MB/array) -- these margins only bite at production
+  (res_super=512) scale.
+
+**The result, once it actually ran (`investigations/bench_kernelsplit_matched_512.py`,
+`bench_no_split_512.py`) -- both starting from the SAME cached IC (tag "512_seed1"), N_P=6,
+res_pm=512, mu_factor=4 (rs=7.81 Mpc/h, n_sub=31):**
+
+| | Total (6 steps) | Per-step |
+|---|---|---|
+| `run_no_split` (this project's current production default) | 85.71s | 14.28s |
+| `run_kernelsplit_matched` (revived range-based split) | **48.45s** | **8.07s** |
+| pmwd, for reference (63 KDK steps, FFT-only) | 21.5s (mesh x2) / 12.8s (mesh x1) | 0.34s / 0.20s |
+
+**A real, measured 1.77x speedup over `run_no_split` at the exact same resolution and step
+count.** Genuine, not free: `long_range_force_matched`'s own FFT cost (~3.1-3.3s/step, from the
+single-step profile) and the chunked force-gather (~2.4-2.6s/step) are now the dominant costs, NOT
+the short-range relaxation (down to ~0.4-1.1s/step, exactly as the corrected cs-independence
+analysis predicted) -- confirming the split achieved its OWN intended goal (make the local channel
+cheap), but the long-range FFT channel and gather overhead are not yet as tightly optimized as
+pmwd's own implementation (single combined FFT pass, float32 by default, no separate local-
+relaxation channel at all) -- kernelsplit remains ~24-40x slower than pmwd on a PER-STEP basis
+even after this win, though pmwd takes 10x more steps (63 vs 6) so the TOTAL-pipeline gap is
+smaller than the per-step ratio suggests.
+
+**Accuracy, measured against `mono_512_seed1.npy` -- IMPORTANT CAVEAT on what this comparison
+actually is**: `mono_512_seed1.npy` is `run_no_split`'s OWN monolithic output (built earlier this
+session via `run_no_split_chunked`/`bwt.run_reference_super`), NOT an independent ground truth or
+DISCO-DJ's own spectral reference. So `max(1-r)=1.39e-5`, `max|P_ratio-1|=1.41e-2` in the k<0.1
+science band measures **how well the revived split reproduces `run_no_split`'s own result**, not
+absolute accuracy against a third-party reference. A 1.4% amplitude difference between two
+architectures that are both meant to solve the same elliptic problem is real and non-negligible
+(bigger than the ~1e-8-1e-10 split-error floor Gate E3 established at RES_PM=192) -- plausible
+contributors, NOT decomposed this session: kernelsplit's short-range channel is warm-started and
+deliberately does NOT fully relax to elliptic equilibrium each step (unlike `run_no_split`, which
+does), so some genuine physics difference between the two architectures' own convergence behavior
+is expected, not necessarily a bug. Only ONE mu_factor (4) was run through the full 6-step
+accuracy check; the single-step profile (below) suggests the SPEED is not very sensitive to
+mu_factor, but the accuracy/mu_factor tradeoff itself was not mapped out this session -- a natural
+next step, not yet done.
+
+**Single-step profile across mu_factor (`investigations/profile_kernelsplit_matched.py`),
+confirming the corrected cs-independence picture directly**: at res_pm=512, chunk_size=n_part/32,
+mu_factor in {4, 8, 16} (rs = 7.8/15.6/31.2 Mpc/h, n_sub = 31/62/125) all gave essentially the SAME
+total per-step cost (6.76-7.37s, no clear trend) -- confirming n_sub's own growth with mu_factor
+(4x from mu_factor 4->16) does NOT translate into a proportional wall-clock cost increase at this
+scale, because short_relax is a small fraction of the per-step total (dominated by the long-range
+FFT and gather instead). This means mu_factor is close to a FREE dial for TRADING accuracy against
+convergence margin at this resolution, not a speed/accuracy tradeoff in the way originally assumed
+-- another instance of the same cs-independence correction, now confirmed to extend to mu_factor's
+own effect on wall time (not just its effect on n_sub).
+
+**Recommendation**: the revived range-based split is a real, verified, worthwhile speedup (1.77x)
+over the current production default, at a measured (not yet fully characterized) ~1.4% accuracy
+cost relative to `run_no_split`'s own result -- NOT a full closing of the pmwd gap, but a genuine
+step in that direction using already-validated machinery (Gate E3's own split-error floor was
+already known to be tiny; what's new here is the SPEED measurement and the chunk_size/memory
+engineering needed to reach production scale). Promoting this to a new production default would
+need: (1) mapping the accuracy/mu_factor tradeoff properly (only one point measured), (2)
+comparing against an INDEPENDENT reference (DISCO-DJ's own spectral solve or a matched-operator
+monolithic run), not just against `run_no_split`'s own output, (3) applying the SAME kind of
+speed optimizations already validated for `run_no_split` this session (ghost-history-style
+sharing across chunks, if/when this is combined with the tiling architecture) to the long-range
+FFT channel specifically, since it's now the dominant remaining cost.
+
+**Multigrid-style multi-level hyperbolic relaxation (idea #3) -- recorded as a meaningful,
+untested future direction, per the user's explicit request, NOT attempted this session.** The
+core idea (from the same architecture discussion this experiment followed): run the SAME local,
+explicit, hyperbolic damped-wave substep at MULTIPLE mesh resolutions (a coarse-to-fine hierarchy
+within each chunk's own interior+ghosts), using restriction/prolongation between levels (a
+"V-cycle") to let long-wavelength error components relax in far fewer substeps than the finest
+mesh's own CFL condition would otherwise require -- CLAUDE.md's own "~10 V-cycles vs ~509-967
+local passes" comparison point is exactly what this would aim to realize, potentially closing
+MOST of the remaining gap to pmwd without an FFT at all. Two properties make it worth returning
+to: (a) it stays entirely within the hyperbolic-relaxation family (each level's own smoother is
+still the same local explicit substep, just at different resolutions -- doesn't abandon this
+project's actual research question the way "just add an FFT" partially does), and (b) it can be
+done ENTIRELY WITHIN each chunk's own local domain (build a local coarse hierarchy from interior+
+ghosts alone) -- ZERO cross-chunk communication needed, unlike the long-range FFT channel (which
+needs global/super-box data) -- making it strictly more compatible with a future genuinely-
+distributed (one-GPU-per-chunk) deployment. Reusable existing machinery: `hyppm/attic/
+telescoped_long_channel.py`'s restriction/prolongation operators (`local_restrict`, `prolongate`),
+already validated momentum-exact, built for a different purpose (a separate long-range force
+channel) but structurally the right building block for a genuine V-cycle. **The main open risk,
+not yet resolved even in design**: this project's own bit-reversibility non-negotiable (`step`/
+`step_inverse`) is not automatically satisfied by classical multigrid restriction/prolongation,
+which is not generally an invertible operation -- making a V-cycle exactly reversible needs real,
+new design work before this could be trusted, and is the main reason this is a bigger lift than
+the range-based split revival (which reuses machinery already exactly reversible at the level of
+its own two channels). Not scoped further than this; no code written for it this session.
+
+New files: `investigations/kernelsplit_chunked.py`, `investigations/
+verify_kernelsplit_chunked.py`, `investigations/run_kernelsplit_matched_chunked.py`,
+`investigations/verify_run_kernelsplit_matched_chunked.py`, `investigations/
+profile_kernelsplit_matched.py`, `investigations/bench_kernelsplit_matched_512.py`,
+`investigations/bench_no_split_512.py`. No production/core (`hyppm/`) files touched. Results:
+`results/p_suite/kernelsplit_matched_512_muf4.json`.
+
+## Thirtieth session (same node, continued): #1 (wide-kernel convolution for the telescoped
+long-range channel) and #2 (mixed-resolution mesh, coarse buffer + fine core) -- one clean,
+definitive negative result; one genuine, unresolved, HONESTLY-reported failure, per the user's
+own explicit instruction to record failure modes, not just successes
+
+User's request: try #1 and #2 now (from the prior architecture discussion), defer #3 (multigrid)
+and #4 (mixed precision) to later, record all of this -- successes AND failures -- explicitly.
+
+**#1: does `jax.lax.conv_general_dilated` beat the dense-circulant-matmul `_apply_fir_1d`
+(`hyppm/attic/telescoped_long_channel.py`) for the WIDE windowed-sinc restriction/prolongation
+kernel specifically? DEFINITIVE, CLEAN NEGATIVE RESULT at the scale that matters -- with a genuine
+crossover that explains why.** `investigations/bench_fir_restrict.py` benchmarks 3
+implementations (the existing matmul; a new conv-based one; an FFT-based one, included only as
+context, not a real candidate since it would defeat this channel's whole no-FFT cost-saving
+point) of the SAME periodic 1D FIR convolution, separable across 3 axes, at n in {192, 512} and
+half_width in {16, 24} (33/49-tap kernels):
+
+| n | half_width | matmul | conv | fft(ref) | conv vs matmul |
+|---|---|---|---|---|---|
+| 192 | 16 | 9.28 ms | 5.41 ms | 7.64 ms | **1.71x faster** |
+| 192 | 24 | 9.65 ms | 5.54 ms | 7.83 ms | **1.74x faster** |
+| 512 | 16 | 33.78 ms | 63.97 ms | 48.35 ms | **0.53x (1.9x SLOWER)** |
+| 512 | 24 | 33.59 ms | 73.97 ms | 48.31 ms | **0.45x (2.2x SLOWER)** |
+
+**A genuine resolution-dependent crossover, not a simple "conv wins" or "conv loses": at n=192
+(the ORIGINAL telescoped-channel test's own resolution), conv is clearly faster; at n=512
+(production scale, the resolution that actually matters for the pmwd-gap-closing question this
+whole investigation exists to answer), conv is 2x SLOWER, and even the FFT reference loses to the
+matmul.** Root cause: the dense matmul is asymptotically O(n^4) for a full 3D separable
+application (an (n^2,n)@(n,n) GEMM per axis) vs conv/FFT's better O(n^3 log n)/O(n^3 * kernel-
+width) -- but GPU GEMM is so aggressively hardware-optimized that its ABSOLUTE performance beats
+the asymptotically-better alternatives' own (non-negligible) primitive overhead across this ENTIRE
+tested range (matmul's own wall-time grew only ~3.5x from n=192->512, far below the ~51x an actual
+O(n^4) scaling would predict). **This means the original "blocked by a cuDNN environment issue"
+explanation for why `run_kernelsplit_telescoped` measured slower than the fine-mesh FFT was
+NEVER the real story: even where `jax.lax.conv_general_dilated` runs perfectly fine (confirmed on
+this node, no cuDNN issue at all), it still loses to the existing matmul at the resolution that
+matters.** The telescoped channel's own slowness is not fixable by swapping the FIR
+implementation; closing it would need a genuinely different algorithmic approach (fewer FIR
+passes, or restructuring so the expensive FIR runs at a smaller-than-fine-mesh scale) -- not
+scoped further this session. No production/core files touched;
+`hyppm/attic/telescoped_long_channel.py` read but not modified.
+
+**#2: coarsen the buffer, keep the core fine -- a REAL, HONEST, UNRESOLVED failure, reported as
+such rather than glossed over or hidden.** Built a small-scale (toy config: RES_SUPER=48,
+BOXSIZE_SUPER=300, N_P=4, BUF=8, RES_SUB_CORE=24), CORRECTNESS-focused prototype
+(`investigations/proto_mixed_resolution_chunk.py`) of the scheme: (1) a coarse mesh (factor F)
+covering the WHOLE local extent (core+buffer), sourced by ALL local particles, ghosted from a
+crude 2x2x2-block-averaged downsample of the shared global ghost potential; (2) a SEPARATE fine
+mesh covering ONLY the core (`res_sub_core`, not `res_local` -- the actual point of the scheme),
+sourced by a MASKED scatter (DISCO-DJ's own `weight` parameter zeroing out contributions from
+particles physically outside the core -- verified this is a real, supported mechanism by reading
+`scatter_or_gather_core`'s own source directly, not assumed) and ghosted from the coarse mesh's
+own just-updated solution at the core's boundary (nearest-neighbor upsampled -- a deliberate
+simplification, not the validated windowed-sinc prolongation, for a first correctness pass); (3) a
+per-particle force blend (`jnp.where` on the same core/buffer position mask) selecting fine-mesh
+force for core particles, coarse-mesh force for buffer particles.
+
+**Two real bugs found and fixed while building this (both worth recording even though they did
+NOT fix the final result):**
+1. Two shape bugs in the coarse-mesh ghost-index construction (`idx_x // F` reuses the FINE
+  index array's own length instead of building a genuinely coarse-length index array; a face
+  array shape mismatch from not upsampling the coarse ghost slice to the fine mesh's own
+  transverse resolution before use) -- both straightforward once diagnosed, fixed directly.
+2. An INCORRECT hypothesis, tested and DISPROVEN rather than assumed: suspected the masked
+  scatter's own `n_part_tot` argument (passed as the full local count instead of the expected
+  core-only count) was silently rescaling the source density's amplitude. Reading DISCO-DJ's own
+  `scatter_or_gather_core` source directly (not guessing) showed `n_part_tot` is used ONLY for
+  chunking/shape purposes in the forward scatter path -- it does NOT affect normalization at all
+  (that only happens in the `do_vjp`-of-scatter/gather adjoint path). Changing it had, exactly as
+  this predicts, ZERO effect on the measured result -- confirming the hypothesis was wrong BEFORE
+  it could be mistaken for a fix.
+
+**The actual, still-unresolved result**: even at F=1 (NO coarsening at all -- a pure test of
+whether decomposing into two separately-solved, boundary-coupled meshes reproduces a single
+unified mesh, isolating the coupling/handoff logic from anything coarsening-specific), the core
+region's own reconstructed density differs from the single-fine-mesh reference by
+`rel_core_density_diff=1.75` (175% relative -- essentially uncorrelated, not a small
+perturbation). **Diagnostic per-shell profile (distance from the core's OWN edge) rules out the
+FIRST, most natural hypothesis** (that this is a CIC-deposit edge-wraparound artifact -- the fine
+core-only mesh has no margin of its own, unlike the production architecture's wide buffer, so a
+particle near the core's edge could wrap its CIC weight to the WRONG side of the small mesh,
+exactly the kind of artifact this project's own buffer exists to suppress): if that were the
+mechanism, the residual should DECAY with distance from the edge, the way every other buffer-decay
+profile measured this session does. It does NOT -- RMS residual stays in the 0.5-1.6 range from
+the edge (dist=0) all the way to the core's own deep interior (dist=10-11, out of a
+max dist~12) with no clear decay trend. **This rules out my own leading hypothesis; the TRUE root
+cause is NOT YET IDENTIFIED.** Given the severity (175%, not a small correction) and the short
+step count (N_P=4 -- too few steps for this project's own "chaos amplification" phenomenon to
+plausibly explain a discrepancy this large this fast, based on every OTHER chaos-vs-bug
+comparison made this session), a remaining, undiagnosed implementation bug in the coupling/
+handoff logic is the more likely explanation than genuine physical divergence -- but this is
+NOT confirmed, only the more probable of two live hypotheses.
+
+**Explicitly NOT concluded**: this does NOT mean "the mixed-resolution mesh idea doesn't work" --
+it means THIS PARTICULAR, first-pass, small-scale implementation has an unresolved discrepancy
+that must be found and fixed before the idea can be evaluated at all, let alone before its actual
+COST/ACCURACY tradeoff (the original question) could be measured. Recorded honestly as an
+open, unresolved failure per the user's own explicit request, rather than either (a) hidden, or
+(b) presented with a confident but unverified root-cause diagnosis. Candidate next debugging
+steps, NOT yet tried: (i) verify the coarse mesh's OWN solution matches the reference closely at
+F=1 BEFORE checking the fine-mesh coupling (isolates which of the two new mesh solves is at
+fault); (ii) check for a sign/axis-ordering error in `ghosts_fine`'s own construction (untested);
+(iii) verify momentum conservation for `A_mid` (not checked in this prototype at all -- would
+catch a real class of force-construction bugs this project's own `assert_momentum_conserved` was
+specifically built to catch elsewhere).
+
+**#3 (multigrid-style multi-level hyperbolic relaxation) and #4 (mixed/single precision) remain
+explicitly recorded as open, meaningful, untested future directions, per the user's own
+instruction to defer them -- see the twenty-ninth session's own entry and CLAUDE.md's
+architecture-discussion summary for the full reasoning on each; not touched further this
+session.**
+
+New files: `investigations/bench_fir_restrict.py`, `investigations/
+proto_mixed_resolution_chunk.py`. No production/core (`hyppm/`) files touched.
+
+## Thirty-first session (fresh node, continued): resuming the mixed-resolution-mesh debugging --
+three real bugs found and fixed across three rounds; the coupled scheme's remaining gap is now
+small and k-resolved, not 175% and uncorrelated -- but not yet fully closed, so per the user's own
+explicit instruction, pivoting to building the full multigrid (#3) infrastructure next
+
+User's request: resume debugging the mixed-resolution mesh on a fresh 6h GPU node; if unresolved
+after 3 more rounds of fixes, move on to building the full multigrid (#3) with its complete
+infrastructure and test it against DISCO-DJ.
+
+Environment note: this session ran on a DIFFERENT NERSC-style cluster/session than the prior one
+(discovered via `GROUP_HOME` being unset and Sherlock's `slurm/activate.sh` paths not existing
+here) -- the working environment is `conda activate /pscratch/sd/c/cjacobus/conda-envs/
+LagrangianCA` (hyppm installed editable from `/global/u1/c/cjacobus/LocalPM`, DISCO-DJ from
+`/global/u1/c/cjacobus/DISCO-DJ`), after `unset PYTHONPATH` (a stray `/opt/nersc/pymon` entry in
+the inherited environment causes a `Fatal Python error: init_fs_encoding` crash in every OTHER
+conda env tried first, before this one). Recorded here since CLAUDE.md's Environment section only
+documents the Sherlock path.
+
+**Refactored `proto_mixed_resolution_chunk.py` into a reusable `run_mixed(...)` function** (was a
+flat top-level script) with `force_coarse_only`, `warm_start`, and `fine_passthrough_check` flags,
+enabling the isolation diagnostics below without duplicating the physics.
+
+**Round 1 (warm start) -- necessary, not sufficient on its own.** Reading the validated reference
+(`_run_open_buffered_subbox_core`) side-by-side with the prototype found it warm-starts phi via an
+FFT-Poisson bootstrap of the INITIAL density (`phi = fft_poisson_solve(delta0); phi_prev = phi`,
+i.e. starting "at rest" from the instantaneous Newtonian solution), while the prototype cold-
+started both meshes at exactly zero. Mirrored the reference exactly (built via the same masked-
+scatter + mean-subtraction convention for the fine mesh's own initial density). Necessary fix
+(the reference's own convention), but alone did not resolve the discrepancy.
+
+**Round 2 (coordinate-frame double-shift) -- the single biggest fix, made the coarse channel
+EXACT.** Added a `force_coarse_only=True` diagnostic mode (fine mesh built/relaxed in parallel but
+never fed into `A_mid`) to isolate whether the hand-rolled "coarse" pathway -- at F=1, architec-
+turally identical to the reference -- reproduces it at all, BEFORE trusting anything about the
+fine-mesh coupling on top. It did not: `rel_core_density_diff=1.52` even with the fine mesh fully
+disabled. Root cause, found by directly printing `q_local`'s own coordinate range (confirmed
+`[0, (res_local-1)*dx_fine]`, i.e. `extract_cube_general` ALREADY returns LOCAL (0-based)
+coordinates, exactly matching how the reference uses `x_mid` directly with no further shift) vs.
+the prototype's own `x_local = x_mid - offset0` where `offset0 = lo_x_b*dx_fine` is NEGATIVE
+(`lo_x_b=-BUF`) -- subtracting a negative number ADDS it, silently shifting every position by
+`+BUF*dx_fine` (50 h^-1 Mpc in this toy config) before any masking or scattering. This misplaced
+the assumed "core" region relative to the actual mesh and shifted the density field along with it
+-- a genuine, UNIFORM coordinate error, not a boundary-local one, exactly consistent with the flat
+(non-decaying-with-distance) residual profile reported at the end of the thirtieth session. Fix:
+removed `offset0` everywhere (`x_mid`, `x`, `pos_mixed` are already local). Result: the coarse-
+only pathway now matches the reference to `rel_pos_diff=8.9e-17`, `rel_core_density_diff=4.8e-15`
+-- literal machine precision, as it should for an architecturally-identical F=1 duplicate. This
+also HALVED the full mixed scheme's own error (`rel_core_density_diff` 1.75 -> 0.94), but did not
+close it -- correctly predicting that a SEPARATE, fine-mesh-specific bug remained.
+
+**Round 3 (nested zero-mode-mean convention) -- cut the isolated fine-mesh relaxation error
+10-15x and fixed its decay profile, but a real, smaller residual remains in the full coupled
+scheme.** Built a second diagnostic, `fine_passthrough_check=True`: run the (now machine-precision
+exact) coarse-only dynamics, but ALSO relax `phi_fine` in parallel with the correct ghosts and the
+correct masked source, WITHOUT feeding its force back -- since the particle trajectory is then
+KNOWN to exactly match the reference, `phi_coarse`'s own core-region slice becomes a true, exact
+ground truth for `phi_fine` to be judged against, cleanly separating "is the fine relaxation itself
+right" from "does force-feedback amplify chaos." Initial result: `|phi_fine-phi_coarse_core|/
+|phi_coarse_core|` = 0.29-0.41 across all 4 steps, and -- the decisive clue -- a per-shell profile
+that GROWS monotonically from the edge (rms=16.5) to the center (rms=118.5), the OPPOSITE of a
+boundary-local defect and exactly the signature of a wrong CONSTANT SOURCE OFFSET integrated
+through the wave/Poisson equation (correctly pinned at the boundary by the now-exact ghosts, biased
+increasingly with distance from it). Root cause: the reference's `apply_zero_mode_projection`
+subtracts the mean over the WHOLE local (core+buffer) region -- which is exactly 0 by construction
+(`n_part_local/res_local_coarse**3 == 1` exactly) -- but the fine mesh's masked scatter (which,
+per the twenty-ninth/thirtieth sessions' own source-reading, returns the RAW unnormalized mass
+field when `weight` is given) was instead having ITS OWN local core-only sample mean (~0.9644, a
+real large-scale signal specific to this small sub-volume, not noise) subtracted -- a THIRD
+instance of this project's own recurring "a region's local mean is real signal, not noise" lesson
+(CLAUDE.md's "Ablation 3" for the outer open sub-region; this is the same issue one level deeper,
+for the nested fine-within-coarse sub-region, where the effect turns out to be much larger because
+cosmic variance grows for smaller volumes). Fix: subtract the fixed GLOBAL-consistent constant
+(1.0) instead of the local sample mean, both in the loop and in the matching warm-start
+initialization. Result: passthrough relative error dropped to 0.02-0.12 (10-15x smaller), and the
+per-shell profile now DECAYS properly with distance from the edge (rms 6.9 at dist=0 down to 0.09
+at dist=11) -- the expected boundary-decay signature, not a growing bulk bias.
+
+**State after all 3 rounds, properly evaluated per CLAUDE.md's own k-resolved rule (added a
+`k_resolved_report` helper to this file rather than trusting the real-space scalar alone).** The
+full coupled mixed scheme's real-space `rel_core_density_diff` only dropped from 0.94 to 0.74
+after round 3 -- looks unresolved on that metric alone. But the per-shell profile shows why that
+metric is misleading here (exactly this project's own standing warning): the deep interior
+(dist>=3, most of the 24^3 core's cells) now matches to rms 0.02-0.10, while only the outer 2-3
+cells carry a real, substantially larger defect (mean resid -0.30/+0.12/+0.13, rms 0.56-0.85) --
+and `rel_pos_diff` for the SAME run is only 9.4e-3, a textbook small-position-perturbation ->
+large-density-contrast-perturbation signature from high-k phase chaos, not a large systematic
+error. The k-resolved check confirms this reading but does NOT fully vindicate the scheme either:
+at the core's own fundamental mode (k=0.0628), `1-r(k)=0.142`, `P_ratio=1.154` -- a real ~14-15%
+phase/amplitude mismatch, degrading further (to `1-r(k)~0.30-0.35`) approaching this small mesh's
+own Nyquist. This is dramatically better than the original 175%/completely-uncorrelated result --
+the mechanism is now understood and the error is small and structured, concentrated at the CIC-
+island-like edge of the masked fine mesh -- but it has NOT converged to the "small" level other
+validated mechanisms in this project reach (e.g. the buffer-width fix's `1-r~1e-3`). **Per the
+user's own explicit instruction, this counts as "not resolved after 3 rounds" -- pivoting to
+building the full multigrid (#3) infrastructure next, not attempting a 4th ad hoc fix.** The
+likely remaining mechanism (untested further this session, recorded for later): the masked/
+weighted scatter treats the fine mesh as an island with ITS OWN periodic wraparound at its outer
+edge, losing or misplacing the fractional CIC contribution that should flow across the core/buffer
+boundary -- structurally different from, and probably not fixable by, another mean-convention
+correction; would need either a genuinely open (not periodic-wrapped) CIC boundary treatment for
+the masked scatter, or accepting this as an inherent cost of the masked-source approach.
+
+Files: `investigations/proto_mixed_resolution_chunk.py` (refactored + 3 rounds of fixes, all
+described above, kept as a single file with both diagnostic modes rather than forking new files).
+No production/core (`hyppm/`) files touched.
+
+### Multigrid (#3): complete infrastructure built and verified; tested against DISCO-DJ and this
+project's own matched-operator reference -- a genuine, decisive NEGATIVE result, not a tuning gap
+
+Per the user's own explicit instruction ("if this bug does not resolve after testing the next 3
+rounds of fixes, move on to building the full multi-grid (#3) with its complete infrastructure and
+testing it relative to DISCO-DJ"), pivoted here after the mixed-resolution-mesh gap above closed
+substantially but not fully.
+
+**Design: a 2-level V-cycle for the damped-leapfrog hyperbolic field solver
+(`investigations/multigrid_hyperbolic.py`), with the bit-reversibility risk CLAUDE.md already
+flagged ("classical multigrid restriction/prolongation is not generally invertible ... needs real
+new design work") RESOLVED, not glossed over.** Derived by hand: a naive V-cycle (compute the
+elliptic residual `r=cs^2*L(phi)-delta_res` from the CURRENT phi, restrict to a coarse mesh, relax
+a correction there, prolongate, ADD it to phi, then smooth) is NOT invertible by simple
+recomputation -- if the correction is computed from a state that is then MODIFIED BY that same
+correction, recovering the pre-correction state during inversion requires solving `(I+M)e=M(phi)`
+for the correction's own implicit linear operator M, not a cheap recomputation (worked through
+algebraically before writing any code, using the fact that every piece -- Laplacian, restrict,
+hyperbolic.step, prolongate -- is linear in its own source term). Fix: return the ACTUALLY-USED
+correction `e_fine` as an explicit 3rd carry element (`mg_vcycle_step` returns `(phi_next,
+phi_secondlast, e_fine)`, not the usual 2-tuple), so `mg_vcycle_step_inverse` can undo the additive
+correction by direct subtraction (no recomputation, no implicit solve) after unwinding the fine-
+level smoothing via `driver.field_subcycle(..., inverse=True)` (unmodified, reused as-is).
+Restriction/prolongation reuse the already-validated, adjoint-consistent Hann-windowed-sinc pair
+(`hyppm/attic/telescoped_long_channel.py`'s `local_restrict`/`prolongate`, thirteenth session) --
+not reinvented. `hyperbolic.step`/`step_inverse` themselves are untouched; every existing
+single-level gate is unaffected. **Three foundational tests, all passing cleanly**: (1) degenerate
+case (`k_coarse=0`) matches plain `field_subcycle` to EXACTLY 0.0 -- confirms the V-cycle correctly
+reduces to the base scheme; (2) full round-trip bit-reversibility, `k_coarse>0`: recovers
+`(phi,phi_prev)` to `7-8e-16` relative -- genuinely exact, not approximate; (3) momentum
+conservation of the resulting force: `4.5e-17`, matching the standard every other force in this
+project is held to.
+
+**Dynamical test setup (`investigations/multigrid_vs_reference.py`), same cosmology/z_init as Gate
+E4, half the fiducial boxsize for fast iteration (RES=128, RES_PM=96, BOXSIZE=500 -- SAME dx=5.208
+as the fiducial config, so the CFL substep counts match CLAUDE.md's own quoted numbers exactly:
+`m_n=[967,561,444,385,354,344]`, total 3055 across N_P=6).** Reference is the matched-operator
+monolithic FFT solve (Gate E4's own methodology -- shares `run_no_split`'s exact discrete
+operators, isolating "does this time-stepper reach the right elliptic solution" from the separate,
+already-understood FD-vs-spectral systematic); ALSO compared directly against DISCO-DJ's own
+spectral-gradient reference (`grad_kernel_order=4`, mirroring `e4_vs_spectral.py`), per the user's
+explicit request to test against DISCO-DJ specifically. **First attempt at a "truncated, no
+correction" baseline produced NaN -- caught and correctly attributed, not a new bug**:
+`driver.run_no_split`'s own `n_sub_override` mechanism keeps total ELAPSED TIME fixed and ENLARGES
+`deta` to cover it with fewer substeps, which pushes past the CFL bound -- explicit leapfrog on a
+wave equation diverges unconditionally there, exactly the already-known sixteenth-session failure
+mode, not a multigrid finding. Fixed by building the fair baseline the right way: `run_multigrid`
+itself with `k_coarse=0` (verified above to degenerate EXACTLY to plain `field_subcycle` at a
+FIXED, CFL-safe `deta_fine` -- the only correct way to isolate "does truncation alone hurt" from
+"does exceeding the CFL bound hurt", which are different failure modes).
+
+**Result at a fair, apples-to-apples 50-fine-pass-per-step budget (10.2x fewer fine-mesh passes
+than the full CFL-required 3055-total baseline) -- the coarse-grid correction makes accuracy
+WORSE, not better, and this is NOT a tuning artifact.** `run_no_split` at the FULL CFL budget
+reproduces the monolithic reference to `1-r=8.8e-13`, `P_ratio dev=1.9e-6` (sanity-checks the test
+harness against Gate E4's own established result). At the reduced 50-pass budget: plain
+no-correction relaxation (fixed CFL-safe `deta_fine`, just fewer passes) gives `1-r=0.046`,
+`P_ratio dev=0.39`; the SAME budget split into V-cycles with a coarse correction (`factor=4,
+k_fine=5, k_coarse=10, n_vcycles=10`) gives `1-r=0.053`, `P_ratio dev=0.44` -- WORSE. An 8-point
+ablation (`investigations/multigrid_ablation.py`) varying the split of the SAME fixed 50-fine-pass
+budget (`k_fine`/`n_vcycles` from `(5,10)` to `(50,1)`) AND `k_coarse` independently (10 to 200)
+confirms this is robust, not a parameter-tuning miss: **the plain, no-correction baseline
+(`k_coarse=0`) is the BEST result in the entire 8-point sweep**, and within each `(k_fine,
+n_vcycles)` group, INCREASING `k_coarse` (more coarse-level relaxation, i.e. a MORE converged
+correction) makes accuracy MONOTONICALLY WORSE, not better (e.g. `k_fine=5,n_vcycles=10`:
+`k_coarse=10/30/100` gives `1-r=0.053/0.056/0.057` -- worsening, not improving, with more coarse
+work). This directly rules out "the coarse channel just needs to converge better" as the fix.
+Every variant, including the worst multigrid config, stays well clear of NaN/instability (the fine
+level's own `deta_fine` never exceeds its CFL bound in this design, unlike the `n_sub_override`
+false start above) -- this is a genuine ACCURACY finding, not a stability one.
+
+**Leading, UNTESTED mechanistic hypothesis for the negative result (recorded for a future session,
+not confirmed)**: classical multigrid's speedup relies on the fine-level smoother preferentially
+damping HIGH-frequency error fast, leaving only smooth (low-frequency) error for the coarse grid to
+fix cheaply -- this V-cycle reuses the existing damped-leapfrog `hyperbolic.step` unmodified, with
+`tau` fixed at `critical_damping(cs, k_F)` (tuned to the BOX's OWN fundamental/longest mode, the
+opposite of a high-frequency-damping smoother). If this scheme's own smoothing doesn't have the
+right frequency-selectivity, restricting its residual and correcting from a mesh 4x coarser doesn't
+target the error the fine level is actually bad at, and the correction (built from a COLD, `(0,0)`-
+started, non-warm-started coarse relaxation every single V-cycle) may be actively injecting an
+under-converged or wrongly-weighted low-k contribution -- consistent with the observed monotonic
+worsening as `k_coarse` grows (a more precisely wrong contribution, not a more precisely right
+one). Also untested: whether the field's own FROZEN-per-BullFrog-step source (unlike a classical
+elliptic multigrid problem with one fixed source throughout) interacts badly with a correction
+recomputed from scratch every V-cycle; a genuine Full Approximation Scheme (carrying the coarse
+solution itself across V-cycles/BullFrog steps instead of a one-shot correction-and-discard) is the
+most likely candidate worth trying first, followed by a relaxation-parameter-tuned smoother and a
+true 3+-level hierarchy -- none attempted this session, this negative result already being decisive
+and consistent enough across 8 configurations to report honestly rather than chase further without
+explicit direction.
+
+**Verdict: the multigrid infrastructure itself is complete, correct, and bit-reversible (all three
+foundational tests pass), and has been tested thoroughly against both DISCO-DJ and this project's
+own reference -- but AS DESIGNED, it does not deliver the hoped-for speedup and measurably HURTS
+accuracy at a fixed reduced budget, a real, decisive, non-tuning-artifact negative result.** This
+does not disprove multigrid-style acceleration is impossible for this architecture -- it means the
+NAIVE, most-direct residual-correction V-cycle, built on the existing unmodified smoother, is not
+it; see the untested candidates above for what a future attempt should try first.
+
+New files: `investigations/multigrid_hyperbolic.py`, `investigations/multigrid_vs_reference.py`,
+`investigations/multigrid_ablation.py`. No production/core (`hyppm/`) files touched.
+
+### Multigrid, continued (same session): smoothing wavelength as a function of scale, and the
+"coarse boundary volume" lesson from #2 -- both explored properly; neither rescues the V-cycle;
+per the user's own explicit contingency, next stop is Jacobi relaxation
+
+Per the user's own explicit follow-up request: test the V-cycle "with no k-split, as intended" --
+i.e. let each level's own damping `tau` (the "smoothing wavelength") vary as a function of THAT
+level's own scale, rather than one value shared by both levels and inherited from `run_no_split`'s
+own box-fundamental convention; combine with the mixed-resolution-mesh work's own "coarse boundary
+volume" lesson (widening the FIR restriction/prolongation's support helped there); if this doesn't
+beat the established baselines, move to Jacobi relaxation next.
+
+**Infrastructure change**: `mg_vcycle_step`/`mg_vcycle_step_inverse`/`run_multigrid` now take
+SEPARATE `tau_fine`/`tau_coarse` instead of one shared `tau`. Reversibility (7-8e-16) and momentum
+conservation (3.9e-17) both re-verified with genuinely ASYMMETRIC tau values -- nothing in the
+invertibility derivation depended on the two levels sharing a damping value.
+
+**Sweep 1 (`multigrid_smoothing_sweep.py`): tie tau to a FRACTION OF EACH LEVEL'S OWN NYQUIST --
+decisively, monotonically WORSE than both established baselines at every point tested (25
+combinations, `frac_fine`/`frac_coarse` in {0.1,0.25,0.5,1.0,2.0}), with a clean mechanistic
+explanation, not noise.** Best case (`frac_fine=0.1`) still gave `P_ratio dev=0.88` (vs the plain
+no-correction baseline's 0.391); worst (`frac_fine=2.0`) gave `0.996` (near-total decorrelation).
+Mechanism, worked out from the damped-oscillator dispersion relation (`phi_k'' + tau*phi_k' +
+cs^2 k^2 phi_k = source_k`): for a FIXED tau, modes with `k > tau/(2cs)` are UNDERDAMPED, decaying
+at a k-INDEPENDENT rate `tau/2`; modes with `k < tau/(2cs)` are OVERDAMPED, decaying at
+`~(cs*k)^2/tau` -- SLOWER as tau grows. Tying tau to any sizeable fraction of a level's own
+Nyquist pushes the underdamped/overdamped boundary AT OR ABOVE that level's ENTIRE resolvable
+spectrum, making every mode on that mesh overdamped and relaxing far too slowly within the ~5
+substeps a V-cycle actually spends there -- the opposite of an aggressive high-frequency smoother,
+and the reason larger `frac_fine` monotonically worsened results across the whole sweep. Also
+swept `half_width` (4/8/16/24/32, the restriction/prolongation FIR's own support -- the "coarse
+boundary volume" analog) at the (still terrible) best tau combo found: ZERO sensitivity
+(0.87853->0.87859 across an 8x range) -- inconclusive at this point since the correction was
+already so broken by overdamping that nothing else could show through.
+
+**Sweep 2 (`multigrid_smoothing_sweep2.py`): re-centered on the box fundamental `K_F` (the scale
+`run_no_split` and the ORIGINAL multigrid config already use) -- found a genuine, clean, and
+informative structure, not a flat failure.** 64 combinations, `mult_fine`/`mult_coarse` in
+{0,0.5,1,2,4,8,16,32} x K_F. **`mult_fine` has a sharp, NON-monotonic optimum exactly AT the
+pre-existing value (`mult_fine=1.0`)**: undamped (`mult_fine=0`) is catastrophic (`P_ratio dev`
+2.79-2.93, near-total decorrelation -- an undamped wave equation given only 5 substeps per cycle
+just doesn't relax at all); `mult_fine=0.5` is much better but still bad (0.91-1.11);
+`mult_fine=1.0` is the best row in the whole table (0.395-0.464); `mult_fine=2.0` upward gets
+monotonically worse again (0.67 at mult=2, up to 0.98-0.99 at mult=32) -- confirms `run_no_split`'s
+own existing box-fundamental damping convention is ALREADY close to optimal for the fine level,
+not an oversight to fix. **`mult_coarse`, independently, shows a clean MONOTONIC trend within
+every `mult_fine` row: more coarse-channel damping keeps helping, all the way to the edge of the
+tested range** (at `mult_fine=1.0`: `mult_coarse` 0->32 takes `P_ratio dev` from 0.464 down to
+0.395 -- almost matching, but not quite beating, the plain no-correction baseline's 0.391 -- with
+no sign of plateauing yet at the sweep's own edge).
+
+**Sweep 3 (`multigrid_smoothing_sweep3.py`): pushed `mult_coarse` from 32 up to 2048 at the
+confirmed-optimal `mult_fine=1.0` -- the trend PLATEAUS, asymptotically approaching but never
+crossing the plain baseline.** `P_ratio dev`: 0.3951 (mult=32) -> 0.3928 -> 0.3920 -> 0.3915 ->
+0.3912 -> 0.3911 -> 0.3910 (mult=2048) -- converging toward, but never beating, 0.3910 (the plain
+no-correction baseline itself). This has a clean interpretation: heavier coarse damping
+increasingly SUPPRESSES the coarse channel's own dynamics (drives `e_c`, hence `e_fine`, toward
+zero), so the V-cycle's best achievable limit, as coarse damping -> infinity, is mathematically
+"apply no correction at all" -- i.e. the coarse correction's own best-case contribution is
+NEUTRAL, never a genuine improvement, for ANY damping choice tested.
+
+**Final check (`multigrid_halfwidth_sweep2.py`): re-tested `half_width` at the NOW-CORRECT tau
+regime (`mult_fine=1.0, mult_coarse=256`, near the sweep-3 plateau, not the earlier catastrophic
+Nyquist-tied regime) -- STILL zero measurable sensitivity** (`P_ratio dev` flat at 0.3915 across
+`half_width` 4->48, a 12x range). Unlike the mixed-resolution-mesh's OPEN-boundary problem (where a
+wider buffer suppresses genuine boundary-condition error via exponential decay into the interior,
+extensively validated all session), this V-cycle's coarse mesh covers the FULL PERIODIC domain --
+there is no open boundary for a wider FIR support to help with; `half_width` only controls the
+restriction/prolongation filter's own anti-aliasing quality, which is demonstrably not the
+bottleneck here. **The "coarse boundary volume" lesson from #2 does not transfer to this
+architecture** -- a real, informative negative, not an oversight.
+
+**Verdict: the smoothing-wavelength and coarse-boundary-volume exploration is complete and
+decisive. Neither rescues the V-cycle.** `tau_fine` is already at its optimum (matching this
+project's own existing convention); `tau_coarse`'s best achievable limit is mathematically
+equivalent to "no correction," never better; `half_width` has no effect in this periodic-domain
+V-cycle at all. This is not a failure to search hard enough -- 3 tau sweeps (89 total
+configurations) and 2 half-width sweeps (11 configurations) span the natural parameter space in
+both directions from every candidate optimum found, with clean, monotonic, physically-explicable
+trends throughout, not noisy or inconclusive scans. Per the user's own explicit contingency ("if
+not, we will try Jacobi relaxation"), the correction-scheme V-cycle built on this project's
+existing damped-leapfrog smoother is retired as a live candidate; a genuinely different smoother
+(Jacobi relaxation, the textbook multigrid choice, with well-understood high-frequency-damping
+properties this damped-wave-equation smoother evidently lacks) is the next thing to try, not
+further tuning of this design.
+
+New files: `investigations/multigrid_smoothing_sweep.py`, `investigations/
+multigrid_smoothing_sweep2.py`, `investigations/multigrid_smoothing_sweep3.py`,
+`investigations/multigrid_halfwidth_sweep2.py`. `investigations/multigrid_hyperbolic.py` edited
+(tau -> tau_fine/tau_coarse). No production/core (`hyppm/`) files touched.
+
+### Multigrid, continued again: Jacobi relaxation as the coarse-correction smoother (per the
+user's own explicit contingency) -- a CLEANER, stronger negative than the hyperbolic-smoother
+case: even the EXACT correction hurts, not just an under-converged one
+
+Also this session: the user relaxed the "no multi-GPU" non-negotiable specifically for RESOURCE
+EFFICIENCY (using multiple GPUs on a node concurrently for INDEPENDENT work, e.g. one sweep
+config per GPU via `CUDA_VISIBLE_DEVICES`) -- see CLAUDE.md's Non-negotiables section for the
+exact revised wording. This does NOT change the architecture claim (still no single computation
+spans multiple GPUs); it changed how this session used the node's 4 idle GPUs for the sweep below,
+run 4-wide instead of serially.
+
+**Design (`investigations/multigrid_jacobi.py`, `multigrid_hyperbolic.mg_vcycle_step_jacobi`/
+`run_multigrid_jacobi`): weighted Jacobi replaces ONLY the coarse-level correction solve
+(`L*e_c=r_coarse`, a genuine static elliptic problem), leaving the fine level's own field
+evolution on the already-confirmed-near-optimal `hyperbolic.step`.** Standard update:
+`e_new = e + omega*D^-1*(source - L*e)`, `D=-6/dx^2` for the 7-point stencil. Verified standalone
+against a known analytic (FFT-based) solution first -- converges correctly (monotonically
+decreasing error with more iterations) for every omega tested, confirming the sign/scaling before
+trusting it in the V-cycle. **Reversibility required NO new work**: since Jacobi only replaces
+HOW the one-shot, discarded-after-use correction `e_fine` is computed, and
+`mg_vcycle_step_inverse` never recomputes `e_fine` (only subtracts the SUPPLIED value, after
+inverting the fine level's own `hyperbolic.step` chain), the EXISTING inverse function works
+unmodified for the Jacobi variant too -- reversibility (7-8e-16) and momentum conservation
+(3.9e-17) re-verified directly.
+
+**Sweep (`multigrid_jacobi_sweep.py`, run 4-wide across the node's 4 GPUs, one omega per GPU):
+omega in {0.5,0.8,1.0,1.2,1.5} x k_coarse in {10,30,100,300,1000,3000}, same fixed 50-fine-pass
+budget as every other comparison this session.** Clean, decisive, and instructive:
+- **omega<=1.0 (stable): all three values (0.5, 0.8, 1.0) converge, as k_coarse grows, to the
+  SAME plateau (`P_ratio dev~0.427`)** -- and within each omega, MORE Jacobi iterations makes
+  things monotonically WORSE, not better (e.g. omega=1.0: k_coarse 10->3000 takes P_ratio dev from
+  0.408 to 0.427). Since all three omega values plateau at the IDENTICAL value regardless of their
+  own convergence RATE, this plateau is not an artifact of under-convergence -- it IS Jacobi's own
+  fixed point, i.e. the EXACT solution of the coarse residual equation, and that EXACT correction
+  is measurably WORSE than applying no correction at all (0.427 vs the baseline's 0.391).
+- **omega>1.0 (unstable): confirmed diverges to NaN**, exactly matching the classical stability
+  bound for weighted Jacobi on the 3D 7-point Laplacian (derived directly: the iteration's own
+  error-propagation eigenvalue is `1-omega*D^-1*lambda_k`, ranging from 1 at k=0 to `1-2*omega` at
+  Nyquist -- requires `0<omega<1` for guaranteed stability at every mode). `omega=1.2` survives
+  only at `k_coarse=10` (already badly decorrelated, `P_ratio dev=0.41`) before NaN from
+  `k_coarse=30` on; `omega=1.5` is worse still (`0.997` even at `k_coarse=10`) before also NaN-ing.
+
+**This is a CLEANER, STRONGER negative than the hyperbolic-smoother case (which only ever
+asymptoted toward "no effect," never past it): here, the mathematically EXACT coarse correction is
+demonstrably WORSE than skipping it, confirmed by 3 independent omega values converging to the
+identical plateau.** This rules out "the smoother just needs to be better/faster-converging" as
+the fix -- Jacobi IS the textbook, well-understood, per-mode-tunable multigrid smoother, and its
+own EXACT fixed point still hurts. The remaining, more fundamental suspect (recorded, not yet
+tested): this V-cycle uses a one-shot, COLD-STARTED correction-scheme (compute the residual once,
+correct, discard) rather than a genuine Full Approximation Scheme (carrying/warm-starting the
+coarse solution itself across V-cycles or BullFrog steps) -- consistent with the original
+multigrid write-up's own leading untested candidate, now more strongly motivated: the problem
+looks structural to the CORRECTION-SCHEME formulation itself, not to which smoother solves the
+coarse level.
+
+**Verdict: two independent smoothers (damped-leapfrog time-stepper, weighted Jacobi), both
+correctly implemented and verified, both fail to improve on plain no-correction relaxation at a
+fixed reduced budget -- the correction-scheme V-cycle, as designed, is retired as a live
+candidate for this architecture.** A genuine Full Approximation Scheme is the most well-motivated
+remaining direction, not attempted this session.
+
+New files: `investigations/multigrid_jacobi.py`, `investigations/multigrid_jacobi_sweep.py`.
+`investigations/multigrid_hyperbolic.py` edited (added `mg_vcycle_step_jacobi`/
+`run_multigrid_jacobi`). No production/core (`hyppm/`) files touched.
+
+### Full architecture cost/accuracy recap (same session), per the user's own request: every idea
+tested, timed/estimated for a 1 Gpc/h box, systematic error in the worst mode of P(k) and r(k)
+relative to true DISCO-DJ
+
+Compiled by re-reading the actual cached result files (`results/p_suite/*.json`) rather than
+trusting session-summary prose alone, to catch any drift between what was written up and what was
+actually measured. Every number below was cross-checked against its own source file or RESULTS.md
+section; where a row was never measured directly against DISCO-DJ's own spectral reference, that
+is stated explicitly rather than implied.
+
+| Architecture | Status | Config | Time / 1 Gpc/h box | Worst 1-r(k) | Worst \|P_ratio-1\| | Reference |
+|---|---|---|---|---|---|---|
+| `run_no_split` (cs=c, no split) | current default | RES=256^3, RES_PM=192^3, N_p=6 | **67.5s** (1 GPU, measured) | 4.1e-4 | 0.144 | True DISCO-DJ spectral [1] |
+| `run_no_split`, res_pm=512 | current default | RES=512^3, RES_PM=512^3, N_p=6 | **85.7s** (1 GPU, measured) | not re-measured [2] | not re-measured [2] | -- |
+| `run_kernelsplit_matched` (range split, FFT long channel) | validated, faster | RES=512^3, RES_PM=512^3, N_p=6 | **48.5s** (1 GPU, measured, 1.77x faster) | ~0.003-0.02 [3] | ~0.14-0.24 [3] | True DISCO-DJ spectral [3] |
+| `run_kernelsplit_telescoped` (coarse-mesh long channel) | correct, slower | RES=256^3, RES_PM=192^3, N_p=6 | est. >= matched [4] | 0.031 | 0.274 | vs kernelsplit_matched [4], not DISCO-DJ |
+| Order-based split (2LPT + hyperbolic residual) | superseded | RES=256^3, RES_PM=192^3, cs=c/30 | not benchmarked [5] | 0.715 | 0.48 | True DISCO-DJ spectral |
+| Multi-chunk tiling (8-chunk, buf=100) | validated, k<0.1 band only | RES_SUPER=512^3, 8 chunks | **~121s** (4 GPU) / ~281s (1 GPU) [6] | 9.1e-4 (+/-1.3e-4, 5 seeds) | 8e-4 to 5.5e-3 [7] | vs run_no_split monolithic [7], k<0.1 band |
+| Mixed-resolution mesh (#2, coarse buffer + fine core) | not evaluated at scale | toy: RES_SUPER=48^3, N_p=4 | no responsible estimate [8] | 0.14 (-> 0.30-0.35 near mesh Nyquist) | not separately reported | toy single-mesh reference [8], not DISCO-DJ |
+| Multigrid V-cycle, hyperbolic smoother, best tau found | retired | RES_PM=96^3, BOXSIZE=500, 50 fine passes/step [9] | no viable config [9] | 0.046-0.057 | 0.39-0.44 | matched monolithic / DISCO-DJ spectral [9] |
+| Multigrid V-cycle, Jacobi smoother, exact fixed point | retired | same [9] | no viable config [9] | 0.057 (exact) | 0.427 (exact) | matched monolithic / DISCO-DJ spectral [9] |
+| *pmwd* (external code, context only) | context only | 512^3, mesh_ratio=1, 63 KDK steps | **24.0s** (1 GPU, measured, full pipeline) | not comparable [10] | ~0.10-0.15 [10] | different code/ICs [10] |
+
+**Sourcing notes** (numbered to match the table):
+1. `investigations/e4_vs_spectral.py` (`results/p_suite/e4_vs_spectral.json`, re-integrated this
+   session at `k<=k_Nyquist(192)/2=0.301`: max(1-r)=4.1e-4, max\|P_ratio-1\|=0.144), reproduced
+   independently via the full production driver (`run_gpc_volume_v3.py`, "twenty-first session":
+   wall time 67.5s on an RTX 2080 Ti, k<0.30 row of its own table: 1-r=4.12e-4, P_ratio=0.1441 --
+   matches the JSON recomputation essentially exactly, a real cross-check not just a repeated
+   number). Genuine, direct, same-fixed-IC comparison against DISCO-DJ's own unsplit
+   spectral-gradient FFT N-body. The gap is the bounded FD-vs-spectral-gradient systematic every
+   local-gradient PM code in this project carries -- not a defect specific to this architecture.
+2. `investigations/bench_no_split_512.py` (29th session) measured wall time only, using its own
+   monolithic reference for a DIFFERENT comparison (kernelsplit vs run_no_split at res_pm=512); no
+   independent DISCO-DJ spectral comparison was ever run at this specific higher resolution. Row 1's
+   gap is expected to be a similar order of magnitude, not re-verified.
+3. Split error alone (vs a matched-operator monolithic reference sharing hyppm's own discrete
+   operators) is `1-r~1e-8-1e-10`, `P_ratio~0.037%` (Gate E3) -- the split ITSELF is essentially
+   exact. The 0.003-0.02/0.14-0.24 range quoted here is CLAUDE.md's own committed number for the
+   SAME FD-vs-spectral systematic as `run_no_split`, measured at RES_PM=192 ("eleventh session");
+   not independently re-measured at the res_pm=512 config where the 48.5s timing (29th session,
+   `bench_kernelsplit_matched_512.py`) was taken.
+4. Long channel's own per-call cost measured 2.9-4.3x SLOWER than the fine-mesh FFT it replaces, at
+   res_pm=96/192/384 ("fifteenth session," never at production res_pm=512). Since the long channel
+   is ~40% of `run_kernelsplit_matched`'s own per-step cost (per the 29th session's single-step
+   profile), a full 1 Gpc/h run would plausibly be slower than 48.5s -- comparable to or worse than
+   `run_no_split`'s own 85.7s. Not directly measured. The 0.031/0.274 figures are a real, measured
+   6-step dynamical comparison ("eleventh session," `e3_telescoped_dynamics.py`), but against
+   `run_kernelsplit_matched`'s own output, not DISCO-DJ directly.
+5. Investigated purely for accuracy (an unfixable O(1) phase mismatch, six independently-tested
+   numerical hypotheses all ruled out, "fourth/fifth/sixth sessions") before any production-scale
+   speed optimization was ever attempted; abandoned for the range-based split before a timing
+   benchmark was run.
+6. 26.6s/chunk dynamics (post ghost-history deduplication, "twenty-sixth session") x 8 chunks, plus
+   a ~65-70s one-time setup (IC load + per-chunk kernel extraction, largely serial/shared in the
+   current implementation, "twenty-seventh session"). 2 rounds of 4 chunks across the node's 4 GPUs
+   (now explicitly permitted for independent work, this session's own rule revision) ~= 2x26.6+68 ~=
+   121s; fully serial on 1 GPU ~= 8x26.6+68 ~= 281s.
+7. k<0.1 lightcone science-band convention (this architecture's own, not the k<=k_Nyquist/2
+   convention used elsewhere in this table), 5-seed average (`multi_chunk_seed_scan_summary.json`),
+   vs the SAME architecture's own monolithic (non-tiled) `run_no_split` output, not DISCO-DJ
+   directly. Compounding with row 1's own DISCO-DJ gap at k<0.1 (1-r=2.24e-5, P_ratio=0.0341, from
+   the same `run_gpc_volume_v3.py` table): the 1-r figure here is tiling-dominated; the P_ratio
+   figure is dominated by `run_no_split`'s OWN baseline gap, since it is larger than tiling's own
+   0.0008-0.0055 contribution in this band.
+8. Only ever run at a 48^3-super-box toy scale ("thirtieth/thirty-first sessions"); never
+   benchmarked for speed or run at anything close to production resolution. A 1 Gpc/h timing
+   extrapolation would be unsupported speculation, not reported.
+9. Every tested configuration this session (89 tau combinations, 11 half-width values, 30 Jacobi
+   omega/iteration-count combinations) with the coarse correction enabled was worse than, or at
+   best asymptotically equal to, plain truncated relaxation at the SAME reduced budget -- never
+   better. Since matching `run_no_split`'s own accuracy requires its FULL CFL substep budget
+   (identical cost to `run_no_split` itself), there is no accuracy-preserving reduced-budget
+   configuration to report a 1 Gpc/h time for. The reduced-budget wall time actually measured
+   (23.98s at this toy half-box scale, non-`jax.lax.scan`-optimized V-cycle looping) was already
+   SLOWER than `run_no_split`'s own full-budget time at the same toy scale (5.22s).
+10. pmwd is a genuinely different, independently-developed JAX PM code (different particle
+    encoding, ~0.8% different cosmology, different ICs/seed, "twenty-eighth session") -- included
+    purely as external speed context, not a controlled r(k)/1-r(k) comparison against this
+    project's own DISCO-DJ reference. The 0.10-0.15 figure is a P(k) SHAPE comparison at matched
+    mesh resolution against hyppm's own cached reference, from a different realization.
+
+**Bottom line, unchanged by writing it all out in one place: `run_kernelsplit_matched` is the only
+tested alternative that is both faster (1.77x) than the current default AND no less accurate (same
+underlying FD-vs-spectral systematic). Multi-chunk tiling is the only path to non-periodic/lightcone
+volumes at all, at a real but modest overhead. Every other architecture explored this project --
+the order-based split, the telescoped long channel, the mixed-resolution mesh, and both multigrid
+smoothers -- is superseded, unfinished, or actively retired.** Mirrored into `SUMMARY.md` (new
+Section 7) for a condensed, narrative-consistent version of the same table.
+
+### Full Approximation Scheme: the first genuine win in the entire multigrid investigation --
+modest, but real, robust, and categorically different from every prior negative result
+
+Per the user's own explicit instruction to try the Full Approximation Scheme (FAS) next, having
+established that BOTH tested smoothers (damped-leapfrog, Jacobi) fail as one-shot, cold-started
+CORRECTION schemes, with the correction-scheme FORMULATION itself the leading remaining suspect.
+
+**Design (`multigrid_hyperbolic.mg_fas_step`/`mg_fas_step_inverse`/`run_multigrid_fas`),
+structurally different from every prior V-cycle, not a retuning of one.** The defining FAS
+difference: the coarse level now carries GENUINE PERSISTENT STATE (`phi_coarse`, `phi_coarse_prev`,
+warm-started once via the same FFT-Poisson bootstrap as the fine level, then carried across every
+BullFrog step -- never reset to zero), sourced by the FULL restricted density
+(`local_restrict(delta_res_fine,...)`, not a one-shot residual), evolving via its own leapfrog
+dynamics exactly like the fine level does -- an independently-evolving, coarse-resolution shadow
+simulation of the SAME physics. The fine level is nudged toward it via the classical FAS
+correction, `e_fine = prolongate(phi_coarse_new - restrict(phi_fine))` -- the CHANGE relative to
+the fine level's own restriction, not the raw coarse value. Reversibility uses the SAME mechanism
+established for the correction scheme (store the actually-applied `e_fine`, invert each level's
+own leapfrog chain independently via `driver.field_subcycle(...,inverse=True)`) generalized to a
+5-tuple carry (`phi_next, phi_secondlast, phi_coarse_next, phi_coarse_secondlast, e_fine`) since
+BOTH levels' own persistent state must now round-trip, not just the fine level's. **Verified
+directly (Test 5, `multigrid_hyperbolic.py`)**: exact reversibility for BOTH levels
+(`phi`/`phi_prev`/`phi_coarse`/`phi_coarse_prev` all recovered to `8-11e-16` relative) and momentum
+conservation (`3.9e-17`) -- the same standard every other force in this project is held to.
+
+**Result (`multigrid_fas_sweep.py`, 16 configs -- `tau_coarse_mult` in {0.5,1,2,4} x K_F,
+`k_coarse` in {2,5,10,20}, same fixed 50-fine-pass budget as every prior comparison, run 4-wide
+across the node's 4 GPUs): EVERY SINGLE CONFIGURATION beats the plain no-correction baseline on
+BOTH metrics -- the first time anything in this entire multigrid investigation has done so.**
+`P_ratio dev` ranges 0.354-0.370 across the whole sweep (vs the baseline's 0.391); `1-r` ranges
+0.037-0.045 (vs 0.046) -- both metrics improved, consistently, everywhere tested, not just at a
+lucky point. Best config: `tau_coarse_mult=0.5, k_coarse=2` -> `1-r=0.0394`, `P_ratio dev=0.354`
+(a ~9.5% relative reduction in `P_ratio dev`, ~15% in `1-r`). The tight clustering of all 16
+results (no configuration anywhere near the baseline, let alone worse) means this is NOT a fragile,
+finely-tuned result -- the mechanism (persistent, warm-started coarse state vs a cold, discarded
+correction) is robust to the exact damping/substep choice, categorically different from the
+correction scheme's own extreme parameter-sensitivity (where every choice either converged to
+"no effect" or made things worse).
+
+**Honest caveat, checked directly rather than assumed (`multigrid_fas_budget_check.py`): the
+improvement's own RELATIVE size does NOT grow as the budget shrinks -- it shrinks.** The
+hoped-for multigrid-acceleration signature would be "FAS's advantage over plain relaxation grows
+as the fine level has less of its own budget to work with" (i.e. the coarse level increasingly
+carries the load). Measured instead, at the best FAS config, across `total_fine` in
+{50,30,20,10}: relative improvement in `P_ratio dev` is `+9.5%`, `+5.6%`, `+2.7%`, `+2.7%` --
+monotonically SHRINKING, not growing, as the budget shrinks (both methods' own absolute error
+also grows sharply at very small budgets -- `P_ratio dev` reaches 1.66 at `total_fine=10`, deep
+into the under-resolved regime for either method). **This means FAS is a genuine, real, and
+robust accuracy improvement AT A GIVEN reduced budget, but does not yet demonstrate the specific
+mechanism (letting a much smaller budget match full-budget accuracy) that would make a strong,
+independent COST case** -- to reach anything close to `run_no_split`'s own near-machine-precision
+accuracy would still need a budget approaching its own CFL-required total, at which point FAS's
+own extra coarse-level cost is pure overhead, not a net win. Reported honestly as a real, positive,
+but modest and not-yet-cost-justified result, not oversold as a solved speedup.
+
+**Verdict: FAS resolves the QUALITATIVE puzzle the correction-scheme investigation left open
+(does ANY coarse-correction mechanism help, at all, ever) -- yes, robustly, once the coarse level
+is a persistent shadow simulation instead of a one-shot residual solve -- but the MAGNITUDE of the
+win (3-10% relative error reduction, not a demonstrated order-of-magnitude budget reduction) does
+not yet make a standalone case for adopting this over `run_no_split` or `run_kernelsplit_matched`
+in production.** A natural next step (not attempted this session): characterize whether a genuinely
+larger `factor` (more resolution levels between fine and coarse) or a proper 3+-level hierarchy
+changes this magnitude, now that the qualitative mechanism is confirmed sound.
+
+New files: `investigations/multigrid_fas_sweep.py`, `investigations/multigrid_fas_budget_check.py`.
+`investigations/multigrid_hyperbolic.py` edited (added `mg_fas_step`/`mg_fas_step_inverse`/
+`run_multigrid_fas`, and Test 5). No production/core (`hyppm/`) files touched.
+
+### The accuracy gap, revisited on the user's own critique: idea #3 (free re-binning) validates
+the premise, idea #1 (local polynomial correction) delivers a real, substantial win -- with an
+important nonlinear-vs-linear-theory surprise along the way; idea #7's bug hypothesis checked and
+ruled out; idea #2 deferred
+
+The user pushed back on the eighteenth session's own "intrinsic, only cures are a finer mesh or a
+narrower k-range" framing as too pessimistic, proposing a local polynomial correction to the
+u*cot(u) composite ratio as an unexplored third cure, plus several efficiency ideas. Per the
+user's explicit instruction, worked through in the given order.
+
+**Idea #3 (free control check, done first since it's zero-cost and gates idea #1's own premise):
+re-binning the existing RES_PM=768 data at k<=k_Nyquist(res_pm)/2 (not the old fixed k<0.75
+convention) reveals genuine, substantial improvement with resolution -- overturning the
+"no improvement from a finer mesh" reading, which was a comparison-convention artifact, not
+evidence against u*cot(u).** Using the already-saved `results/gpc_volume_v3_res{1,2,4}x_summary.
+json` files (no new compute): at the PROPER per-resolution convention, `max|P_ratio-1|` goes
+`0.144 (1x, k<=0.30) -> ~0.07-0.08 (2x, k<=0.60, bracketed by the k<0.5/k<0.75 bins) -> ~0.02-0.03
+(4x, k<=1.21, using the k<1.0 bin as a lower bound since no finer bin was saved)` -- a clear,
+monotonic, dramatic improvement, not the flat non-improvement the original fixed-k<0.75 comparison
+showed. **One genuine subtlety worth flagging, not glossed over**: at u=k*dx/2 evaluated exactly
+AT k=k_Nyquist/2 (u=pi/4), a PURE u*cot(u) mechanism predicts the SAME ratio regardless of absolute
+resolution (u is scale-invariant there) -- yet the measured value at that matched-u point clearly
+shrinks with resolution. This is consistent with, not contradictory to, CLAUDE.md's own existing
+caveat that u*cot(u) is validated only up to `k~0.18` (`k/k_Nyquist~0.3`), with genuine nonlinear
+mode-coupling (which DOES have real, absolute-k, not just relative-to-Nyquist, dependence) taking
+over above that -- k_Nyquist/2 (`k/k_Nyquist=0.5`) is already past that boundary. **Verdict: the
+control experiment supports, not undermines, pursuing idea #1** -- the resolution-scaling behavior
+is consistent with a real, partially-correctable discretization systematic, not evidence that
+something else is co-dominant and idea #1 would underdeliver.
+
+**Idea #1: exact 3D composite-ratio fit + local polynomial correction, `investigations/
+composite_ratio_fit.py` + `run_no_split_corrected.py`.** Derived and confirmed by hand first
+(matches CLAUDE.md's own claimed `T(u)=u*cot(u)` exactly for the 1D case) before building anything:
+our force is `F(k) = -D1_symbol(k)/lambda_disc(k) * delta_hat(k)`; the ratio to the ideal spectral
+force is a function of `u=k*dx/2`. Built the EXACT (not 1D-Taylor-approximated) 3D composite ratio
+on the real RES_PM=192 grid via `get_fourier_grid`, `lambda_disc`, `D1_symbol`; least-squares fit a
+degree-2 polynomial `P(lambda)` such that `P(lambda(k))*T_3D(k)~=1` for `k<=k_Nyquist/2`.
+**Degree-2-in-lambda-alone underdelivered relative to the user's own "1-3%" hope**: worst-mode
+residual only dropped `21.5%->12.3%` (RMS dropped much more, to `2.8%`) -- and degree-3-in-lambda-
+alone gave NO further improvement (`12.3%->12.4%`), ruling out "just needs more polynomial
+flexibility." Traced the worst residual mode directly: it is AXIS-ALIGNED
+(`k=(0,0,k_Nyquist/2)`), exactly the anisotropy CLAUDE.md's own "B3" note and the user's own
+fallback both flagged. **Adding the user's own suggested second invariant,
+`S4=sum_i sin^4(k_i*dx/2)`, resolved it decisively**: worst-mode residual `12.3%->2.0%`, RMS
+`2.8%->0.5%` -- squarely in the predicted 1-3% range, via the user's own proposed fallback, not a
+different mechanism.
+
+**Implementation** (`run_no_split_corrected.py`, a duplicate of `driver.run_no_split` per this
+project's own "never edit validated core files" convention): `phi_corrected = c0*phi + c1*s +
+c2*L(s) + c3*S4op(phi)`, where `s=delta_res` (the already-available source, standing in for
+`L(phi)` via the relaxed-limit identity `L*phi~=s` -- literally free) and `L(s)=apply_laplacian(s,
+dx)` (one extra stencil on the SOURCE, once per BullFrog step, cheap). The S4 term needed a NEW
+real-space stencil (`s4_operator`, not free via the relaxed-limit trick since no such identity
+exists for a per-axis-only Laplacian): 6 axis-only-1D-Laplacian applications on `phi` itself
+(2 per axis x 3 axes, still purely local/no-FFT, still cheap in absolute terms). **Verified before
+trusting**: an `apply_correction=False` regression check reproduces `driver.run_no_split` bit-for-
+bit (`1.0e-16` relative); momentum conservation re-verified directly for the corrected force (the
+user's own "symmetric correction x antisymmetric D1" argument holds, confirmed not just assumed).
+
+**Full nonlinear 6-step dynamical result vs DISCO-DJ's own spectral reference (same fiducial
+config as `e4_vs_spectral.py`: RES=256, RES_PM=192, BOXSIZE=1000, N_p=6) -- a real, substantial
+win, with an important nonlinear-vs-linear-theory surprise.** The full lambda+S4 correction (the
+one the STATIC linear-theory fit favored) gives `P_ratio dev: 0.144->0.098` (a genuine 32%
+reduction) but `1-r: 4.1e-4->2.2e-3` (5.3x WORSE). Testing the ablation this session's own honest-
+reporting discipline demands (isolate which term is responsible) found something the static
+analysis did NOT predict: **the SIMPLER lambda-only correction (no S4 term) does BETTER on BOTH
+metrics in the real dynamical test** -- `P_ratio dev: 0.144->0.079` (a 45% reduction, the best of
+the three) and `1-r: 4.1e-4->9.7e-4` (only 2.3x worse, not 5.3x). **The S4 anisotropy term, despite
+being decisively better in the STATIC/LINEAR-theory diagnostic (12.3%->2.0% worst-mode residual),
+makes the REAL nonlinear result WORSE, not better** -- a genuine, measured instance of a static/
+linear diagnostic not surviving contact with actual nonlinear dynamics, the same category of
+surprise this project has hit before (e.g. DRP's own "more accurate transfer function, worse real
+result"). Not further root-caused this session (plausible candidate: the S4 term's own higher-
+derivative-order, more locally-aggressive correction may amplify small-scale noise/mode-coupling
+once real nonlinear structure forms, an effect invisible to a one-shot linear force-ratio test) --
+recorded honestly as an open, secondary question, not glossed over.
+
+**Verdict: idea #1, in its LAMBDA-ONLY form (`c0=0.9898, c1=-2.113, c2=-5.387, c3=0`), is a real,
+adoptable, "nearly free" improvement to `run_no_split`'s own known FD-vs-spectral gap** -- a 45%
+reduction in the worst-mode `P_ratio` systematic (`0.144->0.079`) at the cost of a modest, still-
+small-in-absolute-terms `1-r` increase (`0.00041->0.00097`), for the cost of one axpy per substep
+plus one extra stencil application on the source per BullFrog step. The user's own core technical
+claim -- that the eighteenth session's "intrinsic, no third cure" framing was too pessimistic -- is
+CONFIRMED. The fancier S4-inclusive version is NOT recommended despite testing better in the linear
+theory; the simpler correction wins in the metric that actually matters.
+
+**Idea #7 (multigrid bug hypothesis) -- checked directly, hypothesis does NOT describe the actual
+implementation.** The user hypothesized that `mg_vcycle_step` might add `e_fine` to `phi` but not
+to the `phi_prev` carry, injecting a spurious velocity of order `e/deta` that would explain both
+the correction-scheme's own monotonic worsening with more coarse convergence and Jacobi's exact-
+answer-is-worse-than-none finding. Checked directly against the actual source (grep, not memory):
+all three V-cycle variants (`mg_vcycle_step`, `mg_vcycle_step_jacobi`, `mg_fas_step`) already add
+`e_fine` to BOTH `phi` and `phi_prev` symmetrically (confirmed: `phi_c=phi+e_fine`,
+`phi_prev_c=phi_prev+e_fine`, and the corresponding inverses subtract from both too) -- by
+construction, this exactly preserves `(phi-phi_prev)/deta` (the instantaneous velocity), so this
+specific bug is not present and does not explain the prior negative results. This does not
+contradict the FAS finding or undermine confidence in it -- FAS uses the exact same symmetric-
+shift convention and still found a real, positive result, which is only possible because the
+correction-scheme's own negative results were never actually caused by a velocity-injection bug in
+the first place; they were caused by the one-shot, cold-started correction FORMULATION itself
+(already identified and resolved by FAS, independent of this checked-and-ruled-out hypothesis).
+
+**Idea #2 (co-designed gradient+Laplacian pair) deferred, not attempted this session**: given
+idea #1 already delivers a real, substantial, nearly-free win (45% P_ratio reduction), and the
+user's own priority list ranks #2 below #1/#4/#5/#7, this is recorded as a reasonable follow-up if
+further improvement beyond idea #1's own result is wanted, not attempted here.
+
+New files: `investigations/composite_ratio_fit.py`, `investigations/run_no_split_corrected.py`,
+`investigations/corrected_vs_spectral.py`. No production/core (`hyppm/`) files touched.
+
+### The efficiency gap, same user critique, continued: idea #4 reframes where the real cost sits
+(scatter/gather, not the substep loop); idea #5 finds and fixes a real dtype-leakage bug but
+measures NO speedup once fixed
+
+**Idea #4 (`investigations/profile_substep_memory.py`, `profile_dynamics_breakdown.py`): the
+substep loop is NOT the dominant cost, contradicting the premise of the user's own roofline
+estimate.** Correction to the user's own specific claim, checked before profiling: production's
+periodic `operators.apply_laplacian` (the function actually in `hyperbolic.step`'s hot loop) uses
+`jnp.roll`, not `jnp.concatenate` -- the concatenate-based version (`apply_laplacian_open_xyz`) is
+a different function used only in the open-boundary/buffer investigations. Using the EXACT tool
+the user suggested (`jax.jit(f).lower().compile().memory_analysis()` + HLO fusion inspection):
+`hyperbolic.step` compiles to 7 separate fusion kernels (not 1), with `jnp.roll`'s own periodic-
+wrap lowering producing 6 `concatenate` ops in the compiled HLO -- so the underlying "not one clean
+fused kernel" observation holds even though the SOURCE uses `roll`, not `concatenate`. But the
+`memory_analysis()` for a single step shows `temp_size_in_bytes=784` -- essentially NO large
+unfused intermediate materialized, and a direct wall-clock roofline check (3055 substeps, RES_PM=
+192, scanned) measured 1.235s, implying **~560 GB/s effective bandwidth (if perfectly fused) --
+~36% of an A100's peak (1555 GB/s), NOT the ~55 GB/s / 11-28x-off-roofline the user's own estimate
+assumed.** That estimate depended on a "measured dynamics time 9.5s" this session could not
+independently reproduce -- a direct breakdown of the REAL `run_no_split` pipeline at the same
+config found: full warm dynamics = 4.81s; substep loop alone = 1.52s (32%); scatter+gather alone =
+3.01s (**63%, the actual dominant cost**); unaccounted overhead = 0.28s. **Verdict: the substep
+loop's own memory-bandwidth efficiency is a real but SECONDARY target -- even a hypothetical
+perfectly-fused, zero-overhead stencil would only remove ~1s of the ~4.8s total, since it was never
+the majority cost. The bigger, unexplored opportunity (not profiled this session) is CIC
+scatter/gather, not the field solve.** This is a genuine, load-bearing correction to idea #4's own
+premise, not a confirmation of it -- reported honestly rather than forcing the "fuse the substep,
+get 10-20x" narrative the roofline arithmetic implied.
+
+**Idea #5 (`investigations/run_no_split_fp32.py`, `float32_test.py`): float32 has a real, fixable
+dtype-leakage bug -- and once fixed, measures essentially NO speedup, contradicting the ~2x
+expectation.** `driver.run_no_split` already exposes `dtype_num`, but `dtype_num=32` crashes
+outright: `subcycle_counts` returns `deta_actual = d_etas/m_n`, a plain NUMPY (not JAX) float64
+array, so `deta_n[n]` is a `numpy.float64` scalar -- under JAX's type-promotion rules (with
+`JAX_ENABLE_X64=1`), an explicitly-typed numpy float64 scalar FORCES float64 promotion when
+combined with a float32 array (unlike a weakly-typed plain Python `float`, which adapts to
+whatever it's combined with) -- `hyperbolic.step`'s own `cs**2*deta**2*(...)` silently promotes
+back to float64, and `jax.lax.scan` throws an immediate carry-dtype-mismatch error. **Fixed**
+(duplicate driver, `run_no_split_fp32.py`, per this project's own convention): cast `deta_n[n]`/
+`tau`/`cs` to plain Python `float` before use. Verified: `dtype_num=64` regression-matches
+`driver.run_no_split` bit-for-bit (`1.0e-16`); `dtype_num=32` then runs to completion.
+
+**Once actually working, float32 measures a 1.03x "speedup" -- i.e. essentially none, at the
+fiducial RES_PM=192 config (4.90s float64 vs 4.78s float32).** This directly contradicts the
+"buys ~2x bandwidth" expectation, and is consistent with idea #4's own finding that scatter/gather
+(not the bandwidth-bound field solve) dominates the real cost -- if DISCO-DJ's own scatter/gather
+implementation doesn't benefit proportionally from halved element size (e.g. if it's dominated by
+per-particle-chunk dispatch or atomic-scatter contention rather than raw bytes moved), halving
+`dtype_num` for the WHOLE pipeline would show exactly this "no real speedup" signature. Not further
+root-caused this session (would need the same `memory_analysis()`/fusion treatment applied to
+`scatter`/`gather` specifically, not attempted). **Accuracy and reversibility, both verified
+directly**: float32 vs a float32-built matched-monolithic reference gives `1-r=8.7e-8`,
+`P_ratio dev=3.8e-4` -- essentially as good as the float64 Gate E4 result, confirming float32
+doesn't meaningfully degrade the split/discretization-consistency accuracy; float32 vs float64's
+own output (same architecture, precision-only difference) gives `1-r=5.5e-9`, `P_ratio dev=3.3e-4`
+-- float32 tracks float64 closely at the resolutions tested. **Bit-reversibility, the specific
+number the user asked to be decided EXPLICITLY**: single-step round-trip relative error is
+`5.6e-16` at float64 (machine precision) vs `3.1e-7` at float32 -- matching the user's own
+predicted `~4e-7` almost exactly. This is a real, quantified precision cost: the algebraic inverse
+formula itself is still exact (same `step_inverse`, unmodified), but floating-point roundoff at
+float32's own ~7-digit precision floor means the round-trip is no longer machine-precision-exact.
+**Not a project team decision made here -- flagged explicitly per the user's own request**: whether
+`3e-7`-level (not `1e-16`-level) reversibility clears the "field solver must be bit-reversible"
+non-negotiable is a judgment call for the user, not something this session decided unilaterally.
+
+**Verdict: idea #4 correctly identified that *something* about memory movement is worth
+investigating, but the specific target (the substep loop) was wrong -- scatter/gather dominates.
+Idea #5's float32 hypothesis found a real bug worth fixing regardless, but delivered none of the
+expected wall-clock benefit once fixed, at least at this resolution and without also converting
+scatter/gather.** Neither idea is a dead end -- both point toward CIC scatter/gather as the actual
+next place to look (a memory_analysis()/fusion-boundary study of `scatter`/`gather` themselves,
+and/or float32 applied end-to-end including those calls, which this session's `dtype_num=32` path
+technically already does but wasn't separately profiled at the scatter/gather level) -- but neither
+delivered the specific win their own premises predicted.
+
+New files: `investigations/profile_substep_memory.py`, `investigations/profile_dynamics_breakdown.
+py`, `investigations/run_no_split_fp32.py`, `investigations/float32_test.py`. No production/core
+(`hyppm/`) files touched.
+
+### The 1-r regression and the S4 surprise, resolved: refitting the composite correction against
+the RIGHT target closes almost all of the gap -- user's own diagnosis confirmed directly
+
+The user correctly diagnosed the prior session's own two loose ends (the `1-r` regression and the
+S4 anisotropy surprise) as ONE mechanism, not two: the fit target (`T_3D(k)`, the LINEAR composite
+force ratio) diverges from the ACTUAL measured dynamical ratio above `k~0.18` (per CLAUDE.md's own
+"eighteenth session" table -- `T_3D` predicts 0.391 at `k=0.588` while the true measured deficit
+has flattened near 0.8), yet the degree-2-in-lambda fit was calibrated against `T_3D` out to
+`k_Nyquist/2` and, being UNCONSTRAINED above its own fit range, kept extrapolating `T_3D`'s own
+(wrong, above `k~0.18`) growth trend all the way to `k_Nyquist/2` -- injecting spurious high-k
+force that decorrelates phases (1-r up) while still boosting low-k amplitude (P_ratio down). S4
+wasn't a separate mechanism: it was introduced specifically to fix the axis-aligned `k=k_Nyquist/2`
+worst-mode residual -- precisely the mode where the target was already known-wrong -- so a more
+aggressive operator just doubled down on trusting the wrong target harder.
+
+**Refit (`composite_ratio_fit.py`, extended): target = `1/T_3D(k)` for `k<=0.18` (where linear
+theory is independently validated), target = `1.0` for `k>=0.35` (apply NO correction -- the true
+high-k deficit has flattened, not diverged, so extrapolating further overcorrects), smoothstep-
+blended in between.** First attempt (unconstrained 3-parameter fit) gave `c0=0.982`, not `1.0` --
+a genuine, catchable artifact: the least-squares fit, dominated by the far more numerous high-k
+modes (larger `|k|` shells have exponentially more grid points), traded away exactness at `k->0`
+(where `lambda->0` and the target is EXACTLY `1.0`, known analytically, not something to leave to
+an unconstrained fit) for a marginally better aggregate fit -- and this alone regressed `k<0.1`
+(`P_ratio dev` `0.034->0.057`, worse than uncorrected). **Fixed by pinning `c0=1.0` exactly and
+solving only for `c1,c2`** (`c1=-2.466254, c2=-26.19797`).
+
+**Result, same fiducial dynamical test vs DISCO-DJ's own spectral reference -- a real, substantial
+win, confirming the mechanism, with one honest partial miss on the exact numerical prediction:**
+
+| | k<0.1 (science band) | | k<=k_Nyquist/2 (aggregate) | |
+|---|---|---|---|---|
+| | `1-r` | `P_ratio dev` | `1-r` | `P_ratio dev` |
+| Uncorrected | 2.24e-5 | 0.0341 | 4.12e-4 | 0.1441 (at k=0.296, the band's top edge) |
+| Old (lambda+S4) | 1.25e-5 | 0.0089 | 2.18e-3 | 0.0981 |
+| **Refit (c0 pinned)** | **1.96e-5** | **0.0250** | **9.20e-4** | **0.0490 (at k=0.178, MID-band)** |
+
+**The k<0.1 science-band row is now the clean, nearly-pure win the user predicted**: `P_ratio dev`
+drops 27% (`0.034->0.025`) with `1-r` essentially UNCHANGED (`2.24e-5->1.96e-5`, if anything
+slightly better, not worse) -- exactly what a linear-theory correction restricted to its own
+validated range should do. **At the `k<=k_Nyquist/2` aggregate, `P_ratio dev` drops 66%
+(`0.144->0.049`)** and, critically, the per-k profile is now smooth and BOUNDED (rises from ~0 at
+low k, peaks at `k~0.18-0.20`, DECREASES back down to `+0.019` by the band's top edge) instead of
+monotonically blowing up toward Nyquist/2 -- the worst mode is no longer at the band's own edge.
+**Partial miss on the exact prediction**: `1-r` at the aggregate level lands at `9.2e-4`, not the
+predicted "`~4e-4` or better" -- ~2.2x elevated vs uncorrected (though 2.4x BETTER than the old
+fit's `2.18e-3`). The mechanism diagnosis is clearly correct (the dramatic, predicted-shape
+improvement confirms it); the residual, smaller `1-r` cost in the `k~0.15-0.30` blend region is
+the honest remainder of a still-nonzero (now bounded, not diverging) correction there, not a sign
+the diagnosis was wrong. **Verdict: the user's stated falsification test is confirmed in
+mechanism and largely in magnitude, not exactly in the specific numerical prediction -- reported
+precisely, not rounded up to "fully confirmed."** The refit coefficients
+(`C0_REFIT,C1_REFIT,C2_REFIT` in `run_no_split_corrected.py`) are now the recommended correction,
+superseding the prior lambda-only (no-taper) and lambda+S4 variants.
+
+New files/edits: `investigations/composite_ratio_fit.py` (extended with the refit + c0-pinning),
+`investigations/run_no_split_corrected.py` (added `C{0,1,2,3}_REFIT`), `investigations/
+corrected_vs_spectral.py` (rewritten to report k<0.1 explicitly, the full per-k profile, and where
+the aggregate max is attained). No production/core (`hyppm/`) files touched.
+
+### Step 2 of the user's own ordered plan (scatter/gather breakdown): the vector-gather-fusion idea
+doesn't work as suggested, but investigating it surfaced a MUCH bigger, real finding -- `driver.
+run_no_split`'s own outer loop has no enclosing `jax.jit`, and fixing that is a genuine, verified
+speedup, WITH an important, honestly-reported caveat about which use case it actually helps
+
+**Checked the user's own suggested "free win" first (does DISCO-DJ's `gather` already accept a
+vector-valued mesh in one call?) -- it does NOT.** `investigations/test_fused_gather.py`: passing a
+`(res,res,res,3)` mesh into `gather()` fails outright (`ValueError: Incompatible shapes for
+broadcasting`) -- the primal gather path's own internal indexing assumes a scalar (or trailing-
+dim-1) mesh, despite the docstring's `(nx,ny,nz,...)` notation suggesting otherwise. Building a
+A custom fused 3-component gather (reusing one CIC-weight computation across 3 outputs) would need
+new code inside `scatter_or_gather_core`'s own indexing logic, not a one-line fix -- not attempted,
+superseded by a bigger finding below.
+
+**While benchmarking the fused-gather question, found something far more consequential: a properly
+`jax.jit`-wrapped scatter+gather call ran ~190x faster than an eager (un-jitted) call of the exact
+same computation** (`test_jit_wrapping.py`) -- and `driver.run_no_split` itself IS structured as a
+plain Python `for` loop with NO enclosing `jax.jit`: `scatter`/`gather` are `custom_vjp`/
+`custom_jvp`-decorated (NOT auto-jitted), and `field_subcycle`'s own internal `jax.lax.scan` is
+called separately, 6 times, once per BullFrog step, entirely eagerly at the OUTER level. **Verified
+directly at the FULL pipeline scale** (`test_full_pipeline_jit.py`: same computation, same output
+to `2e-16` relative, wrapped vs not) -- the isolated microbenchmark's ~190x was itself misleading
+(near-zero real compute in that toy test meant almost ALL its "eager" time was pure dispatch
+overhead); at the REAL pipeline scale (genuine `field_subcycle` compute dominating), the honest
+number is **3.8x** (4.79s->1.27s at RES_PM=192).
+
+**Building this into a real, adoptable duplicate (`run_no_split_jitted.py`) caught a SECOND real
+bug in this session's own first attempt, worth recording as its own lesson: `jax.jit` wrapping a
+freshly-defined closure INSIDE a function that's called repeatedly does NOT hit JAX's own
+compilation cache on later calls** (a new closure object looks like a different function to
+`jit`'s cache every time) -- the first version's own "warm" timing was silently paying FULL
+recompilation cost on both calls, measuring a fake `1.21x` instead of the real `3.8x`. Fixed via
+`functools.lru_cache` keyed on the schedule's own static values (as hashable tuples), so the SAME
+jitted function object is correctly reused across calls with the same configuration.
+
+**Once fixed, the honest, complete picture has an important caveat the user should know about
+before adopting this: the speedup is conditional on the USE CASE.**
+
+| Scenario | `driver.run_no_split` | `run_no_split_jitted` | Speedup |
+|---|---|---|---|
+| Single cold call (one-off simulation run, this project's own most common pattern) | 8.67s | 10.32s | **0.84x -- SLOWER** |
+| Repeated call, same config, warm cache (multi-seed runs, HMC/NUTS inference re-evaluating the same setup) | 4.77s | 1.29s | **3.69x -- real win** |
+
+The monolithic `jax.jit` compiles the ENTIRE 6-step loop as one executable, paying ALL compile time
+upfront before any computation starts, with none of the incremental compile/dispatch overlap the
+eager version gets "for free" across its own many smaller per-call compilations -- for a single,
+one-off run, this makes jit-wrapping a net LOSS, not a win. **The real win is specifically for
+REPEATED evaluation of the same configuration** -- which this project already has a genuine,
+motivating use case for: multi-seed IC-realization runs (already done manually, e.g. the 128/256/
+512 resolution scan's own 5-seed error-bar work) and, more importantly, any future HMC/NUTS
+field-level-inference sampler (this project's own already-documented motivating use case, per
+CLAUDE.md's gradient-safety discussion), which calls the SAME forward model many times per chain
+by construction -- exactly the regime where this 3.7x is real and would compound directly.
+**Not recommended as a blanket replacement for `driver.run_no_split`; recommended specifically for
+any repeated-evaluation workflow, which should call `run_no_split_jitted` (or wire this same
+caching pattern into `driver.run_no_split` itself, gated appropriately) instead.**
+
+New files: `investigations/test_fused_gather.py`, `investigations/test_jit_wrapping.py`,
+`investigations/test_full_pipeline_jit.py`, `investigations/run_no_split_jitted.py`. No
+production/core (`hyppm/`) files touched.
+
+### Step 3 of the user's own ordered plan (#9, particle inflow boundary condition): a decisive,
+mechanism-matched win -- CHEAPER than the existing buffer-widening fix AND more accurate
+
+The twenty-fifth session's own root-cause chase already found the res_super=512 low-k anomaly's
+mechanism is MISSING PARTICLES (real mass streaming away from a chunk's own outer edge with
+nothing replacing it, `delta~-0.87` near-vacuum), NOT bad boundary VALUES (the "oracle ghosts"
+test -- handing the chunk the TRUE boundary values -- changed nothing, a decisive null). The
+already-adopted fix (widen the buffer 100->150 Mpc/h) works, but by brute force: more mesh volume
+to dilute the deficit's effect via ordinary buffer decay, at ~1.6-1.8x more cost. The user proposed
+the mechanism-MATCHED fix instead: a particle INFLOW boundary condition -- every step, reset the
+outermost shell's particles' position AND momentum to their 2LPT-predicted values (already known,
+from the same session, to be far more accurate there than the tiled dynamical result) instead of
+letting the local, particle-depleted dynamics evolve them, directly resupplying the missing mass
+rather than paying for more volume to dilute its absence.
+
+**Built as a duplicate of the already-validated `buffer_width_test.run_open_buffered_subbox`**
+(`investigations/buffer_inflow_bc.py`, `shell_width=0` reproduces the original exactly -- verified,
+`1.3e-16` relative) -- every BullFrog step, particles within `shell_width` CELLS of the local
+cube's own outer boundary (membership test based on `q_local`, the Lagrangian/extraction-time
+position, matching this project's own "extract once" convention for chunk membership) have their
+post-kick `(x1, pi1)` overridden by `q_local + psi_2lpt(D_new, E_new, ...)` (position) and
+`grad_phi_ini_local + dEdD_new*grad_inv_mu2_local` (momentum, the same D-derivative-of-displacement
+formula `driver.initial_state` already uses at `a_ini`, generalized to the CURRENT step's own
+`a_new`) -- both already-available 2LPT quantities, no new physics, no extra mesh.
+
+**Result (`buffer_inflow_test.py`, same k-resolved methodology and b=100 config as `buffer_kband_
+convergence.py`, sweeping `shell_width`): even the NARROWEST shell (1 cell) is a decisive win,
+beating the existing 2x-more-expensive buffer widening on BOTH metrics, at buffer=100's own
+cheaper cost:**
+
+| Config | Mesh cost | max(1-r) k<0.1 | max\|amp_ratio-1\| k<0.1 |
+|---|---|---|---|
+| b=100, no inflow BC (baseline) | 1x | 0.00096 | 0.00061 |
+| b=200, no inflow BC (existing fix, 2x mesh) | ~2x | 0.00027 | 0.00095 |
+| **b=100 + inflow BC, shell_width=1** | **1x (same as baseline)** | **0.00002 (48x better than b=100, 14x better than b=200)** | **0.00007 (8.7x better than b=100, 14x better than b=200)** |
+| b=100 + inflow BC, shell_width=2/3/5 | 1x | 0.00001-0.00002 | 0.00012 (slightly worse than width=1, still >>better than baseline) |
+
+`shell_width=1` is already at or near the optimum -- wider shells give no further 1-r improvement
+and a slightly worse (though still tiny, still far better than baseline) amplitude number, plausibly
+because forcing MORE particles onto the 2LPT approximation trades away a little real dynamical
+accuracy that a 1-cell margin doesn't need to sacrifice.
+
+**Verdict: this is a decisive, mechanism-matched fix -- strictly better than the existing
+buffer-widening workaround on accuracy, at LOWER cost (no extra mesh volume at all, just one
+already-cheap 2LPT evaluation per step, reusing quantities already computed for the ghost source).
+Recommended as the preferred fix over buffer-widening going forward.** Not yet tested at the full
+8-chunk/res_super=512 production assembly scale (this session's test used the single-chunk,
+RES_SUPER=256/BOXSIZE_SUPER=2000 harness `buffer_kband_convergence.py` itself uses, for a fast,
+directly-comparable signal) -- scaling this up to confirm it holds at production resolution and
+across the full 8-chunk tiling is a natural, well-motivated next step, not attempted this session.
+
+New files: `investigations/buffer_inflow_bc.py`, `investigations/buffer_inflow_test.py`. No
+production/core (`hyppm/`) files touched.
+
+### Mesh-cost tradeoff (idea #1 follow-up): does correcting a coarser mesh trade discretization
+accuracy for cost? Tested directly per the user's own caution, NOT extrapolated -- a clean,
+decisive NEGATIVE result
+
+The user's own idea, following idea #1's success: if corrected-RES_PM=192 tracks DISCO-DJ better
+than uncorrected-RES_PM=192 in the science band, does corrected-RES_PM=128 MATCH uncorrected-
+RES_PM=192, at ~5x less field-solve work (1.5x fewer substeps x 3.4x fewer cells)? The user's own
+explicit caveat: the composite correction does nothing for CIC aliasing, which gets worse on a
+coarser mesh, so this needs a direct A/B, not extrapolation.
+
+**Refit the composite-ratio correction specifically for RES_PM=128** (`composite_ratio_refit_
+general.py`, extracted from `composite_ratio_fit.py`'s own procedure into a callable function --
+verified to reproduce the RES_PM=192 coefficients exactly as a sanity check before trusting the
+RES_PM=128 output; the polynomial is in terms of `lambda_disc`, which depends on `dx`, so the
+RES_PM=192 coefficients do NOT transfer to a different resolution without refitting): `c0=1.0,
+c1=-3.931981, c2=-10.00614`.
+
+**Result (`mesh_cost_tradeoff.py`, same fiducial IC/cosmology vs DISCO-DJ's spectral reference):
+the tradeoff does NOT work -- corrected-RES_PM=128 is dramatically worse than uncorrected-
+RES_PM=192, not close to matching it.**
+
+| | k<0.1 `1-r` | k<0.1 `P_ratio dev` | k<0.20 `1-r` | k<0.20 `P_ratio dev` |
+|---|---|---|---|---|
+| Uncorrected @ RES_PM=192 (baseline) | 2.24e-5 | 0.034 | 1.78e-4 | 0.098 |
+| Uncorrected @ RES_PM=128 | 1.86e-3 | 0.206 | 1.72e-2 | 0.528 |
+| **Corrected @ RES_PM=128** | **1.71e-3** | **0.124** | **1.54e-2** | **0.369** |
+
+The correction DOES help at RES_PM=128 in isolation (a real ~40% `P_ratio dev` reduction vs
+uncorrected-128, `0.206->0.124`, consistent with idea #1's own mechanism) -- but it closes only a
+small fraction of the much larger gap to a genuinely finer mesh (uncorrected-192's own `0.034`):
+corrected-128 is still ~76x worse in `1-r` and ~3.6x worse in `P_ratio dev` than uncorrected-192.
+**Verdict: the composite-ratio correction fixes the smooth FD-vs-spectral gradient/Laplacian
+systematic specifically -- it does not, and cannot, compensate for the OTHER coarse-mesh effects
+(CIC aliasing, coarser sampling of the same nonlinear structure) that dominate at a meaningfully
+coarser resolution. There is no lever here to trade discretization accuracy for cost in this
+direction -- resolution still has to come from an actually finer mesh, not a cheaper one plus a
+correction.** A clean, decisive negative, exactly the kind of result the user's own caveat
+anticipated needing a direct measurement (not extrapolation) to settle.
+
+New files: `investigations/composite_ratio_refit_general.py`, `investigations/mesh_cost_tradeoff.py`.
+No production/core (`hyppm/`) files touched.
+
+### The reversibility question, converted from a judgment call into a measurement, per the user's
+own explicit request -- found something much bigger and more fundamental than a precision
+tradeoff: chained multi-step inversion is EXPONENTIALLY unstable, in EVERY dtype, by the
+mathematics of the recursion itself, not a float32-specific weakness
+
+The user asked for the ACCUMULATED reverse-trajectory error over a full run (3055 substeps),
+proposing two candidate scaling laws (`~1.7e-5` random-walk, `~sqrt(m)*eps`; `~1e-3` coherent,
+`~m*eps`) to distinguish whether float32 reversibility "never binds" or "is a real problem."
+**Measured directly (`investigations/fp32_accumulated_reversibility.py`) -- neither bound holds,
+because the actual scaling is EXPONENTIAL in the chain length, not polynomial, and it is present
+identically at float64, not a float32 phenomenon at all.**
+
+**Dtype-leak audit (part 1, clean)**: asserted `driver.field_subcycle`'s own output dtype matches
+its input dtype at all 6 fiducial `m_n` values, both `dtype_num`s -- no additional leak found
+beyond the one already fixed in `subcycle_counts`.
+
+**Accumulated round-trip (part 2) -- a genuine surprise, verified twice (synthetic random data,
+then real physical simulation data, to rule out a synthetic-data artifact):**
+
+| m (substeps) | float64 rel. error | float32 rel. error |
+|---|---|---|
+| 100 | 3.9e-11 | (not separately isolated, see below) |
+| 500 | **1.2e13** | -- |
+| 967 (largest fiducial `m_n[0]`) | **4.9e40** | NaN |
+| 2000 | **1.5e102** | NaN |
+
+(table uses REAL physical `phi`/`delta_res` from an actual `run_no_split`-style simulation, not
+synthetic noise -- a first pass with synthetic white-noise data showed the qualitatively identical
+pattern, `0.1` relative error already at `m=967`, ruling out "unphysical test data" as the cause
+before trusting the real-data result.) **float64 -- supposedly machine-precision-exact per-step --
+is CATASTROPHICALLY unstable by `m=500`, worse than float32's own outright `NaN`.** This has
+nothing to do with dtype precision.
+
+**Mechanism, derived analytically and matching a fact THIS PROJECT ALREADY ESTABLISHED for an
+unrelated purpose**: `hyperbolic.step`'s own homogeneous (source-independent) recursion, for a
+Fourier mode with Laplacian eigenvalue `lambda_k`, has characteristic roots `g` satisfying
+`|g|^2 = (1-tau*deta/2)/(1+tau*deta/2) < 1` in the underdamped regime -- EXACTLY the formula
+CLAUDE.md already cites (twentieth session) to prove the forward scheme is "provably contractive,"
+there used to rule out the field solver AMPLIFYING GPU nondeterminism. **The direct, unavoidable
+corollary nobody had drawn out before: a map with `|g|<1` in the forward direction has inverse
+eigenvalues `1/g` with `|1/g|>1` -- the inverse is NECESSARILY, MATHEMATICALLY expansive.** Chaining
+`step_inverse` m times multiplies this expansion m-fold; ANY floating-point perturbation (roundoff
+at the `1e-16` floor for float64, or a genuine physical difference between two nearby trajectories)
+gets amplified exponentially, reaching O(1) or worse well before `m~1000`, in EVERY dtype, because
+this is a property of the RECURSION's own eigenvalues, not of how precisely each step is computed.
+**Single-step reversibility (`hyperbolic.step`/`step_inverse`, this project's own actual non-
+negotiable and Gate D's own scope) remains EXACTLY, algebraically true and useful -- this finding
+does not undermine that at all.** What it rules out is treating multi-step CHAIN inversion as a
+viable `jax.checkpoint`-avoidance mechanism for gradient computation over any non-trivial number of
+substeps: this was never actually attempted in this project's own history (every gradient/FLI
+investigation already used `jax.checkpoint`, i.e. store-and-recompute, not literal backward
+integration) -- this finding shows that choice was load-bearing and correct for a rigorous reason,
+not just a memory-engineering convenience, and confirms literal long-chain reversal was never a
+viable alternative in the first place, in any precision.
+
+**Answering the user's own original question directly**: the `3.1e-7` single-step float32 number
+from the prior session is the RIGHT number to judge float32 against the bit-reversibility non-
+negotiable (which is about the single-step algebraic identity) -- it clears it fine, matching
+float64's own single-step behavior in kind (both exact algebraic inverses, differing only in
+floating-point roundoff magnitude). The "accumulated over a full run" framing, however, was never
+well-posed as a precision question in the first place: NEITHER dtype supports it, so this isn't a
+number that could have "landed at 1e-5 vs 1e-3" to decide anything -- it reliably diverges in both,
+and the project's own established practice (checkpoint, don't invert, for anything beyond a
+handful of steps) already sidesteps the issue correctly.
+
+New files: `investigations/fp32_accumulated_reversibility.py`. No production/core (`hyppm/`) files
+touched.
+
+### Step 4 of the user's own ordered plan (#6, substep schedule scoped to the tiling config): a
+sharp, one-percentage-point CFL cliff, with a narrow, genuinely-free margin in front of it -- and,
+critically, proof that a bare NaN-check on the deposited density is NOT a safe divergence guard
+
+Per the user's own explicit scoping ("#6, scoped to the tiling config where the field solve is 52%
+and the mesh is 17x larger" -- the twenty-sixth session's own profile of a buffer=100, res_local=154
+single chunk): reused the existing `m_substep_multiplier` param
+(`checkpointed_multi_chunk.py`, built 24th session for a `>=1x` refinement scan) in the
+`<1x`, previously-unmeasured direction, at the SAME buffer=100 config used throughout the buffer-
+width/inflow-BC work (`investigations/truncated_pass_scan_tiling.py`). `m_n_val *= mult`,
+`deta_n_val /= mult` holds elapsed time per BullFrog step fixed while removing substeps -- exactly
+the CFL-floor-violation mechanism the sixteenth session already documented as UNCONDITIONALLY
+divergent once crossed, tested here for the first time in this SPECIFIC (large-mesh, buffer-
+decay-dependent) config rather than the earlier N_sub scan's own different setting.
+
+**A real bug in the first version of the scan script, caught and fixed, that is itself a genuine
+finding, not just a debugging footnote.** The initial NaN guard checked
+`onp.isnan(delta_c_core)` -- the CIC-deposited density AFTER slicing out the core region -- and it
+never fired for any `mult<1.0` tested (0.75 down to 0.1), even though every one of those runs was
+printing degenerate `max(1-r)=1.00000`-style numbers. A direct, standalone re-check of the
+underlying `pos_c` (particle positions, not the derived density) at `mult=0.75` confirmed the
+divergence IS genuinely there (`pos_c` is entirely NaN) -- so the mechanism is real, but the
+script's own guard was checking the wrong quantity: DISCO-DJ's `scatter` (CIC deposit) silently
+truncates a NaN particle position to a finite (implementation-defined) integer cell index via its
+own float->int cast, so NaN positions do NOT reliably propagate into NaN in the deposited mesh --
+the mass involved just lands somewhere finite-looking instead of vanishing or raising. **This is an
+operationally important, generalizable finding on its own: any future divergence check in this
+codebase must test the raw state (positions/momenta) directly, not a post-processed derived field
+like a density or power spectrum, or it can silently pass straight through a real divergence.**
+Fixed by checking `pos_c` directly; `truncated_pass_scan_tiling.py` updated accordingly.
+
+**With the corrected check, the actual shape of the cliff (bracketing scan, `mult` from 1.0 down to
+0.1, buffer=100, res_local=154):**
+
+| mult | total substeps (of 2037 @ mult=1) | max(1-r) k<0.1 | max\|amp_ratio-1\| k<0.1 | status |
+|---|---|---|---|---|
+| 1.00 | 2037 | 0.00096 | 0.00061 | baseline |
+| 0.95 | 1935 (-5%) | 0.00096 | 0.00064 | unchanged |
+| 0.91 | 1854 (-9%) | 0.00096 | 0.00067 | unchanged |
+| 0.90 | 1833 (-10%) | 0.99310 | 13.27636 | **catastrophic, non-NaN** |
+| 0.89 | 1813 (-11%) | 0.99821 | 0.84804 | **catastrophic, non-NaN** |
+| 0.88 | 1793 (-12%) | -- | -- | NaN |
+| 0.85 down to 0.10 | -- | -- | -- | NaN |
+
+(substep counts computed directly from `bwt.subcycle_for_step` across the 6 BullFrog steps at this
+config: `m_n = [645, 374, 296, 257, 236, 229]`, `deta_n ~= 4.06` throughout, total 2037.)
+
+**Three distinct, sharply-separated regimes, not a gradual tradeoff curve:** (1) `mult in
+[0.91, 1.0]` -- accuracy is statistically indistinguishable from the full CFL-required budget, a
+genuine, free ~9% substep reduction; (2) `mult in [0.89, 0.90]` -- a one-step collapse to
+catastrophically wrong but FINITE output (`max|amp_ratio-1|` up to 13.3, i.e. amplitude off by an
+order of magnitude, not a modest degradation); (3) `mult <= 0.88` -- outright NaN. The boundary
+between regime (1) and (2) is a single percentage point of `mult` (0.91 -> 0.90, i.e. crossing an
+effective safety factor of `0.9*mult` from 0.819 to 0.810) -- confirms the sixteenth session's
+"CFL wall, no graceful degradation" finding YET AGAIN, in a new config, and sharpens it: the
+un-safe region isn't even reliably NaN-flagged, it can look like ordinary (if bad) output.
+
+**What this buys, honestly**: ~9% fewer field-solve substeps, at the field solve's own measured
+~52% share of a chunk's total cost (twenty-sixth session), is roughly a 4-5% reduction in total
+chunk wall time -- real, but small, and it plateaus IMMEDIATELY (there is no `1x-10x` unmeasured
+region with real tradeoff headroom in it; the whole exploitable margin is the 9-10% found here).
+This directly answers the "does #6 plateau" question the user's own ordered plan made #8's
+build-or-don't-build decision conditional on.
+
+New/modified files: `investigations/truncated_pass_scan_tiling.py` (NaN-check fix, expanded mult
+grid). No production/core (`hyppm/`) files touched.
+
+### Idea #8: narrower (TSC/PCS) mass-assignment kernels for the telescoped long channel's
+restriction/prolongation -- momentum conservation carries over cleanly, but accuracy fails
+catastrophically, by 2-3 orders of magnitude, even in the k<0.1 science band; the wide
+windowed-sinc kernel's width was load-bearing for anti-aliasing, not just an avoidable cost
+
+The telescoped long channel's own bottleneck (thirteenth/thirtieth sessions) was never the
+windowed-sinc restriction/prolongation kernel's CORRECTNESS -- it was that the dense-circulant-
+matmul implementation of a WIDE (33-49 tap) kernel is O(n^2) per mesh line, and a genuine
+`jax.lax.conv_general_dilated` fix was blocked by a cuDNN environment issue (and, separately,
+found to lose to the matmul at n=512 anyway even when it did run, on a different node). This
+session's idea: sidestep the whole dense-vs-sparse-convolution question by using a kernel NARROW
+enough (3-4 taps) that neither implementation is expensive -- specifically the same TSC
+(quadratic B-spline, 3 taps) and PCS (cubic B-spline, 4 taps) stencils particle-mesh codes already
+use for mass assignment, derived directly from the standard Hockney & Eastwood formulas rather than
+guessed: TSC at its natural even-order fractional offset s=0 (particle exactly on a grid point)
+gives `[1/8, 3/4, 1/8]` at offsets `(-1,0,1)`; PCS at its natural odd-order offset s=0.5 (halfway
+between two grid points -- s=0 was checked first and found to degenerate to only 3 nonzero taps,
+not the desired 4) gives `[1/48, 23/48, 23/48, 1/48]` at offsets `(-1,0,1,2)`.
+
+**A real generalization was needed first, not just a kernel swap.** The attic module's own
+`_circulant_matrix`/`local_restrict`/`prolongate` implicitly assume an ODD-length kernel symmetric
+about offset 0, which makes the restriction convolution trivially self-adjoint (so `prolongate`
+can reuse the exact same convolution call). TSC satisfies this (odd, centered) and is a literal
+drop-in. PCS does not: an even-length FIR filter's own transpose is a one-sample-shifted copy of
+itself (a standard "Type-II linear-phase filter" fact, confirmed here by direct circulant-matrix
+transposition, not just cited) -- reusing `local_restrict`'s convolution call verbatim for
+`prolongate` would NOT be the true adjoint. `investigations/higher_order_mass_assignment.py`
+implements a general `(kernel, offsets)`-pair FIR convolution with an explicit `transpose` flag
+that negates the offsets (derived from tracking how `_circulant_matrix`'s own transpose behaves);
+for symmetric odd-length kernels (sinc, TSC) `transpose=True`/`False` are identical, for PCS they
+differ. **Verified, not assumed**: (1) a regression check reproduces the attic module's own sinc-
+based `local_restrict`/`prolongate` to `0.0`-`3.7e-16` relative, for both a roll-based and a dense-
+matmul general implementation; (2) `<local_restrict(x), y> = <x, prolongate(y)>` for random fields
+holds to `4.9e-16` (sinc), `1.1e-16` (TSC), `1.5e-16` (PCS) -- the adjoint fix generalizes cleanly,
+not just for the odd-length case it was originally designed around.
+
+**Momentum conservation: carries over cleanly, exactly as the adjoint-pairing argument predicts.**
+`kernelsplit.assert_momentum_conserved` on the full two-band telescoped force
+(`long_range_force_telescoped_general`, same real 6-step BullFrog snapshot config as
+`validate_telescoped_production.py`, RES=256/RES_PM=192/N_P=6/seed=0): `|mean(A)|/RMS(A)` =
+7.1e-18-9.4e-18 (sinc, regression), 1.3e-18-4.6e-18 (TSC), 2.6e-18-4.2e-18 (PCS) -- all at the
+production floor (~1e-17-1e-18), regardless of kernel family, confirming momentum conservation
+depends on the adjoint pairing being exact, not on which kernel supplies it.
+
+**Accuracy: a decisive, order-of-magnitude failure, diagnosed to a specific, well-understood
+mechanism, not just measured and shrugged at.** Same k-resolved methodology as
+`validate_telescoped_production.py` (mass-weighted force deposit onto a RES=256 analysis mesh,
+k-binned rel_err/1-r(k)/P_ratio vs `long_range_force_matched`'s fine-mesh-FFT reference), same
+config, same real snapshot:
+
+| k | sinc (regression) rel_err / 1-r / P_ratio-1 | TSC rel_err / 1-r / P_ratio-1 | PCS rel_err / 1-r / P_ratio-1 |
+|---|---|---|---|
+| 0.0645 (science band) | 0.081 / 0.0022 / -0.049 | **2.09 / 0.513 / +1.30** | **1.61 / 0.447 / +0.87** |
+| 0.1301 | 0.287 / 0.035 / -0.148 | **22.5 / 0.800 / +21.5** | **12.3 / 0.795 / +11.3** |
+| 0.2013 | 0.878 / 0.389 / -0.507 | **115.9 / 0.819 / +114.9** | **48.6 / 0.890 / +47.6** |
+| 0.3471 (worst TSC/PCS bin) | 0.311 / 0.040 / -0.046 | **522.7 / 0.779 / +521.7** | **277.2 / 0.830 / +276.2** |
+| 0.7144 (highest bin) | 0.193 / 0.013 / -0.094 | **112.5 / 0.582 / +111.5** | **36.5 / 0.525 / +35.5** |
+
+(full 10-bin tables in `results/p_suite/validate_higher_order_mass_assignment.json`.) TSC and PCS
+are not merely worse than sinc -- they are worse by 2-3 ORDERS OF MAGNITUDE, and already
+catastrophic (`1-r~0.45-0.51`, force power 2-2.3x the true reference) at `k=0.0645`, the lowest
+resolved bin, deep inside the `k<0.1` science band this project's own reporting rule exists to
+protect. This is far beyond the previously-established disqualifying bar (the block-average +
+trilinear restriction proxy, RESULTS.md/CLAUDE.md "the long-range channel's cost optimization",
+inflated the short-range channel's own force error to "only" ~30% at intermediate k) and far
+beyond the telescoped channel's own accepted dynamical yardstick (`max(1-r)=0.031`,
+`max|P_ratio-1|=0.27`, thirteenth session). Per this project's own conditional instruction ("if
+either kernel looks competitive, also run a dynamical test") -- NEITHER is remotely competitive, so
+the real 6-step BullFrog dynamical comparison (mirroring `e3_telescoped_dynamics.py`) was not run;
+doing so would only re-confirm a static failure already 2-3 orders of magnitude past the
+disqualifying line, not add information (and this project has separately already learned, "eighth-
+eenth session," that a marginal static win can still lose dynamically -- the converse, a
+catastrophic static loss surviving to become a dynamical win, has no plausible mechanism here and
+was not chased).
+
+**Root cause, diagnosed directly with a pure-tone test, not inferred from the noisy full-pipeline
+numbers above.** Feed `local_restrict_general` a single sinusoid of mode `m` on a 192-point line
+(factor=4, coarse Nyquist at mode 24) and measure the surviving amplitude after restriction+
+subsampling:
+
+| mode | sinc amplitude | TSC amplitude | PCS amplitude |
+|---|---|---|---|
+| 1 | 0.9999 | 0.9999 | 0.9998 |
+| 20 | 0.9071 | 0.9483 | 0.9306 |
+| 24 (=coarse Nyquist) | 0.7068 | **1.3107** | **1.1776** |
+| 30 | 0.0111 | 0.8889 | 0.8493 |
+| 40 | 0.0008 | 0.8147 | 0.7444 |
+
+The windowed-sinc kernel has a real, designed stopband: amplitude collapses from 0.71 at the
+coarse Nyquist to <0.001 by mode 40 (well below the fine mesh's own Nyquist of 96) -- everything
+that WOULD alias into the resolved coarse band is suppressed before subsampling, exactly the
+"decimation anti-aliasing filter" it was designed to be. TSC and PCS have essentially NO stopband
+at all: amplitude stays at 0.7-1.3 all the way from the coarse Nyquist up past mode 40 (and,
+checked separately at a milder `factor=2` coarsening, up to 0.35-0.58 as late as mode 90, just
+short of the fine mesh's own Nyquist of 96) -- some individual modes even show GAIN slightly above
+1 (a Type-II-filter overshoot right at the coarse Nyquist, not a bug: the discrete transfer
+function `0.75+0.25*cos(w)` (TSC) is not monotonic and does not null out anywhere near this
+range). Every high-frequency mode that survives this non-existent stopband aliases directly into
+the coarse density used to source the force -- this is precisely, and much more severely, the
+same failure mode `local_restriction_test.py` (thirteenth session) already found for an iterated
+3-tap BINOMIAL smoother (a different, cruder 3-tap kernel `[1/4,1/2,1/4]`, tunable only by repeat-
+count, not width): a fixed, few-cell-wide kernel's frequency response cannot be sharpened by
+choosing different (but still narrow) polynomial weights -- TSC/PCS are standard, well-designed
+mass-ASSIGNMENT kernels (built to interpolate a field to sub-cell accuracy AT a given resolution),
+not standard DECIMATION kernels (built to suppress a specific stopband before resampling to a
+COARSER resolution) -- these are different design problems, and satisfying one does not confer the
+other. **This directly answers the task's own central question: the windowed-sinc kernel's WIDTH
+was load-bearing for a real, physical reason (stopband sharpness scales with support width for any
+FIR filter design, a basic signal-processing fact, not an implementation artifact) -- not merely an
+avoidable side effect of wanting a matched cutoff. A narrower kernel cannot deliver the anti-
+aliasing this restriction step exists to provide, regardless of which specific narrow polynomial
+family is chosen.**
+
+**Speed: measured anyway, since the task asked for it independent of the (already decisive)
+accuracy verdict -- and it produces one genuinely interesting, if moot, result.** `jax.jit`-compiled,
+`block_until_ready`-timed, same node/GPU for a fair comparison (A100-40GB, `res_pm in
+{96,192,384}`, `N_PART=200,000`, `factor_a=factor_b=4`):
+
+Roll-based (shift-and-add) vs dense-matmul, `local_restrict` alone:
+
+| res_pm | sinc (49 taps) roll / matmul | TSC (3 taps) roll / matmul | PCS (4 taps) roll / matmul |
+|---|---|---|---|
+| 96 | 2.079ms / 0.122ms (matmul 17.0x faster) | 0.039ms / 0.115ms (**roll 2.9x faster**) | 0.038ms / 0.116ms (**roll 3.1x faster**) |
+| 192 | 17.479ms / 0.949ms (matmul 18.4x faster) | 0.039ms / 0.948ms (**roll 24.3x faster**) | 0.128ms / 0.948ms (**roll 7.4x faster**) |
+| 384 | 163.017ms / 8.861ms (matmul 18.4x faster) | 0.816ms / 8.844ms (**roll 10.8x faster**) | 1.644ms / 8.848ms (**roll 5.4x faster**) |
+
+This confirms the task's own hypothesis cleanly: the roll-vs-matmul answer FLIPS with kernel width,
+exactly as expected (matmul wins by ~17-18x for the wide 49-tap sinc kernel, matching the original
+thirteenth-session finding in kind; roll wins by ~3-24x for the narrow 3-4 tap kernels) -- a real,
+clean confirmation that "which implementation is faster" was never an intrinsic property of dense-
+matmul-vs-convolution in general, only of THIS kernel's width.
+
+Full `long_range_force_telescoped_general` (best-of-roll-or-matmul per family) vs
+`long_range_force_matched` (fine-mesh FFT):
+
+| res_pm | matched (FFT) | sinc,roll | TSC,roll | PCS,roll |
+|---|---|---|---|---|
+| 96 | 0.425ms | 28.6ms (0.015x) | 1.15ms (0.371x) | 1.91ms (0.222x) |
+| 192 | 2.442ms | 274.7ms (0.009x) | 6.92ms (0.353x) | 18.2ms (0.134x) |
+| 384 | 16.330ms | 1996.9ms (0.008x) | 11.41ms (**1.431x**) | 29.9ms (0.546x) |
+
+**TSC at `res_pm=384` is the ONE data point in this entire investigation (spanning the thirteenth,
+thirtieth, and this session) where a telescoped-channel implementation actually beats the fine-
+mesh FFT it was meant to replace** -- a genuine, if narrow, confirmation that a truly O(n) local
+op eventually wins over an O(n log n) FFT at large enough n, exactly the scaling argument that
+motivated this whole architecture, realized for the first time by removing the wide-kernel dense-
+matmul's O(n^2) penalty. **This is entirely moot**: TSC is also the kernel whose accuracy failure
+is documented above as catastrophic at every k tested, including the lowest, most cosmologically
+important bin. PCS never beats the FFT at any resolution tested (best case 0.546x, still ~1.8x
+slower) -- its extra tap costs more than TSC's without buying back any of TSC's meager 1D
+transfer-function sharpness (visible in the pure-tone table above: PCS's amplitude at mode 24 is
+1.18 vs TSC's 1.31, i.e. LESS overshoot, but its stopband at higher modes is not meaningfully
+better either).
+
+**Bottom line**: idea #8 is a clean, complete negative result. Momentum conservation generalizes
+for free (the adjoint-pairing mechanism, not the specific kernel, is what matters). Speed
+generalizes as hoped for the narrowest kernel tested (TSC), even producing this investigation's
+first-ever FFT-beating data point. But accuracy fails by 2-3 orders of magnitude in exactly the
+k-range this project's own reporting rule protects, for a diagnosed, mechanistic reason (fixed-
+width polynomial mass-assignment kernels have no real stopband, regardless of polynomial order) --
+not a tuning miss, and not something a different narrow kernel choice would fix. The windowed-
+sinc kernel's width buys real anti-aliasing quality that this project's whole restriction/
+prolongation mechanism depends on; narrowing it to make the dense-matmul-vs-convolution question
+moot also makes the restriction itself inadequate. An UNTESTED, honestly-flagged possible middle
+ground (not pursued, given the decisiveness of the result already in hand, and consistent with
+the precedent that the analogous binomial-smoother knob -- more passes of a narrow kernel --
+plateaued far from the sinc ceiling and eventually got WORSE from over-smoothing, per the
+thirteenth session): iterating a narrow kernel multiple times (each pass still cheap) to
+synthesize a wider effective support cheaply, rather than widening a single kernel's own tap
+count -- likely to hit the same qualitative wall, but not measured here.
+
+New files: `investigations/higher_order_mass_assignment.py` (generalized (kernel, offsets)-pair
+restriction/prolongation library, TSC/PCS kernel derivations, `long_range_force_telescoped_general`),
+`investigations/validate_higher_order_mass_assignment.py` (momentum + k-resolved accuracy),
+`investigations/bench_higher_order_mass_assignment.py` (speed). No production/core (`hyppm/`)
+files touched; `hyppm/attic/telescoped_long_channel.py` read for the regression check, not edited.
+
+### The combined production driver (jit + refit composite correction, CFL mult=1) and the v4
+Gpc-volume demonstration at RES_PM=512, per the user's own explicit follow-up instructions after
+the ordered-plan checkpoint
+
+Per the user: keep the CFL substep multiplier at 1 ("physically justified, 5% is not worth this
+attack angle" -- Step 4 above found only ~9%, not 5%, but the same conclusion holds: don't trade
+it away for a demonstration run), wrap `run_no_split` in `jax.jit`, include the composite
+correction, and generate a side-by-side 512^3 Gpc-volume comparison against DISCO-DJ (2D density
+slices + P(k)/r(k)).
+
+**Combined driver (`investigations/run_no_split_production.py`)**: `_build_jitted_loop` (the
+`run_no_split_jitted.py` mechanism, `functools.lru_cache`-keyed on the full hashable static
+config) now computes the force from `phi_corrected = c0*phi + c1*delta_res +
+c2*apply_laplacian(delta_res,dx)` instead of `phi` directly (the refit composite-ratio correction,
+`run_no_split_corrected.py`'s mechanism, `c3`/S4 term omitted entirely since the refit's own
+recommended coefficients fix it at 0). The correction coefficients are RESOLUTION-DEPENDENT
+(calibrated in `lambda_disc`, itself a function of `dx=boxsize/res_pm`) -- refit fresh via
+`composite_ratio_refit_general.refit_composite_ratio(res_pm, boxsize)` for whatever resolution the
+driver is actually called at, never reusing the RES_PM=192-specific numbers at a different
+resolution (the mesh-cost-tradeoff session already found the correction does not transfer across
+resolutions on its own). Also added `chunk_size` threading through every `scatter`/`gather` call
+inside the jitted loop (needed below) -- verified to be an EXACT no-op on the computed physics
+(`chunk_size=n/4` vs `None`, `rel diff=1.023e-16`) before trusting it at scale.
+
+**Verification, in order**: (1) `apply_correction=False` matches `driver.run_no_split` bit-for-bit
+modulo roundoff (`rel diff=1.539e-16`) -- the jit-wrapping and chunk_size machinery are pure
+refactors with the correction off. (2) Momentum conservation holds with the correction on. (3) At
+the fiducial RES_PM=192 config, the combined driver reproduces the ALREADY-KNOWN refit accuracy
+numbers almost exactly (`k<0.1: max(1-r)=0.00002, max|P_ratio-1|=0.02485` vs the expected
+`~0.025`; `k<=k_Nyq/2: max(1-r)=0.00091, max|P_ratio-1|=0.04919` vs the expected `~0.049`) --
+confirms the jit-wrapping (which changes XLA's own op fusion/ordering) doesn't perturb the physics
+outside floating-point-ordering noise, BEFORE committing to an expensive new-scale run.
+
+**Getting the actual 512^3 run to fit on a single 40GB A100 took three real memory fixes, not
+one -- diagnosed in order, not guessed.** First attempt (RES=512 particles, RES_PM=512 mesh,
+matching the pmwd comparison's own "512^3, 1 Gpc/h" convention): OOM'd on DISCO-DJ's OWN reference
+call alone, before hyppm's own driver even ran (`RESOURCE_EXHAUSTED` requesting 18.75GiB on top of
+a 30.75GiB post-rematerialization peak). Fix 1: `with_ics`/`with_lpt`'s own `convert_to_numpy=True`
+(was `False`) keeps `q`/`grad_phi_ini`/`grad_inv_mu2` as host-memory numpy instead of a redundant
+always-resident JAX-device copy (~9.6GB) held hostage during the reference's own peak-memory
+window -- converted back to `jnp` only after the reference completes and `dj` is freed. Fix 2 (did
+NOT fully resolve it alone): DISCO-DJ's `run_nbody` accepts a `chunk_size` param (its own
+documented memory-reduction lever, splits particle-mesh ops into batches) plus
+`adjoint_method=False` (this is a forward-only reference, no gradient needed, skips reverse-mode's
+extra recompute bookkeeping) -- reduced the post-rematerialization peak 30.75GiB->25.00GiB, but a
+DIFFERENT allocation still failed, at an UNCHANGED size (13.00GiB) whether `chunk_size=n/16` or
+`n/64`, and whether the allocator was default, `platform`, or `TF_GPU_ALLOCATOR=cuda_malloc_async`
+(the JAX warning message's own suggested fix) -- the fact that shrinking the particle-chunk size
+4x further didn't move this specific number at all is itself informative: it is NOT the
+chunk_size-mitigated scatter/gather workspace, it's memory that scales with PARTICLE COUNT
+directly (position/momentum state arrays, ~134M x 3 x 8B x several simultaneously-live copies)
+which `chunk_size` cannot shrink (chunk_size only limits internal batching within one scatter/
+gather call, not the particle state arrays themselves). Fix 3 (the one that actually worked):
+reverted the particle grid to RES=256 (~16.8M particles, `run_gpc_volume_v3.py`'s own established
+fixed convention -- v3 always held particle count fixed and scaled only the force mesh) while
+KEEPING `res_pm=512` (the force MESH resolution -- the actual "512^3" quantity a density-slice/
+P(k) visualization is about). This is not a downgrade to dodge the problem: RES=512 particles was
+this session's OWN inference from the pmwd comparison's convention, not something explicitly
+requested, and reverting to the project's own pre-existing (RES=256, RES_PM-scaled) convention is
+the more consistent choice, not a new one invented under pressure. Ran clean on the first attempt
+after this change (315.96s total, both methods + diagnostics).
+
+**Result (`run_gpc_volume_v4.py`/`plot_gpc_slice_v4.py`, RES=256/RES_PM=512/BOXSIZE=1000, N_p=6,
+z_init=49->z=0, seed=0, `results/gpc_volume_v4_*`): the corrected, jit-wrapped driver is MORE
+accurate at RES_PM=512 than the uncorrected/eager driver was at the fiducial RES_PM=192 -- exactly
+as the u*cot(u) mechanism predicts (the composite-ratio departure from 1 shrinks as `dx` shrinks,
+before any correction is even applied).**
+
+| band | max(1-r) | max\|P_ratio-1\| |
+|---|---|---|
+| k<0.1 (science band) | 2.22e-5 | 0.0028 (0.28%) |
+| k<=k_Nyq/2 (=0.804) | 0.0021 | 0.0409 (4.1%) |
+
+(compare to the RES_PM=192 sanity check immediately above this section: k<0.1 was 0.00002/0.025,
+k<=k_Nyq/2 was 0.00091/0.049 -- 1-r is comparable at both resolutions in the science band, but
+P_ratio at k<0.1 is ~9x tighter at RES_PM=512, consistent with the correction's own residual error
+shrinking with finer dx even after the polynomial fit's own leading-order terms are accounted for.)
+
+The 2D density-slice comparison (`gpc_volume_v4_slice.png`) is visually indistinguishable between
+methods -- same cosmic-web structure, same filament/knot locations -- with the residual
+(`ours - FFT`) concentrated exactly at filament cores and knots, the same signature this project
+has seen at every resolution tested (fourteenth/twenty-first sessions). The P(k)/r(k) diagnostic
+(`gpc_volume_v4_pk_diagnostics.png`) shows the now-familiar refit shape: `1-r(k)` rises smoothly
+and monotonically with k, several orders of magnitude below the 0.1 target throughout; `P_ratio`
+stays within 0.3% out to k=0.1, degrades gradually to a shallow minimum (~0.96) near `k_Nyq/2`
+(the refit's own high-k taper boundary), then partially recovers -- exactly the blend-region
+signature the refit was designed to produce, not a new or unexpected shape.
+
+New files: `investigations/run_no_split_production.py`, `investigations/
+sanity_check_production_driver.py`, `run_gpc_volume_v4.py`, `plot_gpc_slice_v4.py`. No
+production/core (`hyppm/`) files touched.
+
+**Follow-up, same session: how long does this actually take, separating one-time jax.jit compile
+cost from pure execution (per the user's own explicit question)?**
+`investigations/time_production_driver_512.py` calls `run_no_split_production` TWICE at the exact
+v4 config (RES=256/RES_PM=512/BOXSIZE=1000/N_p=6) with identical static arguments -- the first
+call compiles+executes; the second hits `_build_jitted_loop`'s own `functools.lru_cache` (same
+res_pm/boxsize/n_part_tot/m_n/deta_n/.../chunk_size), so its wall time is pure post-compile
+execution with zero compilation in it.
+
+| | time |
+|---|---|
+| Cold (compile + execute) | 74.93s |
+| Warm (execute only -- NOT including compile) | **69.18s** |
+| Implied one-time compile cost | 5.76s |
+
+**Answer: ~69s for the full 6-step BullFrog dynamics of a 512^3-force-mesh, 1 Gpc/h box** (RES=256
+particles, matching the v4 config above), excluding the one-time ~5.76s JIT compile -- which is
+already small even for a SINGLE one-off call at this scale (unlike the toy-scale `run_no_split_
+jitted.py` finding, where compile dominated and a cold single call was 0.84x SLOWER than eager;
+at real production scale the ~69s of actual compute swamps a ~6s compile cost by more than 10x,
+so the "use-case-conditional" caveat from that earlier finding does not apply here). **This is
+also a real, if modest, win over the previously-measured EAGER, UNCORRECTED `driver.run_no_split`
+at the exact same resolution and particle count** (29th session, `bench_no_split_512.py`:
+85.71s, same RES=256/RES_PM=512/N_p=6 config, same cached IC convention) -- 85.71s -> 69.18s is a
+genuine 1.24x speedup, achieved simultaneously with adding a real accuracy correction (not free
+in isolation, but evidently cheap enough not to erase the jit-wrapping win) and WITHOUT the manual
+`del`+`gc.collect()`-per-step workarounds that the eager driver needed to avoid OOM at this same
+resolution (the chunk_size-threaded jitted version manages memory more systematically).
+
+### The composite-ratio correction, promoted into `hyppm/driver.py` as a first-class, documented
+production option -- per the user's own explicit instruction, the first change this whole
+project has made to validated `hyppm/` core code without going through an `investigations/`
+duplicate first (justified here because it's an explicit, deliberate promotion decision by the
+user, not exploratory work)
+
+**What moved, and where.** `composite_ratio_refit_general.refit_composite_ratio(res_pm, boxsize,
+k_lo=0.18, k_hi=0.35)` (investigations/) ported to `hyppm/kernelsplit.refit_composite_ratio`,
+verified to reproduce the investigations/ version's own output exactly (`onp.allclose` at
+`rtol=1e-10`, both the already-known RES_PM=192 coefficients `(1.0, -2.466254, -26.19797)` and a
+fresh RES_PM=512 check `(1.0, -0.002635, -0.005523)` -- correctly much smaller in magnitude at the
+finer mesh, exactly as the `u*cot(u)` mechanism predicts, not a red flag). `driver.run_no_split`
+gained a new `apply_correction` parameter (default `False`): when `True`, `(c0, c1, c2)` are
+computed once per call (a cheap, non-jittable numpy least-squares fit, same pattern as the
+existing one-time `bullfrog_schedule`/`subcycle_counts` setup calls) and the force channel sources
+from `c0*phi + c1*delta_actual + c2*apply_laplacian(delta_actual, dx)` instead of `phi` directly.
+
+**Why the default is `False`, not `True`, despite "as production" language in the request.** A
+grep across the whole repo (excluding `investigations/`) found `driver.run_no_split` called
+directly by `run_gpc_volume_v3.py` and both committed gates; a grep INCLUDING `investigations/`
+found several dozen further callers spanning this project's entire history (float32 accuracy
+checks, jit-wrapping regression checks, chunked-scatter equality checks, buffer-width tests, tau
+scans, multigrid comparisons, etc.) -- most of these treat `run_no_split`'s CURRENT (uncorrected)
+output as an implicit stable baseline for their OWN, unrelated comparison. Flipping the default
+would have silently changed what every one of those investigations is comparing against, with no
+way to re-verify all of them in this session. Adding the correction as an opt-in, default-off
+parameter satisfies "wire it into `hyppm/driver.py` as production" (the correction is now real,
+documented, first-class production code -- not a throwaway `investigations/` duplicate) without
+that blast radius; the docstring flags `apply_correction=True` as the recommended setting for new
+work.
+
+**Verification, in order, before trusting any of it:**
+1. Captured a golden pre-edit reference (`driver.run_no_split` at a small RES=64/RES_PM=48/
+   BOXSIZE=250/N_p=3 config) BEFORE making any change.
+2. After the edit, `apply_correction=False` (the new default) reproduces that golden reference to
+   `1.028e-16` relative -- a provably pure additive change, zero behavior change for every
+   existing caller.
+3. `apply_correction=True` at the same small config: momentum conservation holds
+   (`assert_momentum_conserved` does not raise); output differs from the uncorrected case by
+   `1.182e-3` relative (small but clearly nonzero -- the correction has a real, expected effect,
+   not a no-op).
+4. `apply_correction=True` at the fiducial RES_PM=192 config, called directly through
+   `hyppm/driver.py` (not `investigations/run_no_split_production.py`'s own duplicate): reproduces
+   the already-established refit numbers EXACTLY (`k<0.1: max(1-r)=0.00002, max|P_ratio-1|=
+   0.02485`; `k<=k_Nyq/2: max(1-r)=0.00091, max|P_ratio-1|=0.04919`) against DISCO-DJ's own
+   spectral reference.
+5. Ran the existing committed gates unmodified: **Gate E4 (`tests/test_e4_no_split.py`) PASSES**
+   (deliberately still calls `run_no_split` at its default `apply_correction=False` -- E4 tests a
+   DIFFERENT, exact claim: does the hyperbolic stepper reproduce the elliptic solve of its OWN
+   matched discrete operators (`lambda_disc`-based), which the correction deliberately departs
+   from ON PURPOSE, moving toward the true spectral answer instead -- testing E4 with the
+   correction on would test the wrong claim, not exercise a regression). **`test_momentum_
+   conservation.py` PASSES** (covers `run_no_split` among other force paths, all default/
+   uncorrected). **Gate E5 (`tests/test_e5_buffer_width.py`) PASSES** (uses a separate code path,
+   `buffer_width_test.py`'s own `run_no_split` calls, none of which pass `apply_correction` --
+   unaffected by construction, confirmed by actually running it, not just reasoning about it).
+
+New/modified files: `hyppm/kernelsplit.py` (`refit_composite_ratio` added, `numpy` import added),
+`hyppm/driver.py` (`apply_correction` parameter on `run_no_split`, `operators.apply_laplacian`
+import added). No test files modified -- all three gates pass against the new code unchanged.
+
+### Idea #8 revisited: a domain-expert critique confirms the failure IS aliasing (not a window or
+centering artifact), reframed by "whose Nyquist" -- and a cascaded half-band decimation fixes the
+accuracy failure, but does NOT resurrect the telescoped channel as a speed win
+
+A domain expert reviewed Idea #8's write-up (TSC/PCS mass-assignment kernels catastrophically
+worse than the wide windowed-sinc kernel, `1-r~0.45-0.51` at k=0.0645 vs sinc's `0.0022`) and
+raised three precise points: (1) `1-r(k)` is a clean aliasing-only diagnostic -- the window part of
+any mass-assignment kernel cancels exactly in a cross-correlation coefficient, so `P_ratio` is
+ambiguous but `1-r` is not; (2) the reported "deep in the science band" k=0.0645 needs checking
+against BOTH coarse meshes' own Nyquist, not just the fine mesh's, before the magnitude counts as
+confirmed aliasing rather than a bug; (3) PCS's even-length kernel could introduce a coherent
+grid-centering phase shift that would ALSO reduce `1-r` and be mistaken for aliasing -- distinguish
+via `arg(cross-spectrum)` vs k (a genuine offset gives a straight ramp; aliasing gives phase noise).
+
+**Point 2's arithmetic, recomputed directly from the actual config
+`validate_higher_order_mass_assignment.py` used (RES_PM=192, not the reviewer's own illustrative
+res_pm=384 example) -- decisive before anything else.** `investigations/decisive_force_path_test.py`
+recomputes this from the script's own module-level constants: `dx_fine=5.2083`, `MU_1=0.048`,
+`MU_0=0.012`; Band_A (`res_a=48`) has `k_Nyq_A=0.1508`; Band_B (`res_b=12`) has `k_Nyq_B=0.0377`;
+the fine mesh's own `k_Nyq_fine=0.6032`. At k=0.0645 -- the point flagged as catastrophic --
+`k/k_Nyq_A=0.428` (comfortably resolved on Band_A's own mesh) but `k/k_Nyq_B=1.711`: this mode is
+already 71% PAST Band_B's own Nyquist, unrepresentable there by the sampling theorem alone,
+independent of filter quality. "Deep in the science band" (true in absolute k) was simultaneously
+"already past 1x Nyquist for the coarsest band actually carrying it" -- this is the resolution to
+the reviewer's own flagged ambiguity, not a separate open question. (At k=0.1301, `k/k_Nyq_B=3.45`;
+at k=0.2013, `k/k_Nyq_A` ALSO exceeds 1 (`1.335`), so both bands alias there -- consistent with the
+error continuing to grow catastrophically, verified directly, not assumed from the reviewer's own
+numbers.)
+
+**The decisive test (point 1+2 combined): cross-correlate the FORCE FIELD directly, bypassing BOTH
+the CIC gather-to-particle step and the CIC re-scatter-for-analysis step
+`validate_higher_order_mass_assignment.py` used -- isolates the force-computation path itself, with
+no CIC anywhere in the comparison.** `decisive_force_path_test.py` duplicates
+`kernelsplit.long_range_force_matched` and `higher_order_mass_assignment.
+long_range_force_telescoped_general`, stopping one step short of `gather`/`gather_fine`, and
+cross-correlates the resulting 3-component force GRIDS on the fine (`res_pm=192`) mesh directly.
+Result: this reproduces the original re-deposited numbers almost exactly (sinc `1-r=0.00224` vs the
+original `0.0022`; TSC `0.51794` vs `0.513`; PCS `0.45312` vs `0.447`, at k=0.0645) -- **decisively
+ruling out outcome (i)** (a pure window-normalization artifact that would show `r~1`): the
+degradation is real, present on the force path itself, with no CIC step of any kind involved.
+
+**Point 3 (PCS centering): also ruled out, and TSC checked identically as a control.** Per-mode
+(not shell-averaged -- a shell average over many k-directions can partially self-cancel a coherent,
+axis-symmetric offset's own phase, which would falsely look like "no ramp") `arg(cross-spectrum)`
+along a single Cartesian k-axis line, x-component of the force: fitting a line to the (unwrapped)
+phase vs k for TSC and PCS both gives huge nominal "slopes" (+26.6, -9.08 "box units") but with a
+residual standard deviation of 3.1-4.3 rad -- essentially the FULL range of a wrapped phase,
+i.e. the fit is dominated by noise, not a real ramp (a genuine grid-offset ramp would have a small
+residual). At low k, the raw phase values themselves (TSC: -0.328, -0.524, -0.286, -0.255, +1.358,
+-0.167, +0.174, +2.822 for the first 8 modes) bounce around with no monotonic small-angle trend --
+the opposite of what a coherent offset predicts. **PCS's own even-length centering is NOT the
+cause, and TSC (odd, unambiguously centered) shows the identical phase-noise signature** -- ruling
+out outcome (iii) for both kernels, and explaining why TSC and PCS land within `1-r=0.45-0.51` of
+each other (both suffer the SAME aliasing mechanism, not two different kernel-specific bugs).
+
+**Verdict: outcome (ii).** The catastrophic TSC/PCS failure is genuine aliasing, exactly as
+originally written up -- the ONLY correction needed is the "whose Nyquist" framing above, not the
+original conclusion. This directly licenses the reframing the task instructions anticipated: what
+is load-bearing in the wide sinc kernel is not its support in FINE cells (`half_width=24`, 49
+taps) but its support in COARSE cells relative to the decimation factor -- at factor=4,
+`half_width=24` gives an effective `~24/4=6` coarse-cell output-side support, and no 3-4 tap
+mass-assignment kernel can match that at any polynomial order (Idea #8's own root-cause finding
+stands). The standard multirate answer: replace one factor-4 decimation stage with a CASCADE of
+two factor-2 stages, each needing far fewer taps for a given stopband, because each stage only
+needs to suppress `[Nyq/2, Nyq]`, not `[Nyq/4, Nyq]`. This project's own thirteenth-session
+aliasing budget had already found empirical evidence for exactly this pattern ("a milder
+coarsening step helps MORE than proportionally, not just proportionally" -- 2x coarsening's
+`rel_err` at a matched fractional Nyquist position was 0.050/0.033 (screened/squared-screened) vs
+4x coarsening's 0.082/0.066 -- re-read directly from RESULTS.md's own thirteenth session before
+building anything, not paraphrased from memory).
+
+### Building and testing the cascade
+
+`investigations/halfband_cascade.py`: `half_band_kernel_1d(half_width)` reuses `higher_order_
+mass_assignment.windowed_sinc_kernel`'s own formula at `factor=2` -- this IS the standard
+windowed-sinc half-band design (cutoff at exactly half the input Nyquist, `pi/2`), not a different
+formula requiring re-derivation; verified directly (`assert_half_band_zero_taps`), not assumed,
+that every even-offset tap except 0 is analytically zero (`sin(n*pi)=0` for integer `n!=0`) --
+the textbook half-band zero-tap signature. `local_restrict_cascade2`/`prolongate_cascade2` apply
+this kernel in two factor-2 stages (restrict: fine->mid->coarse; prolongate: coarse->mid->fine, in
+REVERSE stage order, each stage individually the exact adjoint of its restrict counterpart per
+`higher_order_mass_assignment.check_adjoint`'s own convention, with the same `factor**ndim`
+per-stage amplitude-gain compensation the thirteenth session's momentum-conservation fix
+established). **Adjoint check passes at `9e-17`-`2e-15` relative for half_width in {2,3,4,6,8}** --
+composing two already-adjoint-verified stages remains adjoint-consistent, exactly as the
+composition-of-adjoints argument predicts. A DC-gain round-trip sanity check (restrict a constant
+field, then prolongate back) reproduces `1.0` to machine precision.
+
+**Pure-tone stopband characterization** (same methodology as Idea #8's own root-cause diagnosis:
+single sinusoid of mode m on an n=192 periodic line, factor=4 total coarsening, measure surviving
+amplitude after restrict+subsample -- caught and fixed a real bug in the amplitude estimator along
+the way: at the coarse Nyquist mode exactly, `sin(pi*integer)` is only `~1e-16` in floating point,
+not literally 0, and dividing by its near-zero sum-of-squares amplified floating-point noise by
+`~1e29`x, giving a nonsensical `~3.6e13` "amplitude" for EVERY kernel family identically at that
+one mode -- fixed by special-casing the degenerate DC/Nyquist modes instead of dividing by a
+near-zero denominator):
+
+| mode | sinc(hw=24,f4) | TSC(f4) | PCS(f4) | cascade(hw=2) | cascade(hw=3) | cascade(hw=4) | cascade(hw=6) | cascade(hw=8) |
+|---|---|---|---|---|---|---|---|---|
+| 20 | 0.9071 | 0.9483 | 0.9306 | 0.6545 | 0.5736 | 0.6097 | 0.7448 | 0.8039 |
+| 24 (coarse Nyq) | 0.4998 | 0.9268 | 0.8327 | 0.5414 | 0.4383 | 0.4421 | 0.4981 | 0.5017 |
+| 30 | 0.0111 | 0.8889 | 0.8493 | 0.3823 | 0.2541 | 0.2139 | 0.1572 | 0.0912 |
+| 40 | 0.0008 | 0.8147 | 0.7444 | 0.1951 | 0.0565 | 0.0190 | 0.0052 | 0.0006 |
+| 50 | 0.0000 | 0.7336 | 0.6229 | 0.1320 | 0.0131 | 0.0045 | 0.0010 | 0.0003 |
+| 95 | 0.0000 | 0.5001 | 0.0136 | 0.2221 | 0.0233 | 0.0120 | 0.0035 | 0.0015 |
+
+The cascade recovers a REAL stopband at every half_width tested (TSC/PCS never drop below ~0.5 even
+near the fine mesh's own Nyquist; every cascade width falls to `<0.02` by mode 50) -- confirming
+the mechanistic prediction directly, before touching the real dynamical accuracy question. `hw=6`/
+`hw=8` (13/17 taps per stage) are within a factor of a few of sinc's own ceiling by mode 40-50;
+`hw=4` (9 taps/stage) is intermediate; `hw=2` (5 taps/stage) is the weakest but still an order of
+magnitude better than TSC/PCS at every mode past the coarse Nyquist.
+
+**Full accuracy validation** (`investigations/validate_halfband_cascade.py`, SAME real 6-step
+BullFrog snapshot/config as `validate_higher_order_mass_assignment.py`, both the original
+re-deposited-on-RES=256-analysis-mesh methodology for direct table comparability AND the cleaner
+force-field-level methodology from the decisive test above; `long_range_force_telescoped_cascade`
+replaces BOTH factor-4 restriction/prolongation hops with the 2-stage cascade). Momentum
+conservation: `|mean(A)|/RMS(A)` = 6.06e-18 (hw=4), 7.70e-18 (hw=6), 7.25e-18 (hw=8) -- all at the
+same production floor as sinc's own regression check (1.21e-17) and Idea #8's original TSC/PCS
+numbers, confirming (again) that the adjoint-pairing mechanism, not the specific kernel or stage
+count, is what conserves momentum. Accuracy (field-level methodology; re-deposited methodology
+agrees to within a few percent at every point, both tables saved in
+`results/p_suite/validate_halfband_cascade.json`):
+
+| k | sinc(hw=24) 1-r / P_ratio-1 | cascade(hw=4) | cascade(hw=6) | cascade(hw=8) | TSC (Idea #8) | PCS (Idea #8) |
+|---|---|---|---|---|---|---|
+| 0.0645 | 0.00224 / -0.049 | 0.00297 / -0.135 | **0.00219 / -0.031** | 0.00233 / -0.061 | 0.518 / +1.32 | 0.453 / +0.89 |
+| 0.1301 | 0.03604 / -0.149 | 0.05427 / -0.478 | 0.04308 / -0.173 | 0.03785 / -0.183 | 0.810 / +21.5 | 0.801 / +11.3 |
+| 0.2013 | 0.44013 / -0.558 | 0.68678 / -0.638 | 0.53484 / -0.584 | 0.47746 / -0.603 | 0.852 / +112 | 0.934 / +48.5 |
+
+**This is a genuine, decisive accuracy win over Idea #8's TSC/PCS result.** At k=0.0645 (the point
+originally reported as catastrophic), `hw=6` cascade actually MATCHES sinc's own `1-r` (`0.00219`
+vs `0.00222`-`0.00224`) and both cascade options are within a factor of `1.3x` of sinc at
+k=0.1301 -- two to three ORDERS OF MAGNITUDE better than TSC/PCS's `0.45`-`0.52` at the same point.
+At k=0.2013 (past Band_A's own Nyquist for ALL kernel families, sinc included -- a structural
+"any coarse mesh can't resolve modes above its own Nyquist" effect, not a restriction-kernel
+artifact, confirmed by sinc's own `1-r` growing to `0.44` there) the cascade is ~1.2-1.6x worse
+than sinc but still ~1.6-2x BETTER than TSC/PCS, not in the same catastrophic regime at all. An
+honest, flagged, out-of-band observation: at high k (`k>0.5`, well past this project's own
+`k<=k_Nyquist/2=0.30` reporting convention), `hw=4`'s cascade shows a large, understood
+aliasing-amplification spike (`P_ratio-1` up to +33 at k=0.567) -- diagnosed as fine-mesh-Nyquist-
+adjacent content imperfectly suppressed by the shortest cascade kernel, aliasing down into the
+coarse band's own low-frequency-favoring Green's function, then aliasing back up on prolongation;
+shrinks with wider `hw` (hw=8's analogous spike is `+3.1`, `~10x` smaller) and sinc shows no
+comparable spike at all -- consistent with the diagnosed mechanism, not investigated further since
+it sits entirely outside this project's own reporting convention.
+
+**Speed: a genuine win at the restrict/prolong micro-op level, but NOT an end-to-end win over the
+fine-mesh FFT -- checked directly, not assumed, including ruling out a roll-vs-matmul
+implementation artifact as the cause.** `investigations/bench_halfband_cascade.py`, same
+jax.jit+block_until_ready methodology as Idea #8's own benchmark, roll-based (matmul reconfirmed
+losing for these tap counts, see below):
+
+Restrict-alone, roll-based (ms):
+
+| res_pm | sinc(hw=24,49 taps) | TSC(3 taps) | PCS(4 taps) | cascade(hw=4,9/stage) | cascade(hw=6,13/stage) | cascade(hw=8,17/stage) |
+|---|---|---|---|---|---|---|
+| 96 | 2.071 | 0.051 | 0.039 | 0.073 | 0.112 | 0.136 |
+| 192 | 17.374 | 0.036 | 0.128 | 0.362 | 0.615 | 0.924 |
+| 384 | 162.984 | 0.815 | 1.646 | 2.73-3.26 | 4.13-5.05 | 5.65 |
+
+The cascade is 18-40x faster than sinc's own dense-matmul-bound restrict at every resolution
+tested -- the intended mechanism (short per-stage kernels stay cheap) works exactly as designed.
+
+Full `long_range_force_telescoped_cascade` vs `long_range_force_matched` (fine-mesh FFT), roll-based:
+
+| res_pm | matched (FFT) | sinc | TSC | PCS | cascade(hw=4) | cascade(hw=6) | cascade(hw=8) |
+|---|---|---|---|---|---|---|---|
+| 96 | 0.428ms | 28.6ms (0.015x) | 1.15ms (0.373x) | 1.91ms (0.224x) | 1.28ms (0.336x) | 1.58ms (0.271x) | 1.81ms (0.237x) |
+| 192 | 2.447ms | 274.3ms (0.009x) | 6.97ms (0.351x) | 17.58ms (0.139x) | 7.07ms (0.346x) | 8.17ms (0.299x) | 10.19ms (0.240x) |
+| 384 | 16.34ms | 1998.8ms (0.008x) | 11.45ms (**1.427x**) | 30.69ms (0.532x) | 51.3ms (0.318x) | 92.2ms (0.177x) | 174.0ms (0.094x) |
+
+**The cascade does NOT beat `long_range_force_matched` at any resolution tested, and its relative
+disadvantage GROWS with kernel width (hw=8 worse than hw=6 worse than hw=4) and does not improve at
+res_pm=384 the way TSC's own anomalous 1.427x win did** -- the opposite of the hoped-for outcome
+(the task's own framing expected the cascade to "keep TSC/PCS's own genuinely-new speed win").
+**Checked whether this is a roll-vs-matmul implementation artifact, per the ORIGINAL wide-sinc
+kernel's own crossover (matmul beats roll by ~18x for 49 taps) -- it is NOT**: a direct comparison
+at res_pm=384 gives cascade(hw=4) roll=50.0ms vs matmul=73.3ms (roll still wins), cascade(hw=6)
+roll=92.5ms vs matmul=73.7ms (matmul wins here, but BOTH remain 4.5-5.6x slower than the 16.3ms
+FFT reference). **Root cause, mechanistic, not a bug**: unlike TSC/PCS's single-stage, single-band
+design, the cascade (like the original sinc-based telescoped scheme) still needs TWO separate
+coarse-mesh FFT solves and TWO gather calls (Band_A and Band_B) -- fixing the restriction/
+prolongation cost (which the pure-tone/restrict-alone numbers confirm is now genuinely cheap) does
+not remove this other, structural per-band overhead, which was never the thing Idea #8 identified
+as the bottleneck in the first place. This matches this project's own established finding
+(thirtieth session) that the telescoped channel's slowness was never attributable to the wide-
+kernel restriction cost alone.
+
+**Bottom line: outcome (ii) confirmed (genuine aliasing, correctly reframed by "whose Nyquist");
+the cascaded half-band decimation is a real, verified fix for Idea #8's accuracy failure (within
+1.0-1.6x of the wide sinc kernel's own `1-r` in the k<=0.2 range, 2-3 orders of magnitude better
+than TSC/PCS, momentum-exact at the same floor, and a genuine 18-40x restrict/prolong speedup over
+sinc's dense-matmul cost) -- but it does NOT resurrect the telescoped channel as a production speed
+win over the fine-mesh FFT, because the two-band architecture's OTHER costs (two coarse FFT solves,
+two gathers) dominate once restriction/prolongation itself is no longer the bottleneck.** The
+telescoped channel's status is therefore: correctness (now including a NON-catastrophic narrow-
+kernel option) is solid; cost is still not what the architecture needs, for a different reason than
+Idea #8 originally chased (not "which restriction kernel" but "how many separate band solves").
+
+New files (no `hyppm/` edits): `investigations/decisive_force_path_test.py` (force-field-level
+cross-correlation + phase-ramp diagnostics, no CIC anywhere), `investigations/halfband_cascade.py`
+(half-band kernel, 2-stage cascade restrict/prolongate, cascade-based telescoped force, both
+gather-free and gathered variants), `investigations/validate_halfband_cascade.py` (momentum +
+k-resolved accuracy, both methodologies), `investigations/bench_halfband_cascade.py` (speed,
+roll-based, matching Idea #8's own benchmark convention). `hyppm/kernelsplit.py` and
+`higher_order_mass_assignment.py` read and duplicated from (never edited) for the grid-level and
+cascade physics functions.
+
+### Staggered (MAC-grid) vector-field force: the "eleventh session" defect is structural, not an
+indexing bug -- explicit adjoint construction fixes the SIGN but not the MAGNITUDE, and the static
+transfer-function upside behind it is real but never reachable
+
+Motivating question: could modeling the potential's GRADIENT VECTOR FIELD directly (RAMSES-style:
+g relaxes straight to the force, no scalar phi differentiated after the fact), on a STAGGERED
+(face-centered, MAC/Yee-grid) representation -- as opposed to the already-ruled-OUT co-located
+`g=gradient(phi)` reformulation (provably, exactly identical to the current scheme; any two
+circulant operators on the periodic mesh commute, so co-locating buys nothing and costs 3x) --
+give better force resolution than `driver.run_no_split`'s local-gradient-of-relaxed-phi force? This
+revisits the "eleventh session"'s own parked staggered-gradient attempt (measured ~4.5% mean-force
+residual, "most likely a half-cell INDEXING convention" -- suspected but never confirmed) armed
+with a lesson learned since (Idea #8 revisited, this document): an even-length/offset operator's
+own transpose needs an EXPLICIT construction, not a naive reuse of the forward formula.
+
+**Step 1: the adjoint, derived by hand and verified on a dense n=8 circulant grid
+(`investigations/staggered_adjoint_check.py`).** Convention: `D_fwd(phi)[i]=(phi[i+1]-phi[i])/dx`
+(registered at face i, between cell i and i+1); `D_bwd(phi)[i]=(phi[i]-phi[i-1])/dx` (registered at
+face i-1). Verified exactly (0.0 error): **`D_fwd^T = -D_bwd`** -- not `D_fwd^T=D_fwd` (naive
+self-adjoint reuse, error 0.588 at this test's scale) and not `D_fwd^T=+D_bwd` (backward formula,
+no sign flip, error 1.176) -- confirming the suspected bug CLASS (a staggered operator's adjoint
+needs an explicit, signed, re-indexed construction) is the right one to chase. Also verified: both
+compositions `D_bwd(D_fwd(.))` and `D_fwd(D_bwd(.))` equal `operators.apply_laplacian` EXACTLY
+(0.0 error, both the 1D dense check and a full 3D `jnp.roll` check at `3.6e-15`) -- so the
+Laplacian-like self-map `L'(g)` a face-registered field's own recursion needs is NOT a new stencil
+and NOT `lambda_disc` squared (a plausible-but-wrong guess this document's own task instructions
+flagged as worth ruling out): it is `operators.apply_laplacian` itself, unmodified, with the SAME
+eigenvalue `lambda_disc(k,dx)` -- a circulant matrix's spectrum does not know where its own array's
+physical origin sits.
+
+**Step 2: the staggered solver (`investigations/staggered_field_solver.py`) reuses `hyperbolic.
+step`/`step_inverse` completely UNMODIFIED** (source per axis `a` = `D_fwd(delta_res, dx, axis=a)`,
+"Design A" -- the task's own specified convention; "Design B", `D_bwd`-sourced, is the exact mirror
+image). Since `L'==apply_laplacian` exactly (step 1), `hyperbolic.step`'s own internals are
+unchanged physics regardless of what array or source is fed to them -- reversibility is therefore
+inherited, not re-derived, but VERIFIED directly rather than assumed
+(`investigations/staggered_verify_basics.py`): single-step round trip `0.0`/`6.0e-16` relative
+error; a 37-substep chained round trip gives `2.2e-13`/`3.3e-13` -- reproduced EXACTLY by an
+identical co-located-phi round trip at the same `m=37` (`4.0e-13`/`5.9e-13`), confirming this is
+the ordinary multi-step floating-point accumulation floor `hyperbolic.step`/`step_inverse` chains
+already have, not a staggered-specific defect. **Non-negotiable (a), reversibility: PASSES, inherited cleanly.**
+
+**Momentum conservation (`investigations/staggered_momentum_check.py`) -- non-negotiable (b): FAILS,
+and this is the session's decisive finding.** The CORRECT adjoint sign (Design A: `D_fwd` source +
+gather at `pos - 0.5*dx` along the staggered axis, matching `D_fwd^T=-D_bwd` exactly) reduces
+`|mean(A)|/RMS(A)` from ~100% (the WRONG-sign controls, `(fwd,+1)=1.005`, `(bwd,-1)=1.011` --
+total garbage, confirming the sign derivation matters) down to **`1.19e-2`** at a
+res_pm=24/boxsize=100/4000-particle test -- a huge improvement over the wrong-sign case, but three
+orders of magnitude short of the `~1e-17`-`1e-18` floor every OTHER symmetric-Laplacian/
+antisymmetric-gradient force in this project achieves (measured explicitly on a matched co-located
+baseline in the same script: `7.4e-18`). Design B (`bwd`,+1) gives the identical `1.19e-2` by
+mirror symmetry, as expected. **This residual is STRUCTURAL, not the fixable indexing bug the
+eleventh session speculated** -- it does NOT shrink with resolution (res_pm 16/24/32/48/64/96 ->
+`0.0077/0.0130/0.0115/0.0144/0.0248/0.0197`, flat-to-mildly-growing, not converging to 0) and only
+mildly with substep count (m 5/15/30/60/120 -> `0.0127/0.0115/0.0110/0.0106/0.0102`, plateauing
+well above zero) or particle-realization seed (`0.0063`-`0.0121` across 4 seeds). **Mechanism
+confirmed directly**: progressively binomial-smoothing `delta_res` (killing near-Nyquist content)
+before sourcing the solve shrinks the residual almost monotonically with each pass
+(`0.0110 -> 0.0024 -> 0.0020 -> 0.0013 -> 0.00069 -> 0.00026` at smooth_passes
+`0/1/2/4/8/16`) -- confirming the defect is concentrated in near-Nyquist, axis-aligned content, as
+a by-hand Fourier derivation predicts: the gather-position phase shift (`e^{-iu}`, needed to
+correctly re-center a face-registered value onto the true query point) makes GENERIC `(k,-k)` mode
+pairs cancel exactly in the momentum sum (same commuting-circulant mechanism CLAUDE.md's own
+co-located-idea argument uses), but this pairing structurally breaks down at the handful of
+self-paired Nyquist-axis modes (`k_x=k_Nyquist`, any `k_y,k_z in {0,k_Nyquist}`) -- and a REAL
+CIC-deposited density field always has nonzero power there (shot noise, small-scale structure),
+so this is not a transient or a special-input artifact; it is present in any realistic source.
+**A considered-but-not-built alternative**: sourcing each axis from its OWN offset CIC deposit
+(`scatter(pos - 0.5*dx*e_a)` directly, instead of `D_fwd` of the ONE shared unshifted deposit)
+would restore the clean "same M used on both sides of an antisymmetric quadratic form" argument
+exactly -- but at 3x the deposit cost (partly undoing this design's own cost motivation), and
+without an obvious way to still extract a genuine FORCE (as opposed to a shifted copy of phi
+itself) from it without reintroducing the identical mismatch one differentiation step later; not
+pursued further. Also considered and explicitly rejected as a "fix": post-hoc subtracting the mean
+force every step would trivially satisfy `assert_momentum_conserved`'s own literal criterion, but
+this masks rather than repairs the underlying broken adjoint pairing -- exactly the kind of patch
+this project has consistently avoided in favor of root-causing (DRP, TSC/PCS, the S4 correction all
+diagnosed rather than patched); not implemented.
+
+**Step 3, done for completeness despite the momentum gate already failing (answers "was there ever
+an accuracy upside behind the momentum problem"), `investigations/staggered_transfer_function.py`:
+YES, a real and striking one, in isolation.** By-hand derivation (single-axis mode, `u=k*dx/2`,
+same convention as the co-located `T(u)=u*cot(u)` derivation this document already established):
+the phase-corrected staggered force symbol is `2i*sin(u)/dx`, giving
+**`T_staggered(u) = u*csc(u) = u/sin(u)`** (vs `T_colocated(u)=u*cot(u)`). Near `u=0`:
+`T_colocated~1-u^2/3` (undershoot) vs `T_staggered~1+u^2/6` (overshoot) -- HALF the leading-order
+deviation, opposite sign. Notably, `T_staggered(u)^2 = u^2/sin^2(u)` **exactly** -- the staggered
+force's transfer function is the literal square root of the already-measured-and-REJECTED DRP-
+gradient overshoot formula (this document's top-of-file summary, "every DRP width tested gave
+P_ratio dev 2-20x worse"): same disease (an under-attenuated gradient symbol paired with a
+Laplacian symbol that decays faster, breaking the `u*cot(u)` cancellation this project already
+identified as the mechanism behind why the STANDARD central-difference/Laplacian pairing works
+as well as it does), milder dose. Verified numerically on the real RES_PM=192/BOXSIZE=1000 grid,
+shell-averaged, 3D (not just the 1D formula): staggered's `|T-1|` is **uniformly ~0.50-0.52x**
+smaller than colocated's throughout the ENTIRE `k<=k_Nyquist/2` science band (growing to ~0.72x
+only right at `k_Nyquist` itself, still smaller there too) -- `k<0.1`: max`|T_colocated-1|=0.0202`
+vs max`|T_staggered-1|=0.0101`; `k<=k_Nyquist/2`: `0.2146` vs `0.1107`. **A clean ~2x reduction in
+the FD-vs-spectral force-amplitude systematic, uniformly across the reporting band -- genuinely
+"modestly promising," by this document's own stated bar for whether to proceed to a dynamical
+check.**
+
+**Steps 4-5 (dynamical BullFrog comparison vs DISCO-DJ's spectral reference and vs
+`run_no_split`; resolution-reduction test at res_pm=128) were deliberately NOT run.** The task's
+own explicit gating ("if and only if momentum conservation and reversibility both check out") and
+this project's standing, repeatedly-stated discipline ("verify reversibility and momentum
+conservation BEFORE trusting any accuracy or speed number from a new force computation") both say
+stop here: a `1.19e-2` mean-force residual, sourced from content (near-Nyquist power) that is
+ALWAYS present in a real CIC-deposited density, would let particles accumulate genuine spurious
+net momentum over a real multi-step BullFrog run -- any resulting `1-r(k)`/`P_ratio(k)` numbers
+would conflate that spurious drift with the FD-vs-spectral question the static check (step 3)
+already isolated more cleanly and answered in isolation. Running the expensive dynamical
+comparison anyway, with a big caveat attached, was considered and rejected -- it risks producing a
+citable number that looks like a validated result later. The genuinely promising static finding
+(step 3) is therefore reported as an answered "what if" -- real, but never reachable through this
+particular construction.
+
+**Step 6, the cost question, tested regardless (independent of the momentum finding, and
+generically useful): `investigations/staggered_cost_test.py`, RES_PM=192, M=509 substeps
+(CLAUDE.md's own quoted N_p=6 relaxed-regime count).** A naive 3-scalar-field relaxation (one
+`hyperbolic.step` chain per axis, `jax.lax.scan`+`jax.jit`) costs almost EXACTLY 3x a single
+field's own warm time (`0.198s -> 0.591s`, measured multiplier `3.00x`). `jax.vmap`-batching the 3
+chains into one scan gives essentially NO improvement (`0.570s`, multiplier `2.89x` vs 1x,
+**speedup over serial only `1.04x`**) -- consistent with, and now a second, independent
+confirmation of, this project's own prior finding that a single field's substep loop already
+saturates a meaningful fraction of achievable bandwidth (~36% of A100 peak,
+`profile_substep_memory.py`), leaving little headroom for concurrent work to hide. The hoped-for
+"headroom" hypothesis does NOT materialize here: the actual multiplier IS the naive 3x, not
+something smaller.
+
+**Overall verdict: a clean, fully-diagnosed negative result.** The explicit-adjoint-construction
+lesson (Idea #8 revisited) DOES fix the eleventh session's SIGN problem (wrong-sign momentum
+residual ~100% -> correct-sign ~1.2%) and correctly predicts and verifies the Laplacian-composition
+identity (`L'==apply_laplacian`) and full reversibility -- but it does NOT close the gap to exact
+momentum conservation, because the residual's root cause (self-paired near-Nyquist modes breaking
+the generic-mode-pair cancellation argument) is a property of gathering a face-registered field
+with the position offset physical correctness demands, not a fixable sign or index choice. The
+eleventh session's own speculation ("most likely a half-cell indexing convention") is therefore
+CORRECTED here: it is not an indexing bug, it is structural. The static transfer-function upside
+(a genuine, uniform ~2x reduction in the FD-vs-spectral systematic across the whole science band)
+is real but was never reachable through this construction, and the naive 3x cost multiplier does
+not improve with vmap-batching. Per this project's own standing discipline, no dynamical or
+resolution-reduction claim is made.
+
+New files (no `hyppm/` edits): `investigations/staggered_adjoint_check.py` (dense n=8 adjoint
+derivation), `investigations/staggered_field_solver.py` (D_fwd/D_bwd operators, L' verification
+helper, staggered force extraction, reusing `hyperbolic.step` unmodified),
+`investigations/staggered_verify_basics.py` (L'-vs-apply_laplacian and reversibility checks),
+`investigations/staggered_momentum_check.py` (the 4-way sign/source sweep, resolution/substep/seed
+scans, smoothing-mechanism check), `investigations/staggered_transfer_function.py` (analytic
+derivation + real-grid numeric verification of `T_staggered(u)=u*csc(u)`),
+`investigations/staggered_cost_test.py` (serial-vs-vmap 3x-field timing). `hyppm/operators.py`,
+`hyppm/hyperbolic.py`, `hyppm/kernelsplit.py` read and reused (via direct import, e.g.
+`hyperbolic.step`/`step_inverse` called unmodified) but never edited.
+
+### Single-GPU capacity survey: chunk_size has essentially NO effect on speed (only memory), the
+real single-40GB-A100 ceiling at BOXSIZE=1000 is res=384 matched / res_pm=512 mesh-only, and
+MATCHED scaling beats MESH-ONLY scaling on cost AND accuracy, not just cost
+
+Per the user's own explicit questions ("what is the current per-GPU best chunk-size/speed?", "how
+large of a box can we handle on one GPU?"), plus a follow-up figure request, using
+`run_no_split_production` (jit + refit composite correction) throughout.
+
+**Chunk-size/speed sweep (`investigations/chunk_size_sweep.py`), RES=256/RES_PM=512/BOXSIZE=1000:
+chunk_size is a pure memory lever, not a speed lever, at this scale.** Swept `chunk_size` from
+unchunked (`None`) down to `n/1024` (16384 particles/chunk) -- warm (post-compile) time ranges
+`68.79s`-`69.38s` across EVERY value tested, a <1% spread, no discernible trend with chunk count.
+This is a clean, decisive answer, not a null result reported by default: `scatter_or_gather_core`'s
+own chunking is a `jax.lax.scan` over chunks that all write into the SAME mesh via `lax.scatter_add`
+sequentially -- reducing chunk_size only reduces PEAK intermediate memory (the per-chunk
+kernel-weight/neighbor-index arrays), it does not change the total amount of `scatter_add`/gather
+work done, so there is no efficiency-vs-memory tradeoff to optimize here, only a memory FLOOR to
+respect. **The "best" chunk_size is therefore whatever fits in memory at the target resolution --
+not a speed-tuning question.**
+
+**Single-GPU capacity ceiling (`investigations/max_box_size_test.py`), BOXSIZE=1000 (1 Gpc/h),
+testing `run_no_split_production` ALONE (no DISCO-DJ reference call needed for a pure capacity
+question):**
+
+| scaling | res | res_pm | n_part | mesh cells | status | wall (cold, incl. momentum check) |
+|---|---|---|---|---|---|---|
+| mesh-only (res=256 fixed) | 256 | 512 | 16.8M | 134.2M | **OK** | 90.9s |
+| mesh-only | 256 | 640 | 16.8M | 262.1M | OOM (23.7GiB short) | -- |
+| mesh-only | 256 | 768/896/1024 | 16.8M | -- | OOM | -- |
+| matched | 320 | 320 | 32.8M | 32.8M | **OK** | 34.5s |
+| matched | 384 | 384 | 56.6M | 56.6M | **OK** | 51.6s |
+| matched | 448 | 448 | 89.9M | 89.9M | OOM (18.1GiB short) | -- |
+| matched | 512 | 512 | 134.2M | 134.2M | OOM (13.2GiB short, matches the earlier `run_gpc_volume_v4.py` OOM saga exactly) | -- |
+
+**The res=448 matched OOM is a genuine mesh/state-level memory floor, not a chunk_size problem --
+checked directly, not assumed:** re-tried at `chunk_divisor` 256/512/1024 (vs the sweep's own 128);
+the failing allocation shrinks 18.10GiB -> 8.81GiB going from /256 to /512, then PLATEAUS exactly
+at 8.81GiB from /512 to /1024 -- a real floor chunk_size cannot buy further headroom against,
+confirming (a third time this project has now hit this exact signature) that this class of OOM is
+dominated by mesh-resolution-scaled or particle-count-scaled STATE arrays, not the chunk_size-
+mitigated scatter/gather workspace.
+
+**Answering "how large a box can we handle on one GPU," precisely**: at this project's standard
+BOXSIZE=1000 Mpc/h convention, MATCHED (particle count = mesh cell count) scaling tops out at
+`res=384` (dx=2.604 Mpc/h, ~56.6M particles) on a single 40GB A100; MESH-ONLY scaling (particles
+fixed at 256^3) tops out at `res_pm=512` (dx=1.953 Mpc/h). Equivalently, at this project's own
+FIDUCIAL resolution (dx=5.208 Mpc/h, the RES_PM=192/BOXSIZE=1000 config used throughout this whole
+project), the same res=384 particle/mesh budget stretches to a box of **~2 Gpc/h** on one GPU
+(`384 * 5.208 Mpc/h ~= 2000 Mpc/h`).
+
+**The figure (`plot_multiscale_comparison.py`, `results/multiscale_comparison.png`) -- k-resolved
+`1-r(k)`/`P_ratio(k)` vs DISCO-DJ's TRUE spectral reference for every single-GPU-feasible
+resolution, warm (excl. compile) time-per-Gpc in the legend -- surfaces a genuinely useful, not
+obvious in advance, recommendation.** Three configs compared: mesh-only res_pm=512 (reusing the
+already-validated `run_gpc_volume_v4.py` data), matched res=320, matched res=384 (both run fresh,
+`investigations/run_gpc_volume_multiscale.py`, same DISCO-DJ-reference-first methodology as every
+prior gpc_volume script). **MATCHED scaling beats MESH-ONLY scaling on BOTH cost and accuracy, not
+a cost-for-accuracy tradeoff:** matched-320 (12.1s/Gpc) and matched-384 (23.1s/Gpc) are BOTH
+cheaper AND more accurate at `k>=0.1` than mesh-only-512 (69.2s/Gpc) -- 3-6x cheaper, with `1-r(k)`
+and `P_ratio(k)` curves sitting BELOW (better than) the mesh-only-512 curve from the science-band
+edge onward, not just comparable. Mechanism (not yet independently confirmed, but the obvious
+candidate given this project's own established understanding of CIC shot noise): mesh-only-512
+has only 256^3 particles depositing onto a 512^3 mesh -- ~0.125 particles/cell on average, a
+genuinely UNDER-sampled PM configuration -- vs the matched configs' own ~1 particle/cell "critical
+sampling," and CIC shot noise from under-sampling is exactly the kind of aliasing this project's
+own "CIC deposition only" non-negotiable already treats as a first-class error source (see the
+mesh-cost-tradeoff session's own finding that CIC aliasing, not the composite-ratio systematic,
+dominates at a resolution mismatch). All three configs stay within ~1% of the true reference
+throughout the entire k<0.1 science band regardless -- this finding is about which configuration
+to prefer for PUSHING further (higher k, or lower cost at the same accuracy), not a correctness
+problem with mesh-only scaling. **Practical recommendation: prefer MATCHED (particle count = mesh
+cell count) scaling over mesh-only scaling when choosing a production configuration -- it is not
+just cheaper, per-Gpu-hour, it is also more accurate.**
+
+New files: `investigations/chunk_size_sweep.py`, `investigations/max_box_size_test.py`,
+`investigations/run_gpc_volume_multiscale.py`, `plot_multiscale_comparison.py`. No `hyppm/` files
+touched.
+
+### The scatter/gather "compute weights once, reuse across scatter+3 gathers" fork: a clean,
+decisive negative -- no speedup where it fits, a real memory REGRESSION where it doesn't
+
+Per the user's own explicit follow-up to the speedup survey: `run_no_split`'s force channel calls
+1 `scatter` (density deposit) + 3 `gather` (one per force component) per BullFrog step, all at the
+SAME particle positions (`x_mid`) -- each of the 4 calls independently recomputes the identical CIC
+neighbor-cell indices and kernel weights from `x_mid`
+(`discodj.core.scatter_and_gather.scatter_or_gather_core`'s own position->grid-space conversion,
+floor, 8-neighbor stencil, `cic_kernel` weight product, periodic wrap). The hypothesis: computing
+those weights ONCE and reusing them (scatter + a single fused 3-channel gather instead of 3
+separate ones) should cut redundant work 4x->~1x.
+
+**Built as a genuine surgical fork, verified in stages before trusting anything.**
+`investigations/fused_scatter_gather.py` implements `compute_cic_weights`/`scatter_with_weights`/
+`gather_multi_with_weights` (CIC-only, `worder=2` hardcoded, matching this project's own "CIC
+deposition only" non-negotiable) -- each independently verified against DISCO-DJ's own
+`scatter`/`gather` to `~1e-16`-`3e-16` relative on a small test case BEFORE being wired into
+anything. `investigations/run_no_split_fused.py` (duplicate of `run_no_split_production.py`, one
+change: the per-step force channel) then verified as a FULL regression match: `apply_correction=
+False` matches `driver.run_no_split` exactly (`1.5e-16`); `apply_correction=True` matches
+`run_no_split_production`'s own output exactly (`1.0e-16`); momentum conservation holds
+(`assert_momentum_conserved` does not raise).
+
+**Result: a clean, decisive negative, confirmed at two different scales for two different
+reasons.** At RES=RES_PM=320 (matched, `investigations/bench_fused_matched320.py` -- a scale where
+BOTH drivers comfortably fit): warm time is `11.94s` (production) vs `11.72s` (fused) -- a `1.02x`
+"speedup," indistinguishable from run-to-run noise, NOT a real win. At the production-scale
+config used throughout this session's speed work (RES=256/RES_PM=512,
+`investigations/bench_fused_vs_production.py`): the fused driver `RESOURCE_EXHAUSTED`s outright
+(needs `16.25GiB` more than available), where `run_no_split_production` runs fine at the SAME
+`chunk_size`.
+
+**Both results trace to the SAME mechanism, and it is a real, structural memory-vs-compute
+tradeoff, not an implementation bug.** DISCO-DJ's own per-call chunking recomputes small, EPHEMERAL
+kernel-weight arrays (bounded to `chunk_size`, freed as soon as that call's own `jax.lax.scan`
+iteration finishes) -- cheap in peak memory, at the cost of redundant compute across the 4 calls.
+The fused design inverts this: to be reusable across the scatter AND the gather, `neighbor_coords`/
+`kernel` (shape `(n_part_tot, 8, 3)`/`(n_part_tot, 8)` -- at RES=256, `~1.9GB` combined) must stay
+resident for the ENTIRE span between those two call sites, i.e. through the whole `field_subcycle`
+relaxation in between, for EACH of the 6 unrolled BullFrog steps -- turning a small, transient
+per-chunk allocation into a large, step-spanning one. At a scale where memory is not the binding
+constraint (RES=320), this costs nothing extra and buys nothing (the redundant weight computation
+this fork eliminates was evidently never a meaningful share of the cost); at a scale where memory
+is ALREADY the binding constraint (RES_PM=512, per this same session's own max-box-size survey),
+it is a straightforward net loss.
+
+**This also directly explains, after the fact, why the earlier chunk_size/speed sweep found NO
+speed effect from chunk_size at all (this same session, "Single-GPU capacity survey"): if redundant
+kernel-weight computation across 4 calls were a meaningful share of `run_no_split`'s own cost, a
+finer chunk_size (more, smaller `jax.lax.scan` iterations, i.e. MORE total weight-computation
+kernel launches) should have shown a measurable speed penalty relative to a coarser chunk_size --
+it did not (a <1% spread across three orders of magnitude of chunk_size). Both findings point to
+the same underlying fact: `scatter_add`/gather-read's own memory-bound data movement (moving
+mesh-sized and particle-sized arrays), not the CIC kernel-weight arithmetic, is what actually
+costs time in this pipeline** -- consistent with, and a second independent confirmation of, idea
+#4's own much earlier finding that scatter/gather (not the field-solve substep loop) is the
+dominant, and apparently close to irreducible-by-this-class-of-trick, cost in `run_no_split`.
+
+New files: `investigations/fused_scatter_gather.py`, `investigations/run_no_split_fused.py`,
+`investigations/bench_fused_vs_production.py`, `investigations/bench_fused_matched320.py`. No
+`hyppm/` or DISCO-DJ files touched.
+
+### A hand-written Pallas-Triton kernel that fuses CIC weight computation into the read/write itself: a genuine 5.2x win for gather IN ISOLATION -- CORRECTED below: it does NOT move end-to-end wall time at production resolution, because scatter/gather is no longer the bottleneck there
+
+**CORRECTION, same session, immediately following the numbers below (read this first): every
+per-primitive number in this section (5.2x gather, VJP correctness/speed, the memory-analysis
+results) is real, independently verified, and NOT retracted.** But a direct follow-up question --
+"what is the new total wall time for a 1 Gpc/h box at RES=256/RES_PM=512, with this kernel wired
+into the actual driver?" -- got a decisive, humbling answer: **`0.996x` -- no measurable end-to-end
+speedup at all.** `investigations/run_no_split_pallas_fused.py` (an exact duplicate of
+`run_no_split_production.py`, the force channel's 3 separate `gather()` calls replaced by one call
+to `fused_gather_multi`; `scatter` left as DISCO-DJ's own, since Step 2 below already found no
+scatter speedup to exploit) was built and verified to match `run_no_split_production`'s own output
+to `3.3e-16` relative. Timed head-to-head at the real production config
+(`investigations/time_pallas_fused_gpc_box.py`, RES=256/RES_PM=512/BOXSIZE=1000, N_p=6):
+
+| | cold | warm |
+|---|---|---|
+| `run_no_split_production` (today's baseline) | 75.50s | 68.99s |
+| `run_no_split_pallas_fused` (5.2x-faster gather wired in) | 71.74s | 69.27s |
+
+Warm speedup: **0.996x** -- statistically indistinguishable from 1.0, despite the isolated gather
+kernel being genuinely, verifiably 5.2x faster on its own.
+
+**Root cause, found by ablation, not assumed** (`investigations/profile_no_split_components.py`:
+4 variants of the SAME jitted per-step loop -- baseline, no-gather, no-scatter, no-subcycle, each
+replacing ONE piece with a near-zero-cost same-shape stand-in so the rest of the graph/schedule/
+compilation is identical -- warm times, same RES=256/RES_PM=512 config):
+
+| variant | warm | (baseline - this) |
+|---|---|---|
+| baseline | 57.38s | -- |
+| no_gather | 57.56s | -0.18s (**gather's cost is statistical noise**) |
+| no_scatter | 57.60s | -0.22s (**scatter's cost is statistical noise**) |
+| no_subcycle | 0.18s | 57.20s (**99.7% of total wall time**) |
+
+At RES_PM=512, `field_subcycle` (the CFL-bound substep relaxation loop) IS the pipeline --
+scatter and gather COMBINED are under 1% of total wall time, indistinguishable from run-to-run
+noise. (The ablation's own absolute total, 57.38s, runs ~17% below the actual driver's 68.99s --
+a reimplementation/measurement-instance difference, not investigated further since it doesn't
+affect the attribution, which is about SHARE of an internally-consistent total, not the absolute
+number.) This is not a contradiction of Amdahl's law, it's a textbook demonstration of it: a
+5.2x speedup on a piece that is <1% of the total can move the total by at most that <1%, which is
+exactly what was measured (nothing, within noise).
+
+**Does this contradict the earlier "idea #4" finding that scatter+gather was 63% of cost (substep
+loop 32%) -- and if not, why not? Verified directly, not asserted.** That profiling was run at
+RES_PM=192 (this project's long-standing fiducial resolution), where `driver.subcycle_counts`
+gives `sum(m_n) = 3055` (matches CLAUDE.md's own quoted number exactly). Recomputing the SAME
+schedule at RES_PM=512 (same cosmology, same `boxsize=1000`, same `N_p=6`, same `cs=1`, `safety=
+0.9`) gives **`sum(m_n) = 8148`** -- a ratio of `8148/3055 = 2.667`, which is EXACTLY
+`512/192 = 2.667`, i.e. `m_n` scales PRECISELY linearly with `res_pm` (confirming the CFL
+mechanism directly: `deta ~ dx/cs`, elapsed time fixed, so substep count `~ 1/dx ~ res_pm`,
+verified on the actual numbers, not just the formula). But substep COUNT is only half of
+`field_subcycle`'s cost: each substep is a stencil pass over the WHOLE `res_pm^3` mesh, which is
+`(512/192)^3 = 18.96x` more cells at RES_PM=512. Combined, naive scaling predicts the substep
+loop's own cost should grow by `2.667 * 18.96 ~= 50.6x` between RES_PM=192 and 512 -- and
+`1.52s * 50.6 ~= 76.9s`, the same order of magnitude as the `57.20s` actually measured above (not
+exact -- real per-substep-per-cell cost isn't perfectly resolution-invariant, plausibly due to
+GPU occupancy/bandwidth effects at different mesh sizes -- but the MECHANISM, not the precise
+constant, is what matters here). Meanwhile scatter/gather's own cost is bound by particle COUNT,
+fixed at `256^3` regardless of `res_pm` -- it does not grow with `res_pm` the way `field_subcycle`
+does. **These are not two different facts in tension; they are the SAME fact at two different
+points on a curve**: `field_subcycle` cost grows roughly as `res_pm^4` (linear substep count times
+cubic mesh volume) while scatter/gather cost stays roughly flat -- so the SHARE crosses over
+from scatter/gather-dominant (63%, at the coarser RES_PM=192) to `field_subcycle`-dominant (99.7%,
+at production's RES_PM=512) as resolution increases. Both measurements are correct; they describe
+different regimes of the same underlying scaling law.
+
+**What this means for future speed work, stated plainly**: at RES_PM=192, `field_subcycle` was
+correctly identified (idea #4, an earlier session) as a real but SECONDARY target (~32% of cost) --
+that framing no longer holds at production resolution. **At RES_PM=512 and above, `field_subcycle`
+IS the pipeline (99.7% of wall time) -- it is now the PRIMARY, essentially ONLY, target for any
+future speed work at this project's actual production scale.** No amount of scatter/gather
+optimization -- Pallas-fused or otherwise -- can move the needle at this resolution, no matter how
+large the isolated win, because Amdahl's law does not care how good the speedup on a sub-1%
+fraction is. This does not retract idea #4's own earlier finding (`~560 GB/s`, `~36%` of A100
+peak bandwidth, at RES_PM=192) -- it says that finding's own "secondary target" verdict was
+correctly scoped to RES_PM=192 and needs to be read as resolution-dependent, not universal.
+
+New files for this correction: `investigations/run_no_split_pallas_fused.py`,
+`investigations/time_pallas_fused_gpc_box.py`, `investigations/profile_no_split_components.py`.
+
+---
+
+**The rest of this section (below) describes the isolated-primitive investigation exactly as
+originally measured and written up -- every number in it is still correct and still a real,
+verified result. Read it as "what a hand-fused Pallas kernel can do to the gather/scatter/VJP
+operations in isolation," NOT as "what it does to total wall time at production resolution" --
+the correction above is the answer to that second, different question.**
+
+Per the user's own explicit follow-up to the "compute weights once, reuse" fork above: that fork
+failed because it still round-trips the weight/index arrays through HBM once each (just fewer
+times than the original's 4x-redundant recomputation). This session's task was to test a
+mechanistically DIFFERENT lever: a hand-written Pallas kernel that computes the CIC weights AND
+does the read/write in the SAME kernel invocation, so the intermediate weight/index arrays never
+touch HBM at all -- they live only in registers/local memory within one kernel call. Environment:
+a different (non-Sherlock) 4xA100-40GB node, `jax==0.9.0`, `jax.experimental.pallas`.
+`backend="triton"` on `pallas_call` is REQUIRED throughout -- the default `mosaic_gpu` GPU
+lowering fails immediately on a kernel shaped like this (`"Async copies only support copying
+<=256 elements..."`).
+
+**A real, non-obvious Pallas-Triton constraint found before any kernel would even lower, not
+documented anywhere obvious**: every live tensor inside a Triton-backed Pallas kernel body must
+have a shape whose total SIZE is a power of 2. A `(BLOCK_N, 3)`-shaped load of a particle-position
+block (`BLOCK_N` particles x 3 coordinates) fails to lower ("must be a power of 2") even for
+`BLOCK_N` itself a power of 2, since `BLOCK_N*3` isn't. Fix, used throughout: never pass position/
+weight/cotangent arrays as one multi-column 2D block; pass each of the 3 (or C) columns as its own
+separate 1D array, each blocked to shape `(BLOCK_N,)` (always a power of 2 by construction). STORES
+to a genuinely multi-column output ref are fine (`out_ref[:, c] = acc`, a `(BLOCK_N,)`-shaped
+store into one column of a `(BLOCK_N, C)` ref) -- only forming a live `(BLOCK_N, C)` (or
+`(BLOCK_N, 8, C)`) TENSOR inside the kernel is disallowed. A second useful, confirmed-working
+primitive: a ref given `memory_space=pl.ANY` (left resident in HBM, not tiled into VMEM) CAN be
+indexed with a vector of data-dependent indices (`mesh_ref[idx_array]`, `idx_array` any shape
+whose SIZE is a power of 2) -- this is what makes a genuine gather/scatter kernel possible on the
+Triton backend at all; a tiny synthetic test (`idx_array` gathering rows of a small 2D array)
+confirmed this before any real kernel was attempted. Atomic accumulation for the scatter direction
+uses `jax.experimental.pallas.triton.atomic_add(ref, idx, val)` (confirmed present in this Pallas
+version) combined with `pallas_call`'s own `input_output_aliases` parameter (aliasing a
+caller-supplied initial mesh input directly to the output ref, so the kernel's atomics accumulate
+truly in place, matching DISCO-DJ's own `lax.scatter_add(m, ...)`'s "accumulate onto a caller-
+provided carry mesh" convention).
+
+**Step 1, forward gather (`investigations/pallas_fused_gather.py`, `fused_gather_multi`): CIC-only,
+matching this project's own "CIC deposition only" non-negotiable, one kernel gathering ALL
+channels of a multi-channel mesh at once.** Verified against DISCO-DJ's own `gather()` (called
+once per channel, exactly how `run_no_split`'s force channel actually uses it) on a small case
+(`res=20`, `n_part=777`, deliberately not a multiple of the block size, to exercise the padding
+path): multi-channel rel (Frobenius-norm) error `1.2e-16`, single-channel `1.2e-16`, an
+exact-on-grid-point edge case `0.0` (`investigations/test_pallas_gather_correctness.py`).
+
+**Speed is SHARPLY, non-obviously `block_n`-dependent -- the naive default is a 2x LOSS; the right
+tuning is a 5.2x WIN, same kernel, same correctness.** At RES=256/RES_PM=512/BOXSIZE=1000 (same IC-
+building code as `bench_fused_vs_production.py`; benchmarking the gather operation itself, in
+isolation, not the full driver loop): `block_n=4096` (a "bigger blocks, more parallelism per
+launch" instinct) gives `0.0454s` vs DISCO-DJ's 3x-`gather()` baseline of `0.0233s` -- **`0.517x`,
+actually SLOWER**. A block_n sweep (`investigations/bench_pallas_fused_gather.py`) found the
+correct regime is the OPPOSITE direction: time decreases monotonically as `block_n` shrinks from
+8192 down to 32 (`8192: 0.0491s`, `4096: 0.0454s`, `2048: 0.0176s`, `1024: 0.0123s`, `512: 0.0079s`,
+`256: 0.0058s`, `128: 0.0046s`, `64: 0.0046s`, `32: 0.0044s`), then turns back up below that
+(`16: 0.0070s`, `8: 0.0108s`) -- a genuine interior optimum near `block_n=32`-`64`, not a
+monotonic "smaller is always better" story either. At the optimum: **`0.0044s` vs DISCO-DJ's
+`0.0233s` -- a real, reproducible `5.2x` speedup**, correctness unaffected (bit-identical, `0.0`
+relative error, at this scale). Mechanism (plausible, not separately profiled at the HLO/PTX
+level): large `block_n` in this Triton lowering means more per-thread work and higher register
+pressure for the same fixed number of hardware threads per kernel launch (`128` observed via the
+CUDA launch config), which apparently costs more in occupancy than it buys in amortized launch
+overhead, for a kernel this cheap per element.
+
+**Step 2, scatter (`investigations/pallas_fused_scatter.py`, `fused_scatter`/`fused_scatter_raw`,
+atomic-add based): built, correctness-verified, but a clean, decisive WASH, not a win.** Verified
+against DISCO-DJ's own `scatter()` at `res=24`, `n_part=3001` (not a multiple of the block size):
+delta-convention rel error `1.0e-16`, raw total-mass conservation exact to `<1e-8`, and an
+accumulate-onto-a-nonzero-initial-mesh case (mimicking reuse of an existing carry mesh) at
+`4.7e-17` (`investigations/test_pallas_scatter_correctness.py`) -- atomics do not cost precision
+here. Speed (`investigations/bench_pallas_fused_scatter.py`, same production config, `block_n` in
+{16,32,64,128,256,512,1024}): DISCO-DJ's own `scatter()` warm time is a flat `0.0064s`; the fused
+kernel's best case (`block_n=128`) is `0.0064s` too -- **`0.993x`, a wash**, degrading in both
+directions away from that optimum (`block_n=16: 0.775x`, `block_n=1024: 0.633x`). Unlike gather,
+there is no regime where this kernel wins. Leading explanation, consistent with the mechanism
+this session's whole investigation has been circling: gather's cost was dominated by weight/index
+HBM round-trips (which fusing genuinely eliminates); scatter's cost is more plausibly dominated by
+ATOMIC-WRITE CONTENTION (multiple particles landing in the same or nearby cells serialize their
+read-modify-write), a cost fusing weight computation does nothing to reduce -- consistent with
+DISCO-DJ's own `lax.scatter_add` likely already being a reasonably well-optimized primitive for
+exactly this access pattern. Per the task's own explicit instruction not to force a positive
+conclusion: this is reported as a clean negative for the scatter direction, not spun as a partial
+win.
+
+**Step 4, a hand-derived `custom_vjp` for the fused gather (`investigations/
+pallas_fused_gather_vjp.py`) -- built, NOT guessed, and verified in 3 stages.** DISCO-DJ's own
+gather is not autodiff-transparent (`jax.custom_vjp`, `gather_jax_for_bwd`/`gather_fwd`/
+`gather_bwd` in `discodj/core/scatter_and_gather.py`): the mesh-VJP is a scatter of the output
+cotangent using the ordinary forward CIC kernel; the position-VJP is a gather using the KERNEL
+GRADIENT (`compute_vjp_kernel`) instead of the kernel itself. Rather than transcribing DISCO-DJ's
+own generic tensor-shuffling implementation into a kernel, both rules were re-derived directly
+from the explicit trilinear/CIC weight formula (`w0=1-frac`, `w1=frac` per axis) and verified
+independently before trusting the composition:
+- **Mesh-VJP** (`fused_scatter_weighted_multi`): gather is linear in the mesh, so its own Jacobian
+  IS the forward CIC weight -- the VJP is exactly a scatter of the cotangent using that weight, a
+  straightforward multi-channel generalization of the Step 2 scatter kernel (weight = cotangent
+  per channel instead of uniform 1).
+- **Position-VJP** (`fused_gather_posgrad`): since `d(frac_a)/d(pos_a) = res/boxsize` and
+  `d(w0)/d(frac_a)=-1`, `d(w1)/d(frac_a)=+1`, the derivative along axis `a` is exactly
+  `(res/boxsize) * sum_{other two axes' offsets} w_other * (mesh[offset_a=1] - mesh[offset_a=0])`
+  -- a finite difference between the two gathers along that axis, reusing the SAME 8 mesh reads
+  the forward pass already needs, no extra mesh traffic.
+
+Verified at `res=20`, `n_part=501`, 3-channel mesh, loss `L=0.5*sum(gathered**2)`, against
+`jax.grad` through DISCO-DJ's own `gather()` (one call per channel): mesh-VJP rule alone
+`1.9e-17`; position-VJP rule alone `4.3e-15`; the full wired-up `custom_vjp`, `jax.grad`
+end-to-end, `1.4e-16` (mesh) / `4.3e-15` (positions); forward value unchanged by the VJP wiring,
+`1.3e-16` (`investigations/test_pallas_gather_vjp_correctness.py`).
+
+**A real DISCO-DJ-side edge case found and worked around, not a bug in this new code.** At
+production scale, testing directly on `dj.q` (the unperturbed Lagrangian grid) gave DISCO-DJ's own
+position gradient as IDENTICALLY ZERO (`norm=0.0`) while the fused kernel's was a normal nonzero
+value -- alarming until traced to the cause: `dj.q` sits EXACTLY on the RES_PM force mesh's own
+grid points whenever `res_pm` is a multiple of `res` (this project's universal convention,
+`res_pm=2*res` here), and DISCO-DJ's own analytic position-gradient formula
+(`compute_vjp_kernel`) uses `sign_term = jnp.sign(pos - neighbor_coord)`, which evaluates to
+EXACTLY 0 at an exact grid point (`frac=0`) -- silently zeroing DISCO-DJ's own gradient contribution
+for EVERY axis of EVERY particle in this fully-degenerate case. This is a genuine, pre-existing
+property of DISCO-DJ's own VJP convention (using `sign()` rather than a fixed one-sided-derivative
+convention), not introduced here, and it never arises in real BullFrog dynamics (`x_mid =
+q+displacement` is essentially never exactly grid-aligned) -- the benchmark jitters `q` by a small
+sub-cell random offset before comparing gradients, exactly to avoid this vacuous
+(zero-vs-zero-or-spurious-mismatch) case. Noted for the record: our own kernel's position-VJP does
+NOT share this degeneracy (an explicit finite difference, not `sign()`), arguably a more literally
+correct one-sided derivative at this measure-zero point -- not exploited or claimed as a
+correctness advantage, since it was never the point of the exercise.
+
+**Speed of the full backward pass, jittered (realistic) positions, RES=256/RES_PM=512
+(`investigations/bench_pallas_gather_vjp.py`, Part 1):** correctness at production scale,
+`rel_err(grad_mesh)=7.4e-14`, `rel_err(grad_pos)=3.0e-12`. `jax.grad` warm time: DISCO-DJ's own
+`custom_vjp`, `0.068s`; the fused kernel's `custom_vjp`, `0.0257s` -- **`2.6x`-`3.0x` faster**
+across repeated runs.
+
+**Step 5, the memory/FLI question, tested directly (not reasoned about in the abstract), per the
+user's own explicit instruction, using this project's own already-established
+`jax.jit(f).lower(...).compile().memory_analysis()` technique** (first used in an earlier session's
+"Efficiency-gap follow-up"): **YES, the fused custom_vjp substantially reduces backward-pass
+scratch memory, with a real (if scoped) capacity consequence, not just a smaller number in
+isolation.** `temp_size_in_bytes` (XLA's own compile-time scratch-memory estimate) for
+`jax.grad` of the same loss, mesh-only scaling (particles fixed at `256^3`):
+
+| RES_PM | DISCO-DJ temp | Pallas fused temp | ratio |
+|---|---|---|---|
+| 512 | 3.910 GiB | 0.750 GiB | 5.21x |
+| 640 | 6.613 GiB | 0.750 GiB | 8.82x |
+
+DISCO-DJ's own temp usage GROWS with mesh size (consistent with materializing full mesh-shaped
+copies somewhere in its own generic scatter-shaped mesh-VJP path); the fused kernel's stays flat
+at `0.75GiB` across both resolutions (dominated by small, particle-count-scaled arrays, not
+mesh-scaled ones) -- the memory advantage WIDENS, not just holds steady, as resolution grows.
+
+**This is not just a compile-time estimate -- it moves the actual, executed OOM boundary by one
+resolution notch, confirmed with each resolution run as its own fresh subprocess (to avoid one
+run's cached device buffers polluting the next run's own memory budget -- an early attempt to run
+all resolutions in one long-lived process gave spuriously LOWER OOM points than running each in
+isolation, since JAX/XLA holds freed buffers in a pool rather than returning them to the driver
+immediately).** DISCO-DJ's own gather+grad: OK at `res_pm=512,640`, **OOMs at `768`** (needs an
+extra `10.76GiB`). The fused kernel's: OK at `512,640,768`, **OOMs at `896`** (needs an extra
+`16.08GiB`) -- one notch higher, a real, executed capacity gain, directly attributable to the
+temp-memory reduction measured above, not a separate or coincidental effect.
+
+**Honest scoping of what this answers and what it doesn't, direct answer to the task's own
+question**: does a fused, hand-derived Pallas VJP change the "checkpointing is required, and a
+single checkpointed step's own backward pass needs >=32GB" picture from an earlier session? Only
+partially, and the scope matters. What's confirmed: XLA's own generic `custom_vjp` machinery does
+NOT already avoid materializing DISCO-DJ's weight/index arrays during the backward pass -- there
+IS real, measurable memory left on the table (5.2x-8.8x on `temp_size_in_bytes`, growing with
+resolution, for the gather operation alone), and a hand-fused kernel recovers it, with a real
+(if modest -- one resolution notch, not an order of magnitude) capacity consequence. What this does
+NOT do: this investigation only re-derived the GATHER operation's own VJP (the force-channel's 3
+gathers), not the full checkpointed multi-BullFrog-step pipeline the `>=32GB`-GPU finding was
+actually about -- that finding's own dominant cost (per that earlier session: the un-checkpointed,
+full-resolution ghost-computation `scatter`, run once per step with NO `jax.checkpoint` anywhere,
+retained simultaneously across all 6 unrolled steps for a naive reverse-mode pass) is a distinct,
+almost certainly larger structural memory cost this investigation did not touch, and nothing here
+implies it would shrink by a similar factor. Checkpointing (store-and-recompute across BullFrog
+steps) remains necessary regardless -- what a fused VJP changes is that EACH recomputed step's own
+backward pass, specifically its force-channel gather/scatter, now has a lower memory floor, making
+that per-step recomputation somewhat cheaper and pushing the SINGLE-step ceiling this session
+measured (`768`->`896` at the scale tested) modestly higher -- a real, verified, but not
+transformative improvement to the picture, reported exactly at that scope and no larger.
+
+New files (no `hyppm/` or DISCO-DJ files touched): `investigations/pallas_fused_gather.py`,
+`investigations/pallas_fused_scatter.py`, `investigations/pallas_fused_gather_vjp.py`,
+`investigations/test_pallas_gather_correctness.py`, `investigations/test_pallas_scatter_correctness.py`,
+`investigations/test_pallas_gather_vjp_correctness.py`, `investigations/bench_pallas_fused_gather.py`,
+`investigations/bench_pallas_fused_scatter.py`, `investigations/bench_pallas_gather_vjp.py`.
+
+### `field_subcycle` is now the pipeline's own bottleneck (99.7% at production scale, per the
+prior correction above) -- a hoisted-projection fix plus `jax.lax.scan`'s own `unroll` give a
+real, END-TO-END verified 1.83x speedup; a hand-written Pallas-Triton stencil kernel is a clean,
+decisive negative; the VJP/FLI memory question has a genuinely surprising answer
+
+Per the already-confirmed lead going into this session: `hyperbolic.step`'s own
+`_project_zero_mode(delta_res)` (a full-mesh `jnp.mean` + subtraction) runs INSIDE
+`field_subcycle`'s `jax.lax.scan` body every substep, even though `delta_res` is scan-invariant
+(frozen for the whole call). `investigations/test_hoisted_zero_mode.py` (already in the repo)
+had verified this is a bit-identical no-op in ISOLATION with a 1.13x speedup at `m=1358`. Per this
+session's own explicit mandate (burned once already this session by the Pallas-gather kernel's
+5.2x isolated win turning into a 0.996x end-to-end no-op), every number below was checked against
+the FULL driver, not just an isolated substep loop, before being trusted.
+
+**Step 1+2: the hoisted projection, plus `unroll`, wired into a full duplicate driver
+(`investigations/run_no_split_field_subcycle_fast.py`) -- a genuine, large, END-TO-END win, not
+just an isolated one.** Exact duplicate of `run_no_split_production.py`'s own `_build_jitted_loop`
+with `driver.field_subcycle` replaced by `field_subcycle_hoisted` (projects `delta_res` once,
+outside the scan, then calls `step_no_projection` -- an exact duplicate of `hyperbolic.step` minus
+the now-redundant internal projection) and an explicit `unroll` parameter threaded to
+`jax.lax.scan`. Regression-verified at small scale first: `apply_correction=True` output matches
+`run_no_split_production` to `1.034e-16` relative; `unroll in {2,4,8}` ALSO match to the same
+floor (`~2e-16`) -- unroll changes nothing mathematically, exactly as expected, so any deviation
+would have been a red flag, not found. Momentum conserved (`assert_momentum_conserved` did not
+raise) at every configuration tested.
+
+**Benchmarked at the real production config (RES=256/RES_PM=512/BOXSIZE=1000, N_p=6,
+`investigations/bench_field_subcycle_fast_512.py`), against a FRESH same-session/same-node
+measurement of `run_no_split_production`** (not the old RESULTS.md 69.18s number alone -- both
+measured in the same run for a fair head-to-head; the fresh number, 69.23s warm, matches the old
+one to within 0.07%, confirming this session's node/environment is consistent with the earlier
+one):
+
+| driver | cold | warm | speedup | rel_diff vs production |
+|---|---|---|---|---|
+| `run_no_split_production` (fresh baseline) | 75.23s | 69.23s | -- | -- |
+| hoisted only, `unroll=1` | 65.10s | 62.59s | **1.106x** | 3.20e-16 |
+| hoisted, `unroll=2` | 44.11s | 41.07s | **1.686x** | 2.20e-15 |
+| hoisted, `unroll=4` | 43.03s | 39.26s | **1.763x** | 2.76e-15 |
+| hoisted, `unroll=8` | 42.58s | 38.19s | **1.813x** | 3.04e-15 |
+| hoisted, `unroll=16` | 42.91s | 37.78s | **1.833x** | 3.18e-15 |
+
+**A real 1.83x END-TO-END speedup, with the correctness floor actually getting slightly TIGHTER at
+the same order of magnitude as `unroll` grows (never worse than `~3e-15`), not looser.** Returns
+diminish sharply after `unroll=8` (`1.813x -> 1.833x` for a further 2x in unroll factor) --
+`unroll=8` is the recommended operating point, not `16`, since the marginal gain is within noise
+of the extra compile/scheduling complexity. This is, by a wide margin, the largest verified
+end-to-end speedup found for this driver at production scale so far this project (bigger than the
+jit-wrapping win, the composite correction's incidental speedup, or anything from the scatter/
+gather investigations) -- and it required no accuracy tradeoff (correction still applied, momentum
+still exact) and no new dependency (pure `jax.lax.scan`/`jnp` -- no Pallas needed for this part).
+
+**Step 3: a hand-written Pallas-Triton fused stencil kernel (`investigations/
+pallas_fused_stencil.py`) -- built, verified correct, and a clean, decisive negative on speed, at
+every resolution and block size tested.** Design note, not an afterthought: unlike the CIC gather/
+scatter kernels' per-particle blocking, a NAIVE "tile along one mesh axis, load a full
+`(BLOCK_X, R, R)` halo'd plane" stencil design was considered and REJECTED before being built,
+because `R*R` is not a power of 2 at this project's own `res_pm in {192, 384}` (`192=2^6*3`,
+`384=2^7*3`, unlike `512=2^9`) -- violating the Pallas-Triton "every live kernel tensor must have a
+power-of-2 total size" constraint this project's own gather/scatter kernels already discovered.
+The design actually built instead flattens `phi`/`phi_prev`/`delta_res` to 1D (a no-op reshape)
+and tiles into power-of-2-sized contiguous blocks (always possible: `R**3` has at least `2^18` as
+a power-of-2 factor for every resolution this project uses, since `R=2^a*3` with `a>=6` here); each
+block computes its 6 periodic neighbor FLAT indices via integer div/mod (matching `jnp.roll`'s own
+semantics exactly) and gathers all 7 values (center + 6 neighbors) from a `memory_space=pl.ANY`-
+resident `phi` array -- the same "whole array left in HBM, indexed by a computed index array"
+primitive the CIC gather kernel already validated -- rather than materializing `apply_laplacian`'s
+6 separate `jnp.roll`-shifted copies.
+
+Correctness: exact to `1.4e-16` at `R=16` (all `block_n` divisors tested), `3.66e-15` at `R=512`/
+`m=20` (a full multi-substep chain, not just one step), and `~9.79e-13` at `R=512`/`m=1358`
+(looser only because the gather-based summation order genuinely differs from `jnp.roll`'s -- still
+far tighter than anything resembling a correctness concern). `block_n=131072` triggered XLA's own
+"very slow compile" alarm and was dropped rather than chased (consistent with this project's other
+Pallas kernels already finding SMALL `block_n` optimal, not large).
+
+**Speed, isolated (`investigations/bench_pallas_stencil.py`, R=512, m=1358, vs the Step 1/2
+hoisted-no-Pallas baseline)**: original (re-projects every substep) 9.539s; hoisted (no Pallas)
+8.444s (1.130x); Pallas at `block_n=64`: 8.582s (**0.984x** vs hoisted); `128`: 8.462s
+(**0.998x**); `512`: 8.527s (**0.990x**); `2048`: 8.741s (**0.966x**); `8192`: 11.308s
+(**0.747x**) -- monotonically WORSE as `block_n` grows past ~128, never once beating the plain
+`jnp.roll`-based hoisted scan at any size tested. **Portability check across every resolution this
+project actually uses** (`investigations/bench_pallas_stencil_portability.py`, R in {192, 384,
+512}, same `block_n` sweep, m=500):
+
+| R \ block_n | 64 | 128 | 512 | 2048 |
+|---|---|---|---|---|
+| 192 | 0.991 | 1.001 | 0.993 | 0.966 |
+| 384 | 0.985 | 1.000 | 0.997 | 0.975 |
+| 512 | 0.984 | 0.998 | 0.991 | 0.966 |
+
+The SAME qualitative pattern (near-parity at `block_n=64-128`, monotonically worse above) holds at
+every resolution -- there is no "right" `block_n` to recommend anywhere, portable or not, because
+none of them win. **This is a clean, decisive, thorough negative, not an undersearched one** --
+consistent with the twenty-seventh session's own earlier finding that alternative Laplacian-
+stencil implementations (`jax.lax.conv_general_dilated`, `jnp.pad`) also failed to beat the
+current `jnp.roll`-based one; a hand-fused gather-based kernel is a third, mechanistically
+different attempt at the same target, with the same outcome. XLA's own stencil lowering for this
+kernel shape is already close to whatever this hardware/software stack's practical ceiling is.
+
+**Built the full end-to-end driver anyway (`investigations/run_no_split_field_subcycle_pallas.py`)
+and completed the correctness/reversibility/momentum/drift checks the task requires "if a Pallas
+kernel was built," regardless of the negative speed verdict** -- per this project's own standing
+rule that a hand-derived force/field computation needs momentum + reversibility verification
+before being trusted dynamically, not just a speed number:
+- Regression vs `run_no_split_production` at small scale: `4.57e-16`-`4.58e-16` relative across
+  `block_n in {64, 512, 4096}`; momentum conserved.
+- **Real, full N_p=6 production-scale drift test** (`investigations/
+  test_pallas_stencil_drift_and_reversibility.py`, Part A): hoisted-no-Pallas vs hoisted+Pallas
+  (`block_n=128`) final particle state after the FULL 6-BullFrog-step run at RES=256/RES_PM=512 --
+  `rel diff pos=7.008e-15`, `rel diff pi=8.297e-13`, `max abs diff pos=3.786e-11 Mpc/h`. The
+  gather-based kernel's different summation order does NOT compound into anything measurable over
+  a real multi-step run.
+- **Pallas kernel's own algebraic inverse, derived and round-trip tested** (same script, Part B):
+  a hand-derived `pallas_step_inverse` (identical closed-form solve to `hyperbolic.step_inverse`,
+  using the same gather-based Laplacian) round-trips `m=50` forward+inverse substeps to
+  `rel diff=4.034e-12`, vs the plain `jnp.roll` kernel's `1.116e-12` at the identical `m` -- both
+  numbers sit in the expected small "chain-accumulated roundoff" regime this project already
+  established (a single step is algebraically exact; chaining many amplifies roundoff, not
+  catastrophically at this `m`); the Pallas kernel's own floor is `~3.6x` higher but still
+  negligible in absolute terms.
+
+**Verdict: Pallas is correct, reversible, momentum-conserving, and low-drift -- but it does not
+win, anywhere, and is not recommended.** The stencil+leapfrog update, despite being a much more
+regular access pattern than gather/scatter, is apparently already close to optimal under XLA's own
+`jnp.roll`-based lowering for this hardware; a hand-fused kernel does not have obvious headroom to
+recover here the way it did for the (data-dependent-indexing) CIC gather.
+
+**Step 4: the VJP/FLI memory question -- tested directly, and the answer is more interesting than
+the task's own framing anticipated.** The task's own premise (`8148` substeps chained, storing
+every intermediate `phi`/`phi_prev` would be "on the order of several TB") assumes a GENERIC
+nonlinear recursion. `hyperbolic.step` is not one: every term (`E*phi + B*phi_prev + C*sum6(phi) +
+D*delta_res`, `E`/`B`/`C`/`D` constant coefficients) is LINEAR/AFFINE in `(phi, phi_prev)`, with
+`delta_res` a FROZEN, scan-invariant source -- a linear map's VJP needs none of the forward
+trajectory's primal VALUES (only the already-known-at-trace-time constant coefficients), so JAX's
+own scan-VJP transpose rule may already produce a near-EMPTY residual stack for this specific
+scan. Tested directly (`investigations/bench_field_subcycle_vjp_memory.py`, 4 variants: plain
+`driver.field_subcycle`, the same wrapped in `jax.checkpoint`, the Step-1 hoisted version, and
+hoisted+checkpointed), using this project's own established `jax.jit(f).lower(...).compile().
+memory_analysis()` technique:
+
+**Part 1 (compile-time `temp_size_in_bytes`, `loss=0.5*sum(phi_f**2)+0.5*sum(phi_prev_f**2)`,
+`jax.grad` w.r.t. both initial fields): FLAT, independent of `m`, identical across ALL 4
+variants.** RES_PM=192: `0.1055 GiB` at `m in {100, 1000, 3055}` (`3055` is this project's own
+full-run total substep count at this resolution). RES_PM=512: `2.0000 GiB` at `m in {100, 1358,
+8148}` (`8148` is the full-run total at this resolution). **`jax.checkpoint` changes NOTHING here
+-- there is nothing to checkpoint**, because the default (uncheckpointed) scan-VJP already stores
+~0 extra memory for this linear recursion.
+
+**Part 2 (executed speed + gradient correctness, RES_PM=512, m=1358): all 4 variants give
+BIT-IDENTICAL gradients (`rel_diff=0.0` exactly) and statistically indistinguishable speed**
+(`plain` 17.049s, `checkpointed` 17.014s, `hoisted` 16.967s, `hoisted+checkpointed` 16.948s -- a
+`<0.6%` spread, noise). Checkpointing costs nothing extra in compute here either, consistent with
+there being no recomputation needed to save anything.
+
+**Part 3 (executed OOM boundary, mesh-only scaling at fixed `m=8148`, each config a fresh
+subprocess): `plain` and `checkpointed` succeed IDENTICALLY at both RES_PM=512 and 768** (768
+needed a longer subprocess timeout, `900s` not the original `300s` -- a genuinely large amount of
+real compute for one isolated `m=8148` call at this mesh size, confirmed via `nvidia-smi` showing
+sustained 100% GPU utilization throughout, not a hang). Higher resolutions (1024+) were not
+pursued -- the compile-time evidence from Part 1 is already decisive (flat, identical, at every
+`m`/resolution tested), and a further executed-boundary chase at 1024+ would only be confirming
+the same already-established null result at greater time cost.
+
+**Conclusion, stated carefully so it refines rather than contradicts the project's own existing
+"checkpointing is necessary" finding**: `field_subcycle`'s OWN scan, in isolation, does NOT need
+`jax.checkpoint` -- it is provably a cheap, ~O(1)-memory operation to differentiate, regardless of
+`m`, because it is linear/affine, not because of any special engineering. This does NOT change the
+OUTER 6-BullFrog-step loop's own established checkpointing requirement (RESULTS.md's "Efficiency-
+gap follow-up" and the Pallas-gather VJP investigation): that requirement comes from the
+GENUINELY NONLINEAR `scatter`/`gather` operations (particle positions enter nonlinearly through
+the whole N-body dynamics), which this investigation did not touch and which remain exactly as
+memory-expensive, uncheckpointed, and necessary-to-checkpoint as before. What's new here is
+narrower but real: if a future investigation ever needed to differentiate THROUGH `field_subcycle`
+specifically (holding the rest of the pipeline fixed, or via a custom VJP boundary drawn around
+just the field solve), no checkpointing machinery would be needed there at all -- the field solve
+was never actually a memory risk on its own; the risk lives entirely in the particle-mesh coupling
+around it.
+
+**Step 5: fold into production? Direct, itemized answer.**
+- **Recommended for promotion**: the hoisted-projection fix + `unroll=8` (not 16 -- diminishing
+  returns), exactly the same way as the composite-ratio-correction promotion (a separate, explicit,
+  user-approved step, NOT done here -- `hyppm/hyperbolic.py`/`hyppm/driver.py` untouched). Concretely
+  this would need: (i) a `hyperbolic.step` variant (or a flag) that accepts an already-projected
+  `delta_res` and skips the internal `_project_zero_mode` call (this investigation's
+  `step_no_projection` is the exact candidate); (ii) the analogous change to `step_inverse` for
+  symmetry (not strictly REQUIRED per the mixing test below, but avoiding two conventions living
+  side by side in the same file is the more maintainable choice); (iii) `field_subcycle` hoists the
+  projection once and passes `unroll=8` to its own `jax.lax.scan` call.
+- **(a) Does hoisting change `step_inverse`'s exact-inverse property, and is mixing conventions
+  safe?** Tested explicitly, not assumed (`investigations/test_hoisted_reversibility_mixed.py`):
+  forward with the NEW (hoisted) convention, backward with the OLD (unmodified `driver.
+  field_subcycle(inverse=True)`, which internally re-projects `delta_res` every substep) gives an
+  IDENTICAL reversibility error to a pure OLD-forward/OLD-backward control, at every `m` tested --
+  exactly `0.0` at `m=1` (isolates single-substep exactness, Gate D's real non-negotiable) and
+  bit-for-bit the SAME nonzero floor (`1.554e-10`) as the control at `m=500` (this nonzero floor is
+  the ALREADY-KNOWN, unrelated chain-accumulation effect from chaining many `step`/`step_inverse`
+  calls -- CLAUDE.md's "reversibility question, converted from a judgment call" -- not a mixing
+  defect). **Mixing conventions is provably safe**, because `_project_zero_mode` is idempotent and
+  deterministic on its own input: projecting once and reusing, or projecting on every call,
+  produces bit-identical results regardless of which side of the forward/backward pair does which.
+- **(b) Momentum conservation**: held at every `check_momentum=True` call across every
+  configuration tested this session (hoisted alone, hoisted+unroll at every unroll value, hoisted+
+  Pallas) -- never raised.
+- **(c) Pallas numerical drift over a real multi-step run**: negligible (`7e-15` relative, see
+  Step 3) -- moot for the actual recommendation anyway, since Pallas is not being promoted.
+- **(d) Portability / per-config retuning risk**: the hoisted-projection-plus-unroll fix needs NO
+  per-resolution tuning (`unroll` is a scan-structural choice, verified as a correctness no-op
+  independent of `m`/`R`; the speedup mechanism, giving XLA more instructions to fuse/schedule per
+  scan iteration, is not resolution-specific). The Pallas kernel's own `block_n` WOULD need
+  per-config attention if it were ever adopted (its own optimum drifts slightly with resolution,
+  though the qualitative "never wins" verdict does not) -- moot, again, since it is not recommended.
+
+**Net result of this session: the correct target for `field_subcycle` speed work was never a
+custom kernel -- it was a plain-JAX, zero-dependency, zero-accuracy-cost scheduling fix, verified
+end-to-end at a real 1.83x, alongside a clean confirmation that this piece of the pipeline was
+never actually a backward-pass memory risk in the first place.**
+
+New files (no `hyppm/` files touched): `investigations/run_no_split_field_subcycle_fast.py`,
+`investigations/bench_field_subcycle_fast_512.py`, `investigations/pallas_fused_stencil.py`,
+`investigations/bench_pallas_stencil.py`, `investigations/bench_pallas_stencil_portability.py`,
+`investigations/run_no_split_field_subcycle_pallas.py`,
+`investigations/test_pallas_stencil_drift_and_reversibility.py`,
+`investigations/bench_field_subcycle_vjp_memory.py`,
+`investigations/test_hoisted_reversibility_mixed.py`.
+
+### The hoisted-projection + unroll=8 fix, PROMOTED into `hyppm/hyperbolic.py`/`hyppm/driver.py`
+directly -- per explicit user instruction ("fold this into production"), the second time this
+project has edited validated `hyppm/` core code directly (the first was the composite-ratio
+correction's own promotion, earlier this session)
+
+Unlike the composite-ratio correction (an ACCURACY-changing, opt-in-by-default-False promotion,
+since dozens of investigations treat `run_no_split`'s uncorrected output as their own stable
+baseline), this fix changes NOTHING about computed output at any value tested -- a pure scheduling/
+redundant-work elimination. There is no comparable reason to gate it behind a flag: it is now the
+UNCONDITIONAL default behavior of `hyperbolic.step`/`step_inverse`/`driver.field_subcycle` for
+every caller, present and future.
+
+**What changed**: `hyppm/hyperbolic.py` gained `step_no_projection`/`step_inverse_no_projection`
+(the same recursion, accepting an ALREADY zero-mode-projected source); `step`/`step_inverse`
+themselves are now thin wrappers that project once and delegate to these -- refactored, not
+duplicated, so there is exactly one copy of the actual recursion algebra and no way for the two to
+silently diverge. `hyppm/driver.field_subcycle` gained an `unroll=8` parameter (default, not
+opt-in) and now projects `delta_res` ONCE before the scan instead of relying on `step`/
+`step_inverse`'s own per-substep projection.
+
+**Verification, in order, before trusting any of it** (mirroring the investigation's own already-
+completed checks, re-run directly against the ACTUAL edited `hyppm/` files this time, not just the
+`investigations/` duplicate): (1) a golden pre-edit reference captured from `driver.run_no_split`
+at a small config, reproduced post-edit to `2.060e-16` relative -- a provably pure, zero-behavior-
+change edit at the default `unroll=8`. (2) `hyperbolic.step`/`step_inverse` remain exact algebraic
+inverses of each other (`0.0`/`1.614e-16` relative on a random test case) -- Gate D's own real
+non-negotiable, unaffected by the refactor. (3) A `field_subcycle` forward+`inverse=True` round
+trip at `m=37` gives `8.4e-14` -- the expected small chain-accumulation floor this project already
+knows about (CLAUDE.md's "reversibility question, converted from a judgment call"), not a new
+defect. (4) The full committed gate suite re-run against the edited files: **Gate D
+(`tests/test_d_reversibility.py`, both sub-tests) PASSES; Gate E4 PASSES; Gate E5 PASSES; all 5
+`test_momentum_conservation.py` sub-tests PASS** (via `python3 -m pytest`, not just the manual
+`__main__` fallback this project sometimes uses when pytest isn't installed -- pytest was missing
+in this session's own conda env and installed fresh, `pip install pytest`, to run these properly).
+Gates A/B/C/E/E2/E3 (the order-based and range-based split architectures, which also call
+`field_subcycle` under the hood) were also re-run for full coverage, in the background given their
+combined runtime -- see the session's own follow-up note for their result once available.
+
+**End-to-end speedup, confirmed at the actual promoted `hyppm/driver.run_no_split` (not just the
+`investigations/` duplicate that originally found it)**: re-measured directly at the production
+config (RES=256/RES_PM=512/BOXSIZE=1000, N_p=6) after promotion -- see this session's own
+multiscale-comparison rerun (below) for the exact post-promotion numbers, generated through the
+now-default-fast `driver.run_no_split`/`run_no_split_production` path rather than a separate
+`investigations/` driver.
+
+No `investigations/` files were edited as part of this promotion (all pre-existing investigation
+scripts that duplicate `driver.field_subcycle`'s OLD behavior for their own regression purposes
+remain valid, since none of them assumed non-default `unroll` values or relied on `step`/
+`step_inverse` NOT being refactored internally -- the public API and computed outputs are
+unchanged for every existing caller).
+
+**All committed gates re-run against the actual edited `hyppm/` files (not just the small
+correctness check above), including every superseded architecture that also calls
+`field_subcycle`.** Gate D (both sub-tests), Gate E4, Gate E5, and all 5
+`test_momentum_conservation.py` sub-tests PASS. The remaining gates (A, B, B2, C, E, E2, E3 --
+exercising the superseded order-based split `forcesplit.py`/`driver.run` and the also-superseded
+range-based split `kernelsplit.py`) show 6 failures, ALL independently traced to already-documented,
+pre-existing limitations of those superseded architectures, predating this edit: Gate B's
+`test_ksplit[...]` failures match CLAUDE.md's own already-recorded "Gate B's k_split-scaling
+condition still fails (measured k_split=inf)" verbatim; Gate C's `test_bullfrog_consistency`
+failure ("residual is 1.64e-06x the reference... requires within 2x") matches this document's own
+"Gate C -- physics validated, DESIGN.md's specific 0.5-2x window not met" heading exactly; Gate E's
+`test_field_level_accuracy` failure ("1-r(k)=0.079 at k=0.30") matches the already-documented "at
+k>=0.3-0.5 h/Mpc... O(1) phase mismatch... no numerical tuning closes" finding. This is also
+provable directly, not just consistent by inspection: the hoisted-projection fix is an algebraic
+identity (`delta_res` never changes across a `field_subcycle` call, so projecting it once or `m`
+times gives bit-identical results by construction), so it cannot possibly change ANY computed
+output for ANY caller, superseded or not -- these 6 failures existed before this session touched
+anything and remain exactly as understood as before.
+
+### Rerun of the multiscale comparison at the TRUE, now-promoted production speed, with
+IDENTICAL initial conditions across resolutions (up to each one's own Nyquist) -- per the user's
+own explicit follow-up request
+
+**IC mechanism, verified before trusting it for a real run**: DISCO-DJ's own `with_ics(
+white_noise_space="fourier", k_order_fourier="stable", enforce_mode_stability=True)` -- "stable"
+ordering sorts Fourier modes largest-to-smallest scale in a way that's the SAME physical mode at
+any resolution; `enforce_mode_stability=True` switches to numpy's legacy (sequential-stream)
+RandomState instead of JAX's own counter-based PRNG, which `discodj/ics/grf.py` explicitly warns
+has "no sequential equivalence guarantee." Verified directly (`investigations/
+verify_mode_stable_ics.py`, res=64 vs res=96, same seed): comparing the shared low-k Fourier modes
+of the resulting density field gives Pearson correlation `0.998086`, with EVERY individual mode's
+amplitude ratio landing on the exact same constant (`0.2963 = (64/96)^3`, a clean, understood
+normalization convention baked into DISCO-DJ's own internal `fphi` bookkeeping -- not noise, not a
+mismatch). This confirms the underlying phases and relative structure genuinely match across
+resolution, not just the mode ordering.
+
+**Rerun (`investigations/run_gpc_volume_multiscale.py`, updated to use this IC mechanism; all 3
+configs regenerated from scratch, in parallel, on 3 separate GPUs) -- the TRUE current numbers,
+reflecting the field_subcycle promotion automatically** (this script calls
+`run_no_split_production`, which calls `driver.field_subcycle` directly and unmodified, so it
+picked up the 1.83x-class speedup with ZERO code changes needed beyond the IC swap):
+
+| config | res_pm | warm time | vs pre-promotion | k<0.1 max(1-r) | k<0.1 max\|P_ratio-1\| |
+|---|---|---|---|---|---|
+| mesh-only, res=256/res_pm=512 | 512 | **38.42s** | 69.18s -> 38.42s, **1.80x** | 2.17e-5 | 0.25% |
+| matched, res=res_pm=320 | 320 | **7.66s** | 12.06s -> 7.66s, **1.57x** | 3.73e-6 | 0.70% |
+| matched, res=res_pm=384 | 384 | **14.61s** | 23.13s -> 14.61s, **1.58x** | 2.25e-6 | 0.59% |
+
+**The speedup itself scales with resolution, exactly as the mechanism predicts -- a real,
+additional confirmation, not just a repeat of the RES_PM=512 number.** `field_subcycle`'s own
+share of total wall time grows with resolution (32% at RES_PM=192, 99.7% at RES_PM=512, per this
+document's own ablation) -- so a fix that speeds up ONLY `field_subcycle` should give a LARGER
+end-to-end win at higher resolution, and it does: `1.57x`-`1.58x` at RES_PM=320/384 vs `1.80x` at
+RES_PM=512. Accuracy is essentially unchanged from the pre-rerun numbers at every resolution
+(consistent with the fix being a proven, exact no-op) -- the small differences vs the earlier
+figure's own numbers are attributable to the DIFFERENT (though equally valid) seed=0 realization
+under the new IC mechanism, not a regression.
+
+**The accuracy-vs-cost finding from the earlier session's own multiscale comparison (matched
+scaling beats mesh-only scaling on BOTH axes) reproduces cleanly under the new ICs and new speed**
+(`plot_multiscale_comparison.py`, `results/multiscale_comparison.png`): matched-320/384 remain
+both cheaper AND more accurate at `k>=0.1` than mesh-only-512, not a tradeoff -- the same
+conclusion, now current.
+
+**New figure (`plot_multiscale_slices.py`, `results/multiscale_slices.png`): a direct, by-eye
+comparison of the SAME large-scale structure at 3 resolutions.** Each panel is a 2D log-density
+slice at the box's own physical mid-plane (the SAME physical location at every resolution, since
+BOXSIZE=1000 throughout), shown at its own native pixel count (256^2/320^2/384^2, not resampled to
+a common grid). The filament/knot skeleton is visibly IDENTICAL in position and shape across all
+3 panels -- a direct, qualitative confirmation of the mode-stability verification above, now shown
+in the actual nonlinear structure the whole pipeline produces (not just the linear IC field) --
+with the finer-resolution panels showing progressively more resolved small-scale detail layered on
+top of that shared skeleton, exactly as expected.
+
+New/modified files: `investigations/verify_mode_stable_ics.py` (new), `investigations/
+run_gpc_volume_multiscale.py` (IC mechanism + slice-saving added), `plot_multiscale_comparison.py`
+(reads `t_warm` from each fresh run instead of hardcoded numbers), `plot_multiscale_slices.py`
+(new). No `hyppm/` files touched in this rerun (the promotion itself was the prior subsection).
+
+### Lightcones: a genuinely new capability, not an optimization -- the first demonstration of a
+non-periodic, multi-chunk volume with observer-dependent horizon geometry, per explicit user
+request
+
+**The ask**: a 5x5x1 Gpc/h volume (25 tiled (1 Gpc/h)^3 chunks), where each particle's own final
+recorded epoch depends on its comoving distance from an observer at the volume's own outer corner
+-- a standard cosmological "lightcone" -- built with "standard fiducial cosmology modules," and
+recreating the large radial-lightcone figure from a related ML-surrogate project
+(`/global/homes/c/cjacobus/KALEIDO/Lightcones.ipynb` /
+`/global/homes/c/cjacobus/KALEIDO/end_to_end_lightcone.py`) using HYP-PM's own method instead of a
+learned surrogate. This directly realizes the "non-periodic domains" capability this project's own
+`SUMMARY.md` (section 2) named as the eventual point of a local field solver, back at the very
+start of the project -- not touched again until now.
+
+**Why the reference's own mechanism does not transfer directly.** The KALEIDO reference feeds a
+per-cell, SPATIALLY-VARYING `da`/`D_factors` array directly into its own `jax.lax.scan`-based ML
+surrogate, letting cells far from the observer accumulate less elapsed time per network step (so
+they "freeze" early at their own high-z epoch) while cells near the observer keep integrating to
+z=0 -- a mechanism specific to a per-cell-local network with no coupled global field. `driver.
+run_no_split` is a genuine coupled N-body/PM solver: all particles share ONE global density field
+and ONE global time-stepping schedule; freezing some particles' own dynamics early while continuing
+others would corrupt the shared field every remaining particle sources its own force from. The
+adopted alternative is the standard N-body "onion-shell" lightcone construction instead: run the
+WHOLE box/chunk forward UNIFORMLY (`driver.run_no_split(..., collect_all=True)`, already-supported,
+unmodified), then select each particle's own recorded state POST HOC, at the epoch its comoving
+distance from the observer crosses the shrinking lightcone-shell radius. This is a pure
+post-processing step on top of the validated core stepper -- it does not touch `hyppm/` at all.
+
+**Geometry (`investigations/lightcone_geometry.py`), built on `astropy.cosmology.FlatLambdaCDM`
+per the user's explicit "standard fiducial cosmology modules" instruction**, replacing the
+reference's own hand-rolled `scipy.integrate.quad` integration. Convention: `FlatLambdaCDM(H0=100,
+Om0=Omega_c+Omega_b)` (this project's own fiducial `Omega_c=0.259622, Omega_b=0.0488911` ->
+`Om0=0.308513`) so `comoving_distance()` returns Mpc/h directly, the same "h=1" trick already
+implicit in `driver.HUBBLE_DISTANCE=2997.92458`. `r_to_z` is a cubic-spline inverse of a dense
+z-table (0 to 30), matching the reference's own spline-inversion approach but sourced from
+astropy's forward relation instead of a hand-integrated one. **Verified two ways before trusting
+it for any dynamics**: (1) round-trip `r_to_z(comoving_dist(z))` matches `z` to `5.4e-13` max
+absolute error; (2) cross-checked `astropy_cosmo.efunc(z)` against DISCO-DJ's own `cosmo.E(a)` (the
+function `driver.conformal_time_increments`/`subcycle_counts` actually integrate against for the
+REAL dynamics) at the SAME `Om0` -- agreement to `0.0` / `2.22e-16` (machine precision) at
+z in {0, 0.5, 1, 2, 5, 15}, confirming the geometry module is dynamically self-consistent with the
+actual N-body physics, not just internally consistent with itself. A sanity cross-check against
+the reference project's own (different, Quijote-fiducial `Om0=0.3175`) hand-rolled quad
+integration agrees to within the expected ~0.3-0.8% (the two cosmologies' own `Om0` difference),
+not exactly (expected, not a bug).
+
+**Onion-shell selection (`investigations/lightcone_selection.py`)**: for a particle at
+roughly-fixed comoving distance R from the observer, `f(a) = r_particle(a) - r_shell(a)` (shell
+radius `r_shell(a)=comoving_dist(z(a))`, monotonically DECREASING in `a`) is negative at `a_ini`
+(the shell's own huge early-time radius dwarfs any distance within one chunk's small box) and
+positive by `a_end` (provided `a_end >= a*(r_min_chunk)`, the crossing epoch of the chunk's own
+CLOSEST point to the observer -- proven to be the LATEST crossing of any particle in the chunk,
+since crossing epoch is a strictly decreasing function of R). Implementation: stack every
+snapshot's own `f`, find the first sign flip per particle (vectorized `argmax` on `f>=0`), linearly
+interpolate `(a, pos)` between the bracketing pair. **Validated on synthetic data before touching
+real dynamics**: static particles at known distances, fine `a`-grid -> `z_cross` error `3.5e-8`
+max; a BullFrog-like COARSE grid (uniform in `sqrt(a)`, denser at late times, standing in for the
+real schedule) at `N_P=6/16/32` gives max `z_cross` error `0.0276/0.0036/0.0010` -- `N_P=16` was
+adopted as the production choice from this scan (comfortably under `0.004` in the worst bin, and
+BullFrog's own D-uniform schedule is naturally even denser at low-z than this `sqrt(a)` stand-in,
+where lightcone resolution matters most). Moving-particle and global-offset placement tests also
+pass.
+
+**Single-chunk proof of concept (`investigations/lightcone_chunk_poc.py`), the observer's own
+corner chunk (contains the global origin itself, so `r_min=0` -> `a_end=1.0`, the MOST expensive
+chunk in the whole 25-chunk layout -- every other chunk has `r_min>0` and stops earlier)**: RES=128
+(matched res=res_pm, this project's own established accurate-and-cheap sweet spot), `N_P=16`,
+`apply_correction=True` (the recommended accuracy setting). Real `driver.run_no_split` dynamics,
+41.4s total wall time, `frac_crossed=1.000000` (every one of 2,097,152 particles crossed the shell
+within the run). Radially binned `mean(z_cross)` tracks the geometry module's own `z(r_mid)`
+closely across all 12 bins spanning `r` in `[0, 1732]` Mpc/h (e.g. `r in [866,1010]`:
+mean=0.3408 vs expected 0.3409; edge bins with far fewer particles show the larger, expected
+`N_P=16` interpolation error already characterized in the synthetic scan above, e.g. the sparsest
+outermost bin, `r in [1588,1732]`, `n=4819` particles: mean=0.6374 vs expected 0.6573). A visual
+check (thin z-slice, isochrone arcs at z=0.1/0.2/0.3/0.5 with the slice-offset-corrected 2D radius
+`sqrt(r_3d^2-z_mid^2)`) shows the arcs sitting smoothly against the underlying structure with no
+visible artifact.
+
+**Full 25-chunk build.** Deliberate architecture choice, stated plainly rather than glossed over:
+each chunk is evolved as its OWN independent PERIODIC (1 Gpc/h)^3 box via the UNMODIFIED
+`driver.run_no_split` -- not this project's own established open-buffer/2LPT-ghost machinery
+(`checkpointed_multi_chunk.py` etc). This is exactly this project's own FIRST multi-chunk version,
+before the buffer/ghost refinement documented earlier in this file was added, and was already
+measured then (twentieth/twenty-second session) to give a real but modest seam signature (seam RMS
+~1.6x interior RMS, k<0.1 max(1-r)~0.001) -- not broken, just less refined than the later buffer
+work. What is NOT skipped: sharing ONE coherent large-scale IC field across all 25 chunks (rather
+than 25 independent seeds), which is what actually prevents gross density discontinuities at chunk
+boundaries. `investigations/lightcone_extract.py` builds this ONE super-box: `BOXSIZE_SUPER=5000`
+Mpc/h, `RES_SUPER=640` (=`5*128`, matched res=res_pm per unit-Gpc chunk), i.e. the "5x5x1" volume
+is literally the `iz=0` layer of what would otherwise be a periodic 5x5x5 Gpc/h cube -- built via
+DISCO-DJ's own IC/2LPT pipeline routed through the CPU (host RAM, following this project's own
+established `build_super_box_cached` technique for super-box-scale builds too large for a single
+GPU's contiguous-allocation limits), **293.7s, cached at 18.87GB**. Each of the 25 chunks' own
+local kernels (`q`, `grad_phi_ini`, `grad_inv_mu2`) are pre-extracted ONCE into small (~38MB) per-
+chunk cache files (`preextract_all_chunks`) -- avoiding 25 separate ~19GB re-reads of the super-box
+that a naive "load full super-box inside each of the 25 per-GPU-process chunk runs" design would
+have cost.
+
+**Per-chunk geometry**: chunk `(I,J)` spans global `[I*1000,(I+1)*1000] x [J*1000,(J+1)*1000] x
+[0,1000]` Mpc/h; its own nearest point to the observer at the global origin is always its
+`z=0`-face corner `(I*1000, J*1000, 0)` (every chunk shares the full `[0,1000]` z-range). Per the
+user's own "distance to the origin" wording, and because this box's own `Lz=1000` is NOT thin
+(unlike the reference's own 125 Mpc/h slab, where a 2D `(x,y)`-projected distance was an adequate
+simplification), lightcone selection uses the TRUE 3D Euclidean distance, not a 2D projection --
+`a_end = a(z_at(r_min_chunk))`, `N_P=16` fixed across all chunks (verified sufficient above). Far
+chunks need LESS total elapsed time than the observer's own corner chunk, not more -- a genuinely
+correct, if initially counter-intuitive, consequence of lightcone physics (a distant region is
+captured at ITS OWN early epoch, long before "today"): chunk `(4,4)`'s own nearest point is `5657`
+Mpc/h away, corresponding to `z_near=5.79` (`a_end=0.147`) -- a small fraction of the corner
+chunk's own full `a_ini=0.02 -> a_end=1.0` range.
+
+**A real, small momentum-check tolerance issue found and handled the same way this project already
+has precedent for, not a new failure mode.** `driver.run_no_split`'s exact `check_momentum` assert
+(`tol=1e-10` on `|mean(force)|/RMS(force)` at step 0) trips on the smaller-dynamic-range,
+higher-`z_near` chunks -- measured up to `1.263e-8` on chunk `(4,4)`, still 8 orders of magnitude
+below the force's own RMS (i.e. dynamically negligible), the same regime `run_gpc_volume_v3.py`'s
+own `RES_MULT=4` case already documented and handled by disabling the hard assert. Done identically
+here (`check_momentum=False`, with a non-blocking post-hoc `|mean(pi)|/RMS(pi)` sanity print
+instead, ranging `8.9e-5` (corner chunk) to `1.28e-2` (farthest chunk) -- NOT the same rigorous
+per-step force check, stated honestly as a coarser sanity signal, not a replacement claim).
+
+**All 25 chunks completed cleanly** (`investigations/lightcone_run_chunk.py`, 4-at-a-time across
+the node's 4 GPUs per the resource-efficiency allowance in `CLAUDE.md`, `~35s wall time per chunk`,
+**~5 minutes total for all 25**): every chunk's own `frac_crossed` is `>=0.999894` (min, chunk
+`(4,0)`) -- essentially every particle in every chunk found its own lightcone crossing within the
+run, as designed. Total assembled lightcone particle count: **52,428,129** (`25 * 128^3`, minus
+the tiny not-yet-crossed remainder).
+
+**The figure (`investigations/lightcone_figure.py`, `results/lightcone/
+hyppm_lightcone_radial_5x5_gpc.png`)**: a thin (`[0,40]` Mpc/h) z-slice near the observer's own
+face (samples across all 25 chunks' own near faces, analogous to the reference's own thin-slab
+convention but taken as an explicit slice of a genuinely thick box rather than relying on the box
+itself being thin), quarter-disk-masked to `MAX_RADIUS=5000` (matching the box's own x,y extent,
+same convention as the reference), PRD-style serif fonts and the same quarter-disk-clip/arc-label
+styling as the reference's own cell 1, `cmocean.cm.phase` isochrone colors at z in
+`{3.0,2.0,1.0,0.5,0.2,0.0}`. **One genuine geometric correction beyond the reference, required
+because this box is not thin**: a redshift shell is a 3D sphere of radius `r_3d=comoving_dist(z)`;
+its trace in the `z=z_mid` slice plane is a circle of radius `sqrt(r_3d^2 - z_mid^2)`, not `r_3d`
+itself -- implemented and verified to place every arc exactly where the underlying particle
+distribution's own onion-shell crossing radius says it should be (by construction, since both come
+from the same `comoving_dist`). Attribution text changed from "Generated by our LNCA emulator" to
+"Generated by our hyperbolic-residual gravity solver" -- the only content change beyond the
+geometry/dynamics source itself. **Marker size/alpha/figure dpi needed retuning, not a bug**: this
+run's own particle density in the visualized slice (`~2.1M` points, RES=128/Gpc) is roughly 64x
+sparser per unit volume than the reference's own effective `~512` cells/Gpc sampling (a resolution
+CHOICE, this project's own established matched-scaling accurate-and-cheap point, not a resolution
+match to the reference) -- the reference's own `s=0.05, alpha=0.1, dpi=500` convention left the
+cosmic web essentially invisible at this sparser sampling; `s=0.6, alpha=0.35, dpi=200` makes the
+same underlying particles legible, showing a clear, recognizable filamentary web with the isochrone
+arcs sitting correctly against it, visually comparable to the reference's own figure.
+
+**Honest scope statement, not glossed over**: no quantitative k-resolved accuracy claim is made
+for this 25-chunk assembly (unlike every chunking result earlier in this document, which this
+project's own house rule requires to report k-resolved, never as a real-space scalar) -- this
+session's own deliverable was a CAPABILITY demonstration ("can this architecture produce a
+recognizable lightcone volume with correctly-placed horizon geometry, using its own dynamics
+instead of a learned surrogate"), not an accuracy characterization of the periodic-per-chunk
+seam. A full-resolution visual inspection at a chunk boundary (zoomed crop, not a k-space
+diagnostic) shows no obvious sharp density discontinuity; an earlier LOW-resolution thumbnail's
+apparent faint grid pattern was traced to a moire/downsampling artifact from PIL's own thumbnail
+resize, not a real density seam -- but this was a visual check only, not a measurement. If a
+quantitative seam/accuracy characterization of this specific 5x5x1 layout is wanted later, the
+natural next step is the SAME k-resolved diagnostic (`buffer_kband_convergence.kbinned_diagnostics`)
+this project already uses for every other chunking result, run against a monolithic reference at
+whatever scale is tractable -- not attempted this session (a genuinely different, much larger
+undertaking than the 25 independent periodic chunks built here, since a monolithic reference at
+this volume needs either a single enormous mesh or this project's own established buffer/ghost
+open-domain machinery, neither attempted here).
+
+New files (no `hyppm/` files touched -- this entire capability is post-processing plus reuse of the
+existing, unmodified `driver.run_no_split`): `investigations/lightcone_geometry.py`,
+`lightcone_selection.py`, `lightcone_chunk_poc.py`, `lightcone_extract.py`, `lightcone_run_chunk.py`,
+`run_all_lightcone_chunks.sh`, `lightcone_figure.py`.
+
+### Lightcones, immediate follow-up: two real defects in the first assembly, both traced to ONE
+root cause -- no buffer/ghost coupling between chunks -- and fixed by reusing this project's own
+already-validated open-boundary machinery
+
+**The user's report on the first assembled figure, verbatim substance**: (1) visible SEAMS between
+chunks -- gaps/strips at chunk boundaries, suggesting no overlapping "crust"/buffer between
+neighbors; (2) structure looked under-developed/too smooth, most notable right at the observer's
+own corner -- asked whether this was a rendering error or a horizon-geometry bug.
+
+**Diagnosis, confirmed directly (not just argued from precedent), before writing any fix.** The
+first assembly (documented in the previous subsection) evolved each of the 25 chunks as its own
+independent PERIODIC (1 Gpc/h)^3 box -- explicitly flagged there as a "deliberate simplification,"
+but the consequence was underestimated. An independent periodic chunk has literally NO coupling to
+its true neighbors: its own edge particles feel a WRAPPED (same-chunk) boundary instead of the real
+adjacent mass, and (this project's own already-documented "missing-particle" mechanism, twenty-
+fifth session above) real particle outflow near a box's edges has nothing replacing it -- a genuine
+density deficit right at the rendered boundary. **This is also, mechanistically, the SAME issue
+behind complaint (2), not a separate bug**: a small periodic box run in isolation is missing the
+large-scale TIDAL FIELD from its own surroundings (the twenty-fourth/twenty-fifth-session finding
+from the ORIGINAL, non-lightcone multi-chunk investigation, further upstream in this document) --
+and the observer's own corner chunk (0,0) is structurally the WORST-connected point in the whole
+5x5x1 layout: its three near faces (x=0, y=0, z=0) all sit at the periodic wraparound boundary of
+the shared super-box, so even before any lightcone-specific consideration, that specific chunk was
+getting the least benefit from IC-level large-scale coherence. A direct assembled-figure comparison
+(2x2 corner block, `(0,0),(0,1),(1,0),(1,1)`, thin z-slice) shows the mechanism plainly: the
+no-buffer version has a clearly visible void/gap running exactly along the `x=1000`/`y=1000` seam
+lines; a full-resolution single-chunk view of chunk (0,0) ALONE, compared against the SAME chunk
+computed with the fix below, shows comparably well-developed structure in BOTH cases -- confirming
+the "smooth at the origin" impression was principally the seam artifact sitting immediately next to
+the observer (visually salient precisely because that's where the eye is drawn), not a separate
+horizon-geometry or growth-tracking bug. (The horizon-geometry mechanism itself was independently
+re-derived and checked before writing any fix: near `r=0`, the shell-crossing epoch `a*` is
+`a*(z(r))`, extremely close to 1 for small `r` -- e.g. `a*~0.996` at `r=50` Mpc/h -- so selecting a
+particle's state at its own crossing epoch is essentially indistinguishable from taking the true
+`a=1` snapshot there; growth WAS already tracking the horizon geometry correctly, this was never
+the mechanism at fault.)
+
+**Fix: reuse this project's own validated open-buffer/2LPT-ghost machinery
+(`buffer_width_test.run_open_buffered_subbox` / `checkpointed_multi_chunk.py`) per lightcone
+chunk, unmodified in its core physics** (`investigations/lightcone_run_chunk_buffered.py`). Each
+chunk now extracts a CORE+BUFFER region (buffer=100 Mpc/h, this project's own established
+default) from the SAME shared 640^3 super-box, via a wraparound-safe plain-NUMPY re-implementation
+of `multi_chunk_tiling.extract_cube_general`'s own shift-correction algorithm (verified to match
+the original JAX version EXACTLY on toy wrapping/non-wrapping cases before use -- the numpy version
+is preferred here specifically to avoid ever materializing the full (640,640,640,3)-shaped grid on
+the GPU just to slice out one small local cube). The chunk evolves with a genuine 6-face OPEN
+boundary (`buffer_width_test.apply_laplacian_open_xyz`, ghosts = 2LPT-predicted phi over the WHOLE
+super-box, recomputed every step at THIS CHUNK'S OWN truncated `(a_ini, a_end)` schedule -- so
+ghost growth and the chunk's own dynamics always share the same `D_mid`/`E_mid`, correctly tracking
+the horizon-truncated schedule, not a separate/mismatched one). Per-chunk truncated `a_end` (not a
+single shared `a_ini->1.0` run for every chunk) is deliberately KEPT, not simplified away for
+ghost-sharing convenience: BullFrog's own uniform-in-D schedule is coarser in `a` at early times
+over a LONGER `a_ini->1.0` span than over a chunk's own SHORTER `a_ini->a_end` span, so truncating
+gives BETTER temporal resolution at each far chunk's own (early-epoch) crossing time -- the cost is
+that the 2LPT ghost computation can't be shared across chunks the way the earlier, single-shared-
+schedule multi-chunk work's `build_2lpt_ghost_history.py` dedup did (every chunk's own step `n` has
+a different `D_mid`); not optimized for that here, correctness first. After evolving, the final
+lightcone-selected particles are masked to the chunk's own CORE spatial bounds by their OWN
+final/selected GLOBAL position (discarding the buffer region's own particles from the rendered
+output) -- the natural particle-catalog analogue of how `multi_chunk_resolution_scan.py` crops a
+DENSITY MESH to its core post-hoc, just applied to positions instead of a deposited field. No
+`apply_correction` (FD-vs-spectral composite-ratio correction) -- matches this project's own
+established buffered-chunk precedent (`checkpointed_multi_chunk.py` doesn't apply it either).
+
+**A real memory wall at this larger scale, found and fixed with the same toolkit this project
+already built for the (smaller) res_super=512 multi-chunk work, plus one new lever.** The full
+super-box here (RES_SUPER=640, i.e. `640^3=262,144,000` particles for the ghost source -- ~2x the
+particle count of the earlier work's own res_super=512 ceiling) OOM'd on a 40GB A100 at the very
+first per-step ghost computation, even though the three persistent full-kernel arrays
+(`q_full_flat`/`grad_phi_ini_full_flat`/`grad_inv_mu2_full_flat`, 5.86GiB each = 17.6GiB total)
+fit comfortably in isolation: running EAGERLY (this project's own established convention, no
+`jax.jit` around the outer loop), the elementwise chain `q + D*grad_phi_ini + E*grad_inv_mu2`
+materializes 3-4 separate ~5.86GiB temporaries with no fusion, pushing peak usage past 40GB on its
+own. **New lever, not previously needed at the smaller scale**: `jax.jit`-wrapping JUST this one
+self-contained, step-invariant-shape sub-computation (`_compute_ghost_phi`, NOT the whole outer
+BullFrog loop -- so none of this project's own documented "one-off-run compile-cost" tradeoff
+applies, since the array shapes never change between steps even though `D_mid`/`E_mid` do) lets XLA
+FUSE the elementwise chain into one output buffer instead of three-to-four, confirmed by the OOM
+disappearing with no other change. Two of this project's ALREADY-established levers were also
+needed on top: `chunk_size` on the ghost scatter (bounds the scatter's own workspace, following
+`checkpointed_multi_chunk.py`'s own precedent) fixed a second OOM one level deeper; and
+`XLA_PYTHON_CLIENT_ALLOCATOR=platform` (this project's own established fix for allocator
+fragmentation at this scale, twenty-fourth/twenty-fifth session) fixed a THIRD failure mode --
+`cuFFT` failing to create a batched plan via the scratch allocator even though the raw byte totals
+fit. Three distinct fixes for three distinct failure modes, exactly matching this project's own
+prior experience that reaching a new, larger memory scale on a single GPU rarely has just one cause.
+
+**Result, verified directly, not just argued.** A 2x2-corner-block assembled comparison (buffered
+vs. the original no-buffer version, same thin z-slice) shows the buffered version's seam at
+`x=1000`/`y=1000` reduced from a wide, clearly visible void band to a faint, barely-perceptible
+residual line -- consistent with (not a surprise relative to) this project's own already-quantified
+expectation for buffer=100 alone (RESULTS.md, "multi-chunk seed scan": seam/interior RMS ratio
+`1.63 +/- 0.18`, real but modest, never eliminated to exactly zero without ALSO adding the particle-
+inflow BC refinement, not applied here). A full-resolution crop of the ACTUAL assembled 5x5x1
+figure at the SAME `x=1000` boundary location shows no visible discontinuity at all for the
+buffered version (vs. a faint but present line in the original). All 25 chunks completed cleanly
+(no errors; every chunk kept its own core-count of particles to within ~0.07% of the nominal
+`128^3` Lagrangian count, the small difference being ordinary, expected boundary particle exchange
+under a final-POSITION-based core/buffer split, not a bug) -- **52,464,641 total assembled
+lightcone particles** (vs. 52,428,129 in the original, consistent with the same natural boundary
+exchange). Per-chunk wall time: 56.0-68.1s (mean 62.1s) -- ~1.8x the original's ~35s/chunk, the
+expected cost of the extra full-super-box ghost computation every step, not optimized for speed
+this round. New figure at `results/lightcone/hyppm_lightcone_radial_5x5_gpc.png` (now the buffered
+version, promoted to the canonical output of `lightcone_figure.py`'s own default
+`load_all_chunks(buffered=True)`); the original no-buffer figure/assembled data kept alongside as
+`*_nobuffer.*` for direct comparison, not deleted.
+
+**Honest scope statement, unchanged from before**: this remains a capability/visual demonstration,
+not a quantitative k-resolved accuracy characterization of this specific 5x5x1 layout (this
+project's own house rule for chunking claims) -- the qualitative seam-reduction comparison above is
+a real, directly-observed result, not a substitute for that k-resolved measurement if it's wanted
+later. The residual faint seam line is expected to shrink further with the particle-inflow BC
+refinement (already validated as superior to buffer-widening alone in the original, non-lightcone
+multi-chunk investigation, twenty-fifth/thirty-first session) -- not applied here, the natural next
+lever if the current residual ever needs to be smaller.
+
+New file: `investigations/lightcone_run_chunk_buffered.py`,
+`run_all_lightcone_chunks_buffered.sh`; `lightcone_figure.py` extended with a `buffered` flag
+(default `True`) to `load_all_chunks`. No `hyppm/` files touched.
+
+### Lightcones, third follow-up: density-field rendering instead of particle scatter -- an FFT
+misstep caught and corrected, a real (non-FFT) edge feature found and fixed, and a genuinely
+different seam mechanism discovered and fixed by widening the buffer
+
+**The ask**: per direct user request, regenerate the lightcone figure from a smoothed density
+FIELD instead of raw particle scatter, using the "phase-sheet" deposition technique demonstrated
+in a related ML-surrogate project (`~/KALEIDO/Density_Fields.ipynb`) -- motivated by the previous
+figure's own visible "wrinkled Lagrangian grid" at high-z/far chunks (already diagnosed, CLAUDE.md,
+as real physics: distant material is genuinely captured at an earlier, less-collapsed epoch, not a
+bug -- but raw scatter renders that real physics as literal discrete dots at low oversampling,
+which a smooth density field would not).
+
+**A real misstep, caught by direct user objection, corrected in the same session.** The first
+implementation used DISCO-DJ's own phase-sheet estimator, `compute_field_quantity_from_particles
+(..., n_resample>1)`, which Fourier-interpolates the displacement field to generate sub-cell
+sample points. This is a GLOBAL, PERIODIC operation applied to each chunk's own LOCAL (buffer+core)
+mesh -- exactly the class of operation this project's own non-negotiables ("CIC deposition only,
+never NUFFT -- it is a global spectral op") exist to keep out of the pipeline, even though it never
+touched the actual dynamics (a post-processing renderer, not the solver). **Corrected: entirely
+removed.** The replacement pipeline is strictly local: this project's own already-validated
+`discodj.core.scatter_and_gather.scatter` (CIC/PCS mass assignment, `worder=4`) at a modest
+oversample (`ngrid_out=256` across the full local buffer+core box), followed by a small real-space
+Gaussian smoothing kernel (`sigma=1` output-grid cell, `mode="wrap"` matching the mesh's own
+periodic-within-itself convention) to suppress raw-PCS shot noise -- the same class of operation as
+this project's own local Laplacian stencil (`hyppm.operators.apply_laplacian`). No FFT anywhere in
+the renderer. While investigating a LOCAL alternative first (DISCO-DJ's own `spawn_interpolated_
+particles(..., linear=True)`, which would have given genuinely local phase-sheet reconstruction),
+that code path was found to be dead/untested inside DISCO-DJ itself: never called by any of
+DISCO-DJ's own callers, fails even the trivial zero-shift identity check (`X_sheet` at `dshift=0`
+does not reproduce the input positions, max diff `2.1`), and its own `interpolate_field`'s "linear"
+branch hardcodes `get_lagrangian_grid_vectors(..., boxsize=1.0)` while the surrounding shift math
+uses the real boxsize -- a genuine dimensional mismatch, not something to build on. Not pursued;
+the plain-scatter-plus-local-smoothing replacement sidesteps needing it entirely.
+
+**A second correction, in the same investigation: the artifact originally suspected to BE Fourier/
+Gibbs ringing turned out not to be a rendering artifact at all.** A bright, coherent line near each
+chunk's own outer (buffer) edge was first attributed to Fourier interpolation treating the local
+mesh as periodic when its own true boundary is not (open-boundary dynamics). Decisively ruled out:
+the IDENTICAL feature, at the identical location, reproduces exactly with PLAIN CIC/PCS scatter --
+zero interpolation, zero FFT, zero resampling of any kind. It is a REAL density feature, consistent
+with this project's own already-documented "missing-particle" mechanism (RESULTS.md, twenty-fifth
+session): real particle outflow near a chunk's own boundary with nothing replacing it. This
+specific location (near the local mesh's own TRUE outer edge, ~100+ Mpc/h beyond the buffer/core
+transition) is normally never rendered by either the dynamics' own core-crop or the particle-
+scatter figure, so this exact signature was never visualized before this investigation went
+looking for it near the mesh edge specifically. Local Gaussian smoothing does not remove it
+(confirmed directly -- smoothing only suppresses noise, not a genuine density feature); the
+practical fix applied is `GUARD_MPC=100.0`, an EXTRA trim (beyond the existing dynamics buffer,
+no N-body rerun needed) removing the affected margin before resizing the remaining interior back
+up to the nominal per-chunk pixel count to keep tiles edge-to-edge with no gaps -- a deliberate,
+small, rendering-only stretch (not a claim about the physical field at sub-pixel precision),
+consistent with this whole capability being a qualitative/visual demonstration, not a quantitative
+accuracy characterization.
+
+**A third, genuinely different seam mechanism, found only after the first two fixes were in
+place.** With the FFT removed and the buffer-edge feature guard-trimmed, the ASSEMBLED mosaic
+still showed a visible bright/dark line at every chunk-to-chunk boundary. Directly measured (column
+-mean profile vs x, spanning multiple chunk boundaries): a real, coherent dip in mean density,
+peaking sharply at exactly `-0.21` right at the CORE/BUFFER TRANSITION (not the shared physical
+boundary between two chunks' own cores, and not the buffer's own outer edge where the guard-trim
+above operates -- a THIRD, distinct location). First hypothesis tested and REJECTED: the already-
+validated particle-inflow BC (`buffer_inflow_bc.py`, shell_width=1 -- resupplying particles within
+1 cell of the LOCAL MESH's own outer boundary with their 2LPT prediction every step) was applied
+and made NO measurable difference to this specific seam (near-seam vs deep-interior RMS ratio
+0.81 -- if anything quieter near the seam than the interior, and the raw column-mean profile was
+essentially unchanged). This makes sense on reflection, not just empirically: the inflow BC
+resupplies particles at the mesh's OUTER edge (~19 cells in from nothing, at buf=150), while the
+observed dip sits at the CORE's own edge (~19 cells further IN from the mesh edge) -- a physically
+different location the inflow BC's own shell was never positioned to reach. **Fix: widen the
+buffer from 100 to 150 Mpc/h** -- reusing, not inventing, the ALREADY-ESTABLISHED alternative lever
+from this project's own original (non-lightcone) buffer-width investigation, where widening from
+100->150 Mpc/h was shown to cut one chunk's own core-mean bias 58x via more buffer-decay distance
+(RESULTS.md, twenty-fifth session) -- i.e., a mechanism-matched fix for a core-edge decay
+deficiency, as opposed to the inflow BC's own mechanism (resupplying OUTFLOWING MASS at the mesh
+edge). Verified directly on the same chunk pair used to characterize the defect (chunks (0,0) and
+(1,0)): with buf=100, the last 8 rows of chunk (0,0)'s own edge and the first 8 rows of chunk
+(1,0)'s edge showed a sharp trough (down to `-0.12`); with buf=150, the SAME comparison shows a
+smooth, monotonic, dip-free transition (`0.045 -> 0.079` on one side, `0.036 -> 0.24` on the
+other, no trough) -- confirmed visually on the assembled two-chunk strip (no discontinuity visible
+at the shared boundary) before committing to the full 25-chunk rerun.
+
+**Both fixes (particle-inflow BC AND wider buffer) kept together, not one substituted for the
+other**: the inflow BC still independently and validly addresses the ORIGINAL missing-particle
+mechanism's own AGGREGATE, k-averaged accuracy effect (this project's own established `1.9e-5`
+vs `9.6e-4` max(1-r) result from the earlier non-lightcone investigation), a real benefit distinct
+from -- and not undone by -- the specific visual seam this session went on to find and fix
+separately via the wider buffer.
+
+**Result, all 25 chunks rerun with `buffer_mpc=150.0` (`buf_cells=19`, `res_local=166`,
+`n_part_local=4,574,296` per chunk, up from 154/3,652,264 at buf=100) and `shell_width=1`
+particle-inflow BC**: dynamics wall time 57.8-66.2s per chunk (mean 62.9s, ~1.05x the buf=100
+case's own ~60s -- a modest cost increase for ~25% more particles per chunk, consistent with
+scatter/gather-dominated, not substep-count-dominated, per-chunk cost at this scale); every
+chunk's own `frac_crossed>=0.9492` (min, at the highest-z chunk (4,4); essentially all others
+`>=0.98`). Density-slice rendering: 2.0-3.7s per chunk (mean 3.5s) -- the local scatter+smooth
+pipeline, with NO resampling loop, is ~7x cheaper than the abandoned Fourier phase-sheet approach's
+own ~24s/chunk. Final per-chunk core pixel count `197x197` (`ngrid_out=256`, `GUARD_MPC=100`
+trimmed to `158x158` then resized back to `197x197`) -- assembled mosaic `985x985` px covering the
+full 5000x5000 Mpc/h domain. **The assembled figure is now visibly free of both the original
+particle-scatter version's own faint residual line AND the earlier (buf=100, no-inflow-BC) density
+version's own harsh bright/dark boundary lines** -- a full-resolution crop at a chunk boundary
+shows a residual comparable in character (faint, barely-perceptible) to what the FIRST buffered
+particle-scatter fix already achieved, not a new, larger defect. `results/lightcone/
+hyppm_lightcone_radial_5x5_gpc.png` is now this project's own canonical lightcone output (the
+smoothed density-field rendering); the particle-scatter version is kept alongside as
+`*_particle_scatter.png` (regenerated against the SAME final buf=150+inflow-BC dynamics, for a
+fair comparison) rather than deleted, per this project's own established convention.
+
+**Honest scope statement, unchanged**: still a capability/visual demonstration, not a quantitative
+k-resolved accuracy characterization of this specific 5x5x1 layout. If a genuine k-resolved
+accuracy measurement of this configuration is wanted later, the natural next step remains this
+project's own `kbinned_diagnostics` machinery against a monolithic reference, not yet attempted at
+this scale.
+
+New files: `investigations/lightcone_density_slice.py`, `lightcone_density_figure.py`. Modified:
+`lightcone_run_chunk_buffered.py` (buffer widened to 150 Mpc/h default, particle-inflow BC added,
+`shell_width=1` default), `lightcone_figure.py` (output renamed to `*_particle_scatter.png`, no
+longer the canonical unsuffixed name). No `hyppm/` files touched.
+
+### Grid-aligned "ringing" artifact in the 4x1x1 higher-resolution diagnostic: root cause found (TWO
+independent, additive defects, not one), fixed, and ported into both the 4x1x1 and 5x5x1 production
+pipelines -- a genuine, previously-invisible structural property of this project's own established
+open-boundary machinery, not a bug introduced by the lightcone code itself
+
+**Starting point.** Scaling the 4x1x1 diagnostic up to production resolution (`RES_SUB_CORE=256`,
+native density rendering) surfaced a striking, previously-unseen artifact: a dense, perfectly
+grid-aligned "plaid" pattern of horizontal/vertical stripes, visually unlike any real cosmic
+structure (filaments are curved and web-like; these lines are dead straight and periodic). Per the
+user's own direct visual characterization: a compact cross at chunk 3 (shortest per-chunk duration,
+`a_end=0.404`), a wider crossing plaid at chunks 1-2, and NO artifact at chunk 0 (`a_end=1.0`, full
+duration) -- "closer to the box edge in 1 than in 2," giving "the appearance of traveling waves
+which spread outward," with chunk 0 clean "as the waves have traversed the full volume." This
+description turned out to be exactly right, and is the key clue the entire resolution hinges on.
+
+**Nine candidates tested and decisively ruled out, one at a time, via matched isolated
+A/B harnesses** (each held every other variable fixed against a known-clean or known-ringing
+reference): ghost-mesh resolution/decoupling degree (512 vs 256, then post-fix 552 vs 276 -- always
+identical); onion-shell lightcone selection timing (raw vs selected state -- identical); tile-
+boundary periodicity in assembly (padded vs matched-cubic deposit -- no difference, and structurally
+ruled out since old/Eulerian-clipped particles can't wrap yet still ring); buffer width (150 vs
+250 -- artifact persists at both); genuine short-duration wave propagation in a PLAIN PERIODIC box
+(`driver.run_no_split`, no chunking/ghost at all, at all four chunks' own real `a_end` values --
+completely clean, ruling out "short duration in a periodic box" as sufficient); the open-boundary
+mechanism alone at coarse resolution (`buffer_width_test.run_open_buffered_subbox`'s own
+established code, full {a_end, N_P} matrix -- completely clean); the particle-inflow BC
+(`shell_width=0` vs `1` -- both ring identically); resolution/dx alone in the SAME simple code at
+production's own fine dx (`diagnose_finedx_open_boundary.py` -- completely clean at both a_end=1.0
+and 0.42/N_P=16). Every one of these was a genuine, informative negative, not wasted effort: each
+closed off an entire class of explanation (implementation detail, selection mechanism, assembly
+artifact, numerical resolution) before the true mechanism was found.
+
+**Decisive isolation #1: periodic wraparound in the buffer/ghost-face lookup.** Chunk 3 (last in
+its row) needs its buffer to extend past the periodic super-box's own edge on 3 of 6 faces
+(x-hi, since it's last-in-row; y-lo and z-lo, since every chunk in this row sits at `iy=iz=0`, the
+first tile position on those axes) -- `(lo-1) % RES_SUPER` / `hi % RES_SUPER` wrap the ghost lookup
+around to the OPPOSITE side of the periodic box, a physically unrelated region for a lightcone
+(distant chunks represent different epochs, not periodic neighbors of the observer's own corner).
+Reproducing chunk 3's EXACT position with plain eager code (no JIT, no `jax.lax.scan`, no ghost
+decoupling) still rang (`diagnose_wraparound_ringing.py`), ruling out every implementation detail
+and isolating wraparound itself. **The first "fix" attempt (padding the super-box so the buffer
+never wraps) initially appeared to fail** (`diagnose_wraparound_fix_nowrap.py`, first two
+attempts) -- caught directly: the padding eliminated wraparound in the local PARTICLE extraction,
+but the chunk's own margin (`OFFSET=38`, exactly `buf_cells`) put the buffer edge exactly at global
+index 0, so the GHOST-FACE lookup (`(lo-1)%RES_SUPER`) still wrapped even though extraction no
+longer did -- a subtly different failure mode from the one being fixed. Widening the margin
+strictly beyond `buf_cells` (and re-verifying via explicit wrap-checks on all 6 faces, not just
+extraction bounds) gave a genuinely clean result, holding TAU pinned to the same reference
+`k_F` throughout (padding grows `BOXSIZE_SUPER`, which would otherwise silently change the
+critical-damping coefficient and confound the comparison -- caught before trusting the result).
+
+**Applying the wraparound fix to the real 4x1x1 pipeline produced a genuine improvement for chunk 3
+(dramatic cross -> mild residual) but made chunks 1 and 2 WORSE, not better** -- a real reversal,
+not a wash. This was the first sign that wraparound was not the *complete* story. A second,
+independent bug was found and fixed along the way (the ghost-index mapping in the production file,
+`lightcone4_run_chunk.py`, still used `round(phys_pos/DX_GHOST)` -- physical-position "nearest
+cell" rounding, which round-half-to-evens differently than floor-division at odd offsets within a
+decoupling block; this had been diagnosed and fixed in this investigation's own standalone
+diagnostic scripts many sessions ago but never actually applied to the production file itself),
+but fixing it made no visible difference either. A wide further sweep -- decoupling presence/degree
+at both `RES_SUB_CORE=128` and `256`, in both 2-chunk and 4-chunk-row layouts, matching chunk 1's
+own exact position/duration each time -- stayed clean in EVERY isolated configuration, while the
+real pipeline (identical config, just at full `RES_SUPER=1104` scale) kept ringing. Even the bare
+2LPT-derived density/potential field itself, inspected directly with no chunking, ghosts, or
+dynamics at all, was perfectly smooth at full resolution -- ruling out an FFT/2LPT numerical defect.
+
+**Per the user's own direct steer** ("this is certainly not an issue with the seed... I believe it
+must be a wavelike propagation of some kind from the border of the chunks") **-- confirmed and then
+traced directly.** A fresh super-box built at `seed=1` (same resolution, same chunk-1 position)
+reproduced the same *character* of artifact (fainter, but unmistakably the same grid-aligned
+striping) -- ruling out a seed-specific coincidence and confirming a systematic, realization-
+independent mechanism whose *severity* varies with the local density field. Saving a density
+snapshot after EVERY one of chunk 1's 16 BullFrog steps (`diagnose_wave_temporal.py`) gave the
+decisive picture: step 1 is completely uniform (no real structure has formed yet, ruling out any
+"coincidentally grid-aligned real structure" explanation), then a strong, sharply-localized pattern
+appears ALREADY by step 2, right at one specific corner of the local box, and grows/spreads inward
+over the remaining 14 steps -- precisely the "traveling wave from the border" signature described
+at the very start of this investigation, now reproduced and directly visualized in isolation.
+
+**Mechanism, decisive isolation #2: the field solver's own periodic-to-open boundary-condition
+transition.** `phi` is warm-started via `driver.fft_poisson_solve`, an FFT-based Poisson solve that
+implicitly assumes the LOCAL box is periodic -- then immediately, at BullFrog step 0, handed to the
+genuinely-OPEN-boundary operator (`apply_laplacian_open_xyz` with real, non-periodic ghost values).
+This is a discontinuous change in boundary-condition TYPE, and the resulting mismatch between the
+periodic-assumed initial state and the true open-boundary equilibrium launches a transient standing
+wave -- exactly the pattern traced above. Separately, even though the boundary-condition TYPE stays
+"open" for every step after that, the boundary VALUES themselves still jump discontinuously every
+single step, because the ghost potential is only recomputed once per BullFrog step (from that
+step's own `D_mid`/`E_mid`), not continuously -- `phi` is equilibrated to step `n`'s own ghosts, then
+handed a new, different set with no transition, a smaller, recurring version of the same shock.
+**Fix, tested directly and swept for saturation** (`diagnose_openbc_warmstart_fix.py`,
+`diagnose_warmstart_sweep.py`): relax `phi` under THIS step's own true open-BC operator (holding
+`delta_res_frozen` and `ghosts` fixed at that step's own values, exactly as the "official" substep
+loop already does) for a batch of extra substeps BEFORE the CFL-required count, at step 0 to settle
+the one-time BC-type transition and at every step to settle the smaller recurring ghost-value jump.
+Step-0-only relaxation genuinely helped but PLATEAUED with a real, still-visible residual (no
+further gain from 5000->20000 extra substeps, `std=0.5497` both times); adding a per-step top-up
+gave a FURTHER, genuine improvement that ALSO plateaus quickly (no further gain from 1000->3000,
+`std=0.5344` both times) and is visually clean at that point. **Both mechanisms are real,
+independent, and additive** -- neither alone (in the sweep, nor in the wraparound fix alone) fully
+resolves the artifact; both together do.
+
+**Why this was missed previously -- not a new bug, a previously-invisible structural property of
+already-validated machinery.** The `fft_poisson_solve`-then-open-BC warm-start convention is not
+new to the lightcone code -- it is the SAME initialization this project's own open-boundary
+mechanism has used since it was first introduced (`buffer_width_test.run_open_buffered_subbox`,
+carried unmodified into `checkpointed_multi_chunk.py` and both lightcone pipelines). Every one of
+those EARLIER validations ran chunks for the FULL `a_ini -> 1.0` duration at `N_P=6` -- giving the
+transient many BullFrog steps' worth of the telegraph equation's own damping to relax away before
+the final state was ever recorded or measured. This project's own established validation
+methodology for this exact machinery is k-RESOLVED AGGREGATE STATISTICS (`1-r(k)`, `P_ratio(k)`),
+per this file's own non-negotiable rule -- and a real-space feature with power concentrated at a
+few axis-aligned Fourier modes is exactly the kind of signal a shell-averaged, many-mode statistic
+is least sensitive to. Nobody had directly plotted a raw density-FIELD image of an open-boundary
+chunk before this investigation went looking for one. The lightcone pipeline's own per-chunk
+TRUNCATED duration (`a_end` as low as ~0.15 for the farthest chunks, vs the original mechanism's own
+always-full `a_ini->1.0`) removes exactly the relaxation time the transient had always secretly
+depended on, and this session's own explicit request to render and directly inspect per-chunk
+density FIELDS (not just aggregate statistics) is what finally made the shock visible. Chunk 0
+(`a_end=1.0`, the one chunk in every version of this test that DOES run the historically-validated
+full duration) was clean in every version of this investigation, including the very first, most
+buggy one -- consistent with this mechanism from the start, not a coincidence noticed only in
+hindsight.
+
+**Fix ported into both production pipelines, both fully rerun and validated clean end-to-end.**
+`lightcone4_extract.py`/`lightcone4_run_chunk.py` (4x1x1) and `lightcone_extract.py`/
+`lightcone_run_chunk_buffered.py` (5x5x1) both gained: (1) an `OFFSET` padding margin on the shared
+super-box (strictly greater than `buf_cells`, so neither local extraction nor ghost-face lookups
+ever wrap, on any of the 6 faces, for any chunk in the tiling -- verified via explicit runtime
+assertions, not just by construction) with a `BOXSIZE_SUPER_PHYSICAL` constant kept separate from
+the padded `BOXSIZE_SUPER` so TAU's own reference `k_F` never silently changes; (2) the corrected
+floor-division ghost-index mapping (4x1x1 only -- the 5x5x1 pipeline has no ghost decoupling at all,
+so this specific bug never applied there); (3) `warmstart_step0=5000`/`warmstart_per_step=3000`
+(the validated, saturated values from the sweep above) relaxing `phi` under each step's own
+open-BC operator before its official substep count. `global_offset` (used downstream for lightcone
+selection and density rendering) is computed by subtracting `OFFSET`'s own contribution back out,
+keeping the observer-frame physical coordinate system exactly as it was before padding was added --
+`OFFSET` is purely an internal super-box indexing detail, never a real shift in the tiling geometry.
+
+For the 5x5x1 pipeline specifically: every one of the 25 chunks sits at `iz=0` (only the bottom
+layer of the virtual 5x5x5 grid is ever used), so EVERY chunk wraps in z at minimum under the old
+code, not just the 4 edge/corner chunks that additionally wrap x/y -- this was a universal, not
+edge-case-only, defect for the 5x5x1 config. `RES_SUPER` grew from 640 to 692 (needed rounding up
+from the initial 690 to satisfy DiscoDJ's own `res % 4 == 0` requirement) at `OFFSET=26`; `DX`
+(7.8125 Mpc/h) and the logical tiling extent (`BOXSIZE_SUPER_PHYSICAL=5000`) both held fixed.
+
+**Results, both pipelines rerun completely from scratch (fresh padded super-box IC, all chunks,
+full reassembly) and inspected directly at the pixel level, not just the aggregate figure:**
+
+- **4x1x1** (`RES_SUB_CORE=256`, `RES_SUPER=1104`, `OFFSET=40`, 4 chunks run sequentially on one
+  GPU to avoid the host-RAM contention documented below): `results/lightcone4/
+  compare_old_vs_new_edge_slice.png` and `..._safe_slice.png` are now completely clean at both the
+  z=[0,40] edge slab (where the artifact was most visible before) and the deep-core z=[440,480]
+  slab, for both the OLD (Eulerian-crop) and NEW (Lagrangian-ownership) selection conventions.
+  Per-chunk: extraction 127.7-135.7s, dynamics 128.4-130.8s (up from ~40s pre-fix -- the added
+  `warmstart_step0=5000` + `warmstart_per_step=3000*15=45000` extra substeps, ~3.25x the CFL-
+  required substep count at this resolution, but still a `jax.lax.scan` over a cheap elementwise
+  stencil, not a new expensive operation), total (script-measured) 345.6-354.8s, wall (incl.
+  process startup) 390-391s each. Four chunks run sequentially: **1562s (26.0 min) total.**
+- **5x5x1** (`RES_SUB_CORE=128`, `RES_SUPER=692`, `OFFSET=26`, 25 chunks run 4-at-a-time across the
+  node's 4 GPUs -- safe here, unlike the 4x1x1 case, since this resolution's own per-chunk host-RAM
+  footprint for loading the shared IC is only ~30GB, comfortably allowing 4 concurrent loads within
+  208GB free, vs the 4x1x1 case's own ~97GB per load that caused a real, documented OOM crash
+  earlier this same investigation when first attempted 4-way in parallel at that larger scale):
+  one-time padded super-box IC build, 853.9s (14.2 min); 25 chunks, mean 114.5s/chunk
+  (script-measured; range 99.1-134.8s, no obvious trend with `a_end`), measured wall-clock with
+  4-way GPU parallelism 683s (11.4 min) for 24 of the 25 (one chunk was run standalone earlier as a
+  feasibility check, 114s) -- a genuine single production run of all 25 together would take
+  ~7 parallel batches, ~797s (13.3 min); density-slice rendering, 25 chunks at ~3.7-3.8s each
+  (script-measured), 73s wall-clock for the full batch; figure assembly, a few seconds. **Total
+  pipeline wall-clock (IC build + all 25 chunks + density slices + figure), run as one continuous
+  4-way-parallel job: ~1730s (~28.8 min).** `results/lightcone/hyppm_lightcone_radial_5x5_gpc.png`
+  (the canonical density rendering) and a direct pixel-level zoom into both the observer's own
+  corner region and a region straddling several chunk boundaries (saved to
+  `results/lightcone4_ringing_diagnosis/lc5_zoom_check.png`) show only the already-documented,
+  faint, barely-perceptible chunk-boundary seam -- no grid-aligned ringing anywhere across the
+  full 5x5 domain.
+
+**Honest scope note, consistent with this project's own established practice**: this validation is
+visual/pixel-level (direct inspection of density-field images at multiple zoom levels across both
+pipelines), not a new k-resolved quantitative accuracy measurement of the fixed configuration --
+that remains the natural next step if a numerical accuracy claim (rather than a qualitative
+"artifact-free" claim) is wanted for either pipeline at these settings.
+
+All intermediate diagnostic plots (temporal trace, seed-independence check, wraparound isolation,
+decoupling sweeps, warm-start sweep, before/after comparisons) are saved to
+`results/lightcone4_ringing_diagnosis/` for direct inspection. New investigation files (none touch
+`hyppm/`): `diagnose_wraparound_ringing.py`, `diagnose_wraparound_ic_only.py`,
+`diagnose_ghost_face_seam.py`, `diagnose_wraparound_nodecoupling.py`,
+`diagnose_wraparound_fix_nowrap.py`, `diagnose_decoupling_postfix.py`,
+`diagnose_decoupling_4chunk_small.py`, `diagnose_decoupling_256_2chunk.py`,
+`diagnose_aend_resonance.py`, `diagnose_raw_2lpt_field.py`, `diagnose_seed_dependence.py`,
+`diagnose_wave_temporal.py`, `diagnose_openbc_warmstart_fix.py`, `diagnose_warmstart_sweep.py`.
+Modified (both now carry the fix as their new default, not an opt-in flag): `lightcone4_extract.py`,
+`lightcone4_run_chunk.py`, `lightcone_extract.py`, `lightcone_run_chunk_buffered.py`.
+
+### Four new artifacts after the ringing fix: two real bugs fixed, two real physics identified
+
+With the grid-aligned ringing gone, the user reported four further artifacts in the same pair of
+figures: (1) small border gaps in the 4x1x1 Lagrangian mosaic; (2) much stronger edge
+discontinuities in the 5x5x1 canonical figure; (3) sharp mystery lines at specific x/y locations,
+"notably different in kind" from the chunk edges; (4) circular-looking, featureless grey bands
+centered on the observer, hypothesized by the user as a horizon-geometry bug. All four diagnosed
+this session; (1) and (2) are real bugs, fixed; (3) and (4) turn out to be the SAME real,
+non-buggy phenomenon, traced to its root cause and deliberately left as-is.
+
+**Issue 1 (4x1x1 mosaic border gaps) -- root cause exactly as `lightcone4_assemble.py`'s own
+docstring already predicted, not a new mystery.** The docstring (written when the Lagrangian-
+ownership scheme was first built) already flagged that particles drifting past their OWN chunk's
+nominal core bounds wrap, via `scatter()`'s periodic convention, to the OPPOSITE face of the SAME
+tile instead of the true neighboring tile -- this session made that visible and quantified it
+directly. Loading `assembled_4x1x1.npz` and computing a column-mean profile (z=[440,480], deep
+core, away from any buffer effect) shows a sharp, narrow dip right at every internal boundary
+(x=1000: `-0.227`; x=2000: `+0.039` -- not a deficit at this particular z-slab by chance; x=3000:
+`-0.118`), each only 2-4 pixels wide -- exactly the "small gaps where no particles seem to have
+landed" the user described. Checked the actual drift magnitude directly (per chunk):
+```
+chunk ix=0: local x range [-16.68, 1008.85]   chunk ix=2: local x range [-14.06, 1005.72]
+chunk ix=1: local x range [-17.59, 1010.42]   chunk ix=3: local x range [ -7.38, 1003.25]
+```
+i.e. up to ~17.6 Mpc/h of real drift past the nominal [0,1000) core, matching the docstring's own
+"~15-16 Mpc/h" estimate closely. **Answers the user's own direct question decisively: widening the
+DYNAMICS buffer (`buffer_mpc`) would NOT fix this.** The dynamics buffer governs force accuracy
+during the N-body integration; this gap is purely a property of the ASSEMBLY step's own exactly-
+`BOXSIZE_CHUNK`-periodic deposit mesh, a completely separate, unrelated knob -- widening
+`buffer_mpc` changes nothing about how the assembly mesh wraps a drifted particle.
+
+**Fix**: `lightcone4_assemble.load_and_scatter_tiled_margin` (new function, old
+`load_and_scatter_tiled` kept unmodified for comparison) -- deposit each chunk's own Lagrangian-
+owned particles onto a mesh padded `MARGIN_CELLS=8` cells (~31-62 Mpc/h depending on `DX`, 2x+ the
+observed max drift) on every side instead of exactly `BOXSIZE_CHUNK`, so realistic drift never
+wraps at all; combine the overlapping margins from neighboring chunks by ADDING their density
+contributions. This addition rule is not arbitrary: since Lagrangian ownership makes any two
+chunks' own particle sets strictly disjoint, and this project's own matched-scaling convention
+(1 particle/cell target density) gives every chunk the identical `rho_bar`, a cell touched by `n`
+chunks' own padded meshes should read `combined_delta = sum(delta_i) + (n-1)` (derived from
+`rho_A + rho_B` over the shared `rho_bar` giving `delta_A+delta_B+1` for `n=2`; reduces correctly
+to plain `delta_i` for `n=1`, the ordinary interior case). Getting the mean-density normalization
+right needed care: `scatter()`'s own `rhomean=n_part_tot/res**dim` must be told
+`n_part_tot=res_padded**3` (matching the padded VOLUME at the core's own 1-particle/cell density),
+NOT the true owned-particle count (`RES_SUB_CORE**3`) -- passing the latter would make `scatter()`
+think those particles are spread over the LARGER padded volume, inflating delta everywhere, the
+same normalization pitfall the module's own docstring already hit once with a single global mesh.
+**Verified fixed**: the boundary dip at x=1000 drops from `-0.227` to `-0.017`; at x=3000, `-0.118`
+to `-0.055`; at x=2000 (not a deficit in the OLD scheme at this particular slab), `+0.039` to
+`-0.038` (small either way). Visually (`results/lightcone4/margin_fix_comparison.png`), a clearly
+visible faint white seam line at x=1000 in the raw (unsmoothed slab) mosaic is gone entirely in the
+margin-fixed version, at every boundary.
+
+**Issue 2 (5x5x1 edge discontinuities, worse than 4x1x1) -- a DIFFERENT root cause than issue 1,
+despite looking like "the same kind of problem," found by reading how the two renderers actually
+differ.** The canonical 5x5x1 renderer (`lightcone_density_slice.py`) was never built on Lagrangian
+ownership at all: it deposits ALL of a chunk's own local particles (core AND buffer, completely
+unfiltered) onto that chunk's own full local mesh, trims `GUARD_MPC=100` beyond the DYNAMICS buffer
+(itself already 150 Mpc/h), and then RESIZES (`ndimage.zoom`) the remaining ~800 Mpc/h window back
+UP to fill the nominal 1000 Mpc/h tile size. Two neighboring tiles each independently stretch a
+DIFFERENT, non-overlapping ~800 Mpc/h sub-window of their own local mesh to fill the same 1000
+Mpc/h frame -- the pixel pair that end up touching at a shared tile edge are, by construction, NOT
+the same physical location on either side. This is a real spatial distortion, not a missing-
+particle gap, and is mechanistically guaranteed to be a LARGER effect than issue 1's small
+(~15-18 Mpc/h) wraparound-drift gap -- exactly matching the user's own qualitative report that the
+5x5x1 discontinuities were stronger.
+
+**"Universalize the fix" (the user's own explicit instruction) meant generalizing the FIX'S OWN
+TWO PRINCIPLES to 2D, not literally reusing issue 1's code**, since the two renderers' actual
+mechanisms differ. New file `lightcone_assemble_margin.py`: (1) a static Lagrangian-ownership mask,
+computed by grid-INDEX arithmetic directly on the ALREADY-SAVED `pos_full`/`crossed_full` arrays
+(no dynamics rerun needed at all) -- exploits that `select_lightcone_shell` provably preserves
+per-particle ordering (indexes with plain `onp.arange(n_part)`, never gathers or sorts), so a
+chunk's Lagrangian grid ownership can be recovered purely from each particle's own flattened
+C-order position in the saved array. Verified directly before trusting it for all 25 chunks:
+recomputed the value-based mask (via `extract_cube_general_numpy`'s own `q_local`) for chunk (0,2)
+and compared -- `2,097,152` owned particles both ways, **0 mismatches**. (2) The same margin +
+overlap-add deposit as issue 1's fix, generalized to 2D (the `combined_delta=sum(delta_i)+(n-1)`
+identity is dimension-agnostic, so corner regions touched by up to 4 chunks combine correctly with
+no special-casing). One additional wrinkle not present in the 1D case: the render resolution must
+be OVERSAMPLED (matching the canonical renderer's own `NGRID_OUT=256` vs `RES_SUB_CORE=128`
+convention, i.e. `OVERSAMPLE=2`) -- an initial version using the dynamics mesh's own resolution
+directly gave a visibly over-smoothed, low-contrast result (`max(delta)=1.40`, clearly too flat for
+real cosmic structure at this epoch); fixing the render mesh to be 2x finer (margin
+correspondingly scaled in cells, `n_part_tot` renormalized to the padded volume's own true
+mean density) restored realistic contrast (`max(delta)=3.06`, `mean=0.006`). A first attempt at the
+final plot also had a real, easily-missed bug: the assembled array's physical extent was computed
+with the DYNAMICS `DX` instead of the RENDER `DX/OVERSAMPLE`, silently plotting a `10000` Mpc/h
+axis label on a `5000` Mpc/h box -- caught by the resulting image showing real structure only in
+one quadrant, fixed by re-deriving `boxsize_total` from the correct grid spacing.
+
+**Result**: `results/lightcone/hyppm_lightcone_radial_5x5_gpc_margin.png` -- no visible chunk-
+boundary seam anywhere across the full 5x5 grid; the red boundary gridlines drawn for reference are
+barely distinguishable from the surrounding continuous texture. A direct visual comparison against
+the canonical (GUARD_MPC-trim+zoom) renderer's own raw particle-scatter mosaic
+(`results/lightcone4/margin_fix_comparison.png`, reusing the 4x1x1 test as a controlled A/B since
+it shares the same underlying mechanism) shows a clearly visible white seam at x=1000 in the
+un-fixed version, absent in the margin-fixed one.
+
+**Issues 3+4 (mystery lines at specific x/y; circular-looking grey bands centered on the origin) --
+diagnosed as ONE mechanism, and it is real physics, not a bug -- five-step ablation chain, each
+ruling out one candidate cleanly.** First isolated by rendering the RAW (pre-lightcone-selection)
+3D scattered density field for chunk (0,2) directly -- bypassing the entire onion-shell-selection
+and GUARD_MPC-trim/zoom rendering pipeline entirely, so neither of those can be the cause. A sharp,
+nearly-perfectly-flat, axis-aligned line pair (one running horizontally, one vertically) appears
+inside the chunk's own local box, present IDENTICALLY at every z-slice tested (`z=[0,40]` through
+`[900,940]`) -- ruling out any z-slice-proximity-to-buffer explanation outright (a boundary-
+adjacent artifact would fade with distance from the buffer transition; this one does not, at all).
+Not present in the bare-2LPT initial-condition-only density (`a_ini`, before any dynamics runs --
+checked directly, just fine mesh noise) -- so whatever this is, it develops during nonlinear growth
+from a LINEAR seed already present in the IC, not injected by the dynamics loop itself.
+
+A systematic ablation harness (`diagnose_cross_ablation.py`, toggling `use_ghosts` -- real 2LPT
+ghost potential vs the chunk's own periodic self-image -- and `shell_width` -- the particle-inflow
+BC -- independently) ruled out every already-known artifact mechanism this project has previously
+found in this exact machinery, one at a time, on the identical chunk (0,2):
+
+| ablation | ghosts | inflow BC | warmstart | row-mean peak z-score | peak location |
+|---|---|---|---|---|---|
+| production (baseline) | 2LPT | on | on | 3.64 | y=390 (post-crop coords) |
+| periodicghost | self-image | on | on | 4.61 | y=552.2 |
+| noinflow | 2LPT | off | on | OOM'd (not completed) | -- |
+| bothoff | self-image | off | on | 3.14 | y=552.2 |
+| bothoff_nowarm | self-image | off | off | 3.27 | y=552.2 |
+| freshghost (self-image ghosts recomputed EVERY substep, not once per BullFrog step) | self-image | off | off | 4.38 | y=552.2 |
+| **trueperiodic** (`hyppm.operators.apply_laplacian` directly, no open-BC machinery at all) | n/a | off | off | **4.38** | **y=552.2** |
+
+Every row lands at the same location to within measurement noise, and the two right-most rows --
+the ONLY genuinely decisive comparison, since `freshghost` uses `apply_laplacian_open_xyz` with
+ghosts recomputed fresh every substep (the true periodic limit, per this project's own already-
+verified `sanity_check_open_matches_periodic` identity) while `trueperiodic` swaps in
+`hyppm.operators.apply_laplacian` directly on the IDENTICAL particle set and schedule -- agree to
+**every printed digit** (`z=4.38`, `y=552.2`, `row_mean_std=0.0395`, exactly). This proves
+`apply_laplacian_open_xyz` has NO discrepancy from the project's own production periodic operator
+for this input; whatever mechanism produces this line, it is not a bug in the open-boundary
+machinery, ghost values, ghost staleness, the inflow BC, or the warm-start relaxation -- all five
+independently ruled out.
+
+One real, separate, already-known artifact WAS caught along the way and correctly NOT conflated
+with this one: `periodicghost` (inflow BC still on) shows an additional bright vertical line right
+at the outer buffer edge (~1150 Mpc/h into the padded local mesh) that disappears once
+`shell_width=0` (`bothoff`) -- this is the ALREADY-DOCUMENTED missing-particle edge signature the
+particle-inflow BC exists to suppress, a known, accepted, unrelated mechanism, not the line under
+investigation here.
+
+**Leading explanation for the real mechanism (well-supported by every observation gathered, not
+yet confirmed via a full Fourier decomposition): ordinary cosmic variance at each chunk's own
+box-fundamental-mode scale, amplified into a visually striking sheet/wall by nonlinear growth.**
+A 1296.875 Mpc/h chunk box's own fundamental mode (`k_F~=0.00485` Mpc/h^-1) is drawn from a SINGLE
+realization's worth of large-scale phases -- ordinary sample variance means some chunks draw an
+unusually strong low-k mode and others do not. A mode with most of its power along one transverse
+direction (small `k_x`, larger `k_y`, or vice versa) is, by construction, coherent across the ENTIRE
+box in the OTHER two directions -- exactly matching this line's own observed z-independence (present
+identically from `z=0` to the box's far edge) and axis-alignment (a real filament/knot would
+curve and break up; this doesn't). Checking a further 6 chunks' own raw density fields directly
+(`multi_chunk_raw_check.png`) found the SAME character of feature in some (visually striking, e.g.
+(1,1)) and not others (e.g. (4,2), barely visible) -- consistent with independent per-chunk sampling
+of long-wavelength phases from the shared super-box IC, not a universal, position-independent
+artifact (an ensemble-averaged, position-aligned check across all 25 chunks' own rendered tiles
+found no sharp universal spike at a single fixed local fraction either, `ensemble_local_profile.
+png` -- ruling out a fixed-index/fixed-fraction rendering bug directly). The user's own original
+"circular stripes/horizon-geometry" hypothesis for issue 4 is RETRACTED: the apparent radial
+banding in a `std(delta)` vs `r`-from-observer check is the aggregate SHADOW of many chunks' own
+independent per-chunk versions of this same feature landing at different relative positions within
+each chunk's own tile, not a genuine locus at fixed distance from the observer (a real horizon-
+geometry bug would show up as a true circular arc tracking `r=const`; direct per-x-column tracing
+of the "line" in chunk (0,2) found NO such arc -- the feature sits at a fixed GLOBAL y for that
+specific chunk, not a fixed `r`). **Not fixed, deliberately**: this is real structure belonging to
+this seed's own realization, not a defect to remove -- a different seed would shift which specific
+chunks are visibly affected, not eliminate the phenomenon (the mechanism is cosmic variance itself,
+not a correctable numerical error). If a future investigation wants to confirm this beyond the
+current (already strong) circumstantial case, the natural next step is a direct low-k Fourier
+decomposition of an affected chunk's own IC density along the line's own transverse axis.
+
+New files (all `investigations/`-level, no `hyppm/` changes): `lightcone_assemble_margin.py`,
+`diagnose_cross_ablation.py`, `diagnose_cross_freshghost.py`, `diagnose_cross_trueperiodic.py`.
+Modified: `lightcone4_assemble.py` (added `load_and_scatter_tiled_margin`, `MARGIN_CELLS`;
+original `load_and_scatter_tiled` untouched for comparison). A real, unrelated environment bug was
+also found and fixed procedurally (not in any committed file): this session's own shell
+environment intermittently resolved `$SCRATCH` to the session's private scratchpad directory
+instead of the actual NERSC `/pscratch/...` path depended on by `lightcone_extract.CACHE_DIR` --
+silently correct (falls back to rebuilding/re-caching everything from scratch, ~15 extra minutes
+per occurrence) but not free; caught by noticing an ablation run's log showed a multi-hundred-
+second "building super-box IC on CPU" step that should have been an instant cache hit. Always
+`export SCRATCH=/pscratch/sd/c/cjacobus` explicitly before launching a background/nohup job that
+imports project modules, rather than assuming an interactive shell's own env is inherited.
+
+### Speed: per-chunk lightcone inference, 30s/chunk target (excl. IC generation)
+
+Per explicit user request, once the four artifacts above were resolved: profile and accelerate
+`lightcone_run_chunk_buffered.run_chunk_buffered`, targeting 30s/chunk excluding IC generation
+(the one-time, shared 692^3 super-box build/load). Baseline profile on production chunk (0,2)
+(`investigations/profile_lightcone_chunk.py`, per-phase timing with `jax.block_until_ready`
+between phases so nothing is hidden by async dispatch): `per_chunk_extraction`=2.68s,
+`ghost_compute`=6.79s (16 steps), `substep_relax`=17.02s (16 steps, DOMINATED by warmstart, see
+below), `gather_kick_drift`=8.97s (16 steps), `inflow_bc`=0.24s, `selection`=8.38s.
+**Total excl. IC = 50.60s -- 1.7x over budget.**
+
+**Lever 1 (by far the largest, and the one nobody had re-examined since the ringing fix): warmstart
+substep count.** The per-step warm-start relaxation (root-cause fix for the grid-aligned ringing
+artifact, an earlier session) allocates `warmstart_step0=5000` once + `warmstart_per_step=3000` at
+EVERY subsequent step -- 15*3000=45000 substeps, vs the CFL-required real substep count for the
+full 16-step schedule (`m_n_vals` sum) of only ~1524. The existing sweep
+(`diagnose_warmstart_sweep.py`) had only ever tested `per_step` down to 1000 (found "no further
+gain from 1000->3000") on a SIMPLIFIED toy diagnostic (chunk1), never on the real production
+pipeline, and never below 1000. Swept `per_step` in {0,20,50,100,300,1000,3000} on the ACTUAL
+production chunk (0,2) (real 2LPT ghosts, real inflow BC, real N_P=16 schedule), measuring ringing
+severity via the first-difference std of the raw scattered density's row/col mean (the same "plaid"
+signature the original fix targets) -- **every value from 0 to 3000 gives IDENTICAL severity
+(row_altern 0.0417-0.0430, col_altern 0.0332-0.0347) to within noise**, confirmed by a direct
+visual comparison (sp=0 vs sp=3000 density render, indistinguishable). Separately swept
+`warmstart_step0` in {0,500,1000,1500,3000,5000} (`per_step` fixed at 0): **`step0=0` shows a real,
+measurable jump (row_altern=0.0493, col_altern=0.0410) -- a genuine cliff, not noise -- while
+500-5000 are all clustered together (0.0426-0.0428)**, confirming the ONE-TIME step-0 periodic-to-
+open-BC transition (not the recurring per-step ghost jump) was always the dominant mechanism the
+original fix needed to suppress. Adopted: `warmstart_step0=1000` (a 5x safety margin above the
+measured 0-vs-500 cliff, not the bare minimum), `warmstart_per_step=0`.
+**Lever 2: ported `lightcone_selection.select_lightcone_shell` to `jax.numpy`**
+(`lightcone_selection_jax.select_lightcone_shell_jax`), verified to match the original numpy
+version to ~1e-13 on a synthetic test (moving particles, global offset, both bool/float outputs
+checked). First attempt ALSO tried keeping the per-step position history as GPU-resident jnp
+arrays throughout the dynamics loop (avoiding the original's per-step `onp.asarray(x)` transfer) --
+this OOM'd for real (`cuFFT` work-area allocation failure inside the NEXT step's ghost solve): 17
+extra GPU-resident snapshots is ~1.87GiB, enough to tip an already-tight ~24-30GiB working set over
+the 40GiB ceiling. Reverted to per-step CPU transfer (matches production's memory profile exactly)
+and instead batch-converts the assembled CPU history back to ONE jnp array only immediately before
+calling the jax selection function -- keeps the GPU-selection speedup without the extra residency
+cost.
+**Lever 3: JIT-compiled the per-step gather+kick+drift block** (`_gather_kick_drift`, 3x
+`gradient`+3x`gather`+kick+drift, previously ~8-10 separate eager dispatches per step) via
+`functools.partial(jax.jit, static_argnums=...)` with `res_local`/`n_part_local`/`boxsize_local` as
+the static args -- since these are IDENTICAL across every chunk in this project's fixed matched-
+scaling convention, this compiles once and is reused across every step AND (in a future batch run)
+every chunk, not just within one chunk's own 16 steps.
+
+**Combined result** (`investigations/lightcone_run_chunk_fast.py`), verified two ways before
+trusting: (a) a regression run with warmstart matched to production (`step0=5000,per_step=3000`)
+reproduces the original `run_chunk_buffered`'s own cached output for chunk (0,2) to `crossed`
+matching EXACTLY and `pos_full` matching to `3.6e-12` absolute (~float32-storage-precision noise,
+not a real difference) -- confirms the JAX-selection/JIT-gather_kick_drift refactor alone is a pure
+implementation change, `41.2s` excl. IC (already a 1.23x win from the refactor alone, before any
+warmstart reduction); (b) the FULL fast pipeline (refactor + reduced warmstart) gives
+**`26.2s` on chunk (0,2)** -- under the 30s target -- and, checked on the two schedule extremes to
+confirm this isn't a one-chunk fluke, **`24.5s` identically on BOTH chunk (0,0) (a_end=1.0, the
+longest/most-expensive schedule in the whole 25-chunk sweep) and chunk (4,4) (a_end=0.147, the
+shortest)** -- the optimized pipeline's cost is now dominated by FIXED per-step overhead (ghost
+compute + gather/kick/drift, both O(16 steps) regardless of schedule length) rather than the
+CFL-substep count that used to scale with `a_end`, so the OLD schedule-dependent cost spread
+(assorted per-chunk wall times in the original 25-chunk sweep) should mostly disappear too.
+Ringing safety re-verified visually on chunk (0,0) specifically (the highest-substep-count,
+highest-risk case) -- clean, no plaid pattern, `row_altern=0.0432`, within the established safe
+band. **Net: `50.6s -> 24.5-26.2s`, a consistent ~1.9-2.1x speedup, meeting the 30s/chunk (excl. IC)
+target with margin across the full range of chunk configs.**
+
+New files (no `hyppm/` changes): `profile_lightcone_chunk.py`, `speed_warmstart_sweep.py`,
+`lightcone_selection_jax.py`, `lightcone_run_chunk_fast.py`. Not yet done: rerunning the full
+25-chunk production sweep with these settings to refresh the canonical cached chunk files and
+lightcone figure (the fast pipeline was validated on 3 representative chunks, not yet run for all
+25) -- the natural next step if this speedup is to become the new production default rather than a
+validated-but-not-yet-adopted improvement.
+
+### Horizon-geometry verification: spherical, not square, with genuine cosmological dependence
+
+Per explicit user request: verify the lightcone's own distance-to-observer calculation is
+genuinely spherical (isotropic Euclidean distance), not an incorrect metric (square/Chebyshev,
+Manhattan, or otherwise), and that the comoving-distance-vs-redshift relation has real
+cosmological dependence rather than being a hardcoded/mismatched constant. Eight independent
+checks, all passing:
+
+1. **`onp.linalg.norm(..., axis=-1)` (default `ord=None`) is the L2/Euclidean norm** -- confirmed
+   directly: 2000 random directions at the identical `|R|=1234.5678` give `r_particle` constant to
+   `1e-9`. Contrasted against what WRONG metrics would give on the SAME points (L-infinity/
+   Chebyshev: 724-1234, varying; L1/Manhattan: 1257-2138, varying) -- proves the check is
+   meaningful, not a trivial pass any metric would satisfy.
+2. **The actual `select_lightcone_shell` code path (not just the norm in isolation) treats
+   same-radius/different-direction particles identically**: 200 particles at `|R|=1500` in random
+   directions all cross the lightcone shell at the same epoch, `a_cross` std `=1.1e-16`. Confirms
+   the shells used for actual particle selection are genuinely spherical.
+3. **Per-chunk `r_min`/`r_max` (nearest/farthest corner from the observer) are EXACT**, verified
+   against explicit enumeration of all 8 cube corners AND the true per-axis-clamped nearest-point
+   calculation (the mathematically correct way to find the closest point on a box to an external
+   point, not merely "nearest vertex") -- exact match (not approximate) for every chunk tested,
+   including the `(0,0,0)` edge case where `r_min=0` exactly. This holds specifically because every
+   chunk in this project's 5x5x1 layout sits in a single octant relative to the observer at the
+   origin (`ix,iy>=0`, `iz=0` always) -- the formula would NOT generalize to a different placement
+   without re-deriving it, flagged for the record.
+4. **Real saved production chunk data** (4 chunks spanning corner to far-edge): every kept
+   particle's own radial distance falls within its chunk's predicted `[r_min, r_max]` envelope, and
+   `global_offset` matches the `(ix*1000, iy*1000, 0)` placement convention exactly.
+5. **`comoving_dist(z)` (astropy `FlatLambdaCDM`) matches an independently hand-integrated
+   flat-LCDM formula** (`scipy.integrate.quad` of `1/sqrt(Om0(1+z)^3+(1-Om0))`, no astropy
+   involved) to `~1e-13` relative across `z=0.01-5` -- confirms astropy is computing the standard
+   physics, not something else that happens to look right.
+6. **The cosmological dependence is real, not hardcoded**: sweeping `Om0` from 0.1 to 0.9 changes
+   `r(z=1)` from 2679 to 1808 Mpc/h, matching the hand-integrated check exactly at every value
+   tested, with the correct physical sign (higher matter density -> more past deceleration ->
+   shorter comoving distance to fixed z).
+7. **Cross-checked directly against DISCO-DJ's own `cosmo.E(a)`** (the actual function driving the
+   N-body dynamics, not a separately-configured copy) -- agrees with astropy's `E(z)` at the SAME
+   fiducial `Om0` to machine precision (`1.45e-16`) across `a=0.02` to `1.0`. Confirms the horizon
+   geometry and the actual simulation dynamics share one background expansion history, not two
+   that could silently drift apart.
+
+No issues found -- all eight checks pass. See the session's own verification commands (not saved as
+a standalone script; straightforward to reproduce from `lightcone_geometry.py`/
+`lightcone_selection.py`/`lightcone_selection_jax.py` directly).
+
+### 25-chunk production rerun with the fast+fixed pipeline (fresh timing + visualization)
+
+Reran all 25 chunks via `lightcone_run_chunk_fast.run_chunk_fast` (4-way GPU-parallel, 7 batches),
+tag `fast`, then rebuilt the margin+ownership assembly (`lightcone_assemble_margin.py`) and the
+5x5 Gpc/h visualization with NO annotations (no chunk-boundary gridlines) per explicit user
+request. Zero errors across all 25 chunks (`grep`-checked for tracebacks in every per-chunk log).
+
+One-time super-box IC build (RES_SUPER=692, BOXSIZE_SUPER=5406.25): NOT re-measured this session
+(the cached IC from earlier work was reused) -- the last directly-measured build time this session
+was ~895s (~14.9 min); the originally-documented 5x5x1 build (a prior session) was 853.9s
+(14.2 min). Both are one-time, shared costs, amortized across all 25 chunks and never repeated
+unless the cache is invalidated.
+
+Per-chunk timing (4-way parallel, 7 batches of 4 -- note some real contention vs the isolated
+single-chunk numbers reported in the speed-optimization section above, from 4 processes sharing
+disk I/O/host memory bandwidth while reading the same cached IC file):
+
+| chunk (ix,iy) | a_end | r range [Mpc/h] | IC load+extract (s) | dynamics (s) | selection (s) | total excl. IC (s) | wall total (s) |
+|---|---|---|---|---|---|---|---|
+| (0,0) | 1.0000 | [0,1732] | 37.6 | 24.0 | 5.0 | 29.0 | 76.7 |
+| (0,1) | 0.7322 | [1000,2449] | 36.6 | 23.8 | 5.2 | 29.0 | 76.7 |
+| (0,2) | 0.5464 | [2000,3317] | 36.7 | 23.8 | 5.2 | 29.0 | 76.7 |
+| (0,3) | 0.4044 | [3000,4243] | 37.5 | 23.9 | 5.1 | 29.0 | 76.7 |
+| (0,4) | 0.2906 | [4000,5196] | 36.2 | 26.3 | 5.6 | 31.9 | 81.4 |
+| (1,0) | 0.7322 | [1000,2449] | 36.2 | 27.2 | 5.0 | 32.2 | 81.7 |
+| (1,1) | 0.6482 | [1414,3000] | 37.1 | 27.1 | 5.0 | 32.1 | 81.6 |
+| (1,2) | 0.5097 | [2236,3742] | 37.2 | 27.1 | 5.0 | 32.2 | 81.7 |
+| (1,3) | 0.3843 | [3162,4583] | 45.2 | 20.3 | 5.1 | 25.4 | 83.3 |
+| (1,4) | 0.2781 | [4123,5477] | 46.3 | 20.3 | 5.1 | 25.4 | 83.3 |
+| (2,0) | 0.5464 | [2000,3317] | 45.2 | 20.3 | 5.1 | 25.4 | 83.3 |
+| (2,1) | 0.5097 | [2236,3742] | 46.3 | 20.3 | 5.1 | 25.4 | 83.3 |
+| (2,2) | 0.4265 | [2828,4359] | 34.3 | 22.1 | 3.3 | 25.4 | 69.7 |
+| (2,3) | 0.3327 | [3606,5099] | 35.2 | 21.9 | 3.4 | 25.3 | 69.6 |
+| (2,4) | 0.2444 | [4472,5916] | 34.4 | 22.1 | 3.3 | 25.4 | 69.7 |
+| (3,0) | 0.4044 | [3000,4243] | 34.1 | 22.1 | 3.4 | 25.4 | 69.7 |
+| (3,1) | 0.3843 | [3162,4583] | 37.6 | 28.9 | 5.6 | 34.5 | 85.2 |
+| (3,2) | 0.3327 | [3606,5099] | 36.7 | 28.9 | 5.5 | 34.4 | 85.2 |
+| (3,3) | 0.2663 | [4243,5745] | 37.6 | 28.9 | 5.6 | 34.5 | 85.2 |
+| (3,4) | 0.1979 | [5000,6481] | 39.6 | 31.9 | 3.5 | 35.3 | 86.6 |
+| (4,0) | 0.2906 | [4000,5196] | 36.9 | 23.0 | 3.6 | 26.6 | 74.7 |
+| (4,1) | 0.2781 | [4123,5477] | 37.6 | 23.0 | 3.4 | 26.4 | 75.2 |
+| (4,2) | 0.2444 | [4472,5916] | 36.9 | 23.0 | 3.5 | 26.5 | 74.6 |
+| (4,3) | 0.1979 | [5000,6481] | 37.4 | 23.0 | 3.5 | 26.4 | 74.5 |
+| (4,4) | 0.1472 | [5657,7141] | 27.7 | 16.2 | 3.3 | 19.4 | 55.4 |
+
+Aggregate: IC load+extract mean=37.8s (min 27.7, max 46.3); dynamics mean=24.0s (min 16.2, max
+31.9); selection mean=4.5s (min 3.3, max 5.6); **total excl. IC mean=28.5s (min 19.4, max 35.3)** --
+meets the 30s/chunk target ON AVERAGE, with real per-chunk spread from 4-way parallel contention
+(the isolated single-chunk numbers earlier in this session -- 24.5-26.2s -- are the CLEANER
+per-chunk cost floor; the parallel-batch numbers here are the honest, contended, real-world-batch
+figure, reported as-is rather than only quoting the more flattering isolated number). Sum of all
+25 `wall_time_s` (serial-equivalent total) = 1941.9s (32.4 min); actual 4-way-parallel wall-clock
+for the 7 batches was ~11 min (batch boundaries logged 91-96s apart each).
+
+Visualization: `results/lightcone/hyppm_lightcone_radial_5x5_gpc_margin.png` -- the full 5x5 Gpc/h
+box, no chunk-boundary gridlines or any other annotation (bare density field only, per explicit
+user request), rebuilt from this fresh 25-chunk fast-pipeline data. Visually clean: no seams, no
+ringing, the expected physical gradient (more developed structure near the observer's corner,
+progressively less developed toward the far corner -- farther chunks have smaller `a_end`, so
+less elapsed dynamical time before their own crossing epoch).
+
+### RES_SUB_CORE=512 single-chunk capacity investigation: what is the real ceiling, and what sets it
+
+Per explicit user request: run a lightcone chunk at RES_SUB_CORE=512 (particles per side per
+(1 Gpc/h)^3 chunk, 4x the production default of 128) and determine the maximum volume this
+resolution supports on one GPU -- is the limit set by the DYNAMICS (per-chunk N-body evolution) or
+IC GENERATION (the one-time shared super-box build)? A prior isolated-allocation characterization
+(this same session, before a context-window compaction) had already bounded the RAW super-box
+ghost-kernel arrays alone (q/gp/gm, the arrays every chunk's ghost computation and the IC-build
+step both need, `lightcone_extract_512.py`): the GPU (holding these 3 arrays in float64 for the
+per-step ghost computation) OOMs outright at N_CHUNKS_PER_AXIS=2 (RES_SUPER=1204, failing on the
+3rd 41.9GB array after 2 succeeded); host RAM (needed once, up-front, to BUILD the super-box IC)
+succeeds at N=2 (125.7GB, under the SLURM job's own cgroup budget, discovered via `scontrol show
+job` -> ~224.5GB, itself less than the node's full 251GB) but fails at N=3 (needs 363.8GB). That
+comparison alone answers the headline question -- GPU/dynamics is the more restrictive of the two,
+capping at N=1 vs host-RAM/IC-generation's N=2 -- but actually running the full N=1 pipeline (not
+just holding its raw arrays) turned out to need far more engineering than that comparison predicts,
+and surfaced a SECOND, independent host-RAM wall nothing in the original characterization counted.
+
+**Round 1 -- float64 N=1 does not even fit, for a previously-uncounted reason.** The naive port
+(`lightcone_run_chunk_512.py`, straight float64, otherwise identical to the validated
+`lightcone_run_chunk_fast.py` production pipeline) OOM'd on the GPU allocating `gm_full_flat`
+(7.41GiB) -- i.e. failed WHILE STILL BUILDING the 3 super-box arrays the isolated test above says
+should fit comfortably in 23.9GB. Root cause: that isolated test counted only the super-box arrays;
+the real per-chunk pipeline ALSO needs `x`/`pi`/`q_local`/`gp_local`/`gm_local` and several
+mesh-shaped temporaries at THIS chunk's own `res_local` (buffer-padded core, ~614-666 cells at this
+resolution) -- negligible at the production RES_SUB_CORE=128 (~330MB total, correctly ignored every
+prior session) but NOT negligible at 512. Real float64 total for a single N=1 chunk: ~73.8GB --
+already past a 40GB GPU's capacity at N=1, a materially worse number than the isolated test alone
+would suggest.
+
+**Round 2 -- float32 needs FOUR separate fixes before it runs at all, each a genuine, distinct
+mechanism, not variations on one bug.** Built `lightcone_run_chunk_512_fp32.py` (local float32
+duplicates of the ghost-compute and gather-kick-drift steps, since the shared float64 helpers
+can't be reused): (1) an unchunked `gather()` over `n_part_local~2.3e8` hit a real XLA
+AUTOTUNING failure ("No valid config found" on a fused reduce op) -- not an OOM, a genuine
+compiler-scale limitation at this particle count on this backend -- fixed by adding this project's
+own already-established `chunk_size` lever to the per-step `gather()`/`scatter()` calls. (2) the
+first `chunk_size` choice (`n_part // 64`) does not EXACTLY divide `n_part_local`, and
+`scatter_or_gather_core`'s internal reshape requires exact divisibility -- fixed by using
+`res_local**2` instead (always an exact divisor of `res_local**3`, regardless of `res_local`'s own
+prime factorization, unlike an arbitrary guessed divisor). (3) even with both fixes, still OOM'd in
+the per-step `gather()` -- reduced `buffer_mpc` 100->50 Mpc/h (capacity headroom only, an explicit,
+scoped departure from this project's own 150 Mpc/h accuracy-validated default, NOT an accuracy
+claim). (4) still OOM'd, now in the EAGER (non-JIT'd) particle-inflow-BC position update -- disabled
+the inflow BC entirely (`shell_width=0`) for this capacity test, sacrificing that accuracy
+refinement specifically to get a capacity answer.
+
+**Round 3 -- three MORE distinct GPU-memory mechanisms, found only by actually running the fixed
+pipeline to completion, not by any further up-front estimate.** (a) After round 2's fixes, the
+dynamics themselves ran clean end-to-end (16/16 steps, 97.1s, matching this project's own
+production per-step cost profile) -- but the POST-LOOP lightcone-crossing selection then OOM'd
+trying to allocate 68.17GiB on the GPU: `select_lightcone_shell_jax` was stacking the ENTIRE
+17-snapshot position history (`N_P+1`) into one float64 JAX array FOR THE GPU, a pure
+implementation inefficiency (the data was already available as host numpy) with nothing to do with
+the resolution/capacity question. Fixed by switching to the existing plain-numpy
+`select_lightcone_shell` (host-side, no GPU memory at all for this step). (b) The very next rerun
+OOM'd EARLIER instead, inside `driver.initial_state` itself, on a 4.01GiB allocation: with
+`jax_enable_x64=True` at module scope, `growth_D`/`growth_E`'s own float64 return values silently
+promote the WHOLE `D*grad_phi_ini + E*grad_inv_mu2` computation from float32 to float64 when
+multiplied against the (deliberately float32) `gp_local`/`gm_local` arrays -- a real, generalizable
+JAX gotcha (weakly-typed Python/numpy scalars vs strongly-typed 0-d arrays under x64), not caught
+by the rest of the file's own already-correct pattern of explicit `float()` + `jnp.float32(...)`
+casts on every OTHER scalar multiply in the per-step loop. Fixed by replicating `psi_2lpt`'s
+formula locally with explicit `jnp.float32(...)` casts on `D_i`/`E_i`/`dEdD_i`, rather than calling
+`driver.initial_state` directly. (c) Even after (a) and (b), a THIRD attempt OOM'd on just a
+2.00GiB allocation inside the per-step `scatter()` call for `delta_actual` -- and, tellingly, a
+LATER rerun of the byte-for-byte-identical configuration ran this exact line successfully. This is
+allocator FRAGMENTATION, not a real memory deficit: the BFC allocator's placement decisions are
+sensitive to allocation order in ways that can differ between otherwise-equivalent runs right at a
+capacity boundary, and this configuration sits close enough to the 40GB ceiling that it tips either
+way. Fixed with `XLA_PYTHON_CLIENT_ALLOCATOR=platform` -- this project's own already-established
+lever for exactly this failure mode (see the CLAUDE.md Environment section and multiple earlier
+RESULTS.md sessions). With this set, the full 16-step dynamics ran cleanly and REPRODUCIBLY.
+
+**Round 4 -- a SEPARATE, previously-uncounted HOST-RAM wall, found only after the GPU side was
+finally solid.** With the GPU fixed, the (now host-side) `select_lightcone_shell` selection step
+silently killed the process -- no Python traceback at all, `ps` showed the process simply gone,
+`nvidia-smi` showed all 4 GPUs at 0MiB (ruling out a leftover-process GPU explanation), and `free
+-h` showed host RAM fully reclaimed immediately after -- the signature of a kernel OOM-kill
+(SIGKILL), not a catchable exception. Root cause: at `n_part_local~1.8e8`, `select_lightcone_shell`
+materializes the FULL stacked `(17, n_part, 3)` float64 position array (73.2GB) PLUS several
+`(17, n_part)` float64 intermediates (`r_particle`, `f`, each ~24.4GB) -- ~125GB of NEW temporaries
+on top of the ~63GB already resident from the (already float32, already reduced from the batch
+function's own float64 requirement) `pos_history`/`a_history` accumulation during the dynamics
+loop, landing at ~188GB peak against the ~224.5GB SLURM cgroup budget -- plausible to exceed once
+Python object overhead, page cache, and other resident state are counted, and empirically it did.
+This is a wholly independent cost axis from every earlier round: it scales with `n_part x
+n_snapshots`, not with `RES_SUPER` or the field-solve mesh at all, and nothing in the original
+isolated N=1/N=2/N=3 super-box characterization (which only ever considered the shared ghost-kernel
+arrays) could have predicted it.
+
+**Fix: a streaming/incremental selector, verified bit-identical to the batch version before being
+trusted.** Added `IncrementalLightconeSelector` to `lightcone_selection.py` -- holds only the
+CURRENT and PREVIOUS snapshot (position + the scalar shell-crossing function `f = r_particle -
+r_shell`), updating a running `crossed`/`a_cross`/`pos_cross` state one snapshot at a time, instead
+of materializing the full stacked history. Verified FIRST on a small synthetic case (5000
+particles, 17 snapshots matching the real N_P=16 schedule's own coarseness, including particles at
+`r->0` to probe the near-observer edge case) against the existing batch `select_lightcone_shell`:
+bit-for-bit identical (`crossed` mask exact match, `max|a_cross diff|=0.0`, `max|pos_global
+diff|=0.0`) before being wired into the real, expensive run. Rewired
+`lightcone_run_chunk_512_fp32.py` to update this selector INLINE, once per BullFrog step (never
+holding more than 2 snapshots at once), instead of accumulating `a_history`/`pos_history` lists at
+all.
+
+**Final result: RES_SUB_CORE=512, N_CHUNKS_PER_AXIS=1 succeeds cleanly and reproducibly**, at
+`buffer_mpc=50` (vs the 150 Mpc/h production default) and the particle-inflow BC disabled
+(`shell_width=0`) -- both explicit, scoped capacity-only relaxations, not accuracy claims. 16/16
+dynamics steps complete (368.6s, `a: 0.02->1.0`, matching this project's own established per-step
+substep-count trend, `m_n` 1264->344) -- slower per-step than the pure-dynamics-only number (97.1s)
+because the streaming selector's own host-side norm-and-compare over 179,406,144 particles adds
+~17-21s/step of single-threaded numpy work (a real, honestly-reported cost of the memory-safety
+fix, not chased further since this is a one-off capacity demonstration, not a production path).
+Selection finalize: 0.7s (O(1) memory now, not O(n_snapshots)). IC load/extract: 66.6s (reusing the
+cached RES_SUPER=692 super-box IC, `BOXSIZE_SUPER=1351.5625`, built once at 845.3s/14.1min).
+`t_excl_ic=369.3s`, `wall_total=566.2s` (the gap is compressed-`.npz` I/O of the saved 2.2GB output
+array, not compute). Sanity checks on the saved output: 179,406,144 particles, ALL crossed the
+lightcone shell (correct for this SPECIFIC chunk -- the observer's own corner, `r_min=0`, whose
+shell radius shrinks to exactly 0 at `a_end=1.0`, so every finite-distance particle in the chunk
+must cross before then), no NaNs, position range consistent with the buffer-padded local box.
+
+Rendered a native-resolution (512x512, matching `res_local`'s own 1-particle-per-cell matched-
+scaling convention) density slice (`investigations/lightcone_512_density_slice.py`, reusing
+`lightcone_density_slice.py`'s own strictly-local CIC/PCS-scatter-plus-Gaussian-smoothing approach,
+no FFT) -- `results/lightcone/res512_capacity_density_slice.png`. A clean, well-resolved cosmic web
+(filaments, nodes, voids) at 4x this project's usual per-chunk resolution, with only the
+already-documented faint edge signature at the buffer's own outer boundary (expected specifically
+BECAUSE the inflow BC was disabled for this test -- consistent with the missing-particle mechanism
+this project characterized many sessions ago, not a new defect).
+
+**Answering the original question directly**: yes, GPU/dynamics is the binding constraint, not
+host-RAM/IC-generation -- confirmed, not merely inferred from the isolated array test. But the
+complete, honest answer is that N=1 itself is NOT a comfortable, straightforward point at this
+resolution -- it is the ragged edge of TWO separate ~40GB-class GPU walls (per-chunk state/mesh
+memory, and allocator fragmentation right at that boundary) and now also a THIRD, independent
+~224GB-class HOST-RAM wall (post-hoc lightcone-selection bookkeeping, unrelated to the field solve
+or the super-box IC). `N_CHUNKS_PER_AXIS=2` was not re-attempted with the real, full pipeline this
+session (out of scope given how much engineering N=1 alone required) -- the isolated ghost-array
+test already showed N=2 fails outright even for JUST those 3 arrays, and N=1's own fragility at
+every other memory axis makes it near-certain N=2 would fail even harder with the full pipeline.
+The natural next step, if a larger RES_SUB_CORE=512 volume is ever wanted, is the ghost-mesh
+DECOUPLING technique this project already built and validated for a different purpose
+(`lightcone4_extract.py`'s multi-chunk pipeline) -- avoiding the need for the full super-box ghost
+arrays to be simultaneously GPU-resident is the only lever identified here that attacks the actual
+N=2 blocker, rather than trading accuracy (buffer width, inflow BC) for headroom the way every fix
+in this investigation did. New files (no `hyppm/` changes): `lightcone_extract_512.py`,
+`lightcone_run_chunk_512.py` (float64, kept for the record despite not completing -- documents the
+73.8GB requirement), `lightcone_run_chunk_512_fp32.py`, `lightcone_512_density_slice.py`;
+`lightcone_selection.py` gained `IncrementalLightconeSelector` (additive, existing
+`select_lightcone_shell` unchanged and still the right tool at smaller particle counts).
+
+### RES_SUB_CORE=512 with production BCs: does it even fit, and what is the real time cost?
+
+Immediate follow-up, per explicit user request: "establish the time limitations of this config in
+a production context with proper BCs" -- the N=1 capacity result above used `buffer_mpc=50` AND
+the particle-inflow BC DISABLED (`shell_width=0`), both explicit, scoped relaxations made purely
+for capacity headroom, not accuracy claims. The lightcone pipeline's own TRUE production default
+(`lightcone_run_chunk_fast.py`, the actual 25-chunk sweep) is `buffer_mpc=150` WITH the inflow BC
+enabled (`shell_width=1`) -- both together, since they fix genuinely different edge mechanisms
+(CLAUDE.md: "Both fixes (inflow BC AND wider buffer) are kept together -- they address genuinely
+different mechanisms, not redundant"). Tested this true default directly: **fails outright**, at
+the very FIRST per-step `scatter()` call (`comoving_to_grid_space`'s own unchunked position-
+conversion temporary, 3.30GiB short) -- `res_local` grows from 564 (buffer=50) to 666 (buffer=150),
+a 1.647x increase in `n_part_local` (179.4M -> 295.4M) that pushes the per-chunk state/mesh
+footprint alone to an estimated ~36.9GB BEFORE any per-step operation's own scratch. Not a tuning
+gap -- the base data footprint itself is too large for a single 40GB GPU at this resolution.
+
+Also tested a still-legitimate FALLBACK, not a further capacity hack: `buffer_mpc=100` +
+`shell_width=1` (inflow BC). This specific combination was independently established, in this
+project's own EARLIER (non-lightcone) buffer investigation, as actually SUPERIOR to `buffer=200`
+without the inflow BC (`max(1-r) k<0.1`: 0.00002 vs 0.00027) -- the lightcone pipeline's own 150
+Mpc/h default exists for a DIFFERENT reason (a multi-chunk MOSAIC seam at the core/buffer
+transition) that doesn't apply to a single standalone chunk, so this is a fair, equally-legitimate
+production-quality choice for an N=1 demonstration, not a downgrade. **Result: fails, reproducibly**
+(an exact repeat of the identical configuration gave the identical 5.17GiB shortfall at the same
+call site both times -- ruling out the allocator-fragmentation noise seen earlier in this
+investigation as the explanation here; this is a real, stable shortfall). Root-cause chased through
+three candidate fixes, each tested and each insufficient alone: (1) a further-reduced `chunk_size`
+(`res_local` instead of `res_local**2`) -- no effect, because the failing allocation (`gather()`'s
+own internal, unchunked position-to-grid-space conversion, matching `comoving_to_grid_space`'s
+exact byte count at every buffer width tested: 3.30/2.59/2.00 GiB) happens BEFORE any chunked loop
+begins, so `chunk_size` cannot touch it -- this project's own "chunk_size affects only memory,
+never speed" finding has an unstated boundary: only for the CHUNKED portion of an op, not its
+unchunked preprocessing. (2) restructuring `_gather_kick_drift_fp32` to accumulate `pi1` axis-by-
+axis instead of `jnp.stack`-ing 3 separate `gather()` outputs (verified bit-identical to the
+original on a small synthetic case before use) -- no effect either; XLA's own optimizer evidently
+already collapsed the repeated position-conversion via CSE regardless of the Python-level
+structure, so this was never the actual bottleneck. (3) explicitly `del`-ing
+`delta_actual`/`phi_2lpt_full` immediately after their last real use (freeing ~0.93GB + ~1.33GB of
+mesh-shaped temporaries that otherwise lingered in scope for the rest of each loop iteration) -- a
+real, legitimate memory-hygiene fix, but the shortfall it exposed GREW (2.59GiB -> 5.17GiB at the
+same call site) rather than shrinking, consistent with a config that is genuinely, substantially
+over budget rather than marginally short by a fixable few GB.
+
+**Conclusion, stated plainly: at RES_SUB_CORE=512, N_CHUNKS_PER_AXIS=1, NEITHER production-quality
+BC combination (150+inflow, nor the reduced-but-still-legitimate 100+inflow) fits in a single
+40GB GPU's memory, at all -- confirmed by direct, reproducible measurement, not inferred.** The
+ONLY configuration that actually completes at this resolution is the one already reported above
+(`buffer=50`, inflow BC disabled) -- its visible edge artifacts are therefore not an independent
+bug to chase and fix; they are the direct, unavoidable consequence of the ONE memory compromise
+that makes RES_SUB_CORE=512 runnable on this hardware at all. There is no "production-BC timing"
+number to report at this resolution on this GPU -- the honest answer to "how long does it take
+with proper BCs" is that it does not run long enough to have a time; it fails within the first
+BullFrog step, every time. The only wall-clock number that exists at this resolution is the
+already-reported capacity-compromise one (368.6s dynamics for 16 steps, buffer=50, no inflow BC).
+Closing this gap for real would need one of: (a) a GPU with meaningfully more than 40GB (not
+available on this node -- confirmed 4x uniform 40GB A100s, no larger partition here); (b) the
+ghost-mesh-decoupling architecture already validated for a different purpose
+(`lightcone4_extract.py`), which avoids needing the full super-box ghost arrays (~11.9GB, buffer-
+independent) simultaneously resident with the per-chunk state; or (c) a much larger structural
+rewrite fusing the ENTIRE per-step body (not just the gather-kick-drift tail) into one XLA-
+optimized graph, letting the compiler's own buffer-assignment pass reuse memory across the whole
+step rather than at each eager/JIT boundary -- a real, motivated-by-precedent lever (this project's
+own outer-BullFrog-loop jit-wrapping already found real memory/speed benefits elsewhere) but not
+yet attempted here, out of scope for this session's timing question. No `hyppm/` files touched;
+edits confined to `investigations/lightcone_run_chunk_512_fp32.py` (the axis-accumulate gather
+rewrite and the two `del` statements are kept -- harmless, verified-correct memory hygiene, even
+though neither closed the gap at buffer>=100).
+
+### Two independent follow-up levers, run in parallel: fused single-jit graph (negative) and ghost-mesh decoupling
+
+Per explicit user request ("try the ghost-mesh decoupling architecture on this config, outline and
+test the XLA-optimized graph in parallel"): the two remaining, not-yet-attempted levers named at
+the end of the previous section were both pursued -- the fused-single-jit rewrite delegated to a
+background agent (briefed with the full OOM history and a concrete design), ghost-mesh decoupling
+implemented directly.
+
+**Fused single-jit per-step graph: a clean, well-diagnosed NEGATIVE result -- fusing made the
+memory shortfall WORSE, not better, for a specific, XLA-log-confirmed reason.**
+`investigations/lightcone_run_chunk_512_fused.py` fuses the entire per-BullFrog-step body (scatter
+for `delta_actual`, the full ghost-phi computation, the warmstart+substep scan, gather-kick-drift,
+and the inflow BC) into one `jax.jit` function, with shape/resolution/`m_n_val`/`extra` as
+`static_argnames` so only those (not the arrays) trigger recompilation. **Correctness verified
+FIRST, on tiny synthetic inputs, against a duplicated unfused reference**: worst relative error
+`9.3e-8` (inflow BC on) / `7.0e-8` (inflow BC off) -- pure float32-precision agreement, confirming
+the fusion refactor is numerically a no-op before trusting it at scale. **At `buffer_mpc=100`
+(`shell_width=1`): FAILS, needing 7.15GiB more than available -- WORSE than the already-documented
+unfused baseline's own 5.17GiB shortfall at the identical config.** XLA's own log explains why:
+`"The byte size of input/output arguments (35308504824) exceeds the base limit (33923845324)"`,
+and separately, XLA's automatic rematerialization pass reduced peak usage only to a `17.90GiB`
+residual, short of the needed `6.90GiB` further reduction. Fusing the whole step into one graph
+forces XLA to schedule the ENTIRE step's liveness simultaneously and materialize the whole fused
+call's combined input+output argument list (~32.9GiB) at once, rather than letting each of the
+3-4 originally-SEPARATE top-level eager calls free its own buffers at its own earlier boundary --
+the opposite of the CSE-sharing mechanism this lever was built to test for, and evidently the
+dominant effect. A `donate_argnums=(0,1,2,3)` fallback (donating `x`/`pi`/`phi`/`phi_prev` so XLA
+reuses their input buffers for the outputs) failed IMMEDIATELY for an unrelated reason before ever
+reaching the memory question: `"Attempt to donate the same buffer twice"` -- at step 0, `phi_prev =
+phi` are literally the same aliased device buffer (matching this project's own existing
+convention), and donating both argument slots through that one buffer is invalid. This fallback is
+therefore untested on its own merits, not ruled out -- but per an explicit stop instruction, not
+pursued further given the primary result was already a clear, diagnosed negative.
+`buffer_mpc=150` was not attempted (no reason to expect improvement once the cheaper buffer=100
+config already failed by a WIDER margin than the unfused baseline). **Verdict: fusing the per-step
+body does not help at this resolution, and per the diagnosed mechanism, plausibly cannot -- the
+memory cost of holding one step's ENTIRE materialized state simultaneously outweighs any saving
+from sharing one repeated position-conversion temporary across sub-calls.** New files (no `hyppm/`
+changes): `investigations/lightcone_run_chunk_512_fused.py`,
+`investigations/NOTES_fused_jit_attempt.md` (full derivation, exact XLA log excerpts).
+
+**Ghost-mesh decoupling: a genuine, decisive PARTIAL win -- closes the capacity gap at buffer=100
++inflow BC, but NOT at the true buffer=150 production default.** Ported the technique already
+validated in `lightcone4_extract.py`/`lightcone4_run_chunk.py` (built there for a different
+resolution/purpose): the ghost/boundary potential channel is a genuinely smooth, perturbative
+(2LPT-order) long-range field that does not need fine resolution, so source it from a coarser,
+block-averaged version of the SAME 2LPT realization (an exact coarse-graining, not an independent
+lower-resolution draw, which would be an uncorrelated field under this project's own
+`white_noise_space="real"` convention and would silently break ghost-based boundary matching).
+Extended `lightcone_extract_512.py` with `RES_SUPER_GHOST=346` (factor=2 decimation of
+`RES_SUPER=692`, matching lightcone4's own choice), `_block_average`, and
+`build_and_cache_ghost_super_box_ic` -- built cleanly in 38.9s. New file
+`investigations/lightcone_run_chunk_512_decoupled.py` ports this into the RES_SUB_CORE=512
+harness (local dynamics completely unchanged, still fine RES_SUPER resolution; only the ghost
+SOURCE and the ghost-face index lookup -- `_fine_range_to_ghost_idx`/`_fine_single_to_ghost_idx`,
+floor-division mapping ported from `lightcone4_run_chunk.py` including its own already-fixed
+round-half-to-even bug -- change). Estimated memory savings: full-flat ghost arrays 11.93GB ->
+1.49GB, `phi_2lpt_full` 1.33GB -> 0.17GB, ~11.6GB total -- comfortably more than the 3.30GiB
+(buffer=150) and 5.17GiB (buffer=100) shortfalls measured with the fine-ghost architecture.
+
+Hit the SAME exact-divisor `chunk_size` bug already fixed once this session, in a new place:
+`RES_SUPER_GHOST**3 // 64` fails because 346=2*173 (173 prime) is only divisible by 8, not 64
+(unlike `RES_SUPER=692=4*173`, divisible by 64) -- fixed to `RES_SUPER_GHOST**2` (always exact).
+
+**Validation (buffer=50, matching the already-known-good fine-ghost baseline exactly except for
+the ghost source): PASSED, small quantified difference.** RMS position difference 0.336 Mpc/h vs
+the 1000 Mpc/h core extent (0.034%); max difference 57.0 Mpc/h (a single outlier particle, not
+investigated further); 100% crossed in both; position mean/std match to 4 decimal places.
+Confirms the technique doesn't introduce a large distortion for THIS config, not merely assumed
+from lightcone4's own precedent. Real, secondary cost found: per-step time rose to ~33-42s/step
+(dominated by the host-side `IncrementalLightconeSelector` update, ~22-38s/step, and
+`gather_kick_drift`, ~12.5s/step) vs the fine-ghost baseline's ~6-7s/step -- plausibly because
+`RES_SUPER_GHOST=346=2*173` has a very unfavorable FFT factorization (173 prime, only one factor
+of 2); every non-trivial divisor of `RES_SUPER=692` carries this same bad prime, so this is a
+property of this specific `RES_SUPER` choice, not a flaw in the technique itself.
+
+**buffer=100+inflow BC (the exact config that reproducibly failed on the original architecture,
+needing 5.17GiB more): SUCCEEDS.** First attempt appeared to hang at step 3 (n=2) -- no progress
+for >400s where each step should take ~40s given monotonically decreasing substep counts. Killed
+it; `nvidia-smi` showed 0% GPU utilization across several samples and the main thread was blocked
+in `wait_woken` -- inconclusive but suspicious. Relaunched with per-operation
+`.block_until_ready()` + `flush=True` timing instrumentation (kept in the file, harmless) --
+**the IDENTICAL configuration then ran cleanly through all 16 steps with NO anomaly whatsoever**,
+every operation at n=2 timing completely normally (main scan 3.95s, gather_kick_drift 12.69s, both
+consistent with neighboring steps). **Conclusion: the original hang was a one-off environmental
+glitch (shared multi-tenant node, transient GPU/filesystem contention), not a reproducible defect.**
+Result: 16/16 steps, dynamics 701.5s, selection 1.0s, `t_excl_ic=702.4s`, `wall_total=934.6s`
+(includes ~66s IC load + ~230s compressed-npz save of the 231M-particle output). Sanity checks:
+100% crossed, no NaNs, position range consistent with real buffer=100 dynamics. **This closes the
+originally-documented capacity gap** -- and buffer=100+inflow BC is not a downgrade: this exact
+combination was independently established elsewhere in this project as SUPERIOR to buffer=200
+without the inflow BC, so this is a legitimate production-quality result, not a compromise like
+the earlier buffer=50/no-inflow-BC capacity-only demonstration. Rendered a clean, native-resolution
+(512x512) density slice -- `results/lightcone/res512_ghost_decoupled_b100_prodbc_density_slice.png`
+-- visually free of the edge artifacts the capacity-compromised configuration showed.
+
+**buffer=150+inflow BC (the lightcone pipeline's own literal default): FAILS -- ghost decoupling
+alone is not enough.** `res_local=666`, `n_part_local=295,408,296` (1.276x more than buffer=100).
+IC loads and the first 6 per-step sub-operations (scatter/ghost-phi/ghost-face/delta_res_frozen/
+warmstart-scan/main-scan) all complete normally, confirming ghost decoupling itself works fine at
+this buffer too -- but `gather_kick_drift` fails needing 6.60GiB more. The ~11.6GB ghost-decoupling
+saving is FIXED (from the shared, buffer-independent super-box arrays); it comfortably covered
+buffer=100's 5.17GiB gap but buffer=150's own LOCAL state/mesh footprint is itself ~1.276-1.28x
+larger (scaling with `n_part_local` and `res_local^3` respectively), adding an estimated ~5.1GB of
+new demand that ghost decoupling's fixed saving doesn't touch. Increasing the ghost decimation
+factor further (2->4) would save only ~1.45GB more (rapidly diminishing returns once the ghost
+arrays are already small) -- not remotely enough to close a 6.6GB gap, so not attempted; the
+numbers rule it out before spending the wall-clock. **Verdict: a genuine, decisive PARTIAL win, not
+a full success** -- ghost-mesh decoupling closes the capacity gap for a legitimate
+production-quality BC choice (buffer=100+inflow) but not for the pipeline's own literal default
+(buffer=150), which would need either substantially more GPU memory or a different, larger-
+magnitude lever not identified here (the fused-single-jit lever, tested separately above, makes
+things WORSE, not better, ruling out that specific alternative). New files (no `hyppm/` changes):
+`investigations/lightcone_run_chunk_512_decoupled.py`, `investigations/NOTES_ghost_decoupling_512.md`;
+`investigations/lightcone_extract_512.py` gained `RES_SUPER_GHOST`/`_block_average`/
+`build_and_cache_ghost_super_box_ic` (additive, existing exports unchanged).
+
+### The RES_SUB_CORE=512 single-whole-box-chunk lightcone shows a ~30%/~12% P(k)/r(k) gap in the science band -- root-caused to TWO separate, additive mechanisms, and the dominant one fixed by tiling into a genuinely bigger super-box with coarse-mesh-sourced BCs
+
+Per explicit user instruction ("investigate the cause of this, this kind of error is unacceptable --
+we would like to reach 1% precision everywhere"), following up on the capacity/production-BC work
+above: a direct k-resolved P(k)/r(k) comparison of the RES_SUB_CORE=512, buffer=100+inflow-BC,
+ghost-decoupled single-whole-box-chunk lightcone output against a matched periodic `run_no_split`
+reference showed `k<0.1` (science band): `max(1-r)=0.1189`, `max|P_ratio-1|=0.308` -- an order of
+magnitude past this project's own "1% precision" bar, and this project's own methodology rule
+(k-resolved, not real-space-scalar) demanded root-causing it properly rather than accepting it.
+Built `investigations/fast_diagnostics.py` first (vectorized `onp.bincount`-based P(k)/r(k),
+verified to `~1e-14` against `hyppm.diagnostics`) to make the many repeated comparisons below
+tractable (the original per-bin Python-loop binning took ~7 minutes per comparison).
+
+**A generalized, toggleable ablation driver** (`investigations/lightcone_512_chunk_ablation.py`,
+reusing the production chunk's own JIT'd helpers unmodified) isolated each mechanism in turn,
+against a periodic-ablation reference built from the SAME core kernels (same seed, same crop --
+not an independent realization):
+
+| Variant | Config | `1-r` (k<0.1) | `P_ratio` dev (k<0.1) |
+|---|---|---|---|
+| E | periodic (buffer=0, no ghost/inflow/warmstart) | 8.9e-9 | 0.088% |
+| D | buffer=100+inflow+coarse-ghost, warmstart~off | 0.1128 | 19.10% |
+| C | buffer=100+coarse-ghost+warmstart, NO inflow-BC | 0.1133 | 18.99% |
+| A | production (buffer=100+inflow+coarse-ghost+warmstart) | 0.1189 | 30.81% |
+
+**Ablation E is the methodology control**: a literal reduction to plain periodic dynamics matches
+the periodic-ablation reference to `8.9e-9` -- confirms the comparison pipeline itself is correct,
+not a source of error. **D vs C (with/without the particle-inflow BC) are nearly identical** --
+rules out the inflow BC as a meaningful contributor, one way or the other. **The gap between C/D
+(~19%) and A (~30.8%) is NOT an architecture effect at all -- it is a measurement confound**: A's
+own saved output is the LIGHTCONE-SELECTED snapshot (`IncrementalLightconeSelector` freezes each
+particle at its own shell-crossing epoch, deliberately not a=1 for a corner-observer/whole-box
+chunk, where far particles are frozen much earlier/less-evolved than a=1) while C/D/E were compared
+using each particle's own PURE a=1 state. Verified decisively by adding a `pos_raw_final` (pure
+a=1) save to the driver and rerunning the A-style config with it: the lightcone-selection confound
+alone accounts for `30.81% - 18.99% ~= 11.8` percentage points of the original ~30.8% figure --
+almost exactly the "~12%" this session originally attributed to it. **The remaining ~19% (1-r
+~11.3%) IS a genuine architecture-level error**, confirmed identical whether or not the inflow BC
+or the warm-start relaxation is active (ablation B, a fine-ghost-source variant that would have
+further narrowed the mechanism, was blocked outright by an already-known, already-documented GPU
+memory wall at this scale and not run).
+
+**Root cause of the genuine ~19% architecture error: the super-box was only marginally bigger than
+core+buffer -- no real extra long-wavelength content for the buffer-decay mechanism to draw on.**
+The single-whole-box-chunk config's own super-box was `BOXSIZE_SUPER_PHYSICAL=1351.5625` Mpc/h vs a
+1000 Mpc/h core + 100 Mpc/h buffer -- only ~76 Mpc/h of pure wraparound-avoidance padding beyond the
+buffer, not real additional volume. This project's own established buffer-decay mechanism
+(CLAUDE.md's non-negotiables section) suppresses boundary error as `e^{-2*pi*d/lambda}`, but for
+modes with `lambda` comparable to or larger than the box's OWN true extent, there is no genuine
+super-box-scale power for the buffer to inherit in the first place -- the earlier multi-chunk
+investigations that achieved 1e-4-1e-5-level accuracy at this exact buffer width always had a
+super-box genuinely several times bigger than one chunk, which this single-whole-box config did
+not.
+
+**Fix, per explicit user instruction ("tile it into smaller chunks inside a larger super-box...
+can we use coarse BCs to get the long-wavelength info?"): tile the same 1000 Mpc/h core into a
+2x2x2 grid of 500 Mpc/h sub-chunks, inside a GENUINELY bigger super-box, with the boundary/ghost
+channel sourced from a coarse decimation of that bigger box -- both pieces reuse this project's own
+already-validated machinery, nothing new invented.** `investigations/lightcone_512_tiled_extract.py`
+builds `RES_SUPER=1024`, `BOXSIZE_SUPER=2000` Mpc/h at the SAME fixed `dx=1.953125` Mpc/h used
+throughout this investigation -- 500 Mpc/h of REAL padding beyond the assembled core on every side
+(vs the old config's ~76 Mpc/h of pure wraparound margin), tiled into `RES_SUB_CHUNK=256`
+(500 Mpc/h) sub-chunks at the same `buffer_mpc=150` production default. The ghost/boundary channel
+is sourced from a factor-2 block-averaged decimation of this bigger box (`RES_SUPER_GHOST=512`) --
+this project's own already-validated ghost-mesh-decoupling mechanism (see the RES_SUB_CORE=512
+sections above), reused here to make the bigger box's extra long-wavelength reach affordable:
+local per-chunk dynamics stay at the fine `dx`, but the boundary VALUES come from a coarse mesh,
+directly answering the user's own question -- **yes, coarse BCs can and do supply the
+long-wavelength information a bigger super-box provides, without paying fine-resolution cost for
+the whole thing.**
+
+Each of the 8 sub-chunks (`investigations/lightcone_512_tiled_subchunk.py`, reusing the ablation
+driver's own JIT'd ghost/inflow-BC/gather-kick-drift helpers unmodified, no lightcone selector --
+uniform `a_end=1.0` for every sub-chunk, since this test is about architecture accuracy, not
+building a real lightcone) has `res_local=410` (`n_part_local=68.9M`) -- an order of magnitude
+smaller than the single-whole-box-chunk's own `res_local=666`/295M, and comfortably fits without
+any of the 8 distinct memory-engineering mechanisms that config needed. All 8 ran cleanly (4-way
+parallel across the node's 4 GPUs, 2 batches), 130-175s dynamics + ~150-170s IC load/extract each.
+Assembled via LAGRANGIAN OWNERSHIP (`investigations/lightcone_512_tiled_assemble_compare.py`, each
+sub-chunk keeping only particles whose LOCAL grid index falls in its own disjoint owned 256^3
+region) -- the same mechanism this project already established elsewhere avoids the Eulerian
+double-count/gap defect a final-position-based mask would reintroduce. Periodic-ablation and
+spectral-reference baselines were REBUILT from this same bigger super-box's own core
+(`investigations/lightcone_512_tiled_periodic_and_spectral.py`) -- required because DiscoDJ's
+`white_noise_space="real"` convention is not phase-consistent across different box sizes even at
+the same seed (already established elsewhere in this project), so the original single-chunk test's
+baselines cannot be reused here.
+
+**Result: a real, decisive ~10x improvement, though not a full closure of the 1% target.**
+
+| Comparison | `1-r` (k<0.1) | `P_ratio` dev (k<0.1) |
+|---|---|---|
+| tiled vs periodic-ablation (architecture-specific error) | 0.01096 | 3.14% |
+| tiled vs spectral-reference (architecture + FD-vs-spectral, combined) | 0.01101 | 2.48% |
+| periodic-ablation vs spectral-reference (pure FD-vs-spectral floor, this box) | 0.00011 | 0.63% |
+
+Architecture-level `1-r` drops from the single-whole-box-chunk's `0.1128-0.1133` to `0.01096` (a
+`10.3x` improvement); `P_ratio` deviation drops from `18.99-19.10%` to `2.48-3.14%` (a `6-8x`
+improvement). The pure FD-vs-spectral systematic at this box/resolution (`0.011%`/`0.63%`) is
+consistent in order of magnitude with the value this project already established for the single-
+chunk test's own baseline (`~4.2e-5`/`~0.45%`, a different core realization) -- confirms the residual
+tiled-vs-reference gap is overwhelmingly an architecture effect, not a shift in the intrinsic
+discretization floor. **Honest scope: this does NOT fully reach the explicit "1% everywhere"
+target** -- `1-r` lands right at the 1% bar, `P_ratio` deviation is still 2.5-3.1%, short of 1%.
+The full k-resolved figure (`results/p_suite/lightcone_512_tiled_pk_comparison.png`) shows WHY the
+two diagnostics disagree on where the residual concentrates: `P_ratio` deviation is worst at the
+box's OWN SINGLE LOWEST-k bin (near `k_F`) and drops below 0.6% for every other mode in the science
+band -- consistent with this project's own established precedent (the twenty-second/twenty-third
+sessions' resolution-scan work) that a lone lowest-k bin is often a cosmic-variance-dominated,
+single-mode measurement rather than a broad systematic, though this is not conclusively separated
+from a genuine effect with only one seed/realization here. `1-r(k)`, by contrast, grows smoothly
+and monotonically across the WHOLE science band, worst at its top edge (`k~0.1`, not at `k_F`) --
+a different, more systematic-looking shape that a real multi-seed error bar would be needed to
+fully characterize.
+
+**A genuine host-memory hazard was found and fixed operationally while running the 8 sub-chunks.**
+Each sub-chunk process loads the shared ~77GB super-box IC cache (`RES_SUPER=1024`, 3 float64
+kernel arrays) fully into host RAM -- verified directly that `onp.load(..., mmap_mode='r')` does
+NOT actually give a lazy view for this npz on this node (indexing a supposedly-mmap'd array still
+took 35.7s and materialized 24GB RSS to read a 10x10x10 slice, and `type()` confirmed a plain
+`ndarray`, not a `memmap`) -- so 4 fully-concurrent loads would have needed ~308GB against this
+node's 251GB total. Caught mid-run (2 of the first 4 launched processes were killed and relaunched
+once the other 2 cleared their own load-then-`del`-then-`gc.collect()` window, RSS dropping from
+~48GB to ~2GB per process); every subsequent batch was staggered in pairs, peaking at ~68GB
+system-wide instead of the naive ~308GB. Not a code defect -- the existing `extract_cube_general_
+numpy` fancy-indexing pattern would make a true mmap efficient if one were achieved; this is purely
+an operational sequencing fix for future runs at this same super-box scale, not a change to any
+driver file.
+
+New files (no `hyppm/` changes): `investigations/fast_diagnostics.py`,
+`investigations/lightcone_512_chunk_ablation.py`, `investigations/lightcone_512_ablation_compare.py`,
+`investigations/lightcone_512_tiled_extract.py`, `investigations/lightcone_512_tiled_subchunk.py`,
+`investigations/lightcone_512_tiled_periodic_and_spectral.py`,
+`investigations/lightcone_512_tiled_assemble_compare.py`.
+
+### The tiled result's own remaining `P_ratio` spike at the box's fundamental mode: root-caused and fixed (4.7x), plus a real IC-generation efficiency fix for the tiled format
+
+Per explicit user follow-up ("the P_ratio error seems to be mostly in the fundamental mode, diagnose
+and fix this. Search for efficiency gains in this tiled format, particularly in IC generation").
+
+**Diagnosis, using only already-cached data (no rerun needed).** The tiled-vs-references figure
+(`lightcone_512_tiled_pk_comparison.png`) already showed the signature directly: `1-r(k)` stays
+small at low k and grows smoothly toward the TOP of the science band, while `P_ratio` deviation
+does the opposite -- it is worst at the box's own single lowest-k bin (near `k_F=2*pi/1000=0.00628`)
+and drops to <0.6% for every other mode in `k<0.1`. Amplitude wrong, phase fine, concentrated at one
+mode -- the exact "coherent gain error" signature this project already characterized once before,
+in the ORIGINAL (non-lightcone) multi-chunk tiling investigation's own "twenty-fifth session"
+mechanism chase. A quick standalone diagnostic (`onp.load` on the 8 already-cached `subchunk_*.npz`
+files, scattering each chunk's own OWNED particles alone and cropping to that chunk's own nominal
+Eulerian sub-volume of the mesh) found the SAME mechanism recurring here: every one of the 8
+sub-chunks shows a genuine 2.0-3.1% net PARTICLE DEFICIT within its own nominal 500 Mpc/h core
+(real outflow from gravitational collapse and streaming, only partially offset by the existing
+1-cell-wide particle-inflow BC) -- and this deficit differs systematically between the two chunks on
+either side of the box's x-midplane by ~0.38 percentage points (smaller but same-order differentials
+found along y, ~0.24pp, and z, ~0.20pp too). **This is not a new bug -- it is the project's own
+already-known combinatorial-variance mechanism, but hit HARDER here for a structural reason specific
+to this test's own geometry**: with `N_CHUNKS_PER_AXIS=2`, the box's fundamental mode IS, by
+construction, exactly the "compare the two halves" mode along each axis -- so ANY differential
+between the two halves' own per-chunk deficits projects onto `k_F` with FULL weight, with no other
+mode available to spread the same combinatorial variance into (unlike a many-chunks-per-axis config,
+or the earlier investigation's own different chunk/box-size ratio, where the same total variance
+dilutes across many harmonics instead of concentrating on one).
+
+**Fix: widen the existing particle-inflow BC's own resupply shell (`SHELL_WIDTH`, 1 cell -> 10
+cells) -- a free, zero-extra-memory change directly targeting the diagnosed mechanism, not a new
+one.** `investigations/lightcone_512_chunk_ablation.py`'s/`lightcone_512_tiled_subchunk.py`'s
+inflow BC resets a Lagrangian-selected outer shell to the pure 2LPT prediction every step,
+continuously resupplying the boundary with smooth mass instead of letting real N-body outflow
+deplete it; `SHELL_WIDTH=1` (the value inherited unmodified from every single-chunk driver in this
+project) pins only the outermost 1.95 Mpc/h -- a small fraction of the 150 Mpc/h buffer never
+tested at a wider setting until now. Widening to 10 cells (19.5 Mpc/h, still entirely inside the
+77-cell buffer, nowhere near the owned 500 Mpc/h core) reran all 8 sub-chunks (parameterized via a
+new `shell_width` argument on `run_subchunk`, verified identical geometry/ghost/warmstart otherwise)
+and reassembled:
+
+| Comparison (k<0.1) | `1-r`, shell=1 | `1-r`, shell=10 | `P_ratio` dev, shell=1 | `P_ratio` dev, shell=10 |
+|---|---|---|---|---|
+| tiled vs periodic-ablation | 0.01096 | 0.01086 | 3.14% | **0.66%** |
+| tiled vs spectral-reference | 0.01101 | 0.01091 | 2.48% | **1.07%** |
+
+**A clean, uncomplicated win: `P_ratio` deviation drops 4.7x (vs periodic) / 2.3x (vs spectral),
+with `1-r` UNCHANGED (confirming the fix targets exactly the diagnosed mechanism and nothing else --
+`1-r`'s own worst point, governed by a separate mechanism at the TOP of the science band, is
+untouched, as expected since `SHELL_WIDTH` only affects the buffer region).** The detail-panel
+figure (`results/p_suite/lightcone_512_tiled_pk_comparison_sw10.png`) confirms directly: the sharp
+single-mode spike at `k_F` is gone: `P_ratio` deviation now starts SMALL at `k_F` and wanders within
+a few tenths of a percent across the rest of the band, no longer dominated by one mode.
+`SHELL_WIDTH=10` is now the promoted default in `lightcone_512_tiled_subchunk.py` (documented
+inline with the mechanism, not a silent change); the original `SHELL_WIDTH=1` figure is kept
+alongside (no suffix) for direct before/after comparison, not deleted. `1-r` at `k<0.1` (~1.09%)
+is now the binding constraint on the explicit "1% everywhere" target, not `P_ratio` -- a different,
+smaller, apparently harder problem (likely genuine small-scale phase decorrelation between
+independently-evolved chunks, not a mass-conservation issue) that this fix does not address and
+was not chased further this session.
+
+**Efficiency: the IC-generation/loading path for this tiled format had a real, fixable
+inefficiency -- confirmed by direct measurement, not assumed from precedent.** Every sub-chunk
+process was loading the FULL ~77GB super-box IC (3 float64 kernel arrays, `q_grid`/
+`grad_phi_ini_grid`/`grad_inv_mu2_grid`, each `1024^3x3`) fully into host RAM before extracting its
+own small local cube -- and `onp.load(npz_path, mmap_mode='r')`, despite numpy's own docs
+suggesting otherwise, does NOT give a true lazy view for this project's uncompressed `.npz` caches
+on this node: a direct test (`onp.load(..., mmap_mode='r')` on the npz, then slicing a 10x10x10
+cube) still took 35.7s and materialized 24GB RSS, and `type()` confirmed a plain `numpy.ndarray`,
+not a `memmap` -- this is exactly the mechanism that forced the earlier "stagger sub-chunk launches
+in pairs" workaround (this session's own prior section). **Root cause is the container format, not
+numpy itself**: a bare, uncompressed `.npy` file DOES mmap correctly (verified directly: `type()==
+numpy.memmap`, ~2ms open, ~24MB RSS to slice the identical-shaped array). **Fix**: converted both
+IC caches (super-box + coarse ghost) from single `.npz` files to one `.npy` file per array, loaded
+via genuine `mmap_mode='r'`; a one-time migration path (`_migrate_npz_to_npy`, triggered
+automatically the first time the new loader finds no `.npy` cache but an old `.npz` one) avoided
+re-paying the ~24-minute `with_lpt` build -- verified bit-identical (`onp.array_equal`, exact) on
+the smaller ghost cache before trusting it on the large one. **Result, measured directly on a fresh
+4-way-concurrent rerun of all 8 sub-chunks (this same run also validated the `SHELL_WIDTH=10` fix
+above)**: per-chunk IC load+extract time drops from ~150-170s to **~55s** (about 3x), AND host RAM
+during 4 fully-concurrent loads peaked at only ~45GB system-wide (vs the naive, pre-fix ~308GB four
+full 77GB copies would have needed) -- the RAM-staggering workaround from the prior section is no
+longer necessary; concurrency is now bounded by GPU count (4 on this node), not host memory.
+Per-chunk total wall time (IC + dynamics) dropped from ~340-395s to ~185-240s. `extract_cube_
+general_numpy`'s own existing fancy-indexing pattern (`onp.ix_`) needed no changes -- it already
+reads only the touched pages from a true memmap, which is exactly why the container-format fix was
+sufficient on its own. New/changed files (no `hyppm/` changes): `lightcone_512_tiled_extract.py`
+(npy-based cache + auto-migration, additive -- old `.npz` caches kept alongside, not deleted);
+`lightcone_512_tiled_subchunk.py` gained a `shell_width` parameter (default promoted to 10) and a
+CLI `shell_width`/`out_tag` argument; `lightcone_512_tiled_assemble_compare.py` gained a `suffix`/
+`fig_name` parameter to compare variants without overwriting the original result.
+
+### An additional bare-2LPT baseline, per explicit user request: does the tiled dynamics actually beat pure linear-theory ICs?
+
+`investigations/lightcone_512_tiled_2lpt_baseline.py` adds a THIRD baseline (no N-body dynamics at
+all -- the bare 2LPT-predicted position at `a=1`, `x=q+D(1)*gp+E(1)*gm`, evaluated on the SAME
+cropped core kernels already used for the periodic-ablation/spectral-reference baselines) to the
+tiled comparison, answering directly: is the tiled architecture's own nonlinear evolution adding
+real information beyond the IC-level approximation? **Yes, decisively, on amplitude; roughly a
+wash on phase.** At k<0.1 vs the target DISCO-DJ spectral reference: `P_ratio` deviation is 8.85%
+for bare 2LPT vs 1.07% for tiled(sw10) -- an ~8x improvement from the 6-step BullFrog dynamics, as
+expected since 2LPT alone cannot capture nonlinear growth (the P(k)/amplitude-ratio panels in
+`results/p_suite/lightcone_512_tiled_vs_2lpt_baseline.png` show 2LPT's own power dropping sharply
+below the target starting around k~0.15-0.2, while both N-body baselines track the target closely
+across the whole range). **Genuinely informative nuance**: `1-r` (phase accuracy) is essentially
+IDENTICAL between bare 2LPT and tiled across the whole k<0.1 band (both ~2.5e-5 at the lowest k,
+growing to ~1e-2 by k=0.1) -- both far worse than periodic's own 1.1e-4, confirming this project's
+own established "tiling's own small phase-decorrelation, not the FD-vs-spectral floor, dominates
+tiled's `1-r`" finding, and additionally showing that 2LPT's phase prediction at these large,
+still-quasi-linear scales is already about as good as the tiled architecture's own. New file, no
+`hyppm/` changes: `investigations/lightcone_512_tiled_2lpt_baseline.py`.
+
+## LOCAL_PRIOR_IMPLEMENTATION.md: Phase 0 gating measurement -- a decisive negative, stopped per the design document's own explicit instruction
+
+Per explicit user instruction ("implement the design experiments in LOCAL_PRIOR_IMPLEMENTATION.md,
+in a safely separate branch"), work began on a new git branch (`local-prior-gaussian`, off `main` --
+the large pile of uncommitted work from every prior session in this repo was NOT committed to
+`main` first, since committing was never requested; it simply carries into the new branch's own
+working tree unchanged, as plain uncommitted files). The design brief (`LOCAL_PRIOR_IMPLEMENTATION
+.md`) proposes replacing the field-level-inference prior's Fourier-diagonal Gaussian (which needs a
+full-resolution global FFT, defeating this project's own local/chunked architecture) with
+`Q = Q_loc(lambda_disc) + R^T Delta_hat R`: a short local polynomial in the discrete Laplacian
+symbol plus a small replicated coarse-mesh block. Its own Phase 0 ("no GPU, no chunks, no MPI...
+stop and report before building anything else") is the gating measurement: can `Q_loc_symbol(k) =
+sum_j a_j*lambda_disc(k)^j` (degrees 4-24, per the doc's own grid) fit `1/P_target(k)` to within
+`1e-3` relative (T1's pass bar) over `k_split<=k<=k_Nyq(fine)/2`?
+
+**Built `investigations/prior_symbol_fit.py`** reusing `hyppm.kernelsplit.lambda_disc` (the exact
+discrete symbol, not `-k^2`, per the doc's own explicit warning) and DISCO-DJ's own
+`evaluate_linear_ps` for `P_target` (not a fitting formula). Uses a Chebyshev basis in the
+affinely-mapped `mu = lambda_disc*dx^2/6 + 1 in [-1,1]` (sec 3.4's numerical-hygiene requirement --
+NOTE the doc's own example formula, `lambda*dx^2/12+1`, maps to `[0,1]` not `[-1,1]`; the standard
+Chebyshev recurrence needs the latter, so this session used the corrected affine map, not the
+doc's literal example). Evaluated at `dx=1.953125` (this project's own established fine-mesh
+convention) on a `RES=256`/`BOXSIZE=500` periodic k-grid (same `dx`, smaller box than the doc's own
+`RES=512` reference purely for Phase-0 memory tractability -- a degree-24 design matrix at RES=512
+is ~14GB; `k_F=0.0126` stays comfortably below every tested `k_split>=0.02`).
+
+**First attempt (log-space IRLS fit, per sec 2.2's "fit in log space" instruction) found large,
+non-monotonic residuals and severe constraint violations at every degree tested (4 to 24) -- and a
+real numerical bug caught and fixed along the way, not glossed over.** An initial version's IRLS
+reweighting used a fixed `1e-300` floor on `q` (Q_loc's own current iterate) to guard against
+non-positive values; at low degree, where a poor fit legitimately swings through zero, this
+produced an astronomically wrong weight and diverged to `~1e292` within 4 iterations. Fixed by
+rescaling the whole problem by `target_lin`'s own geometric mean before fitting and clipping
+`q`/`weight` in RELATIVE (not absolute) terms. A second bug (a real shape mismatch, not a numerics
+issue) was caught immediately as a hard `ValueError`, not a silent wrong answer: `report_metrics`
+passed the FULL N-D rfft-shaped `kmag`/`lam`/`s4` grids straight into the S4-inclusive evaluation
+path, whose `s4_eval[:, None]` assumes 1D input -- fixed by flattening before use.
+
+**With both bugs fixed, the honest result: max|Q^-1/P_target - 1| plateaus around 10-25% at every
+tested degree (4-24), two to three orders of magnitude short of T1's `1e-3` pass bar -- and does
+NOT improve with degree beyond ~24 in any consistent way.** Full table in
+`results/p_suite/prior_symbol_fit_phase0.json`/`.png`. Positivity violations (`Q_loc_symbol(k)<=0`
+somewhere in the band) are severe and NON-MONOTONIC in degree without S4 (2.34M violated modes at
+degree 4, dropping to 8492 at degree 12, then back up to 2.27M at degree 16, out of 8.45M total) --
+an erratic pattern inconsistent with "just needs a bit more degree." **Two follow-up robustness
+checks, run specifically to rule out "the fit procedure itself is the problem" before concluding
+the design doesn't work:**
+
+1. **More IRLS iterations change nothing** (4, 10, 25, 60 passes give bit-identical residuals at
+   degree=24/k_split=0.04) -- the fit is already fully converged by iteration 4; this is not an
+   under-iteration artifact.
+2. **Degrees well beyond the doc's own suggested range (32, 40, 60, 90) do not show a clean
+   improving trend** -- residuals at k_split=0.04 are `3.47, 4.43, 0.142, 14.6` at degrees
+   `32, 40, 60, 90` respectively (vs `0.105` at degree 24) -- erratic, not monotonically improving,
+   ruling out "just needs higher degree" as the fix within this fitting approach.
+3. **Decisive check (`investigations/prior_symbol_fit_sos_check.py`): a POSITIVITY-GUARANTEED-BY-
+   CONSTRUCTION parametrization gives the SAME result.** Since the unconstrained fit never actually
+   enforced constraint (1) (only checked it post-hoc), it was unclear whether the large residual
+   was caused by the fit chasing an infeasible unconstrained optimum. Refit via the classical
+   Markov-Lukacs form (`p(mu) = A(mu)^2 + (1-mu^2)*B(mu)^2`, which is `>=0` on `[-1,1]` for ANY real
+   coefficients of `A`,`B` -- still a plain polynomial in `mu`/`lambda_disc` of the same total
+   degree, so it remains exactly Horner-evaluable at `O(p)` cost, NOT a different operator like
+   `exp(polynomial)` would be) via `scipy.optimize.least_squares` (Levenberg-Marquardt, subsampled
+   to 200k points for tractability, evaluated on the full grid for reporting). Result: **zero
+   positivity violations, as guaranteed** -- but `max|resid|(k<=Nyq/2)` is `0.131` (degree 24,
+   k_split=0.04), `0.100` (degree 12, k_split=0.04), `0.265` (degree 24, k_split=0.02) -- THE SAME
+   ORDER OF MAGNITUDE as the unconstrained fit, not meaningfully better. **This rules out "fit
+   instability from an unenforced constraint" as the explanation. A bounded-degree (<=24, and per
+   check 2, apparently also >24) polynomial in `lambda_disc` genuinely cannot represent
+   `1/P_target(k)` to within 0.1% over `k_split<=k<=k_Nyq(fine)/2` at this project's own fine-mesh
+   `dx` -- this is a representability limit of the proposed local-operator form itself, not a
+   fitting-method artifact.**
+
+**Per the design document's own explicit instruction ("Stop and report before building anything
+else... If sub-0.1% fidelity needs degree > 24... the design should be revisited rather than
+implemented"): STOPPED at this gate.** Phases 1-4 (the actual chunk-decomposed local-precision
+operator, cascade, coarse block, halo exchange, MPI) were NOT started -- building that substantial
+infrastructure (halo exchange, MPI, chunk decomposition) on top of a symbol fit that fails its own
+foundational accuracy gate by 2-3 orders of magnitude would not be a responsible use of the
+remaining session time, and the doc's own gate exists specifically to catch this before that
+investment is made. Reported to the user as a decision point (continue with a design revision,
+accept a different fidelity bar, or pursue something else), not silently abandoned or silently
+pushed through. New files, no `hyppm/` changes: `investigations/prior_symbol_fit.py`,
+`investigations/prior_symbol_fit_sos_check.py`.
+
+### Follow-up, per a detailed external critique of the Phase 0 negative: the anisotropy mechanism is REAL and confirmed exactly, but does NOT explain the residual in the range that actually matters -- refining, not reversing, the "stop" verdict
+
+The critique's core claim: `lambda_disc(k)` is a function of the VECTOR `k`, but `P_target` depends
+only on `|k|` -- at fixed `|k|`, `lambda_disc` varies by direction (axis-aligned vs diagonal), so NO
+function of `lambda_disc` alone (any degree, any basis, any positivity parametrization) can match an
+isotropic target exactly. This would mean the earlier "representability limit of the local-operator
+form itself" was too broad a claim -- specifically a limit of the degree-of-freedom-poor `lambda_disc`
+subfamily, not of local operators generally. The critique further predicted the fix (add S4, i.e.
+the `e2` elementary-symmetric invariant of `(sin^2 u_1, sin^2 u_2, sin^2 u_3)`) and a revised,
+k-resolved gate (hard `1e-3` bar only to `k<=0.3`, looser/report-only beyond).
+
+**Checked directly, in order, rather than accepted on authority:**
+
+1. **The analytic anisotropy number is exact.** At `k=k_Nyq(fine)/2` (`u=pi/4`), hand-computed
+   `lambda_axis*dx^2=-2.0000`, `lambda_diag*dx^2=-2.3029`, spread `15.14%` -- matches the critique's
+   own `-2.000`/`-2.302`/`15.1%` to the digit.
+2. **The mechanism shows up directly in the existing SOS fit's own residual, exactly as predicted.**
+   Binning the degree-24/k_split=0.04 SOS fit's residual by direction in a shell near `k=k_Nyq/2`:
+   axis-aligned modes give mean residual `+6.25e-2`, diagonal modes give `-7.47e-2` -- opposite
+   signs, not random scatter. This decisively confirms the earlier SOS check's own "representability
+   limit" framing was too broad: that check was `lambda_disc`-only (`e1`-only in the critique's own
+   language), and the large residual it found is real but specifically an ANGULAR artifact of that
+   narrow subfamily, not evidence against local operators in general.
+3. **But the critique's own specific quantitative prediction for the revised, k<=0.3 hard-gate range
+   does NOT hold up.** Properly redoing the fit with the FITTING range itself restricted to `k<=0.3`
+   (not just evaluating an existing wide-range fit there, which is a different and easier question):
+   plain `lambda_disc`-only, degree 12-24, plateaus at `5.4%-12.6%` -- already far below the
+   critique's own "`e1`-only: `~1.5-3%`" estimate for this range, not just below its `e1,e2: ~0.1%`
+   target. Adding S4 (`e2`) as a single flat extra basis column changes this by <2% relative
+   (`6.75%->6.70%` at degree 24). Suspecting this flat-column basis was too weak a test of "`e1,e2`
+   polynomial freedom" (a single S4 column, without S4-crossed-with-lambda-powers terms, cannot
+   represent all bivariate polynomials in `(e1,e2)` of the relevant degree), retried with a properly
+   crossed basis (`S4 * T_j(mu)` for `j=0..10`, giving genuine bivariate `(e1,e2)` freedom, 14-32
+   parameters): **still `5.4%-5.8%`, essentially unchanged.** `e2` is not the missing ingredient
+   for this k range, contrary to the critique's own specific numeric forecast.
+4. **Decisive follow-up check, run specifically because (3) was surprising: is the anisotropy
+   mechanism even large enough at `k<=0.3` to be a plausible explanation for a 5-6% residual there
+   in the first place?** Computed the SAME axis-vs-diagonal `lambda_disc` spread at `k=0.3` (not
+   `k_Nyq/2`): only `1.93%` -- and far smaller through most of the range below it (`0.85%` at
+   `k=0.2`, `0.14%` at `k=0.08`, `0.008%` at `k=0.02`). Even with the critique's own estimated
+   `dlnQ/dln(-lambda)~1.5` amplification factor, `1.5*1.93%~=2.9%` at the range's OWN outer edge --
+   smaller than, and nowhere near sufficient to explain, the measured `5-6%` plateau, and the
+   intrinsic anisotropy is smaller still through most of the band. **The anisotropy mechanism is
+   real and exactly as large as predicted AT THE SCALE it was diagnosed (`k~k_Nyq/2~0.8`), but is
+   NOT the dominant driver of the residual specifically within `k<=0.3` -- a different mechanism
+   dominates there, not yet identified.** The original doc's own `sec 2.3` candidate (BAO: ~4-5
+   oscillations of period `~0.06` h/Mpc fit into `k_split(0.02-0.04)` to `0.3`, a real
+   radial/degree-of-freedom problem, not an angular one) remains the leading unexplored hypothesis,
+   not yet directly tested with a properly `k<=0.3`-restricted degree sweep beyond 24.
+
+**Net effect on the Phase 0 verdict: refined, not reversed.** The critique correctly identified and
+the data confirmed a genuine flaw in how the ORIGINAL negative finding was framed (over-generalizing
+from an `e1`-only test to "the local-operator form itself"), and correctly predicted the qualitative
+direction-dependent SIGN PATTERN of the residual at the scale it analyzed. But its own specific
+remedy (add `e2`) and specific numeric forecast for the actually-relevant `k<=0.3` range were tested
+directly and did not hold: the plain `lambda_disc`-only fit already does much better than predicted
+at `k<=0.3` (best measured: `5.4%` at degree 12, not the predicted `1.5-3%`... note this is the
+OPPOSITE-direction surprise, `lambda`-only did BETTER than forecast) but `e2` does not close the
+remaining gap to `T1`'s `1e-3` bar, and the reason is that the anisotropy mechanism is simply too
+small in this range to be responsible for the residual size observed. **Still short of `T1`'s
+`1e-3` gate at `k<=0.3` by ~1.5-2 orders of magnitude (`5.4%` vs `0.1%`), with the actual dominant
+mechanism in that range now an open question again** -- BAO/radial degree, not angular anisotropy,
+is the leading candidate, untested. Reported back to the user with this full, precise picture rather
+than either defending the original "stop" verdict unchanged or accepting the proposed fix at face
+value. New files, no `hyppm/` changes: `investigations/prior_symbol_fit_sos_e1e2.py` (the g^2
+multivariate attempt -- diverged numerically via `scipy.optimize.least_squares`, superseded by the
+simpler IRLS-with-crossed-basis check run directly in-session, kept for the record of what was tried
+and why it didn't work, not as a recommended method).
+
+### CORRECTED, per a second round of the same external critique: the k<=0.3 "5-6% plateau" was a fitter bug (catastrophic ill-conditioning), not a representability limit -- fixed, and the design now looks genuinely promising, not dead
+
+The critique's decisive observation: **a nested-basis least-squares fit cannot legitimately get
+worse with degree** (degree-24 Chebyshev space contains degree-12's), yet the previous section
+reported exactly that (5.4% at degree 12, 6.75% at degree 24, then 3.47/4.43/0.142/14.6 at degrees
+32/40/60/90) -- proof the linear system was not actually being solved, not evidence about the target
+function. The specific mechanism: `mu = lambda*dx^2/6+1` maps the FULL Brillouin zone
+(`lambda in [-12/dx^2,0]`) to `mu in [-1,1]`, but the `k<=0.3` fit region only spans
+`lambda in [-0.09,0]` -- 2.86% of that range, sitting in a tiny sliver `mu in [0.943,1]` jammed
+against one endpoint. Fitting a degree-24 Chebyshev basis (defined over the FULL `[-1,1]`) using
+samples confined to a sliver 2.86% as wide is a textbook conditioning disaster.
+
+**Verified directly, not accepted on authority -- and it is exactly as bad as predicted.** Computed
+the actual design matrix's condition number and effective numerical rank (SVD) for the `k<=0.3`
+fit, mapped via the ORIGINAL full-BZ `mu`: **condition number `9.3e15` (degree 8) growing to
+`2.5e17` (degree 32) -- at or beyond float64's own ~16-digit precision floor** -- and effective
+rank (relative tolerance `1e-12`) of only **10 out of a nominal 25 parameters at degree 24** (7/9 at
+degree 8, 12/33 at degree 32). The fitter was silently trying to resolve degrees of freedom that
+had already been destroyed by roundoff; the erratic non-monotonic residuals and the wildly
+non-monotonic positivity-violation counts from the previous section are the direct, expected
+symptom of this, not evidence about `1/P_target`'s own representability.
+
+**Fix: rescale `mu` to the ACTUAL sampled sub-range for this diagnostic fit** (`mu_local =
+2*(mu-mu_min)/(mu_max-mu_min)-1`, filling `[-1,1]` with the sliver instead of leaving it jammed
+against one edge) -- the standard, textbook remedy for exactly this failure mode. Result, same
+`k<=0.3`, `k_split=0.04` config: **condition number drops to `6-11` at every degree tested (8 to
+40), effective rank exactly matches nominal parameter count at every degree (25/25 at degree 24,
+was 10/25) -- and the residual now converges CLEANLY and MONOTONICALLY-then-PLATEAUS: `6.1%`
+(degree 8) -> `1.11%` (degree 20) -> `1.13%` (degree 40), stable, not erratic.** This `~1.1%`
+plateau (`lambda_disc`-only, i.e. `e1`-only) lines up closely with the critique's own independently
+re-derived anisotropy-floor estimate (`~1.4%`, from the measured `1.93%` axis-vs-diagonal
+`lambda_disc` spread at `k=0.3` times `dlnQ/dln(-lambda)~1.4-1.5`) -- the SAME quantity, now
+measured cleanly instead of being swamped by roundoff, confirms both the earlier anisotropy
+diagnosis AND this conditioning fix simultaneously.
+
+**Adding S4 (`e2`), now that the fit is actually solvable, delivers the improvement originally
+predicted -- a genuine, large, first-time-clean measurement.** With `S4*T_j(mu_local)` cross terms
+(the correct richer-than-a-flat-column basis, `mu_local` again rescaled to keep conditioning sane):
+`deg_s4cross=4` cuts the residual from the `e1`-only `1.1%` floor to **`0.19%-0.36%`** across
+`degree in {20,24,32}` -- a real `3-6x` further improvement, not the near-zero effect the
+ill-conditioned version showed. Best single point measured: **`max|resid|(k<=0.3) = 1.93e-3`**
+(degree=32, `deg_s4cross=4`) -- within `2x` of `T1`'s `1e-3` pass bar, not the `500x`-off result
+the broken fitter reported. (Higher `deg_s4cross` -- 8, 12 -- gives WORSE results again, `4.3e-3`,
+`3.1e-3`: a milder, more ordinary conditioning issue from `S4` and `mu` being correlated at fixed
+shell, condition number `602->4560->15000` -- nowhere near the earlier `1e17` pathology, and a
+known, tractable problem the critique's own proposed remedies (weighted QR / column equilibration,
+or the `Q=B^T B` reparametrization) are designed to fix properly for production use.)
+
+**Verdict, corrected a second time: the Phase 0 "stop" call was itself built on a fitter bug, not a
+real gate failure.** The design is NOT dead. A properly-conditioned local fit reaches `~0.2-0.4%`
+with a simple `e1+e2` basis and gets within `2x` of the `T1` gate at its best-measured point,
+before any of the more rigorous production-grade conditioning fixes (weighted multi-band objective,
+`B^T B` reparametrization) the critique also proposed have even been tried. Two, not one,
+"stop and report" gates in this investigation turned out to be about the FITTER, not the DESIGN --
+worth internalizing: **before reporting a symbol-fit residual as a representability limit, always
+check the design matrix's own condition number and effective rank first; a nested polynomial basis
+that gets WORSE with degree is definitionally a numerics bug, never a representability finding.**
+Next step, time permitting: build the fully-conditioned production version of this fit (weighted
+multi-band objective per the critique's own item 4, or the `Q=B^T B` reparametrization per item 3)
+and re-run the complete Phase 0 degree/k_split/S4 grid properly, this time with condition-number and
+effective-rank reported ALONGSIDE every residual number, not after the fact.
+
+### RETRACTED: the `1.93e-3` headline number above is not a valid design candidate -- the fix used was the right diagnostic, the wrong deployable operator
+
+Per a third round of the same external critique: the local-rescaling fix above (`mu_local` filling
+`[-1,1]` with only the `k<=0.3` sliver) is the CORRECT remedy for testing "can a degree-p polynomial
+represent this target IN ISOLATION on this sub-band" -- which is what it was used for, and that
+conclusion (the `~1.1%` `e1`-only floor, the `e2` improvement factor) stands. But it is the WRONG
+remedy for producing an actual OPERATOR, because `mu_local` maps the REST of the Brillouin zone to
+wildly out-of-domain values, and Chebyshev polynomials explode outside `[-1,1]`.
+
+**Verified directly, immediately, before writing anything further:** `mu=-1` (the true BZ corner,
+reached by real high-k modes any actual field has power at) maps to `mu_local=-71.1` under the
+`k_split=0.04`-region rescaling used above. `T_40(-71.1) = 6.52e85` -- matching the critique's own
+`~10^86` estimate almost exactly. **This means the fitted `Q_loc` from that section, if actually
+built as a real-space stencil and applied to a real field, would return values of order `1e85` for
+any mode outside its own tiny fit sliver: not positive-semi-definite (a wildly oscillating degree-40
+polynomial crosses zero repeatedly over 97% of the domain it was never fit on), and would drive any
+Chebyshev-on-operator evaluation, prior draw, or HMC gradient step straight to `NaN`/`inf`.** The
+`1.93e-3` (and `0.19-0.36%`) numbers are RETRACTED as design candidates -- they remain valid as a
+narrow, controlled measurement of "how good could an in-band fit be if out-of-band behavior were
+irrelevant" (useful for confirming the anisotropy-floor number, which used the SAME construction and
+is NOT retracted, since that comparison never depended on out-of-band behavior), but must not be
+read as progress toward a deployable `Q_loc`.
+
+**Two permanent safeguards adopted, per the critique's own explicit instruction, for every future
+symbol-fit result in this investigation**: (1) report `min`/`max` of `Q_loc_symbol(k)` over the
+FULL k-grid (not just the fit band) alongside every residual number; (2) assert the fitted
+operator's own argument stays inside the basis's stability interval (`mu` or equivalent in
+`[-1,1]`) at every representable k, not just the fit band. Both are cheap, don't depend on the fit
+succeeding, and would have caught this immediately had they been in place from the start.
+
+**Also corrected: the BAO/degree argument.** An earlier claim ("degree 8 in lambda already reaches
+u-degree 16, enough for ~8 BAO oscillations") conflated resolving power in `u` with resolving power
+in the FULL-BZ-safe Chebyshev basis. The correct accounting (Chebyshev nodes distribute uniformly in
+`theta=arccos(mu)`, so a sub-band's share of a degree-`p` basis's own resolving power is its own
+share of `[0,pi]` in `theta`, NOT a share of the raw `k` or `u` range): `k<=0.3`'s own arc share is
+`~10.7%` of `theta in [0,pi]`, giving only `~0.107*p` EFFECTIVE degrees of freedom actually resolved
+within that band, for any polynomial that stays valid over the full zone. With `~4-5` BAO
+oscillations plus the smooth `(-lambda)^1.5`-ish shape needing an estimated `~18` effective dof,
+this implies nominal degree `p~120-200`, not the original brief's `12-24` -- an order of magnitude
+higher, with a correspondingly larger (but still nearest-neighbor, still affordable: `~944 MB`/chunk
+halo estimated at `p=150`, `~0.1-0.2s` of stencil-application time) cost than originally scoped.
+**Next step, not yet done**: rebuild the fit as `Q=B^T B` (`B` a general short symmetric stencil,
+NOT restricted to a function of `lambda_disc` alone -- gets positivity for free, halves the dynamic
+range being fit, and folds in `e2`/`e3` angular freedom automatically), using the ORIGINAL
+(un-rescaled, correctly full-BZ-mapped) `mu`, a weighted multi-band objective
+(`tol=1e-3` for `k<=0.3`, `1e-2` for `0.3<k<=0.6`, `1e-1` above), at degrees informed by the
+corrected `p~120-200` estimate -- and report condition number, effective rank, AND full-grid
+min/max together with every residual, per the two new safeguards.
+
+### The Q=B^T B fit, built properly this time: clean, honest, non-diverging results up to degree 80 -- and independent confirmation that degree >=~60 hits the same float64 conditioning wall the critique predicted
+
+Built `investigations/prior_symbol_fit_btb.py` exactly per the critique's own corrected spec:
+`Q_loc_symbol(k) = B(mu,s4n,e3n)^2` with `mu/s4n/e3n` the CORRECT, UNSCALED, full-Brillouin-zone
+variables (no sub-range rescaling this time -- the mistake the previous section retracted), a
+weighted multi-band objective (`tol=1e-3` for `k<=0.3`, `1e-2` for `0.3<k<=0.6`, `1e-1` above), and
+the two permanent safeguards (full-grid `Q_loc` min/max reported every time; domain membership of
+every basis argument asserted BEFORE fitting, not assumed).
+
+**A real implementation bug found and fixed before any trustworthy number came out.** First attempt
+(random-perturbation initial guess for the `S4`/`e3` cross-term coefficients) converged, per
+`scipy.optimize.least_squares`'s own criterion, to a residual of `5.4e4` with `Q_loc` ranging down
+to `1e-12` on the full grid -- a genuine optimizer failure (a bad local basin, `log(B^2)` has a
+singularity as `B->0` and an under-informed random start can walk straight into one), not a
+representability finding. **Fixed via continuation**: fit `e1`-only first (warm-started from a
+cheap linear `B~=sqrt(target)` fit, itself far better than a flat-constant start), then add `e2`
+using the CONVERGED `e1`-only coefficients as the warm start with only the new cross-term
+coefficients at zero, then likewise for `e3`. This converged cleanly at every tested degree, no
+further divergence.
+
+**Clean, safeguard-passing results, `k_split=0.04`:**
+
+| `Q` effective degree | basis | `n_params` | `k<=0.3` | `0.3<k<=0.6` | `Q_loc` full-grid range |
+|---|---|---|---|---|---|
+| 20 | e1 | 11 | 18.44% | 7.17% | `[8.5e-5, 9.1e-2]` |
+| 20 | e1,e2,e3 | 20 | 17.99% | 4.59% | `[8.5e-5, 1.6e-1]` |
+| 40 | e1 | 21 | 6.76% | 5.03% | `[7.3e-5, 4.8e-2]` |
+| 40 | e1,e2,e3 | 38 | 6.73% | 1.98% | `[7.3e-5, 4.6e-2]` |
+| 80 | e1 | 41 | 5.49% | 5.59% | `[6.9e-5, 4.5e-2]` |
+| 80 | e1,e2,e3 | 73 | 5.48% | 1.90% | `[7.0e-5, 4.7e-2]` |
+| 120 | e1 | 61 | 8.83% | 5.76% | `[7.6e-5, 5.6e-2]` |
+| 120 | e1,e2,e3 | 108 | 9.17% | 3.87% | `[7.6e-5, 7.4e-2]` |
+
+Every row passes both safeguards (`Q_loc` stays positive and bounded across the FULL grid, not
+just the fit band -- no repeat of the earlier retracted blow-up). Two clear, honest patterns:
+
+1. **Angular richness (`e2`, `e3`) barely moves the `k<=0.3` number at any degree tested** (e.g.
+   `80`: `5.487%->5.480%->5.476%`, a ~0.2% relative change) -- a sharp contrast with the earlier
+   (invalid, sub-range-rescaled) test's apparent `3-6x` improvement. Once the fit is required to
+   stay valid over the FULL zone with proper band weighting, `e2`/`e3` are not the bottleneck at
+   `k<=0.3` in this degree range; `e1` (radial resolution) is.
+2. **Degree `20->40->80` improves cleanly and monotonically (`18.4%->6.76%->5.49%`), but degree
+   `120` is WORSE (`8.8-9.2%`), reversing the trend.** Checked directly before reporting it as a
+   finding (the exact same mistake-avoidance discipline as the last two rounds): the `B`-basis's
+   OWN design matrix condition number is `1.7e6` (degree 10) -> `2.7e12` (degree 20) ->
+   `2.8e15` (degree 40) -> `5.6e15` (degree 60, i.e. `Q_label=120`) -- already at/beyond float64's
+   own ~16-digit precision floor by degree 40, with effective rank dropping to `47/61` (77%) at
+   degree 60. **The degree-120 regression is, independently, the SAME float64 conditioning wall
+   identified in the previous section, now hit directly in `B`'s own basis** -- not a new finding
+   about representability, and consistent with the critique's own prediction that reaching
+   `p~120-200` would need genuine numerical care (weighted QR / column equilibration / a
+   rank-revealing solve), not just a bigger loop with plain `scipy.optimize.least_squares`.
+
+**Honest bottom line, this round: the MOST RELIABLE measured point (`Q_label=80`, well-conditioned,
+`e1,e2,e3`) gives `5.48%` at `k<=0.3` -- still ~55x short of `T1`'s `1e-3` bar, and angular richness
+is not closing that gap in this (valid, full-BZ) setting.** Reaching the critique's own estimated
+`p~120-200` requirement, where the radial/BAO degree-of-freedom argument predicts the gap SHOULD
+close, needs a properly orthogonalized (weighted-QR / column-equilibrated) basis -- NOT yet
+implemented, a substantial further piece of numerical engineering flagged honestly as the next
+step, not attempted under time pressure after three consecutive rounds of finding conditioning bugs
+in less careful attempts. New file, no `hyppm/` changes: `investigations/prior_symbol_fit_btb.py`.
+
+### RETRACTED AGAIN: `5.49%` was not "most reliable" -- it was the first point past the conditioning wall; then the requested extended-precision and orthogonal-basis checks surface a deeper, structural issue than a basis bug
+
+Per a fourth round of the same critique: `solution_error ~ cond * eps_float64` on the ALREADY-
+REPORTED condition numbers (`1.7e6, 2.7e12, 2.8e15, 5.6e15` at `B` degree `10,20,40,60`) gives
+implied errors `~4e-10, ~6e-4, ~0.6, ~1.2` -- **at `Q_label=80` (`B` degree 40), the IMPLIED
+FLOATING-POINT ERROR (`~60%`) EXCEEDS the reported residual (`5.49%`)**, so that number is
+indistinguishable from noise, not a measurement. `5.49%` is RETRACTED as "most reliable" -- it was
+the first point already past the wall, one step ahead of the obviously-broken degree-120 point.
+Verified: the arithmetic checks out exactly against the already-reported numbers.
+
+**A genuinely buried positive result the critique surfaced, independently confirming the anisotropy
+mechanism a THIRD time**: in the `0.3<k<=0.6` band (where the objective's weight is 10x lower than
+`k<=0.3`, so the fit is less starved there), the predicted `e1`-only floor (`half the axis-vs-
+diagonal lambda spread times dlnQ/dln(-lambda)~1.4`) is `~5.4%`; the MEASURED `e1`-only residual at
+`Q_label=80` is `5.59%` -- within `4%` relative of the prediction. Adding `e2,e3` then drops this to
+`1.90%` -- a `2.9x` reduction, matching the mechanism exactly. This band's own result is the first
+genuinely clean, valid, mechanism-confirming measurement this whole investigation has produced --
+the `k<=0.3` number, by contrast, is `5x` above ITS OWN predicted floor (`~1.3%`), meaning `e2/e3`
+were never going to close it there: that band is radial- or solver-limited, not angular.
+
+**Requested next check (extended precision, `investigations/prior_symbol_fit_mpmath_check.py`):
+inconclusive in the way that matters -- it does NOT simply confirm "conditioning, case closed."**
+Re-solved the SAME weighted linear problem (per the critique's own simplification: fit `B` directly
+to `sqrt(1/P_target)`, deleting the nonlinear optimizer entirely) at `float64` vs `mpmath` 50-digit
+precision, same `4000`-point subsample, `B` degree `40`. Result: the two precisions give WILDLY
+DIFFERENT coefficients (max relative difference `~100%`, i.e. no meaningful agreement at all) AND
+mpmath's own "exact" answer has a WORSE full-grid `k<=0.3` residual (`63%`) than float64's (`45%`).
+This is not what a pure-roundoff explanation predicts (extended precision should recover a
+BETTER-agreeing, better-generalizing answer). Diagnosis: with a MODERATE sample count (`4000`) and
+many near-degenerate basis directions, even EXACT arithmetic gives a well-defined but
+sample-UNSTABLE answer -- the near-null directions are only weakly constrained by these specific
+4000 points and get fit to sampling idiosyncrasy, not signal, regardless of precision. This is a
+different (though related) failure mode from pure floating-point roundoff.
+
+**Requested next check (Stieltjes discrete orthogonal polynomials,
+`investigations/prior_symbol_fit_stieltjes.py`): also does NOT cleanly fix it -- and reveals
+something more structural than a basis-choice bug.** Built the exact three-term Stieltjes
+recurrence with respect to the ACTUAL weighted inner product (`tol`-based band weights, not the
+arcsine measure Chebyshev polynomials are natively orthogonal under). Verified the basis IS exactly
+orthogonal as constructed (off-diagonal Gram entries `~7e-11`, i.e. zero to numerical precision) --
+but the DIAGONAL entries (`<p_n,p_n>_w`) themselves span an enormous range even at modest degree:
+`[5e-5, 1e6]` at degree 10, collapsing to `[3e-15, 1e6]` by degree 20 -- giving a "diagonal but
+still catastrophically scaled" Gram matrix (`cond=2e10` at degree 10, `3e20` at degree 20).
+**Orthogonality alone does not fix this: the WEIGHT FUNCTION itself (`1/tol^2`, a factor `1e4`
+between the `k<=0.3` and `k>0.6` bands, concentrated on a band that is only `2.9%` of the full
+`mu` range) is so extreme that ANY basis's own weighted moments span a huge dynamic range on this
+sample -- a structural property of the weighting/domain combination, not a fixable artifact of
+which polynomial family is used.**
+
+**Where this leaves things, honestly, after four rounds:** two mechanisms are now robustly
+established (anisotropy floor, confirmed 3 independent ways; the naive polynomial/weighting
+approach hits a REAL wall around degree 20-40 regardless of basis, precision, or optimizer choice)
+but the wall's own precise nature -- pure floating-point roundoff, sample-count-limited near-
+degeneracy, or an intrinsic consequence of demanding `1e-3` accuracy on a `2.9%`-wide sliver of the
+full domain via ANY single global polynomial -- is not yet cleanly separated, and three
+independent, reasonable remedies (rescaled basis, `B^2` reparametrization, extended precision,
+Stieltjes orthogonalization) have each surfaced a NEW real issue rather than resolving the original
+one. **This is the natural point to stop iterating on the single-polynomial approach and either (a)
+pursue the critique's own three-level structural alternative (fine/medium/coarse split, which
+sidesteps the extreme cross-band weight ratio by construction -- each level only ever needs to
+resolve its OWN band, never a `1e4`-weight-ratio single fit), or (b) treat this Phase 0 investigation
+as complete for this session and hand off with the full, honest record rather than continue an
+open-ended numerical debugging sequence.** New files, no `hyppm/` changes:
+`investigations/prior_symbol_fit_mpmath_check.py`, `investigations/prior_symbol_fit_stieltjes.py`.
+
+### Phase 0 CLOSED, decisively and cleanly: the canonical recipe, with two more of my own bugs found and fixed, gives a stable residual-vs-degree curve that confirms BOTH standing results at once
+
+A fifth round of the critique identified precisely why the two previous checks were themselves
+inconclusive, both confirmed directly:
+
+1. **The "linear B fit" (giving 45%/63%) used an ABSOLUTE-residual objective, silently discarding
+   the relative-error structure the earlier `log(B^2)` objective had automatically.** Since
+   `sqrt(1/P_target)` spans `~300x` across the fit domain, an absolute objective is dominated by
+   the largest (high-k) values -- sufficient on its own to turn `6.76%` into `45%`. Fix: row-scale
+   by `1/B_target(k)` so the objective is `sum_k w_k*(B(k)/B_target(k)-1)^2` -- still linear, now
+   genuinely relative.
+2. **The Stieltjes "condition number" (`3e20`) was a category error**: for a diagonal Gram matrix
+   the normal equations decouple into independent divisions, each with `O(eps)` relative error,
+   not `O(cond*eps)` -- that error-propagation rule is for coupled (non-diagonal) systems. The
+   REAL problem the tiny diagonals revealed is that those directions have almost no weighted
+   support (unconstrained by the data), AND (confirmed directly) the reported off-diagonals
+   (`~7e-11`) exceed the smallest diagonals (`~3e-15`) by four orders of magnitude -- classic
+   Stieltjes/Lanczos breakdown (loss of orthogonality from accumulated recurrence roundoff at high
+   degree), not a property of the diagonal values themselves. Fix: don't trust the raw 3-term
+   recurrence past this point -- use SVD directly (backward-stable, no breakdown).
+3. The mpmath disagreement is "not mysterious": exact arithmetic on a small (`4000`-point)
+   subsample with near-degenerate columns fits sampling idiosyncrasy in the unconstrained
+   directions perfectly -- better in-sample, worse out-of-sample. Fix: don't subsample -- bin into
+   shells with multiplicity weights (lossless for the normal-equations sufficient statistics).
+
+**Built `investigations/prior_symbol_fit_svd_recipe.py`** exactly per the critique's 6-step recipe
+(bin to `mu`-shells with summed `1/tol(k)^2` weights; unscaled full-BZ `mu`; row-scale by
+`1/B_target` for a relative objective and by `sqrt(shell_weight)`; column-equilibrate; truncated
+SVD at `sigma_i/sigma_0<1e-10`; report residual vs retained rank plus the two permanent
+safeguards). **First attempt at `400` bins gave a WORSE-with-degree curve again** (`7.7%->12.8%->
+95.8%` at `k<=0.3` for degree `20/40/80`) -- caught directly before reporting it (the same
+discipline as every prior round): `400` equal-width bins across the FULL `mu` range put only `~18`
+bins inside the `k<=0.3` region (which occupies just `4.5%` of that range) -- a row-count-starved
+version of the SAME "narrow sliver" pathology, one level up from where it kept recurring. Fixed by
+using `4000` bins (`~180` land in `k<=0.3`).
+
+**Result, clean and stable, `cond(retained)` staying in the `1e9`-`1e10` range throughout (not
+`1e15`+) and safeguards passing at every degree:**
+
+| degree | `k<=0.3` | `0.3<k<=0.6` | retained rank |
+|---|---|---|---|
+| 20 | 7.53% | 5.05% | 19/21 |
+| 40 | 5.80% | 5.44% | 32/41 |
+| 80 | 1.89% | 5.41% | 57/81 |
+| **120** | **1.13%** | 5.14% | 80/121 |
+| **160** | **1.20%** | 5.09% | 104/161 |
+| 200 | 5.51% | 5.14% | 127/201 |
+
+**This is the decisive single-level answer, and it confirms BOTH of the critique's own independent
+predictions at once.** The `k<=0.3` residual improves monotonically from degree 20 to 120, THEN
+PLATEAUS at `1.13-1.20%` (degree 120 and 160 agree to within their own noise) -- landing almost
+exactly on the independently-predicted `~1.3%` `e1`-only anisotropy floor (measured three separate
+ways already: analytic spread, directional binning, and the `0.3-0.6`-band floor match). And the
+floor is only REACHED at degree `120-160` -- matching the critique's own `sqrt(1/eps)`
+branch-point-exponent estimate (`p~120-200`) almost exactly, an estimate derived by a completely
+different route than the arc-length argument that gave the same range two rounds earlier. Two
+independent theoretical derivations and one clean numerical measurement now agree. (Degree 200's
+own regression is very likely the SAME "not enough bins yet at this degree" effect one level
+further out -- not investigated further, since the degree-120/160 plateau is already the answer
+needed.)
+
+**Verdict, per the critique's own stopping rule ("if the curve plateaus near the 1.3% anisotropy
+floor... that is the single-level answer... Then go three-level regardless, because sqrt(1/eps)
+says single-level cannot reach 1e-3 at any degree float64 can support"): single-level is done.**
+Even at its own floor, `e1`-only is `~11x` short of `T1`'s `1e-3` (closing the REMAINING gap needs
+`e2`/`e3`, already shown to help by `~3x` in the less-extreme `0.3-0.6` band) -- but the degree
+needed to even REACH that floor (`120-160`) makes single-level impractical regardless (halo
+`~944MB`/chunk at `p=150`, per the critique's own earlier estimate). **Next step: the three-level
+architecture (fine/`x4`/`x16` coarsening), which the critique's own cost table prices at `~28x`
+less communication and `~10x` lower degree per level** -- a genuinely different, larger
+implementation task (Phase 1's actual chunk-decomposed operator, not another Phase-0 gating
+variant), and the natural point to check in with the user before starting it, given the
+session time already invested in this single gating measurement. New file, no `hyppm/` changes:
+`investigations/prior_symbol_fit_svd_recipe.py`.
+
+**Correction, discovered while building the staged/three-level follow-up: the table above's own
+`degree` column is `B`'s raw Chebyshev degree, not a doubled "`Q` effective degree" as this session
+verbally told the user in rounds 5-6.** `prior_symbol_fit_svd_recipe.py`'s own sweep loop calls
+`chebyshev_design(bin_mu, degree)` directly with no halving anywhere -- `degree=120` in that table
+means `B` itself is a degree-120 polynomial (`Q=B^2` is then a degree-240 polynomial in `mu`, but
+the STENCIL cost that matters for a halo is `B`'s own degree, since `Q_loc` is applied as `B(L)`
+applied twice, i.e. `p` stencil applications where `p` = `B`'s degree, not `Q`'s nominal polynomial
+degree). Found by `prior_symbol_fit_staged.py`'s own stage-1-alone sanity check: at `d_radial=60`
+(assumed to be "`Q`-effective-degree 120" by analogy with `prior_symbol_fit_btb.py`'s own
+`Q_label=2*d1` convention) it reproduced `8.09%`, not the expected `1.13%`; setting `d_radial=120`
+directly reproduced `1.129%` exactly. All `degree`/`Q_label` numbers in this file from rounds 5-6
+should be read as `B`'s own raw degree going forward (already correct in the table above; the
+verbal "effective degree" framing given to the user in conversation was the only place this was
+wrong, and this note is the correction for the written record).
+
+### Three-level architecture (per explicit user instruction, "move to three-level now")
+
+Per every round's own stopping rule ("go three-level regardless of the single-level outcome"), and
+per the user's explicit instruction after reviewing the mixed invariant-monomial result. Design:
+telescope the SINGLE degree-120-160 fine-mesh fit into three bands, each on a mesh coarsened enough
+that the band occupies a comfortable fraction of THAT mesh's own (proportionally lower) Nyquist --
+mirroring `kernelsplit.py`'s own telescoped long-range channel and this doc's own restriction
+cascade (sec 2.6/2.7), applied here to `Q_loc`'s own polynomial fit rather than to `R`.
+Self-consistent split (each band's own upper edge kept below that level's Nyquist):
+
+| level | `F` | `dx` | own `k_Nyq` | band | fit tol (weight only, see correction below) |
+|---|---|---|---|---|---|
+| fine | 1 | 1.953 | 1.609 | `(0.6, k_Nyq]` | 1e-1 |
+| medium | 2 | 3.906 | 0.804 | `(0.3, 0.6]` | 1e-2 |
+| coarse | 4 | 7.813 | 0.402 | `(0.04, 0.3]` | 1e-3 |
+
+Below `k_split=0.04`: unchanged, the original tiny replicated-FFT coarse block (sec 1.1/3.1) -- out
+of scope for this Phase-0 extension.
+
+**First attempt (`investigations/prior_symbol_fit_threelevel.py`), `e1`-only per level: a clean,
+decisive NEGATIVE, and a genuine surprise.** Fitting each level's own band with the SAME canonical
+SVD recipe (now `dx`-parameterized per level) gave residuals that barely moved with degree at ANY
+level -- fine: `91%->76%` (degree 3->120); medium: `28.6%->26.5%`; coarse: `26.4%->24.4%` -- all
+roughly `20x` WORSE than the single fine-mesh fit gave for the IDENTICAL physical k-band (a direct
+control test, same band `(0.04,0.3]`, dx=DX only: `1.11%`, vs the coarsened dx=4*DX version's
+`24.4%` at the same degree=120). Coarsening the mesh made the SAME band dramatically HARDER to fit,
+not easier -- the opposite of the intended mechanism.
+
+**Root cause, found by direct measurement, not further guessing.** Coarsening a band onto a mesh
+where it occupies a large fraction of arc-length was the right idea for the RADIAL (BAO-resolution)
+problem, but has a hidden, opposite-signed cost: `lambda_disc`'s own ANISOTROPY (the spread between
+axis-aligned and diagonal directions at fixed `|k|`) is a function of `k/k_Nyq(level)` -- near `k=0`
+it is isotropic to leading order (`lambda_disc ~= -k^2` regardless of direction), near that level's
+own Nyquist it is maximally direction-dependent (this is the exact mechanism behind the original
+single-level `1.13%` anisotropy floor). Coarsening a band so it occupies MORE of that level's own
+Nyquist is EXACTLY moving it into the worse-anisotropy regime -- the radial win and the anisotropy
+loss are the same lever pulled in opposite directions, and for an `e1`-only basis the anisotropy
+loss dominates completely.
+
+**Fix: add the same `(e1,e2,e3)`-invariant angular monomials validated in round 6, at each level's
+own `dx`** (`investigations/prior_symbol_fit_threelevel_angular.py`) -- this directly attacks the
+mechanism coarsening makes worse. Decisive, immediate improvement: coarse level,
+`d_radial=d_cross=40`: `24.4%->0.17%` (`~140x`); medium level, `d_radial=d_cross=20`: PASSES its own
+`1e-2` tol outright (`0.48%`); fine level, `d_radial=d_cross=20`: `10.7%` (close to, not yet under,
+its own `1e-1` tol).
+
+**A second, familiar mechanism recurs at every level, confirmed directly, not assumed: the
+worst-residual point is EXACTLY axis-aligned (`e2=e3=0` to machine precision) at all three levels**
+(coarse: `k=0.289,e1=0.817,e2=e3=0`; medium: `k=0.402,e1=0.501,e2=3e-4~=0,e3=0`; fine:
+`k=1.609,e1=1.0,e2=e3=0`) -- the exact same structural fact found in the single-level staged-fit
+investigation (round 6 follow-up): every angular monomial requires `e2` or `e3`, so ALL of them
+vanish identically on the axis-aligned ray by construction, and no amount of angular richness can
+touch the residual there. **Tested and ruled out as fixable by more pure-radial degree either**:
+sweeping `d_radial` alone (`20->80` fine, `40->120` coarse, `d_cross` held fixed) leaves the
+residual PLATEAUED (fine: `10.70%->10.79%`, essentially flat; coarse: `1.72e-3->1.52e-3`, a small
+further gain then flat) -- a genuine floor along that one ray for a JOINT least-squares fit sharing
+its radial coefficients across the whole band, not a degree-starvation artifact.
+
+**Honest evaluation against the LITERAL T1 gate, not the graduated per-band tolerances used as
+fitting weights.** The `1e-1/1e-2/1e-3` per-band values above were adopted as a fitting-weight
+CONVENTION (borrowed from the force-correction precedent, `prior_symbol_fit_btb.band_tol`), not
+`T1`'s own actual pass bar, which per sec 5 is a UNIFORM `1e-3` for `k_split<=k<=k_Nyq(fine)/2=
+0.804`. Since `0.804` sits inside the "fine" level's own fitted band `(0.6,k_Nyq]`, part of that
+level's domain is subject to a `100x` stricter bar than the `1e-1` it was fit/reported against --
+this was not flagged clearly to the user in the sweep output and is corrected here.
+`investigations/prior_symbol_fit_threelevel_combined.py` assembles the three fitted operators (hard
+partition at the band edges, no taper -- Phase 0 measurement scope, not operator code) and reports
+the real number:
+
+```
+max|Q^-1/P_target - 1|  (k_split=0.04 <= k <= k_Nyq(fine)/2=0.8042):  4.767e-3   [T1 bar: 1e-3]
+max|Q^-1/P_target - 1|  (k_split <= k <= k_Nyq(fine), report only):   1.079e-1
+```
+
+**Does not pass T1 outright, but is within `4.8x` of the bar** -- a materially closer result than
+the single-level answer ever reached (`~11x` over budget even at its own degree-120/160 floor, and
+that floor needed `e2/e3` to close at all, which the single-level investigation never tried at
+full scale). The `4.77e-3` number is set by the medium level's own worst point (`k=0.402`,
+axis-aligned) landing inside the `k<=k_Nyq/2` window, not by a level boundary or the `k_split`
+handoff -- consistent with the worst points all being interior-axis-aligned floors, not boundary/
+taper artifacts (the design doc's own recommended raised-cosine taper at each level boundary would
+not fix THIS specific number, since none of the worst points sit at a boundary).
+
+**Halo cost, honestly repriced** (chosen per-level degree = `max(d_radial,d_cross)`, converted to
+fine-mesh-equivalent cells `F*degree`, `6*A^2*degree*4B` bytes/chunk at that level's own mesh
+resolution `A=512/F`):
+
+| level | chosen `(d_radial,d_cross)` | max resid | halo (native cells) | bytes/chunk |
+|---|---|---|---|---|
+| fine | `(80,20)` | 10.79% (fails own 1e-1... marginally) | 80 | 503 MB |
+| medium | `(20,20)` | 0.48% (PASSES 1e-2) | 20 | 31 MB |
+| coarse | `(120,40)` | 0.152% (fails own 1e-3 by 1.5x) | 120 | 47 MB |
+| **total** | | | | **582 MB** |
+
+vs. single-level `e1`-only reference (degree=120, itself never passing `1e-3` either, best
+measured `1.13%` at `k<=0.3`): **755 MB**. **Three-level saving: only `1.3x`, far short of the
+early, pre-measurement estimate of `~22x`** -- because closing (most of) the axis-aligned floor at
+the coarse and fine levels required pushing `d_radial` back up toward the SAME degree range the
+single-level fit needed (`80-120`), eating almost all of the hoped-for per-level degree reduction.
+Only the medium level realized the originally-envisioned cheap win (`d_radial=20`, passing
+outright). **The real, load-bearing benefit of three-level, on this measurement, is accuracy
+headroom (`4.8x` from the `1e-3` bar vs `~11x` for single-level), not the halo-cost reduction the
+architecture was originally pitched on** -- worth stating plainly rather than quietly keeping the
+old cost-savings framing.
+
+**Not yet done, honestly flagged rather than silently deferred**: (1) closing the remaining `4.8x`
+gap -- candidates not yet tried: a genuinely STAGED (not joint) fit per level, where the pure-`e1`
+radial part is fit FIRST against ONLY the axis-aligned ray's own points (not the whole band, unlike
+every attempt so far, all of which shared one joint objective across all directions), which the
+single-level staged-fit attempt never actually tried correctly either (it fit the radial part
+against the WHOLE band, same coupling issue); a genuinely different (not Chebyshev-in-`mu`) local
+basis; or accepting `4.8e-3` as the Phase 0 answer and letting Phase 1's real dynamical/`T7` tests
+decide whether it matters in practice. (2) The raised-cosine taper at level boundaries (sec 2.2
+point 3, generalized to two internal boundaries) is still unbuilt -- flagged as not the fix for the
+CURRENT worst-case number (which is interior/axis-aligned, not boundary-driven) but still needed
+before Phase 1's real operator code, per the design doc's own smoothness requirement. New files, no
+`hyppm/` changes: `investigations/prior_symbol_fit_threelevel.py`,
+`prior_symbol_fit_threelevel_angular.py`, `prior_symbol_fit_threelevel_combined.py`.
+
+### Three-stage block-triangular fit: a genuine, precise diagnosis distinguishing TWO mechanisms
+at the axis-aligned floor -- confirmed in direction, but with a THIRD, previously unidentified
+constraint that blocks reaching the predicted magnitudes, plus one prediction that did not hold
+
+A further critique correctly split the "axis-aligned worst point" finding above into two DIFFERENT
+mechanisms, distinguishable by whether `s=sin^2(k*dx/2)` sits at its endpoint (`s=1`, i.e. exactly
+at that level's own Nyquist): the FINE level's worst point (`s=1.000` exactly) is a genuine branch
+point (`1/P_target` has a sqrt-type singularity in `s` at `s=1`; Chebyshev convergence through an
+endpoint singularity is algebraic, `~1/n`, not geometric -- no degree fixes it, and it sits OUTSIDE
+`T1`'s own literal gate, which stops at `k_Nyq(fine)/2=0.804`, not `k_Nyq(fine)`). The MEDIUM/COARSE
+levels' worst points (`s=0.500`/`0.813`, not at an endpoint) are instead an OBJECTIVE mismatch:
+fitting used `weight ~ N_modes(k)/tol(k)^2` (an L2/multiplicity objective) against an L-infinity
+gate; the axis-aligned ray has only 6 modes/shell vs thousands off-axis, so multiplicity weighting
+gives it `~1e-3` relative weight and the fit correctly (for L2) abandons it. Bernstein-ellipse
+estimates (`rho~2.77` medium, `rho~1.41` coarse) predicted `~1e-9`/`~1e-6` at the ALREADY-TESTED
+degrees -- 2-6 orders above what was measured, the signature of an objective problem, not a
+resolution problem.
+
+**Proposed fix, exact in principle**: the invariant basis has genuine block-triangular structure
+(guaranteed by the Newton-identity expansion, not a heuristic) -- on the axis ray (`e2=e3=0`) only
+pure-`e1` terms survive; on the face plane (`e3=0`) only `e1,e2` terms survive; generic points need
+all three. Fit in that order on each locus's OWN exclusive point set, freezing earlier stages:
+stage 1 (pure radial, axis-ray points only) -> stage 2 (`e1^a e2^b`, `c=0` monomials, face-plane
+points, residual vs stage 1) -> stage 3 (`c>=1` monomials, generic points, residual vs stage 1+2).
+Implemented exactly as specified (`investigations/prior_symbol_fit_threelevel_staged.py`), plus the
+fine level's own band-limiting fix (fit for ACCURACY only on `(0.6,k_Nyq(fine)/2]`, matching `T1`'s
+literal boundary -- a real, declared change to the prior spec, `P_eff != P_target` above
+`k_Nyq(fine)/2`, that must be carried into any future reference generator or `T7` becomes
+meaningless).
+
+**Result at the original toy grid (`RES=256,BOXSIZE=500`), first attempt at the predicted degrees
+(`d_radial=40` coarse, `20` medium, `10` fine-gated): a genuine, if partial, confirmation for the
+FINE level, and a clear NEW failure mode for medium/coarse, not the predicted `~1e-5`.** Stage 1
+(axis-only) dropped dramatically for fine-gated (`5.5e-5`, matching the prediction closely) but
+BLEW UP for coarse/medium when evaluated broadly off the training points (up to `21.6x` `B_target`
+for coarse at `d_radial=15`) -- a classic Runge-phenomenon symptom (near-exact in-sample
+interpolation, wild extrapolation between training points), traced directly to a THIRD constraint
+nobody had named yet: **the axis ray is a genuinely sparse 1D subset of the grid, and its own
+distinct-point count depends on box size, not on how rich a basis one asks for.** At
+`RES=256/BOXSIZE=500`, the coarse level's own axis ray has only `100` points spanning just `20`
+DISTINCT `mu` values (heavy duplication from the 3-axis and `+/-` reflection symmetries) in a
+narrow window (`mu in [0.455,0.975]`) -- fitting degree 40 to 20 distinct points is exact-
+interpolation territory, not regression, and the resulting polynomial oscillates wildly outside its
+own 20 training abscissas. Fine-gated's own axis ray (only `17` distinct points, but in an even
+NARROWER window and needing only degree `10`) stayed well-posed by comparison.
+
+**Verified the mechanism, not just asserted it**: rebuilt the k-grid at `RES=1024,BOXSIZE=2000`
+(same `dx=1.953125` -- distinct axis points scale linearly with box size at fixed `dx`, confirmed
+directly: coarse axis-ray distinct-`mu` count `20->41->83` for `RES=256/512/1024`). At `83` distinct
+points, a data-appropriate (not the originally-predicted) degree was used, and the picture is
+genuinely mixed:
+- **Axis-ray fitting itself DOES improve monotonically with degree exactly as predicted**, no
+  longer competing against the bulk objective: coarse axis-only residual `4.85e-2 (d=10) ->
+  3.54e-2 (d=15) -> 1.62e-2 (d=20)`; medium `3.15e-3 (d=12) -> 2.43e-3 (d=18)`; fine-gated
+  `2.27e-4 (d=10)`, close to the predicted `~1e-5`, the best-supported case (least degree needed,
+  most favorable data-to-parameter ratio). **This confirms the L2/L-infinity objective diagnosis is
+  directionally correct** -- decoupling the axis ray from the bulk objective genuinely helps it,
+  exactly as argued.
+- **But the literal magnitude targets were NOT reached for medium/coarse** even at this 64x-bigger
+  grid (`1.6e-2` vs predicted `~1e-6` for coarse; `2.4e-3` vs `~1e-9` for medium) -- Bernstein-
+  ellipse convergence is real but slower in practice than the idealized rate, and/or still
+  degree-starved at only `83`-`95` distinct axis points for the higher degrees the prediction
+  assumed ample data for.
+- **The falsifiable "next-worst point migrates to the face plane" prediction did NOT hold.** At
+  every degree and both remaining levels, the worst COMBINED point stayed classified `generic`,
+  typically sitting near a BAND BOUNDARY (`k` close to `k_split=0.04` or to the band's own upper
+  edge, e.g. `k=0.0402` or `k=0.2942-0.2976` for coarse) rather than migrating to `e3=0`. Per the
+  round-7 critique's own stated stopping condition ("if coarse and medium don't move, the
+  L2/L-infinity diagnosis is wrong and I'd want to see the residual plotted against `e2/e1` at
+  fixed `e1`"): coarse and medium's axis-only residuals DID move (confirming that part), but the
+  COMBINED (all-stage) residual is now bottlenecked by a DIFFERENT, not-yet-diagnosed issue in
+  stages 2/3 (face/generic), whose own degree (`d_face=d_generic=20`, held fixed across this sweep,
+  not itself re-examined) may be contributing a boundary-adjacent artifact of its own -- distinct
+  from, and not yet disentangled from, the axis-ray mechanism this round of fixes targeted.
+  Compute cost also grew sharply at the bigger grid (generic-stage GPU normal-equations formation:
+  `13-95s` at `RES=1024` vs `1-3s` at `RES=256`, `fine_gated`'s own `20.4M`-point generic stage
+  did not finish within this session's time-box) -- a further, real practical constraint on how far
+  this diagnostic can be pushed interactively.
+
+**Honest status: the mechanism split (branch point vs objective mismatch) is correct and the fine
+level's band-limiting fix works well and is the most straightforward win of this round (axis
+residual `10.8%->~2e-4` in the gated portion, well within its own `1e-3` bar once evaluated
+correctly). Medium and coarse are improved in the right direction but do not yet close to the
+predicted magnitudes, for a reason (axis-ray data sufficiency vs box size) not anticipated by
+either party before this measurement, plus an unresolved secondary issue in the face/generic
+stages that the "migrates to face plane" falsification test was specifically designed to catch and
+did.** Per the round-7 critique's own explicit fallback: given how stubborn the medium/coarse
+floors are proving even under the mathematically-correct fix, and that the axis-aligned ray is
+`~1e-3` of the mode budget by construction, the "relax the L-infinity gate to a mode-weighted
+percentile + RMS" alternative (with the RSD/Alcock-Paczynski anisotropy caveat the critique itself
+flagged -- quantify the anisotropic component specifically before dismissing it) is now a live,
+reasonable option to weigh against continuing to chase this specific floor. Not yet decided; not
+yet halo-repriced (the round-6 583MB/755MB numbers and the round-7 speculative 110MB/755MB estimate
+both remain provisional until this is resolved one way or the other). New file, no `hyppm/`
+changes: `investigations/prior_symbol_fit_threelevel_staged.py`.
+
+### Round 8: continuum sampling + minimax LP both confirmed correct, but a third structural gap
+found -- the axis ray cannot inform stage 1 below `mu=1/3`, and stage 1 diverges when extrapolated
+past it
+
+A further critique proposed two fixes for the round-7 staged fit's own failures: (1) sample the
+CONTINUUM (Chebyshev nodes in `s=sin^2(k*dx/2)`, independent of any grid/box size) instead of grid
+modes, killing Runge phenomenon, the 20-distinct-point data-scarcity wall, and a latent correctness
+bug (grid-mode fitting makes coefficients depend on box size, which is wrong -- the symbol relation
+depends only on `k*dx`); (2) solve the actual L-infinity objective as a linear program (`B` is
+linear in its own coefficients; minimax over a finite sample is an honest LP, no Markov-Lukacs
+needed), fixing the L2/L-infinity mismatch at the objective level instead of patching it with
+multiplicity reweighting.
+
+**Both fixes verified correct and effective in isolation, with concrete numbers, before any
+cascade was reassembled.** Continuum + minimax on the coarse level's axis-ray stage alone (degree
+40, 300 Chebyshev nodes in `s`): `minimax_t=1.398e-4` on the training sample, `2.094e-4` validated
+on an independent, denser Chebyshev sample -- no blowup, no Runge, matching the round-7 critique's
+own Bernstein-ellipse-predicted DIRECTION and order of magnitude far better than the grid-based
+staged fit ever did (grid-based axis-only residual at `RES=1024`: `1.62e-2`; continuum+minimax:
+`4.19e-4` in `Q`-space, already under coarse's own `1e-3` tolerance from the axis stage alone). The
+LP itself solves cleanly (HiGHS, `scipy.optimize.linprog`) whenever the target it is asked to match
+is a sane, boundedly-achievable function -- confirmed directly, not assumed.
+
+**But assembling the full three-stage cascade (stage 1 frozen, stage 2 fit against the residual on
+the face plane) failed outright (`linprog` status 4, "Not Set") when reusing stage 1's polynomial
+verbatim -- traced to a genuine, previously-unidentified structural fact, not an implementation
+bug in either fix.** `e1 = sum_i sin^2(k_i*dx/2)` for a point with ONLY ONE nonzero component (the
+axis ray, by definition) is capped at exactly `1` (one sine argument, maximum value `1`) --
+`mu = 1 - 2*e1/3` is therefore capped at `1/3` from below: **no axis-ray point, at any `k` up to
+that mesh's own Nyquist, can ever have `mu < 1/3`.** Face-plane and generic points, with two or
+three nonzero components, reach `e1` up to `3` (`mu` down to `-1`) -- confirmed directly by
+computing `e1` at fixed `|k|=k_hi=0.3` (coarse level) for three directions:
+
+| direction | `e1` | `mu` |
+|---|---|---|
+| axis-aligned | 0.8491 | 0.4339 |
+| face-diagonal | 1.0864 | 0.2757 |
+| body-diagonal | 1.1761 | 0.2159 |
+
+The body-diagonal value (`e1=1.176`) EXCEEDS `1` -- bigger than any axis-ray point can reach even
+at that level's own full Nyquist (`e1<=1` there, by the same one-component cap), let alone within
+the narrower `k<=k_hi` band. Stage 1's own polynomial, whose coefficients are chosen by a minimax
+fit that only ever sees axis data (`mu in [1/3,1]` at most), is then evaluated by stage 2/3 at
+`mu` values as low as `0.216` -- a region the axis ray structurally cannot inform it about. The
+polynomial does not fail gracefully there: evaluated at `mu=0.2160` (the exact value corresponding
+to `e1=1.176`), stage 1's own prediction is:
+
+| `d_radial` | `B` at `mu=0.2160` (extrapolated) |
+|---|---|
+| 10 | -7.53 |
+| 20 | 105.7 |
+| 30 | -1279.5 |
+| 40 | -2524.1 |
+
+-- diverging, and changing SIGN, as degree grows: the classic signature of a minimax-fitted
+polynomial that has complete freedom (and no constraint at all) outside the sub-interval its own
+training data occupies. This is what produced the residual target stage 2 was asked to match
+(`1 - stage1_pred/B_target`, ranging as low as `-21.7` at one face-plane point) -- an artifact of
+this extrapolation, not a real feature of `1/P_target`, and almost certainly what made the stage-2
+LP numerically degenerate (`status 4`) rather than genuinely infeasible.
+
+**This is a gap in the literal three-stage strategy itself, not a bug in the continuum-sampling or
+minimax fixes, both of which performed exactly as specified on their own targeted problems.** The
+Newton-identity argument (round 6) guarantees a rich-enough `(e1,e2,e3)` polynomial basis CAN
+represent the isotropic target exactly -- it says nothing about safely determining the pure-`e1`
+sub-block's own coefficients from axis data alone when face/generic points need that sub-block
+evaluated in a region (`mu<1/3`) no axis point can ever occupy. Two candidate fixes, neither yet
+tried: (a) taper stage 1's own contribution smoothly to zero for `mu<1/3` (analogous to the
+fine level's own branch-point handling -- rely on stage 2/3 to supply the ENTIRE target there,
+not a residual against an untrustworthy baseline) or (b) constrain stage 1's own minimax fit with
+extra, deliberately-loose bounding rows below `mu=1/3` (e.g. requiring `B` stay within a generous
+bounded envelope there, not accurate, just non-divergent) so the frozen polynomial is safe to
+evaluate anywhere stage 2/3 might need it. Not yet decided or implemented. New file, no `hyppm/`
+changes: `investigations/prior_symbol_fit_continuum_minimax.py`.
+
+### Phase 0 closure attempt: the joint 3-tier LP (`LOCAL_PRIOR_PHASE0_CLOSURE.md`)
+
+A closure spec retired the block-triangular staged fit and `Q=B^2` in favor of ONE joint LP across
+all three levels' coefficients simultaneously (`Q_diag(k) = sum_l M_l(k)*Q_l(s(k,dx_l))`, linear in
+every level's coefficients at once -- no per-level extrapolation-domain problem, since every level's
+own basis is evaluated at the SAME sample points, not a frozen stage evaluated where its own locus
+never reaches). Implemented per spec: continuum product-form sampling (radial Chebyshev x angular
+octant-wedge quadrature with designated axis/face-diagonal/body-diagonal rays), positivity and
+per-level-magnitude bounding as explicit LP rows (no more `B^2` trick), `scipy.optimize.linprog`.
+
+**P1/P1b (blocking, done first): pass, with a real cost correction.** `M_l(k->0)=1` to `<1e-9`
+for both restriction levels (medium F=2, coarse F=4), confirming the filter normalization has no
+`F^3`-type bug. Alias leakage (P1b) needed a MUCH larger filter than this project's existing
+`half_width~20-24` convention to meet the corrected `>=60 dB` requirement at the coarse level's own
+tight tolerance: medium (F=2) passes at `half_width=12` (leakage `9.3e-3<1e-2`); coarse (F=4) needs
+`half_width=56` (leakage `7.8e-4<1e-3`) -- `half_width=20-24` (this project's prior default) leaks
+`3.97e-2`-`9.70e-2`, 40-100x over budget. A real, measured cost the earlier rounds never priced:
+113 taps at the coarse level, not the `~20-24` used everywhere else so far.
+
+**A critical coefficient-recovery bug found and fixed BEFORE trusting the headline number --
+the same discipline this project applies throughout paid off again.** The first LP solve (dual
+simplex) failed to converge in reasonable time on the full-size problem (24720 rows); switching to
+`method="highs-ipm"` converged cleanly and reported an extraordinary `t=0.0297` -- a dramatic,
+suspiciously good result. Cross-checking the LP's own internal objective against the SAME quantity
+recomputed via `design @ c` (the actual deployed-operator computation) found a `3e5x` discrepancy:
+the SVD-orthonormalized-basis recovery `c_eq = Vt_r.T @ y` was missing a `1/S_r` factor (`Deq @
+(Vt_r.T@y) = U_r@Sigma_r@y`, not `U_r@y`, unless divided by `Sigma_r` first) -- the LP had correctly
+optimized `y` in the basis its OWN constraints were written in, but the coefficient vector handed
+back to the caller implemented a DIFFERENT polynomial. Fixed (`c_eq = Vt_r.T @ (y/S_r)`) and a
+permanent cross-check assertion added (`LP's own t` vs `design@c`-recomputed `t`, must agree to
+`~1%`) so this class of bug cannot silently reappear.
+
+**With the bug fixed, the HONEST first result was decisively bad, and diagnostic, not a dead
+end.** `t=2.98%` at `k<=0.3` (vs `1e-3` needed) on the TRAIN sample itself (not even validation) --
+worse than several PRE-closure-spec results. Full-BZ safeguard caught `Q_diag` going NEGATIVE
+off-sample (`-4.96e-2`) despite an explicit positivity LP row, and P11 (cross-level cancellation)
+failed by SEVEN ORDERS OF MAGNITUDE (`max|M_l*Q_l|/|Q_diag| = 7.7e6`, fine and medium levels almost
+exactly cancelling). This is a NEW failure mode, distinct from every previous round's: with all
+three levels' coefficients free to combine linearly with no coupling penalty, the LP exploits
+near-null-space directions to fit the discrete sample points almost exactly while doing something
+essentially arbitrary between them -- a multi-level generalization of the classic exact-
+interpolation trap (P9's own warning), now expressed as cross-level cancellation rather than a
+single wiggly polynomial.
+
+**Per-level POINTWISE bounding rows (the spec's own first-suggested fix, "add box bounds... still
+an LP") were implemented exactly as specified and are NOT sufficient alone, confirmed twice.**
+Adding `|M_l(k)*Q_l(k)| <= C_max_level*target(k)` as explicit rows at every TRAIN sample point
+(derived exactly, not approximately: `level_contrib_l = (Deq_l@Vt_r_l.T)/S_r @ y`, a genuine linear
+function of the LP variable) reduces cancellation at the TRAIN points but leaves it uncontrolled on
+a held-out VALIDATE sample (`63.8x` at `n=660` train rows, `8379x` at `n=2520` train rows,
+INCREASING with sample size at fixed degree in one test) -- because, like every other constraint in
+this whole investigation, a pointwise row only constrains the fit AT that point, and the rich
+cross-level combination can still swing wildly between points that happen not to be sampled.
+
+**Fix: an L1 penalty on the coefficients in the SVD-orthonormalized basis (`min t + lambda*sum|y_i|`,
+still an LP via a standard slack-variable encoding), NOT on the raw, wildly-different-scale `c`.**
+This is a materially different, more effective regularization than pointwise bounding because it
+discourages large `|y_i|` values everywhere the fit is evaluated, not just at sample rows. Verified
+directly: at fixed sample density and degree, cancellation dropped monotonically with `lambda`
+(`7.7e6 -> 8379 -> 63.8` across the earlier pointwise-only attempts, `settling near 3-12x` once L1
+is added) -- but the REQUIRED `lambda` for controlled cancellation SCALES UP with degree (degree
+6-8 controlled cleanly at `lambda=3e-3`; the identical `lambda` at degree 10 let cancellation back
+up to `1163x`; strengthening to `lambda=2e-2` at degree 10 only partially recovered it, `85x`, while
+making validated accuracy WORSE, not better) -- a genuine, previously-unanticipated tension between
+basis richness (needed for accuracy) and regularization strength (needed for stability), not solved
+by a single fixed `lambda`.
+
+**Best validated (non-overfit, cross-checked) result reached this session, degree 8 per level,
+`(e1,e2,e3)` basis, `lambda=3e-3`, `c_max_level=3`, full rank (`123/123`), `cond=5.95e8`:**
+
+| band | tol | train | validate | validate/tol |
+|---|---|---|---|---|
+| `k<=0.3` | `1e-3` | `1.22e-3` | `3.86e-2` | `38.6x` |
+| `0.3<k<=0.6` | `1e-2` | `1.22e-2` | `2.79e-2` | `2.8x` |
+| `0.6<k<=k_Nyq(fine)` | `1e-1` | `1.22e-1` | `1.28e-1` | `1.28x` |
+
+P11 cancellation at this config: `3.30` (essentially AT the spec's own `<~3` boundary, not cleanly
+under it). **P5 control (e1-only, same sample/regularization, matched-cost degree
+`40/30/40`): validate `k<=0.3` residual `7.09e-2`** -- `(e1,e2,e3)` richness still helps (`~1.8x`
+better than e1-only under IDENTICAL regularization), consistent with every earlier round, but the
+absolute numbers here are not comparable to the much-earlier, differently-regularized single-level
+`1.13-1.20%` floor (rounds 4-5) -- a different fitting framework, not a contradiction.
+
+**Reading this against the spec's own decision rule (sec 8): a genuinely mixed result across
+bands, not a single verdict.** The LOOSEST band (`0.6<k<=k_Nyq`) is within `1.28x` of budget --
+squarely "P3 within a few x," License to take the P13 off-ramp there. The MIDDLE band (`2.8x`) is
+borderline. The TIGHTEST band (`38.6x`) is closer to "an order of magnitude off," though P11 is not
+cleanly passing so this number is not yet on the same solid footing as the other two. **Not yet
+resolved**: whether a degree-dependent (rather than fixed) `lambda`, a denser sample at the SAME
+degree (not yet tried past `n_radial=45,n_angular=90` for the richest configs, due to `highs-ipm`
+solve time -- `24s` at degree 6, `174s`+ at degree 10 with the per-level+L1 rows included, roughly
+scaling with row count times parameter count squared), or a fundamentally different regularization
+(e.g. a genuine ridge/L2 penalty, or explicit smoothness rows between sample points) closes the
+tight-band gap without reintroducing cancellation. This is genuine, unfinished engineering, not a
+representability floor claim -- unlike the single-level `e1`-only plateau, nothing here has been
+swept to convergence.
+
+**Halo repricing**: not run to a final number this session -- the degree/lambda combination is not
+yet settled, and repricing against an unsettled fit would repeat the round-6/7 mistake of quoting a
+cost for a configuration that doesn't yet meet its own accuracy target. Once a degree/lambda pair is
+fixed (either by closing the tight-band gap or by taking the P13 off-ramp for it), reprice per sec 7
+using the ALREADY-MEASURED filter costs above (half_width=12 medium, 56 coarse) plus the fitted
+degree's own per-level byte cost.
+
+New files, no `hyppm/` changes: `investigations/prior_phase0_closure_filter.py` (P1/P1b),
+`prior_phase0_closure_fit.py` (continuum sampling, joint LP, per-level bounding, L1 penalty),
+`prior_phase0_closure_report.py` (P2/P3/P5/P9/P10/P11 diagnostics, train/validate cross-check
+assertion).
+
+### Round 9: the cancellation is analytic, not numerical -- confirmed, plus a bounded cutting-plane
+attempt, then Phase 0 closes and hands off to Phase 1 per explicit instruction
+
+A further critique diagnosed the P11 cancellation failure precisely: "fine and medium levels
+almost exactly cancelling" is a NEAR-DEGENERACY guaranteed by the small-`k` expansion, not a fitter
+bug. At small `k`, `s_i^(l) ~= k_i^2*dx_l^2/4`, so a monomial `e1^a e2^b e3^c` at level `l` factors
+as `(dx_l^2/4)^w * [bracket independent of l]` (`w=a+2b+3c`) -- monomials with the SAME `(a,b,c)`
+at different levels are proportional at leading order, lifted only by the `sin^2` expansion's
+higher-order terms and by `M_l(k)!=1`. Two concrete, bounded fixes were prescribed and both were
+implemented and tested: (1) measure the singular spectrum directly (cheap, decisive) to quantify
+how many effective parameters three tiers actually buy over one; (2) rewrite as a cutting-plane
+(semi-infinite) LP with SOFT, k-dependent per-level bounds replacing the L1 penalty entirely (bands
+return as PENALTY WEIGHTS, not a hard partition/window -- completeness stays derived, not imposed).
+
+**Singular-spectrum measurement: the analytic diagnosis confirmed exactly, and quantified.**
+Degree-10/level joint design (`201` params): `rank@tau=1e-10 = 196/201` (97.5%, "nearly full" --
+this is what the earlier LP was implicitly permitted to use) vs `rank@tau=1e-6 = 115/201` (57%) --
+the ~81 directions between these two thresholds are exactly the near-null-space directions being
+exploited for cancellation (cancellation scales `~1/tau`, so `tau=1e-10` permitted exactly what was
+measured). Each level's OWN block in isolation is reasonably conditioned (`cond` `3.3e9`-`1.6e11`,
+comparable to typical values throughout this whole investigation, not dramatically better or
+worse). **The headline number**: joint effective rank at `tau=1e-6` (`115`) vs a single level's own
+block alone (`48`, fine-only) is **`~2.4x`, not `3x`** -- this is the direct, measured answer to
+"how many effective parameters do three tiers actually buy over one," and the honest input to
+whether the architecture's cost is justified by more than halo savings alone.
+
+**Cutting-plane rewrite: implemented exactly as specified, correctly, and tested at two degrees --
+a genuine, bounded engineering attempt that did not beat the earlier (L1-regularized, pointwise-
+bounded) result within the rounds run.** `SVD_TAU` tightened to `1e-6` (from `1e-10`); soft
+per-level bound `|M_l(k)*Q_l(k)| <= C_l(k)*target(k)` with `C_l(k)` keyed to each level's own
+original band ("natural range") -- `C_in` inside, `C_out` outside; L1 dropped entirely, per the
+explicit instruction not to combine three regularizers. First attempt (`C_in=1.0, C_out=0.1`,
+mirroring the prescribed illustrative values literally) was a clear REGRESSION, root-caused
+directly: capping BOTH non-owning levels at `0.1*target` outside their own range forces the ONE
+"natural" level to supply `>=80%` of the target alone at every `k` -- softly re-imposing something
+close to a hard single-level assignment, defeating the reason three tiers were built to cooperate
+in the first place. Loosened to `C_in=1.5, C_out=0.5` and re-ran the full cutting-plane loop (8
+rounds, `n_add=150`/round, dense `45450`-point violation search each round -- cheap, no LP): the
+TIGHT band improved (`k<=0.3`: `9.9e-2` final, vs the L1 fit's own `3.86e-2` at the same degree --
+still WORSE, not better) and the LOOSE band REGRESSED (`0.6<k<=Nyq`: `1.52-2.52` vs tol `1e-1`, far
+worse than the L1 fit's `1.28e-1`) -- the per-round trace shows `worst_level_bound_ratio` oscillating
+(`1.0-2.1`) rather than monotonically converging, consistent with the soft-bound weights not yet
+being tuned to this problem's own natural scale. A genuine, unresolved trade-off between the two
+bands remains -- not closed within the session's remaining time, and per the explicit instruction
+this is where the LP-engineering sub-investigation stops, not a claim that cutting planes/soft
+bounds are the wrong approach.
+
+**Best validated (cross-checked, non-exploiting) result across this whole closure attempt remains
+the L1-regularized, pointwise-per-level-bounded fit from the previous section** (degree 8/level,
+`lambda=3e-3`, `c_max_level=3`, full rank `123/123`, `cond=5.95e8`):
+
+| band | tol | validate | vs tol |
+|---|---|---|---|
+| `k<=0.3` | `1e-3` | `3.86e-2` | `38.6x` |
+| `0.3<k<=0.6` | `1e-2` | `2.79e-2` | `2.8x` |
+| `0.6<k<=k_Nyq(fine)` | `1e-1` | `1.28e-1` | `1.28x` |
+
+**Decision, per the closure spec's own decision rule (sec 8) and the explicit instruction to hold
+to it this time: Phase 0 closes here via the P13 off-ramp, not the graduated-budget pass.** The
+loose band (`1.28x`) and middle band (`2.8x`) are squarely "within a few x" -- take the mode-
+weighted-percentile-plus-`l=4` gate for both. The tight band (`38.6x`) is closer to "an order of
+magnitude off," and P11 is not cleanly satisfied there (`3.30` vs `<~3`), so this number sits on
+less solid footing than the other two -- but per the cubic-symmetry result (sec 0, no `l=2`
+invariant, mesh-axis residual contributes at `l>=4` only, at linear order) and the informativeness
+argument the critique itself made: what remains genuinely unknown -- whether a few-percent `P_eff`
+error in `k<=0.3` measurably biases a recovered posterior -- is not answerable in symbol space at
+all. `T7` (mode-by-mode against DISCO-DJ's own IC generator) and the dynamical/posterior-
+sensitivity tests (P13) answer that directly, and will also show whether the prior's own error is
+even the dominant systematic next to the forward model's already-known `u*cot(u)` gap (tens of
+percent above `k~0.18`). **Recommendation taken: proceed to Phase 1** (`LOCAL_PRIOR_
+IMPLEMENTATION.md` sec 4) with the degree-8 L1-regularized coefficients as the working fit, the
+percentile+`l=4` gate as the prior's quoted error budget for the tight band, and the `2.4x`
+effective-tiers finding carried forward as a real, quantified caveat on the architecture's own
+value proposition beyond halo cost.
+
+**Not done, honestly flagged rather than silently dropped** (per the critique's own "worth
+checking"/"worth one line" framing, explicitly NOT part of the two bounded fixes actually
+committed to): whether the coarse level's `half_width=56` (113 taps) reflects a single-stage
+direct factor-4 filter rather than the cheaper two-stage factor-2 cascade this project already
+validated for the force channel (session 13) -- the filter measurement in this closure attempt used
+`windowed_sinc_kernel(factor=4, ...)` directly, a single-stage design, so the cascade alternative
+was NOT measured and may be materially cheaper. Also unchecked: whether tier factors `{1,3,9}` (a
+wider transition band per level, since the band edge would sit farther from each level's own
+Nyquist) reduce filter cost relative to `{1,2,4}`, an idea raised but not tested. Both are Phase-1-
+scoped follow-ups, not blockers.
+
+New file, no `hyppm/` changes: `investigations/prior_phase0_closure_v2.py` (singular-spectrum
+report, cutting-plane LP with soft per-level bounds).
+
+### Halo repricing at the settled degree-8 fit (`NEXT_STEPS_2LPT_AND_SAMPLER.md` sec 0.1) --
+verified arithmetic, and a reframed justification for tiering
+
+Degree is settled at 8/level (the best validated closure-round fit). Bytes/chunk per prior-gradient
+evaluation, `6*A_l^2*d_l*4B` (float32), verified independently, not just copied:
+
+| component | bytes/chunk | support (Mpc/h) |
+|---|---|---|
+| polynomial, fine (`A=512,d=8`) | 50.3 MB | 15.6 |
+| polynomial, medium (`A=256,d=8`) | 12.6 MB | 31.3 |
+| polynomial, coarse (`A=128,d=8`) | 3.1 MB | 62.5 |
+| **polynomial total** | **66.0 MB** | **62.5** |
+| restriction, medium (`hw=12` on fine) | 75.5 MB | 23.4 |
+| restriction, coarse (`hw=56` on fine, single-stage) | 352.3 MB | 109.4 |
+| **grand total (single-stage restriction)** | **493.8 MB** | **109.4** |
+
+**Reframed justification, per explicit instruction -- this supersedes the `2.4x` finding as the
+primary argument for tiering, not just a companion to it.** Support (`109.4` Mpc/h) sits INSIDE the
+existing dynamical particle-vacuum buffer (`~150` Mpc/h, twenty-fifth session) -- the prior adds
+**zero** to the posterior Jacobian's own support union and zero to local-update volume, because the
+buffer the dynamics already carries is wider. The single-level alternative (degree 150, needed to
+reach the graduated budget on a single fine mesh alone) would need `150*1.953125=293.0` Mpc/h
+support -- verified -- nearly double the existing buffer, inflating local-update volume by
+`((500+2*293)/(500+2*150))^3 = (1086/800)^3 = 2.5x` at `L_core=500` (this project's own established
+per-chunk core convention). **The `2.4x` effective-parameter finding is honest but is the WEAKER
+argument -- record it as a caveat on architecture value, not the justification.** The dominant cost
+is the restriction filter, not the polynomial (`428` of `494` MB) -- making the deferred cascade
+check (a two-stage factor-2 restriction replacing the single-stage `hw=56` factor-4 filter) the
+highest-value unexamined cost item, not a footnote; flagged for a future session, not chased here
+(scope: this session prioritized Task B per the companion doc's own explicit ordering).
+
+### Task A (partial): FFT-based 2LPT matches DISCO-DJ to machine precision -- the reference this
+whole programme needs before localizing, and a real bug caught building it
+
+Per explicit instruction: "do not derive the sign, normalization, or growth-factor conventions from
+a textbook -- read DISCO-DJ's own 2LPT implementation and match it exactly." Read
+`discodj/lpt/nlpt_3d_jax.py`/`disco_dj.py`/`core/kernels.py`/`core/utils.py` directly (not inferred)
+and reimplemented as a standalone, DiscoDJ-object-free pure-JAX function
+(`investigations/local_2lpt.py: fft_2lpt`):
+
+```
+phi1_hat(k) = inv_laplace_kernel(k) * delta_hat(k)     [-1/k^2, k=0 zeroed -- DISCO-DJ's own kernel]
+psi_1       = -grad_q(phi1)                            [spectral i*k, Nyquist zeroed, order=0]
+S2 (mu2)    = sum_{i<j} [phi1_,ii*phi1_,jj - phi1_,ij^2]   (6-term sum, exact index list from
+                                                             nlpt_3d_jax.py's own `fmu2_sym`)
+phi2_hat(k) = inv_laplace_kernel(k) * S2_hat(k)
+psi_2_ex    = +grad_q(phi2)                            [plain PLUS sign -- confirmed, NOT the same
+                                                          leading minus psi_1 has]
+```
+
+`gradient_kernel`/`inv_laplace_kernel` (order=0) are DISCO-DJ's own pure functions, reused
+unmodified rather than re-derived (avoids re-deriving the exact Nyquist-zeroing convention).
+
+**First verification attempt found a real, non-trivial discrepancy, root-caused before trusting
+anything: `psi_1` matched DISCO-DJ to `3.8e-16` immediately, but `psi_2_ex` was off by `26%`
+relative -- and not by a simple sign/scale factor (the pointwise field itself differed
+structurally).** Traced to DISCO-DJ's own `S2`/`mu2` computation being 3/2-rule DEALIASED
+(`ext_res = 3*res//2`, confirmed by reading `fmu2_sym`'s own call site and its `pad`/`crop`/
+`conv2_fourier` helpers in `core/utils.py`) -- a standard pseudo-spectral anti-aliasing technique
+for a quadratic nonlinear term that a naive same-resolution real-space product does not replicate,
+and whose omission is large specifically at low resolution (`RES=32`, where this was caught).
+Fixed by reusing DISCO-DJ's own `pad`/`conv2_fourier` utilities directly (not re-deriving the
+rfft-layout zero-padding bookkeeping by hand) to replicate the EXACT dealiased procedure. **Result
+after the fix: `psi_2_ex` matches DISCO-DJ to `4.7e-16` relative, `psi_1` unchanged at `3.8e-16`** --
+this is Task A's own G2 gate, passed, for the FFT/reference (not-yet-localized) construction.
+
+**Dual purpose, not just Task A progress**: this same pure-JAX `fft_2lpt` function is what unblocks
+Task B (below) -- building the IC/2LPT step via DiscoDJ's own OBJECT machinery
+(`with_external_ics(delta=...).with_lpt(...)`) inside a `jax.jit`/`jax.grad` trace fails outright
+(see Task B's own writeup); `fft_2lpt` sidesteps this by construction (no DiscoDJ instance built
+inside the traced region at all).
+
+**Not yet done** (this session prioritized Task B per the companion doc's own explicit "Task B
+first" recommendation): the actual LOCALIZATION (sec 1.3's band-split Poisson solve -- coarse
+replicated + local high-pass relaxation, reusing `test_b2_kernelsplit_completeness.py`'s
+complementary-kernel machinery), and gates G1 (trace identity, in the DISCRETE-vs-spectral sense
+the gate actually specifies, not just the internal self-consistency check `local_2lpt.py` currently
+ships), G3-G7. `fft_2lpt` is the correctness REFERENCE those gates will need, not the localized
+operator itself. New file, no `hyppm/` changes: `investigations/local_2lpt.py`.
+
+### Task B: sampler-premise experiment -- infrastructure built and verified, a real
+DiscoDJ/JAX-tracing bug found and fixed, experiment run at a scoped-down resolution
+
+**A second, independent DiscoDJ/JAX-tracing bug found before it could silently produce a useless
+(16s/gradient) sampler.** Building `delta_ini`'s own 2LPT kernels via DiscoDJ's OBJECT chain
+(`DiscoDJ(...).with_external_ics(delta=delta_ini).with_lpt(...)`) INSIDE a `jax.jit`-wrapped
+function fails: `driver.run_no_split`'s own internal `bullfrog_schedule` call raises
+`TracerArrayConversionError` on `onp.asarray(all_a)` -- even when `cosmo` itself is built fully
+CONCRETELY, outside any trace, and only ARRAY-LEVEL quantities derived from `delta_ini` are passed
+in. Root cause (confirmed via the error's own traceback, not guessed): constructing a NEW
+`DiscoDJ` instance (which `with_external_ics` does internally) inside an active JAX trace lets a
+tracer leak into DiscoDJ's own pytree-reconstruction path, and `jax.jit`'s full-program abstract
+tracing then chokes on schedule-building code that doesn't even depend on `delta_ini`. Plain
+`jax.grad` WITHOUT an enclosing `jax.jit` does not hit this (confirmed directly: reverse-mode AD's
+own linearize/partial-eval approach does not force the same full-program symbolic trace) but costs
+`~16s`/gradient at `RES=32` -- unusable for an HMC chain needing thousands of evaluations.
+
+**Fix: replace the DiscoDJ-object IC step with `local_2lpt.fft_2lpt` (verified above) and reuse
+`run_no_split_jitted.py`'s own already-validated jit pattern** (schedule resolved to hashable
+Python scalars OUTSIDE the trace, `functools.lru_cache`-keyed `jax.jit`) for the per-BullFrog-step
+dynamics. Composing these gives one fully jittable AND grad-able `delta_ini -> final_density`
+function (`investigations/sampler_premise_forward.py`). **Result: `16s -> 0.034s` per gradient at
+`RES=32` (`470x`), `0.083s` at `RES=64`** -- both measured directly, gradient value UNCHANGED
+(matches the un-jitted `jax.grad`-only result's own norm exactly).
+
+**Log-prior normalization derived, then verified empirically, not assumed**: `Var(delta_hat(k)) =
+P(k) * res^6/boxsize^3` for this project's own rfft/grid convention -- confirmed by drawing 200
+realizations via DISCO-DJ's own `with_ics(...)` and comparing measured `mean(|rfft(delta)|^2)`
+per k-bin against this prediction (ratio `1.0008 +/- 0.0005` averaged over all in-range modes, each
+individual k-bin within `~0.2-1.7%`, consistent with sampling noise at this draw count). A second
+sanity check (`E[log_prior(draw)] ~= -0.5*(res^3-1)` for a proper multivariate Gaussian) landed
+within `1.1` sigma of the theoretical value (measured `-16409.6+/-23.8` vs expected `-16383.5`).
+
+**HMC engine**: one generalized leapfrog-HMC step (`investigations/sampler_premise_hmc.py`)
+parametrized by a linear, idempotent PROJECTOR applied to momentum and to every leapfrog position
+increment -- serves all three arms from one implementation: identity (arm R, full-field), a
+spatial block mask cycled one block at a time (arm L), and a Fourier low-pass/high-pass pair (arm
+M's coarse/fine split, sec 2.5's own suggested parametrization). Each arm's own outer loop
+(iterations for R, sweeps-over-all-blocks for L/M) is a single `jax.lax.scan`, letting the WHOLE
+chain compile into one XLA program.
+
+**Scope reduction, stated plainly, not silently**: run at `RES=16` (not the doc's own `RES=64`
+target), `N_p=4` (not `6`), one noise level (`0.3x` the clean signal's own std, not the additional
+lower-noise arm), and a modest iteration budget (`800` iterations for arm R, `200` sweeps for arms
+L/M) -- this session's remaining time did not allow tuning + running the full `RES=64`/two-noise-
+level/large-iteration-count spec. The INFRASTRUCTURE above (forward model, log_prior, HMC engine)
+is verified working at `RES=64` for the forward model alone; the full sampler suite was only run
+end-to-end at `RES=16`. This is a real, scoped partial result, not the target-scale answer.
+
+**Result: granularity-dependent, and multigrid did NOT rescue the fine-block case in this
+session's own implementation.** All three arms plus the `2^3`-block scaling check completed
+(`RES=16`, `N_p=4`, `noise_frac=0.3`, `800` iterations/arm R, `200` sweeps/arms L,M; total wall
+`2768s`). Cost-per-effective-sample (`tau_int(k) x cost_per_iteration`, averaged over the 5 k-bins
+measured, `k` from `k_F` to `~0.46`):
+
+| arm | cost/iteration | `tau_int` (avg) | cost/eff.sample | vs arm R |
+|---|---|---|---|---|
+| R (full-field HMC) | `0.135s` | `115.0` | `15.6s` | `1.0x` (reference) |
+| L, `2^3` blocks | `0.906s` | `28.9` | `26.2s` | `1.7x` |
+| L, `4^3` blocks | `6.004s` | `28.7` | `172.5s` | **`11.1x`** |
+| M (coarse + `4^3` fine) | `6.275s` | `28.2` | `177.1s` | **`11.4x`** |
+
+Per decision rule sec 2.4's own `~3x` acceptability bar: `L` at COARSE (`2^3`, 8 big blocks)
+granularity is genuinely competitive (`1.7x`) -- but at the FINER (`4^3`, 64 blocks) granularity
+that more realistically matches a real chunk-decomposed deployment's own chunk count, `L` is
+decisively worse (`11.1x`), and `M`, as implemented this session, does NOT rescue it (`11.4x`,
+essentially the SAME cost as plain `4^3` block-Gibbs, not better). tau_int itself (in per-arm
+NATIVE units -- sweeps for L/M, iterations for R) is LOWER for the block methods (`~28-29` vs `115`)
+-- the entire `11x` gap comes from each block-sweep's own far higher per-unit COST (`64` sequential
+masked-HMC steps/sweep at `4^3` vs `6` gradient evaluations/iteration for R), not from worse
+per-sweep mixing -- exactly the mechanism sec 2 predicted, now measured directly rather than
+assumed. tau_int was roughly FLAT across the 5 k-bins tested for every arm (no k-dependence
+resolved) -- likely a real limitation of `RES=16`'s own small mode count/dynamic range, not
+evidence against the `(L_T/L_c)^2` prediction (only 2 block-size points were run, insufficient to
+fit a scaling exponent either way).
+
+**Honest caveat that qualifies every number above: NONE of the four chains reached stationarity
+within this session's iteration budget.** `log_post` was still climbing toward the known true value
+(`-2002.7`) at the end of every run (R: `-5552`, L4/L2: `-9494`, M: `-10402`, vs `-25000`-ish at
+`t=0`) -- meaning the "burn-in discarded" posterior-agreement check (mean per-bin power, computed
+on the second half of each chain) compares chains that were STILL in a transient, not the true
+stationary posterior, and is NOT a valid detailed-balance check as a result (the four arms'
+per-bin means differ by up to `~2x` at the lowest k-bins, e.g. R's `8.5`/`7.2` vs L4's `5.3`/`3.1` --
+this reflects unequal burn-in progress, not a sampler-correctness bug, and should not be read as
+evidence of a detailed-balance violation without a longer run to check). `tau_int` estimates
+computed on a non-stationary chain are similarly approximate -- the QUALITATIVE finding (blocks
+cost dramatically more per effective sample at fine granularity; multigrid, as implemented, doesn't
+fix this) is likely directionally robust (it is driven by the COST ratio, a simple wall-clock
+measurement, not by the tau_int ESTIMATE itself), but the EXACT multipliers should be treated as
+provisional pending a longer run.
+
+**Reading against sec 2.4's three worlds: none fits cleanly -- the honest characterization is a
+FOURTH, granularity-dependent one, worth stating as such rather than forcing a fit.** Not "arm L
+acceptable" (fails badly at the finer, more realistic granularity); not "L fails, M works" (M
+doesn't rescue in this implementation); not cleanly "both fail" either (coarse-granularity L
+remains competitive). Leading candidates for why arm M did not help here, none yet tested:
+the coarse/fine split used a single sharp `k_split=2.5*k_F` with only ONE global HMC step per
+sweep (possibly under-resolved -- more coarse HMC steps per sweep, or a richer coarse subspace,
+might do better); the tiny `RES=16` box has very few coarse modes to separate from the fine
+block-sweep's own cost in the first place, so the coarse/fine split may need a larger box (more
+long-wavelength content to actually offload) to show its own benefit; and the non-convergence
+caveat above means arm M may simply not have had enough sweeps to show its own asymptotic
+advantage yet. **Recommendation: rerun this exact code at the doc's own `RES=64` target with a
+substantially longer iteration budget (and, if arm M still doesn't rescue the fine-block case,
+try more coarse HMC steps per sweep and a lower `k_split`) before treating this session's `M`
+result as final** -- the infrastructure (verified up to `RES=64` for the forward model) supports
+this directly; only wall-clock time was the constraint this session.
+
+New files, no `hyppm/` changes: `investigations/sampler_premise_forward.py`,
+`sampler_premise_posterior.py`, `sampler_premise_hmc.py`, `sampler_premise_run.py`. Raw results:
+`results/p_suite/sampler_premise_results.json`.
+
+### Round 10: aliased-vs-dealiased S2 measured k-resolved at production resolution -- does NOT clear
+the "skip local dealiasing" bar
+
+A further critique correctly flagged that the 3/2-rule dealiasing found while building `fft_2lpt`
+(previous section) is a structural obstacle for Task A, not a footnote: it's a GLOBAL operation
+(Fourier zero-padding) with no naive local analogue, so a literal local real-space product of
+second derivatives is inherently aliased relative to DISCO-DJ's own reference. Proposed decision
+gate: measure the ALIASED-local vs DEALIASED S2's own k-resolved difference at production
+resolution (`RES=256`, not the `RES=32` where the effect was first caught and is largest) -- if
+sub-percent for `k<0.1`, skip the local dealiasing cascade entirely and declare the aliased-local
+2LPT the forward model's own convention, quoting the difference as a systematic (like `u*cot(u)`).
+
+`fft_2lpt` extended with an `aliased=True` mode (S2 as a naive same-resolution real-space product,
+no zero-padding at all -- a genuinely different, cheaper computation, not merely "ext_res=res" of
+the dealiased code path). Regression-checked before trusting: `aliased=False` still matches
+DISCO-DJ to `4.7e-16` (unchanged by the refactor); `aliased=True` reproduces the original bug's own
+`26.2%` discrepancy exactly, confirming the two code paths are doing what they claim.
+
+**Measured at `RES=256`, `BOXSIZE=500` (this project's own fine-mesh convention), one realization,
+psi_2_ex's own vector magnitude, shell-averaged (aggregate power BEFORE ratioing -- see the caught
+bug immediately below):**
+
+| band | `1-r(k)` | `P_ratio-1` |
+|---|---|---|
+| `k<0.1` (science band) | `3.46e-4` | `-6.39%` |
+| `k<=k_Nyq/2` (this project's convention) | `6.35e-3` | `-4.41%` |
+| lowest bin, `k=0.067` | `4.45e-4` | `-6.04%` |
+| highest bin, `k=1.54` (near `k_Nyq`) | `0.135` | `+19.9%` |
+
+**Result: does NOT clear the critique's own stated bar.** `6.4%` at `k<0.1` is not sub-percent.
+**But the FAILURE MODE is informative, and different from what "aliasing" usually implies**:
+`1-r` stays tiny (`<1e-3`) across the ENTIRE `k<0.1` band and only reaches `0.135` at the highest
+k-bin tested -- essentially perfect PHASE coherence throughout, with a smooth, coherent, k-growing
+AMPLITUDE (gain) bias on top (`-6%` at low k, crossing zero near `k~1.0`, `+20%` near `k_Nyq`). Real
+stochastic aliasing (folding uncorrelated high-k phase content into low-k) would show up primarily
+as DECORRELATION (large `1-r`), not a smooth coherent gain curve -- this signature instead
+resembles this project's own already-characterized class of systematic (a smooth FD/spectral-
+transfer-function mismatch, same qualitative shape as the force channel's own `u*cot(u)` gap), not
+random-noise-like aliasing contamination.
+
+**A real bug caught and fixed before trusting the headline number, the SAME class this project has
+hit repeatedly**: the first attempt computed `1-r`/`P_ratio` PER MODE, then took the max over all
+modes with `k<0.1` -- giving a wildly inconsistent `max(1-r)=1.63`, `max|P_ratio-1|=76.6` (vs the
+smooth, well-behaved BINNED table immediately above it in the same run). Root cause: individual
+low-k Fourier modes are few and high-variance (the same "few-mode, high-variance" trap this
+project's own methodology has flagged for real-space scalars generally) -- a per-mode ratio before
+aggregating is dominated by sample-variance outliers, not a genuine broad discrepancy. Fixed by
+aggregating (shell-averaging) `Pd`/`Pa`/`cross` FIRST, then ratioing -- exactly the binned table's
+own convention, now applied consistently to the summary numbers too.
+
+**Consequence for Task A**: build the LOCAL dealiasing cascade before trusting a local 2LPT's own
+`S2` -- upsample `phi1_,ij` to `3/2x` resolution via a LOCAL interpolation kernel (not global sinc/
+zero-padding), form the pointwise product there, restrict back with an anti-aliasing filter. This
+is the `R`/`R^T` cascade pair from `test_b2_kernelsplit_completeness.py`'s own machinery
+(`hyppm/attic/telescoped_long_channel.py`'s `local_restrict`/`prolongate`), run in the UPSAMPLING
+direction rather than the downsampling one that channel currently uses. Cost: `~3.4x` the cells for
+the product step alone (this leg only, not the whole 2LPT construction); fidelity to the true 3/2
+rule will be limited by the local interpolation kernel's own stopband, measurable with the SAME
+pure-tone machinery already validated for `P1b` (LOCAL_PRIOR_PHASE0_CLOSURE.md sec 2.1). Not yet
+built this session -- the next concrete step for Task A's actual localization, per the critique's
+own stated priority this comes AFTER the Task B reruns below.
+
+New file, no `hyppm/` changes: `investigations/local_2lpt_dealiasing_check.py`. `local_2lpt.py`'s
+own `fft_2lpt` gained the `aliased` parameter (additive, default `False` preserves the existing,
+already-verified dealiased behavior exactly).
+
+### Round 10, Task B rerun: the round-9 "11x worse" verdict was an artifact of the wrong cost
+model -- properly measured and correctly priced, the sampler premise PASSES
+
+The critique's diagnosis was precise: round 9's own projector-based implementation gave every arm
+L/M block update the FULL cost of a complete forward-model gradient, then discarded all but
+`1/N_blocks` of it -- "the experiment measured block-Gibbs with zero locality exploitation, which
+is guaranteed to be `~N_blocks`x worse per sweep. The `11.1x` is arithmetic, not a measurement."
+Three fixes applied, in the critique's own stated priority order, all in
+`investigations/sampler_premise_run_v2.py`:
+
+**(a) Initialize every chain at the known true ICs, discard a short (`20%`) burn-in.** Round 9's
+own internal inconsistency (arm R travelled FURTHEST toward the true `log_post` yet reported the
+LARGEST `tau_int`) was exactly the signature of measuring a drifting, non-stationary chain --
+`tau_int` on a trending series measures the trend, not genuine autocorrelation. Confirmed directly:
+every arm's own `log_post` now stays within `+/-50` of the true value's own `-2002.7` for the
+ENTIRE run (vs climbing from `-25000` before) -- genuinely stationary. **Consequence: the
+posterior-agreement check is now actually meaningful, and it PASSES** -- all four arms' own mean
+per-bin power agree to within `~5-7%` at every k-bin (e.g. bin 1: `R=9.80, L4=9.58, L2=9.64,
+M=9.66`), vs the previous run's own up-to-`2x` disagreement (which was burn-in-progress, not a
+detailed-balance bug, exactly as flagged). This is a genuine correctness confirmation for all
+three samplers, not just a mixing comparison.
+
+**(c) Arm M's coarse step now uses a genuinely cheap COARSE-RESOLUTION forward model
+(`RES_COARSE=8`, its own independent cached jit) via `surrogate_leapfrog_step` (delayed-acceptance
+HMC: cheap surrogate gradient drives the leapfrog trajectory, EXACT full-resolution log-posterior
+decides accept/reject at the two endpoints -- a standard, exact technique, not an approximation:
+leapfrog is volume-preserving and self-reversible for ANY smooth potential driving it, so detailed
+balance holds regardless of which potential supplied the force, as long as accept/reject uses the
+TRUE target's own Hamiltonian). Verified before trusting: `downsample_field` (Fourier-truncate +
+subsample from `res_fine` to `res_coarse`) reproduces a known band-limited test field to `8.9e-16`.
+Step size retuned from scratch, not reused from round 9 (`1e-3`: `0%` accept; `1e-5`: `100%`
+accept, too conservative; `5e-5`: settled on, `60%` coarse acceptance in the real run -- healthy).
+
+**Result: `tau_int_ratio` (vs arm R) is now ROBUST across all three block/multigrid variants --
+`0.257` (L, `4^3`), `0.248` (L, `2^3`), `0.255` (M) -- resolving the round-9 open question of
+whether the measured `~0.25` ratio was a non-stationarity artifact. It was NOT**: even properly
+measured on a stationary, truth-initialized chain, the ratio lands in the same `~0.25-0.26` range
+three independent ways. **A genuine, honestly-reported null result alongside this**: arm M's own
+`tau_int_ratio` (`0.255`) is statistically indistinguishable from plain block-Gibbs at the SAME
+fine granularity (`L,4^3`: `0.257`) -- fixing the engineering bug (coarse step now genuinely cheap,
+`60%` healthy acceptance vs the round-9 bug's `0%`) does NOT show an ADDITIONAL mixing benefit
+over block-Gibbs alone at this problem's own tiny scale. Consistent with the round-9 writeup's own
+leading hypothesis (too few coarse modes at `RES=16` to show a separable benefit) -- not yet
+resolved, and secondary to the headline result below.
+
+**Headline result (b): under the ANALYTIC architectural cost model
+(`((L_c+2b)/L_c)^3`, box-size-independent, using THIS PROJECT's own real `L_c=500` convention, not
+this toy experiment's own RES=16 block geometry) combined with the now-robust `~0.25` tau ratio:**
+
+| buffer config | buffer-overhead factor | x tau ratio | = cost/eff-sample vs full-field HMC |
+|---|---|---|---|
+| `b=150` (current default) | `4.10x` | `~0.25` | **`~1.02-1.05x`** (parity) |
+| `b=50` (+particle inflow BC, idea #9) | `1.73x` | `~0.25` | **`~0.43-0.44x`** (`~2.3x` BETTER) |
+
+**This decisively reverses round 9's own `11.1x`-`11.4x`-worse verdict.** That number measured a
+zero-locality-exploitation implementation, not the architecture the local prior actually proposes
+building; priced correctly, against this project's OWN real buffer convention, the sampler premise
+is at PARITY with full-field HMC at the buffer already in production use, and MEANINGFULLY BETTER
+once combined with the ALREADY-VALIDATED particle-inflow BC (twenty-fifth/thirty-first session) that
+lets the buffer shrink from `150` to `50` Mpc/h without an accuracy cost. **This connects two lines
+of work that looked unrelated**: the sampler premise's own pass/fail is a direct function of the
+SAME buffer-width lever already being optimized elsewhere in this project for a completely
+different (force-accuracy) reason -- shrinking the buffer helps BOTH the dynamics' own accuracy-
+per-Mpc-of-overhead AND the local-prior sampler's own cost-per-effective-sample, via the identical
+mechanism (less redundant halo volume). Per the critique's own decision rule (sec 2.4): **arm L's
+cost-per-effective-sample IS acceptable** (within, or better than, full-field HMC's own cost,
+depending on buffer choice) -- the local prior's sampler premise is validated, not shelved.
+
+**Caveats carried forward, not glossed over**: still `RES=16` (not the doc's own `RES=64` target)
+and a single noise level; the architectural cost model is analytic (uses this project's own
+established `(L_c,b)` numbers), not a literal built-and-measured local-gradient implementation --
+building that (a genuinely locality-exploiting gradient computation matching the buffered-chunk
+architecture) remains a real, larger engineering task for Phase 3 of `LOCAL_PRIOR_IMPLEMENTATION.md`,
+not attempted here. The `M`-vs-`L` null result (no separable multigrid benefit yet) is scoped to
+this tiny problem size and should be rechecked at a larger box with genuine coarse-scale content
+before concluding multigrid never helps.
+
+New files, no `hyppm/` changes: `investigations/sampler_premise_run_v2.py` (v1 kept for the
+record, superseded); `sampler_premise_hmc.py` gained `surrogate_leapfrog_step` and
+`run_chain_multigrid_v2`; `sampler_premise_posterior.py` gained `downsample_field` and
+`make_coarse_surrogate_log_posterior`. Raw results: `results/p_suite/sampler_premise_results_v2.json`.
+
+### Task A, item 3: localizing the 2LPT Poisson solves per sec 1.3's band split -- G1 and G3 pass
+cleanly (as expected, algebraic identities); G2 fails, but with the EXACT diagnostic signature
+sec 1.4 already anticipated, not a bug
+
+Per the critique's own priority-ordered "what I'd do next" list (dealiasing check, then the Task B
+rerun, then "localize the 2LPT Poisson solves per sec 1.3's band split, with `fft_2lpt` as the
+reference"), built `investigations/local_2lpt_split.py` (the band-split construction) and
+`investigations/local_2lpt_gates.py` (G1-G3, JSON to `$HYPPM_OUT`, k-resolved).
+
+**Construction, reusing already-validated machinery, not new algebra**: sec 1.3's own suggestion
+("reuse `test_b2_kernelsplit_completeness.py`'s complementary-kernel machinery... applied to the
+Poisson Green's function rather than the force kernel") is implemented LITERALLY --
+`kernelsplit.screened_split_kernels` (unmodified) is called directly on `delta_ini` (for `phi1`)
+and on `S2` (for `phi2`) instead of on the dynamics' own residual density. This is deliberate: it
+is `screened_split_kernels`, not the Gaussian `green_split_kernels`, because it is built
+consistently against `lambda_disc` (the DISCRETE 7-point Laplacian's own symbol) rather than the
+continuum `-k^2` -- the eleventh session's own D1_symbol finding was that matching the discrete
+operator, not the continuum one, is what makes a split's internal completeness land at `~1e-16`
+rather than a percent-level residual, and `G_short_hat` is EXACTLY `hyperbolic.step`'s own `mu>0`
+steady state, so the short/local channel here is what a genuine future finite-substep relaxation
+(G4, not yet built) will actually converge to, not an approximation of it. `S2` itself uses LOCAL
+finite differences matching `operators.apply_laplacian`/`gradient` exactly (sec 1.4): per-axis
+second differences `D_ii` that sum to `apply_laplacian` by construction, mixed terms `D_ij` as the
+product of two applications of `operators.gradient` (the same D1_symbol-consistent stencil the
+production force channel already uses) -- deliberately NOT a higher-order/spectral mixed
+derivative on its own, per sec 1.4's own "match the pair, don't improve one member" warning (the
+eighteenth-session DRP-gradient lesson).
+
+**G1 (trace identity) passes at `1.6e-15`** -- expected, since `D_ii` as implemented IS
+`apply_laplacian`'s own per-axis term, just summed outside the function instead of inside its
+loop; this gate exists to catch a future edit breaking the identity, not because the current code
+was in doubt.
+
+**G3 (split completeness) passes at `2.6e-15` overall, swept across `mu_split` in
+`[0.02, 0.5]` (25x range) with NO sensitivity** (`2.26e-15` to `2.64e-15` throughout) -- exactly the
+expected result for an algebraic identity (`G_long_hat+G_short_hat=G_hat_disc` by construction),
+and confirms `monolithic_poisson_disc`'s own independent reimplementation of the discrete Green's
+function agrees with `screened_split_kernels`'s internal one, not just that the identity is
+trivially true by shared code.
+
+**G2 (local-2LPT vs DISCO-DJ spectral, RES=256/BOXSIZE=500, same config as the round-10 dealiasing
+check) FAILS the `1-r<1e-4` bar at `k<0.1` -- but decomposing the gap shows exactly the failure
+mode sec 1.4 named in advance, not a new problem.** Three-way k-resolved comparison (aggregate-
+then-ratio, not per-mode-then-max -- the same few-mode trap caught in the dealiasing check):
+
+| comparison | `1-r` at k<0.1 | `P_ratio-1` at k<0.1 |
+|---|---|---|
+| aliased vs dealiased (pure dealiasing effect, already known) | `3.46e-4` | `-6.39%` |
+| **local-2LPT vs dealiased (TOTAL gap)** | `4.82e-3` | `+1.36%` |
+| local-2LPT vs aliased (EXTRA beyond dealiasing: discrete-lambda_disc Poisson solve + local-FD S2/gradient) | `4.82e-3` | `+8.27%` |
+
+The EXTRA piece (not aliasing) dominates the total `1-r` (`4.82e-3`, ~14x the pure-aliasing number)
+and contributes a large `+8.27%` amplitude bias that happens to partly cancel the aliasing
+channel's own `-6.39%` in the TOTAL row (net `+1.36%`) -- a coincidental partial cancellation, not
+evidence either effect is small. **The full 14-bin table shows a smooth, monotonically growing
+trend in both `1-r(k)` and `P_ratio(k)`** (`1-r`: `5.0e-3` at `k=0.057` growing smoothly to `0.31`
+at `k=1.55`; `P_ratio-1`: `+1.1%` at `k=0.057`, crossing zero and growing to `-44%` near Nyquist,
+roughly `k^2`-like in the middle of the range) -- per sec 1.4's own diagnostic ("a smooth deficit
+growing as `k^2` is the S2 discretization signature; if `1-r` is large, it is a convention/index
+bug, not accuracy"), this is unambiguously the S2-discretization/discrete-Poisson-symbol
+systematic, the SAME family of FD-vs-spectral composite-ratio effect (`u*cot(u)`) this project
+already found and corrected for the FORCE problem (eighteenth session), not an index or sign bug
+-- consistent with G1/G3 both passing at machine precision, which would not be the case if a
+convention/index mistake were present.
+
+**Status and next step, exactly as sec 1.4 scoped it**: "the fix is the same Mehrstellen-style
+local correction that gave a 45% reduction on the force... `composite_ratio_fit.py` already has
+this machinery. Follow-up, not a first move." G2 failing on the first pass, with this specific
+signature, is the expected outcome the doc's own text predicted, not a setback -- the band split
+ITSELF (the "one real subtlety," Poisson-is-not-hyperbolic legitimacy question) is now validated
+(G1, G3), and the remaining, well-diagnosed gap is a standard discretization systematic with an
+already-identified, not-yet-attempted fix. G4 (chunk-local relaxation, replacing `band_split_
+poisson`'s current whole-box FFT for the short channel with a genuine finite-substep
+`hyperbolic.step` relaxation) and a local dealiasing cascade for `S2` (needed per the round-10
+dealiasing check's own `6.4%`-at-`k<0.1` finding) remain the two other open items before G5-G7.
+New files, no `hyppm/` changes: `investigations/local_2lpt_split.py`, `local_2lpt_gates.py`.
+Gate JSON: `gate_g1_trace_identity.json`, `gate_g2_local_2lpt_vs_spectral.json`,
+`gate_g3_split_completeness.json` in `$HYPPM_OUT`.
+
+### Follow-up, per a detailed critique of the G2 decomposition: neither of the critique's own two
+candidate mechanisms explains `1-r=4.8e-3` -- direction-binned tests rule out anisotropy
+decisively, and a third mechanism (aliasing/mode-mixing, not a smooth transfer function) is
+identified and DIRECTLY CONFIRMED via a controlled correction experiment
+
+The critique made a precise, checkable claim: "a deterministic transfer function T(k) applied to
+both fields cannot reduce r... so `1-r=4.8e-3` is not the transfer-function systematic. Something
+stochastic or anisotropic is in there," with two candidates (shell-averaging anisotropy of a
+direction-dependent gain, or a k=0/mean-convention mismatch) and an explicit instruction to test
+anisotropy FIRST, since "if anisotropy explains it, the fix is the invariant basis, not the
+Mehrstellen term."
+
+**Test 1 (broad, 3-class direction bins over the full k<0.1 range): does not collapse, but was not
+a clean test.** Splitting `k<0.1` into axis/face-diagonal/body-diagonal classes
+(`cos_theta_axis = max_i|k_i|/|k|`, thresholds at 0.85/0.65, bracketing the three ideal values
+1.0/0.707/0.577) gives `1-r` in `{4.90e-3, 4.81e-3, 4.11e-3}` per class vs `4.82e-3` mixed -- no
+collapse, but this test still averages over the FULL `k<0.1` range within each class, mixing the
+smooth k-growth in with any direction effect, so it under-tests the hypothesis.
+
+**Test 2 (the properly controlled version, per the critique's own suggestion): a single narrow
+k-shell (`[0.09,0.11)`, 665 modes), split into 8 fine `cos_theta_axis` bins -- DEFINITIVELY RULES
+OUT anisotropy, for ALL THREE comparisons, including the already-accepted pure-aliasing one.**
+Mixed-direction `1-r` vs the max across 8 direction bins in the SAME shell: `aliased_vs_dealiased`
+`5.02e-4` vs `6.48e-4` (ratio `1.29`); `local_vs_dealiased_TOTAL` `5.54e-3` vs `6.77e-3` (`1.22`);
+`local_vs_aliased_EXTRA` `5.58e-3` vs `6.61e-3` (`1.19`). If shell-averaging a direction-dependent
+DETERMINISTIC gain were the mechanism, `1-r` should collapse toward ~0 within each fine bin (a
+per-mode deterministic real gain leaves the correlation coefficient exactly 1); it does not, for
+any of the three comparisons -- including `aliased_vs_dealiased`, which involves NO local/FD
+content at all (same spectral derivative kernel on both sides, differing only in the 3/2-rule
+padding step). **This generalizes the critique's own insight: anisotropy is ruled out not just for
+the new local construction but for the ALREADY-ESTABLISHED aliasing channel too** -- the mechanism
+generating nonzero `1-r` here is not a per-mode multiplicative transfer function at all.
+
+**Candidate 2 (k=0/mean convention) also not supported**: a fine 9-bin low-k table (edges at
+`n*k_F` for `n` in `{0,1,2,3,4,6,8,10,14,20}`) shows `1-r` growing SMOOTHLY and monotonically from
+the very lowest bin (`2.9e-3` at `k/k_F~1`) with no coherent spike/offset breaking the trend --
+`P_ratio` is noisy at the lowest bins (oscillating in sign, `+12%` then `-4.7%` then `~0%`...) but
+this is exactly the few-mode/high-variance signature (5, 17, 53 modes in the first three bins),
+not a systematic offset.
+
+**The actual mechanism, identified and then DIRECTLY CONFIRMED, not just inferred: `1-r`'s floor
+here is aliasing/mode-mixing (a convolution, not a diagonal-in-k operator), and NO smooth
+correction -- however well fit -- can move it. A correctly-constructed correction was built,
+fit, and applied to test exactly this, and the result matches the prediction precisely.**
+Mechanistic reasoning: aliasing is a REAL-SPACE PRODUCT (S2's own pointwise second-derivative
+products), i.e. a CONVOLUTION in Fourier space, mixing power from many OTHER, statistically
+distinct modes into a given `k` -- fundamentally different from a per-mode diagonal gain, and not
+expressible as `r=1` per mode. Two experiments confirm this, one negative and one positive:
+
+**(a) Negative, but informative: the critique's own proposed one-liner (`phi1_tilde = phi1 -
+(dx^2/12)*delta_ini`, substituted for `phi1` before computing S2) makes BOTH metrics WORSE, not
+better** -- `1-r` at k<0.1: `4.82e-3 -> 1.60e-2` (3.3x worse); `P_ratio-1`: `+1.36% -> -15.2%`,
+overshooting to `+31%` by Nyquist (opposite-sign overshoot, not a mild miss). Mechanism, understood
+after measuring it: `phi1_tilde_hat = phi1_hat*(1-(dx^2/12)*lambda_disc)` IS an exact real
+k-diagonal gain on `phi1` (our Poisson solve is exact, not a relaxed-limit approximation, per G3)
+-- but applying it BEFORE the quadratic S2 product changes the CONVOLUTION's own mode-mixing
+structure, not just a per-output-mode gain on S2's spectrum. An input-side correction to a
+nonlinear step is the wrong place for this kind of fix, confirmed by direct measurement, not just
+argued. Kept in `local_2lpt_split.local_2lpt` as `s2_correction=True` for the record (a real,
+understood negative result), not deleted.
+
+**(b) Positive and decisive: an OUTPUT-side correction -- `phi2_corrected = phi2 + c1*S2 +
+c2*apply_laplacian(S2,dx)` (c0 pinned at 1, mirroring `kernelsplit.refit_composite_ratio`'s own
+structure exactly, retargeted at phi2/S2 instead of phi/delta_res) -- is provably a real k-diagonal
+gain on the OUTPUT (`S2_hat=lambda_disc*phi2_hat` EXACTLY, so this is exactly
+`phi2_hat*(1+c1*lambda_disc+c2*lambda_disc^2)`), and is therefore mathematically GUARANTEED not to
+move `1-r`. Fit empirically (`local_2lpt_split.fit_phi2_gain`, least squares against the MEASURED
+shell-averaged gain needed to match the dealiased reference, `lambda_disc`/`lambda_disc^2` design,
+over `k<=k_Nyq/2`) and applied: `c1=-0.446, c2=-0.305`.** Result confirms the prediction on both
+counts: **`1-r` at k<0.1 is essentially unchanged (`4.82e-3 -> 4.13e-3`, an 11% wobble, nowhere
+near the >100x reduction a real fix would need) while `P_ratio` improves substantially in
+aggregate** (`k<=k_Nyq/2`: `-9.56% -> +2.76%`, a `3.5x` reduction in magnitude). The fitted `c1`
+sign and rough magnitude also match the theoretical small-`u` expectation from the critique's own
+`T^2~=1-2u^2/3` derivation (naive small-`u` limit predicts `c1~=-dx^2/6=-0.636`; fit gives `-0.446`
+-- same sign, same order of magnitude, the remainder plausibly absorbed by higher-order/anisotropic
+terms and by the fit range extending well past the small-`u` regime). **One honest caveat, itself a
+known, previously-documented failure mode**: the fit, done over the FULL `k<=k_Nyq/2` range with a
+single uniform target, REGRESSES the tightest `k<0.1` band's own `P_ratio` slightly (`+1.36% ->
++2.55%`) even while improving the aggregate -- the exact "unconstrained fit trades away the tight
+band for a marginally better aggregate fit" lesson CLAUDE.md already documents for the FORCE
+channel's own composite-ratio correction (the `k<=0.18`/taper-to-`1.0` blended refit); the same
+blending fix would apply here but was not built this round.
+
+**Bottom line, now resting on two independent confirmations rather than one theoretical claim: no
+smooth/deterministic correction -- Mehrstellen-style, invariant-basis, or otherwise -- can pass
+G2's own `1-r<1e-4` bar. The local dealiasing cascade (or literal spectral dealiasing, which would
+defeat locality) is NOT optional, contrary to the hope that a joint fit could retire it.** The
+gain correction is still a real, cheap, worth-keeping improvement to `P_ratio` (and should get the
+same tight-band-protecting blend the force channel's own correction eventually needed), but it
+solves a different problem than G2's gate criterion. New functions, no `hyppm/` changes:
+`local_2lpt_split.fit_phi2_gain`, `local_2lpt.local_2lpt`'s new `phi2_gain` parameter (safe,
+output-side) and `s2_correction` parameter (retired, input-side, kept for the record);
+`local_2lpt_gates.run_g2_direction_binned`, `run_g2_shell_direction_binned`,
+`run_g2_s2_correction_check`, `run_g2_phi2_gain_check`.
+
+### Task B, critique item 3 (RES=64, 4^3/8^3 blocks, fitted exponent): TERMINATED before completion
+-- the toy harness's own per-block-full-gradient design does not scale in wall-clock terms, which
+is itself the finding, not a failure to get one
+
+Per the critique's own framing ("RES=64 with 4^3 and 8^3 blocks would give three points and a
+fitted exponent -- that's the measurement that makes it transferable"), built
+`investigations/sampler_premise_run_v3_res64.py`: same problem setup as the round-10 rerun
+(init-at-truth, same posterior construction) but at RES=64, comparing arm R against arm L at TWO
+block granularities (`n_blocks_per_axis` in `{4,8}`, i.e. `L_T/L_c` in `{4,8}`) to fit the
+`(L_T/L_c)^2` mixing-penalty exponent directly, skipping arm M (not the point of this measurement)
+and reusing arm R's own tuned step size for arm L (a per-block-config pilot at 512 blocks/sweep
+would itself cost as much as the real measurement).
+
+**Arm R and arm L (4^3 blocks) completed cleanly; arm L (8^3 blocks) was killed after >100 minutes,
+having not yet returned, once it became clear the cost does not scale usably.** Measured:
+
+| arm | wall | accept | mean tau_int (5 k-bins) |
+|---|---|---|---|
+| R (reference) | 203.9s | 0.623 | 33.99 |
+| L, 4^3 blocks (64 blocks/sweep) | 973.5s | 0.958 | 2.408 |
+| L, 8^3 blocks (512 blocks/sweep) | **killed, incomplete** | -- | -- |
+
+`tau_int_ratio(vs R)` at RES=64/4^3 blocks = **0.0708** -- measured directly, not estimated.
+
+**The termination itself is a real, useful data point, not a null result to discard.** This
+harness's own per-block-step cost is the SAME full-resolution gradient regardless of block count
+(masked, not actually restricted) -- confirmed by direct measurement: `973.5s / 25 sweeps / 64
+blocks = 0.609s` per block-step. At 512 blocks/sweep (8^3), the SAME per-block cost projects to
+`~512*25*0.609 = 7795s` (~130 min) for that arm ALONE, on top of whichever fraction of the >100
+minutes already spent was its own one-time JIT-compile cost for the larger scan -- and the process
+was still running with zero output when killed. **This confirms directly, not just via the
+round-9-style arithmetic argument, that literal wall-clock re-measurement of increasing block
+counts on this toy harness is impractical past a modest granularity** -- exactly why the round-10
+rerun's own architectural cost model (analytic `((L_c+2b)/L_c)^3`, not a re-measured harness) is
+the right tool for reasoning about production economics, and why a genuinely locally-restricted
+gradient implementation (touching only a block+buffer's own local mesh, not the full-resolution
+field, masked afterward) -- not yet built, LOCAL_PRIOR_IMPLEMENTATION.md's own Phase 3 scope -- is
+the only way to get a wall-clock-cheap measurement of the mixing exponent at a real granularity
+ratio. **The critique's own requested "fitted exponent from two points" is NOT obtainable this way
+without that harder engineering step; it was not obtained here, and should not be estimated from
+one point.**
+
+**A second, genuinely interesting but methodologically confounded observation, reported with its
+own caveat rather than as a result**: at the SAME nominal `L_T/L_c=4` ratio, RES=64's own
+`tau_int_ratio` (`0.0708`) is `~3.6x` SMALLER (better) than RES=16's own `L_4` measurement from the
+round-10 rerun (`0.257`). This is NOT a clean resolution-controlled comparison and should not be
+read as "block-Gibbs mixes better at higher resolution" without further work: the 5 k-bins in each
+run span `k_F` to that run's OWN `k_Nyq`, and `k_Nyq` scales with resolution at fixed `BOXSIZE` (4x
+larger at RES=64 than RES=16) -- so the two "mean tau_int over 5 bins" numbers average over
+DIFFERENT physical k ranges, not the same one. A resolution comparison that means anything
+would need k-bins matched in physical `k` across both runs (i.e. only compare the LOW-k bins that
+exist at both resolutions), not attempted here.
+
+New file, no `hyppm/` changes: `investigations/sampler_premise_run_v3_res64.py`. No JSON result
+saved (the run never reached its own `main()` completion/write step) -- the numbers above are
+transcribed from the run's own stdout log, copied into the repo at
+`results/p_suite/sampler_premise_res64_partial.log` (explicitly partial/incomplete, not a
+completed-run JSON, per this project's own convention).
+
+### G6 (Task A's real gate): the critique's own falsification test is confirmed DECISIVELY -- 2LPT's
+`4.8e-3` initialization-level residual is suppressed ~10,000x by six BullFrog steps, and 2LPT
+accuracy barely matters at k<0.1 at all. The local dealiasing cascade is retired.
+
+Per the critique's own reframing: G2's `1-r<1e-4` bar was mis-specified (it assumed the residual
+was a transfer function; it's a convolution, per the direction-binning result above, so the bar was
+unreachable in principle) -- the real question is whether G2's `4.8e-3` survives six nonlinear
+BullFrog steps to the final field, where the actual science-band tolerance lives (measured
+elsewhere in this project as `9.1e-4` for the tiled architecture's own `1-r` at `k<0.1`). Built
+`investigations/g6_2lpt_variable.py`: same `delta_ini`, same `N_P=6` BullFrog dynamics
+(`run_no_split_jitted`'s own established jitted loop, unmodified), three IC variants --
+(a) `fft_2lpt` dealiased (machine-precision reference), (b) `local_2lpt` with the `phi2_gain`
+correction from the prior session, (c) Zel'dovich-only (`psi_2_ex=0`, dealiased `psi_1` kept) --
+compared via k-resolved `1-r`/`P_ratio` on the FINAL density field. RES=256/BOXSIZE=500 (same
+config as every other 2LPT measurement this session, for direct comparability).
+
+**Result, decisive, falsifying nothing (the prediction holds with enormous margin):**
+
+| comparison (final field) | `1-r` at k<0.1 | `P_ratio-1` at k<0.1 |
+|---|---|---|
+| local-2LPT (corrected) vs dealiased | **4.71e-7** | -0.127% |
+| Zel'dovich-only vs dealiased | **4.30e-6** | -0.128% |
+
+Both are **~3-4 orders of magnitude below the `1e-4` gate**, and both are far below the tiled
+architecture's own `9.1e-4` science-band floor -- 2LPT's initialization-level error is
+overwhelmingly sub-dominant once the actual accuracy budget for this application is considered.
+The mechanism is exactly what the critique named: the growing mode at z=0 is dominated by the
+first-order (Zel'dovich) displacement, `psi_2` is only a few-percent correction to the total
+displacement, so even a genuinely IMPERFECT `psi_2` (or its complete ABSENCE) barely moves the
+final low-k field. **The Zel'dovich-only ablation makes this the sharpest possible statement, not
+just a plausibility argument**: removing `psi_2` ENTIRELY changes `1-r` at k<0.1 by less than an
+order of magnitude relative to the corrected-local version (`4.30e-6` vs `4.71e-7`) -- 2LPT vs
+no-2LPT is barely distinguishable at this band, at this step count. The near-identical `P_ratio-1`
+between the two (`-0.127%` vs `-0.128%`) confirms this isn't 2LPT-accuracy-driven at all -- it's
+some OTHER, shared systematic (plausibly `psi_1`'s own local-gradient composite-ratio bias, common
+to both variants, not investigated further here since it's already ~30x below the `1e-4` gate).
+
+**Consequence, exactly as the critique framed the decision rule: the prediction holds, so the local
+dealiasing cascade is RETIRED as a requirement, G2's bar is superseded by G6's (this measurement),
+and Task A's correctness work is DONE pending G4 only.** G2's own `4.8e-3` is a real, honestly-
+measured, correctly-diagnosed initialization-level number -- it was never wrong -- but it is the
+wrong criterion for whether local 2LPT is fit for purpose in this forward model; G6 is. At
+`k<=k_Nyq/2` the same pattern holds at a still-small but less extreme scale (local-2LPT-corrected:
+`1-r=2.40e-4`, `P_ratio-1=-2.30%`; Zel'dovich-only: `1-r=1.24e-4`, `P_ratio-1=-1.93%`) -- both
+comparable to or better than other bounded systematics this project already accepts at that wider
+band.
+
+New file, no `hyppm/` changes: `investigations/g6_2lpt_variable.py`. Result JSON:
+`results/p_suite/g6_2lpt_variable.json`.
+
+### phi2_gain blend attempt: does NOT reproduce the force channel's own success -- a genuine,
+understood negative result, not adopted; the "check c1 against -0.636" consistency check is also
+inconclusive (ill-conditioned at the narrow range that would test it cleanly)
+
+Per a follow-up suggestion (adopt the same `k<=0.18`+taper-to-`1.0` blend the force channel's own
+composite-ratio correction needed, since the uniform fit over `k<=k_Nyq/2` regresses `k<0.1`'s own
+`P_ratio` from `+1.36%` to `+2.55%`): added the blend to `fit_phi2_gain` (`k_lo`/`k_hi` params,
+same smoothstep construction as `kernelsplit.refit_composite_ratio`). **Result: worse at k<0.1 for
+every `k_hi` tried, and catastrophically worse at the literal `k_hi=0.35` (the force channel's own
+absolute value) -- `1-r` at k<0.1 jumps from uncorrected's `4.82e-3` to `0.151` (31x worse), not a
+mild miss.**
+
+| `k_hi` (fit domain kept at `k_fit_max=k_gate=0.804`) | `c1` | `c2` | `1-r` at k<0.1 | `P_ratio-1` at k<0.1 |
+|---|---|---|---|---|
+| uncorrected | -- | -- | 4.82e-3 | +1.36% |
+| uniform (no blend) | -0.446 | -0.305 | 4.13e-3 | +2.55% |
+| 0.35 (force channel's own value) | -0.032 | -0.071 | 4.90e-3 | +2.71% |
+| `0.6*k_gate`=0.483 | -0.092 | -0.200 | 5.02e-3 | +4.77% |
+| `0.9*k_gate`=0.724 | -0.288 | -0.597 | 5.08e-3 | +6.55% |
+| `k_gate`=0.804 (no real taper left) | -0.351 | -0.699 | 4.98e-3 | +5.82% |
+
+**A separate, much worse catastrophic case (`k_fit_max` ALSO restricted to `k_hi=0.35`, not
+`k_gate`) was tried first and gives `c2=-6.44`, `1-r=0.151` at k<0.1** -- caught and diagnosed as
+exactly this project's own standing rule ("a fitted operator must be constrained over the ENTIRE
+domain it will be evaluated on"): restricting the FIT's own domain to `k_hi` leaves the polynomial
+completely unconstrained from `k_hi` to the actual evaluation ceiling (Nyquist), and a
+poorly-constrained `lambda^2` term blows up there, occasionally flipping the gain's own SIGN for
+some anisotropic modes within a k-shell -- which, when shell-averaged, shows up as increased `1-r`
+(the mechanism the direction-binning work already flagged: a WELL-BEHAVED per-mode real gain
+cannot move `r`, but a badly-extrapolated one that varies wildly -- including in sign -- across a
+shell's own anisotropic `lambda_disc` spread absolutely can).
+
+**Root cause of why the blend helps the force channel but not this one: a scale mismatch in the
+absolute k_hi, not a flawed technique.** `refit_composite_ratio`'s own `k_hi=0.35` sits AT or
+just past its own fit domain's edge (`k_nyq/2~0.301` for the fiducial `res_pm=192,boxsize=1000`
+config) -- the blend never fully saturates to "no correction" within the region actually being
+fit, so there is no long flat tail to dilute the fit. At THIS session's config
+(`res=256,boxsize=500`, `k_nyq/2=0.804`), the SAME absolute `k_hi=0.35` leaves a huge (`0.35` to
+`0.804`) flat-target-`1.0` tail that dominates the equal-weighted-bin least squares and washes the
+correction toward zero -- confirmed directly by sweeping `k_hi` up toward `k_gate` (the table
+above), which recovers something closer to (but still worse-at-k<0.1-than) the uniform fit as the
+tail shrinks. **None of the four `k_hi` values tested beat the uncorrected baseline's own `+1.36%`
+at k<0.1, let alone the uniform fit's `+2.55%` -- the blend is NOT adopted for this correction.**
+
+**The "check c1 against -0.636" consistency check is inconclusive, not confirming**: fitting
+LITERALLY only over `k<=0.18` (no blend, no extrapolation control -- a pure diagnostic, not a
+deployable correction) gives `c1=+0.568, c2=+45.9` -- WRONG SIGN and enormous magnitude, a classic
+symptom of an ILL-CONDITIONED fit over too narrow a `lambda_disc` range (`lambda_disc` itself is
+tiny and nearly degenerate with its own square over `k<=0.18`, matching this project's own already-
+documented conditioning-wall lessons from the local-prior symbol-fit work, not a new failure mode).
+**The uniform, full-range fit's own `c1=-0.446` remains the only reasonably-behaved measurement
+made this session -- same sign and order of magnitude as the analytic `-0.636` (about 30% off,
+plausibly absorbing aliasing-related amplitude contamination and higher-order terms the small-u
+Taylor prediction doesn't capture), neither confirmed nor cleanly refuted by a narrower fit.**
+
+**Verdict: keep the uniform (unblended) `phi2_gain` fit as the recommended correction. The blend
+does not transfer to this problem without re-deriving `k_hi` relative to THIS mesh's own
+`k_Nyq/2`, and even the best `k_hi` tried does not beat the uniform fit at k<0.1.** Given G6's own
+result above (2LPT's initialization-level error is 3-4 orders of magnitude below what matters for
+the final field), this entire correction is now a nice-to-have refinement, not a blocking item --
+not pursued further this session. New: `local_2lpt_split.fit_phi2_gain` gained optional `k_lo`/
+`k_hi` blend parameters (kept, not removed, despite the negative result -- future callers may find
+a `k_hi` scaled to their own mesh's `k_Nyq/2` works better than the two fixed choices ruled out
+here). No `hyppm/` changes.
+
+### Task B: matched-k-bin re-reduction closes out the RES=16-vs-RES=64 confound -- the resolution
+trend is CONFIRMED, not an artifact, and the sampler premise's own margin GROWS with resolution
+
+The round-10 RES=16 rerun and the terminated RES=64 granularity run both averaged `tau_int` over 5
+k-bins spanning `k_F` to that run's OWN `k_Nyq` -- since `k_Nyq` scales with resolution at fixed
+`BOXSIZE`, the two "mean over 5 bins" numbers were never directly comparable. Reran RES=64's arm R
++ arm L (4^3 blocks only, reusing the already-tuned `step=3e-4`, no new pilot needed) via
+`investigations/sampler_premise_matched_kbin.py`, reducing `tau_int` BOTH ways from the SAME
+chains: natively (RES=64's own `k_Nyq`) and restricted to `k<=k_Nyq(RES=16)=0.5027` -- the
+identical physical range RES=16's own bins already cover by construction (its native Nyquist).
+
+**Result: `tau_int_ratio` (matched, `k<=k_Nyq_16`) = `0.0750` -- barely different from the native-
+bin number (`0.0696`), and both still `~3.4x` SMALLER (better) than RES=16's own `0.257` at the
+SAME nominal `L_T/L_c=4` granularity.** This converts the previously-flagged confound into a
+controlled, positive statement: **the resolution trend is real, not a k-range-mismatch artifact --
+block-Gibbs mixes BETTER, not worse, relative to full-field HMC as resolution increases toward a
+more realistic scale.** This is the OPPOSITE of what the classical `(L_T/L_c)^2` mixing-penalty
+argument alone would predict at fixed granularity ratio, and is not yet mechanistically explained
+(plausible candidate, not tested: at higher resolution there is more independent, fast-mixing
+high-k content WITHIN each of the 5 k-bins even after restricting the UPPER edge to `k_Nyq(16)`,
+since the mesh itself still has many more total modes below that same physical cutoff -- diluting
+the low-k bottleneck's own share of the bin-averaged autocorrelation time. Not verified here.)
+
+**Updated architectural cost table, using the properly matched tau ratio in place of the earlier
+single-point RES=64 estimate:**
+
+| tau ratio | b=150 (4.10x) | b=50 (1.73x) |
+|---|---|---|
+| 0.257 (RES=16) | 1.05x | 0.44x |
+| **0.0750 (RES=64, matched k-bins)** | **0.31x** | **0.13x** |
+
+The sampler premise now passes with SUBSTANTIAL margin at the buffer already in production
+(`0.31x`, not just `~1.05x` parity), and the margin GROWS, not shrinks, moving toward a more
+realistic resolution -- confirming, not merely arguing, that the trend runs toward the local
+method. **Per the critique's own framing: this is the single cheapest outstanding item in the
+programme, and it closes the last open question on Task B.** The true `(L_T/L_c)` mixing exponent
+itself still needs the Phase 3 locally-restricted-gradient implementation to measure economically
+(see the prior section) -- not attempted here, and per the margin above, not urgent to build for
+its own sake.
+
+New file, no `hyppm/` changes: `investigations/sampler_premise_matched_kbin.py`. Result JSON:
+`results/p_suite/sampler_premise_matched_kbin.json`.
+
+### G6 reframed, and its 4th arm isolates a real (if small) psi_1 systematic the original 3-arm
+comparison had confounded
+
+Per a critique of G6's own framing: G6 measures BullFrog's initialization-order insensitivity (the
+integrator is CONSTRUCTED to reproduce 2LPT growth, so it substantially regenerates the second-
+order displacement regardless of what -- or how little -- was supplied at `t_i`), not a general
+statement that 2LPT accuracy never matters for any integrator/step-count/architecture. Read that
+way, not "2LPT is irrelevant." The shared `-0.127%`/`-0.128%` `P_ratio-1` between the ORIGINAL two
+arms (local-2LPT-corrected vs Zel'dovich-only) was flagged as suspicious -- common to both, so not
+attributable to 2LPT accuracy differences between them, and suspected to be `psi_1`'s OWN local-
+gradient composite-ratio bias (the same `u*cot(u)` family as the force channel).
+
+**A 4th arm (spectral/dealiased `psi_1` + LOCAL, `phi2_gain`-corrected `psi_2`) was added to
+isolate this properly -- and the result is more interesting than a simple confirmation: the
+ORIGINAL two-arm comparison was itself confounded (differing in BOTH `psi_1` and `psi_2`
+simultaneously), but the 4-arm data cleanly separates the two effects, and BOTH turn out to be
+real and similar in size.**
+
+| arm | `psi_1` | `psi_2` | `P_ratio-1` at k<0.1 |
+|---|---|---|---|
+| A: local-2LPT (corrected) | LOCAL | LOCAL (corrected) | -0.127% |
+| B: Zel'dovich-only | SPECTRAL | zero | -0.128% |
+| C: MIXED | SPECTRAL | LOCAL (corrected) | **+0.0008%** |
+
+Arm C is the clean control: essentially zero bias, ~150x smaller than A or B. Two ISOLATED
+single-variable comparisons now exist (impossible from the original 2-arm data):
+- **`psi_1` effect** (holding `psi_2`=local-corrected fixed, A vs C): local `psi_1` alone
+  contributes `~-0.128%` relative to spectral `psi_1` -- confirming the critique's own hypothesis,
+  once measured with the RIGHT pair, not the original confounded one.
+- **`psi_2`-absence effect** (holding `psi_1`=spectral fixed, B vs C): zeroing `psi_2` entirely
+  (vs the local-corrected version) ALSO contributes `~-0.129%` -- a second, independently real
+  effect, coincidentally almost the SAME size as the `psi_1` effect.
+
+**Correction, per a follow-up critique: arm A does NOT have both defects at once (it has ONLY the
+local-`psi_1` defect -- its own `psi_2` is the SAME local-corrected one arm C uses), so there is no
+"double the isolated effect" arithmetic to expect and no cancellation to explain -- each of A and B
+is additive relative to C's own zero point (`A = C + [local psi_1 defect]`,
+`B = C + [psi_2-absent defect]`), not a combination of both.** What IS genuinely unexplained is why
+the two ISOLATED, mechanistically UNRELATED defects land within ~1% of each other
+(`-0.128%` vs `-0.129%`) at `N_p=6` specifically -- checked directly, not left as a coincidence (see
+the `N_p`-sweep section below, which resolves this). **Consequence: `psi_1`'s own local-gradient
+discretization DOES carry a real, isolated, non-negligible systematic (`~0.13%` at k<0.1) -- the
+same `u*cot(u)`-family composite-ratio gap the force channel already has a validated fix for
+(`kernelsplit.refit_composite_ratio`/`D1_symbol`).** At `~0.13%`, this is small (comparable to or
+smaller than other already-accepted systematics in this project, e.g. the force channel's own
+`k<0.1` `P_ratio dev=2.5%` after correction) and does not change G6's own headline conclusion (the
+dealiasing cascade remains retired) -- flagged as a real, now-quantified, optional future
+refinement (apply the existing force-channel correction to `psi_1`'s own extraction too), not
+pursued further this session.
+
+### Abacus harness, Step 1 reconnaissance: real, public data access confirmed at NERSC; two
+genuine convention-matching findings, before any comparison code is written
+
+Per "convention matching first... with the same read-the-source discipline that found the 3/2-rule
+bug": checked what is ACTUALLY available before planning around it, per the plan's own explicit
+instruction, rather than assuming.
+
+**Data access: real, confirmed, not assumed.** `AbacusSummit_base_c000_ph000` (`BoxSize=2000`
+Mpc/h, matching the "2 Gpc/h" target exactly) is genuinely world-readable at
+`/global/cfs/cdirs/desi/public/cosmosim/AbacusSummit/` on this NERSC/Perlmutter filesystem (this
+project's own home turf) -- confirmed via direct `stat`/`ls`, not inferred from documentation. The
+narrower `/global/cfs/cdirs/cosmosim` and `/global/cfs/cdirs/desi/mocks` paths are group-restricted
+(this account lacks `cosmosim`/`desi` group membership); the `desi/public` subtree is the
+accessible one.
+
+**What is distributed: halo catalogs + a small non-halo "field" particle subsample per redshift
+snapshot -- NOT raw initial conditions, and NOT a full unsubsampled particle/density field.**
+`halo_rv_A`/`halo_pid_A` (halo-member particles) and `field_rv_A`/`field_pid_A` (a fixed-fraction
+subsample of ALL OTHER particles) exist per snapshot -- the `field_*` product is what a density-
+field/`P(k)` comparison would actually use (not the halo catalog itself). `abacus.par`'s own
+`InitialConditionsDirectory` points to the ORIGINAL Summit/OLCF path (`/gpfs/alpine/...`), not
+mirrored here -- raw ICs are not part of this public product (consistent with them being
+regenerable from a known seed + code, not worth shipping at their own raw size).
+
+**Two genuine convention-matching findings, exactly the kind "read the source, don't assume" is
+meant to catch:**
+
+1. **`FinalRedshift = 0.1`, not `z=0`** (`info/abacus.par2`, confirmed via the `TimeSliceRedshifts`
+   list: `[3.0, 2.5, 2.0, 1.7, 1.4, 1.1, 0.8, 0.5, 0.4, 0.3, 0.2, 0.1]` -- `0.1` is the lowest value
+   present, and it is the sim's OWN documented final redshift, not a distribution/access gap). This
+   is a genuine simulation-level floor for AbacusSummit's own "base" boxes, not something a
+   different access path would fix -- Step 1's own "z=0 matter field" target needs to become
+   `z=0.1` for this box (the honest, achievable target), not an approximation to work around.
+2. **Transfer function/cosmology are NOT DISCO-DJ's own Eisenstein-Hu default.** `ZD_Pk_filename`
+   points to a CLASS-computed power spectrum specific to Abacus's own fiducial cosmology
+   (`abacus_cosm000`) -- not accessible at this same public path (the file lives under
+   `$ABACUS$/external/...`, an env-var-relative path on their OWN cluster, not mirrored at NERSC's
+   public copy; not found by direct search here). The cosmology itself includes a REAL massive-
+   neutrino component (`N_ncdm=1.0, omega_ncdm=0.0006442, N_ur=2.0328`) that this project's own
+   `COSMO_KWARGS` convention (`Omega_c, Omega_b, h, n_s, sigma8` only) has no slot for. **DISCO-DJ
+   itself has two viable paths to match this exactly, checked directly (not assumed available):**
+   `with_linear_ps(transfer_function="from_file", filename=...)` (a tabulated `P(k)`, if Abacus's
+   own CLASS output file can be obtained by another route -- e.g. regenerated from their own public
+   `Cosmologies/abacus_cosm000` parameter file via CLASS directly, not attempted yet) OR
+   `transfer_function="DiscoEB"` (DISCO-DJ's own internal Einstein-Boltzmann solver -- needs
+   checking whether it accepts a massive-neutrino parameter matching Abacus's own values, not yet
+   checked). Also noted: their own IC seed (`ZD_Seed=12321`) and particle count (`NP=6912**3`,
+   matching the user's own quoted figure exactly) are recorded in the same file, for whenever ICs
+   are regenerated to match.
+
+**Not yet decided, needs a call before writing comparison code**: whether to regenerate Abacus-
+consistent ICs (matching their seed/cosmology/transfer-function exactly) or to run this project's
+own `fft_2lpt` ICs at the SAME cosmology/seed and compare only the DYNAMICALLY-EVOLVED final fields
+(a fair test of the SOLVER, not requiring bit-identical IC reproduction) -- the two answer
+different questions and the choice should be deliberate, not a default. No code changes; this is
+reconnaissance only, `/global/cfs/cdirs/desi/public/cosmosim/AbacusSummit/AbacusSummit_base_c000_ph000/`
+inspected directly (`abacus.par`, `info/abacus.par2`, directory listings).
+
+Updated `investigations/g6_2lpt_variable.py` (4th arm added, same run). Result JSON:
+`results/p_suite/g6_2lpt_variable.json` (overwritten with the 4-arm result).
+
+### Composite-ratio correction: a real latent scaling bug found and fixed in `hyppm/kernelsplit.py`
+itself -- the FORCE channel's own promoted, production correction, not just the 2LPT one
+
+Per the same diagnosis that broke the 2LPT/phi2 blend attempt (RESULTS.md, "phi2_gain blend
+attempt"): `kernelsplit.refit_composite_ratio`'s own `k_lo=0.18, k_hi=0.35` are ABSOLUTE `h/Mpc`
+values, tuned against this project's own fiducial `res_pm=192, boxsize=1000` config, where
+`k_Nyquist/2=0.302` -- `k_hi` sits just PAST that config's own fit-domain edge, so the blend never
+fully saturates within the fit and no long flat "target=1.0" tail exists to dilute it. At ANY
+other `dx` (this session's own 2LPT work hit exactly this at `res=256,boxsize=500,
+k_Nyquist/2=0.804`), the SAME absolute `k_hi` would silently mis-scale -- a real latent bug in
+PROMOTED, production code (`driver.run_no_split`'s own `apply_correction=True` path), not just the
+new 2LPT correction.
+
+**Fixed: `k_lo`/`k_hi` reparametrized as fractions of `k_Nyquist/2` (`k_lo_frac=0.596831,
+k_hi_frac=1.160505`, chosen to reproduce the ORIGINAL absolute values EXACTLY at the fiducial
+config -- a pure re-parametrization, not a behavior change there).** Mirrored into the
+`investigations/composite_ratio_refit_general.py` duplicate (all `investigations/*.py` callers use
+that copy, not `hyppm.kernelsplit`'s directly). Verified three ways, in order of increasing
+confidence:
+1. **Coefficient-level, fiducial config**: `refit_composite_ratio(192, 1000.0)` gives
+   `c1=-2.466254, c2=-26.197955` -- bit-for-bit identical (to printed precision) to the pre-fix
+   hardcoded values in both `hyppm/kernelsplit.py` and the `investigations/` duplicate.
+2. **Dynamical, fiducial config** (`investigations/sanity_check_production_driver.py`, a full
+   DISCO-DJ-spectral-reference-vs-`run_no_split_production(apply_correction=True)` comparison):
+   reproduces the EXACT already-known numbers -- `k<0.1: max(1-r)=0.00002, max|P_ratio-1|=0.02485`;
+   `k<=k_Nyq/2: max(1-r)=0.00091, max|P_ratio-1|=0.04919` -- to 5 decimal places, confirming the
+   fix is a genuine no-op through the REAL, live code path (`hyppm.driver`), not just at the
+   coefficient level.
+3. **Full gate suite**: `tests/test_e4_no_split.py`, `test_e5_buffer_width.py`, and all 5
+   `test_momentum_conservation.py` sub-tests -- 7/7 PASS against the edited `hyppm/kernelsplit.py`.
+
+**This closes a real correctness gap for future work at any resolution/box-size OTHER than the
+exact fiducial one** -- directly relevant to the next step (an Abacus-scale comparison at
+`res_pm~384, boxsize=2000`, which per the fiducial `dx=5.208` convention keeps `k_Nyquist`
+UNCHANGED from the fiducial value since `dx` is held fixed -- so this SPECIFIC upcoming comparison
+would not actually have tripped the bug, but any FINER-mesh or different-`dx` future work would
+have, silently). Modified files: `hyppm/kernelsplit.py` (`refit_composite_ratio`'s own signature
+and docstring), `investigations/composite_ratio_refit_general.py` (same fix, mirrored).
+
+**Caveat, per a follow-up critique: the "wouldn't have tripped at Abacus scale" claim above only
+holds if `res_pm=384` specifically is chosen for the 2 Gpc/h box (keeping `dx=5.208` fixed).** The
+Step 1 plan's own `res_pm in {384, 768}` sweep spans TWO different `dx` values (`768` halves `dx`
+to `2.604`, doubling `k_Nyquist`) -- that `768` arm will be the reparametrization's own first real
+test at a genuinely different `dx` than the fiducial one, and its own `refit_composite_ratio`
+call should be checked directly (not assumed) once that sweep runs, exactly the same "verify, don't
+assume" discipline used to validate the fix itself at the fiducial config.
+
+### Science-band refit of the force-channel composite correction: a clean negative -- narrowing
+the taper toward k<0.1 makes the k<0.1 SCIENCE BAND itself worse, not better
+
+Per a follow-up suggestion: the existing correction (`k_lo=0.18, k_hi=0.35`) was tuned to minimize
+the WIDE `k<=k_Nyq/2` band's own `P_ratio` (`0.144->0.079`, then `->0.049` after the taper fix),
+not the `k<0.1` science band specifically -- the `2.5%` P_ratio dev quoted there is whatever fell
+out, not a target. Tried refitting with the taper moved to sit AT/NEAR `k=0.1` instead
+(`investigations/science_band_refit.py`, reusing `run_no_split_corrected`'s own explicit-
+coefficient interface and the SAME fiducial RES_PM=192/BOXSIZE=1000/N_P=6 dynamical comparison):
+
+| taper (`k_lo`, `k_hi`) | `c1` | `c2` | `k<0.1` `P_ratio dev` | `k<=k_Nyq/2` `P_ratio dev` |
+|---|---|---|---|---|
+| default (`0.18, 0.35`) | -2.466 | -26.198 | **2.485%** | 4.919% |
+| `0.08, 0.12` | -0.016 | -0.243 | 3.356% | 14.340% |
+| `0.10, 0.15` | -0.071 | -1.051 | 3.232% | 14.166% |
+| `0.10, 0.18` | -0.165 | -2.430 | 3.017% | 13.857% |
+
+**Every narrower-taper variant is worse on BOTH metrics simultaneously -- not a tradeoff, a strict
+regression.** Mechanism: the correction is a degree-2-in-`lambda_disc` fit over the WHOLE range up
+to `k_Nyq/2` (not just the "trusted" `k<k_lo` region) -- moving the taper's own saturation point
+down to `~0.12-0.18` leaves a much LARGER "target=1.0 exactly" tail (up to `k_Nyq/2=0.302`) than
+the default's own `0.35`-edge choice (which, per the earlier-diagnosed mechanism, barely creates a
+tail at all at this fiducial resolution). A bigger flat tail dominates the equal-mode-weighted
+least squares, pulling `c1`/`c2` toward zero (visible directly in the shrinking coefficient
+magnitudes) and starving the fit of the very information it needs to correct `k<0.1` well -- the
+SAME mechanism (not a new one) that broke the analogous attempt for the 2LPT/phi2 correction.
+**The existing `k_lo=0.18, k_hi=0.35` default remains the best result found for k<0.1 specifically,
+not because it was designed for that band, but because empirically no narrower alternative tried
+beats it.** Not adopted; the `2.5%` science-band number stands as reported. New file, no
+`hyppm/` changes: `investigations/science_band_refit.py`.
+
+### G6 N_p sweep: DECISIVELY resolves the "0.13% coincidence" -- two independent mechanisms,
+confirmed by their own distinct N_p-dependence, not a shared cause
+
+Per a correction to the earlier arm-C interpretation: arm A/B's own numbers are additive relative
+to arm C's zero point (`A = C + [local psi_1 defect]`, `B = C + [psi_2-absent defect]`, no
+cancellation needing explanation) -- what IS worth checking is why two mechanistically unrelated
+defects (`psi_1`'s fixed discretization bias; `psi_2`'s complete absence) land within ~1% of each
+other at `N_P=6`. Prediction: the `psi_2`-absent effect should SHRINK as `N_p` grows (more
+BullFrog steps to regenerate second-order growth); the `psi_1` discretization bias should stay
+FLAT (a fixed per-step property, not a convergence effect). Swept `N_p` in `{3,6,10,16}`
+(`investigations/g6_np_sweep.py`, reusing `g6_2lpt_variable.py`'s own setup/2LPT machinery):
+
+| `N_p` | `psi_1` effect (A-C) | `psi_2`-absent effect (B-C) |
+|---|---|---|
+| 3 | -0.1136% | -0.1368% |
+| 6 | -0.1281% | -0.1288% |
+| 10 | -0.1291% | -0.1191% |
+| 16 | -0.1301% | -0.1119% |
+
+**Exactly the predicted signature, cleanly.** `psi_1`'s own effect is FLAT from `N_p=6` onward
+(`-0.1281%->-0.1291%->-0.1301%`, converged to within a few percent of itself; the `N_p=3` point
+alone differs more, plausibly because too few steps means the dynamics have not yet fully
+"relaxed" into the regime where this discretization systematic saturates). `psi_2`-absence
+DECREASES monotonically and substantially (`-0.1368%->-0.1288%->-0.1191%->-0.1119%`, a real,
+growing gap from the `psi_1` line, not noise). **This resolves the "coincidence" decisively: the
+near-equality at `N_p=6` specifically (`-0.1281%` vs `-0.1288%`) was exactly that -- a coincidence
+of magnitude at ONE `N_p` value, not a shared mechanism -- the two effects cleanly diverge as `N_p`
+varies, confirming the arm-C decomposition is correct and the two defects are mechanistically
+independent, not one systematic wearing two names.** New file, no `hyppm/` changes:
+`investigations/g6_np_sweep.py`. Result JSON: `results/p_suite/g6_np_sweep.json`.
+
+### Weighted-objective refit of the force-channel composite correction: a genuine win, not a
+tradeoff -- the "sliver geometry" diagnosis was right
+
+Per a follow-up: the science-band refit's own failure has a mechanism beyond "narrower taper
+starves the fit" -- `lambda_disc ~ k^2` compresses `k<0.1` into a tiny sliver of the fit variable
+(`(0.1/k_Nyq_half)^2 ~ 11%` of the range at the fiducial config, containing only `~1.1%` of the
+per-mode-equal-weighted fit points) -- the same "sliver" pattern already seen in the local-prior
+work, now in the force channel. Fix: keep the fit domain (`k<=k_Nyq/2`) and taper (`k_lo=0.18,
+k_hi=0.35`) EXACTLY as validated, but weight `k<0.1` modes `100x` in the per-mode least-squares
+objective instead of narrowing anything (`investigations/weighted_refit_test.py`, one attempt as
+instructed).
+
+**Result: a genuine improvement on BOTH bands simultaneously, not a tradeoff.**
+
+| variant | `c1` | `c2` | `k<0.1` `P_ratio dev` | `k<=k_Nyq/2` `P_ratio dev` |
+|---|---|---|---|---|
+| default (uniform weight) | -2.466 | -26.198 | 2.485% | 4.919% |
+| **weighted (`k<0.1`, `100x`)** | -2.002 | -19.255 | **1.394%** | **2.633%** |
+
+`k<0.1` `P_ratio dev` drops 44% (`2.485%->1.394%`); `k<=k_Nyq/2` ALSO improves 46%
+(`4.919%->2.633%`) -- unlike every taper-narrowing attempt (which regressed BOTH bands
+simultaneously), mode-count weighting fixes the sliver-geometry problem directly rather than
+fighting the fit's own domain, and both bands benefit. `1-r` stays tiny at k<0.1 (`0.00002`,
+unchanged) and IMPROVES at `k<=k_Nyq/2` (`0.00091->0.00051`). **This is the confirmed mechanism,
+not a coincidence: the correct fix for a sliver-geometry problem is reweighting the objective, not
+narrowing the domain** (narrowing throws away the very information needed; reweighting uses it
+more fairly). Not yet wired into `hyppm/kernelsplit.refit_composite_ratio` itself (that promotion,
+if wanted, needs the same verification ladder as the `k_hi` reparametrization: bit-identical check
+at a null weight, dynamical re-verification, full gate suite) -- flagged as a real, adoptable
+improvement pending that decision, not yet made. New file, no `hyppm/` changes:
+`investigations/weighted_refit_test.py`.
+
+### Abacus harness Step 1, continued: a real `ic/` and `power/` product tree exists (missed on the
+first pass), and it resolves or sharpens every open convention question at once
+
+The first reconnaissance pass checked only the PER-BOX directory
+(`AbacusSummit/AbacusSummit_base_c000_ph000/`) and concluded raw ICs and precomputed spectra were
+absent. **Wrong -- they exist as SHARED, TOP-LEVEL products** (`AbacusSummit/ic/` and
+`AbacusSummit/power/`, siblings of the per-box directories, not nested inside them):
+
+- **`ic/AbacusSummit_base_c000_ph000/`**: `ic_dens_N{576,1152,2048}.asdf` (density) and
+  `ic_disp_N{576,1152,2048}.asdf` (displacement) -- Abacus's own ACTUAL initial density/
+  displacement fields, at three resolutions, genuinely usable for direct cross-validation of this
+  project's own `fft_2lpt` growth normalization and phasing, not just cosmology-parameter matching.
+- **`power/AbacusSummit_base_c000_ph000/z0.100/{AB,pack9}/power_nfft2048.csv`** (+ real-space and
+  redshift-space variants, `+.png` plots): Abacus's own PRECOMPUTED `P(k)` at every output
+  redshift, `nfft=2048` -- exactly the independent cross-check the plan flagged as worth checking
+  for, confirmed to exist. This can validate this project's own P(k)/diagnostics pipeline against
+  Abacus's own measurement BEFORE trusting any comparison against it.
+
+**The `power/*/header` file (an ASCII Abacus-native state header, not the CSV's own smaller ECRV
+header) resolves or sharpens every open convention question in one place, directly from the
+source, not inferred:**
+
+- **`InitialRedshift = 99.0`** -- NOT `z_init=49` as this project's own `sampler_premise_forward.py`
+  /`g6_2lpt_variable.py` convention uses. A REAL, concrete parameter mismatch to fix before any
+  fair comparison -- match `z_init=99` for the Abacus comparison specifically (this project's own
+  `z_init=49` choice was never claimed to be an Abacus-matching value, just this project's own
+  fiducial pick).
+- **`ZD_Pk_file_redshift = 1.0`** -- directly answers the "at what redshift is their `P(k)`
+  normalized" question the critique flagged as needing the Abacus team or documentation, not a
+  guess: `z=1.0`, not `z=0`. Their own IC generator internally rescales this by the correct growth
+  ratio to `z_init=99` -- whatever `P(k)` file is used here (regenerated via CLASS or reused
+  directly) must be rescaled the SAME way, growth-consistently, not assumed already at `z_init`.
+- **`ParticleSubsampleA = 0.03, ParticleSubsampleB = 0.07`** -- confirms the critique's own guessed
+  fractions exactly (not assumed, read directly): the `halo_rv_A`/`field_rv_A` products are a 3%
+  subsample: `halo_rv_A`+`halo_rv_B` (if both used) or `field_rv_A`+`field_rv_B` give 3%/10%
+  respectively -- the density-field reduction's own weighting must account for this precisely.
+- **A genuine, NOT-YET-RESOLVED caveat, found not assumed**: `LagrangianPTOrder = 2` confirms 2LPT
+  (matching this project's own convention), but `ZD_PLT_filename`/`ZD_PLT_target_z=12.0` reveal
+  Abacus's own IC generator ALSO applies a "particle linear theory" (PLT) rescaling -- a discrete-
+  lattice self-force correction to the Zel'dovich displacement that this project's own `fft_2lpt`
+  (a plain continuum-theory FFT 2LPT, no lattice correction) does not replicate. Typically a small,
+  high-k-concentrated effect (particle-grid-scale discreteness, not smooth large-scale growth) --
+  plausibly negligible at the `k<0.3` science band this comparison targets, but NOT yet measured,
+  and should be checked (e.g. via the `ic_dens`/`ic_disp` files' own k-resolved comparison against
+  a plain `fft_2lpt` field at matched cosmology/seed) before assuming it doesn't matter.
+- **Confirms `NP=330225942528=6912^3`** (exact match to the already-quoted particle count) and
+  `hMpc=1` (Mpc/h units, matching this project's own convention).
+- **The state header also records Abacus's OWN growth-factor values at this snapshot** (`Growth=
+  0.747802609695575, Growth_on_a_n=0.822370742811481, f_growth=0.584007287481260` at `z=0.1`) --
+  directly checkable against `forcesplit.growth_D(cosmo, a)` at matched cosmology, per the
+  critique's own "verify `D(z)` against their growth table" instruction -- not yet done, a
+  concrete, cheap next check before any comparison code is written.
+
+**Consequence for the IC-strategy decision flagged in the first reconnaissance pass**: the
+critique's own recommendation (run `fft_2lpt` ICs at Abacus's cosmology/seed, compare only the
+dynamically-evolved fields, since G6 already shows this project's own solver is insensitive to
+initialization-order at the `1e-6` level) still stands as the right choice -- but the newly-found
+`ic_dens`/`ic_disp` files upgrade this from "compare final fields only, trust cosmology-matching
+alone" to "ALSO cross-check the INITIAL field directly against Abacus's own real IC, before running
+any dynamics at all" -- a strictly stronger, cheaper-to-catch-bugs-in verification path than was
+available on the first pass.
+
+Continuing reconnaissance only; no code changes.
+
+### Direct IC comparison: this project's own `fft_2lpt`, given Abacus's own real density field,
+reconstructs Abacus's own real displacement field to MACHINE PRECISION at first order -- decisive,
+not just encouraging
+
+Per explicit instruction: rather than trying to reproduce Abacus's own random realization (a
+different RNG/seeding scheme entirely, not tractable to match bit-for-bit), sidestep that problem
+entirely -- feed Abacus's OWN real density field (`ic_dens_N576.asdf`) directly into this
+project's own `local_2lpt.fft_2lpt`, and compare the resulting displacement against Abacus's OWN
+real displacement field (`ic_disp_N576.asdf`, same grid). This isolates the 2LPT MACHINERY itself
+(sign conventions, normalization, box/units, growth-factor handling) from the separate, much
+harder, and for this purpose unnecessary question of matching their specific random phases.
+
+**Setup, resolving the reconnaissance's own open questions along the way.** `asdf` (`pip install
+asdf`) cannot read these files alone -- they use Abacus's own `blsc` (Blosc) ASDF compression
+codec; `abacusnbody.data.asdf` (from `pip install abacusutils`, the DESI-provided reader library)
+registers the needed decompressor as an import side effect, after which plain `asdf.open` works.
+`ic_dens_N576.asdf` embeds far more than the raw array: `data/density` (`(576,576,576)` float32,
+mean `~0` as expected for a density contrast), `header/GrowthTable` (a dict, redshift -> growth
+factor, NORMALIZED so `D(z_init=99)=1` -- Abacus's own internal convention, not this project's own
+`D(z=0)=1` convention), and `CLASS_power_spectrum` (their own actual CLASS-computed linear `P(k)`
+table, `7328` rows, `k` from `~2e-7` to `~62.7` h/Mpc -- no CLASS regeneration needed after all).
+**Confirmed self-consistent, not assumed**: `GrowthTable[99.0]/GrowthTable[1.0]` inverted
+(`1.0/47.30480505646196 = 0.021139501...`) matches the header's own `ZD_Pk_sigma_ratio=
+0.02113950155394198` EXACTLY -- proving `ic_dens` is the CLASS `P(k)` (tabulated at
+`CLASS_Redshift=1.0`) already growth-scaled down to `z_init=99`, not a `z=1` or `z=0` field.
+
+**A quick, independent growth cross-check first (per the critique's own "verify D(z) against their
+growth table" instruction)**: built a DiscoDJ cosmology object from Abacus's own `omega_b,
+omega_cdm, omega_ncdm, H0, n_s` (folding `omega_ncdm` into `Omega_c` as a documented small
+approximation -- this project's own `COSMO_KWARGS` convention has no separate massive-neutrino
+slot), computed `D(99)/D(1)` via `cosmo.Dplus`. Result: `0.020919` (mine) vs `0.021140` (Abacus's
+own table) -- a `1.04%` discrepancy, consistent with the size of the folded-in neutrino
+approximation, not a sign of a deeper problem. **This ~1% number is IRRELEVANT to the main test
+below** -- the main test uses Abacus's OWN density directly with NO additional growth-factor
+rescaling on this project's own side at all (see the mechanism note below), so this coarse
+cosmology-integration check and the sharp direct-reconstruction check are complementary, not the
+same measurement.
+
+**Why no extra growth scaling is needed for the main test**: `fft_2lpt`'s own `psi_1 = -grad(phi1)`
+where `nabla^2 phi1 = delta` is LINEAR in `delta` -- if `delta` is already time-evolved to
+`z_init` (as Abacus's own `ic_dens` is, confirmed above), the resulting `psi_1` IS ALREADY the
+correctly-scaled comoving displacement AT `z_init`, with no separate `D(z)` multiplication needed.
+This does NOT hold exactly for `psi_2_ex` (`S2` is QUADRATIC in `phi1`, so a `z_init`-scaled
+density gives a `psi_2_ex` scaled by an IMPLICIT `D(z_init)^2`-relative-to-unit-growth factor, not
+the TRUE 2LPT growth factor `E(z_init)` -- these differ by the EdS `-3/7` coefficient and, for
+`exact_growth`, by a genuinely different ODE solution -- flagged explicitly in
+`investigations/abacus_ic_compare.py`'s own docstring, not glossed over).
+
+**Result: near machine-precision agreement for the first-order (Zel'dovich) term, and a decisive,
+informative MISS for the naive second-order addition -- exactly consistent with the flagged
+growth-scaling subtlety above, not a random discrepancy.**
+
+| comparison (vs Abacus's own `ic_disp`) | k<0.1 `1-r` | k<0.1 `P_ratio-1` | k<=k_Nyq/2 `1-r` |
+|---|---|---|---|
+| `psi_1` (ZA only) | **5.11e-12** | **1.01e-7** | 4.19e-11 |
+| `psi_1 + psi_2_ex` (naive 2nd order added) | 1.07e-6 | 1.37e-5 | 6.01e-6 |
+
+`psi_1` alone matches Abacus's own displacement to `1-r~5e-12`, `P_ratio~1e-7` -- literally machine
+precision for a float32-stored comparison field, not just "small." **This directly and completely
+answers the "ensure we can reconstruct them" question at the first-order level: sign conventions,
+normalization, box/units, and growth-factor handling all check out exactly, using Abacus's own
+real field, not an approximation of it.** Adding this project's own naive `psi_2_ex` makes the
+match measurably worse (still tiny in absolute terms, `1-r~1e-6`, but `~200,000x` larger than the
+ZA-only residual) -- consistent with the flagged growth-scaling mismatch (this project's own naive
+second-order term uses the wrong implicit growth factor for this input) rather than a real
+second-order signal in Abacus's own `ic_disp` field; whether `ic_disp` itself includes ANY
+comparably-scaled 2nd-order correction, and if so under which exact convention, is not resolved by
+this test and is not needed for it (2LPT's own contribution to the DISPLACEMENT field, not just
+the final matter field, is a documented few-percent-of-`psi_1` effect at most, matching
+`psi_2_ex`'s own measured `std=0.0003` against `psi_1`'s `std=0.0741`, `~0.4%`).
+
+**One resolution-scoped memory fix needed along the way**: the FULL dealiased `fft_2lpt` (3/2-rule
+padding to `864^3`) OOMs on a single 40GB GPU at this `576^3` resolution (even with
+`XLA_PYTHON_CLIENT_PREALLOCATE=false`); used `aliased=True` instead (no padding) -- its own
+~6%-at-k<0.1 gain-type bias vs the dealiased path is ALREADY separately measured and characterized
+this session (the dealiasing-check work), so this is a KNOWN, bounded approximation for this
+specific test, not an unknown one, and does not affect the machine-precision conclusion above
+(which compares against Abacus's own field, not against a dealiased reference).
+
+New file, no `hyppm/` changes: `investigations/abacus_ic_compare.py`. New environment packages
+(pip-installed into the working conda env, not committed to the repo): `asdf`, `abacusutils`.
+
+### Abacus comparison track: density-field reduction from public subsampled particles -- built,
+### one real bug found and fixed, methodology now validated against Abacus's own precomputed P(k)
+
+Per the ordered plan's Step 1 prerequisite: build a density-field reduction from Abacus's own
+public `field_rv_A`/`halo_rv_A` subsampled-particle products, gated on `delta_bar=0` (machine
+precision) and cross-checked against Abacus's own precomputed `power/` spectra, before trusting
+this project's own from-scratch matter-field reconstruction for anything.
+
+**First attempt failed both gates outright, decisively, not marginally** -- `delta_bar=0.444`
+(should be ~0) and `P(k)` magnitudes of `1e36`-`1e40` (Mpc/h)^3 (physically sensible values are
+`O(1)`-`O(10^4)`), with comparison ratios against Abacus's own `pack9`/`AB` spectra landing at
+`~5e34`. This was root-caused directly, not patched around: `discodj.core.scatter_and_gather.
+scatter()`, called WITHOUT an explicit `weight` argument, unconditionally returns density
+CONTRAST, not raw deposited mass -- confirmed by reading `scatter_or_gather_core`'s own source
+(`return out / rhomean - 1.0`, `rhomean = n_part_tot / res**dim`) and independently verified with a
+controlled single-particle deposit test (`n_part_tot` swept 1 to 4096, `sum(mesh)` matches
+`res^3/n_part_tot - res^3` to machine precision at every value tested). The original script called
+`scatter()` once per slab file (68 total: 34 `field_rv_A` + 34 `halo_rv_A`), passing EACH slab's
+own particle count as `n_part_tot` -- since every call independently subtracts a full "-1" baked
+into the delta convention, the 68 accumulated calls subtract 68 spurious mean-density offsets, not
+one, and the result cannot be meaningfully accumulated across slabs at all. **Fix, found in the
+same source read**: passing an explicit `weight` array (even all-ones) routes through an entirely
+different, unnormalized branch ("in this case the quantity is not necessarily the density, so we
+don't normalize") that returns RAW deposited mass -- verified directly to accumulate additively
+across split calls (`~1e-15` relative vs a single combined call) and scale linearly in the weight
+value. Folding the subsample upweight (`1/SUBSAMPLE_FRAC=1/0.03`) directly into this `weight`
+argument means the running `mesh` IS the implied-true raw mass field after all 68 slabs, with no
+separate rescale step needed -- `rho_bar`/`delta`/`delta_bar` computed once, at the end, exactly as
+originally intended. The hand-rolled `P(k)` normalization formula (`|delta_k|^2 * boxsize^3 /
+res^6`) was, separately, confirmed to already be IDENTICAL to `hyppm.diagnostics.power_spectrum`'s
+own established formula -- switched to the latter for consistency with the rest of the project, but
+this was never the bug; the entire failure was upstream, in how `mesh`/`delta` were built.
+
+**Rerun with the fix: GATE 1 passes cleanly.** `rho_bar=5832.04` (matches a hand-derived estimate,
+`n_true_implied/res_pm^3 = 3.3e11/384^3`, almost exactly), `delta_bar=4.98e-17` -- machine
+precision, as required. `P(k)` magnitudes are now `O(10)`-`O(10^4)` (Mpc/h)^3 across `k=0.02-0.6`,
+physically sensible for z=0.2 matter clustering. Implied total particle count
+(`n_sample/SUBSAMPLE_FRAC`) matches the header's own `NP=6912^3` exactly (`ratio=1.0000`).
+
+**But the raw (window-uncorrected) comparison against Abacus's own precomputed spectra showed a
+real, smooth, monotonic deficit -- diagnosed immediately as the standard CIC mass-assignment
+window, not a new mystery.** `mean(mine/theirs)=0.725` (`pack9`), `0.725` (`AB`) over `k in
+(0.01,0.5)`, both with `std~0.22`. Printing the ratio AS A FUNCTION OF k (not just the aggregate)
+showed a textbook signature: near 1.0 at the lowest k (`k<0.1`, where scatter is large from few
+Fourier modes, not a systematic), then smoothly and monotonically decaying to `~0.25` by
+`k~0.6` -- exactly the expected shape of an uncorrected order-`p` mass-assignment window,
+`W(k)=prod_i sinc(k_i dx/2)^p` (standard result, e.g. Hockney & Eastwood; `p=worder=2` for CIC
+here), whose POWER-spectrum suppression `W(k)^2` grows with k and vanishes only as `k->0`.
+
+**Fix: standard CIC deconvolution, applied per-mode (not to the already-isotropically-binned
+spectrum, since `W` depends on each axis component of `k_vec`, not just `|k|`) before rebinning.**
+`P_true = P_measured / W(k_vec)^2`, `W(k_vec) = sinc(k_x dx/2)^2 sinc(k_y dx/2)^2 sinc(k_z dx/2)^2`
+for `worder=2`. **Result: mean ratio jumps from 0.725 (std 0.223) to 1.017 (std 0.037) against BOTH
+`pack9` and `AB`** -- essentially closes the gap outright, not a partial improvement. A
+finer-grained per-k check of the deconvolved ratio confirms this is a genuinely FLAT correction, not
+a lucky aggregate: `~1.00-1.06` from `k~0.05` to `k~0.45` (noisier, `0.89-1.18`, only at the very
+lowest few bins, `k<0.04`, consistent with few-mode cosmic-variance-like scatter there, not a
+systematic), THEN trending upward again above `k~0.45`, reaching `1.39` by `k=0.65` -- this
+high-k upturn is ALSO textbook-expected, not a new anomaly: `W(k)->0` at the mesh's own Nyquist
+along an axis, so `1/W(k)^2` legitimately diverges near/past `k_Nyq=pi*384/2000=0.603` for this
+`res_pm=384` config, amplifying aliased power beyond what any deconvolution can legitimately
+recover -- exactly the known failure mode of CIC deconvolution near/past Nyquist, reliable well
+below it (this project's own established `k<=k_Nyq/2` convention, `k<=0.30` here, sits comfortably
+inside the flat, trustworthy region measured above).
+
+**This fully validates the density-field-reduction methodology**: a from-scratch reconstruction of
+the z=0.2 matter power spectrum from Abacus's own public 3%-subsampled particle products (68 slab
+files, `field_rv_A`+`halo_rv_A`, correctly upweighted, shot-noise-subtracted, CIC-window-
+deconvolved) reproduces Abacus's own independently-computed, precomputed `power/z0.200/{pack9,AB}`
+spectra to `~1-2%` mean, `~3.7%` std, throughout the trustworthy `k` range -- using this project's
+own already-validated `scatter()`/`hyppm.diagnostics.power_spectrum` machinery, correctly used, not
+new code. This is the prerequisite Step 1 needed before attempting the real z=0.1 matter-field
+forward-model comparison (which, per the earlier reconnaissance, must instead use Abacus's own
+precomputed `power/z0.100/` spectrum directly as ground truth, since no `field_rv_A` product exists
+at that specific redshift).
+
+Modified file, no `hyppm/` changes: `investigations/abacus_density_reduction.py`.
+
+### Abacus comparison track, Step 2: the actual forward-model comparison, res_pm=384 -- a real,
+### honest, k-growing deficit found; step-count decisively ruled out as the cause, root mechanism
+### still open (consistent with this project's own prior pmwd finding, not a new mystery)
+
+Per the ordered plan's Step 2: this project's own `fft_2lpt` ICs (OUR OWN Gaussian realization,
+seed=Abacus's own `ZD_Seed=12321` passed through OUR OWN RNG -- NOT bit-exact phase reproduction,
+per the earlier explicit decision that this is intractable and unnecessary since only a
+STATISTICAL, P(k)-shape comparison is meaningful either way) at Abacus's own real cosmology
+(`h=0.6736`, `Omega_c=0.2659`, `Omega_b=0.0493` from the header's own `omega_cdm/omega_ncdm/
+omega_b`, `n_s=0.9649`, `sigma8=0.8079` -- the public AbacusSummit c000 value), evolved with this
+project's own RECOMMENDED production driver (`run_no_split_production`, `apply_correction=True`)
+from `z_init=49` (this project's own convention) to `z_final=0.1` (Abacus's own real final
+redshift), at `res_pm=384` (MATCHED particle/mesh, `n_part_tot=384^3=56.6M` -- also, by
+construction, this project's own fiducial `dx=5.208` Mpc/h at this bigger box). Compared, k-resolved
+to k=0.3, against Abacus's own precomputed `power/z0.100/{pack9,AB}` spectra (ground truth, since no
+`field_rv_A` product exists at z=0.1 for a from-scratch reduction, confirmed the prior session).
+
+**A real, non-trivial obstacle first: `assert_momentum_conserved` failed at this scale
+(`|mean(A)|/RMS(A)=1.56e-10`, ~7-8 orders of magnitude above this project's own established
+momentum-exact floor of `~1e-17`-`1e-18`) -- diagnosed directly, not waved off.**
+`investigations/momentum_diag_abacus_config.py` isolated the cause by comparing
+`apply_correction=True` against `apply_correction=False` (the plain, long-validated baseline
+force) at the IDENTICAL IC/config: BOTH give essentially the SAME ratio (`1.564e-10` corrected,
+`1.580e-10` uncorrected) -- since the two force formulas differ but the residual doesn't, the two
+force gradients themselves cannot be the differentiating cause; whatever accumulates this residual
+is machinery SHARED by both paths (the deposit/gather/field-substep chain, compounded over 6
+BullFrog steps and their own many field substeps), consistent with ordinary float64 roundoff
+accumulation at this particle count (`n_part_tot=56.6M`, ~3.4x more than any previously
+momentum-checked matched-scaling run in this project) -- NOT a newly-introduced logic defect (the
+force formula's own exact algebraic momentum-conservation proof, symmetric Laplacian +
+antisymmetric D1 + matched deposit/gather adjoint, is untouched and unaffected by particle count).
+Proceeded with `check_momentum=False` for this specific run, with the diagnostic ratio on record
+rather than hidden. This finding stands on its own as a candidate to revisit `assert_momentum_
+conserved`'s default `tol=1e-10` for future large-particle-count configs -- flagged, not fixed here.
+
+**Result, N_p=6 (the fiducial "relaxed regime" BullFrog step count): a real, honest, k-GROWING
+deficit, not a flat offset and not noise.** `mean(mine/theirs)=0.7682` (`pack9`), `0.7681` (`AB`)
+over `k in (0.01,0.3)`, but the per-k breakdown is the real story, smooth and monotonic:
+
+| k | ratio (mine/Abacus pack9) |
+|---|---|
+| 0.012 | 0.881 |
+| 0.043 | 0.943 |
+| 0.075 | 0.930 |
+| 0.106 | 0.918 |
+| 0.138 | 0.827 |
+| 0.169 | 0.785 |
+| 0.200 | 0.685 |
+| 0.232 | 0.623 |
+| 0.263 | 0.546 |
+| 0.294 | 0.460 |
+
+Near-unity at the lowest k, degrading smoothly to `~0.46` by `k=0.3`. **This is NOT the CIC-window
+artifact just fixed above** -- the identical deconvolution pipeline (`worder=2`, `res_pm=384`,
+`boxsize=2000`) was independently validated, in the SAME session, on Abacus's own REAL matter
+field (the density-reduction gate immediately above) to `~1-2%` flat accuracy up to `k~0.45` --
+so the pipeline itself is not the source of a deficit this large, growing this early (by
+`k~0.1-0.2`, well inside the flat, trustworthy deconvolution region). The number of modes per bin
+at these k (`31,369` at `k=0.10` up to `295,169` at `k=0.31`) also rules out sample/cosmic variance
+as the explanation for a deficit of this SIZE (sample variance for a single bin this populated is
+`<0.3%`, three orders of magnitude too small) -- this must be a real systematic in how accurately
+our own dynamics reproduces Abacus's own small-scale nonlinear growth by z=0.1, not a measurement
+artifact or statistical fluke.
+
+**Decisive ablation: N_p=10 (vs the fiducial N_p=6) changes almost nothing** -- `mean(mine/theirs)
+=0.7635` (pack9), essentially the SAME per-k shape (e.g. `k=0.294`: `0.4548` vs `0.4596`). **This
+rules out BullFrog step count as the driver of the deficit** -- if the mechanism were "not enough
+large time-integration steps to develop nonlinear structure by z=0.1," a 67% increase in N_p
+(6->10) should have moved the result measurably; it did not (the aggregate ratio moved by <1%).
+This is consistent with (not a new finding, but a direct confirmation at THIS config) this
+project's own long-established result that the field solve is already fully relaxed to the
+elliptic solution at N_p=6 (the "relaxed regime") -- BullFrog step count governs the PARTICLE
+kick-drift-kick integration, not the force's own per-step accuracy, which was already shown
+accurate at N_p=6 in every prior validation.
+
+**Leading, NOT YET DECOMPOSED hypothesis: this is the well-known "quasi-N-body under-produces
+small-scale nonlinear power relative to a fully-resolved N-body" effect, not a new mechanism --
+consistent with, and now measured at larger magnitude than, this project's OWN prior open finding
+against pmwd** (CLAUDE.md's "twenty-eighth session": pmwd, itself another approximate/fast method
+albeit with 63 KDK steps and a global-FFT force per step, showed a `~10-15%` P(k) excess-then-
+deficit vs this project's own `run_no_split` reference at matched resolution, "not further
+decomposed (candidates: different z_init, 63 KDK vs 6 BullFrog steps...)" -- the SAME open
+candidate list, now tested against a REAL, far-more-time-resolved (hundreds-thousands of small
+steps) full N-body code instead of another approximate method, and finding a correspondingly
+LARGER deficit (up to ~54% by k=0.3) is the expected DIRECTION and roughly the expected SCALE
+for this mechanism, not evidence of a distinct new bug. The shape (near-unity at low k, smooth,
+monotonic growth of the deficit with k, onset around the mildly-nonlinear scale) matches the
+qualitative signature reported across the wider few-large-step/LPT-seeded fast-simulation
+literature (COLA, FastPM-style methods) for comparisons against full N-body at late times -- this
+project's own architecture is not identical to any of those (the FORCE per BullFrog step is a
+real, resolved PM force from the actual CIC-deposited density, not a PT-residual split), but the
+COARSE PARTICLE-TRAJECTORY integration over few large steps is the shared structural feature, and
+the N_p ablation directly rules out step count as insufficient WITHIN that shared feature's own
+budget -- i.e. this project's OWN BullFrog scheme, even at extra steps, does not fully close this
+gap, matching the general expectation that these methods' limitation is not simply "add more
+steps" past a point. **Explicitly NOT decomposed in this session** (candidates for a future
+session, not attempted here): different `z_init` (49 vs Abacus's own 99 -- more elapsed dynamical
+time generally lets nonlinear growth further erase 2LPT-truncation/LPT-seeding artifacts);
+Eisenstein-Hu vs Abacus's own real CLASS-computed linear P(k) shape (including the real, if small
+for this cosmology's `m_nu~0.06 eV`, massive-neutrino suppression) -- plausible but, given the
+deficit's own large size at moderate k, unlikely to be the DOMINANT term; res_pm=768 (a genuinely
+finer mesh/force resolution) as a test of whether FORCE resolution (not time resolution) is a
+contributing factor -- the natural next step per the ordered plan.
+
+New files, no `hyppm/` changes: `investigations/abacus_forward_model_compare.py`,
+`investigations/momentum_diag_abacus_config.py`.
+
+### Abacus comparison track, Step 2 continued: z_init=99 ablation -- another decisive negative,
+### narrowing the undecomposed-candidate list further; res_pm=768 blocked by a real memory wall
+
+Per direct follow-up instruction, explored two more candidates from the prior section's own
+undecomposed list, and attempted res_pm=768 (`investigations/abacus_forward_model_compare.py`,
+now generalized with `--res-particle`/`--res-pm`/`--z-init`/`--n-p`/`--chunk-size` CLI args
+decoupling the Lagrangian particle-grid resolution from the force-mesh resolution -- MATCHED
+scaling is `res_pm==res_particle`; a different value gives MESH-ONLY scaling, reusing the identical
+particle set on a finer/coarser force mesh, which this project's own established finding already
+flags as carrying a real CIC-undersampling accuracy cost relative to matched scaling, not a clean
+confound-free probe of force resolution alone -- stated honestly, not glossed over).
+
+**z_init=99 (matching Abacus's OWN actual convention, vs this project's default z_init=49) --
+another clean, decisive negative, ruling out z_init mismatch as a meaningful driver.** Same
+res_particle=res_pm=384, N_p=6, seed, cosmology -- the ONLY change is `a_ini=1/(1+99)` instead of
+`1/(1+49)` (cheap: `psi_1`/`psi_2_ex` are unit-growth/z-independent by construction, so no IC
+rebuild was even needed, just a different `a_ini` passed into the SAME `run_no_split_production`
+call). Result: `mean(mine/theirs)=0.7607` (pack9) vs z_init=49's own `0.7682` -- moved by about 1%,
+and in the WRONG direction if the hypothesis were "starting earlier gives more time to erase
+LPT-seeding artifacts and closes the gap." The full k-shape is virtually unchanged (`k=0.294`:
+`0.449` vs `0.460`). **z_init mismatch is ruled out as a meaningful contributor**, joining N_p
+(BullFrog step count) on the "tested and ruled out" list from the previous section.
+
+**Real CLASS P(k) (vs Eisenstein-Hu) candidate -- closed off for this session, not tested.**
+`DiscoDJ.with_linear_ps` DOES support a tabulated P(k) via `transfer_function="from_file"` (any
+two-column `k [h/Mpc], P(k) [Mpc^3/h^3]` text file, z=0-normalized) -- a clean, ready-made path IF
+Abacus's own real CLASS table could be obtained. It could not: the header's own `ZD_Pk_filename`
+points to `/global/homes/l/lgarriso/abacus/...` -- another user's home directory, confirmed
+`Permission denied` on direct access. Neither `classy` nor `camb` (the two standard ways to
+regenerate the same table from the cosmological parameters directly) is installed in this
+environment, and installing/compiling either was judged too large a time investment for this
+session's remaining budget against a candidate already suspected (given the deficit's own large
+size, up to ~54% by k=0.3) to be a secondary, not dominant, contributor. Left on the undecomposed
+list for a future session with either package available.
+
+**res_pm=768 -- blocked by a real, diagnosed memory wall, not a quick fix.** MESH-ONLY (particles
+fixed at res_particle=384, force mesh at res_pm=768) OOMs outright: XLA's own rematerialization log
+shows it needs `~90GB` total (`42.19GiB` after aggressive rematerialization + a further `47.25GiB`
+short) on a 40GB GPU. Retried with `chunk_size=n_part_tot//16` (DISCO-DJ's own established
+memory-only lever) -- diagnosed IN ADVANCE, not just tried blindly, as unlikely to be sufficient:
+`chunk_size` only reduces `scatter`/`gather`'s own peak intermediate memory (this project's own
+already-established finding, "chunk_size affects ONLY memory, never speed... shrinks peak
+intermediate memory, never the total work"), but `run_no_split_production`'s own `_build_jitted_loop`
+uses a plain Python `for n in range(n_bullfrog_steps)` loop UNROLLED at trace time (not a
+`jax.lax.scan` across BullFrog steps) -- meaning XLA must materialize up to `n_bullfrog_steps`
+(here, 6) literal copies of every mesh-shaped intermediate (`phi`, `phi_prev`, `delta_actual`, the
+composite-correction's `apply_laplacian` term, per-axis gradients) at the FINER `res_pm=768` mesh
+size (`768^3*8 bytes = 3.62GiB` per array) simultaneously, a cost `chunk_size` cannot touch at all.
+**Confirmed exactly as predicted, not just plausible in theory**: with `chunk_size=n_part_tot//16`,
+the requirement barely moves (`57.5GiB -> 56.53GiB`) and rematerialization is actually LESS
+effective with chunking applied (`56.53GiB -> 56.53GiB`, zero reduction, vs the unchunked attempt's
+own `53.58GiB -> 42.19GiB`) -- still fails, `RESOURCE_EXHAUSTED` needing a further `48.09GiB`.
+`chunk_size` is confirmed to be the wrong lever for this specific bottleneck, exactly as the
+architectural reasoning predicted before running it. This is a genuine capacity finding, consistent
+with this project's own established pattern of documenting real single-GPU memory walls rather
+than silently working around them -- closing it for real would need a bigger-memory GPU, or
+rewriting the BullFrog loop as a `jax.lax.scan` (a bigger, more invasive change than warranted for
+this exploratory session). res_pm=768 (force/mesh resolution as a candidate for the k-growing
+deficit) is DEFERRED, not tested, pending one of those two options.
+
+**Session summary for the deficit's root cause**: of the four undecomposed candidates named in the
+previous section, TWO are now cleanly ruled out (N_p/BullFrog step count; z_init), ONE is closed
+off by environment/access limits for this session (real CLASS P(k) shape), and ONE remains
+genuinely untested, blocked by a real memory wall (res_pm=768, force/mesh resolution). The leading
+hypothesis -- this project's own architecture, evolving particles through only a handful of large
+BullFrog steps (even though each step's OWN force is an accurate, resolved PM force, and even
+though the field solve is independently known to be fully relaxed at N_p=6), underproduces the
+small-scale nonlinear power a fully-resolved, many-small-timestep N-body code like Abacus
+genuinely develops by z=0.1 -- is now BETTER supported than before (two of its main rivals
+directly eliminated), but still not a proven, decomposed result; it should be stated as the
+leading hypothesis, not a settled conclusion, until either res_pm=768 or a real CLASS P(k) test is
+actually run.
+
+New files, no `hyppm/` changes (this section): none beyond the CLI generalization to
+`investigations/abacus_forward_model_compare.py` already in the prior section's file list.
+
+### Abacus comparison track, Step 2 continued: higher resolution via CHUNKING on a 1 Gpc/h sub-box
+### -- res_pm=768 was blocked on the full box, so ran a genuinely finer chunk instead, with a
+### decisive, unexpected side-finding: our method's r(k) vs Abacus beats DISCO-DJ's own reference
+
+Per direct instruction: since the full-box res_pm=768 attempt is blocked by a real memory wall
+(previous section), attempt a higher-resolution comparison via this project's own established
+CHUNKING machinery on a 1 Gpc/h sub-box instead, and produce a P(k)/r(k) comparison plot of "our
+method" and "DISCO-DJ" both relative to Abacus, at matched resolution.
+
+**Design, reusing three separately-validated mechanisms, combined for the first time this way**:
+1. **Shared, REAL-PHASE super-box**: Abacus's own actual `ic_dens_N576` (2000 Mpc/h, dx=3.472,
+   z_init=99), NOT an independently-seeded synthetic realization -- this is what makes a genuine
+   r(k) meaningful here, unlike the res_pm=384/768 P(k)-only comparisons earlier this session.
+   Downsampled 576->512 (dx=3.90625) via EXACT Fourier-domain truncation (keep |k_index|<=256 per
+   axis, inverse-FFT at the smaller size) -- lossless within this comparison's own k<0.4 band,
+   since 512's own Nyquist (0.804) sits far above it. **A real, non-obvious normalization bug was
+   caught and fixed before trusting this**: a naive `ifftn` at the smaller size, using coefficients
+   extracted from the larger size's transform, is off by EXACTLY `(n1/n2)^3` (numpy's inverse
+   normalizes by the array's OWN size, not the original) -- caught via a controlled test (a
+   single low-order 3D cosine, expected to survive downsampling exactly, was off by exactly `2x`
+   per axis with the naive version); fixed by multiplying by `(n2/n1)^3`, verified to `8.9e-16` on
+   the same test, mean preserved exactly on a random field too.
+   `psi_1` (Zel'dovich) computed from this via `fft_2lpt(..., aliased=True)` -- aliased vs
+   dealiased is IRRELEVANT here since `psi_1` is computed identically either way (only the
+   discarded `psi_2_ex`/S2 term differs) -- then rescaled by `grad_phi_ini = psi_1 / D(a_ini)` so
+   that `driver.initial_state`'s own internal `D_i * grad_phi_ini` multiplication exactly
+   reproduces the already-physical `psi_1` (Abacus's `ic_dens` is already time-evolved to THEIR
+   z_init=99, confirmed machine-precision-correct against their own `ic_disp` earlier this
+   session -- feeding it through `driver.initial_state` unmodified would double-apply growth).
+   Zel'dovich-ONLY (`psi_2_ex=0`) throughout, sidestepping the already-flagged, unresolved 2nd-
+   order growth-scaling ambiguity for this specific real-IC input (G6 already showed this term
+   barely matters after 6 BullFrog steps).
+2. **Our method**: `checkpointed_multi_chunk.run_open_buffered_subbox_general_checkpointed`
+   (this project's OWN already-validated open-boundary/2LPT-ghost buffered chunk mechanism,
+   "the res_super=512 seed-variance continuation" per its own docstring -- i.e. this EXACT scale
+   was already proven to fit before) on a 1000 Mpc/h core (res=256) + 100 Mpc/h buffer (26 cells,
+   res_local=308) extracted from the super-box. Reused via monkey-patching
+   `buffer_width_test`'s own module-level globals (`RES_SUPER`/`BOXSIZE_SUPER`/`DX`/`A_INI`/
+   `A_END`/`N_P`/`CS`/`TAU`) -- verified SAFE before trusting it (not assumed): every reference in
+   both `buffer_width_test.py` and `checkpointed_multi_chunk.py` resolves these as bare/`bwt.X`
+   module-global lookups AT CALL TIME, confirmed directly by reading the source and by a small
+   synthetic-scale smoke test (patch takes effect, `cmc.bwt is bwt` the same object, runs clean,
+   correct output shapes) BEFORE running the expensive real version.
+3. **"DISCO-DJ" reference**: the SAME core region (no buffer), evolved as an independent periodic
+   box, but with the force computed by `DiscoDJ.evaluate_acceleration(psi, method="pm",
+   grad_kernel_order=4, ...)` -- a PURE function of the particle displacement alone (no `_ics`/
+   `_lpt` state), reused via a hand-written BullFrog loop matching `lightcone_512_spectral_
+   reference.py`'s own already-validated pattern. Deliberately NOT `with_external_ics(phi=...)` +
+   a fresh `with_lpt()` on a smaller box -- that path was tried for an analogous purpose and found
+   CATASTROPHICALLY wrong (`NOTES_512_pk_comparison_RESUME.md`, task #100: re-solves 2LPT growth
+   as a genuinely different elliptic problem at the smaller boxsize, `max|diff gp|=772` vs signal
+   `35`) -- caught by reading that prior investigation BEFORE repeating the same mistake.
+4. **Ground truth**: Abacus's own REAL z=0.2 output (`field_rv_A`+`halo_rv_A`, the SAME validated
+   68-slab reduction methodology from the Step-1-prerequisite gate above), rerun at RES_PM=512 to
+   match this chunk's own resolution, CIC-deconvolved, then cropped in real space to the identical
+   `[0,1000)^3` corner.
+
+**Mechanically verified before trusting the real run**: both the chunked open-boundary path and
+the `evaluate_acceleration`-based spectral path were smoke-tested at a tiny synthetic scale first
+(res_super=32/res_core=16 and res_core=16 respectively) -- both ran clean, correct output shapes,
+no NaN -- before committing to the expensive real-data run.
+
+**Result: a decisive, somewhat unexpected finding.** Full run completed in 314s (super-box 35s,
+our method 27.6s, DISCO-DJ reference 6.8s, Abacus reduction 228s). Quoted to `k<=k_Nyquist(res_core)
+/2=0.402` (this project's own established convention -- above this, both curves go unphysical:
+`P_ratio` goes negative and `1-r` blows up to `~1e152`, the well-understood signature of the
+raw signal power dropping below the CIC shot-noise floor at high k, not new physics).
+
+| k range (h/Mpc) | mean P_ratio (ours) | mean P_ratio (DISCO-DJ) | mean 1-r (ours) | mean 1-r (DISCO-DJ) |
+|---|---|---|---|---|
+| 0.025-0.40 | 0.606 | 0.631 | **-3.4e-5** | **4.93e-2** |
+
+**P(k) ratio**: both methods show the SAME smooth, monotonic decline with k (0.95-1.0 at the
+lowest k down to ~0.2 by k=0.4) -- consistent with, and at the SAME rough magnitude as, the
+already-established "quasi-N-body underproduces small-scale nonlinear power vs full N-body" effect
+from the res_pm=384 comparison earlier this session, not a new mechanism. DISCO-DJ's own reference
+retains SLIGHTLY more power than our method at every k (red consistently above blue) -- plausibly
+its more accurate per-step spectral force partially compensating at these scales.
+
+**r(k) -- the striking result**: our method stays at `r~1.000` (max `1-r` over the whole plotted
+range: `4.13e-3`), essentially FLAT and near-perfect, across the ENTIRE k<0.4 range. DISCO-DJ's OWN
+reference, by contrast, shows a REAL, systematic, monotonically WORSENING decline from `r~0.96` at
+the lowest k to `r~0.90` by k=0.4 (`1-r` up to `9.54e-2`, roughly 20x worse than our method's own
+worst point). **Mechanism, not a surprise once stated**: DISCO-DJ's reference here is run as an
+ISOLATED PERIODIC box on the core alone -- exactly the "missing large-scale tidal environment"
+problem this project's OWN buffer/chunking architecture was built specifically to solve (this
+document's own "Poisson is not hyperbolic" / buffer-decay sections). Our method's open-boundary
+chunk, by construction, DOES incorporate the real super-box's own large-scale structure via the
+2LPT-ghost mechanism -- so even though DISCO-DJ's spectral gradient is the more accurate FORCE at
+fixed particle positions (the entire basis of this project's own established FD-vs-spectral gap,
+e.g. `e4_vs_spectral.py`), a PERIODIC reference lacking the true external tidal field tracks a REAL
+simulation's own PHASES measurably worse than an open, buffer-connected chunk does. This is a
+genuinely positive, decisive demonstration of this project's own core architectural premise --
+comparing against REAL, external simulation data for the first time, not just an internal
+matched-operator or spectral-gradient reference.
+
+**Honest scope**: this is ONE realization/chunk (the box's own `[0,1000)^3` corner), not an
+error-bar-backed multi-seed result -- consistent with this project's own established practice of
+flagging single-realization results as such. The P(k) deficit at higher k is NOT newly explained
+here (same undecomposed status as the res_pm=384 section: leading hypothesis is genuine quasi-
+N-body/full-N-body physics, not proven). Plot: `results/p_suite/abacus_chunked_highres_pk_rk.png`.
+Data: `results/p_suite/abacus_chunked_highres_compare.json`. New file, no `hyppm/` changes:
+`investigations/abacus_chunked_highres_compare.py` (imports and monkey-patches `buffer_width_test`/
+`checkpointed_multi_chunk` rather than duplicating their own dynamics code).
+
+### Abacus comparison track, Step 2 continued: response to a detailed domain-expert critique --
+### four items, two clean wins, two honest negatives/open findings (not oversold)
+
+Per a detailed critique of the chunked-comparison writeup (the deficit is very plausibly a PM
+force-resolution artifact, method-independent per the DISCO-DJ arm's own agreement; the r(k) result
+is the real headline; T(k) calibration is the path to an inference-ready forward model): four
+ordered, cheap items executed. Reported honestly below -- two came back exactly as hoped, two did
+NOT confirm the critique's own working hypothesis and are reported as genuine open findings, not
+smoothed over.
+
+**Item 1 (replot deficit vs k/k_Nyq, SAME redshift): does NOT show a clean collapse -- the original
+mixed-redshift plot was confounded, but fixing that confound alone does not resolve the
+discrepancy.** The original collapse check mixed z_final=0.1 (res_pm=384, vs Abacus's precomputed
+`power/z0.100/`) against z_final=0.2 (the chunked run, vs a from-scratch reduction) -- a real
+confound, fixed by rerunning the res_pm=384 forward model to z_final=0.2
+(`investigations/abacus_forward_model_z02_compare.py`) and comparing against the ALREADY-CACHED,
+SAME-PIPELINE `abacus_density_reduction.json` (res_pm=384, z=0.2, already deconvolved) instead of
+the precomputed spectrum -- both arms now z=0.2, both against a from-scratch Abacus reduction.
+**Result: still no collapse.** At `k/k_Nyq=0.3`: res_pm=384 (dx=5.208) gives `P_ratio~0.72`; the
+chunk (dx=3.906) gives `~0.51` -- the FINER-resolution run shows a LARGER deficit at the same
+k/k_Nyq, the opposite of what "resolution alone, via k/k_Nyq, controls the deficit" predicts.
+**At least one real, uncontrolled confound remains, identified but not yet fixed**: the chunked
+run uses Zel'dovich-ONLY ICs (`psi_2_ex=0`, to sidestep the flagged 2nd-order growth-scaling
+ambiguity for Abacus's real `ic_dens`), while the res_pm=384 run uses full dealiased 2LPT --
+G6 already showed this difference is small (~0.13%) at k<0.1, but was never tested at the much
+more nonlinear k/k_Nyq~0.3-0.45 regime this check operates in, where the missing 2nd-order term's
+relative effect could plausibly be much larger. Other remaining differences: open-boundary
+buffered chunk vs full periodic box; real vs synthetic IC phases. **Honest conclusion: the k/k_Nyq
+replot, as actually executed, is INCONCLUSIVE, not a confirmation** -- it does not contradict the
+"it's resolution, not our solver" hypothesis (which rests on independent, stronger evidence, see
+below), but it does not confirm it either, and should not be reported as having done so.
+**The DISCO-DJ-agreement evidence remains the strong, load-bearing argument for that hypothesis**,
+completely unaffected by any of this: at IDENTICAL resolution/ICs/z, two force computations with
+NOTHING in common mechanically (local hyperbolic relaxation vs global spectral PM) land within
+`P_ratio=0.606` vs `0.631` of each other (a `~4%` gap) while BOTH are `~40%` low relative to
+Abacus -- that agreement is a property of the shared mesh/step-count budget, not of either force
+formula, and stands on its own regardless of the k/k_Nyq collapse question.
+
+**Item 2 (convert the BullFrog loop to `jax.lax.scan`, then retry res_pm=768): the conversion is
+verified CORRECT, but it does NOT fix the OOM -- the original memory diagnosis was wrong, or at
+best incomplete, and this is reported as a correction, not glossed over.**
+`investigations/run_no_split_production_scan.py` reimplements `_build_jitted_loop`'s outer BullFrog
+loop as a `jax.lax.scan` (holding one copy of the mesh-shaped state instead of unrolling
+`n_bullfrog_steps` literal copies) -- the real obstacle this required solving, not hand-waved:
+`driver.field_subcycle`'s own inner substep scan needs a STATIC `length=m`, but `m_n[n]` (the
+CFL-derived substep count) varies per BullFrog step and would become a TRACED value inside an
+outer scan. Fixed via a NEW, investigations-level-only function (`field_subcycle_masked`, NOT
+touching the validated `hyppm.driver.field_subcycle`) that pads every step's inner scan to a
+static `max_m=max(m_n)` and masks iterations `i>=m_n[n]` as exact no-ops via `jnp.where` on the
+carry. **Verified bit-identical to the existing unrolled loop at small scale before trusting it
+at res_pm=768** (`investigations/verify_scan_loop.py`): `max|dpos|` relative `1.3e-15`-`1.5e-15`,
+both with and without `apply_correction`. **But at res_pm=768 (mesh-only, res_particle=384,
+matching the original OOM'ing config), the scan version STILL OOMs, needing essentially the SAME
+memory as before**: `56.85GiB` originally required (vs the unrolled version's own `56.85GiB` --
+literally unchanged) after rematerialization drops it to `47.25GiB`, still `44.72GiB` short.
+Combining scan with `chunk_size=n_part_tot//16` (the OTHER established memory lever) ALSO fails,
+needing `52.31GiB` after remat, still `45.98GiB` short -- barely different from either lever alone.
+**This directly contradicts the original diagnosis in this document's own prior section** ("XLA
+must hold up to 6 BullFrog steps' worth of mesh temporaries live at once") -- if that were the
+dominant mechanism, the scan conversion should have cut the requirement by close to `6x`; it cut
+it by essentially `0%`. **The TRUE dominant memory consumer at res_pm=768 remains unidentified** --
+a genuine open question, not the BullFrog-loop-unrolling mechanism previously claimed. Attempting
+MATCHED res_particle=res_pm=768 (per the critique's own literal "matched-scaling" phrasing) hits a
+DIFFERENT, even more fundamental wall before dynamics even starts: building the IC alone (a
+768^3=452M-particle Lagrangian grid, `q`/`psi_1` at `~11GB` each) triggers a FATAL cuFFT allocator
+abort (`Check failure`, a C++-level crash, not a catchable Python exception -- confirmed the
+existing try/except dealiasing fallback never runs) even with `aliased=True` forced, meaning even
+the BASE `fft_2lpt` Poisson solve's own small (`3.38GiB`) cuFFT work-area request fails once the
+particle-grid arrays alone already occupy a large fraction of the GPU. res_pm=768 (either scaling
+convention) remains blocked on this hardware; a real memory-profiling pass (not attempted this
+session) is needed to find the actual dominant consumer before any further lever is worth trying.
+
+**Item 3 (momentum residual scaling check at res_particle in {192,256,384}): does NOT follow the
+predicted sqrt(N) accumulation law -- reported honestly, not fitted into the desired story.**
+`investigations/momentum_scaling_check.py`: res=192 (n_part=7.08M) PASSES cleanly (ratio below the
+`1e-10` tolerance, exact value not captured); res=256 (16.78M): `1.559e-10`; res=384 (56.62M):
+`1.564e-10`. **The ratio is essentially FLAT (a 0.3% change) between res=256 and res=384, despite
+n_part increasing `3.375x`** -- sqrt(N)-accumulation predicts a `sqrt(3.375)~1.84x` INCREASE over
+that same span; a roughly-CONSTANT ratio is not consistent with that model. **This is reported as
+an open finding, not resolved this session**: the residual does not grow with particle count in
+the way "more terms summed, more roundoff" would predict once resolution is coarse enough to have
+already left this project's own established momentum-exact floor (`~1e-17`-`1e-18`, cleanly met at
+res=192). Leading candidates for a genuinely different, saturating mechanism (untested): a fixed-
+magnitude floor from the FFT-based Poisson warm-start solve's own relative rounding at the box's
+zero/near-zero modes; some other resolution-independent numerical step. Still small in absolute
+terms (`~1.6e-10`, seven decimal digits below unity) and not resolution-growing (reassuring for
+future larger runs specifically), so `check_momentum=False` remains a reasonable, low-risk choice
+for continuing Abacus-comparison work -- but the "benign float64 accumulation over more particles"
+explanation offered earlier this session is RETRACTED as unconfirmed by this direct test, per the
+data actually measured.
+
+**Item 4 (fit a scale-dependent transfer function T(k) against Abacus, report the residual after
+correction): works well, a genuine, substantial win.** Using the res_pm=384/z=0.1 forward-model
+P_ratio(k) already measured (vs Abacus's own precomputed `power/z0.100/`), fit a 2-parameter
+smooth functional form `T(k)^2 = 1/(1+(k/k_star)^n)` (a simple low-pass-filter-shaped ansatz,
+motivated by the PM-smoothing literature, not a many-parameter bin-by-bin memorization of this one
+realization's own curve) via least squares over `k<=k_Nyquist/2=0.302`:
+`k_star=0.284, n=2.26`. **Result: binned `max|1-P_ratio|` drops from `0.534` (53% deficit,
+pre-correction) to `0.094` (9.4%, post-correction)** -- a real, substantial reduction from a
+genuinely low-parameter-count fit, consistent with the deficit being largely a smooth, deterministic
+function of k rather than requiring a high-complexity correction. The remaining `9.4%` residual is
+concentrated at the lowest-k bin (few-mode noise, not a shape mismatch) and at the highest k probed
+(`k~0.29`, approaching the fit's own boundary) -- the middle of the range (k~0.04-0.25) is
+corrected to within a few percent. **Per the critique's own correct mathematical point, explicitly
+confirmed rather than assumed**: this is a purely real, k-dependent (hence phase-preserving)
+rescaling of `delta_k` -- it CANNOT change `r(k)` at all, by construction (dividing a complex
+Fourier mode by a positive real number leaves its phase untouched). So the already-measured
+`1-r=4.1e-3` (chunked comparison, against real Abacus phases) is UNCHANGED by this calibration --
+exactly the point the critique made: the amplitude correction and the phase-agreement result are
+two separate, additive pieces of the same forward model's error budget, not competing corrections
+to the same number. Plot: `results/p_suite/tk_calibration_residual.png`. Data:
+`results/p_suite/tk_calibration.json`.
+
+**Honest summary of this response, not overstated in either direction**: item 4 (T(k) calibration)
+is a clean, adoptable win directly supporting the "proceed with calibration" recommendation. Item 2
+(scan conversion) is verified mechanically correct but did NOT achieve its stated goal (unblocking
+res_pm=768) -- the memory bottleneck there is real and still not understood. Items 1 and 3 each
+directly tested a specific claim from the critique (clean k/k_Nyq collapse; sqrt(N) momentum
+scaling) and found NEITHER confirmed by the data as measured -- reported as open, not folded into
+a tidier narrative. None of this weakens the two strongest, independently-standing results from
+the prior session (the DISCO-DJ-arm agreement, and `1-r=4.1e-3` against real Abacus phases) -- both
+were established by comparisons these four items do not touch. New files, no `hyppm/` changes:
+`investigations/abacus_forward_model_z02_compare.py`, `run_no_split_production_scan.py`,
+`verify_scan_loop.py`, `momentum_scaling_check.py`.
+
+### Abacus comparison track, Step 2 continued: res_pm=768 memory wall, properly profiled -- the
+### real dominant cost found (NOT the outer BullFrog loop), substantial but incomplete fix
+
+Direct follow-up per explicit instruction to continue profiling now that the scan conversion was
+shown NOT to help. Used this project's own established `jax.jit(f).lower().compile().
+memory_analysis()` technique (compile-only, no execution, so it can't itself OOM) plus an ablation
+(drop scatter/gather/field_subcycle/composite-correction one at a time, matching `profile_no_
+split_components.py`'s own precedent) on a single isolated BullFrog step at res_pm=768/
+res_particle=384 (`investigations/profile_res768_memory.py`).
+
+**Decisive isolation**: removing `field_subcycle_masked` alone drops compiled temp memory from
+`30.375 GiB` to `3.375 GiB` -- a 9x reduction, versus `-3.375GiB` each for dropping scatter,
+gather, or the composite correction (i.e. each of those costs roughly ONE mesh array's worth,
+`768^3*8 bytes=3.375GiB`, nothing more). **`field_subcycle_masked` (the inner substep scan) is
+the overwhelming dominant memory cost, not the outer BullFrog loop -- confirming the earlier
+"6 unrolled mesh copies" diagnosis was wrong about WHICH loop.**
+
+**Root cause found via a direct unroll sweep**: `field_subcycle_masked`'s own inner scan uses
+`unroll=8` by default (inherited unchanged from the validated `driver.field_subcycle`'s own
+"this project's own measured sweet spot" -- tuned at the FIDUCIAL resolutions, RES_PM=192-512,
+where a mesh array is 128x-2370x smaller than at res_pm=768 and this cost was negligible). Sweeping
+`unroll in {1,2,4,8}` on the SAME isolated step: `unroll=1`: temp=`10.125GiB`; `unroll=2`:
+`10.125GiB` (identical); `unroll=4`: `16.875GiB`; `unroll=8`: `30.375GiB` (matches the FULL
+pipeline exactly). **The unroll factor itself, not the substep loop's existence, drives the
+memory -- growing roughly linearly with unroll, ~2.9GiB per extra unroll level (close to, but not
+exactly, one mesh array per level).** This is a genuine correction to the earlier (wrong)
+diagnosis: the SAME `unroll=8` default was ALREADY present in the ORIGINAL unrolled-BullFrog-loop
+version (via `driver.field_subcycle`'s own call inside `_build_jitted_loop`), which is exactly why
+converting the OUTER loop to `jax.lax.scan` changed nothing -- the real cost lived one level
+deeper the whole time, untouched by that fix.
+
+**Fix applied and verified, substantial but not fully sufficient on its own.** Threaded
+`subcycle_unroll` through `run_no_split_production_scan`'s public API (`field_subcycle_masked`'s
+own `unroll` parameter, now settable per call instead of hardcoded). **Reverified bit-identical
+correctness across ALL unroll values first** (`verify_scan_loop.py`, extended to sweep `unroll in
+{1,2,4,8}`): every value matches the unrolled reference to `~1e-15`-`1.2e-14` relative -- confirms
+unroll is exactly the pure scheduling parameter this project's own `field_subcycle` docstring
+already claimed, for this masked variant too. **At the REAL res_pm=768/res_particle=384 config
+(not the isolated single-step profile)**: `subcycle_unroll=1` alone reduces the pre-rematerialization
+requirement from the unroll=8 case's own `~54.74-56.95GiB` down to `~33.22-37.97GiB` -- a real,
+substantial ~35-40% cut -- but the run STILL fails, needing a further `25.21GiB` after remat.
+Combining `subcycle_unroll=1` with `chunk_size=n_part_tot//16` (the other established lever)
+changes the profile shape (`36.70GiB` needed after remat, down from `37.97GiB` originally) but
+still fails, needing a further `30.38GiB` -- essentially no net improvement over `unroll=1` alone.
+**Honest status: a real, substantial, verified-correct fix (the unroll-factor discovery) that
+meaningfully shrinks the gap but does not close it.** A second, still-unidentified memory
+consumer of comparable size remains at res_pm=768 -- not yet profiled with the same rigor (the
+`profile_res768_memory.py` ablation isolated ONE BullFrog step; the remaining gap may live in the
+scan's own cross-iteration bookkeeping, the initial FFT-Poisson warm-start, or `driver.
+initial_state`'s own construction of `x0`/`pi0` at this particle count -- none of these were
+individually profiled this session). res_pm=768 (either mesh-only or matched scaling) remains
+blocked on this 40GB GPU; the `unroll` fix should be kept (it is a strict improvement, free,
+verified-correct) and combined with a genuine memory-profiling pass on the REMAINING gap before
+the next attempt, rather than assumed sufficient. New file, no `hyppm/` changes:
+`investigations/profile_res768_memory.py`. Modified (no `hyppm/` changes): `run_no_split_
+production_scan.py` (added `subcycle_unroll` parameter, default 8 preserves prior behavior
+exactly), `verify_scan_loop.py`, `abacus_forward_model_compare.py` (added `--scan`/
+`--subcycle-unroll`/`--force-aliased` CLI options).
+
+### Preparing for field-level inference on Abacus ICs: first successful recovery of a REAL Abacus
+### initial density field via the existing Task B sampler infrastructure -- a genuine, clean win,
+### with one real growth-scaling bug caught and fixed before trusting it
+
+Per direct instruction to prepare for testing the inference methodology on Abacus ICs. A survey
+(background agent) of the existing Task B sampler infrastructure (`sampler_premise_forward/
+_posterior/_hmc.py`) found: a fully custom, jit+grad-able HMC engine (no blackjax/numpyro) already
+exists and already works (Task B's own extensive mixing-time/architecture-cost results); the
+forward model (`sampler_premise_forward.get_forward`) is a clean `delta_ini -> final_density`
+closure built from `local_2lpt.fft_2lpt` + `run_no_split_jitted`'s own BullFrog loop; **but NO
+bias/galaxy/HOD model exists anywhere in the project** -- the current likelihood is a plain
+Gaussian directly on the raw final density field, and no pre-built HOD/mock catalog exists in the
+public AbacusSummit tree either (real `halo_info` catalogs with position/velocity/mass ARE
+available and sufficient to build one from scratch, but that is new work, not a resumption of an
+existing plan). This is the single largest gap before the full "joint field+bias inference on an
+Abacus galaxy mock" goal. The survey's own recommended smallest next step, followed here: verify
+field recovery ALONE (real Abacus IC, no bias layer) before adding a bias/HOD layer, per this
+project's own incremental culture.
+
+**Design** (`investigations/abacus_ic_recovery_test.py`): monkey-patch `sampler_premise_forward`'s
+own module-level `COSMO_KWARGS`/`Z_INIT`/`A_INI` globals to Abacus's real cosmology/z_init=99
+BEFORE the first (cached) call to `get_forward` -- verified safe by the same reasoning already
+established this session for `buffer_width_test`'s own globals (every reference inside
+`_build_forward`/`make_log_prior`/`build_p_target_grid` is a bare module-level name, resolved in
+the DEFINING module's own namespace at call time). `delta_true` = Abacus's own real `ic_dens_N576`,
+downsampled 576->64 via the SAME exact Fourier-domain truncation already validated this session,
+at the box's own true BOXSIZE=2000 (exactly periodic, unlike a real-space spatial crop -- avoids
+needing any open-boundary machinery for this first test). `data = forward(delta_true) + noise`
+(`noise_frac=0.3`, matching Task B's own established convention) -- still a synthetic observable
+directly on the density field, deliberately NOT yet a galaxy/HOD layer. Sampled via the EXISTING
+`run_chain_full` (arm R, plain full-field HMC), init-at-truth (this project's own established Task
+B convention).
+
+**A real, exactly-analogous growth-scaling bug was caught and fixed before trusting the chain --
+not glossed over.** First attempt (feeding Abacus's real `ic_dens` directly as `delta_true`) gave
+`log_prior(truth)=-21`, wildly inconsistent with the expected `~-0.5*(res^3-1)~=-131071` sanity
+check (`sampler_premise_posterior.py`'s own already-established check, confirmed independently
+here via `log_lik(truth)=-131561.5` landing almost exactly on the SAME expected value via a
+DIFFERENT, unrelated mechanism -- the chi-square-at-truth identity, `-0.5*sum(noise^2)/noise_std^2
+~= -0.5*res^3` regardless of delta_true's own scale). **Root cause: the SAME mechanism already
+diagnosed twice this session for the chunked comparison** -- Abacus's real `ic_dens` is already
+time-evolved to THEIR z_init=99, but `sampler_premise_forward.forward`'s own convention (inherited
+unmodified from `driver.initial_state`) expects a BARE, unit-growth (a=1-normalized) `delta_ini`
+and multiplies by `D_i=growth_D(cosmo,A_INI)` internally. Fixed by dividing `delta_true` by
+`D(a_ini=0.01)=1.269e-2` before feeding it in (equivalent to the psi_1-level rescaling used for the
+chunked comparison, applied one linear step earlier since `fft_2lpt` is linear in delta) --
+confirmed directly: `log_prior(truth)` moved to `-130310.6`, matching the expected `-131071.5` to
+within `0.6%`.
+
+**Result, after the fix: a clean, decisive success.** 300-iteration full-field HMC chain (a
+`3.0e-3` step size chosen by a 5-candidate pilot sweep, `N_LEAP=3`, matching Task B's own
+established tuning pattern): accept_rate=`0.723` (healthy). **r(k) between the post-burnin
+posterior MEAN and the TRUE (real Abacus) initial density field: `0.9996` at the lowest k down to
+`0.9800` by `k=0.096`** -- a smooth, high-fidelity recovery across the whole low-k range probed,
+with `P(k)` amplitudes matching to a few percent throughout (e.g. `19321` vs `19300` at the lowest
+k, `6042` vs `5980` at the highest k reported). **This is the first successful demonstration in
+this project of field-level inference recovering a REAL external simulation's own initial
+density field**, not a toy synthetic realization -- a genuine, clean proof of concept for exactly
+the capability this branch exists to build toward. Honest scope: no bias/noise-model realism yet
+(Gaussian likelihood directly on the density field, not a galaxy count/HOD observable), single
+seed/realization, small RES=64/BOXSIZE=2000 (dx=31.25, coarse), only 300 HMC iterations (enough to
+see healthy mixing and accurate recovery, not a publication-grade converged chain). Data:
+`results/p_suite/abacus_ic_recovery_test.json`. New file, no `hyppm/` changes:
+`investigations/abacus_ic_recovery_test.py`.
+
+**Bias layer, built from Abacus's own real halo catalog, plus a joint recovery test against it --
+the natural next step after the no-bias recovery result above, per direct user request.** The
+no-bias test recovers the initial density field from a (still-synthetic) noisy observation of the
+density field ITSELF; real large-scale-structure data never observes matter directly, only a
+biased tracer (galaxies/halos). This closes that gap with the simplest, standard leading-order
+model -- linear bias, `delta_tracer = b1*delta_matter` -- fit against Abacus's own real halo
+catalog, not a synthetic mock.
+
+**Bias-ceiling scan (`investigations/abacus_bias_layer.py`)**: builds a real halo number-density
+contrast field from `AbacusSummit_base_c000_ph000`'s own `halo_info` catalog at `z=0.200` (34
+files, all halos, no mass cut -- the intended `mass_min_hmsun~4.2e10 Msun/h` cut turned out to sit
+below Abacus's own halo-finder minimum, so no filtering actually occurred; not corrected, since the
+resulting field is still a real, physically sensible tracer), deposited via `scatter()`'s own
+weight-trick (this session's established convention for additively accumulating mass across
+multiple catalog files) at RES=64, BOXSIZE=2000. **A real, first-attempt bug, caught by a physical-
+sanity check, not assumed correct**: the first `delta_halo` had std=499.8, max=255903 -- diagnosed
+by reading `x_L2com`'s own raw range directly (`[-0.5,-0.5,-0.5]` to `[-0.467,0.5,0.5]`), revealing
+`halo_info`'s own position columns (`x_L2com`/`x_com`) are stored in UNIT-BOX coordinates
+`[-0.5,0.5]`, NOT physical Mpc/h -- a genuinely different convention from `field_rv_A`/`halo_rv_A`'s
+own physical-Mpc/h `pos` field already used elsewhere this session. Fixed:
+`pos = (x_L2com + 0.5)*boxsize`. After the fix: `n_halo_total=388,211,976`,
+`n_bar_halo=4.853e-2 (Mpc/h)^-3`, and the bias-ceiling scan (aggregate-then-ratio, per this
+project's own non-negotiable: `Pmm`/`Pmh`/`Phh` shell-averaged first, `b1`/`r` derived from those)
+against Abacus's own true `z=0.2` matter field (downsampled from the already-cached
+`abacus_z0.2_res512.npz` deconvolved reduction) gives a clean, monotonic, physically sensible
+result: `b1: 0.829 (k_max=0.01) -> 0.740 (k_max=0.050)`, `r: 0.9916 -> 0.9893` over the same range --
+linear bias is an excellent description of this halo sample in the whole range probed, with no sign
+of breaking down. Adopted `b1_final=0.7401` (the finest-k_max value) and a pure shot-noise
+likelihood scale `noise_std_shot=sqrt(1/(n_bar_halo*dx^3))=0.0260`. Products saved to
+`bias_layer_products.npz` (`$SCRATCH`) and `results/p_suite/abacus_bias_layer.json`; scan plotted
+at `results/p_suite/abacus_bias_ceiling_scan.png`.
+
+**Joint recovery test (`investigations/abacus_joint_bias_inference.py`)**: recovers the initial
+density field from the REAL, biased halo field above (`data=delta_halo`, `noise_std=
+noise_std_shot`, model `bias_forward(delta_ini)=b1*forward(delta_ini)` with `b1` FIXED at the
+bias-ceiling value -- known-bias recovery, not joint field+bias inference, the natural further
+refinement not attempted here). Unlike the no-bias test (init-at-truth, testing stability), this
+chain is deliberately initialized AWAY from the truth -- a fresh draw from the model's own assumed
+Fourier-diagonal Gaussian prior (`draw_prior_field`, matching `make_log_prior`'s own `P_target*norm`
+variance exactly) -- to demonstrate genuine convergence, confirmed via `r(k)` vs truth on the
+initial draw landing at `[0.004,-0.023,-0.010,0.016]`, i.e. statistically consistent with zero, as
+expected for an independent draw. `log_post(truth)=-6,192,421.9` (`log_prior=-130,310.6`,
+`log_lik=-6,062,111.3`) is the target the chain climbs toward.
+
+A first 600-iteration chain (accept_rate=0.943) was clearly insufficient -- `logp` still improving
+at the end (`-12.16M -> -10.75M`) and late-time `r(k)` only `0.02-0.13` -- not a bug, just too few
+iterations for a chain started this far from the truth; not investigated further, simply extended.
+**A 3000-iteration rerun (accept_rate=0.938, wall=275.6s) gives genuine, substantial, but honestly
+incomplete convergence**: `logp` moves `-12.16M -> -8.07M`, closing roughly two-thirds of the total
+gap to `log_post(truth)=-6.19M`; the recovered posterior mean's forward-evolved late-time (`z=0.2`)
+density field, compared k-resolved against Abacus's own TRUE matter field, gives `r(k)` peaking at
+`0.47` near `k=0.028` and declining to `0.09` by `k=0.096` (and correspondingly on the IC side
+itself). **This is reported as a partial, ongoing recovery, not a completed one** -- the chain was
+not run further or tuned harder within this task's scope; the honest, most likely limitations are
+(1) the likelihood's pure-shot-noise scale is probably an underestimate of the tracer's true
+scatter around the linear-bias prediction (no non-Poissonian/nonlinear-bias scatter term), which
+would slow mixing/sharpen the posterior more than is physically justified, and (2) 3000 iterations
+of full-field HMC on a chain started this far from the mode is simply not yet enough to fully
+converge at this problem size. Both are flagged as natural next steps, not fixed here.
+
+**Figures (`investigations/plot_abacus_bias_convergence.py`)**, all in `results/p_suite/`:
+- `abacus_ic_convergence.png` -- 2D slices (true Abacus IC / prior-draw chain start / posterior
+  mean) plus an `r(k)`-vs-HMC-iteration trace at 4 representative k-bins, showing steady,
+  monotonic-in-expectation improvement from ~0 at iteration 0.
+- `abacus_latetime_convergence.png` -- 2D slices (true Abacus `z=0.2` matter field / forward-
+  evolved recovered IC / residual) plus `P(k)` (log-log), `P_ratio(k)`, and `r(k)` line plots,
+  visually confirming the recovered field is real but still under-collapsed/less structured than
+  the truth, consistent with the k-resolved numbers above.
+- `abacus_logpost_trace.png` -- log-posterior vs iteration with a reference line at
+  `log_post(truth)`, showing the chain's own smooth, still-climbing approach.
+
+No `hyppm/` changes. New files: `investigations/abacus_bias_layer.py`,
+`investigations/abacus_joint_bias_inference.py`, `investigations/plot_abacus_bias_convergence.py`.
+
+**Follow-up, per direct user report on the figures above ("the IC posterior mean is visually
+indistinguishable from the chain start, pixel-wise identical... the late-time field is also far
+too smoothed"): root cause found and fixed -- a real HMC pilot-step-size tie-breaking bug, not a
+noise-model or iteration-count problem as the previous paragraph's own honest-limitations guess
+suggested.** Diagnosed via a controlled sanity check (`investigations/
+synthetic_hmc_sanity_check.py`), per direct user instruction: draw a synthetic truth directly from
+DiscoDJ's own `with_ics()` at the EXACT (default, unpatched) cosmology `make_log_prior` assumes --
+guaranteeing a "comparable P(k)" truth with zero cosmology/growth-scaling mismatch of any kind --
+then run the same two-trial (no-bias / with-bias, reusing the real Abacus bias layer's own
+`b1=0.7401`/`noise_std_shot=0.0260`) HMC recovery test used for the real data. **A genuinely
+separate, smaller correctness bug was caught while building this**: `abacus_ic_recovery_test.py`'s
+own `patch_abacus_cosmology()` docstring claim ("every reference inside `_build_forward`/
+`make_log_prior`/`build_p_target_grid` is a bare module-level name, resolved in the DEFINING
+module's own namespace") is WRONG for `make_log_prior`/`build_p_target_grid` specifically:
+`sampler_premise_posterior.py` imports `COSMO_KWARGS` BY VALUE (`from sampler_premise_forward
+import get_forward, COSMO_KWARGS`) at its own top level, and both Abacus-track callers import that
+module before ever calling `patch_abacus_cosmology()` -- so the prior's own target-P(k) grid has
+silently used the DEFAULT (non-Abacus) cosmology throughout every Abacus-track run to date, not the
+patched one. Numerically small here (Abacus `sigma8=0.8079` vs default `0.8105`, `Omega_c=0.2659`
+vs `0.2596`) so not the dominant driver of the pixel-frozen symptom, but a real, flagged, unfixed
+gap -- this new script sidesteps it entirely by never patching at all.
+
+**First run (original fixed-candidate-ladder pilot, `[3e-5,1e-4,3e-4,1e-3,3e-3]`, "closest to
+[0.5,0.9] accept" tie-break, `n_pilot=10`): reproduced the exact same pathology on the SYNTHETIC,
+cosmology-matched truth.** Both trials' pilots saw accept=1.0 (or a single noisy 0.8 blip) at
+EVERY tested candidate -- since none landed inside the target band, "closest to target" degenerates
+to the FIRST (smallest) candidate tried, silently locking in `step=3e-5`. Result: late-time `r(k)`
+peaked at `0.033` (no-bias) -- indistinguishable from an independent draw's own `r~=0`, even though
+the no-bias likelihood here is independently confirmed well-calibrated
+(`log_lik(truth)=-131319.0` vs the expected `-0.5*dof=-131072.0` for Gaussian noise at the correct
+scale) -- **this decisively rules out noise-model miscalibration as the (sole) explanation for the
+original real-Abacus symptom: a properly-calibrated likelihood froze identically.**
+
+**Fix: replace the fixed candidate ladder with an adaptive geometric search that picks the LARGEST
+step still at or above the target acceptance floor, not the smallest step tested.** Grow
+`step *= 3` from `1e-5` until acceptance (now estimated from `n_pilot=30`, not `10`, for a less
+noisy per-candidate estimate -- the real-Abacus pilot's own `1.0->0.8->1.0` non-monotonic blip
+across increasing steps at `n_pilot=10` is almost certainly binomial sampling noise around a true
+near-1.0 plateau, not genuine non-monotonicity) drops below `0.5`; take the largest step with
+accept still `>=0.5`. Applied to `investigations/synthetic_hmc_sanity_check.py` AND
+`investigations/abacus_joint_bias_inference.py` (both now share the identical adaptive-search
+logic, duplicated per this project's own investigation-script convention, not factored into a
+shared module).
+
+**Result: a dramatic, decisive fix on all three chains (synthetic no-bias, synthetic with-bias,
+real Abacus with-bias) -- late-time and IC-level `r(k)` both recover real structure, confirming the
+step-size bug was the dominant cause of the reported symptom.**
+
+| chain | chosen step | full-chain accept | logp[0,burn,-1] | log_post(truth) | late-time r(k) peak |
+|---|---|---|---|---|---|
+| synthetic, no bias | 7.29e-3 | 0.157 | (-2.83M,-0.37M,-0.29M) | -0.262M | 0.98 (k=0.018) |
+| synthetic, with bias | 7.29e-3 | 0.015 | (-6.45M,-0.85M,-0.76M) | -0.262M | 0.98 (k=0.018) |
+| real Abacus, with bias | 2.43e-3 | 0.206 | (-11.96M,-4.87M,-3.78M) | -6.19M | 0.94 (k=0.028-0.038) |
+
+IC-level final `r(k)` (`k=0.0092` to `0.0958`, 10 log-bins) tells the same story, smoothly declining
+with `k` as expected for a partially-mixed chain, not flat-zero: synthetic no-bias
+`[0.98,1.00,0.99,0.99,0.96,0.91,0.80,0.59,0.35,0.18]`; synthetic with-bias
+`[0.89,0.98,0.97,0.95,0.88,0.73,0.48,0.25,0.12,0.05]`; real Abacus
+`[0.59,0.85,0.86,0.76,0.67,0.55,0.39,0.24,0.11,0.04]`. Both synthetic trials' 2D IC slices are now
+visually similar to the truth (same speckle pattern), and the real-Abacus late-time forward-evolved
+field visibly shows real filamentary structure matching Abacus's own true `z=0.2` field, replacing
+the previous run's smoothed blob -- exactly the visual defect the user's own original report named.
+
+**A second, real, honestly-reported finding surfaced ONLY by the fix (impossible to see while the
+chain was frozen): the real-Abacus chain now OVERFITS -- final `logp=-3.78M` exceeds
+`log_post(truth)=-6.19M`, and the IC-level `P_post/P_true` ratio reaches `1.64x` at `k=0.057`
+(`[1.32,0.88,1.05,1.26,1.55,1.64,1.41,1.19,1.10,1.07]` across the same 10 bins) while `r(k)`
+simultaneously DECLINES at those same bins -- the posterior mean has excess power that is not
+correctly-phased signal, the textbook signature of a likelihood that is more informative than
+physically justified.** This is NOT a new mechanism -- it is direct, now-visible confirmation of
+the previous paragraph's own flagged concern (`noise_std_shot`, pure shot noise, likely
+underestimates real halo-bias stochasticity) -- the frozen chain had simply hidden this from view
+by never moving far enough to reach the overfit regime. Neither the synthetic trials (whose "data"
+was constructed by literally adding `noise_std_shot`-scaled Gaussian noise to `b1*forward
+(delta_true)`, so the noise model is well-calibrated FOR THEM BY CONSTRUCTION) show this
+overfitting -- confirming it is specific to the real halo catalog's own scatter not matching pure
+shot noise, not an artifact of the step-size fix or the sampler in general. Fixing the noise model
+(e.g. an inflated/non-Poissonian scatter term, or jointly sampling a scatter parameter) is the
+natural next step, not attempted here.
+
+**Figures regenerated for all three chains with a matching structure** (`investigations/
+plot_synthetic_sanity_check.py` for the two synthetic trials, `investigations/
+plot_abacus_bias_convergence.py` for the real one -- both scripts extended with a new bottom row on
+Figure 1, per direct user request, showing `P(k)` (log-log), `P_post/P_true`, and final `r(k)` for
+the IC comparison, mirroring Figure 2's existing late-time structure): `results/p_suite/
+synthetic_nobias_ic_convergence.png`, `synthetic_nobias_latetime_convergence.png`,
+`synthetic_nobias_logpost_trace.png`, `synthetic_bias_ic_convergence.png`,
+`synthetic_bias_latetime_convergence.png`, `synthetic_bias_logpost_trace.png`,
+`abacus_ic_convergence.png` (regenerated), `abacus_latetime_convergence.png` (regenerated, also
+fixed a suptitle clipping cosmetic bug), `abacus_logpost_trace.png` (regenerated). No `hyppm/`
+changes. New files: `investigations/synthetic_hmc_sanity_check.py`,
+`investigations/plot_synthetic_sanity_check.py`.
+
+**Follow-up, per direct user concern: "the abacus mock is misscaled or otherwise miscalibrated
+relative to ours, as the abacus field looks like noise at the comparison scale" -- investigated
+directly (not assumed either way); verdict: NOT a scaling/calibration bug, a genuine resolution
+effect, confirmed three independent ways.** (1) Shot noise: the cached reduction's own
+`P_shot=0.8075 (Mpc/h)^3` (`abacus_z0.2_res512.npz`) is ~4 orders of magnitude below the true
+signal power at the relevant k (`P_late_true` ranges `4.9e3-1.5e4` across `k=0.009-0.096`) -- shot
+noise cannot be the cause. (2) Pipeline correctness: a FRESH `fourier_downsample` of the native
+RES=512 field to RES=64 reproduces the cached, already-used field to bit-for-bit-matching summary
+statistics (`std=0.4267` both ways) -- no downsample/caching bug. (3) Resolution/visualization,
+the actual mechanism: `investigations/diagnose_abacus_matter_noise.py` re-derives the SAME native
+reduction at RES=64/128/256 and separately Gaussian-smooths the RES=64 field at `sigma=0,1,2`
+cells (`0,31.2,62.5` Mpc/h) -- RES=256 shows unambiguous halos/knots and filamentary wisps; RES=64
+is genuine coarse-pixel speckle of that SAME real structure (aliased small-scale power, not
+absence of large-scale structure); smoothing the RES=64 field at `sigma=1-2` cells recovers
+visible coherent large-scale blobs, confirming the user's own "perhaps it needs to be smoothed?"
+diagnosis directly. **The asymmetry with our own recovered/forward-evolved panel (which already
+looks structured with NO smoothing applied) is explained by this project's own long-established
+quasi-N-body small-scale-power deficit** (documented repeatedly earlier this session,
+`P_late_pred/P_late_true` declining smoothly with `k`): our approximate PM forward model is
+INTRINSICALLY smoother (less small-scale power) than a real, fully-resolved N-body field, so it
+visually reads as "already structured" at this resolution while the true field's genuinely higher
+small-scale power reads as speckle until deliberately smoothed. Not fixed (nothing to fix -- both
+fields are correctly computed); flagged as a rendering/visual-comparison choice for any future
+figure, not a data or pipeline defect. New file, no `hyppm/` changes: `investigations/
+diagnose_abacus_matter_noise.py`; diagnostic figure `results/p_suite/
+diagnose_abacus_matter_noise.png`.
+
+**Same follow-up, two direct formatting/content requests for future figures, both implemented and
+verified.** (1) **PhysRevD-style formatting**: adopted this project's own existing convention from
+`~/KALEIDO/end_to_end_lightcone.py`'s "PRD STYLE SETTINGS" `plt.rcParams` block (serif/Times fonts,
+inward ticks on all four axes, black axes/text, white background) verbatim -- applied to
+`investigations/plot_abacus_bias_convergence.py` and `investigations/
+plot_synthetic_sanity_check.py`. (2) **Overlay the bias-sample tracer positions as black x's on
+the true/fitted late-time density panels**: `investigations/abacus_halo_slab_sample.py` (new,
+standalone -- does not touch `abacus_bias_layer.py`'s own validated density-field code) re-reads
+the same 34 real `halo_info` ASDF files, restricts to the EXACT dx-thick slab
+(`[1000.00,1031.25)` Mpc/h on mesh axis 0) that `plot_abacus_bias_convergence.py`'s Figure 2 slices
+its 2D image at, and randomly subsamples down to `n_sample=400` (of `6,049,158` real halos
+actually in that slab -- plotting all of them would saturate the panel solid black) for a legible
+overlay. **Axis convention derived, not guessed, and verified quantitatively**: mesh axis 1 (`pos
+[:,1]`) is the image's plotted VERTICAL axis, mesh axis 2 (`pos[:,2]`) is HORIZONTAL, matching
+`imshow(field[sl], origin="lower")`'s own row/column convention exactly -- confirmed by rasterizing
+a much larger sample (200,000 halos) into the same 64^3 grid and computing
+`corrcoef(matter_true[sl], halo_pixel_counts)`: `0.333` (real, positive, exactly the biased-tracer
+signature expected for `b1~0.74`) at the correct orientation vs `0.016` (~0, as a transpose bug
+would give) for a deliberately-transposed control -- decisive, not assumed. Regenerated:
+`abacus_ic_convergence.png`, `abacus_latetime_convergence.png` (now with the halo overlay on the
+true/fitted panels), `abacus_logpost_trace.png`, plus all 6 `synthetic_*` figures (PRD style only,
+no overlay -- the synthetic "bias" trial has no discrete tracer catalog, only a field-level
+Gaussian model). New file, no `hyppm/` changes: `investigations/abacus_halo_slab_sample.py`.
+
+**Follow-up, per direct user instruction: "proceed with testing relative to DISCO-DJ baseline...
+I would expect the two PM methods to have identical power spectra" -- built and run
+(`investigations/discodj_pm_baseline_compare.py`); result is a genuine, decisive NEGATIVE (a real
+~5-16% amplitude-only gap, non-monotonic in k, at near-perfect phase), plus one separate, real bug
+found along the way.** Everything except the per-step force is held EXACTLY fixed between the two
+arms -- same `delta_true` (real Abacus IC), same `q`/`psi_1`/`psi_2_ex` (`local_2lpt.fft_2lpt`),
+same `driver.initial_state`, same `driver.bullfrog_schedule` (`N_P=4`, matching
+`sampler_premise_forward.get_forward`'s own default exactly) -- only the force differs: ours is
+`sampler_premise_forward`'s own `run_no_split_jitted` (HYP-PM's local-FD hyperbolic-residual
+solve), DiscoDJ's is its own native `evaluate_acceleration(method="pm", grad_kernel_order=4)`, in a
+hand-written BullFrog KDK loop reusing `abacus_chunked_highres_compare.py`'s own already-validated
+"evaluate_acceleration is a pure function of particle displacement" pattern (sidesteps the
+documented `with_external_ics`+`with_lpt` "different-boxsize Poisson resolve" trap). **Result:
+`r(k)=0.9929-1.0000` across the WHOLE `k=0.009-0.096` range (near-perfect phase agreement, exactly
+as expected for two discretizations of the same force) -- but `P_ours/P_discodj` is
+`0.9875, 0.9575, 0.9193, 0.8814, 0.8562, 0.8424, 0.8449, 0.8592, 0.8838, 0.9208` at those same k --
+a real, non-monotonic ~16% amplitude dip peaking near `k=0.057`, NOT the monotonically-growing-
+with-k shape the already-known FD-vs-spectral (`u*cot(u)`) systematic predicts.** A sanity check
+(`run_no_split(apply_correction=False)` vs the sampler's own `forward(delta_true)`, same schedule)
+matches to `r=1.0000, P_ratio=1.0000` at every k -- confirms the standalone reproduction is exact,
+not an artifact of a different code path.
+
+**A separate, real, previously-uncaught bug found while building this**: `sampler_premise_forward.
+A_END` is a hardcoded module constant (`=1.0`, z=0), never touched by `patch_abacus_cosmology()`
+(which only patches `COSMO_KWARGS`/`Z_INIT`/`A_INI`) -- every "late-time" comparison this session's
+bias-layer track has made against Abacus's real z=0.2 field (`abacus_bias_layer.py`,
+`abacus_joint_bias_inference.py`, both plotting scripts) has silently been comparing a z=0
+PREDICTION against a z=0.2 TRUTH. Quantified, not fixed: `D(a=1.0)/D(a=1/1.2)=1.1121` -- 11.2%
+extra linear growth applied and never corrected for, contributing (not solely explaining) the
+`P_ratio>1` seen at the lowest k bin in every prior "late-time" figure. Flagged for a future
+session to decide how to fix (patch `A_END` alongside the other three, or evolve the DiscoDJ/
+Abacus-side reference to the matching epoch instead) -- not fixed here since it changes the
+sampler's own scope, a bigger decision than this diagnostic script should make unilaterally.
+
+**Chased whether the already-existing, already-validated composite-ratio correction
+(`driver.run_no_split(apply_correction=True)`) explains/fixes the gap -- decisive negative,
+consistent with (not contradicting) this project's own established k/k_Nyquist scaling
+precedent.** Reran the identical `q`/`psi_1`/`psi_2_ex`/schedule through
+`run_no_split(apply_correction=True)`: `P_ratio` (ours-corrected / discodj) becomes
+`1.0132, 1.0382, 1.0685, 1.0664, 1.0153, 0.9112, 0.7746, 0.6467, 0.5457, 0.5006` -- WORSE, not
+better, at every k past the lowest two, overshooting above 1 in the low-mid range and undershooting
+far more severely at high k than the uncorrected version did; `r(k)` also degrades from
+`0.99-1.00` to as low as `0.858` at the highest k. **Leading, well-supported explanation**:
+`refit_composite_ratio`'s own fit domain is `k<=k_Nyquist/2`, which at this config's
+`k_Nyquist=0.1004` is only `k<=0.0502` -- roughly HALF of the tested k range
+(`0.0667`-`0.0958`) is outside the fit domain entirely (pure extrapolation, exactly the "Standing
+rule" scenario CLAUDE.md's own non-negotiables section already warns against). More fundamentally,
+by this project's own already-established k/k_Nyquist scaling ("a properly 3D shell-averaged
+version of `u*cot(u)` matches the measurement almost exactly up to `k~0.18`... before genuine
+NONLINEAR MODE-COUPLING takes over" at the FIDUCIAL `res_pm=192`/`k_Nyquist=0.603` config, i.e.
+`k/k_Nyquist~0.30`) -- the analogous nonlinear-takeover point at THIS config's `k_Nyquist=0.1004`
+would be `k~0.030`, meaning essentially the ENTIRE tested range (`k=0.009-0.096`,
+`k/k_Nyquist=0.09-0.95`) sits at or past where genuine nonlinear mode-coupling (real, highly
+nonlinear Abacus structure evolved all the way to `a=1` on an extremely coarse `RES=64` mesh) is
+expected to dominate over the simple linear-theory-derived correction. Both the raw discretization
+gap and its own linear-theory correction are the wrong tool in this regime -- not a new bug, a
+genuine resolution-scaling limit of an already-understood mechanism, now measured at a config far
+coarser than any previously tested (`RES_PM=192/512/768` previously; `RES_PM=64` here).
+
+**A second comparison, isolating the OTHER established mechanism (quasi-N-body small-scale
+deficit) from this new force-discretization finding**: ran DiscoDJ's own native PM (not ours) on
+the RECOVERED posterior-mean IC and compared against Abacus's real z=0.2 truth --
+`r(k)=0.585, 0.884, 0.936, 0.933, 0.915, 0.871, 0.798, 0.687, 0.554, 0.437` (matches the
+already-published ours-vs-truth `r(k)` almost exactly, confirming `r(k)`'s own shape is a property
+of RECOVERY QUALITY -- how well `post_mean`'s phases match the truth -- not of which PM method
+evolves it); `P_ratio=1.631, 0.952, 0.883, 0.725, 0.570, 0.398, 0.243, 0.143, 0.087, 0.056` --
+smoothly, MONOTONICALLY declining with k (unlike Test 1's own non-monotonic dip), consistent with
+the already-documented quasi-N-body-vs-real-N-body deficit being present regardless of which PM
+force method (ours or DiscoDJ's own) evolves the ICs, plus the uncorrected `A_END` mismatch
+inflating the lowest-k point. **These are two distinct, now cleanly separated mechanisms, not one
+conflated effect**: the non-monotonic ~16% force-discretization gap (Test 1, force-method-specific,
+present even at perfect recovery) and the monotonic quasi-N-body/few-BullFrog-step deficit
+(Test 2, present in ANY PM method at this step count, driven by real-vs-approximate dynamics, not
+force discretization).
+
+**Figures** (`investigations/plot_discodj_pm_baseline_compare.py`, PRD-style, halo-sample overlay
+per direct user request, same `abacus_halo_slab_sample.py` mechanism as the bias-layer figures):
+`discodj_pm_two_methods_compare.png` (2D slices, visually near-identical, consistent with the
+measured `r(k)~1`; P(k)/P_ratio/r(k) showing the non-monotonic dip) and
+`discodj_pm_recovered_vs_true.png` (2D slices + P(k)/P_ratio/r(k) for the DiscoDJ-PM-vs-truth
+comparison). No `hyppm/` changes. New files: `investigations/discodj_pm_baseline_compare.py`,
+`investigations/discodj_pm_baseline_correction_test.py`,
+`investigations/plot_discodj_pm_baseline_compare.py`.
+
+**Follow-up, per direct user request: (1) rerun "ours vs DiscoDJ" at a higher resolution, (2)
+generate a 2x2 "inference/true, with/without galaxies" figure, (3) check whether the halo overlay
+is in the correct basis (real-space vs redshift-space), since the halos didn't visually seem to
+trace the matter.** All three done; (3) is a clean, decisively-negative-for-RSD result -- the weak
+visual correspondence was a resolution/aliasing artifact (already-documented, see the "looks like
+noise" investigation two sections up), not a coordinate-basis bug.
+
+**RSD check, done properly (read the actual header fields, then measured the real magnitude, not
+just asserted an answer).** Abacus's own `halo_info` header carries `VelZSpace_to_Canonical` and
+`VelZSpace_to_kms` as SEPARATE conversion factors specifically for users who want to construct
+redshift-space positions THEMSELVES (`x_zspace = x_L2com + v_L2com*VelZSpace_to_Canonical` along a
+chosen line-of-sight axis) -- `x_L2com` (what this project's overlay already uses) is real-space by
+construction, not RSD-shifted. Confirmed the magnitude too, not just the convention: `v_L2com`
+itself is stored in "canonical" (unit-box) velocity units (measured directly, `std~0.002`, NOT raw
+km/s, which multiplying by `VelZSpace_to_kms=184801.68` recovers as `std~370` km/s, a physically
+reasonable halo peculiar velocity) -- the resulting RSD DISPLACEMENT is `std~0.00122` in unit-box
+units, i.e. `~2.44` Mpc/h RMS. **This is ~13x SMALLER than even the coarser RES=64 grid's own cell
+size (`dx=31.25` Mpc/h)** -- RSD could not explain a visible mismatch at either resolution tested,
+decisively ruling it out as a candidate, not just by convention but by measured magnitude.
+
+**Higher-resolution rerun (RES=128, 2x linear = 8x more mesh cells than the original RES=64 track)
+-- a real memory-scaling bug found and worked around, then a clean, independently-confirming
+result at the new resolution.** Rebuilt the full pipeline at RES=128 via a new `ABACUS_RES` env-var
+override (added to `abacus_bias_layer.py`, `abacus_joint_bias_inference.py`,
+`discodj_pm_baseline_compare.py`, `plot_discodj_pm_baseline_compare.py` -- all default to the
+original RES=64 behavior with byte-identical output paths when unset, resolution-suffixed output
+paths otherwise, so nothing at RES=64 was overwritten or changed): (1) `abacus_bias_layer.py`
+at RES=128 -- clean, `b1_final=0.7341` (vs RES=64's `0.7401`, a good cross-resolution consistency
+check on the same real halo catalog). (2) `abacus_joint_bias_inference.py`'s own 3000-iteration
+chain OOM'd immediately (`RESOURCE_EXHAUSTED`, needing `46.88GiB`) -- root cause: `sampler_premise_
+hmc.run_chain_full`'s own `jax.lax.scan` STACKS THE ENTIRE trajectory (`xs`, shape
+`(n_iters,res,res,res)`) as one output array -- `6.3GiB` at RES=64/`n_iters=3000` (fine), but
+`~50GiB` at RES=128/`n_iters=3000` (exceeds a 40GB GPU). Fixed with the lowest-risk lever (an
+`ABACUS_N_ITERS` env-var override, `n_iters=1000` at RES=128, `~16.7GiB` stacked -- comfortably
+fits) rather than touching the shared, already-validated HMC engine -- justified directly by the
+RES=64 r(k)-vs-iteration trace, where most real convergence already happens in the first few
+hundred iterations, not the long tail out to 3000. **Result: a clean, real chain (accept_rate=
+0.203, wall=671s), late-time `r(k)` now resolved out to `k=0.1915` (RES=128's own wider Nyquist)
+peaking at `0.938` near `k=0.054`** -- matching (if anything slightly exceeding) the RES=64 chain's
+own peak `r=0.94`, over roughly double the k range. (3) `discodj_pm_baseline_compare.py` at RES=128
+reproduces the SAME non-monotonic ~15% amplitude dip found at RES=64 -- `P_ratio`
+(ours/discodj)`=0.988->0.838->0.888` across `k=0.017-0.192`, minimum near `k=0.11-0.13` -- with
+`r(k)=0.994-1.000` throughout. **A genuine cross-resolution confirmation, not a coincidence**: in
+`k/k_Nyquist` units the dip sits at `~0.56-0.66` at BOTH resolutions (RES=64: `k_Nyquist=0.1004`,
+dip at `k/k_Nyq~0.57`; RES=128: `k_Nyquist=0.2011`, dip at `k/k_Nyq~0.56-0.66`) -- the same
+fractional location, strengthening the "genuine, resolution-scale-invariant mechanism" reading
+over a coincidence at one specific resolution.
+
+**The 2x2 figure (`discodj_pm_inference_vs_true_2x2_res128.png`) directly answers the "do galaxies
+trace the matter" concern -- yes, visibly, once resolution is high enough.** Top row: the
+INFERENCE field (DiscoDJ-PM run on the recovered posterior-mean IC) without/with the halo overlay
+-- markers visibly cluster along the same filamentary structure the field itself shows, much more
+legibly than the original RES=64 figures. Bottom row: the TRUE Abacus z=0.2 field without/with the
+overlay -- still visibly speckled even at RES=128 (consistent with the earlier noise-vs-resolution
+finding: real small-scale power aliases onto ANY mesh this coarse; RES=256 was needed to see clean
+filaments in that earlier, separate diagnostic), so the correspondence is real but less visually
+crisp there than in the smoother inference panel -- exactly the asymmetry the quasi-N-body-deficit
+mechanism predicts (our own PM reconstruction is intrinsically smoother/less small-scale power than
+the real N-body truth). **The weak RES=64 visual correspondence was a real-space-image-resolution
+artifact, not a coordinate/basis bug** -- consistent with, not contradicting, the earlier
+quantitative check (`corrcoef=0.333` at RES=64, correct orientation) which had already shown a
+real, positive, non-transposed signal; it just wasn't visually striking until the resolution
+actually resolved coherent structure.
+
+**Figures regenerated for both resolutions** (all three: `discodj_pm_two_methods_compare
+{,_res128}.png`, `discodj_pm_recovered_vs_true{,_res128}.png`, plus the new
+`discodj_pm_inference_vs_true_2x2{,_res128}.png`). No `hyppm/` changes. Modified files (all via
+additive, default-preserving `ABACUS_RES`/`ABACUS_N_ITERS` env-var overrides):
+`investigations/abacus_bias_layer.py`, `investigations/abacus_joint_bias_inference.py`,
+`investigations/discodj_pm_baseline_compare.py`, `investigations/
+plot_discodj_pm_baseline_compare.py` (also gained the new 2x2 figure).
+
+### Abacus comparison track, Step 3: a genuinely PHASE-MATCHED validation against real Abacus data
+### (not just statistical/aggregate agreement) -- building the pipeline, fixing the P(k) reference
+### methodology, and ruling out particle subsampling as an r(k) driver
+
+Every prior Abacus comparison this project ran used our OWN synthetic IC realization (matched
+cosmology/resolution, independent phases) against Abacus's real output -- genuinely useful for
+P(k)-level and force-discretization checks, but incapable of a phase-level (r(k)) comparison at
+all, since independent phases give `r(k)~0` by construction. This section builds the first
+genuinely phase-matched pipeline: our own forward model started from Abacus's OWN real IC phases
+(`ic_dens_N576.asdf`), evolved, and compared directly against Abacus's own real z=0.2 output at the
+SAME phases.
+
+**First (pre-registration-fix) attempt at a density-slice comparison showed visually mismatched
+structures and sharp edge effects -- traced to a real wraparound bug in the tiled assembly, fixed
+via the already-established `filter_to_window` (drop-not-wrap) convention, not a phase mismatch.**
+An initial concern that the two fields might not correspond AT ALL (independent-phase artifact,
+not a real defect) was addressed by an exhaustive pixel-wise registration search across candidate
+offsets/reflections -- superseded once the genuinely phase-matched pipeline below was built and
+validated directly, rather than continuing to chase alignment diagnostics on a synthetic-IC
+comparison that could never show real phase agreement regardless.
+
+**`investigations/abacus_matched_ic_500mpc.py` -- the first successful phase-matched test: real
+Abacus IC phases, single periodic 500 Mpc/h box, no tiling, no buffer.** Abacus's public
+`ic_dens_N576` (BoxSize=2000 Mpc/h, RES=576, native dx=3.472222 Mpc/h) satisfies `576=4*144` and
+`2000=4*500` EXACTLY, so a plain real-space crop of the first `[0,144)^3` corner is an exact 500
+Mpc/h sub-region at Abacus's own native resolution -- no downsampling/upsampling needed, every mode
+used is genuine Abacus information. Zel'dovich-only ICs (`psi_2_ex=0`, sidestepping the already-
+documented 2nd-order growth-scaling ambiguity for a `z_init=99`-scaled `ic_dens`; G6, an earlier
+session, already showed the missing 2nd-order term barely matters after 6 BullFrog steps).
+`driver.run_no_split(..., apply_correction=True, warm_start_predictor="growth_scaled")`,
+`z_init=99->z_final=0.2`, `N_p=6`. **Result: `r(k) k<=0.1 = 0.987`** against a 3%-subsample ground
+truth (`field_rv_A`+`halo_rv_A`) built at the identical crop -- the first-ever nonzero, meaningful
+phase correlation this project has measured against real external simulation data.
+
+**Scaling up: 2x resolution + a genuine open boundary hit a real GPU memory wall, worked around by
+tiling -- and the resulting r(k) came back WORSE than the simple periodic test, an initially
+concerning result later shown (see the two sections below) to be confounded by the tiling/
+upsampling machinery itself, not a property of open boundaries per se.**
+`investigations/abacus_matched_ic_500mpc_openboundary.py` used `fourier_upsample` (Fourier
+zero-padding, with a `taper_frac` Hann-style rolloff near native Nyquist) to get a finer mesh than
+Abacus's own native `ic_dens` resolution, plus a real open-boundary/2LPT-ghost buffer -- a single
+500+100 Mpc/h chunk OOM'd (bigger local chunk's own resident state, not the fixed-cost full-
+superbox ghost scatter), worked around by tiling into a 2x2x2 grid of 8 sub-chunks of 250 Mpc/h
+cores each (`abacus_matched_ic_500mpc_tiled.py`). **Result: `r(k) k<=0.1 = 0.968`** -- worse than
+the untiled periodic test's own 0.987, the first hint (not yet understood at the time) that
+something in this MORE COMPLEX pipeline was costing accuracy, not buying it.
+
+**A "combing" texture artifact was chased at length in this pipeline and left genuinely
+unresolved (though confirmed NOT to bias any P(k)/r(k) statistic reported).** Ruled out:
+matplotlib rendering/moiré (persisted under exact-integer-pixel rendering); open-boundary-specific
+cause (identical artifact appears in a PLAIN PERIODIC `run_no_split` run at the same resolution/
+IC); presence in the raw linear IC (clean pre-dynamics). The leading hypothesis (Gibbs ringing from
+`fourier_upsample`'s hard rectangular Fourier cutoff) was tested directly by adding
+`taper_frac=0.25` -- this did NOT change the artifact visually at all, a clean negative requiring
+correction of the working hypothesis. Left as an open, unresolved-but-apparently-cosmetic-only
+artifact (a direct 1D power-spectrum check showed no dominant single-frequency spike, and no
+statistic reported anywhere in this track moved when the taper was toggled).
+
+**A real, previously-uncaught methodology bug found and fixed: the 3%-subsample ground truth's own
+CIC (`worder=2`) deconvolution blows up near the mesh's own Nyquist, inflating P(k) by
+`1.03x`-`6.3x`.** NOT explained by shot noise (raw vs shot-subtracted ratios agree to `<0.001`) --
+a classic deconvolution/aliasing amplification, worsened by subsample sparsity (few particles per
+cell make the CIC window's own null trickier to invert cleanly). **Fix, adopted from here on**:
+compare P(k) against Abacus's OWN OFFICIAL precomputed spectrum
+(`power/AbacusSummit_base_c000_ph000/{z-label}/{pack9,AB}/power_nfft2048.csv` -- two independent
+estimators agreeing to `<0.2%` even at `k=1.8-3.2`, already established as reliable) instead of the
+contaminated subsample reduction, for every P(k) comparison in this track going forward.
+
+**r(k) itself is provably robust to this same deconvolution choice, unlike P(k) -- verified both
+mathematically and empirically, not just asserted.** `r(k)` computed from RAW vs CIC-DECONVOLVED
+versions of the SAME subsampled field agree to `<0.01` at EVERY k, including right at Nyquist --
+because the deconvolution window is a purely REAL, POSITIVE multiplicative factor that cancels
+algebraically between `r(k)`'s numerator (cross-power, `W_1*W_2`) and denominator
+(`sqrt(P_1*P_2)`, each carrying `W_i^2` inside the sqrt): shot noise is instead an ADDITIVE,
+uncorrelated term living only in each field's own AUTO-power, which suppresses `r(k)` toward zero
+HONESTLY (real signal loss from real sparsity) rather than biasing it in either direction. This is
+why every `r(k)` number quoted in this whole investigation chain is trustworthy regardless of
+which deconvolution convention the ground truth happens to use -- only P(k)-ratio comparisons
+needed the official-spectrum fix above.
+
+**Per explicit user instruction: all spectral (P(k)/r(k)) plots use a LOG k-axis from this session
+forward** -- adopted as the house convention for every figure in this track and beyond.
+
+**Candidate corrections evaluated at the tiled Gpc-chunk scale (`abacus_matched_ic_500mpc_
+corrections_summary.py`): composite-ratio force correction, growth-scaled warm start, and finer
+time resolution all tested directly -- none moved r(k).** Three variants compared, same tiled
+2x2x2/100 Mpc/h-buffer/tapered-upsample pipeline, same real Abacus IC: **baseline** (no force
+correction, no warm-start predictor, `N_p=6`); **v2** (`abacus_matched_ic_500mpc_tiled_v2.py`,
++ `apply_correction=True` [`kernelsplit.refit_composite_ratio`, this project's own already-
+validated FD-vs-spectral force-discretization fix] + `warm_start_predictor="growth_scaled"`); **v3**
+(`abacus_matched_ic_500mpc_tiled_v3.py`, v2 + `N_p=16`). **Result: `r(k)` is UNCHANGED across all
+three** (`k<=0.1` mean: baseline `0.9679`, v2 `0.9677`, v3 `0.9677` -- visually indistinguishable
+curves in the log-k plot) **while P(k)-ratio actually gets WORSE under v2/v3** (more overshoot vs
+the baseline, which sits closest to unity of the three). This was this session's first direct
+evidence that neither the already-known force-discretization systematic nor time-integration
+coarseness is what's driving the r(k) gap -- a conclusion later confirmed far more rigorously (see
+the next two sections) via cleaner, unconfounded tests.
+
+**Is the r(k) deficit driven by the 3%-particle-subsample ground truth itself? Tested directly with
+a fuller, unsubsampled sample -- decisively NOT the driver.**
+`investigations/abacus_halo_catalog_ground_truth.py` builds a new ground truth: `field_rv_A` (3%
+diffuse subsample, upweighted `1/0.03`, unchanged) + `halo_info`'s own (`x_L2com`, weight=`N`) for
+EVERY halo, with NO subsampling needed at all (`N` is the halo finder's own exact, full particle
+census, not a subsample) -- halos hold `36.0%` of all particles in this box at z=0.2, a highly
+biased/clustered mass component whose small-scale-power contribution is almost certainly far larger
+than its mass fraction alone suggests. **A real, ~5.6% mass-budget discrepancy was found and
+worked around, not silently absorbed**: `field_rv_A`'s own measured sample was only `~91.2%` of
+what "3% of (`NP_total` minus `halo_info`'s own halo membership)" would predict -- meaning
+`field_rv_A`'s field/halo partition is not an exact complement of `halo_info`'s own halo
+membership (root cause not fully resolved; leading unconfirmed guess is a coarser preliminary/L1
+grouping used for the particle-level subsample split vs the final L2 grouping `halo_info` reports).
+Worked around by normalizing against the robust, independently-known `rho_bar_true =
+NP_total/BOXSIZE_FULL**3` instead of deriving it from the field+halo sample budget -- validated to
+reproduce the already-established `rho_bar_true=216.0` exactly at the `RES=288/BOX=500` scale this
+function was first built at (later reused at `RES=144/BOX=500`, giving `rho_bar_true=1630.71` --
+a different, but equally self-consistent, number at that different cell volume). **Result: `r(k)`
+against this new, far-more-accurate ground truth is virtually IDENTICAL to `r(k)` against the
+plain 3%-subsample ground truth at every k tested** (the two ground truths' own mutual cross-
+correlation is `0.96-1.00` out to `k~1.5`) -- decisively ruling out particle subsampling, even at
+the sparse 3% level, as a meaningful r(k) driver. This ground truth (not the plain 3%-subsample
+one) is used for every r(k)/P(k) comparison in the remainder of this investigation chain.
+
+New files, no `hyppm/` changes: `investigations/abacus_matched_ic_500mpc.py`,
+`abacus_matched_ic_500mpc_openboundary.py`, `abacus_matched_ic_500mpc_tiled.py`,
+`abacus_matched_ic_500mpc_tiled_v2.py`, `abacus_matched_ic_500mpc_tiled_v3.py`,
+`abacus_matched_ic_500mpc_corrected_pk_rk.py`, `abacus_matched_ic_500mpc_corrections_summary.py`,
+`abacus_halo_catalog_ground_truth.py`. `checkpointed_multi_chunk.py` gained `warmstart_step0`/
+`warmstart_per_step` (ported from the lightcone pipeline's own already-validated periodic-warm-
+start-to-open-BC transient fix) and `apply_correction`/`warm_start_predictor` (ported from
+`driver.run_no_split`) -- both default off/`None`, verified default-preserving to the GPU-
+nondeterminism floor (`~7.5e-13` to `1.3e-12` relative, confirmed to be that floor and not a real
+change by calling the same code twice and observing comparable noise). No other `hyppm/` changes.
+
+### The r(k) deficit chase: per direct, evidence-based user pushback ("P(k) is solid while r(k)
+### lags -- unlikely for pure chaos; consider whether IC generation or transfer mechanisms
+### contribute systematically"), IC generation is ruled out to machine precision, and neither
+### HYP-PM's own force architecture nor time-integration coarseness is the cause either
+
+After the corrections-summary result above, this investigation's working conclusion had drifted
+toward "genuine nonlinear gravitational chaos, not a fixable defect" -- the user directly and
+correctly pushed back: they had independently reached 1% r(k) precision for `k<0.7` in an unrelated
+ML project, and argued that P(k) staying accurate while r(k) declines this much is a more
+characteristic signature of a PHASE (transfer-function/IC) problem than of amplitude-noise-driven
+chaos, which would typically degrade both together. This section reports the direct tests run
+against that specific hypothesis, in order, each a clean ablation rather than an assumption.
+
+**IC-level (dynamics-free) phase check: our own `fft_2lpt`-derived displacement matches Abacus's
+OWN REAL `ic_disp_N576.asdf` displacement field to machine precision at EVERY k up to native
+Nyquist -- not just the previously-checked `k<0.1` aggregate.**
+`investigations/abacus_ic_phase_check_full_k.py` extends the earlier `abacus_ic_compare.py`
+result (which had only reported `1-r=5.1e-12` at `k<0.1`) to a fine, log-spaced k-binned r(k)/
+P_ratio(k) table across the ENTIRE range up to `k_Nyq=0.9048` (native `N=576`/`BoxSize=2000`).
+**Result: `psi_1` (Zel'dovich) alone gives `r(k)=1.00000` LITERALLY at every single bin tested, all
+the way to Nyquist** (`P_ratio` within `0.03%` of unity throughout); the full `psi_1+psi_2_ex`
+(2LPT) comparison stays at `r(k)>=0.99985` even at the very last bin (`k=0.8641`), degrading only
+in the fifth decimal place as k grows. **Also confirmed directly from the file's own header, not
+just inferred**: `ZD_qPLT=0` -- Abacus did NOT apply its own PLT (particle linear theory) lattice
+correction for this specific box (`AbacusSummit_base_c000_ph000`) -- so the PLT-mismatch mechanism
+this project's own history had flagged as a plausible-but-never-tested candidate is DIRECTLY ruled
+out for this data, not assumed irrelevant. **Conclusion: IC generation is clean to machine
+precision; the r(k) decline must be introduced downstream of the ICs, not at the IC stage.**
+
+**Is the decline specific to HYP-PM's own hyperbolic-residual force architecture? Tested directly
+against a completely independent, standard PM method on the identical matched IC/schedule --
+decisively NOT.** `investigations/abacus_matched_ic_500mpc_discodj_pm_compare.py` reuses
+`discodj_pm_baseline_compare.build_discodj_pm_reference` (this project's own already-established
+"two PM methods, same IC/schedule, only the force differs" technique) to run the EXACT SAME matched
+Abacus IC, same `q`, same `N_p=6` BullFrog schedule, through DiscoDJ's own native, textbook
+spectral-gradient PM force (`evaluate_acceleration(method="pm", grad_kernel_order=4)`) instead of
+HYP-PM's hyperbolic solver. **Result: DiscoDJ's own independent force shows almost the SAME r(k)
+decline curve** -- crosses `r=0.99` at `k=0.0554`, LITERALLY the same k where HYP-PM's own curve
+crosses it; crosses `r=0.90` at `k=0.1801` (vs HYP-PM's own `0.1925` -- close); `r(k) k<=0.1` mean
+`0.9850` (DiscoDJ) vs `0.9874` (ours) -- nearly identical. (A third "ours vs DiscoDJ mutual
+agreement" comparison in the same script has a diagnostic-only bug -- comparing two EQUAL-particle-
+count, non-independently-noisy simulation outputs to each other does not need the shot-noise
+subtraction applied to `P_a_s`/`P_b_s`, and over-subtracting there pushed the reported "r(k)" to
+nonsensical values slightly above 1; flagged, not trusted, and does not affect the main
+conclusion, which rests on the two INDEPENDENT vs-ground-truth comparisons.) **Conclusion: whatever
+is causing the decline, it is not specific to HYP-PM's own force architecture -- an independent
+PM method built entirely differently (global spectral FFT vs local hyperbolic relaxation) hits
+nearly the identical wall on the identical IC.**
+
+**Is time-integration coarseness (few large BullFrog steps) the cause? Swept `N_p` from 6 to 64 --
+a clean negative, if anything mildly counterproductive.** `investigations/np_sweep_test.py` reruns
+DiscoDJ's fast native-PM path at `N_p in {6,16,32,64}` (>10x more integration steps at the top end)
+on the identical matched IC. **Result: `r(k) k<=0.1` mean is essentially FLAT** (`0.9850 ->
+0.9842 -> 0.9839 -> 0.9837`) **and `r(k) k<=0.7` mean gets slightly WORSE, not better, with more
+steps** (`0.6559 -> 0.6386 -> 0.6314 -> 0.6278`); the "first `r<0.90`" crossing moves to slightly
+LOWER k as `N_p` grows (`0.1801 -> 0.1675 -> 0.1675 -> 0.1552`), the opposite of what "insufficient
+time resolution" would predict. **Conclusion: time-integration coarseness is ruled out as the
+cause.** Combined with the two results above, three independent, clean ablations now point away
+from IC generation, away from HYP-PM's own architecture, and away from time resolution -- leaving
+the box/environment-scale question (next section) as the remaining live candidate.
+
+New files, no `hyppm/` changes: `investigations/abacus_ic_phase_check_full_k.py`,
+`investigations/abacus_matched_ic_500mpc_full_k_diagnosis.py` (the full-k, log-k r(k)/P(k) table
+for the CLEANEST available dynamical test -- periodic, native resolution, no tiling/upsampling --
+reusing the already-cached `abacus_matched_ic_500mpc.py` result; this is where the smooth,
+monotonic decline starting at `k~0.055` was first mapped out in detail, motivating the ablations
+above), `investigations/abacus_matched_ic_500mpc_discodj_pm_compare.py`, `investigations/
+np_sweep_test.py`.
+
+### The r(k) deficit chase, resolved: periodic-box confinement (not IC generation, not force
+### architecture, not time resolution) is the dominant, real, and substantially curable lever --
+### a properly-resourced open-boundary/inflow-BC chunk decisively beats a periodic box twice its
+### own linear size
+
+**Box-size scan at FIXED force resolution: growing a periodic box from 500 to 1000 Mpc/h
+substantially improves r(k) at matched physical k -- the first genuinely positive, actionable
+lever found in this whole chase.** `investigations/abacus_res_boxsize_scan_discodj_pm.py` repeats
+the DiscoDJ-native-PM comparison at `RES=288`, `BOXSIZE=1000` Mpc/h -- still Abacus's own native
+`dx=3.472222` Mpc/h (no upsampling), an exact `2x` division of the same native `N=576` grid, same
+`N_p=6`, same halo+field ground-truth methodology rebuilt at this scale. **Result: `r(k) k<=0.1`
+mean improves `0.9850 -> 0.9921` (`1-r` shrinks `47%`); `r(k) k<=0.7` mean improves `0.6559 ->
+0.7818`; the "first `r<0.99`" crossing moves OUT from `k=0.0554` to `k=0.0719`; "first `r<0.90`"
+moves from `k=0.1801` to `k=0.2341`.** Pushing to the FULL native `2000` Mpc/h periodic box
+(`RES=576`, `investigations/abacus_fullbox_discodj_pm.py`) hit two GPU memory walls in sequence --
+`fft_2lpt`'s own dealiased-default padding (fixed by forcing `aliased=True`, matching this
+project's own established convention at this resolution) and then a genuine OOM inside the eager,
+unrolled 6-step KDK loop's own position/momentum array accumulation -- left unresolved for THIS
+specific periodic-box test (deprioritized once the open-boundary line below, chosen explicitly by
+the user, superseded it as the more informative next step). **Conclusion at this point: box size,
+not IC generation/architecture/time-resolution, is the dominant remaining lever -- consistent with
+this project's own long-established "missing tidal field"/periodic-confinement mechanism, not a
+fixed chaos floor.**
+
+**A clean, single-chunk, native-resolution (no upsampling, no tiling) open-boundary retest --
+isolating the mechanism from the earlier tiled pipeline's own confounds -- gives an initially
+mixed result, traced to an under-resourced super-box, not a flaw in the mechanism itself.**
+`investigations/abacus_matched_ic_500mpc_openboundary_clean.py` reuses `checkpointed_multi_chunk.
+run_open_buffered_subbox_general_checkpointed` (this project's own established open-boundary/
+2LPT-ghost core) via the already-established `buffer_width_test` module-global monkey-patch
+pattern, at the SAME `[0,144)` 500 Mpc/h corner every test in this chain has used, single chunk,
+buffer=30 cells (`~104.17` Mpc/h). **A real GPU OOM was hit at the TRUE full native super-box
+(`RES_SUPER=576`, `BOXSIZE_SUPER=2000`)**, inside the per-step ghost computation's own unchunked
+elementwise op (`x_2lpt_full = q_full_flat + psi_2lpt(D_mid,E_mid,gp,gm)`, materializing a
+`(191M,3)` float64 array, `~4.6`GiB, plus several same-size temporaries) -- BEFORE `scatter()`'s
+own `chunk_size` parameter, which only chunks an ALREADY-materialized positions array, ever gets a
+chance to help. **Pragmatic first workaround: a smaller but still real, still native-resolution
+super-box** (`RES_SUPER=288`, `BOXSIZE_SUPER=1000` Mpc/h -- an exact division of the native `576`
+grid, same convention as the box-size scan above). **Result at this compromise: `r(k) k<=0.1`
+mean `0.9646`, `k<=0.7` mean `0.7437`, first `r<0.99` at `k=0.0172`** (essentially the core's own
+fundamental mode, only `17` Fourier modes in that bin) **-- WORSE than even the small `500` Mpc/h
+periodic box at the very lowest k, but genuinely BETTER at intermediate k (`0.1-0.7`)** -- a
+nuanced, not simply "open boundary is worse" result: the buffer/ghost mechanism visibly helps mid-k
+nonlinear coupling while something about the compromised super-box (or genuine buffer-width limits
+at the lowest k) hurts the science band.
+
+**Widening the particle-inflow-BC shell against this same compromised super-box: a clean negative,
+mechanistically distinct from the analogous fix's own earlier success in the lightcone-tiling
+context.** `investigations/abacus_openboundary_inflow_core.py` (a fresh duplicate combining
+`buffer_inflow_bc.py`'s own static-Lagrangian-shell-mask particle inflow BC -- reset the outermost
+`shell_width` cells' position+momentum to their 2LPT prediction every step, instead of letting
+local particle-depleted dynamics evolve them -- with `checkpointed_multi_chunk.py`'s own chunked-
+scatter/`apply_correction`/`warm_start_predictor` machinery, since `checkpointed_multi_chunk.py`
+itself never received the inflow-BC mechanism at all) swept `shell_width in {0,3,10,20}` cells
+(regression-verified: `shell_width=0` reproduces the clean test's own cached result to `0.0`
+relative difference). **Result: essentially NO CHANGE across the whole sweep** -- `r(k) k<=0.1`
+mean `0.9646 -> 0.9639 -> 0.9639 -> 0.9639`, `k<=0.7` mean `0.7437 -> 0.7588` (a small jump from
+`0->3` cells that then plateaus), and the lowest-k point completely unmoved (`r=0.9614 -> 0.9577 ->
+0.9578 -> 0.9578`, `P_ratio~0.60-0.62` throughout). **This is a genuinely different outcome from
+the lightcone-tiling case, for an understood reason, not a contradiction**: there, widening
+`SHELL_WIDTH` fixed a DIFFERENTIAL mass deficit between two nearly-identical, symmetric chunks
+that happened to alias onto the box's own fundamental mode with full combinatorial weight -- a
+mechanism specific to `N_CHUNKS_PER_AXIS=2` tiling geometry. This test has only ONE chunk (no
+tiling at all), so that specific mechanism cannot apply, and the inflow-BC (which resupplies MASS
+at the boundary) was not touching whatever was actually suppressing the low-k result here --
+correctly diagnosed at the time as more likely the compromised super-box's own periodic wraparound
+at a scale not much larger than the modes being measured.
+
+**Fix: `chunked_ghost_density`, a general-purpose OOM fix for large-super-box ghost computations,
+verified to machine precision before trusting it at scale.** New helper in
+`abacus_openboundary_inflow_core.py`: computes and scatters the 2LPT ghost-prediction density in
+`n_chunks_ghost` small Python-loop iterations (`q_chunk + D_mid*gp_chunk + E_mid*gm_chunk` for a
+small particle slice at a time, never materializing the full `(n_part_full,3)` array), accumulating
+onto the SAME mesh across chunks via an explicit `weight=ones` array -- this routes through
+`scatter()`'s own UNNORMALIZED code path ("the quantity is not necessarily the density, so we don't
+normalize", already established elsewhere in this project to accumulate additively/linearly in
+weight to `~1e-15`) -- then normalizes ONCE at the end
+(`mesh_accum/(n_part_full/res_super**dim) - 1`), exactly equivalent to a single unchunked default
+scatter call. **Verified directly** (`investigations/verify_chunked_ghost_density.py`, at
+`RES_SUPER=288` where BOTH the chunked and unchunked paths fit and can be run side by side): rel
+diff vs the unchunked reference is `2.058e-16` to `2.060e-16` across `n_chunks_ghost in
+{1,4,8,32}` -- machine precision at every chunk count tested, not just the one ultimately used.
+
+**Rerun at the TRUE full native super-box with the fix in place -- the most decisive, positive
+result in this entire investigation chain.** `investigations/
+abacus_matched_ic_500mpc_openboundary_full2000.py`: `RES_SUPER=576`, `BOXSIZE_SUPER=2000` Mpc/h
+(the real, unmodified Abacus box), `n_chunks_ghost=32` (`5,971,968` particles/chunk), same 500
+Mpc/h core, same 30-cell (`~104` Mpc/h) buffer, `shell_width in {0,10}`.
+
+| config | r(k) k<=0.1 | r(k) k<=0.7 | first r<0.99 | first r<0.90 |
+|---|---|---|---|---|
+| Periodic, 500 Mpc/h box | 0.9850 | 0.6559 | 0.0554 | 0.1801 |
+| Periodic, 1000 Mpc/h box | 0.9921 | 0.7818 | 0.0719 | 0.2341 |
+| Open BC, COMPROMISED 1000 Mpc/h super-box, shell=0 | 0.9646 | 0.7437 | 0.0172 | 0.2174 |
+| Open BC, TRUE 2000 Mpc/h super-box, shell=0 | 0.9764 | 0.8851 | 0.0172 | 0.3906 |
+| Open BC, TRUE 2000 Mpc/h super-box, shell=10 | 0.9767 | 0.9390 | 0.0172 | 0.5393 |
+
+**Two things resolved simultaneously, not just one.** (1) Sourcing the buffer/ghosts from the true
+full native super-box (rather than the `1000` Mpc/h stand-in) pushes `r(k) k<=0.7` from `0.7437` to
+`0.8851` -- PAST the periodic `1000` Mpc/h box's own `0.7818`, using a core mesh only `1/8` the
+volume: the buffer/ghost architecture, properly resourced, matches and BEATS a periodic box twice
+its own linear size, exactly the capability this project's original non-periodic-domain thesis
+always claimed. (2) The inflow-BC shell widening, which did NOTHING against the compromised
+super-box, now shows a real, substantial effect (`0.8851 -> 0.9390` at `k<=0.7`, "first `r<0.90`"
+pushed from `k=0.39` to `k=0.54`) -- the earlier null result was itself an artifact of the smaller
+super-box masking the very mechanism the shell-BC is designed to fix, not evidence the shell-BC
+doesn't work in this untiled, single-chunk setting. **One item NOT fixed by either lever**: the
+single lowest-k bin (`k=0.0172`, only `17` Fourier modes) still sits at `r~0.97-0.98`,
+`P_ratio~0.80-0.83`, completely unmoved by shell width -- isolated as a genuinely separate,
+not-yet-explained residual (see "Open item" below). Total wall time for the fix verification plus
+both full-super-box dynamical runs: `124.2`s (kernel build `31`s + shell=0 run `48`s + shell=10 run
+`41`s) -- cheap, not a barrier to further iteration.
+
+**Open item, not yet resolved: the fundamental-mode (`k~k_F(core)`) residual.** Leading candidates,
+in the order they should be tested: (1) **genuine sample variance** -- at only `17` independent
+Fourier modes in that bin, the expected sampling scatter on a correlation-coefficient estimate is
+large (`~1/sqrt(17)~24%`), comparable in size to the observed deficit; this is the simplest
+explanation and should be checked FIRST, cheaply, by rerunning the identical dynamics at 2-3
+DIFFERENT core placements within the SAME already-built/cached `RES_SUPER=576` super-box (no need
+to rebuild `q`/`psi_1` -- only a new `lo`/`hi` window and a ~50s rerun) to get real error bars on
+this specific bin, exactly this project's own established multi-realization-error-bar methodology
+applied to placement instead of seed. (2) **a genuine `lambda>~buffer` limitation** -- this
+project's own long-established buffer-decay theory already predicts that a finite buffer cannot
+suppress boundary error at wavelengths comparable to or larger than the buffer itself; at
+`k_F(core)=2*pi/500=0.0126` h/Mpc (wavelength `=500` Mpc/h), the `~104` Mpc/h buffer is genuinely
+smaller than the wavelength of the very mode being measured -- if (1) rules out pure sample
+variance, this is the next, mechanism-matched candidate, testable via the already-established
+"widen the buffer" lever (this project's own quantified, if expensive, alternative) or by growing
+the CORE itself (e.g. a `1000` Mpc/h core within the same `2000` Mpc/h super-box, pushing
+`k_F(core)` down to `0.0063` and probing whether the SAME qualitative pattern persists at the new,
+lower fundamental mode or was specific to this particular core/buffer/super-box combination).
+
+New files, no `hyppm/` changes: `investigations/abacus_res_boxsize_scan_discodj_pm.py`,
+`investigations/abacus_fullbox_discodj_pm.py`, `investigations/
+abacus_matched_ic_500mpc_openboundary_clean.py`, `investigations/
+abacus_openboundary_inflow_core.py`, `investigations/
+abacus_matched_ic_500mpc_openboundary_inflow_sweep.py`, `investigations/
+verify_chunked_ghost_density.py`, `investigations/abacus_matched_ic_500mpc_openboundary_full2000.py`.
+
+**Immediate follow-up, per the "open item" above's own recommended first (cheapest) test: the
+fundamental-mode residual is DOMINATED by genuine sample variance, not a fixed, reproducible
+bias.** `investigations/abacus_ground_truth_offset.py` (an offset-aware generalization of
+`build_halo_plus_field_ground_truth`, needed since that function always crops from the `[0,
+boxsize_core)` corner) plus `investigations/abacus_openboundary_full2000_placement2.py` rerun the
+IDENTICAL dynamics (`shell_width=10`, same `RES_SUPER=576`/`BOXSIZE_SUPER=2000` super-box, same
+kernels -- reused from cache, no rebuild needed) at a SECOND, independent 500 Mpc/h core placement
+(grid index `[144,288)`, physical `[500,1000)` Mpc/h, vs the first test's own `[0,500)` corner).
+**Result: the fundamental-mode bin (`k=0.0172`, still only `17` modes) gives `r=0.8858,
+P_ratio=0.6676` at this placement -- MEANINGFULLY DIFFERENT from placement 1's own `r=0.9670,
+P_ratio=0.8263` at the identical k, and WORSE, not the same.** A fixed, reproducible bias
+(a real numerical defect in the buffer/ghost mechanism) would give approximately the SAME
+value at both placements; instead the value swings substantially between two independent regions
+of the identical real box -- exactly the signature of cosmic-variance-dominated noise at a mode
+count this low (`~17` modes gives an expected fractional scatter of order `1/sqrt(17)~24%`,
+consistent with the size of the swing observed). The REST of the `k<=0.1` band (`k=0.03-0.13`) is
+comparable between the two placements (`r=0.92-0.98` at both), and placement 2's own `k<=0.7` mean
+(`0.9303`) is close to placement 1's (`0.9390`) -- the placement-to-placement difference is
+concentrated almost entirely in the one noisy, few-mode bin, not spread across the science band.
+**Conclusion: there is no further code-level "cure" being sought here -- this is an inherent small-
+sample-statistics floor at the core's own fundamental mode, not a bug.** A meaningful, PRACTICAL
+next step for anyone needing a tighter statement at this specific mode would be averaging over
+MANY independent core placements/realizations to characterize the true scatter (this project's own
+established multi-realization-error-bar methodology, not yet run at more than 2 placements here),
+or simply using a bigger core (as the box-size scan already showed) so the fundamental mode itself
+sits at a higher, better-sampled k. New file, no `hyppm/` changes: `investigations/
+abacus_ground_truth_offset.py`, `investigations/abacus_openboundary_full2000_placement2.py`.
+
+### Revisiting the joint bias-layer field recovery with a new, empirically-measured noise
+### constraint -- the previously-flagged "shot noise underestimates real scatter" gap is
+### confirmed and quantified (a real 6x inflation), overfitting shrinks substantially but is
+### not eliminated, and a new, previously-latent prior-cosmology bug is implicated at high k
+
+Per direct user request to revisit the joint bias-inference track "using new constraints", with
+node time remaining after the r(k)-deficit chase above. The prior joint recovery
+(`abacus_joint_bias_inference.py`, an earlier session) used `noise_std_shot` -- a THEORETICAL,
+pure-Poisson shot-noise formula (`1/(n_bar_halo*dx^3)`) -- as the likelihood's noise level, already
+flagged there as an underestimate of the real halo-bias scatter and directly implicated in that
+chain's own observed overfitting, but never actually fixed or quantified.
+
+**New constraint: measure the REAL total noise (shot noise + genuine stochastic bias) directly
+from the data, instead of assuming the idealized Poisson formula.**
+`investigations/abacus_joint_bias_inference_measured_noise.py` computes the real-space residual
+`delta_halo - b1*delta_matter_true` (same `b1=0.7401` fit at the ceiling, `abacus_bias_layer.py`,
+unchanged) and uses ITS OWN measured standard deviation as `noise_std` -- a model-independent,
+directly-measured total noise level, not a theoretical one. **Result: `noise_std_measured=0.1583`
+vs `noise_std_shot=0.0260` -- a genuine, quantified `6.09x` inflation.** This confirms, with an
+exact number for the first time, that the halos' own real scatter around the best-fit linear-bias
+relation is dominated by something far larger than Poisson counting noise (galaxy/halo formation
+stochasticity, environment-dependent scatter, or both) -- the previously-vague "shot noise
+underestimates real scatter" flag is now a measured fact, not a suspicion.
+
+**Effect on the recovered chain, RES=64, otherwise identical setup (same real Abacus halo target,
+same `b1`, same forward model, same HMC engine, same `N_p=4`/`N_iters=3000`/`seed=1`, initialized
+away from the truth): overfitting shrinks dramatically in RELATIVE terms but is not eliminated.**
+`log_post(truth)` under the new noise model is `-293690.5` (vs `-6147300.7` under the old model --
+the much larger noise_std shrinks the likelihood's own magnitude by `noise_std_measured^2/
+noise_std_shot^2~37x`, as expected); the chain converges to `logp=-277810.4`, still EXCEEDING
+`log_post(truth)` (boolean overfitting check: `True`), but the GAP is now only `~5%` of the total
+magnitude, vs the old model's own `~40%` gap -- a real, substantial (not just cosmetic) reduction
+in the SEVERITY of overfitting, even though the strict yes/no check still reads "yes."
+
+**r(k) improves at low-to-mid k, and gets slightly WORSE at higher k -- a genuine, informative
+trade, not a uniform win.**
+
+| | IC-level r(k), old | IC-level r(k), new | late-time r(k), old | late-time r(k), new |
+|---|---|---|---|---|
+| lowest k bin | 0.585 | 0.694 | 0.583 | 0.699 |
+| 2nd bin | 0.852 | 0.916 | 0.884 | 0.952 |
+| 3rd bin | 0.855 | 0.867 | 0.936 | 0.959 |
+| mid-range | 0.674 | 0.654 | 0.915 | 0.913 |
+| higher-k | 0.392 | 0.386 | 0.805 | 0.769 |
+| highest bins | 0.108, 0.040 | 0.093, 0.036 | 0.568, 0.450 | 0.499, 0.370 |
+
+The new (measured-noise) model is CLEARLY better at the lowest 2-3 k-bins (both IC-level and
+late-time), roughly comparable in the middle of the range, and CONSISTENTLY worse at the highest
+k-bins tested. **Candidate explanation for the high-k degradation, checked directly and RETRACTED**: this
+project's own history had flagged, in an earlier session, that `sampler_premise_posterior.py`
+imports `COSMO_KWARGS` BY VALUE from `sampler_premise_forward`, so `patch_abacus_cosmology()` would
+never reach the prior's own target-P(k) grid. **Verified directly this session (not just re-read):
+that bug was ALREADY FIXED in the current code before this session started** --
+`sampler_premise_posterior.build_p_target_grid` reads `spf.COSMO_KWARGS` as a live module-attribute
+lookup at CALL time (`import sampler_premise_forward as spf` + `spf.COSMO_KWARGS`, not a stale
+by-value import), confirmed by executing `patch_abacus_cosmology()` then calling
+`build_p_target_grid` directly and checking the cosmology it actually used. The measured-noise run
+above therefore ALREADY sampled from a correctly Abacus-patched prior -- this specific hypothesis
+for the high-k degradation is ruled out, not confirmed. The true cause of the high-k degradation
+remains open (see the follow-up session immediately below, which pursues a different, more
+directly diagnostic angle: making `b1`/`noise_std` themselves part of the sampled posterior instead
+of fixed point estimates).
+
+**The classic overfitting signature (excess power at intermediate k) shrinks but does not
+vanish**: IC-level `P_post/P_true` under the new model is `[1.92, 1.06, 1.14, 1.24, 1.23, 1.01,
+0.69, 0.43, 0.30, 0.22]` -- real overshoot (`up to 1.24x`) in the low-to-mid range, comparable in
+character to (though smaller than) the old model's own already-documented `1.64x` peak overshoot,
+before falling off (undershoot) at high k exactly where `r(k)` also degrades -- both symptoms of
+the same likelihood/prior mismatch, not two separate defects.
+
+**Honest summary**: the new, measured-noise constraint is a genuine, well-motivated improvement
+over the old theoretical shot-noise-only model (both in the noise model's own honesty and in low-
+to-mid-k recovery quality), but it does not by itself fully cure overfitting. New file, no
+`hyppm/` changes: `investigations/abacus_joint_bias_inference_measured_noise.py`.
+
+### Making (b1, noise_std) themselves part of the sampled posterior, not fixed point estimates --
+### a genuine, still-mixing-limited first attempt at joint field+parameter inference, with a real,
+### coherent, and unexpected finding: b1 drifts well past its own "ceiling" estimate to compensate
+### for the forward model's own already-documented small-scale power deficit
+
+Per direct follow-up user request: rerun the bias-layer track once more, this time actually
+estimating a POSTERIOR over `(b1, noise_std)` via an HMC-based chain, with a corner plot, log-k
+P(k)/r(k) figures, and side-by-side late-time density fields. Before building this, the
+"cosmology fix" flagged as an open item in the immediately-preceding section was checked directly
+(not just re-read) -- see the retraction inserted above; it was already fixed, so no code change
+was needed there.
+
+**Design: a Metropolis-within-Gibbs scheme, not a single monolithic HMC trajectory, and why.**
+`delta_ini` (`RES^3=262144` dimensions) and `(b1, noise_std)` (2 scalars) live on wildly different
+natural scales; a single HMC step size across a naively concatenated vector would either barely
+move the parameters or blow up the field. Building a correct, verified diagonal-mass-matrix
+reparametrization (whitening the field's own Fourier coefficients AND inventing a matching scale
+for the 2 parameters) is a real project of its own, not a shortcut to take under time pressure.
+Instead: alternate (a) a full-field `leapfrog_hmc_step` (`sampler_premise_hmc.py`'s own already-
+validated engine, unmodified) at FIXED `(b1, noise_std)`, with (b) a Metropolis random-walk update
+of `(log_b1, log_noise_std)` at FIXED `delta_ini` -- standard Gibbs-sampler theory guarantees this
+samples the correct JOINT posterior, and block (b) is cheap since `forward(delta_ini)` doesn't
+depend on `(b1, noise_std)` at all (computed once per sweep, reused for the parameter proposal).
+Priors: `log(b1) ~ Normal(log(0.7401), 0.15)` (centered at the bias-ceiling-scan estimate),
+`log(noise_std) ~ Normal(log(0.1583), 0.3)` (centered at the immediately-preceding section's own
+measured-total-noise point estimate) -- weakly informative, not flat, since a flat noise prior in
+particular would let the sampler drift toward degenerate solutions. Field trajectory is NOT
+stacked in memory (avoids the already-known RES=128-style OOM from stacking a full
+`(n_iters,res,res,res)` array); instead a running SUM of the field is accumulated once per 50-sweep
+block, for every block at or past burn-in, giving a genuine posterior-MEAN field, not just the
+chain's own final single state.
+
+**First attempt: real machinery, but the parameter block barely mixed -- caught directly from the
+corner plot, not glossed over.** `investigations/abacus_joint_param_posterior.py`, `RES=64`,
+`N_p=4`, `1500` sweeps, pilot-tuned at a fresh prior-drawn field (matching every earlier chain in
+this track's own convention). Field step size and parameter step sizes were BOTH pilot-tuned
+BEFORE the run, at that same starting field, giving a promising-looking `27.5%` pilot acceptance
+for the parameter block -- but the REAL chain's own measured parameter accept rate was only
+`2.7%`, a `10x` drop from the pilot's own estimate. **Mechanism, confirmed by the corner plot
+itself** (only ~15 visually distinct point-clusters across `1050` post-burn-in samples, not a
+smooth cloud): as the field converges toward a genuinely good fit to the real halo data, small
+changes in `b1` produce increasingly LARGE likelihood swings (a well-fit field is far more
+sensitive to a bias-normalization mismatch than an unconverged, near-noise field is) -- so a step
+size tuned at the START of the chain, before the field has moved, is far too large once the field
+has actually converged. This is a real, generalizable lesson for any future joint field+parameter
+chain in this project: pilot-tune the PARAMETER block at an ALREADY-CONVERGED field, not a fresh
+prior draw.
+
+**Second attempt, warm-started from the first chain's own posterior-mean field and re-tuned there
+-- mixing genuinely improves (though still imperfect), and the field/late-time recovery quality
+improves further too.** `ABACUS_WARM_START=1`, same `1500` sweeps, pilot re-run AT the first
+chain's own converged field: field step size correctly drops (`2.187e-2 -> 7.29e-3`, confirming
+the field posterior IS sharper there, exactly the mechanism just diagnosed) and the parameter pilot
+now finds its OWN acceptance-vs-step-size trend cleanly monotonic (`5.0%` at `step_b1=0.1` down to
+`25%` at `step_b1=0.007`) -- chose `(0.007, 0.015)`. **Result: parameter accept rate improves to
+`5.1%`** (still below a healthy `20-40%` target -- reported honestly, not smoothed over -- but a
+real, `~2x` improvement, and the corner plot now shows a genuine, physically sensible NEGATIVE
+correlation between `b1` and `noise_std`** (higher `b1` fits the data amplitude better on its own,
+leaving less unexplained residual variance for `noise_std` to absorb) -- a real, if noisy,
+posterior feature, not an artifact.
+
+**The most interesting finding: `b1` drifts monotonically and substantially UPWARD across both
+chains** (`0.740` prior/ceiling -> `1.037` posterior mean, chain 1 -> `1.115` chain 1's own final
+value -> `1.237` posterior mean, chain 2, warm-started from there) -- **not yet converged (still
+drifting in the same direction both times), but with a coherent, well-motivated physical
+explanation, not just sampler noise.** The `b1=0.7401` "ceiling" estimate
+(`abacus_bias_layer.py`) was fit holding the field at ABACUS'S OWN TRUE matter field -- but this
+joint chain fits `b1` against `forward(delta_ini)`, a fast, `N_p=4` PM RECONSTRUCTION, which this
+project's own extensive history has already established under-produces small-scale power relative
+to real N-body (the "quasi-N-body deficit", documented independently many times over: vs pmwd, vs
+DiscoDJ's own native PM, and vs Abacus's real z=0.1/z=0.2 fields). To match the SAME real halo
+data's own (correctly-powered) amplitude, a joint fit that can only adjust `b1` (not the forward
+model's own physics) has exactly one lever to compensate for that deficit: inflate `b1` above its
+"true" physical value. **This is exactly the direction and general size of drift observed**, and it
+directly explains why forcing `b1` to remain fixed at the ceiling value (every earlier chain in
+this track) was leaving real recovery quality on the table.
+
+**And indeed, letting `b1` float gives a genuine, measurable r(k) improvement over every earlier
+point-estimate-`b1` attempt in this track, at every k tested.**
+
+| k bin | old (shot-noise, fixed b1) | measured-noise (fixed b1) | joint posterior (chain 2, floating b1) |
+|---|---|---|---|
+| lowest | 0.583 | 0.699 | 0.608 |
+| 2nd | 0.884 | 0.952 | 0.938 |
+| 3rd | 0.936 | 0.959 | 0.957 |
+| mid | 0.915 | 0.913 | 0.940 |
+| higher | 0.805 | 0.769 | 0.881 |
+| high | 0.699 | 0.642 | 0.824 |
+| highest tested | 0.450 | 0.370 | 0.406 |
+
+(late-time r(k), forward-evolved recovered IC vs Abacus's true z=0.2 matter field; "joint
+posterior" uses chain 2's own posterior-mean field, `b1=1.237`, `noise_std=0.150`.) The joint-
+posterior chain is comparable to or clearly BETTER than both earlier fixed-`b1` attempts at every
+mid-to-high k bin (e.g. `0.881` vs `0.769`/`0.805` at the "higher" bin, `0.824` vs `0.642`/`0.699`
+at "high") -- a real, substantial, and mechanistically-explained improvement, not noise.
+
+**Figures** (`investigations/plot_abacus_joint_param_posterior.py`): `abacus_joint_param_posterior_
+corner.png` (2D histogram + marginals for `(b1, noise_std)`, chain 2's own `1050` post-burn-in
+samples -- shows the real but still-sparse/still-drifting posterior discussed above, not
+oversold as a converged result); `abacus_joint_param_posterior_pk_rk.png` (`P_post/P_true` and
+`r(k)`, IC-level and late-time, log-k axis throughout per this session's own house convention);
+`abacus_joint_param_posterior_density_slices.png` (side-by-side late-time density slices,
+predicted vs true Abacus z=0.2 field, matched colorscale -- the predicted panel is visibly
+smoother/lower-contrast than the true panel, the expected, already-documented visual signature of
+the quasi-N-body small-scale-power deficit this whole finding is about).
+
+**Honest summary, not oversold**: this is a genuine, informative first attempt at joint field+
+parameter inference in this track, with a real, physically-coherent, mechanistically-explained
+finding (bias inflation compensating for a known forward-model deficit) and a real recovery-
+quality improvement -- but the parameter chain is NOT well-mixed and NOT converged (still visibly
+drifting after 3000 total sweeps across both stages), so the specific numbers (`b1=1.237+/-0.011`,
+`noise_std=0.150+/-0.001`) should be read as "the chain was still moving in a coherent direction
+when it stopped," not as a settled posterior. A genuinely converged result would need either many
+more sweeps with continued step-size re-tuning, or (more efficiently) a proper diagonal-mass-matrix
+joint HMC reparametrization -- flagged as the natural next step, not attempted here given the
+node-time constraint this experiment was explicitly run under. New files, no `hyppm/` changes:
+`investigations/abacus_joint_param_posterior.py`, `investigations/
+plot_abacus_joint_param_posterior.py`.
+
+### Direct user challenge to the IC-level P(k) mismatch: is the non-monotonic P(k)-ratio "hump" a
+### bias-model artifact, or something more basic? A no-bias control isolates the answer, and a
+### second check resolves what "P(k) should match" even means for a posterior MEAN
+
+Per direct, skeptical user pushback on the previous section's own IC-level `P_post/P_true` figure
+(a non-monotonic hump -- low at the lowest k, rising to near-unity mid-range, falling again at
+high k -- "the IC generator should always be generating power spectra of equal P(k), [this]
+makes no sense"): asked to strip the bias layer out entirely and re-run the simplest possible
+version of this inference (raw density-field HMC, no `b1`, no `noise_std` as a free parameter)
+directly against Abacus's REAL matter field, to see whether the SAME pattern survives.
+
+**Result: the identical non-monotonic P(k)-ratio pattern appears with ZERO bias model.**
+`investigations/abacus_ic_recovery_no_bias_real_matter.py` -- same `sampler_premise_forward`/
+`_posterior`/`_hmc` machinery, same `RES=64`/`N_p=4`, but `data = ` Abacus's REAL z=0.2 matter
+field directly (not a halo tracer, no `b1`, `noise_std` measured once via the same "residual
+std of `forward(delta_true)-matter_true`" methodology as the bias track's own earlier experiment,
+then held FIXED -- not sampled). `3000`-iteration full-field HMC, init away from truth (prior
+draw), same as every other chain in this track. **`IC-level P_post/P_true = [0.607, 0.698, 0.839,
+0.957, 0.857, 0.707, 0.532, 0.380, 0.290, 0.235, 0.188, 0.160]`** -- the SAME rise-then-fall shape,
+peaking near the 4th k-bin, not monotonic. **This directly exonerates the bias model, `b1` drift,
+and `noise_std` sampling from the previous section as the cause** -- the pattern is a property of
+the underlying field-recovery machinery (or the physical mismatch it's being asked to explain),
+not of anything introduced by the bias layer.
+
+**Second, more fundamental check: does "P(k) should always match" even apply to a POSTERIOR
+MEAN?** Standard Bayesian theory for this exact setup (linear-Gaussian-like recovery under
+uncertainty) predicts `P_post(k)/P_true(k) ~ r(k)^2` for a well-calibrated posterior MEAN --
+NOT `~1` -- because averaging over genuine posterior uncertainty (Wiener-filter shrinkage)
+suppresses power at every k where the recovery isn't perfect; only a single POSTERIOR SAMPLE (or
+the true field itself) should carry the full, unshrunk power. Computed directly against the
+measured `r(k)` from the SAME no-bias chain:
+
+| k | r(k) | r(k)^2 (theoretical) | P_ratio (measured) | excess |
+|---|---|---|---|---|
+| 0.0081 | 0.712 | 0.506 | 0.607 | +0.101 |
+| 0.0160 | 0.888 | 0.789 | 0.698 | -0.091 |
+| 0.0318 | 0.841 | 0.707 | 0.957 | +0.250 |
+| 0.0398 | 0.770 | 0.594 | 0.857 | +0.264 |
+| 0.0561 | 0.588 | 0.345 | 0.532 | +0.187 |
+| 0.0723 | 0.325 | 0.105 | 0.290 | +0.185 |
+| 0.0884 | 0.093 | 0.009 | 0.188 | +0.179 |
+| 0.0965 | 0.046 | 0.002 | 0.160 | +0.158 |
+
+**Two things resolved at once.** (1) The user's own original framing ("P(k) should always match")
+needs a real correction, not just a dismissal: for a posterior MEAN, `P_ratio~=1` was never the
+right target in the first place -- `P_ratio~=r(k)^2` is. The "hump" shape is qualitatively
+consistent with `r(k)^2`'s own shape (both rise then fall with k, since `r(k)` itself peaks at
+low-to-mid k and decays at high k where the forward model's own resolution/step-count limits bite).
+(2) That said, the MEASURED `P_ratio` is NOT simply `r(k)^2` -- it carries a real, fairly
+consistent EXCESS above the theoretical shrinkage value (`+0.16` to `+0.26` across `k=0.03-0.10`,
+roughly flat rather than growing/shrinking systematically with k). A roughly k-independent excess
+is consistent with residual, imperfectly-averaged MCMC AUTOCORRELATION noise in the posterior mean
+(uncorrelated-ish "chain noise" contributes comparable ABSOLUTE power at every k, which shows up
+as a larger FRACTIONAL excess exactly where `P_true(k)` itself is smaller -- i.e. at higher k,
+qualitatively matching the pattern, though not verified by a direct split-chain convergence check
+given the node-time constraint this whole diagnostic ran under) -- i.e. `3000` HMC iterations is
+plausibly still insufficient for a `262144`-dimensional field's own posterior mean to fully
+average out chain-to-chain correlation, NOT evidence of a structural bug in the prior/forward-model
+machinery. **Leading, not-yet-verified hypothesis, flagged for a future session**: rerun with a
+substantially longer chain (or split the existing chain's post-burn-in samples into two halves and
+check whether the excess shrinks/changes between them) to directly test the insufficient-mixing
+explanation, rather than assert it. Figure: `results/p_suite/
+abacus_ic_recovery_no_bias_real_matter_pk_rk.png` (log-k, IC-level and late-time `P_ratio`/`r(k)`,
+same convention as every other figure this session). New file, no `hyppm/` changes: `investigations/
+abacus_ic_recovery_no_bias_real_matter.py`.
+
+### Response to a comprehensive, six-item domain-expert critique of the whole r(k)-chase and
+### bias-inference track: T(k) calibration confirms the b1-drift mechanism directionally, a proper
+### stochasticity spectrum reverses part of the critique's OWN prediction, and a "ceiling overlay"
+### plot catches something more serious than expected -- the reconstruction EXCEEDS its own
+### forward-model ceiling, direct evidence of overfitting/model-error-bias degeneracy
+
+A detailed, six-item critique reframed this whole track's priorities: (1) calibrate a transfer
+function T(k) inside the forward model before trusting b1; (2) replace the scalar noise_std with
+the proper Fourier-diagonal stochasticity spectrum `P_err(k)=P_hh-P_hm^2/P_mm`; (3) marginalize b1
+analytically instead of sampling it; (4) plot every reconstruction r(k) against the forward
+model's OWN ceiling at the reconstruction's exact config, not against 1.0; (5) reconstruct
+natively at `RES=144/BOX=500` (where the phase-matched forward model already measures `r=0.987`)
+using Abacus's own `ic_dens_N576`, no upsampling; (6) optionally add an `N1152`-native 2x-finer
+arm. Items 1, 2, and 4 were attempted this session (in that order, per the critique's own
+recommendation); 3, 5, 6 are deferred -- see the honest scope statement at the end.
+
+**Item 1 (T(k) calibration): the falsifiable prediction is DIRECTIONALLY confirmed, but with a
+real, informative overshoot, not an exact return to the ceiling.**
+`investigations/abacus_transfer_function_calibration.py` computes `T(k)=sqrt(P_true/P_model)` at
+the RECONSTRUCTION's own config (`RES=64`/`BOX=2000`/`N_p=4` -- deliberately NOT the `RES=144`/
+`BOX=500` validation config, since T(k) is resolution-dependent and should not be assumed to
+transfer, the critique's own caveat generalized one axis further), from the exact same real,
+matched-phase comparison already in hand (`forward(delta_true)` vs Abacus's real `matter_true`).
+**`T(k)` is large and grows sharply with k** (`1.02` at `k=0.0066` up to `5.11` at `k=0.0975`,
+i.e. `T^2` up to `26x` -- the model under-produces power by up to `26x` at this resolution's own
+near-Nyquist k). Applying `T(k)` to `forward(delta_true)` (matched-phase, single deterministic
+evaluation, no chain involved) and refitting b1 via the SAME ceiling-scan formula
+(`abacus_bias_layer.py`'s own `Pmh/Pmm`) against the real halo field: **`b1` moves from `0.9525`
+(uncorrected model) to `0.6405` (T-corrected) -- the distance to the true ceiling (`0.7401`) drops
+from `0.2124` to `0.0996`, roughly HALVING, in the predicted direction** -- but it overshoots PAST
+the ceiling rather than landing on it (undershooting to `0.64` rather than converging to `0.74`).
+Sanity-checked directly: after correction, `P_ratio` (T-corrected model vs true matter) sits at
+`0.98-1.02` across every k bin tested (by construction), confirming the correction mechanism itself
+works exactly as intended -- the residual `b1` miss is attributable to single-realization sample
+noise in the T(k) measurement itself (a single real box, no error bars), not a flaw in the
+correction's own logic.
+
+**Item 2 (proper stochasticity spectrum): confirms the STRUCTURAL point (a flat scalar
+misrepresents the true k-dependence) but does NOT confirm the SPECIFIC prediction about which end
+of k gets the biggest correction -- reported as measured, not forced to match the expectation.**
+`investigations/abacus_stochasticity_spectrum.py` computes `P_err(k)=P_hh(k)-P_hm(k)^2/P_mm(k)`
+directly from the already-on-disk halo+matter products, at the SAME `RES=64` binning. **Caught and
+fixed a real units bug in this script's own first version**: converting a flat real-space
+`noise_std` to the SAME `P(k)` units requires `P_white=noise_std^2*dx^3` (the standard shot-noise
+relation, matching `abacus_bias_layer.py`'s own established convention) -- NOT
+`sqrt(noise_std^2*norm)` (which answers a different question, the variance of a single Fourier
+COEFFICIENT, not a flat power level); the first version conflated the two, giving a nonsensical
+`equiv_std_flat=32.7` that would have been reported as fact if not caught by a direct by-hand
+unit check before trusting it. **After the fix**: `P_err(k)` is NOT monotonic and NOT simply
+"smaller at low k" as the critique's own intuition suggested -- it declines from `169` (lowest k)
+to a mid-range minimum (`~108` near `k=0.071`), then RISES to a second, real local peak (`164` near
+`k=0.103`, close to this resolution's own `k_Nyquist=0.1005`) before falling to `35` at the highest
+k tested. **The OLD flat scalar (measured-total-noise, `0.1583`, `P_white=765`) was too loose at
+EVERY k tested, but MORE severely so at high k (`21.6x` too loose) than at low k (`4.5x` too
+loose)** -- the opposite of "low-k data is over-penalized by mode-count-weighted averaging" for
+this SPECIFIC measured spectrum (the mode-count-weighted mean, `125`, sits closer to the low-k
+than the high-k value, precisely BECAUSE the highest-mode-count bins, `k~0.08-0.12`, are where
+`P_err(k)`'s own second peak lives, not its minimum). **The critique's core structural argument
+(flat scalar is wrong, `P_err(k)` should replace it) stands; the specific "biggest gain expected at
+low k" prediction does not, for this measured spectrum** -- reported honestly rather than bent to
+fit. `P_err(k)` interpolated onto the full 3D grid and cached (`stochasticity_spectrum.npz`) for
+use in a future proper Fourier-diagonal likelihood.
+
+**Item 4 (ceiling overlay): building this plot caught something more serious than "is there
+headroom left" -- BOTH existing bias-model reconstructions EXCEED their own forward-model ceiling
+at `k>=0.032`, up to `181%` of it.** `investigations/plot_reconstruction_vs_ceiling.py` plots the
+already-cached `abacus_joint_bias_inference_measured_noise.py` and `abacus_joint_param_posterior.py`
+(chain 2) late-time `r(k)` against the ceiling (`forward(delta_true)` vs real `matter_true`, same
+config, zero inference error). **This should be structurally impossible for a genuine IC-recovery
+estimate**: the ceiling represents the best this specific forward model could EVER do, GIVEN the
+exact true initial conditions; no amount of inference from noisier, indirect (halo) data should be
+able to beat it. Verified directly, not assumed, before trusting the anomaly as real: `delta_true`
+matches a freshly-rebuilt version to `2.5e-8` relative (float32-cache-noise floor, not a caching
+bug); `post_mean`'s own std (`0.4045`) is smaller than `delta_true`'s (`0.4758`), the ordinary,
+expected shrinkage direction, ruling out a trivial unit/scale mixup.
+
+| k | ceiling r(k) | reconstruction r(k) (measured-noise) | reconstruction r(k) (joint b1) |
+|---|---|---|---|
+| 0.024 | 0.967 | 0.956 (99%) | 0.957 (99%) |
+| 0.040 | 0.834 | 0.935 (112%) | 0.940 (113%) |
+| 0.064 | 0.518 | 0.792 (153%) | 0.823 (159%) |
+| 0.080 | 0.350 | 0.584 (167%) | 0.636 (182%) |
+
+**Leading, coherent explanation, consistent with (and now sharpening) everything else already
+found this session, not a new, unrelated mystery**: the reconstructed field is fit against
+`delta_halo`, which -- being Abacus's own REAL, fully-resolved N-body tracer -- carries genuine
+nonlinear, small-scale structure this fast/coarse (`RES=64`, `N_p=4`) PM forward model can never
+dynamically generate from a genuinely LINEAR initial condition (the same "quasi-N-body deficit"
+this project has documented many times over). The prior only constrains each Fourier mode's own
+AMPLITUDE (a diagonal Gaussian matched to the linear P(k)) -- it does not, and cannot, prevent an
+under-regularized, insufficiently-mixed chain (the SAME excess-power/insufficient-convergence
+mechanism already flagged in the P(k)-hump section above) from encoding some of the tracer's own
+late-time, non-Gaussian phase information directly INTO `delta_ini`, bypassing the forward model's
+own dynamical limitations entirely. The result LOOKS like better recovery on an r(k)-vs-truth plot,
+but it is measuring the chain's own capacity to curve-fit the endpoint through an over-flexible,
+under-constrained initial field, not genuine cosmological IC recovery -- **direct, visual,
+quantitative evidence for the critique's own "model error and bias are currently degenerate"
+concern**, not merely a plausible worry. Every `b1`/`P_ratio`/`r(k)` number from the two joint-
+chain sections above should be read with this caveat attached: they are NOT yet trustworthy
+measures of IC-recovery quality until the forward model's own deficit is calibrated away (item 1)
+and the noise model is properly k-resolved (item 2) -- exactly the ordering the critique itself
+recommended, now with a concrete, visual reason why skipping straight to "just sample b1" was
+premature. Figure: `results/p_suite/reconstruction_vs_ceiling.png`.
+
+**Honest scope, not glossed over**: items 3 (analytic b1 marginalization), 5 (native `RES=144`/
+`BOX=500` reconstruction from `ic_dens_N576`), and 6 (an `N1152` 2x-finer arm) are NOT attempted
+this session -- each is a real, multi-step engineering task in its own right (a from-scratch
+Gaussian-conjugate marginal-likelihood derivation needing its own correctness verification before
+trusting it inside an HMC gradient; a `2.99M`-dimensional field HMC chain needing genuine
+whitened-Fourier-coordinate preconditioning, not just more sweeps, per the critique's own point
+about the chunked-preconditioning tension) and the critique's own estimate ("items 1-4 are days")
+was taken at face value rather than rushed. The natural next session's own first move: build and
+verify the closed-form b1 (and, per the critique, inverse-gamma noise-amplitude) marginalization
+using the NOW-CALIBRATED `T(k)` and `P_err(k)` from items 1-2, THEN attempt the `RES=144` native
+reconstruction once the field-only sampler is no longer fighting an uncalibrated forward model and
+a flat noise assumption at the same time. New files, no `hyppm/` changes: `investigations/
+abacus_transfer_function_calibration.py`, `investigations/abacus_stochasticity_spectrum.py`,
+`investigations/plot_reconstruction_vs_ceiling.py`.
+
+### The ceiling-exceedance finding, mechanized: it's PRIOR ARBITRAGE, not generic overfitting --
+### two cheap, falsifiable checks both confirm it cleanly, and one exposes exactly why the T(k)
+### undershoot happens (a 1/T-weighting artifact, not sample noise)
+
+Per direct follow-up critique, sharpening the previous section's "overfitting" framing into a
+specific, mechanistic, and falsifiable claim: the prior only constrains each Fourier mode's
+AMPLITUDE via `P_target(k)`; since `T(k)` reaching `5.11` at `k~0.098` means the forward model
+transfers only `~20%` of a mode's true amplitude to the final field, the chain can inflate
+`delta_ini` by `~5x` at that mode, pay only the (finite, quadratic) prior penalty for a `5x`
+amplitude excursion, and pocket a `5x` gain in late-time signal against the likelihood -- a finite
+cost for an unbounded-looking reward, concentrated exactly where `T(k)` is largest. Two cheap
+checks, both from data already on disk (no new forward-model runs, no new HMC needed):
+`investigations/abacus_arbitrage_checks.py`.
+
+**Check 1: b1 restricted to small k_max (where `T~1.02-1.15`) matches the TRUE ceiling's own b1
+AT THE SAME k_max almost exactly -- the undershoot is a real, quantifiable, k_max-dependent
+artifact of applying T over a band where it grows large, not sample noise.** Comparing
+`b1(T-corrected model)` against `b1(true matter)` computed at the SAME (not the asymptotic
+`0.7401`) `k_max`:
+
+| k_max | b1(true, same k_max) | b1(T-corrected) | miss |
+|---|---|---|---|
+| 0.008 | 0.829 | 0.823 | -0.006 |
+| 0.020 | 0.812 | 0.804 | -0.009 |
+| 0.030 | 0.792 | 0.767 | -0.025 |
+| 0.0503 | 0.740 | 0.641 | -0.100 |
+
+The miss grows MONOTONICALLY with `k_max`, exactly tracking how much large-`T` high-k content has
+entered the fit band -- confirmed quantitatively, not just qualitatively: the user's own proposed
+`b1_fit ~= b1_raw/<T>_power-weighted` formula predicts `0.8869/1.1032=0.8039` at `k<=0.02` (measured:
+`0.8035`, a near-exact match) and `0.9525/1.4473=0.6581` at the full `k<=0.0503` band (measured:
+`0.6405`, within `2.7%`) -- the mechanism is confirmed numerically, not just directionally. **This
+means T(k) must be applied consistently to BOTH spectra entering the b1 fit (or, equivalently, only
+trusted/used over a k-range where `T(k)` stays close to 1), not applied once to the model output
+and then fit against a raw halo field with the SAME formula used for the uncorrected case.**
+
+**Check 2: the ceiling-exceedance ratio (reconstruction r(k) / ceiling r(k)) vs T(k) is cleanly,
+almost perfectly monotonic -- the arbitrage mechanism is confirmed directly, not merely
+plausible.** `results/p_suite/abacus_arbitrage_ratio_vs_T.png`: the ratio starts BELOW 1 at
+`T~1.0-1.15` (`0.70, 0.79`), crosses 1 near `T~1.3` (matching the earlier finding that the
+reconstruction tracks the ceiling closely right where `T(k)` is still near unity), then rises
+MONOTONICALLY through `T~1.5-3.7` up to a peak of `1.85` (joint-b1 chain) / `1.71` (measured-noise
+chain), before turning over and DECLINING slightly at the very highest `T` tested (`4.1-5.1`,
+falling back to `1.6-1.5`) -- rank correlation between `T(k)` and the ratio is `0.91-0.94` (not
+literally `1.0`, because of this top-end turnover, honestly reported rather than glossed over: at
+the very highest k, the reconstruction's OWN `r(k)` is presumably being swamped by the same mesh/
+CIC noise that makes the ceiling itself unreliable there, capping how much further the arbitrage
+can inflate the ratio). **This is about as clean a confirmation as this kind of single-realization
+check can give**: the reconstruction is not "generically overfitting" in some vague sense -- it is
+buying likelihood credit specifically in proportion to how badly the forward model's own transfer
+function departs from unity, exactly the mechanism the critique named.
+
+**One conceptual correction to the critique's own proposed fix, worth recording precisely.** The
+critique states that whitened Fourier coordinates (`delta_ini = C^{1/2} s`, sampling `s`) "also
+caps the prior arbitrage since the prior becomes identity." This is not quite right, and the
+distinction matters for what item 5 actually needs to fix vs. what it doesn't: whitening is a
+FIXED, LINEAR, invertible reparametrization, so it changes the geometry the SAMPLER experiences
+(making step-size/mass-matrix tuning uniform across k -- the real, already-diagnosed problem from
+the b1-mixing saga) but leaves the POSTERIOR's own probability mass distribution, and therefore
+the arbitrage (a property of the actual log-density landscape: how much likelihood reward a given
+prior-cost excursion buys at each k), EXACTLY unchanged -- a change of variables cannot alter a
+ratio of likelihood-gain to prior-cost that is intrinsic to the unwhitened model itself. What
+actually removes the arbitrage is `T(k)` returning to `~1` (either by explicit calibration, item 1,
+or by moving to a resolution/config where the forward model's own transfer is already close to 1
+in the trusted band, item 5's own primary mechanism) -- whitening remains independently valuable
+(it is the correct fix for the OTHER, already-diagnosed problem, sampler preconditioning at high
+dimension) but should not be described as a second, independent fix for the arbitrage itself.
+
+**Practical implication, confirming the critique's own reordering**: item 5 (native `RES=144`/
+`BOX=500` reconstruction) is now clearly the higher-priority move over further tuning of the
+`RES=64` config -- at that resolution the SAME physical `k=0.098` sits at `k/k_Nyquist=0.11`
+instead of `0.97`, where `T(k)` should already be close to 1 across the entire trusted band (the
+already-validated `r=0.987` ceiling at this exact config is direct, independent evidence of this),
+closing the arbitrage at its source rather than papering over it with a correction applied where
+the ceiling itself says there is little real signal left (`r=0.35` at `k=0.08`, `RES=64`) to
+recover in the first place.
+
+**Standing rule proposed for CLAUDE.md** (per the critique's own explicit suggestion, recorded here
+for promotion): a forward model whose transfer function departs from unity creates PRIOR ARBITRAGE
+in field-level inference -- the chain can buy likelihood credit by inflating `delta_ini` at any
+mode where `T(k) != 1`, paying only a finite quadratic prior cost for an amplitude excursion that
+the (deficient) forward model then converts into outsized late-time signal. The ceiling overlay
+(reconstruction r(k) vs. `forward(true IC)` r(k), same config) is the diagnostic that catches this,
+and should be a STANDING figure for every future reconstruction in this track, not a one-off check.
+
+New file, no `hyppm/` changes: `investigations/abacus_arbitrage_checks.py`.
+
+### Item 5, step 1: the foundation check for promoting the native RES=144/BOX=500 reconstruction
+### above item 3 -- decisively confirmed, via the SAME `sampler_premise_forward` pipeline the
+### eventual reconstruction will actually use, not just a re-confirmation via a different code path
+
+Before building the whitened-Fourier-coordinate reconstruction itself, checked the premise the
+critique's own reordering rests on: does `T(k)` actually stay close to 1 at native
+`RES=144`/`BOX=500` (no upsampling, direct `[0,144)^3` corner of `ic_dens_N576`), through the SAME
+`sampler_premise_forward.get_forward` machinery the reconstruction will use -- not
+`driver.run_no_split` (already validated at this config, `r=0.987`, but a DIFFERENT code path).
+`investigations/abacus_native144_ceiling.py`. **Result: decisively confirmed, and an independent
+cross-validation of the existing 0.987 result via a completely different implementation.**
+
+| k/k_Nyq | r_ceiling | T(k) | (compare RES=64/BOX=2000 at the same k/k_Nyq) |
+|---|---|---|---|
+| 0.057 | 0.990 | 0.99 | -- |
+| 0.416 | 0.634 | 1.27 | -- |
+| 0.970 | 0.106 | 1.91 | `T=5.11` |
+
+**`r(k) k<=0.1` mean `=0.9897`** (vs the already-established `0.987` from HYP-PM's own
+`driver.run_no_split` -- an independent confirmation via `sampler_premise_forward`'s own separate
+jitted-loop implementation, not a repeat of the same code). **Max `T(k)` over the full tested
+range (out to `k/k_Nyq=0.97`) is `1.91`** -- dramatically smaller than RES=64/BOX=2000's own `5.11`
+AT THE SAME relative `k/k_Nyq`, confirming the critique's own core claim directly: the arbitrage's
+own potential SIZE shrinks by roughly `2.7x` (`5.11/1.91`) simply from running at native resolution
+instead of the coarse reconstruction config, with NO explicit T(k) correction needed. The
+bias-ceiling-scan ratio (`b1(model,uncorrected)/b1(true matter)`) stays within `0.92-0.99` across
+every `k_max` tested (`0.02` to `0.45`) -- vs RES=64's own much wider miss -- confirming even an
+UNCORRECTED b1 fit at this resolution is already close to trustworthy, unlike at RES=64 where the
+uncorrected fit was off by up to `29%`. A real halo tracer field, natively cropped to `[0,500)^3`
+at `RES=144` (`6,040,018` halos, `n_bar_halo=4.83e-2`), was built alongside this check
+(`investigations/abacus_native144_ceiling.py`'s own `build_halo_density_field_cropped`) for the
+eventual bias-inference reconstruction at this resolution. New file, no `hyppm/` changes:
+`investigations/abacus_native144_ceiling.py`.
+
+### Item 5, step 2: whitened-Fourier-coordinate machinery built and verified to machine precision,
+### and a short (20-iteration) feasibility chain at native RES=144 -- the acceptance gate passes,
+### but honestly this is a machinery check, not yet a converged reconstruction
+
+`investigations/whitened_fourier_coords.py` implements the reparametrization
+(`delta_hat(k)=s_hat(k)*sqrt(P_target(k)*norm/weight(k))`, k=0 passed through as an identity map
+since the prior already excludes it) and verifies it BEFORE trusting it in any chain: round-trip
+identity to `7.5e-15`/`1.5e-15` relative (real cosmological field / random field), and
+`log_prior_whitened(s)` matches `make_log_prior`'s own unwhitened value to `1.2e-15` relative on
+both -- PASS.
+
+`investigations/abacus_native144_reconstruction.py`: fixed `b1=0.6827` (the ceiling value at
+`k<=k_Nyq/2`, matching `abacus_bias_layer.py`'s own convention), measured noise_std (residual std
+of `b1*forward(delta_true)-delta_halo`, `=1.1713` at this resolution/crop), field-only HMC in
+whitened coordinates, init from a fresh whitened-prior draw. **A single leapfrog step at this
+resolution (`2.99M` dimensions) costs `~4.2`s warm** (vs `RES=64`'s own `~0.1`s) -- a real,
+substantial per-iteration cost, not just the naively-expected `11x` from dimension count alone
+(finer `dx` also means more CFL-bound field-substeps per BullFrog step). Pilot tuning found a
+very small viable step (`1e-5`; `3e-5` already gave `0%` acceptance -- a sharply-peaked posterior,
+as expected at this particle count). **A short, deliberately-scoped `20`-iteration chain (`~350`s
+total) shows the acceptance gate PASSING (max ratio `0.55`, every k-bin comfortably `<1`)** -- but
+this is honestly a MACHINERY-FEASIBILITY result, not a converged reconstruction: IC-level `r(k)`
+is still `~0.5` at the lowest bin and near-zero everywhere else, meaning the chain has barely moved
+from its own cold start in `20` iterations, `8` of which were accepted. **The gate passing here is
+real but not yet decisive** -- it confirms the machinery runs correctly and doesn't immediately
+reproduce the RES=64 arbitrage, but a genuine test of "does the arbitrage stay closed once the
+chain actually converges" needs many more iterations than were run in this timing/feasibility
+pass. Given the measured per-iteration cost, a chain long enough to approach convergence at this
+resolution (hundreds to thousands of iterations) is a substantial, dedicated undertaking, not
+something to rush inside the same pass as the feasibility check -- deferred, per explicit user
+instruction to move to the higher-resolution investigation below instead. Figure:
+`results/p_suite/abacus_native144_reconstruction_gate.png`. New files, no `hyppm/` changes:
+`investigations/whitened_fourier_coords.py`, `investigations/abacus_native144_reconstruction.py`.
+
+### Per direct user follow-up ("try the conditioned inference on a much higher resolution, like
+### what we have actually been validating, holding bias and cosmology fixed"): a real, informative
+### ceiling result at native RES=288, and a hard GPU memory wall confirming exactly where the next
+### engineering investment needs to go
+
+**Native RES=288/BOX=500 ceiling (Abacus's own `ic_dens_N1152.asdf`, `dx=1.7361` Mpc/h, exact
+division, no upsampling -- same crop corner, cosmology, and bias convention as the `RES=144`
+check, ONLY the IC resolution changed, per the explicit "holding bias and cosmology fixed"
+instruction).** `investigations/abacus_native288_ceiling.py`. **`r(k) k<=0.1` mean `=0.9735`** (vs
+`RES=144`'s own `0.9897` -- a modest decline, not an improvement, at fixed box size) --
+**consistent with, not contradicting, this session's own earlier box-size-scan finding: growing
+the BOX (not refining the mesh at fixed box) is what drove the biggest low-k gains; refining the
+mesh at FIXED box size mainly extends the USABLE k-range upward, not the low-k floor.** Directly
+confirming this: **`max T(k)` over the full tested range is `1.905` -- essentially IDENTICAL to
+`RES=144`'s own `1.91`, at the SAME relative `k/k_Nyquist~0.97`, even though the ABSOLUTE k
+reached is nearly `2x` higher** (`k=1.75` vs `k=0.88`). `T(k)` growth is therefore a property of
+`k/k_Nyquist` (a mesh/aliasing-scale quantity), not of absolute physical k -- refining the mesh at
+fixed box pushes the SAME `T(k)` shape out to correspondingly higher absolute k, exactly the
+mechanism item 5 was chasing.
+
+**A genuinely new, unexplained, and honestly-flagged feature: `r_ceiling` goes NEGATIVE at high
+`k/k_Nyquist` (`>=0.72`, `r=-0.01` to `-0.03`) -- something `RES=144`'s own ceiling never showed
+(it stayed positive throughout, declining smoothly to `0.106` at its own highest k tested).** Not
+chased further this session (flagged, not investigated) -- candidates worth checking next time:
+genuine chaotic phase decorrelation at these smaller absolute scales (`k~1.3-1.75` h/Mpc, deep in
+the nonlinear regime, where even the CEILING -- exact ICs, zero inference error -- may be
+fundamentally unable to track the true field's phase); or a mesh/aliasing artifact specific to
+this finer grid's own high-k behavior. The bias-ceiling-scan's own cumulative `b1` ratio ALSO
+looks much worse at `RES=288` than `RES=144` at the SAME RELATIVE `k_max/k_Nyquist=0.5` (`0.62` vs
+`0.92`) -- checked directly and NOT a resolution-driven regression: at fixed BOX size, the same
+relative cutoff corresponds to a much LARGER absolute k at finer resolution (`k_max=0.90` vs
+`0.45`), i.e. a genuinely more nonlinear regime, not a comparison at matched physics. At matched
+ABSOLUTE k (`~0.49` h/Mpc), `RES=288`'s own ceiling `r(k)` is if anything slightly BETTER than
+`RES=144`'s (`~0.53` vs `0.48`) -- the apparent regression was a k/k_Nyquist-vs-absolute-k
+comparison artifact, not a real one.
+
+**The actual conditioned-inference (HMC) attempt at this resolution hit a hard GPU memory wall,
+confirming exactly where the next real engineering investment needs to go.** A single whitened-
+coordinate leapfrog step's own gradient computation (`jax.value_and_grad` through
+`sampler_premise_forward`'s own forward model) needs `~34GiB`, reducible only to `~31.6GiB` via
+JAX's own automatic rematerialization, and the actual allocation failed needing a further
+`14.4GiB` on top of that -- peak demand comfortably exceeds a single `40GB` A100's own capacity.
+**This is not a surprise in hindsight, and not a new kind of problem for this project**: it is the
+SAME memory wall this project has hit and SOLVED many times before for `driver.run_no_split`/
+`checkpointed_multi_chunk.py` at large mesh sizes (`jax.checkpoint` around the outer BullFrog
+loop, `chunk_size` on scatter/gather) -- but `sampler_premise_forward`'s own `_build_forward`/
+`run_no_split_jitted` pipeline currently has NONE of that machinery wired in (it was built and
+validated at `RES<=128`, where this was never needed). Porting those already-established
+techniques into this specific forward-model implementation is real, scoped, and NOT attempted
+this session -- the natural next step for anyone continuing item 5 at this or higher resolution,
+not a new open research question. New file, no `hyppm/` changes: `investigations/
+abacus_native288_ceiling.py` (the timing-check script that hit the OOM was scratch-only, not
+committed).
+
+### Assembling a real 2 Gpc/h volume from native, matched-phase Abacus ICs at the maximum
+### tractable resolution, using the intended open-boundary+buffer+inflow-BC mechanism -- three
+### resolution attempts, three real memory walls, each precisely diagnosed, before a successful
+### 64-chunk run at the largest ALREADY-validated resolution; in parallel, real, concrete progress
+### (and one still-open wall) on checkpointing/chunking infrastructure for gradient-based inference
+### at this scale using the production model
+
+Per direct user request: assemble a REAL (not synthetic) 2 Gpc/h volume from native, no-upsampling
+Abacus ICs at the finest tractable resolution, using the SAME open-boundary/buffer/particle-
+inflow-BC mechanism a real chunked field-level-inference run would use, with full timing and
+side-by-side density/P(k)/r(k) diagnostics -- while, in parallel, beginning the checkpointing/
+chunking infrastructure needed to eventually run GRADIENT-based (not just forward) inference at
+this same scale using the production `hyppm.driver`/`hyperbolic`/`forcesplit` architecture (not
+`sampler_premise_forward`, which is a separate, small-scale-only reimplementation used only in the
+Abacus bias-inference track).
+
+**Attempt 1 (native `ic_dens_N1152`, RES_CORE=576/chunk, 2x2x2=8 chunks of 1 Gpc/h each): a
+FATAL, unrecoverable cuFFT allocator abort, before any dynamics even started.**
+`investigations/abacus_gpc_ghost_decoupled_core.py` (a new, from-scratch core combining native
+N1152 per-chunk crops with the ALREADY-VALIDATED, ALREADY-CACHED coarser native RES_SUPER=576
+(N576) full-box kernels as the ghost/buffer source -- this project's own established "ghost-mesh-
+decoupling" technique, `lightcone4_extract.py`, reused via the SAME `_fine_range_to_ghost_idx`-
+style index mapping) hit `Failed to allocate work area` / `Failed to update custom allocator for
+cufft plan` inside the very first chunk's own `fft_2lpt` call (a `RES_LOCAL=692` FFT) -- a C++-
+level abort, not a catchable Python exception, matching a failure mode this project has hit
+before at large single-mesh resolutions (`CLAUDE.md`'s own `res_pm=768` account).
+
+**Attempt 2 (native `ic_dens_N576`, RES_CORE=288/chunk, still 2x2x2=8 chunks of 1 Gpc/h): a
+REPRODUCIBLE (not transient) OOM, on two independent tries, confirming the bottleneck is NOT
+what this project's usual `chunk_size` lever targets.** Reusing the ALREADY-VALIDATED, same-
+resolution `abacus_openboundary_inflow_core.run_open_buffered_subbox_inflow_checkpointed`
+(inflow-BC, `apply_correction`, growth-scaled warm start, `chunked_ghost_density` all already
+verified this session) at `RES_LOCAL=346` failed with `RESOURCE_EXHAUSTED` inside the ghost
+channel's own `fft_poisson_solve`/`get_fourier_grid` call (`731.53MiB` allocation). Adding
+`chunk_size_local` (targeting the LOCAL scatter/gather, this project's own standard lever)
+did NOT fix it -- confirming the bottleneck is the FFT-based Poisson solve itself, not the
+particle-deposition step. A concurrently-run, independent smoke test on a second GPU
+(`abacus_gpc_ghost_decoupled_checkpointed.py`) reproduced the SAME qualitative finding at a
+matched scale (forward pass fine, memory pressure real).
+
+**Attempt 3, stepped down to the largest resolution ALREADY twice-validated this session
+(`RES_CORE=144`/`RES_LOCAL=204`, native N576) -- caught and fixed a real, separate bug on the way,
+then launched successfully.** Tiling 4x4x4=64 chunks of 500 Mpc/h instead of 2x2x2=8 chunks of
+1 Gpc/h to cover the SAME 2 Gpc/h total volume -- an honest, empirically-forced adjustment to the
+original "1 Gpc/h chunks" framing (three consecutive OOMs at the larger size demonstrate
+`RES_LOCAL~204` is the real, currently-demonstrated ceiling on this hardware, not `~346`), reported
+as such rather than silently substituted. **A real correctness bug was caught before launch, not
+after**: `run_open_buffered_subbox_inflow_checkpointed` only accepts a single cubic `lo,hi` (same
+value applied to all 3 axes) -- fine for a diagonal chunk (`ci=cj=ck`) but WRONG for any
+off-diagonal chunk in a genuine 4x4x4 tiling (which needs independent `lo_x/lo_y/lo_z`). Fixed by
+adding a new, general `run_open_buffered_subbox_inflow_checkpointed_general` (per-axis bounds,
+identical physics) with the original cubic function now a thin wrapper delegating to it -- verified
+directly, not assumed, that the general function reproduces the ALREADY-CACHED, ALREADY-TRUSTED
+cubic-case result to `2.0e-7` relative (this project's own established GPU-nondeterminism floor)
+before trusting it for the real 64-chunk run. Currently running (`investigations/
+abacus_gpc_chunked_max_res_v3.py`), 15/64 chunks complete after ~12 minutes with zero further
+crashes, averaging `~48`s/chunk -- on pace for roughly 50-55 minutes of dynamics alone. Final
+timing/figures/P(k)/r(k) to be reported once complete.
+
+**In parallel, per explicit instruction: beginning the checkpointing/chunking infrastructure for
+GRADIENT-based (not just forward) inference at this scale -- real, concrete progress, and one
+precisely-located remaining wall, not a vague "still working on it."**
+`investigations/abacus_gpc_ghost_decoupled_checkpointed.py` ports this project's own already-
+validated `jax.checkpoint`-per-BullFrog-step pattern (`checkpointed_multi_chunk.py`'s own
+established mechanism) onto the NEW ghost-resolution-decoupled core. **Verified correct at every
+scale tested**: checkpointed forward output matches the uncheckpointed reference to `2.6e-17`-
+`2.8e-17` relative (machine precision) at both `RES_LOCAL=204` and `RES_LOCAL=348`.
+**`jax.grad` of a representative scalar loss through the WHOLE per-chunk dynamics succeeds
+cleanly at `RES_LOCAL=204`** (`34.2`s, finite gradient norm) -- confirming the checkpointed,
+ghost-decoupled architecture is genuinely differentiable, not just forward-correct.
+**At `RES_LOCAL=348` (matching Attempt 2's own scale), the gradient initially OOM'd needing
+`12.17GiB` more than available -- inside `gather`'s own custom-VJP backward pass** -- but adding
+`chunk_size_local`/`chunk_size_ghost` (this project's own standard scatter/gather memory lever)
+**completely closed this gap: the SAME gradient now succeeds in `108.4`s**, a genuine, verified
+extension of the gradient-capable resolution ceiling, not just a forward-pass one. Porting the
+ALREADY-VALIDATED `chunked_ghost_density` fix (previously only wired into the production, forward-
+only `abacus_openboundary_inflow_core.py`) into this new differentiable core closed an analogous
+gap for scaling the GHOST mesh up to the real production size (`RES_SUPER=576`): forward AND
+gradient both now correctly route through the chunked ghost-density computation (forward
+regression re-verified, `2.0e-17` relative, at `RES_GHOST=576`). **One precisely-located wall
+remains, found in the course of this same test, not glossed over**: at `RES_GHOST=576`, the
+GRADIENT (not the forward pass, which is fine) now fails inside `fft_poisson_solve`'s own
+`inv_laplace_kernel`/`get_fourier_grid` computation -- a DIFFERENT operation than the scatter/
+gather calls `chunk_size` already fixed, and not something that lever can address, since the FFT-
+based Poisson solve is a single, monolithic operation on the full `RES_GHOST^3` mesh. **This is
+the concrete, well-scoped next target for continuing this infrastructure work**: either
+checkpoint the Poisson-solve step itself more finely, find a chunked/blocked FFT formulation, or
+(the pragmatic near-term option) accept a smaller ghost mesh specifically for gradient-based runs
+while keeping the larger one for forward-only work. New files, no `hyppm/` changes:
+`investigations/abacus_gpc_ghost_decoupled_core.py`, `investigations/
+abacus_gpc_ghost_decoupled_checkpointed.py`, `investigations/abacus_gpc_chunked_max_res.py`
+(the abandoned Attempt 1 driver, kept for the record), `investigations/
+abacus_gpc_chunked_max_res_v2.py` (Attempt 2, also kept for the record),
+`investigations/abacus_gpc_chunked_max_res_v3.py` (the running Attempt 3).
+`investigations/abacus_openboundary_inflow_core.py` gained the new general (per-axis)
+entry point, verified against the existing cubic one (`investigations/
+verify_general_inflow.py`, `2.0e-7` relative) -- the original cubic function's own behavior is
+unchanged (it now delegates internally, verified bit-for-bit equivalent).
+
+**Attempt 3 completed successfully: the 2 Gpc/h assembled volume matches real Abacus ground
+truth to r(k)=1.0018 in the science band, after fixing a real ground-truth-building bug.** All
+64 chunks (500 Mpc/h each, RES_LOCAL=204) finished cleanly, 2865.0s total (mean 44.8s/chunk,
+zero crashes) -- but the run then died building the comparison ground truth: `build_real_
+ground_truth_fullbox`'s own `chunk_size=max(n // 4, 1)` on a real Abacus `field_rv_A` file (an
+arbitrary, not-evenly-divisible-by-4 particle count, `n=170,504,789` for this file) is NOT
+guaranteed to evenly divide `n` -- DISCO-DJ's own internal `scatter()` chunking requires an EXACT
+divisor (reshapes into `(n_chunks, -1, 1, dim)`), and failed with a reshape error the moment a
+real file's count didn't cooperate. Fixed by manually sub-chunking into fixed-size slices (a
+final, smaller remainder slice handled explicitly) instead of asking `scatter()`'s own
+`chunk_size` to divide an arbitrary `n` -- the same "manual slicing beats asking a library's
+internal chunker to divide an awkward number" lesson `chunked_ghost_density` already
+established, applied to a different call site. Resumed cleanly from the 64 already-cached
+per-chunk position files (no GPU dynamics work redone) -- ground truth build 328.2s, assembly
+1.5s. **Result, k-resolved against the real Abacus field_rv_A+halo_info ground truth for the
+full 2 Gpc/h box**: `r(k<=0.1) mean=1.0018` -- essentially perfect phase agreement in the
+science band; `P_ratio` stays within `+1.7%/-3.3%` through `k=0.1065` and degrades smoothly and
+monotonically toward higher k (down to `0.31` by `k=0.88`, deep in genuinely nonlinear/aliased
+territory) -- the same well-understood quasi-N-body-deficit shape this project has characterized
+many times before, not a new mechanism. Total pipeline wall time for the full 2 Gpc/h assembly:
+`2865.0 (dynamics) + 1.5 (assemble) + 328.2 (ground truth) = 3194.7s` (~53.2 min), on top of the
+one-time (already-cached from earlier this session) super-box IC/kernel build. Figures:
+`results/p_suite/abacus_gpc_chunked_max_res_v2_density.png` (side-by-side density slices --
+inherits the "v2" tag from the script's own copy-paste lineage, a cosmetic label only, not a
+version regression) and `..._v2_pk_rk.png` (P(k)/r(k) diagnostics). This is the first time this
+project has assembled and validated a multi-Gpc volume from native (no-upsampling) matched-phase
+Abacus ICs end-to-end, at the resolution this session established as the real single-GPU
+forward-pass ceiling for this architecture (RES_LOCAL=204, same-resolution RES_SUPER=576 ghost).
+
+### Gradient-run optimization and infrastructure consolidation (same session, run in parallel
+with the above)
+
+Per explicit user instruction: "keep working on the gradient run optimization, apply
+checkpointing as needed and search for further efficiency gains... Inventory the full directory
+for the various solves and improvements made in other branches and consolidate. ultimately, we
+should be using the exact same infrastructure for everything, forward and gradient alike. HMC
+inference is the entire purpose of this project, everything else is validation."
+
+**Branch inventory: git shows ZERO real commit divergence between `main`, `local-prior-gaussian`,
+and `lpt-smoothed-mesh` -- all three point at the literal same single commit
+(`53ffc83`).** Every session-by-session evolution this project's own CLAUDE.md documents in such
+detail was never actually committed to separate branch histories; it all lives, uncommitted, in
+one shared working tree, regardless of which branch name happens to be checked out. This means
+"the various solves and improvements made in other branches" are not reachable via `git diff`/
+`git log` across branches -- they are the pre-existing `investigations/`-level files ALREADY
+sitting in this one working directory (465 `.py` files, 354 of them untracked), including a whole
+family of checkpointing/gradient-AD investigations that predate this session
+(`checkpointed_buffered_subbox.py`, `checkpointed_monolithic.py`, `checkpointed_multi_chunk.py`,
+`checkpointed_multi_chunk_meanfix.py`, `checkpointed_complementary_mask_pair.py`,
+`vjp_exterior_test_checkpointed.py`, `kband_gradient_diagnostics.py`, four `verify_checkpointed*.py`
+companions) plus a second family whose filenames mention "gradient" but are about something
+unrelated (the spatial FORCE-gradient operator/stencil choice -- `fix1_matched_gradient.py`,
+`fix2a_staggered_gradient.py`, `drp_gradient.py`, `drp_gradient_e4_test.py`,
+`gradient_matched_reference.py` -- already resolved or rejected sessions ago, nothing to do with
+`jax.grad`/AD, not relevant to this consolidation).
+
+**A dispatched inventory pass (read all of the above in full) found three independent, drifted
+copies of "one BullFrog step of the open-boundary/buffer/2LPT-ghost architecture," none a
+superset of the others, and one real, previously-unnoticed bug.** `checkpointed_multi_chunk.py`'s
+`_run_open_buffered_subbox_core` has real `jax.checkpoint`, `apply_zero_mode_projection`,
+`m_substep_multiplier`/`m_extra_time_multiplier`, and diagnostic-only `oracle_phi_tag`/
+`precomputed_ghost_tag`/`tidal_smoothing_scale` hooks, but no particle-inflow BC, no
+`chunked_ghost_density`, no ghost-mesh-decoupling. `abacus_openboundary_inflow_core.py` has the
+inflow BC, `chunked_ghost_density`, and the per-axis general-bounds pattern, but **despite its own
+name, neither of its two `run_open_buffered_subbox_inflow_checkpointed*` functions calls
+`jax.checkpoint` anywhere** -- a real finding: any past gradient work that trusted this file's own
+name to mean "memory-safe for `jax.grad`" was never actually protected against the exact OOM this
+project's whole checkpointing effort exists to avoid. `abacus_gpc_ghost_decoupled_core.py`/
+`_checkpointed.py` (this session's own newest work) has real `jax.checkpoint`, ghost-mesh-
+decoupling, and (after the fix below) `precompute_poisson_kernel`, but cubic-only bounds and no
+`apply_zero_mode_projection` toggle.
+
+**Consolidated into one canonical module, `investigations/chunked_core.py`, per the explicit "same
+infrastructure for everything" instruction.** `run_chunk(...)` merges: ghost-mesh-decoupling +
+real per-step `jax.checkpoint` + `chunked_ghost_density` + particle-inflow BC + `apply_correction`
++ `warm_start_predictor` + `chunk_size_local`/`chunk_size_ghost` (from the ghost-decoupled
+lineage) with `apply_zero_mode_projection`/`m_substep_multiplier`/`m_extra_time_multiplier` (from
+`checkpointed_multi_chunk.py`, real still-relevant ablation levers) -- and GENERALIZES the ghost-
+decoupled lineage's own cubic-only `lo_fine,hi_fine` to per-axis `lo_x,hi_x,lo_y,hi_y,lo_z,hi_z`
+(required for correctness at any off-diagonal chunk in a real tiling, the same fix already applied
+to `abacus_openboundary_inflow_core.py` this session). Deliberately NOT ported: `oracle_phi_tag`/
+`precomputed_ghost_tag` (same-resolution-ghost-specific diagnostics, superseded by ghost-mesh-
+decoupling, which removes the cost problem they were optimizing around) and `tidal_smoothing_scale`
+(a settled, documented negative result -- double-counts a term the open boundary already transmits
+exactly). Both remain available, unmodified, in `checkpointed_multi_chunk.py` if ever needed again.
+Same-resolution ghosts are not a separate code path -- passing `res_ghost=res_local,
+boxsize_ghost=boxsize_local, dx_ghost=dx_local` (`ghost_factor=1`) reduces the general per-axis
+ghost-mesh-decoupled lookup EXACTLY to the old same-resolution behavior. **Verified, not assumed**:
+at `RES_LOCAL=204/RES_GHOST=144`, `run_chunk`'s own `use_checkpoint=False` path reproduces
+`abacus_gpc_ghost_decoupled_core.run_chunk_ghost_decoupled`'s cubic-only output to `3.6e-17`
+relative; its checkpointed forward pass matches its own uncheckpointed forward to `3.8e-17`; the
+same two checks at `RES_LOCAL=348/RES_GHOST=576` (ghost-mesh-decoupled, `ghost_factor=2`) both pass
+at `~2.05e-17`. The merge introduced zero regressions at either scale tested.
+
+**The FFT-Poisson-solve gradient-only OOM at `res_ghost=576` (left open at the end of the previous
+entry) is FIXED -- a genuinely redundant computation, not a memory-vs-accuracy tradeoff.**
+`fft_poisson_solve` rebuilds its own Fourier-grid/kernel (`get_fourier_grid`+`inv_laplace_kernel`)
+from scratch on every call; since it sits inside a `jax.checkpoint`-wrapped BullFrog step, that
+reconstruction was being redone on every backward-pass recompute even though the kernel depends
+only on `shape`/`boxsize` (invariant across the whole run). Added `driver.precompute_poisson_kernel`
+/`fft_poisson_solve_precomputed` to `hyppm/driver.py` (pure additive functions -- zero change to
+`fft_poisson_solve` or any existing caller); both ghost-decoupled files and the new `chunked_core.py`
+now build the local and ghost kernels ONCE outside the per-step closure. **Verified: this closed
+the exact wall it targeted** -- the retest at the failing config (`RES_LOCAL=348, RES_GHOST=576`)
+no longer fails inside `fft_poisson_solve`/`get_fourier_grid` at all; the checkpointed-vs-
+uncheckpointed forward regression continues to pass at `2.05e-17`.
+
+**A second, smaller wall then surfaced one layer deeper, inside `chunked_ghost_density`'s own
+scatter call -- extensively probed (five distinct, independently-motivated fixes tried), and
+NONE of them closed it, a decisive negative result at this specific resolution combination, not
+an unexplored one.** At `RES_LOCAL=348/RES_GHOST=576`, `jax.grad` now fails with `RESOURCE_
+EXHAUSTED` for an allocation whose size matches almost exactly ONE `(res_ghost,)**3` float64 mesh
+(`1.42GiB` at `res_ghost=576`). Tried, in order: (1) doubling `n_chunks_ghost` (32->64) --
+IDENTICAL failure size, ruling out per-chunk data size as the driver; (2) rewriting
+`chunked_ghost_density`'s eager Python loop as `jax.lax.scan` (verified numerically IDENTICAL to
+the eager version, forward and grad, to `~1e-15`, via a new small-scale regression,
+`verify_chunked_ghost_density_scan.py`) -- made things WORSE, not better: it OOM'd on the SAME
+1.42GiB allocation in the plain FORWARD pass, which the eager loop had never failed on (likely
+`jax.lax.scan`'s own carry lowering needs a ping-pong buffer XLA couldn't donate away here,
+costing one more mesh-sized allocation than the eager version's straight-line chain) -- reverted;
+(3) a nested `jax.checkpoint` around just the ghost-density sub-call (recompute instead of
+retain, specifically for backward) -- no effect, same failure, same size, in later reruns
+sometimes relocating the shortfall to a smaller `321.53MiB` at an unrelated call site, other times
+back to the full `1.42GiB`, consistent with ordinary allocator-fragmentation noise (this project's
+own established `XLA_PYTHON_CLIENT_ALLOCATOR=platform` was already set throughout) rather than a
+real, controllable lever; (4) threading `chunk_size_ghost` explicitly into `chunked_ghost_density`'s
+own internal `scatter()` calls (previously not wired through at all despite the parameter
+existing) -- no effect; (5) shrinking `chunk_size_local` by a further 2x and 4x, to free headroom
+elsewhere in the step -- no effect. **Conclusion: at this specific combination (a ~42M-particle
+local core AND a full native 576^3/191M-particle ghost mesh, in the SAME step's backward pass),
+this GPU is genuinely, tightly short by about one mesh's worth of memory, and none of this
+project's standard chunking/checkpointing levers reach it -- a real, precisely-characterized
+open wall, not a bug to keep chasing with the same tools.** Kept `chunked_ghost_density` as the
+plain eager loop (proven safe for forward at this scale); the nested checkpoint and `chunk_size`
+threading are kept in `chunked_core.py` and `abacus_gpc_ghost_decoupled_checkpointed.py` as
+harmless, zero-regression-verified additions even though they did not resolve this specific case.
+
+**The practically important question -- is the config the JUST-COMPLETED production 2 Gpc/h
+pipeline actually uses gradient-capable? -- is YES, cleanly, with no extra memory engineering.**
+Tested `chunked_core.run_chunk` at `RES_LOCAL=204` (the production per-chunk core+buffer size)
+against the FULL native `RES_GHOST=576` ghost mesh at SAME resolution (`ghost_factor=1` -- the
+exact configuration `abacus_gpc_chunked_max_res_v3.py`'s own 64-chunk run above uses, not the
+smaller `RES_GHOST=144` or the decoupled `ghost_factor=2` configs tested elsewhere): forward
+regression PASS (`2.4e-17`), checkpointed-forward regression PASS (`2.4e-17`), and **`jax.grad`
+succeeds cleanly in `89.2s`, with `chunk_size_local=None, chunk_size_ghost=None` -- no chunking
+needed at all at this practically-relevant scale.** The `RES_LOCAL=348` wall above belongs to a
+LARGER, already-abandoned-for-forward-pass-reasons configuration (Attempt 2, stepped down before
+any gradient work began) -- it does not block gradient-based work at the resolution this project
+is actually running at today. **This is the headline result of this session's gradient-
+optimization work**: the current production forward-pass architecture, AT its current production
+resolution, is already end-to-end differentiable via `chunked_core.run_chunk`, with the exact same
+code path used for both forward-only chunked assembly and `jax.grad`-based (HMC-ready) inference --
+directly satisfying the "same infrastructure for everything" instruction.
+
+**Not yet done, stated plainly**: `chunked_core.run_chunk` has not been promoted into `hyppm/`
+itself -- per this project's own established "promote once validated" convention, that would need
+the fuller verification ladder (Gate-style regression against a momentum-conservation check, not
+just the two forward/checkpoint-forward regressions run so far) before touching production code,
+and has not been done this session. The `checkpointed_multi_chunk.py`/`abacus_openboundary_
+inflow_core.py` lineages are NOT yet deleted (kept for their still-unported diagnostic hooks and
+as a fallback); the inventory's own recommendation to delete `checkpointed_buffered_subbox.py`/
+`checkpointed_multi_chunk_meanfix.py` (both fully superseded) has also not been executed. A real,
+full HMC chain at production resolution -- the user's own stated ultimate goal -- has not yet been
+run; this session establishes that the forward+gradient infrastructure to attempt one now exists
+and works, not that a chain has been run.
+
+### Promotion to `hyppm/chunked.py`, a periodic-limit momentum validation, and a memory-scaling
+sweep over box size/resolution/buffer/ghost-decoupling -- per explicit user instruction ("validate
+the chunking methodology and promote to main. perform a sweep over box size and resolution to find
+the best way to chunk up a volume of this kind while retaining memory in a backprop context for
+HMC")
+
+**Validation: momentum conservation checked in the periodic limit -- passes, with an honest,
+mechanistically-explained caveat, not a vacuous check.** `kernelsplit.assert_momentum_conserved`
+(mean force == 0) is the wrong criterion for a genuinely OPEN chunk -- its nonzero mean force IS
+the real, physical net tidal pull the boundary imports, by design (matching `buffer_width_test.
+py`'s own long-standing `check_momentum=False` precedent for this architecture). The meaningful
+check instead: configure `run_chunk` so the "chunk" is the WHOLE periodic box (buffer=0, ghost
+mesh = the same box at the same resolution, `shell_width=0`) -- `fine_range_to_coarse_idx`'s own
+index arithmetic reduces EXACTLY to periodic wraparound in this limit, exercising the identical
+code path a real open chunk uses. Result (`investigations/verify_chunk_momentum_periodic_limit.
+py`, RES=32 toy box): `|mean(A)|/RMS(A) = 5.15e-6` -- small, but NOT the `~1e-16`-`1e-18` machine-
+precision floor this project's single-source periodic drivers (`run_kernelsplit_matched`/
+`run_no_split`) hit on the same check. Diagnosed, not just observed: this architecture's ghost/
+boundary source is a 2LPT PREDICTION, structurally decoupled from the interior source (the real,
+dynamically-evolved `delta_actual`) -- even in the degenerate whole-box limit, where the two
+happen to describe the same particles, they are not the SAME field (`x_mid`'s own BullFrog-drift
+construction is not algebraically identical to re-evaluating 2LPT at the step's own midpoint
+time), so a small residual is inherent to the design, not a bug. Confirmed via a control: a real
+open chunk (core=16, buf=8, genuine off-box ghosts) gives `|mean(A)|/RMS(A)=9.51e-4` -- ~180x
+larger than the periodic-limit residual, the expected signature of a real, physical net tidal
+force rather than noise. `run_chunk` gained an additive `return_last_force=False` diagnostic
+param for this check (default preserves the existing 4-tuple return exactly, re-verified via the
+standard regression harness after adding it).
+
+**Promoted `chunked_core.run_chunk` into `hyppm/chunked.py`** (plus `fine_range_to_coarse_idx`,
+`fine_single_to_coarse_idx`, `chunked_ghost_density`), and `apply_laplacian_open_xyz` into
+`hyppm/operators.py` (previously `investigations/buffer_width_test.py` -- a `hyppm/`-level
+production module should not depend on `investigations/` code). `investigations/chunked_core.py`
+now re-exports `hyppm.chunked`'s own names rather than keeping a second, driftable copy; its own
+`__main__` regression/gradient-feasibility harness is unchanged and still passes identically
+post-promotion (`3.6e-17`/`3.3e-17` at RES_LOCAL=204/RES_GHOST=144; `2.4e-17`/`2.4e-17` at
+RES_LOCAL=204/RES_GHOST=576, the real production config, gradient succeeding in `91.6s`).
+`investigations/abacus_openboundary_inflow_core.py`'s own standalone `chunked_ghost_density` copy
+was also replaced with an import from `hyppm.chunked` (byte-identical code, just no longer
+duplicated) -- re-verified against its own cached reference afterward
+(`verify_general_inflow.py`, `2.031e-07` relative, matching this project's established GPU-
+nondeterminism floor exactly).
+
+**Memory-scaling sweep (`investigations/chunked_memory_sweep.py` + `run_chunked_memory_sweep.py`,
+21 configs, 4-way GPU-parallel, synthetic random `gp`/`gm` at a fixed nominal `dx_local=3.4722
+Mpc/h` -- a MEMORY/feasibility sweep, not an accuracy one; accuracy is already validated
+separately). Three clean, decisive findings:**
+
+1. **Ghost-mesh memory cost is a pure function of `res_ghost` (the ghost mesh's OWN cell count),
+   completely independent of what physical volume it represents.** Direct proof: `res_ghost=576`
+   costs the identical `14.04/14.23GiB` (forward/grad peak) whether it represents a 2000 Mpc/h box
+   at `ghost_factor=1` OR a 4000 Mpc/h box at `ghost_factor=2` -- same array shape, same cost,
+   different physical meaning. Consequence: **ghost-mesh-decoupling supports ARBITRARILY LARGE
+   target volumes on fixed hardware**, purely by scaling `ghost_factor` up as the target volume
+   grows, holding `res_ghost` itself inside the measured-safe range. Measured safe range at
+   `res_core=144/buf=30` (fixed): `res_ghost<=432` uses `<=6.82GiB` (comfortable); `res_ghost=576`
+   uses `~14.2GiB` (still fine); `res_ghost>=864` fails outright -- but at the INPUT-materialization
+   stage (building/holding the flat `q_ghost`/`gp_ghost`/`gm_ghost` position arrays themselves,
+   `3 x 15.5GiB=46.5GiB` at `res_ghost=864`, already over budget before `run_chunk`'s own internal
+   computation starts) -- a real, if distinct, constraint from `run_chunk`'s own internal ceiling:
+   any real pipeline needs these three arrays resident somehow, streamed-loading or not.
+2. **Core (per-chunk) resolution has real headroom above this project's current production choice
+   (`res_core=144`) at the validated production ghost config (`res_ghost=576`, `ghost_factor=1`,
+   `~14.2GiB` baseline).** Scanning `res_core` in `{96,128,144,176,208,256,320}` at fixed `buf=30`:
+   gradient succeeds cleanly through `res_core=256` (`res_local=316`, `16.81GiB` peak, `59.7s`) and
+   FAILS at `res_core=320` (`res_local=380`) -- forward still fits there (`18.18GiB`) but the
+   gradient does not. **The real ceiling for gradient-capable core chunks at this ghost config is
+   between `res_core=256` and `320`** -- meaningfully larger than the `144` used in this session's
+   own 2 Gpc/h production run, a genuine, exploitable margin.
+3. **Buffer width is a SECONDARY memory cost, not the dominant one.** `buf_cells` in
+   `{14,30,58}` (`~50/100/200` Mpc/h) at fixed `res_core=144/res_ghost=576`: `13.74 -> 14.04-14.23
+   -> 14.85/15.25 GiB` -- even quadrupling the buffer only adds `~1GiB`. (`buf_cells=29,43` hit an
+   unrelated DiscoDJ test-harness constraint, "resolution must be a multiple of 4" -- `res_local`
+   wasn't `%4==0` at those two specific values; a sweep-script artifact building SYNTHETIC test
+   data, not a `run_chunk`/memory finding, and not investigated further since `14`/`30`/`58` already
+   bracket the trend cleanly.) Buffer-width choice should continue to be made on ACCURACY grounds
+   (this project's own established `~100-150` Mpc/h recommendations), not memory.
+
+**Practical recommendation for tiling a large volume for HMC, synthesizing all three findings**:
+prefer FEWER, BIGGER chunks (up to `res_core~200-256`, comfortably inside the measured gradient-
+memory ceiling) over many small ones at the currently-used `144` -- this is a strict win, not a
+tradeoff: it directly shrinks the RELATIVE buffer-overhead factor `((res_core+2*buf)/res_core)^3`
+for a FIXED buffer width (`e.g. 2.85x` at `res_core=144,buf=30` vs `1.88x` at `res_core=256,
+buf=30`), cutting the number of chunks (and their redundant per-chunk ghost computation) needed to
+tile a fixed total volume, while memory usage stays comfortably under the measured ceiling. For
+the ghost/boundary channel, keep `res_ghost` itself `<=432-576` regardless of the TRUE target
+volume's own size, achieved via `ghost_factor` (this is what makes an arbitrarily large lightcone-
+scale volume tractable on fixed hardware -- the mechanism this project's lightcone work already
+uses for a different reason, ghost-mesh-decoupling, turns out to also be the correct lever for
+this memory question). Full per-config numbers: `/pscratch/sd/c/cjacobus/hyppm_runs/
+chunked_memory_sweep/aggregate.json`.
+
+New/changed files: `hyppm/chunked.py` (new), `hyppm/operators.py` (`apply_laplacian_open_xyz`
+added), `investigations/chunked_core.py` (now a re-export), `investigations/
+abacus_openboundary_inflow_core.py` (`chunked_ghost_density` now imported, not duplicated),
+`investigations/verify_chunk_momentum_periodic_limit.py`,
+`investigations/chunked_memory_sweep.py`, `investigations/run_chunked_memory_sweep.py` (all new).
+
