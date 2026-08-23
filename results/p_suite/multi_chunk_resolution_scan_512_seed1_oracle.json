@@ -1,0 +1,19 @@
+{
+  "tag": "512_seed1_oracle",
+  "res_super": 512,
+  "boxsize_super": 1000.0,
+  "dx": 1.953125,
+  "res_sub_core": 256,
+  "buf_cells": 51,
+  "near_seam_cells": 12,
+  "interior_margin_cells": 80,
+  "rel_rms": 0.3619726854541727,
+  "max_1mr_science_band": 0.005232460645517745,
+  "max_ampdev_science_band": 0.09076533736239156,
+  "rms_near_seam": 1.024764758111476,
+  "rms_deep_interior": 1.3190304734006322,
+  "rms_overall": 1.0854321881885813,
+  "seam_ratio": 0.7769075686852778,
+  "even_odd_power_ratio": 0.40518131612252756,
+  "wall_time_s": 338.14468717575073
+}

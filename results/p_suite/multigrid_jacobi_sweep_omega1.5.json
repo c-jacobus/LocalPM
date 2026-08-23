@@ -1,0 +1,41 @@
+{
+  "tau_fine": 0.025132741228718346,
+  "rows": [
+    {
+      "omega": 1.5,
+      "k_coarse": 10,
+      "max_1mr": 1.0632342862525181,
+      "max_pdev": 0.9967827619614964
+    },
+    {
+      "omega": 1.5,
+      "k_coarse": 30,
+      "max_1mr": NaN,
+      "max_pdev": NaN
+    },
+    {
+      "omega": 1.5,
+      "k_coarse": 100,
+      "max_1mr": NaN,
+      "max_pdev": NaN
+    },
+    {
+      "omega": 1.5,
+      "k_coarse": 300,
+      "max_1mr": NaN,
+      "max_pdev": NaN
+    },
+    {
+      "omega": 1.5,
+      "k_coarse": 1000,
+      "max_1mr": NaN,
+      "max_pdev": NaN
+    },
+    {
+      "omega": 1.5,
+      "k_coarse": 3000,
+      "max_1mr": NaN,
+      "max_pdev": NaN
+    }
+  ]
+}

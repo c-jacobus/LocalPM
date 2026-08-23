@@ -1,0 +1,19 @@
+{
+  "order": "2lpt",
+  "n_steps": 6,
+  "seed": 0,
+  "min_J": -0.0609912827397176,
+  "n_negative_cells": 308,
+  "Jm13_percentiles": {
+    "1": NaN,
+    "5": NaN,
+    "25": NaN,
+    "50": NaN,
+    "75": NaN,
+    "95": NaN,
+    "99": NaN
+  },
+  "max_eta_over_dx": 1412882.3633797257,
+  "frac_eta_over_1": 0.26403526023582174,
+  "frac_eta_over_05": 0.4732270417390046
+}

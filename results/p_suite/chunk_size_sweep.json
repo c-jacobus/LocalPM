@@ -1,0 +1,91 @@
+{
+  "res": 256,
+  "res_pm": 512,
+  "n_part_tot": 16777216,
+  "rows": [
+    {
+      "chunk_size_label": "None (unchunked)",
+      "chunk_size": null,
+      "t_cold": 77.17564105987549,
+      "t_warm": 68.79277729988098,
+      "status": "ok"
+    },
+    {
+      "chunk_size_label": "n/1 (16777216)",
+      "chunk_size": 16777216,
+      "t_cold": 73.81491541862488,
+      "t_warm": 68.7983877658844,
+      "status": "ok"
+    },
+    {
+      "chunk_size_label": "n/2 (8388608)",
+      "chunk_size": 8388608,
+      "t_cold": 73.41528391838074,
+      "t_warm": 69.11875891685486,
+      "status": "ok"
+    },
+    {
+      "chunk_size_label": "n/4 (4194304)",
+      "chunk_size": 4194304,
+      "t_cold": 73.51437997817993,
+      "t_warm": 69.11689949035645,
+      "status": "ok"
+    },
+    {
+      "chunk_size_label": "n/8 (2097152)",
+      "chunk_size": 2097152,
+      "t_cold": 73.41822028160095,
+      "t_warm": 69.20889115333557,
+      "status": "ok"
+    },
+    {
+      "chunk_size_label": "n/16 (1048576)",
+      "chunk_size": 1048576,
+      "t_cold": 73.56791663169861,
+      "t_warm": 69.15271997451782,
+      "status": "ok"
+    },
+    {
+      "chunk_size_label": "n/32 (524288)",
+      "chunk_size": 524288,
+      "t_cold": 73.41853785514832,
+      "t_warm": 69.19260931015015,
+      "status": "ok"
+    },
+    {
+      "chunk_size_label": "n/64 (262144)",
+      "chunk_size": 262144,
+      "t_cold": 73.36459136009216,
+      "t_warm": 69.1453378200531,
+      "status": "ok"
+    },
+    {
+      "chunk_size_label": "n/128 (131072)",
+      "chunk_size": 131072,
+      "t_cold": 73.87518882751465,
+      "t_warm": 69.16438555717468,
+      "status": "ok"
+    },
+    {
+      "chunk_size_label": "n/256 (65536)",
+      "chunk_size": 65536,
+      "t_cold": 73.50604462623596,
+      "t_warm": 69.1638777256012,
+      "status": "ok"
+    },
+    {
+      "chunk_size_label": "n/512 (32768)",
+      "chunk_size": 32768,
+      "t_cold": 73.51662015914917,
+      "t_warm": 69.21921038627625,
+      "status": "ok"
+    },
+    {
+      "chunk_size_label": "n/1024 (16384)",
+      "chunk_size": 16384,
+      "t_cold": 73.57745313644409,
+      "t_warm": 69.3830292224884,
+      "status": "ok"
+    }
+  ]
+}

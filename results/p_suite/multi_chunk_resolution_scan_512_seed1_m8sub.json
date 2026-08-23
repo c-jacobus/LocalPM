@@ -1,0 +1,19 @@
+{
+  "tag": "512_seed1_m8sub",
+  "res_super": 512,
+  "boxsize_super": 1000.0,
+  "dx": 1.953125,
+  "res_sub_core": 256,
+  "buf_cells": 51,
+  "near_seam_cells": 12,
+  "interior_margin_cells": 80,
+  "rel_rms": 0.3619496457921641,
+  "max_1mr_science_band": 0.005147321050432141,
+  "max_ampdev_science_band": 0.08781234015066808,
+  "rms_near_seam": 1.025510154917434,
+  "rms_deep_interior": 1.3183616928142057,
+  "rms_overall": 1.0853631001281996,
+  "seam_ratio": 0.7778670758616749,
+  "even_odd_power_ratio": 0.41621892142840233,
+  "wall_time_s": 1289.3558175563812
+}

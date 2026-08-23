@@ -1,0 +1,39 @@
+{
+  "gate": "G6 (2LPT-only variable)",
+  "res": 256,
+  "boxsize": 500.0,
+  "n_p": 6,
+  "mu_split": 0.1,
+  "phi2_gain_c1": -0.44591288884231495,
+  "phi2_gain_c2": -0.30504423036064127,
+  "bands": {
+    "k<0.1": {
+      "local_2lpt_vs_dealiased": {
+        "one_minus_r": 4.707610637977311e-07,
+        "p_ratio_m1": -0.0012730216114905657
+      },
+      "zeldovich_vs_dealiased": {
+        "one_minus_r": 4.300228736875411e-06,
+        "p_ratio_m1": -0.0012799963483011156
+      },
+      "mixed_specpsi1_localpsi2_vs_dealiased": {
+        "one_minus_r": 2.1628593827038856e-07,
+        "p_ratio_m1": 8.074043557293464e-06
+      }
+    },
+    "k<=k_Nyq/2": {
+      "local_2lpt_vs_dealiased": {
+        "one_minus_r": 0.00024034931696281792,
+        "p_ratio_m1": -0.022982669342035078
+      },
+      "zeldovich_vs_dealiased": {
+        "one_minus_r": 0.00012357354529646258,
+        "p_ratio_m1": -0.01931864072835321
+      },
+      "mixed_specpsi1_localpsi2_vs_dealiased": {
+        "one_minus_r": 4.658359498588283e-06,
+        "p_ratio_m1": 7.499585649028973e-05
+      }
+    }
+  }
+}

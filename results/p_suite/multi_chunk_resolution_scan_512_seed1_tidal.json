@@ -1,0 +1,19 @@
+{
+  "tag": "512_seed1_tidal",
+  "res_super": 512,
+  "boxsize_super": 1000.0,
+  "dx": 1.953125,
+  "res_sub_core": 256,
+  "buf_cells": 51,
+  "near_seam_cells": 12,
+  "interior_margin_cells": 80,
+  "rel_rms": 0.36197145399363134,
+  "max_1mr_science_band": 0.0051332381473147,
+  "max_ampdev_science_band": 0.09141158394255444,
+  "rms_near_seam": 1.0255140451169504,
+  "rms_deep_interior": 1.3177871810734656,
+  "rms_overall": 1.0854284954599203,
+  "seam_ratio": 0.778209152316666,
+  "even_odd_power_ratio": 0.40756081809881645,
+  "wall_time_s": 307.1711480617523
+}

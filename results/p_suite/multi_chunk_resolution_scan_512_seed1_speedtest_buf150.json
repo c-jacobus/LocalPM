@@ -1,0 +1,19 @@
+{
+  "tag": "512_seed1_speedtest_buf150",
+  "res_super": 512,
+  "boxsize_super": 1000.0,
+  "dx": 1.953125,
+  "res_sub_core": 256,
+  "buf_cells": 77,
+  "near_seam_cells": 12,
+  "interior_margin_cells": 80,
+  "rel_rms": 0.2050654019539481,
+  "max_1mr_science_band": 0.00021562970551169958,
+  "max_ampdev_science_band": 0.008008384744155661,
+  "rms_near_seam": 0.5845919062919207,
+  "rms_deep_interior": 0.7411021581790965,
+  "rms_overall": 0.614920950970001,
+  "seam_ratio": 0.7888142003637868,
+  "even_odd_power_ratio": 0.8153428878927254,
+  "wall_time_s": 467.5462374687195
+}

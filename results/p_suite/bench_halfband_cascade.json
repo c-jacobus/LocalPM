@@ -1,0 +1,147 @@
+{
+  "restrict_prolong": {
+    "96": {
+      "sinc": {
+        "restrict_ms": 2.0713210105895996,
+        "prolong_ms": 2.2969961166381836,
+        "n_taps": 49
+      },
+      "tsc": {
+        "restrict_ms": 0.05112886428833008,
+        "prolong_ms": 0.06072521209716797,
+        "n_taps": 3
+      },
+      "pcs": {
+        "restrict_ms": 0.038909912109375,
+        "prolong_ms": 0.08845329284667969,
+        "n_taps": 4
+      },
+      "cascade_hw4": {
+        "restrict_ms": 0.07308721542358398,
+        "prolong_ms": 0.10362863540649414,
+        "n_taps": 9,
+        "n_taps_per_stage": 9,
+        "n_stages": 2
+      },
+      "cascade_hw6": {
+        "restrict_ms": 0.11212825775146484,
+        "prolong_ms": 0.15999078750610352,
+        "n_taps": 13,
+        "n_taps_per_stage": 13,
+        "n_stages": 2
+      },
+      "cascade_hw8": {
+        "restrict_ms": 0.13580322265625,
+        "prolong_ms": 0.18143653869628906,
+        "n_taps": 17,
+        "n_taps_per_stage": 17,
+        "n_stages": 2
+      }
+    },
+    "192": {
+      "sinc": {
+        "restrict_ms": 17.374014854431152,
+        "prolong_ms": 18.971312046051025,
+        "n_taps": 49
+      },
+      "tsc": {
+        "restrict_ms": 0.036406517028808594,
+        "prolong_ms": 0.2639293670654297,
+        "n_taps": 3
+      },
+      "pcs": {
+        "restrict_ms": 0.12781620025634766,
+        "prolong_ms": 0.3299713134765625,
+        "n_taps": 4
+      },
+      "cascade_hw4": {
+        "restrict_ms": 0.3621220588684082,
+        "prolong_ms": 0.6249904632568359,
+        "n_taps": 9,
+        "n_taps_per_stage": 9,
+        "n_stages": 2
+      },
+      "cascade_hw6": {
+        "restrict_ms": 0.6150007247924805,
+        "prolong_ms": 0.9411334991455078,
+        "n_taps": 13,
+        "n_taps_per_stage": 13,
+        "n_stages": 2
+      },
+      "cascade_hw8": {
+        "restrict_ms": 0.9241223335266113,
+        "prolong_ms": 1.2711882591247559,
+        "n_taps": 17,
+        "n_taps_per_stage": 17,
+        "n_stages": 2
+      }
+    },
+    "384": {
+      "sinc": {
+        "restrict_ms": 162.98418045043945,
+        "prolong_ms": 172.2711443901062,
+        "n_taps": 49
+      },
+      "tsc": {
+        "restrict_ms": 0.8152365684509277,
+        "prolong_ms": 2.038884162902832,
+        "n_taps": 3
+      },
+      "pcs": {
+        "restrict_ms": 1.6458749771118164,
+        "prolong_ms": 2.653217315673828,
+        "n_taps": 4
+      },
+      "cascade_hw4": {
+        "restrict_ms": 2.7312159538269043,
+        "prolong_ms": 4.71872091293335,
+        "n_taps": 9,
+        "n_taps_per_stage": 9,
+        "n_stages": 2
+      },
+      "cascade_hw6": {
+        "restrict_ms": 4.127955436706543,
+        "prolong_ms": 5.631136894226074,
+        "n_taps": 13,
+        "n_taps_per_stage": 13,
+        "n_stages": 2
+      },
+      "cascade_hw8": {
+        "restrict_ms": 5.654394626617432,
+        "prolong_ms": 7.97196626663208,
+        "n_taps": 17,
+        "n_taps_per_stage": 17,
+        "n_stages": 2
+      }
+    }
+  },
+  "full_force": {
+    "96": {
+      "matched_fft_ms": 0.42803287506103516,
+      "sinc_roll_ms": 28.614187240600586,
+      "tsc_roll_ms": 1.1478185653686523,
+      "pcs_roll_ms": 1.9124984741210938,
+      "cascade_hw4_ms": 1.275634765625,
+      "cascade_hw6_ms": 1.5822410583496094,
+      "cascade_hw8_ms": 1.808929443359375
+    },
+    "192": {
+      "matched_fft_ms": 2.446722984313965,
+      "sinc_roll_ms": 274.3030309677124,
+      "tsc_roll_ms": 6.966400146484375,
+      "pcs_roll_ms": 17.580771446228027,
+      "cascade_hw4_ms": 7.0705413818359375,
+      "cascade_hw6_ms": 8.172893524169922,
+      "cascade_hw8_ms": 10.188889503479004
+    },
+    "384": {
+      "matched_fft_ms": 16.338777542114258,
+      "sinc_roll_ms": 1998.8074779510498,
+      "tsc_roll_ms": 11.449027061462402,
+      "pcs_roll_ms": 30.688881874084473,
+      "cascade_hw4_ms": 51.34308338165283,
+      "cascade_hw6_ms": 92.17486381530762,
+      "cascade_hw8_ms": 173.95215034484863
+    }
+  }
+}

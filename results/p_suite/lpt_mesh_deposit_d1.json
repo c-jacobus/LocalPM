@@ -1,0 +1,28 @@
+[
+  {
+    "res": 24,
+    "dx": 41.666666666666664,
+    "k_s_frac": 0.3,
+    "total_mass": 13824.0,
+    "n_part_tot": 13824,
+    "mass_deficit": 0.0,
+    "delta_bar": 0.0,
+    "max_abs_cell_delta": 0.933538799491614,
+    "max_eta_over_dx": 0.43173664985305826,
+    "Js_min": 0.746761855462059,
+    "Js_max": 1.2664661527245429
+  },
+  {
+    "res": 48,
+    "dx": 20.833333333333332,
+    "k_s_frac": 0.3,
+    "total_mass": 110592.0,
+    "n_part_tot": 110592,
+    "mass_deficit": 0.0,
+    "delta_bar": 0.0,
+    "max_abs_cell_delta": 2.7960536760023675,
+    "max_eta_over_dx": 0.8423459574643487,
+    "Js_min": 0.4202667802591148,
+    "Js_max": 1.686164849303667
+  }
+]

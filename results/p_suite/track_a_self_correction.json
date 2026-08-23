@@ -1,0 +1,126 @@
+{
+  "n_p": 20,
+  "budget_frac_warm": 0.1,
+  "rows": [
+    {
+      "step": 0,
+      "injected_residual_exact": 0.0002998437522701817,
+      "injected_residual_warm": 0.07936361694353596,
+      "accumulated_trajectory_error": 3.1083565078034183e-05
+    },
+    {
+      "step": 1,
+      "injected_residual_exact": 0.0009169732440126722,
+      "injected_residual_warm": 0.10662925074962602,
+      "accumulated_trajectory_error": 9.947722334406115e-05
+    },
+    {
+      "step": 2,
+      "injected_residual_exact": 0.0011561518079272227,
+      "injected_residual_warm": 0.10814435067809486,
+      "accumulated_trajectory_error": 0.00018068015255269672
+    },
+    {
+      "step": 3,
+      "injected_residual_exact": 0.0013052825702566087,
+      "injected_residual_warm": 0.10190365697162816,
+      "accumulated_trajectory_error": 0.00026948419967674287
+    },
+    {
+      "step": 4,
+      "injected_residual_exact": 0.0014289436613393318,
+      "injected_residual_warm": 0.09254635684596543,
+      "accumulated_trajectory_error": 0.00036312297526174084
+    },
+    {
+      "step": 5,
+      "injected_residual_exact": 0.001546092158791175,
+      "injected_residual_warm": 0.09499247971272538,
+      "accumulated_trajectory_error": 0.00045956639187579354
+    },
+    {
+      "step": 6,
+      "injected_residual_exact": 0.0016686749232171637,
+      "injected_residual_warm": 0.09145270734027752,
+      "accumulated_trajectory_error": 0.0005579312054726323
+    },
+    {
+      "step": 7,
+      "injected_residual_exact": 0.0017924728073124225,
+      "injected_residual_warm": 0.08723844787454198,
+      "accumulated_trajectory_error": 0.0006578754774308613
+    },
+    {
+      "step": 8,
+      "injected_residual_exact": 0.0019229418802640995,
+      "injected_residual_warm": 0.0827405473708518,
+      "accumulated_trajectory_error": 0.0007591554827728535
+    },
+    {
+      "step": 9,
+      "injected_residual_exact": 0.00205161688709364,
+      "injected_residual_warm": 0.08188013769926596,
+      "accumulated_trajectory_error": 0.0008615732187063454
+    },
+    {
+      "step": 10,
+      "injected_residual_exact": 0.0021744228127256,
+      "injected_residual_warm": 0.08073301179055382,
+      "accumulated_trajectory_error": 0.0009649501098677782
+    },
+    {
+      "step": 11,
+      "injected_residual_exact": 0.0022873973804056974,
+      "injected_residual_warm": 0.07839741177388869,
+      "accumulated_trajectory_error": 0.0010691291681160242
+    },
+    {
+      "step": 12,
+      "injected_residual_exact": 0.0023951190554619543,
+      "injected_residual_warm": 0.07968882746804572,
+      "accumulated_trajectory_error": 0.001173980643398253
+    },
+    {
+      "step": 13,
+      "injected_residual_exact": 0.002495350829297457,
+      "injected_residual_warm": 0.07895273831153132,
+      "accumulated_trajectory_error": 0.001279415538228379
+    },
+    {
+      "step": 14,
+      "injected_residual_exact": 0.0025817400169060403,
+      "injected_residual_warm": 0.07738027871486843,
+      "accumulated_trajectory_error": 0.0013853731054698191
+    },
+    {
+      "step": 15,
+      "injected_residual_exact": 0.002654732912425838,
+      "injected_residual_warm": 0.07797009679935102,
+      "accumulated_trajectory_error": 0.0014918070842115192
+    },
+    {
+      "step": 16,
+      "injected_residual_exact": 0.002705817193116451,
+      "injected_residual_warm": 0.07775558395883297,
+      "accumulated_trajectory_error": 0.0015986882903797279
+    },
+    {
+      "step": 17,
+      "injected_residual_exact": 0.002734833034189106,
+      "injected_residual_warm": 0.07734481528767236,
+      "accumulated_trajectory_error": 0.0017059966872035096
+    },
+    {
+      "step": 18,
+      "injected_residual_exact": 0.0027280099719972292,
+      "injected_residual_warm": 0.0772116886820581,
+      "accumulated_trajectory_error": 0.0018137111383640572
+    },
+    {
+      "step": 19,
+      "injected_residual_exact": 0.002682945869068453,
+      "injected_residual_warm": 0.07713686886679212,
+      "accumulated_trajectory_error": 0.0019218082863911962
+    }
+  ]
+}

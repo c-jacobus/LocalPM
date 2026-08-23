@@ -1,0 +1,106 @@
+[
+  {
+    "n_mode": 1,
+    "k0": 0.006283185307179587,
+    "k0_over_knyq": 0.03125,
+    "window_measured": 0.998394393035642,
+    "window_analytic_1pass": 0.9991970675392312,
+    "window_analytic_2pass": 0.9983947797789989
+  },
+  {
+    "n_mode": 2,
+    "k0": 0.012566370614359173,
+    "k0_over_knyq": 0.0625,
+    "window_measured": 0.9935868511440069,
+    "window_analytic_1pass": 0.9967913640449608,
+    "window_analytic_2pass": 0.9935930234346136
+  },
+  {
+    "n_mode": 4,
+    "k0": 0.025132741228718346,
+    "k0_over_knyq": 0.125,
+    "window_measured": 0.9744953584044604,
+    "window_analytic_1pass": 0.9872148307666581,
+    "window_analytic_2pass": 0.9745931220856413
+  },
+  {
+    "n_mode": 6,
+    "k0": 0.03769911184307752,
+    "k0_over_knyq": 0.1875,
+    "window_measured": 0.9431653207441487,
+    "window_analytic_1pass": 0.971417506770955,
+    "window_analytic_2pass": 0.9436519724610983
+  },
+  {
+    "n_mode": 8,
+    "k0": 0.05026548245743669,
+    "k0_over_knyq": 0.25,
+    "window_measured": 0.9003163161559946,
+    "window_analytic_1pass": 0.9496412035517837,
+    "window_analytic_2pass": 0.9018184154832803
+  },
+  {
+    "n_mode": 10,
+    "k0": 0.06283185307179587,
+    "k0_over_knyq": 0.3125,
+    "window_measured": 0.8469279925033034,
+    "window_analytic_1pass": 0.9222174727442897,
+    "window_analytic_2pass": 0.8504850670348647
+  },
+  {
+    "n_mode": 12,
+    "k0": 0.07539822368615504,
+    "k0_over_knyq": 0.375,
+    "window_measured": 0.7842133035765659,
+    "window_analytic_1pass": 0.8895608222548531,
+    "window_analytic_2pass": 0.7913184564907304
+  },
+  {
+    "n_mode": 14,
+    "k0": 0.0879645943005142,
+    "k0_over_knyq": 0.43749999999999994,
+    "window_measured": 0.7135854879447564,
+    "window_analytic_1pass": 0.8521602747924777,
+    "window_analytic_2pass": 0.7261771339343911
+  },
+  {
+    "n_mode": 16,
+    "k0": 0.10053096491487339,
+    "k0_over_knyq": 0.5,
+    "window_measured": 0.6366197723669988,
+    "window_analytic_1pass": 0.8105694691387021,
+    "window_analytic_2pass": 0.6570228642997973
+  },
+  {
+    "n_mode": 20,
+    "k0": 0.12566370614359174,
+    "k0_over_knyq": 0.625,
+    "window_measured": 0.47052798214593156,
+    "window_analytic_1pass": 0.7172870244857916,
+    "window_analytic_2pass": 0.5145006754956807
+  },
+  {
+    "n_mode": 24,
+    "k0": 0.15079644737231007,
+    "k0_over_knyq": 0.75,
+    "window_measured": 0.30010543871866785,
+    "window_analytic_1pass": 0.6149905055064261,
+    "window_analytic_2pass": 0.3782133218630495
+  },
+  {
+    "n_mode": 28,
+    "k0": 0.1759291886010284,
+    "k0_over_knyq": 0.8749999999999999,
+    "window_measured": 0.1392136226291997,
+    "window_analytic_1pass": 0.5092042486055471,
+    "window_analytic_2pass": 0.25928896679793983
+  },
+  {
+    "n_mode": 31,
+    "k0": 0.19477874452256716,
+    "k0_over_knyq": 0.9687499999999999,
+    "window_measured": 0.03220627074333905,
+    "window_analytic_1pass": 0.4308141218849911,
+    "window_analytic_2pass": 0.18560080761553593
+  }
+]

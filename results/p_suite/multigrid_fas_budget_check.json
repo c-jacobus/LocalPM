@@ -1,0 +1,32 @@
+{
+  "rows": [
+    {
+      "n_vcycles": 10,
+      "total_fine": 50,
+      "pdev_plain": 0.3909771328874754,
+      "pdev_fas": 0.35396713681937464,
+      "rel_improvement": 0.09466025748046075
+    },
+    {
+      "n_vcycles": 6,
+      "total_fine": 30,
+      "pdev_plain": 0.8658853397665887,
+      "pdev_fas": 0.8174786935584744,
+      "rel_improvement": 0.05590422193908836
+    },
+    {
+      "n_vcycles": 4,
+      "total_fine": 20,
+      "pdev_plain": 1.2209357586514704,
+      "pdev_fas": 1.1881950866441726,
+      "rel_improvement": 0.02681604808058045
+    },
+    {
+      "n_vcycles": 2,
+      "total_fine": 10,
+      "pdev_plain": 1.658379806354593,
+      "pdev_fas": 1.6140288880198752,
+      "rel_improvement": 0.026743522903965374
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "tag": "512_seed1_noproj",
+  "res_super": 512,
+  "boxsize_super": 1000.0,
+  "dx": 1.953125,
+  "res_sub_core": 256,
+  "buf_cells": 51,
+  "near_seam_cells": 12,
+  "interior_margin_cells": 80,
+  "rel_rms": 0.36192557883472987,
+  "max_1mr_science_band": 0.005223034963191209,
+  "max_ampdev_science_band": 0.09068535680736467,
+  "rms_near_seam": 1.0245606342942657,
+  "rms_deep_interior": 1.3188285754786078,
+  "rms_overall": 1.085290931560458,
+  "seam_ratio": 0.776871727944209,
+  "even_odd_power_ratio": 0.4050943914327386,
+  "wall_time_s": 1576.7198033332825
+}

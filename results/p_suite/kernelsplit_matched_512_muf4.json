@@ -1,0 +1,12 @@
+{
+  "res_pm": 512,
+  "boxsize": 1000.0,
+  "mu_factor": 4.0,
+  "rs": 7.8125,
+  "n_sub": 31,
+  "n_bullfrog_steps": 6,
+  "t_dynamics_s": 48.4459183216095,
+  "t_per_step_s": 8.07431972026825,
+  "max_1mr_science_band": 1.3880996975745852e-05,
+  "max_ampdev_science_band": 0.014110835031444724
+}

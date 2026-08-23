@@ -1,0 +1,69 @@
+{
+  "mesh_only": [
+    {
+      "res": 256,
+      "res_pm": 512,
+      "n_part_tot": 16777216,
+      "dx": 1.953125,
+      "chunk_size": 131072,
+      "wall_time_s": 90.85667943954468,
+      "status": "ok"
+    },
+    {
+      "res": 256,
+      "res_pm": 640,
+      "status": "error",
+      "error": "JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 23.73GiB."
+    },
+    {
+      "res": 256,
+      "res_pm": 768,
+      "status": "error",
+      "error": "JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 39.38GiB."
+    },
+    {
+      "res": 256,
+      "res_pm": 896,
+      "status": "error",
+      "error": "JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 61.20GiB."
+    },
+    {
+      "res": 256,
+      "res_pm": 1024,
+      "status": "error",
+      "error": "JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 4.01GiB."
+    }
+  ],
+  "matched": [
+    {
+      "res": 320,
+      "res_pm": 320,
+      "n_part_tot": 32768000,
+      "dx": 3.125,
+      "chunk_size": 256000,
+      "wall_time_s": 34.52771043777466,
+      "status": "ok"
+    },
+    {
+      "res": 384,
+      "res_pm": 384,
+      "n_part_tot": 56623104,
+      "dx": 2.6041666666666665,
+      "chunk_size": 442368,
+      "wall_time_s": 51.6319899559021,
+      "status": "ok"
+    },
+    {
+      "res": 448,
+      "res_pm": 448,
+      "status": "error",
+      "error": "JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 18.12GiB."
+    },
+    {
+      "res": 512,
+      "res_pm": 512,
+      "status": "error",
+      "error": "JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 13.15GiB."
+    }
+  ]
+}
