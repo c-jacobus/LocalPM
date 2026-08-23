@@ -5,7 +5,30 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "hyppm"
 version = "0.0.1"
+description = "Local hyperbolic-field-solver gravity architecture for cosmological N-body simulation, built on DISCO-DJ."
 requires-python = ">=3.10"
+dependencies = [
+    "jax[cuda12]==0.5.3",
+    "numpy",
+]
+
+# DISCO-DJ is NOT on PyPI -- it is a private/collaboration clone that must be built from source
+# (a native pybind11/scikit-build-core extension against GSL + a C++ compiler) before `hyppm`
+# will import. See README.md's "Environment setup" section for the exact module loads and build
+# steps this project has validated on NERSC/Sherlock. `jax[cuda12]` must stay pinned to `==0.5.3`
+# for this project's own glibc constraint -- installing `discodj` (or `diffrax`) afterward can
+# silently upgrade it via their own unpinned `jax` dependency; re-pin as the LAST setup step and
+# verify `jax.devices()` shows a `CudaDevice`.
+
+[project.optional-dependencies]
+# Needed only by investigations/ scripts (the exploratory "lab notebook" -- see README.md),
+# not by hyppm/ or tests/ themselves.
+investigations = [
+    "matplotlib",
+    "astropy",
+    "asdf",
+    "pytest",
+]
 
 [tool.setuptools]
 packages = ["hyppm"]

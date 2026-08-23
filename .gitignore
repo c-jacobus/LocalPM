@@ -1,10 +1,19 @@
-# Raw full-field data dumps (100MB+, exceed GitHub's per-file limit; regenerable from the
-# corresponding run_*.py / *_summary.json + the committed plotting scripts)
-results/*slice_data.npz
+# Raw full-field data dumps (many are 100MB-650MB, well past GitHub's comfort zone; every one is
+# regenerable from the corresponding run_*.py / investigations/*.py script). Figures (.png) and
+# summary statistics (.json) under results/ ARE meant to be committed -- only the raw npz/npy
+# array dumps are excluded here.
+results/**/*.npz
+results/**/*.npy
+
+# Local run outputs / caches that belong on $SCRATCH or $PSCRATCH, never in the repo
+hyppm_runs/
+*.npz
+*.npy
 
 # Python
 __pycache__/
 *.pyc
+*.egg-info/
 .pytest_cache/
 
 # Jupyter
@@ -12,3 +21,8 @@ __pycache__/
 
 # Editors/OS
 .DS_Store
+\#*\#
+.\#*
+
+# Claude Code agent-tooling internals -- not part of the project itself
+.claude/
