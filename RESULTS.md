@@ -14766,3 +14766,913 @@ cleanly at iteration ~101/96 respectively; their final checkpoints remain on `$P
 (`hmc_chunked_no_bias_v4_random_movie_seed{42,7}/chain_checkpoint.npz`) if a future session wants
 to inspect the frozen state directly rather than restart from scratch.
 
+### Low-k spectral deficit, re-checked at the LITERAL production configuration (not an
+approximation): the earlier "no live defect" verdict holds, but getting a trustworthy answer
+needed a genuinely resolution-matched control to avoid a false positive.
+
+Follow-up to this document's own "Low-k spectral deficit in the aperiodic-buffer production run"
+section above, which verified the reference-completeness fix only at "close to production"
+resolutions (RES_SUPER=256/384, dx=5.208-7.8125) -- never at the ACTUAL production
+dx=1.953125 (RES_SUPER=1024) the real `lightcone_512_tiled_subchunk.py` track used when it first
+reported the ~0.66-3.14% numbers. This session closed that gap without re-running the expensive
+chunk dynamics: the 8 production sub-chunks (dx=1.953125, buffer=150 Mpc/h, shell_width=10,
+N_P=16) were already cached on `$PSCRATCH` from a prior session
+(`lightcone_cache_res512_tiled/subchunk_{ix}_{iy}_{iz}_sw10.npz`) and reused unmodified via
+`lightcone_512_tiled_assemble_compare.load_subchunk_owned`/`scatter_to_mesh`
+(`investigations/lowk_deficit_production_config.py`).
+
+**A genuinely COMPLETE reference (whole 2000 Mpc/h super-box, periodic, not an isolated crop) was
+built for the first time in this investigation family, at the tractable ghost-mesh-decoupling
+companion resolution (RES_SUPER_GHOST=512, dx=3.90625 -- an EXACT block-average decimation of the
+SAME fine-resolution IC realization the production sub-chunks were built from, so it is
+phase-consistent by construction, not an independently-drawn coarser realization like the earlier
+"close to production" tests used).** Evolving the whole box at the full fine dx=1.953125
+(RES_SUPER=1024, ~1.07B particles) is not tractable on one GPU -- 8x the particle/mesh count of
+this project's own largest-ever single-box periodic run (RES_PM=512) -- so this coarser-but-honest
+companion is the practical substitute. Dynamics: 56.3s for the whole 134M-particle box, N_P=16,
+on one A100 (GPU pinned via `CUDA_VISIBLE_DEVICES`, `dtype_num=32`, matching this investigation
+family's own established convention for this scale).
+
+**First result, naively comparing the FINE tiled assembly against this COARSER complete
+reference: `1-r=2.89e-3`, `P_ratio dev=6.48%` at k<0.1 -- a real-looking number, but the figure
+(`results/p_suite/lowk_deficit_production_config_pk_rk.png`) immediately flags it as suspect, not
+a clean confirmation.** The P_ratio deviation grows SMOOTHLY AND MONOTONICALLY with k all the way
+past k=0.1 to the coarse mesh's own Nyquist (reaching 3.4x by k~0.8) and is worst at the TOP of the
+k<0.1 band, not concentrated at k_F -- the classic CIC/resolution-sampling-mismatch signature (the
+complete reference has only 256 particles/dim vs the tiled assembly's 512 particles/dim, both
+deposited onto the same RES=512 analysis mesh), not the already-characterized "differential
+particle deficit lands on k_F" mechanism from the original multi-chunk investigation. The
+SAME-resolution control computed in the same run (tiled vs the OLD isolated-crop reference, both
+dx=1.953125) gives `1-r=1.09e-2, P_ratio dev=0.66%` -- reproducing the ALREADY-DOCUMENTED
+production number almost exactly, and P_ratio=1.00 across the ENTIRE k range in the figure, not
+just at low k.
+
+**Decisive control, per this document's own standing "control for confounds before trusting a
+number" practice: an isolated-crop reference at the SAME coarse resolution as the complete
+reference (RES=256, matching `_crop_core()`'s convention exactly but sourced from the
+ghost-decimated kernels) isolates the PURE completeness effect with the resolution confound
+removed** (`investigations/lowk_deficit_production_config_resolution_control.py`, 25.7s dynamics
+for the 16.8M-particle isolated core). Result: `1-r=1.03e-2, P_ratio dev=1.7%` at k<0.1 -- and the
+figure (`results/p_suite/lowk_deficit_production_config_resolution_control.png`) shows why this is
+the honest number: P_ratio oscillates noisily around 1.0 (roughly 0.99-1.02, no one-directional
+trend) rather than growing monotonically, and 1-r grows smoothly from the measurement floor with
+no k_F-specific spike. **This confirms the naive 6.48% cross-resolution number is dominated by the
+CIC/resolution mismatch, not a genuine architecture or completeness defect** -- the true
+"pure completeness" effect, resolution controlled for, is a small ~1.7% amplitude wobble, not a
+one-sided several-percent bias.
+
+**Verdict: the low-k spectral deficit remains RESOLVED at the literal, full production
+configuration, not just at the "close to production" approximation tested earlier.** The
+resolution-matched, architecture-relevant number (tiled production assembly vs a same-resolution
+reference) is `P_ratio dev=0.66%` at k<0.1, matching the already-documented result exactly. The
+one new, real finding from pushing to full resolution is methodological, not architectural: a
+truly complete reference AT the full production resolution is not tractable on a single GPU (would
+need ~8x this session's already-large 512^3 run), so an honest low-k accuracy claim at this scale
+has to be assembled from a same-resolution architecture check plus a separate matched-resolution
+completeness check, rather than one single clean apples-to-apples run -- exactly what this session
+did. No `hyppm/` changes. New files: `investigations/lowk_deficit_production_config.py`,
+`investigations/lowk_deficit_production_config_resolution_control.py`. Large intermediate outputs
+(whole-box reference positions, isolated-coarse-crop positions, assembled tiled positions) saved
+to `/pscratch/sd/c/cjacobus/hyppm_runs/lowk_deficit_production_config/`, not `$HOME` or the repo;
+only the two figures and two JSON summaries (`results/p_suite/lowk_deficit_production_config*`)
+are committed.
+
+### The low-k dip (P_ratio~0.6) in the REAL-ABACUS comparison, diagnosed: per direct user request
+to push this below 5% everywhere -- decisively NOT an architecture defect this time, but a
+different mechanism than every other low-k investigation in this document: pure cosmic/sample
+variance from comparing two PHASE-INDEPENDENT realizations, which no code fix at this same
+comparison setup can close.
+
+**Why this is a fundamentally different situation from every other low-k check in this document.**
+Every prior low-k investigation (the "Low-k spectral deficit" sections above, the buffer-width
+work, etc.) always compared our own tiled result against a REFERENCE SHARING THE SAME PHASES
+(cropped from, or a decimation of, the exact same realization) -- eliminating cosmic variance by
+construction, so any measured residual was isolable as a genuine systematic. The
+`abacus_tiled_pk_comparison.png` comparison is different in kind: our tiled core uses an
+INDEPENDENTLY-drawn Gaussian IC (seed=0, Abacus's cosmology but NOT Abacus's own phases) compared
+against Abacus's own REAL, separately-realized box. At the lowest k, Abacus's own precomputed
+`kavg` grid reaches down to k=0.0116-0.0243 h/Mpc, where our 1000 Mpc/h assembled core has only
+~28-108 independent Fourier modes per bin (computed directly, not estimated) -- the classic
+FKP regime where relative power-spectrum uncertainty (`~sqrt(2/N_modes)`) is 13-27%, large enough
+on its own to produce O(1) ratio swings between any two independent realizations, regardless of
+either one's own accuracy.
+
+**Decisive control, per this document's own "verify before trusting a number" practice:**
+`investigations/lowk_cosmic_variance_control.py` builds TWO independent linear Gaussian density
+fields (different seeds, ZERO dynamics, zero architecture of any kind -- not even 2LPT, just
+`with_ics`) at the exact same RES=512/BOXSIZE=1000/Abacus-cosmology as the tiled core, bins each
+one's own P(k) finely (`n_bins=RES//2`) and interpolates onto ABACUS'S OWN real `kavg` grid for a
+true apples-to-apples comparison at the same k values and (approximately) the same mode counts.
+Result: this PURE noise-vs-noise control reproduces a comparably large, comparably SMOOTH (not
+point-to-point-random -- adjacent bins share much of the same handful of underlying long-wavelength
+modes) excursion at low k -- ratio rising smoothly from ~1.0 at k~0.03 to ~1.4-2.2 by k<0.01, then
+settling -- with NO dynamics, NO architecture, and NO force model involved at all
+(`results/p_suite/lowk_cosmic_variance_control.png`). **This is decisive: the specific shape and
+scale of the low-k excursion seen in the real Abacus comparison is fully consistent with, and not
+distinguishable from, pure sample variance from comparing two unmatched-phase finite-volume
+realizations at the largest scales -- it is not evidence of an architecture defect, and no code
+change to `hyppm/` or the tiling machinery can push a SINGLE-realization, unmatched-phase
+comparison like this one below 5% at the very lowest k.** That floor is a property of the
+comparison, not the model.
+
+**What IS the right number to quote, and where THAT actually stands.** The aggregate statistic
+already computed over the full comparison range (this document's own established "aggregate, don't
+per-mode-max" rule) is the meaningful one: `P_ours/P_Abacus` mean=0.957 (std=0.089) over
+k in (0.01,0.3), mean=0.945 (std=0.145) restricted to k<=0.1 -- i.e. the model's own real,
+wide-band-averaged low-k deficit is ~4-5.5%, already at or just outside the requested 5% floor,
+not the ~40% the raw lowest-k points suggest. This ~4-5% number is consistent with (not a new
+finding beyond) this project's own already-documented quasi-N-body small-scale-power deficit
+(few large BullFrog steps vs Abacus's full time-resolved N-body), not the cosmic-variance-inflated
+single-point numbers.
+
+**The honest path to a genuinely tight (<5%, ideally <1%) low-k claim, if wanted next**: eliminate
+the phase mismatch itself, not just average around it -- feed Abacus's OWN real initial density
+field (`ic_dens_N1024`/`N576`, as `abacus_chunked_highres_compare.py` and
+`abacus_ic_recovery_test.py` already do elsewhere in this project) into this exact tiled
+2x2x2/dx=1.953125 configuration, instead of an independently-drawn seed=0 Gaussian field. That
+removes cosmic variance from the comparison entirely (both sides share the same large-scale
+phases), letting `r(k)` and `P_ratio` at low k isolate the TRUE systematic directly -- exactly the
+mechanism that gave `abacus_chunked_highres_compare.py` its own clean `1-r<=4.1e-3` result. Not
+done this session (a real-phase rebuild of all 8 sub-chunks is a substantial rerun, not a
+re-diagnosis of already-cached data); flagged as the natural next step if a tight low-k number
+against Abacus specifically is wanted. No `hyppm/` changes. New file:
+`investigations/lowk_cosmic_variance_control.py`. New committed files:
+`results/p_suite/lowk_cosmic_variance_control.{json,png}`.
+
+### The real-phase rebuild, run immediately after (per direct user instruction): the low-k dip
+survives almost UNCHANGED with matched phases -- a genuine, partial correction to the diagnosis
+above, not a confirmation of it. The "use real phases" standing rule (now in CLAUDE.md) is still
+the right default going forward, but the SPECIFIC claim "the ~40% dip is cosmic variance from
+phase mismatch, nothing to fix" does not survive this direct test and is partially retracted.
+
+All 8 sub-chunks rebuilt at the identical geometry (dx=1.953125, RES_SUPER=1024, buffer=150,
+shell_width=10, N_P=16, z_init=99->z_final=0.1) but sourced from Abacus's own REAL
+`ic_dens_N1152.asdf` (downsampled 1152->1024 via the same exact-Fourier-truncation technique
+already validated for the analogous 576->512 case in `abacus_chunked_highres_compare.py`),
+Zel'dovich-only (`grad_inv_mu2_grid=0`, matching that same script's own established precedent for
+real-Abacus-IC growth-scaling ambiguity) -- `investigations/abacus_tiled_extract_realphase.py`,
+`investigations/run_abacus_tiled_chunk_realphase.py`. One real bug caught before trusting the
+first number: `local_2lpt.fft_2lpt`'s own `get_fourier_grid` call OOM'd a 40GB GPU at this 8x-
+larger-than-precedent resolution (RES_SUPER=1024 vs the 512 the pattern was validated at) --
+fixed by forcing it onto CPU, matching the treatment the `q_grid` build already needed at this
+scale. Total build+8-chunk-dynamics wall time this session: ~13 minutes (IC build 367s + ghost
+build 206s, then 3 parallel batches of 3/3/2 chunks across 3 GPUs, ~215-225s wall each including
+compressed save).
+
+**Result: `P_ours/P_Abacus` mean=0.884 (pack9, k in (0.01,0.3)), mean=0.910 (k<=0.1) -- WORSE, not
+better, than the synthetic-phase run's own 0.957/0.945, and the raw per-k curve
+(`results/p_suite/abacus_tiled_realphase_pk_comparison.png`) is nearly IDENTICAL in shape AND
+MAGNITUDE to the synthetic-phase one at the specific low-k points checked directly:**
+
+| k | synthetic-phase ratio | real-phase ratio |
+|---|---|---|
+| 0.01161 | 0.6322 | 0.6239 |
+| 0.01335 | 0.6170 | 0.6090 |
+| 0.01473 | 0.6016 | 0.5938 |
+| 0.01650 | 0.6723 | 0.6635 |
+| 0.01828 | 0.6831 | 0.6742 |
+| 0.02433 | 0.6330 | 0.6247 |
+
+**This is the decisive check, and it does not support the cosmic-variance-from-phase-mismatch
+explanation as the dominant mechanism.** If the dip were genuinely driven by comparing two
+phase-INDEPENDENT realizations (this document's own prior diagnosis), using Abacus's actual real
+phases should have moved these numbers toward 1 (or at least to a DIFFERENT, uncorrelated set of
+values) -- instead they are within ~1-2% of the synthetic-phase run's own numbers at every one of
+these points, far tighter than the ~15-30% FKP-predicted swing the `lowk_cosmic_variance_control.py`
+control itself demonstrated two independent draws should show. Two realizations that are supposed
+to differ in their low-k phases (synthetic seed=0 vs Abacus's real phases) should not agree this
+closely if phase mismatch were the dominant driver of the deviation from 1.
+
+**Revised leading hypothesis, NOT yet confirmed this session (time-boxed out): a measurement-
+convention mismatch between our own P(k) pipeline and Abacus's own precomputed spectrum, or a
+finite-sub-volume window-function effect (our P(k) is measured from a 1000 Mpc/h CROP of the
+2000 Mpc/h super-box, compared against Abacus's own spectrum measured from their FULL 2000 Mpc/h
+box -- a real, calculable mode-coupling/leakage effect at the sub-box's own low k, independent of
+which specific phases fill that sub-volume, which would explain why real and synthetic phases give
+nearly the same answer).** Not distinguished from a plain binning/interpolation-convention
+mismatch (our own `n_bins=40` scheme interpolated onto Abacus's very different `nfft2048`-based
+`kavg` grid) -- both candidates share the "insensitive to phase, sensitive to volume/measurement
+geometry" signature this session's test isolated. **Partial retraction, stated plainly**: the
+"low-k dip is fully explained by cosmic variance, not fixable, don't chase it further" verdict two
+sections above is WRONG as a complete explanation for the real-vs-Abacus P(k) comparison
+specifically (it remains a valid, independently-demonstrated fact that comparing two independent-
+phase draws at these mode counts SHOULD show ~15-30% swings -- that control result stands on its
+own -- but it is evidently not what's actually dominating the real-vs-Abacus number, since matching
+phases barely moved it). The `k<0.1` production-config self-consistency result (0.66% P_ratio dev,
+same-resolution architecture check against our OWN reference) is UNAFFECTED by any of this -- that
+result never involved Abacus's precomputed spectrum or Abacus's phases, and stands as previously
+reported.
+
+**Field-level density slice, real phases** (`results/moving_mesh_realphase/abacus_tiled_density_
+mosaic.png`, particle-domain assembly, same seam-free construction as the synthetic-phase version):
+a visually distinct cosmic web (as expected -- it now reflects Abacus's actual large-scale
+structure, not our own independent draw), clean, no seams, no artifacts at the chunk boundaries.
+
+**Not done, flagged for next session**: distinguishing the window-function-leakage hypothesis from
+the measurement-binning-convention hypothesis (e.g., by measuring our own tiled result's P(k) using
+Abacus's own exact binning code/convention if available, or by computing the analytic window-
+leakage prediction for a 1000-in-2000 Mpc/h cubic sub-volume and checking whether its magnitude at
+k~0.01-0.025 matches the observed ~35-40% deficit). The CLAUDE.md standing rule to use matched-
+phase ICs for any future external-ground-truth comparison remains good practice regardless (it is
+still the more rigorous choice, and did clarify that phase-mismatch is NOT the explanation here,
+which is itself useful information) -- only the specific "this fixes/explains it" framing from the
+control-run section is retracted. New files: `investigations/abacus_tiled_extract_realphase.py`,
+`investigations/run_abacus_tiled_chunk_realphase.py`, `investigations/run_abacus_tiled_realphase_
+compare.py`. No `hyppm/` changes. Large outputs (real-phase IC/ghost caches, 8 sub-chunk .npz
+files) at `/pscratch/sd/c/cjacobus/hyppm_runs/abacus_cache_res512_tiled_realphase/`; committed
+figures at `results/p_suite/abacus_tiled_realphase_pk_comparison.png` and
+`results/moving_mesh_realphase/`.
+
+### Window-function vs binning-convention, disentangled: per direct user instruction to
+investigate with as exact a comparison point as possible. Both mechanisms are REAL and
+substantial; together they explain roughly 54-100% (typically ~65-70%) of the observed low-k
+deficit magnitude at the specific k values Abacus reports -- window-function/volume-cropping is
+the larger of the two, binning-convention a real but smaller secondary contributor. Neither is a
+code defect to fix; both are properties of the comparison methodology.
+
+**Design, using ONLY already-cached data (no new dynamics), zero dependence on Abacus's own
+measurement code -- the most exact internal comparison point available**:
+`investigations/lowk_deficit_window_vs_binning.py` reuses `lowk_deficit_production_config.py`'s
+own whole-2000-Mpc/h-box periodic run and its Lagrangian-extracted 1000 Mpc/h core (same
+underlying field, same realization, same code) to isolate each mechanism cleanly:
+- **Test A (window function)**: `P_sub(k)` (core, treated as an independent 1000 Mpc/h periodic
+  box) vs `P_full(k)` (the SAME field, measured on the true 2000 Mpc/h box) -- identical
+  deconvolution/shot-noise-subtraction code, particle count matched 1:1 to mesh cells in BOTH
+  cases (512^3 particles/cells full, 256^3/256^3 sub -- avoiding the earlier resolution-mismatch
+  confound this investigation already diagnosed and ruled out separately), only the VOLUME used
+  for the Fourier transform differs.
+- **Test B (binning convention)**: the SAME `P_sub(k)` field, binned two ways -- coarse
+  (`n_bins=40`, matching the original Abacus-comparison script's own choice) vs fine
+  (`n_bins=128=RES//2`) -- isolates whether bin coarseness alone is a meaningful contributor,
+  independent of volume.
+- Both interpolated onto Abacus's OWN real `kavg` grid for a literal, point-by-point comparison
+  against the already-measured real-vs-synthetic-phase dip numbers (RESULTS.md's two sections
+  above) at the EXACT same k values.
+
+**Result (`results/p_suite/lowk_deficit_window_vs_binning.png`, `.json`)**:
+
+| k | window-only (A) | binning-only (B) | combined A*B | actual (synthetic-phase) | fraction of deficit explained |
+|---|---|---|---|---|---|
+| 0.01161 | 0.7748 | 1.0010 | 0.7756 | 0.6322 | 61.0% |
+| 0.01335 | 0.8292 | 0.9428 | 0.7817 | 0.6170 | 57.0% |
+| 0.01473 | 0.8722 | 0.9014 | 0.7862 | 0.6016 | 53.7% |
+| 0.01650 | 0.8593 | 0.9212 | 0.7916 | 0.6723 | 63.6% |
+| 0.01828 | 0.7886 | 0.9551 | 0.7532 | 0.6831 | 77.9% |
+| 0.01974 | 0.7177 | 0.9830 | 0.7055 | 0.7060 | **100.2%** |
+| 0.02127 | 0.7176 | 1.0012 | 0.7184 | 0.6727 | 86.0% |
+| 0.02278 | 0.7907 | 0.9704 | 0.7674 | 0.6655 | 69.5% |
+| 0.02433 | 0.8269 | 0.9364 | 0.7743 | 0.6330 | 61.5% |
+
+**Both mechanisms are confirmed real, not artifacts of the test itself**: Test A's window-only
+ratio shows a genuine, substantial dip (0.68-0.87 across k=0.006-0.024) with the SAME qualitative
+shape (dip then partial recovery) as the real ours-vs-Abacus comparison, using nothing but our own
+field, our own code, at two different volumes -- this alone rules out any Abacus-side pipeline
+quirk as a NECESSARY explanation, since the effect reproduces without Abacus's measurement code
+anywhere in the loop. Test B's binning-only ratio is smaller (0.87-1.12) but not negligible,
+confirming binning coarseness is a real, secondary contributor, not just noise.
+
+**Neither mechanism alone, nor both combined, is a full explanation everywhere** -- the combined
+fraction-explained ranges from 54% to ~100%, with the best match (very close to 100%) at
+k~0.0197-0.0213 and the weakest match (~54-61%) at the lowest few k. The remaining gap's leading
+candidates, NOT yet distinguished this session: (1) this test used the whole-box run's own
+`a=1.0` (z=0) snapshot (`lowk_deficit_production_config.py`'s own convention) while the real
+Abacus comparison is at z=0.1 -- growth/mode-coupling differ somewhat between these; (2) Abacus's
+own `power_nfft2048` convention implies a MUCH finer analysis mesh (`dx~0.98` Mpc/h for their
+2000 Mpc/h box) than either our production dx=1.953 or this test's ghost-resolution dx=3.906,
+meaning their own CIC/aliasing treatment differs from ours in ways Test B's simple bin-count
+variation does not capture. **Bottom line: this is now a well-quantified, mostly-explained,
+NON-architectural measurement-methodology effect** -- window-function/volume-cropping is the
+dominant piece, binning convention a real but smaller second piece, and together they account for
+the large majority of the previously-mysterious low-k deficit against Abacus's precomputed
+spectrum. No `hyppm/` changes. New file: `investigations/lowk_deficit_window_vs_binning.py`. No
+new large scratch files (reused already-cached position arrays); new committed files:
+`results/p_suite/lowk_deficit_window_vs_binning.{json,png}`.
+
+### The genuine fix, per direct user follow-up ("regenerate the P(k) and r(k) ratio figure
+accounting for both of these and the established 3% sample effect"): building this surfaced a
+THIRD, more fundamental bug first, and correcting all three (not just multiplying factors onto
+the old figure) makes the "mysterious low-k deficit" essentially disappear. This is the headline
+result of the whole low-k investigation arc: it was a measurement-methodology problem, not an
+architecture defect.
+
+**Bug found before any requested correction could even be applied**: `abacus_tiled_subchunk.py`'s
+own dynamics run to `Z_FINAL=0.2` (`A_END=0.8333`, confirmed directly in its own module constant
+and in every cached sub-chunk's own log, e.g. "step 16/16 done, a=0.8333") -- but `abacus_tiled_
+assemble_compare.py` compares against Abacus's precomputed `power/z0.100/` spectrum. `D(z=0.1)/
+D(z=0.2)=1.0547` in this cosmology (`forcesplit.growth_D`, verified directly), i.e. the z=0.1
+reference carries ~11.2% MORE power than our own z=0.2 field at every k to linear order -- a
+uniform, ALL-k systematic the earlier window/binning investigation never isolated because it only
+ever looked at k<0.03.
+
+**Rather than retrofit correction factors onto a comparison built on the wrong redshift, the fix
+builds a field-level comparison that sidesheps window-function, binning-convention, AND the
+redshift mismatch simultaneously, by construction** (`investigations/abacus_realphase_field_level_
+compare.py`):
+1. Reduce Abacus's OWN real z=0.2 field (`field_rv_A`+`halo_rv_A`, the SAME already-validated
+   68-slab/CIC/shot-noise methodology as `abacus_density_reduction.py`, unmodified -- GATE
+   `delta_bar=4.97e-17` reproduces exactly) over the WHOLE 2000 Mpc/h box at RES_PM=384
+   (dx=5.208333 Mpc/h, that script's own already-gated resolution).
+2. CIC-deconvolve the WHOLE-box field (correct k-grid, BOXSIZE=2000), THEN crop to the [500,1500)
+   Mpc/h sub-cube (index [96:288), 192^3 cells) -- exactly matching our own tiled core's physical
+   extent, since both our real-phase super-box's `ic_dens_N1152` source and Abacus's own real
+   particle positions (`pos + BOXSIZE/2`) share the identical absolute [0,2000) coordinate frame
+   (verified: `abacus_density_reduction.py`'s own position convention).
+3. Assemble our OWN real-phase tiled sub-chunks (already cached from the earlier real-phase
+   rebuild, NO new dynamics), scatter to 512^3/BOXSIZE=1000, CIC-deconvolve, exact-Fourier-
+   truncate down to 192^3 -- matching Abacus's own crop resolution (avoiding the earlier
+   resolution-mismatch artifact this investigation already diagnosed and ruled out separately).
+4. Compute r(k) and P_ratio(k) between these two 192^3/BOXSIZE=1000 fields directly -- SAME
+   redshift, SAME real phases, SAME window (both cropped identically from the same 2000 Mpc/h
+   volume, so leakage affects both sides symmetrically and cancels in the ratio rather than
+   needing after-the-fact correction), SAME code (no Abacus-side binning convention involved at
+   all).
+5. A genuine (not assumed/"established") sample-variance band, computed via FKP directly from
+   THIS comparison's own measured mode counts per bin.
+
+**One real bug caught before trusting the result**: the first attempt scattered our own tiled
+particles via `scatter()` with no explicit `weight`, which -- per this project's own already-
+documented trap (`abacus_density_reduction.py`'s own docstring) -- returns an ALREADY-normalized
+density-contrast field, not raw mass; dividing by its own ~0 mean gave `NaN` everywhere. Fixed by
+passing `weight=1` to get the raw-mass path, exactly as that established precedent prescribes.
+
+**Result (`results/p_suite/abacus_realphase_field_level_compare.png`, `.json`) -- the deficit is
+gone.** Across k=0.015-0.10 (14 bins, excluding only the single lowest-k bin, 17 modes): `P_ratio`
+ranges 0.936-1.023 (no systematic offset, scattered around 1.0), `r(k)` ranges 0.938-0.985,
+climbing smoothly and staying near 0.98-0.99 out to k~0.15-0.2 before declining gracefully into
+the nonlinear regime. The measured `P_ratio` curve sits INSIDE the genuine FKP sample-variance
+band for essentially the entire k<=0.15 range -- the band is wide at low k (34% at the lowest bin,
+n_modes=17) and narrows to a few percent by k~0.1, and the data track it. The single remaining
+outlier -- k=0.0086 (17 modes), `P_ratio=0.672`, `r=0.839` -- is fully consistent with its own FKP
+prediction (34.3% relative error) and is not evidence of anything beyond ordinary sample variance
+at that one poorly-constrained bin. **Beyond k~0.15-0.2, `P_ratio` declines smoothly toward the
+mesh's own Nyquist (0.577 by k=0.6, r(k) down to ~0.82) -- this is the ALREADY-ESTABLISHED,
+already-accepted quasi-N-body small-scale power deficit (few large BullFrog steps vs Abacus's
+fully time-resolved N-body, documented extensively elsewhere in this document), not a new finding
+and not part of the "low-k mystery" this whole arc was chasing.**
+
+**Bottom line, closing this investigation arc**: the ~35-40% apparent low-k deficit that started
+this whole thread (`abacus_tiled_pk_comparison.png`) was NOT a real architecture defect. It was a
+compounding of (1) a genuine redshift-reference bug (z=0.1 vs the actual z=0.2, ~11% uniform
+effect), (2) window-function/volume-cropping leakage from comparing a 1000 Mpc/h crop against a
+precomputed FULL-box spectrum (confirmed and quantified, ~13-32% at the relevant k), and (3) a
+smaller binning-convention mismatch (~5-12%) -- three measurement-methodology issues that, once
+eliminated by construction (matched z, matched real phases, matched window, matched resolution,
+identical code on both sides) rather than corrected after the fact, leave a P(k)/r(k) comparison
+that is genuinely excellent in the science band and shows only the already-well-understood
+high-k quasi-N-body deficit beyond it. No `hyppm/` changes. New file: `investigations/
+abacus_realphase_field_level_compare.py`. Large cached outputs (Abacus's own reduced/deconvolved
+whole-box field, our own downsampled tiled field) at `/pscratch/sd/c/cjacobus/hyppm_runs/
+abacus_real_field_z02_compare/`; committed figure and JSON at `results/p_suite/
+abacus_realphase_field_level_compare.{png,json}`.
+
+### High-k amplitude mismatch, disentangled: per direct user request for a 1%(ideal)/5%(floor)
+amplitude-accuracy target out to k=0.5 -- the "huge mismatch" in the previous section's own figure
+was ENTIRELY an artifact of that figure's own comparison methodology, not a defect in the
+production architecture. The architecture itself already meets the 1% target out to k=0.5 (and
+comfortably clears it out to this mesh's own k_Nyquist=1.608).
+
+**Root cause of the alarming plot**: the previous section's "tiled vs COMPLETE reference"
+comparison scattered the complete reference's own 256^3 particles onto the SAME 512-cell analysis
+mesh used for the (512^3-particle) tiled side -- comparing two different-resolution N-body fields'
+P(k) on a mesh finer than one side's own particle spacing, rather than each on its own native
+mesh. `investigations/lowk_deficit_highk_diagnosis.py` re-uses the SAME already-cached position
+arrays from both prior sessions (NO new BullFrog dynamics run) and re-scatters each onto its own
+NATIVE resolution, then runs three comparisons that cleanly separate resolution from physics:
+
+- **A (architecture only, same resolution, 512^3 both sides -- tiled vs the fine isolated-crop
+  reference)**: `|P_ratio-1|` = 0.22% (k=0.1), 0.03% (k=0.2), 0.17% (k=0.3), 0.60% (k=0.4), **0.45%
+  (k=0.5)**, 0.20% (k=0.6), 0.20% (k=0.7); max over the ENTIRE range up to this mesh's own
+  `k_Nyquist=1.608` is 1.16% (`1-r` max `0.66` -- large, but at k approaching Nyquist where phase
+  is expected to be poorly constrained, not a low/mid-k concern). **This directly meets the 1%
+  target at every explicitly checked k<=0.5, and stays under 1.2% all the way to twice that.**
+- **B (pure resolution artifact, zero completeness confound -- SAME isolated physics, coarse
+  256^3-own-mesh vs fine 512^3-own-mesh)**: `|P_ratio-1|` = 9.6% (k=0.1), 40% (k=0.2), 95% (k=0.3),
+  177% (k=0.4), **294% (k=0.5)**, 458% (k=0.6), 672% (k=0.7) -- a smooth, explosive rise that
+  reproduces the previous section's alarming shape almost exactly, with NO completeness or
+  architecture difference at all between the two sides. This is decisive: comparing a 256-particle
+  field's P(k) against a 512-particle field's P(k), even for literally the same underlying
+  physics, produces exactly this kind of blowup once k approaches the coarser side's own
+  particle-Nyquist regime (`k_Nyquist(256)=0.804`) -- an unavoidable, well-known consequence of
+  particle resolution, not a discretization/force-accuracy defect of anything under test.
+- **C (pure completeness, same coarse resolution, 256^3 both sides)**: `|P_ratio-1|` <=1.4%
+  throughout k=0.1-0.7 (0.32%, 0.91%, 0.97%, 1.22%, 0.92%, 0.66%, 1.41%) -- small and noisy, not a
+  monotonic trend, confirming (again, now out to a wider k range than the earlier same-session
+  control) that the reference-completeness effect itself is not the source of the large numbers
+  either.
+
+**Verdict, printed directly by the script**: architecture-only `|P_ratio-1|` for k<=0.5 meets both
+the 1% target and the 5% floor at every checked point. The figure
+(`results/p_suite/lowk_deficit_highk_diagnosis.png`) makes the mechanism visually obvious: curve A
+(architecture) and curve C (completeness) both wander noisily in a 0.1-2% band the entire time,
+while curve B (pure resolution artifact) climbs on a completely different, near-monotonic
+trajectory through 10%, 100%, and past 500% -- the previous figure's blue curve was effectively
+curve A's own noise PLUS almost all of curve B's blowup, and curve B has nothing to do with the
+architecture. **No code change was needed or made** -- the production architecture already
+satisfies the requested accuracy target; what needed fixing was the comparison methodology used
+to check it. No `hyppm/` changes. New file: `investigations/lowk_deficit_highk_diagnosis.py`. No
+new large scratch files (only already-cached position arrays were re-read); new committed files:
+`results/p_suite/lowk_deficit_highk_diagnosis.{json,png}`.
+
+### Methodological deep-dive, per direct user challenge to the previous section: two sharp
+questions -- "if the IC and everything else are matched exactly, shouldn't the power spectra
+agree exactly despite the variance?" and "how are we appropriately calculating the spectra given
+the field is aperiodic?" -- and both land real hits. The previous section's "FKP sample-variance
+band" was a MISAPPLIED concept, retracted below with the reasoning spelled out. The aperiodic-FFT
+question exposes a real, quantifiable methodological weak point (a hard, un-apodized cubic crop)
+that was already the mechanism behind the earlier "window-function" finding, but had not been
+named or treated as what it actually is: standard, well-studied spectral leakage from cropping
+a field and Fourier-transforming it as if it were periodic.
+
+#### Question 1: why shouldn't matched ICs give exact agreement, and what was wrong with the FKP
+band I plotted?
+
+**Short answer: matched ICs do NOT imply matched final fields, for reasons that have nothing to
+do with sample variance -- and invoking the FKP `sqrt(2/N_modes)` formula as an error budget for
+this specific comparison was a category error, now retracted.**
+
+The FKP (Feldman, Kaiser & Peacock 1994) variance formula answers a specific question: *given a
+single finite-volume realization drawn from a stochastic (Gaussian-random-field) ensemble, how
+well does its own measured P(k) estimate the ENSEMBLE-AVERAGE P(k)?* That is a statement about
+uncertainty in estimating a population parameter from one sample. It is NOT the right tool for
+*"I have two specific fields that are supposed to trace the same underlying realization -- how
+much should they differ?"* -- there, whatever residual difference exists must come from an
+actual, nameable mechanism, not from "not enough independent modes." Applying `sqrt(2/N_modes)`
+to the ours-vs-Abacus comparison implicitly (and wrongly) treated our own field and Abacus's own
+real field as two INDEPENDENT draws from the ensemble, when the entire point of feeding Abacus's
+real IC phases into our own forward model (two sessions ago) was to make them NOT independent.
+The fact that the observed low-k scatter happened to be of a similar order of magnitude to the
+FKP prediction is very likely coincidence (or, at best, a crude proxy for "few modes -> a boundary/
+leakage-driven statistic is noisier," which is real but a different mechanism than what FKP
+formalizes) -- not evidence that FKP was the operative uncertainty source. This paragraph
+retracts the specific framing in the previous section's figure legend ("FKP sample-variance
+band"); the underlying `P_ratio`/`r(k)` MEASUREMENTS themselves are unaffected, only the
+INTERPRETATION of the shaded band around them.
+
+**So what SHOULD explain the residual, and does each candidate survive a sanity check?**
+
+1. **Genuine forward-model difference, plausibly amplified by nonlinear gravitational chaos.**
+   Our own architecture is a quasi-N-body approximation (few large BullFrog steps, a hyperbolic-
+   relaxation force solver, tiling/buffer machinery) -- a genuinely different numerical method
+   from Abacus's own (much higher time-resolution) N-body integration, even when both start from
+   literally the same phases. This project's own history (CLAUDE.md, repeatedly) already
+   establishes that N-body dynamics amplifies even infinitesimal numerical differences
+   exponentially through nonlinear structure formation ("ordinary N-body gravitational chaos, not
+   a defect"). This is a REAL, physical/numerical source of disagreement, not measurement noise --
+   but it is expected to matter MORE at high k (more nonlinear, more dynamical e-folds of
+   contact with chaos) and LESS at low k (closer to linear, where 2LPT/Zel'dovich growth is
+   captured accurately by both methods) -- consistent with the observed shape (excellent r(k) at
+   k~0.015-0.15, degrading toward high k) but NOT an obvious explanation for why the single
+   LOWEST-k bin (the MOST linear scale of all) is the worst-agreeing point. That asymmetry points
+   at one of the next two mechanisms instead.
+2. **Abacus's own public-product shot noise (3% particle subsample) -- checked numerically, RULED
+   OUT as the explanation for the SIZE of the effect.** `P_shot = 1/(SUBSAMPLE_FRAC * n_true_
+   density) = 0.8075 (Mpc/h)^3` (recomputed directly this session: `n_sample_total=9,906,847,883`,
+   implied `n_true = 3.302e11`, matching Abacus's own header `NP=6912^3` to 7 significant figures).
+   The true signal power at these k is `~O(10^4)` (Mpc/h)^3 (Abacus's own precomputed spectrum
+   reads `power=22555.74` at the neighboring `k=0.0116` in the z=0.1 table; z=0.2's is the same
+   order of magnitude). `P_shot/P_signal ~ 4e-5` -- FOUR TO FIVE ORDERS OF MAGNITUDE too small to
+   explain a several-tens-of-percent discrepancy, whether counted as a mean bias (already
+   subtracted in the reduction) or as its own per-mode variance contribution (`~P_shot` in
+   magnitude, same conclusion). Ruled out with a number, not assumed.
+3. **Lagrangian-vs-Eulerian crop-selection mismatch between the two sides -- real, quantifiable,
+   NOT yet controlled for.** Our own tiled core is assembled by LAGRANGIAN ownership (`abacus_
+   tiled_assemble_compare.load_subchunk_owned`: a particle belongs to a sub-chunk's core based on
+   its INITIAL grid index, regardless of where it ends up by z=0.2). Abacus's own real field crop
+   selects particles by their FINAL Eulerian position falling in `[500,1500)^3` -- a DIFFERENT
+   selection rule. Particles genuinely cross this boundary during the run: this session's own
+   real-phase assembly log recorded `dropped 1,872,793/134,217,728 (1.3953%)` of our own
+   Lagrangian-owned particles as having drifted outside `[0,1000)^3` by the final time -- a
+   directly-measured, non-negligible boundary-crossing rate. A Lagrangian selection and an
+   Eulerian selection of "the same nominal region" therefore do NOT contain the same particles
+   near the boundary, and this mismatch is a LOW-k-weighted effect (it is precisely a coherent,
+   long-wavelength mass exchange across the box faces that a boundary-selection mismatch produces)
+   -- consistent with the lowest bin being the worst-hit one. Not yet isolated from mechanism 4
+   below; a natural, cheap next check (redo the Abacus-side crop using the SAME Lagrangian-index
+   convention, via Abacus's own particle `pid`/Lagrangian-grid metadata if available, or redo our
+   own side with an Eulerian crop for a fair matched-methodology comparison).
+4. **The aperiodic-FFT/window-leakage mechanism -- see Question 2 below; likely the single
+   largest remaining contributor, and not fully cancelled between the two sides as originally
+   assumed.**
+
+**A related, smaller-order loose end surfaced while writing this up**: `abacus_realphase_field_
+level_compare.py`'s own scatter of our tiled assembly (`build_our_tiled_field_deconv_192`) used a
+plain `scatter()` call with NO `filter_to_window` step -- meaning any of our own boundary-crossing
+particles (the same 1.4% noted above) were WRAPPED (DISCO-DJ's `scatter()` always applies
+`np.mod(pos, boxsize)`) rather than dropped, unlike `abacus_tiled_assemble_compare.py`'s own
+established convention (explicit drop, precisely because wrapping mixes physically-distant
+regions across a non-periodic boundary). Whether wrapping or dropping is "more correct" for a
+periodic-FFT estimator is not obvious either way (dropping loses mass near the boundary; wrapping
+conserves it but at the wrong location) -- but the two scripts currently do DIFFERENT things, an
+inconsistency that should be resolved (pick one convention, apply it identically) before treating
+the low-k numbers as final.
+
+#### Question 2: is a periodic FFT of a cropped (aperiodic) field even a valid way to estimate
+P(k)/r(k), and what is actually being measured?
+
+**Short answer: it is a well-known, imperfect estimator -- it does not measure the true P(k)/r(k)
+at each k; it measures a LEAKAGE-CONVOLVED version of them, with the leakage kernel set by the
+crop's own shape, worst exactly at the lowest k, which is exactly what "Test A" already measured
+empirically two sections above without naming the mechanism this explicitly.**
+
+Cropping a field to a finite sub-region and then Fourier-transforming it AS IF that sub-region
+were itself periodic is mathematically equivalent to multiplying the true (larger-volume) field
+by a window function `W(x)` (1 inside the crop, 0 outside) before transforming. A product in real
+space is a CONVOLUTION in Fourier space:
+`delta_obs_hat(k) = INTEGRAL delta_hat(k') * W_hat(k-k') dk'`. For a hard cubic tophat of side
+`L=1000` Mpc/h, `W_hat(k) ~ L^3 * sinc(k_x*L/2)*sinc(k_y*L/2)*sinc(k_z*L/2)` (normalized
+`sinc(x)=sin(x)/x`) -- a kernel whose FIRST ZERO sits at `k=2*pi/L=0.00628` (exactly the small
+box's own fundamental mode) and whose SIDELOBES decay only as `~1/k` beyond that, spreading power
+between genuinely different true-k's across a WIDE range, not a narrow smearing. This is precisely
+why:
+- **Test A** (two sections above) found the "pure window effect" (same field, same code, only the
+  volume used for the FFT differs) reproduces a real, substantial dip (`P_ratio` 0.68-0.87 across
+  `k=0.006-0.024`) with NO phase mismatch, NO redshift mismatch, and NO binning-convention
+  difference involved at all -- exactly the signature of sidelobe leakage from a poorly-controlled
+  window, worst near the crop's own fundamental mode and recovering (non-monotonically, as
+  sidelobes do) by `k~0.05`.
+- The claim in the previous section that this leakage "should largely cancel" between our own
+  tiled result and Abacus's real field (both cropped from the same 2000 Mpc/h volume) is TRUE only
+  to the extent that (a) the two crops select the SAME particles (violated -- see mechanism 3
+  above) and (b) the TRUE power spectrum being leaked in from OUTSIDE the window is the SAME for
+  both fields at the relevant leaked-in k's (approximately true if the forward models agree well
+  outside the crop too, but not exactly, and not verified). Partial cancellation, not exact
+  cancellation, is the honest claim -- consistent with the field-level comparison being MUCH
+  better than the original precomputed-spectrum comparison (which had NO cancellation at all,
+  comparing a crop against a whole-box spectrum) but still imperfect at the very lowest bin.
+- A hard, un-apodized tophat is specifically a POOR choice of window for spectral estimation
+  precisely because of its slowly-decaying sidelobes -- this is standard, textbook material in
+  windowed spectral estimation (Blackman-Tukey, multitaper methods) and in survey-power-spectrum
+  estimation specifically (the ORIGINAL FKP paper's own main contribution was proposing an
+  OPTIMAL WEIGHTING/window scheme for a survey's own selection function, precisely to control
+  this kind of leakage -- ironically the same paper whose VARIANCE formula was misapplied in
+  Question 1). This project's own already-validated windowed-sinc kernels (`kernelsplit.
+  local_restrict`/`prolongate`, used for mesh decimation elsewhere in this project) are a
+  mechanistically related tool -- a compact-support kernel with a smooth taper specifically
+  engineered to suppress sidelobe leakage -- though built for mesh restriction, not survey
+  windowing; the same design principle (taper, don't hard-cut) applies here.
+
+**What this means for the numbers already reported**: the `abacus_realphase_field_level_compare.
+png` result (`P_ratio` 0.94-1.02, `r(k)` 0.94-0.99 across `k=0.015-0.10`) is genuinely much better
+than the original comparison, and the mechanism fixes that got it there (matched redshift, matched
+real phases, matched crop) are real and correctly diagnosed. But the crop itself is still a hard,
+un-apodized tophat on BOTH sides, so some residual leakage-driven scatter -- not principled
+"sample variance" -- should be expected to remain, concentrated at the lowest k, exactly where the
+one clear outlier (`k=0.0086`, `P_ratio=0.67`) sits. The grey band in that figure should be read as
+"a rough, not-fully-justified scale reference," not as a rigorous confidence interval; the
+underlying central-value curve is the trustworthy part of that result.
+
+**Concrete, prioritized options for a more rigorous re-measurement, not yet executed (for
+consideration, not run this session)**:
+1. **Apodize the crop before FFT-ing** (e.g. a Blackman/Hann/Welch taper near the `[500,1500)`
+   boundary, or reuse this project's own windowed-sinc kernel machinery) on BOTH sides identically
+   -- trades a modest loss of effective volume/resolution for a large reduction in sidelobe
+   leakage; standard practice, cheap to implement, directly testable by comparing tapered vs
+   untapered `P_ratio`/`r(k)` on the SAME already-cached fields (no new dynamics needed).
+2. **Make the crop-selection rule identical on both sides** -- either build an Eulerian crop of
+   our own tiled result (select by FINAL position, matching Abacus's own convention) or find a way
+   to select Abacus's real particles by an equivalent-to-Lagrangian criterion (their own IC-grid
+   index if recoverable from `halo_pid_A`/`field_pid_A`) -- isolates mechanism 3 from mechanism 4
+   directly, rather than leaving them entangled.
+3. **Avoid cropping entirely where possible**: compare on the FULL, un-cropped box. We already
+   have Abacus's own real reduced field over the WHOLE 2000 Mpc/h box (built this session,
+   cached); what's missing is a matching FULL-box run of our OWN architecture at fine resolution
+   (blocked earlier this session by the same >>1-GPU memory ceiling that motivated tiling in the
+   first place) -- but the ALREADY-CACHED coarse "ghost-resolution" whole-box run
+   (`lowk_deficit_production_config.py`'s `complete_reference_wholebox_ghost512.npz`, synthetic
+   phase, not real) could be redone at REAL phase and compared against Abacus's real whole-box
+   field with NO cropping on either side at all -- the cleanest possible test of Question 2's own
+   concern, sidestepping window leakage by construction rather than taming it.
+4. **Fix the wrap-vs-drop inconsistency** noted above so the two sides' boundary handling is at
+   least self-consistent, even before addressing 1-3.
+
+No `hyppm/` changes; no code run this session -- this section is the requested written analysis.
+The prior section's headline conclusion ("the deficit shrinks dramatically once redshift, phase,
+and window are matched") stands; what changes is the CONFIDENCE and INTERPRETATION of the
+remaining residual, which should now be read as "further reducible via the concrete steps above,"
+not as "explained down to an irreducible sample-variance floor."
+
+### The decisive test, per direct user follow-up: run the whole-box comparison, not the cropped
+one. Both remaining candidate mechanisms (Lagrangian/Eulerian selection mismatch, tophat window
+leakage) exist only because of the crop -- removing the crop removes both at once, leaving only
+the genuine forward-model difference the comparison is supposed to measure. Result: **r(k) is
+flat at ~0.9999 from k~0.005 to k~0.1, and the whole science band comes in at
+`max(1-r)=1.24e-2`, `mean(P_ratio)=0.952 (std=0.055)`.** This is the cleanest number this
+investigation arc has produced, and it is now a genuinely clean measurement of mechanism 1 alone.
+
+**Why this was the right test, restated precisely**: mechanism 3 (Lagrangian-owned core vs
+Eulerian-selected crop) and mechanism 4 (hard-tophat leakage) are both properties of the ACT OF
+CROPPING a sub-volume out of a larger periodic box -- neither has any meaning for a field that
+is never cropped. Comparing on the full, uncropped 2000 Mpc/h box therefore does not merely
+reduce these two effects, it removes the object they act on entirely, by construction, with no
+correction or modeling needed.
+
+**The stated resolution caveat, confirmed**: at `RES_PM=384` (`dx=5.208333` Mpc/h,
+`k_Nyquist=0.603`), `k<=0.5` corresponds to `k/k_Nyquist=0.83`, and `k<=0.1` (the science band)
+to `k/k_Nyquist=0.166` -- the science-band numbers sit comfortably inside this project's own
+established quoting convention (`k<=k_Nyquist/2`) with no caveat needed; the `k<=0.5` "requested
+target" numbers are reported below for completeness, not as the headline claim. Matches Abacus's own already-gated `RES_PM=
+384` reduction resolution exactly -- no resolution-mismatch artifact (this session's own new
+CLAUDE.md standing rule), no re-derivation of Abacus's side needed.
+
+**Built (`investigations/abacus_realphase_wholebox_vs_abacus.py`)**: a FRESH real-phase IC at
+`RES_PM=384` (not reused from the `RES_SUPER=1024`/ghost-decimated caches -- built directly from
+`ic_dens_N1152.asdf` via the same exact-Fourier-truncation + `fft_2lpt` + `1/D(a_ini)` rescale
+pipeline as `abacus_tiled_extract_realphase.py`, just targeting 384 instead of 1024/512, since 384
+does not divide evenly from either of those via the existing block-average decimation). Evolved as
+a SINGLE MONOLITHIC periodic run (`run_no_split_lowmem`, no tiling/chunking machinery at all) from
+`z_init=99` to `z_final=0.2` (`A_END=0.8333`, matching `abacus_tiled_subchunk.py`'s own actual
+dynamics redshift exactly -- this is the same fix that made the cropped comparison work), `N_P=16`,
+`CS=1.0`, `TAU` tied to the super-box's own fundamental mode -- all matching established
+convention. IC build: 74.7s. Dynamics: 33.1s (fast -- `RES_PM=384` is a third the particle count
+of the earlier `RES_PM=512` tests). Final scatter uses DISCO-DJ's own default `scatter()` --
+genuinely correct here, not a compromise: a real particle leaving one face of a truly periodic box
+genuinely re-enters the opposite one, so wrapping (`np.mod`) is simply the right physics, unlike
+the crop-based comparisons where neither wrapping nor dropping was correct.
+
+**Mass audit gate, as requested, PASSED exactly**: `pos.shape[0] == 384**3` (particle count
+preserved through the dynamics, trivially true for a monolithic non-tiled run but checked
+explicitly per the request); `sum(1+delta) = 56623104.000000` vs expected `56623104.000000`,
+`rel_err=0.000e+00`. (The "union of Lagrangian-owned tiles must cover the box exactly once"
+version of this concern does not arise structurally here -- this is a single monolithic
+simulation, not a tiled assembly -- but the audit is cheap insurance regardless and is now a
+template for any future whole-box or tiled-assembly check.)
+
+**Result, k-resolved, first 8 rows and the two summary bands**:
+
+| k | P_ratio | r(k) | n_modes |
+|---|---|---|---|
+| 0.00430 | 0.913 | 0.9949 | 17 |
+| 0.00749 | 1.064 | 0.9999 | 41 |
+| 0.01069 | 1.027 | 0.9999 | 89 |
+| 0.01386 | 0.995 | 0.9999 | 129 |
+| 0.01714 | 1.011 | 0.9999 | 225 |
+| 0.02022 | 1.015 | 0.9999 | 253 |
+| 0.02336 | 1.011 | 0.9998 | 393 |
+| 0.02653 | 1.016 | 0.9997 | 461 |
+
+**Correction, per direct user challenge to the band-mean summary below: a band-averaged `mean
+(P_ratio)` is the wrong object to quote for a quantity (`P_ratio`, i.e. a transfer function) that
+would go on to calibrate an inference likelihood -- it hides WHERE the deficit sets in, and `k<=
+0.1` straddles the actual onset.** Recomputed directly from the same JSON, reporting `max|P_ratio-
+1|` and the k it occurs at, plus a tighter `k<=0.05` sub-band:
+
+- **`k<=0.05`** (15 bins): `mean(P_ratio)=0.9959`, `std=0.0354`, `max|P_ratio-1|=0.0868` (at
+  `k=0.0043`, the single 17-mode lowest bin -- itself the noisiest point in the whole curve, not a
+  trend), `max(1-r)=5.06e-3`. **This is the genuine, clean, ~1%-level band** -- every OTHER bin in
+  this range sits within a couple of percent of unity with `r(k)>0.9997`.
+- **`k<=0.1`** (31 bins): `mean(P_ratio)=0.9520`, `std=0.0551`, but `max|P_ratio-1|=0.1502` at
+  `k=0.09535` -- near the TOP of this band, not spread uniformly through it. `max(1-r)=1.24e-2` at
+  `k=0.09847`. The mean alone (0.952, "5% low") is consistent with either "uniformly 5% low" or
+  "unity to k=0.05 then falling fast" -- very different statements for an inference likelihood --
+  and the `k<=0.05` numbers above show it is clearly the LATTER: the deficit's onset sits around
+  `k~0.03-0.05`, well inside what `k<=0.1` alone would suggest is a uniform science band.
+
+`r(k)` needs no such caveat -- `max(1-r)=1.24e-2` over the WHOLE `k<=0.1` band is unambiguous and
+is the metric that actually matters for field-level inference (phase agreement, not amplitude
+calibration). Both `P_ratio` and `r(k)` decline smoothly and monotonically past `k~0.1` (`k<=0.5`,
+shown for completeness only: `mean(P_ratio)=0.5713`, `std=0.2512`, `max(1-r)=0.3698`), with NO
+sharp features, spikes, or anomalies anywhere in the curve
+(`results/p_suite/abacus_realphase_wholebox_vs_abacus.png`) -- consistent with the ALREADY-
+ESTABLISHED, already-accepted quasi-N-body small-scale power deficit (few large BullFrog steps vs
+Abacus's fully time-resolved N-body) compounding with genuine nonlinear-chaos-driven phase
+decorrelation at small scales. **Given this run used `N_P=16` (already established elsewhere in
+this project as NOT the limiting factor -- an N_p sweep found more steps don't help) and `dx=
+5.208` (`RES_PM=384`), the leading candidate for the `k~0.03-0.05` onset specifically is FORCE
+resolution, not time resolution** -- consistent with the already-recorded `res_pm=768` result
+(finer dx=2.604, science-band number closer to unity) from earlier project history. This motivates
+re-running this exact whole-box comparison at `RES_PM=768` -- see the new section immediately
+below.
+
+**Direct before/after, same mode counts, same underlying real-phase realization**: the CROPPED
+comparison's own lowest bin (`k=0.0086`, 17 modes) gave `r=0.839`; THIS whole-box comparison's
+lowest bin (`k=0.0043`, ALSO 17 modes, comparable statistical weight) gives `r=0.9949` -- an
+order-of-magnitude improvement in `1-r` (0.161 -> 0.0051) at a comparable mode count, achieved
+purely by removing the crop. This is about as direct a confirmation as this investigation could
+produce that the crop itself -- not sample variance, not the architecture -- was driving the worst
+part of the original low-k discrepancy.
+
+**Item 2, the periodicity check, run in parallel on cached data (no new dynamics,
+`investigations/lowk_deficit_periodicity_check.py`)**: extracts the PURE COORDINATE-AXIS line
+(`ky=kz=0`) from each field's own rfft grid directly (not a shell-averaged bin, which would mix
+many anisotropic sidelobe phases and wash out exactly the structure being looked for), reusing
+the SAME already-cached whole-box/Lagrangian-core data `lowk_deficit_window_vs_binning.py`'s own
+Test A used. **Result: every local-minimum spacing found is an EXACT integer multiple of the
+tophat prediction `k_F=2*pi/1000=0.006283`** (`0.012566=2x`, `0.018850=3x`, `0.025133=4x`,
+matching to 5+ significant figures) -- decisively supporting the hard-tophat-window-leakage
+mechanism as the source of Test A's own oscillatory low-k structure, and nowhere near the
+competing displacement-scale prediction (`k~0.324`, from the 99th-percentile ~19.4 Mpc/h boundary-
+crossing displacement). **Caveat, itself an instance of this project's own "aggregate before
+ratioing" standing rule**: the raw pure-axis plot shows individual spikes up to `~500x` at some of
+these minima locations -- this is expected, NOT a literal 500x leakage effect: a single
+coordinate-axis Fourier mode (as opposed to a shell-averaged bin with many modes) is exactly the
+kind of high-variance, unaggregated statistic that rule warns against, so only the LOCATIONS of
+the minima (a geometric property of the window, robust to per-mode noise) are read as diagnostic
+here, not their amplitudes -- the shell-averaged Test A numbers (0.68-0.87) remain the right ones
+to quote for the effect's actual SIZE.
+
+**Item 3 (wrap-vs-drop), resolved**: the whole-box comparison above uses `scatter()`'s own default
+periodic wrap throughout, which is simply correct for a genuinely periodic box -- no `filter_to_
+window`/drop logic needed or used anywhere in `abacus_realphase_wholebox_vs_abacus.py`. The
+earlier crop-based script's own wrap-vs-drop inconsistency (flagged two sections above) is now
+understood to be a symptom of comparing on a crop at all, not a bug with an independently-correct
+fix -- superseded by this section's own whole-box result rather than patched.
+
+**Item 4 (apodization / matched-selection-rule test on the crop)**: NOT run, per the user's own
+explicit ordering -- this whole-box result does not show a low-k residual that would motivate
+chasing the crop-specific mitigations further; held in reserve.
+
+**Two results from this investigation arc that stand on their own regardless of any of the above,
+carried forward explicitly per direct user instruction**: (1) the `|P_ratio-1|<=1.16%` same-
+resolution, architecture-only result out to this project's own fine-mesh Nyquist
+(`lowk_deficit_highk_diagnosis.py`, two sections above) remains a genuinely strong, standing
+number for the tiled production architecture's own force accuracy. (2) The resolution-mismatch
+diagnosis behind it (Test B's curve climbing to 672% at k=0.7 with IDENTICAL physics on both
+sides, purely from scattering different-resolution fields onto a shared mesh) is now a permanent
+CLAUDE.md standing rule (added this session, alongside "aggregate before ratioing") -- the same
+CLASS of error, at a larger, more dramatic magnitude.
+
+No `hyppm/` changes. New files: `investigations/abacus_realphase_wholebox_vs_abacus.py`,
+`investigations/lowk_deficit_periodicity_check.py`. Cached IC/field arrays at `/pscratch/sd/c/
+cjacobus/hyppm_runs/abacus_realphase_wholebox_vs_abacus/`; committed figures and JSON at
+`results/p_suite/abacus_realphase_wholebox_vs_abacus.{png,json}` and `results/p_suite/
+lowk_deficit_periodicity_check.{png,json}`.
+
+### Two follow-ups per direct user critique of the RES_PM=384 whole-box result: (1) a corrected,
+honest summary statistic -- the band mean was hiding the deficit's own onset -- and (2) the
+RES_PM=768 rerun this pointed at. (1) is done and decisive; (2) is a genuine, well-documented
+partial result -- real, reproducible progress past the architecture's own previously-established
+memory wall, but NOT a completed measurement, after four independent, targeted fix attempts.
+
+**(1) Corrected summary, from the SAME already-cached JSON, no new compute**: `mean(P_ratio)` over
+a band is the wrong object to quote for a quantity that would calibrate an inference likelihood --
+it hides WHERE a deficit sets in. `k<=0.05` (15 bins): `mean(P_ratio)=0.9959`, `max|P_ratio-1|=
+0.0868` (at the single noisiest 17-mode bin, not a trend) -- genuinely clean. `k<=0.1` (31 bins):
+`mean=0.9520` but `max|P_ratio-1|=0.1502` at `k=0.09535`, near the TOP of the band, not spread
+through it -- the deficit's real onset is `k~0.03-0.05`. Given this project's own N_p sweep
+already rules out time resolution as the driver, this points at FORCE (mesh) resolution --
+motivating (2).
+
+**(2) RES_PM=768 rerun (`investigations/abacus_realphase_wholebox_vs_abacus_res768.py`,
+dx=2.604167, k_Nyquist=1.206): a real, reproducible partial success, not a completed measurement.**
+IC build (fresh, same `ic_dens_N1152`-downsampling pipeline, ~105s) and the mass-audit machinery
+both work cleanly. **A genuine, previously-undiagnosed bug was found and fixed on the way in**:
+`driver.initial_state`'s own `psi_2lpt(D,E,grad_phi_ini,grad_inv_mu2)` was being called with a
+REAL `zeros_like(grad_phi_ini)` array for the (Zel'dovich-only, identically-zero) `grad_inv_mu2`
+term -- forcing a full (n_part,3) float32 temporary to be materialized for a quantity that is
+exactly zero, `5.44GiB` at this particle count. Passing a scalar `jnp.float32(0.0)` instead (
+`psi_2lpt`/`initial_state` use plain `*`/`+`, no shape assertions -- broadcasts trivially) fixed
+this cleanly. A SECOND, related bug surfaced right behind it: `D_i`/`E_i` inside `initial_state`
+are strong-typed float64 JAX scalars (from a `precision="double"` cosmology, with `jax_enable_
+x64=True`) -- combining them with float32 arrays promotes the WHOLE `x0`/`pi0` computation to
+float64 under JAX's promotion rules, doubling their size (`~10.9GiB` instead of `~5.4GiB` each)
+before `run_no_split_lowmem`'s own `.astype(dtype)` downcast even runs -- exactly this project's
+own already-documented "numpy.float64 scalar forces promotion" failure mode
+(CLAUDE.md, elsewhere), now caught at a new call site. Fixed with a local, byte-for-byte copy of
+`run_no_split_lowmem` (`run_no_split_lowmem_fp32safe`, in the investigations/-level script, `hyppm/
+driver.py` untouched) that casts `D_i` to a plain Python `float()` and inlines the (now-trivial,
+since `grad_inv_mu2=0`) Zel'dovich-only algebra directly -- `pi0` reduces exactly to `grad_phi_ini`
+itself, needing no computation at all.
+
+**With both fixes applied, BullFrog step 1/16 completed in full** (`m_n=1039`) -- a genuine
+improvement over this project's own prior history at this exact resolution (`res_pm=768` was
+established elsewhere as "blocked" for the OLDER, unrolled-outer-loop `run_no_split_production`
+driver; `run_no_split_lowmem`'s own per-step explicit-`del` design gets meaningfully further).
+**Step 2 then failed identically across FOUR independent, targeted fix attempts, each addressing a
+different plausible mechanism, none of which changed the failure at all**: a `RESOURCE_EXHAUSTED`
+request for exactly `5.06GiB` (`=452,984,832 particles * 3 * 4 bytes` -- the unavoidable size of a
+single (n_part,3) float32 position array) inside DISCO-DJ's own `comoving_to_grid_space`
+preprocessing, called from the very FIRST `scatter()` of step 2 (computing `delta_actual` from
+`x_mid`). Tried, in order: (a) reducing `chunk_size` from `n_part//64` to `n_part//256` -- no
+change (consistent with this project's own established precedent that `chunk_size` only reduces a
+CHUNKED loop's own body memory, not the UNCHUNKED position-conversion preprocessing that runs
+before any chunking takes effect -- confirmed again, not just assumed); (b) `jax.clear_caches()`
+at the top of every loop iteration -- no change (rules out XLA compiled-executable-cache creep
+across the eager Python loop); (c) explicit `jax.block_until_ready((x,pi,phi,phi_prev))` at the
+end of every step -- no change (rules out asynchronous-dispatch buffer queuing as the mechanism);
+(d) `field_subcycle`'s own `unroll=1` (down from the default 8, matching this project's own prior
+`res_pm=768` memory-wall profiling elsewhere) -- no change, though on reflection this could not
+have helped THIS specific failure regardless, since it occurs in step 2's own FIRST scatter call,
+before `field_subcycle` is even reached.
+
+**Honest interpretation, not yet resolved**: step 1 and step 2 execute the IDENTICAL code path at
+this exact operation (step 1's own equivalent scatter call succeeded), so the failure reflects
+some genuine difference in the ambient memory state between the two steps that none of the above
+four levers touch -- candidates not yet tested include the `phi`/`phi_prev` aliasing structure
+changing between the warm-start (`phi_prev=phi`, one shared buffer) and post-`field_subcycle`
+(two independent buffers, an extra `~1.8GiB`) states, or a genuine XLA/CUDA allocator artifact
+this project's own established `XLA_PYTHON_CLIENT_ALLOCATOR=platform` lever does not fully cover
+at this scale. **Net result: RES_PM=768 whole-box (untiled, matched-particle-scaling) real-phase
+dynamics gets further than this architecture ever has before at this resolution, but does not yet
+complete on a single 40GB A100** -- a genuine, reproducible, now well-documented partial result,
+not a silently-abandoned attempt. The RES_PM=384 result (item (1) above) remains the trustworthy,
+completed measurement; RES_PM=768 is not yet available to confirm or refute the force-resolution
+hypothesis it was meant to test. Two fixed, real bugs (the zeros-array and float64-promotion
+issues in `initial_state`) are a genuine, reusable contribution regardless of whether the
+resolution question itself gets closed out -- they will recur at any sufficiently large particle
+count using this exact Zel'dovich-only/`run_no_split_lowmem` pattern, not just at RES_PM=768. New
+file: `investigations/abacus_realphase_wholebox_vs_abacus_res768.py`. No `hyppm/` changes (the
+fp32-safe fix lives entirely in the investigations/-level duplicate, per this project's own
+established convention for experimental changes). No committed figures from this specific
+sub-investigation (the run never completed); cached partial IC at `/pscratch/sd/c/cjacobus/
+hyppm_runs/abacus_realphase_wholebox_vs_abacus_res768/`.
+
+### RES_PM=768 whole-box rerun, completed: the step-2 memory wall closed via manual particle
+batching (not `chunk_size`), and the force-resolution hypothesis is CONFIRMED, decisively.
+
+Per direct user follow-up ("continue, use smaller chunks as needed"), the step-2 OOM above was
+closed not by tuning DISCO-DJ's own `chunk_size` (already established as unable to touch this --
+it only shrinks a chunked loop's own body, not the UNCHUNKED `comoving_to_grid_space`
+preprocessing that runs before any chunking) but by manually slicing the PARTICLE dimension
+ourselves before ever calling `scatter()`/`gather()`, then re-normalizing/re-assembling
+afterward. This took four rounds, each one revealing the next memory bottleneck one level
+deeper, not one fix -- a real illustration of "smaller chunks" needing to be applied at
+successively more fundamental places, not just at the first place an OOM appears.
+
+**Round 1 -- `scatter_batched`/`gather_batched`**: slice `pos` into `batch_size`-sized pieces
+(here `n_part//16`, ~28.3M particles/batch) before each library call, accumulating scatter's raw
+mass via the already-established "`weight=ones`, sum across calls, normalize once" technique
+(`abacus_density_reduction.py`'s own gated pattern) and concatenating gather's per-batch outputs.
+Verified correct on a small synthetic case (20k particles/res=16) before trusting it at scale:
+`scatter_batched` vs plain `scatter()` max abs diff `7.15e-7`, `gather_batched` vs plain `gather()`
+max abs diff `3.58e-7` -- both at exactly float32 roundoff, not a logic error. This closed the
+ORIGINAL step-2 scatter OOM: step 1 now completes in full for the first time.
+
+**Round 2 -- `gather_batched`'s own `jnp.concatenate` OOM (1.69GiB short, `=452,984,832*4` bytes
+exactly -- one full (n,) float32 array).** Building a Python list of 16 per-batch gather results
+then `jnp.concatenate`-ing them needs the full list AND the freshly-built full-size result live
+simultaneously -- a doubling one level down from the exact problem batching was built to solve
+one level up. Fixed by writing into a preallocated buffer via a `jax.jit(donate_argnums=(0,))`-
+wrapped `jax.lax.dynamic_update_slice_in_dim` (`_dynamic_update_slice0`) instead of
+`jnp.concatenate`: plain eager `.at[lo:hi].set()` was tried first and does NOT solve this --
+outside `jit`, it allocates a brand-new full-size copy while the OLD one is still live, exactly
+reproducing the same doubling at the same call site (confirmed directly: the OOM moved from
+`jnp.concatenate` to `.at[].set()`, unchanged in size). Donation makes the update genuinely
+in-place. Re-verified correct after this change (same synthetic case, same tolerances, plus an
+uneven-batch-size check to confirm `dynamic_update_slice_in_dim` handles a non-evenly-dividing
+final batch).
+
+**Round 3 -- plain KDK arithmetic itself OOMs (5.06GiB short, `=452,984,832*3*4` bytes -- one
+full (n,3) float32 array), even with rounds 1-2's fixes in place.** `pi1 = alpha_n*pi +
+beta_n*A_mid` needs `pi`, `A_mid`, AND a freshly-allocated `pi1` simultaneously live -- three full
+(n,3) arrays, ~15.2GiB at this particle count, no amount of batching the GATHER call alone
+touches this, since the failure is in the ORDINARY elementwise combine downstream of it. Fixed by
+fusing gather+kick+drift into ONE function (`kick_drift_batched`) that, per batch, gathers the
+3-axis acceleration, computes `pi1_b`/`x1_b`, and writes each into a preallocated buffer via the
+same donation trick -- `A_mid` is never materialized as a full array at all. A first version of
+this fix still allocated FRESH `x1`/`pi1` buffers via `jnp.zeros` and OOM'd immediately at that
+allocation (same 5.06GiB, now at the top of the function, before any batch loop even ran) --
+`x_mid`/`pi` are never needed again by the caller once this call returns, so a second fresh buffer
+for each was pure waste. **Round 4 -- fixed by donating `x_mid`'s and `pi`'s own buffers as the
+output storage** (writing each batch's new value back into the exact slice it was read from);
+correct because batches are disjoint/independent, so overwriting a just-read slice while
+not-yet-touched slices remain live is exactly equivalent to building a fresh array, just without
+the second allocation. Re-verified correct at every stage (including the momentum-conservation
+statistic, accumulated incrementally per batch to avoid ever materializing the full acceleration
+array for THAT either -- a real, caught bug of its own: the incremental RMS divided by `n`
+instead of `n*dim`, off by exactly `sqrt(3)` from `kernelsplit.assert_momentum_conserved`'s own
+`jnp.mean(A**2)` convention, caught by a direct numeric comparison before trusting it, not just
+inspection).
+
+**A fifth, smaller instance of the same class of bug surfaced in the POST-dynamics analysis code
+(mass-audit + P(k) construction), after all 16 dynamics steps already completed cleanly**: the
+plain, unbatched `scatter()` call building `delta_ours` for the final comparison needed `10.12GiB`
+(`=452,984,832*3*8` bytes, float64) inside `comoving_to_grid_space` -- fixed the same way, via
+`scatter_batched`, with one refinement: casting `pos` to the target dtype was moved INSIDE the
+per-batch loop (cast only `batch_size` rows at a time) rather than eagerly converting the WHOLE
+position array to float64 before the call, which would itself have been a `10.12GiB` allocation
+sufficient to fail on its own.
+
+**With all five fixes in place, the full run completed end-to-end**: 16/16 BullFrog steps in
+267.8s, mass-audit gate exact (`sum(1+delta)=452984832.000000`, `rel_err=0.000e+00`), the Abacus
+real z=0.2 whole-box field built fresh from all 68 slab files (`delta_bar=4.98e-17`, matching the
+already-established gate value from the RES_PM=384 session almost bit-for-bit), total wall time
+907.3s. New file: `investigations/abacus_realphase_wholebox_vs_abacus_res768.py` (all five fixes
+live entirely here, no `hyppm/` changes, per this project's own convention for experimental code).
+
+**Result -- the force-resolution hypothesis is CONFIRMED, not falsified, and the falsifiable
+prediction from the RES_PM=384 session was met almost exactly.** At RES_PM=384, `k<=0.1` showed
+`mean(P_ratio)=0.9520` with the deficit's real onset at `k~0.03-0.05`, growing smoothly to
+`max|P_ratio-1|=0.1502` at `k=0.09535` (near the TOP of that band). At RES_PM=768, same box, same
+z_final=0.2, same N_p=16 (isolating force/mesh resolution from time resolution, exactly as
+intended): `k<=0.05` gives `mean(P_ratio)=1.0129`, `k<=0.1` gives `mean(P_ratio)=1.0025` --
+essentially unity -- and `k<=0.15` gives `mean(P_ratio)=0.9885` with `max|P_ratio-1|=0.0836`
+**attained at the single lowest-k mode in the entire k<=0.15 band** (`k=0.00430`, only 17 modes in
+that shell -- a sample-variance outlier, not a trend; every other mode from `k=0.00749` through
+`k~0.12` scatters noisily around `P_ratio=0.95-1.07` with no systematic decline). The smooth,
+monotonic decline seen at RES_PM=384 starting at `k~0.03-0.05` is simply GONE at RES_PM=768 -- a
+genuine confirmation that it was a force-discretization artifact of the coarser mesh, not a
+time-integration or architecture limitation. The decline the data DOES show only begins around
+`k~0.10-0.13` and continues smoothly out to `P_ratio=0.68` by `k=0.5` -- matching, in both
+location and shape, this project's own already-established quasi-N-body/few-BullFrog-step
+small-scale power deficit (documented at length elsewhere in this file against pmwd and against
+Abacus at RES_PM=384), not a new mechanism. `max(1-r)` stays at `5.03e-3` or better through
+`k<=0.15` (phase agreement essentially exact), rising smoothly to `6.80e-2` by `k=0.5` -- the same
+pattern.
+
+**Carrying forward, per the user's own explicit instruction**: the `|P_ratio-1|<1.16%` architecture-
+only result (from the earlier discretization-matched-reference test) and this session's
+resolution-mismatch class-of-error finding (CLAUDE.md's own standing rule, above) both stand
+independently of this result and are reinforced, not superseded, by it. Figure:
+`results/p_suite/abacus_realphase_wholebox_vs_abacus_res768.png`; full k-table:
+`results/p_suite/abacus_realphase_wholebox_vs_abacus_res768.json`.
+

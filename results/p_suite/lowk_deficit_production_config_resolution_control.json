@@ -1,0 +1,10 @@
+{
+  "note": "same-resolution (RES=256, matched particle count both sides) isolated-crop vs complete-whole-box reference -- isolates the PURE completeness effect, resolution confound removed",
+  "res_core_analysis": 256,
+  "k_half_nyq": 0.40212385965949354,
+  "k_half_nyq_max_1mr": 0.14099652415834707,
+  "k_half_nyq_max_Pratio_dev": 0.019651715795918845,
+  "k_band_max_1mr": 0.010272249013173251,
+  "k_band_max_Pratio_dev": 0.016882436207227958,
+  "wall_time_s": 35.52769684791565
+}

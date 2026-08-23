@@ -1,0 +1,33 @@
+{
+  "config": {
+    "dx_production": 1.953125,
+    "res_super_production": 1024,
+    "dx_ghost_reference": 3.90625,
+    "res_super_ghost": 512,
+    "boxsize_super": 2000.0,
+    "boxsize_core": 1000.0,
+    "buffer_mpc": 150.0,
+    "shell_width": 10,
+    "n_p": 16,
+    "n_chunks_per_axis": 2
+  },
+  "tiled_vs_complete_reference": {
+    "k_half_nyq_max_1mr": 0.2903576113148342,
+    "k_half_nyq_max_Pratio_dev": 2.4021016670464594,
+    "k_band_max_1mr": 0.002890773143866432,
+    "k_band_max_Pratio_dev": 0.06478225155181216
+  },
+  "tiled_vs_isolated_crop_reference_context": {
+    "k_half_nyq_max_1mr": 0.3338848740004534,
+    "k_half_nyq_max_Pratio_dev": 0.011626518174801648,
+    "k_band_max_1mr": 0.010860510250536914,
+    "k_band_max_Pratio_dev": 0.006617924293165545
+  },
+  "complete_vs_isolated_crop_reference_diagnostic": {
+    "k_half_nyq_max_1mr": 0.5609341861732305,
+    "k_half_nyq_max_Pratio_dev": 0.7052973059609429,
+    "k_band_max_1mr": 0.013307239872753729,
+    "k_band_max_Pratio_dev": 0.06421458356035692
+  },
+  "wall_time_s": 163.6268801689148
+}

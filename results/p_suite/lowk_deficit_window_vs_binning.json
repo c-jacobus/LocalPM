@@ -1,0 +1,130 @@
+{
+  "note": "Test A isolates window-function/volume-cropping (same field, code; only volume differs). Test B isolates binning convention (same volume/field; only n_bins differs). Both use already-cached whole-box data, no new dynamics.",
+  "test_A_window_function": [
+    {
+      "k": 0.004009119509968842,
+      "window_ratio": 1.316768714583477,
+      "synthetic_phase": null,
+      "real_phase": null
+    },
+    {
+      "k": 0.005441398092702654,
+      "window_ratio": 0.9646445755034946,
+      "synthetic_phase": null,
+      "real_phase": null
+    },
+    {
+      "k": 0.0072404044616919145,
+      "window_ratio": 0.6794796616776239,
+      "synthetic_phase": null,
+      "real_phase": null
+    },
+    {
+      "k": 0.008885765876316733,
+      "window_ratio": 0.675636047661142,
+      "synthetic_phase": null,
+      "real_phase": null
+    },
+    {
+      "k": 0.00998027261060109,
+      "window_ratio": 0.7180480513167967,
+      "synthetic_phase": null,
+      "real_phase": null
+    },
+    {
+      "k": 0.011612233372072326,
+      "window_ratio": 0.7748158943519622,
+      "synthetic_phase": 0.6322,
+      "real_phase": 0.6239
+    },
+    {
+      "k": 0.013353794247475126,
+      "window_ratio": 0.8291501718410204,
+      "synthetic_phase": 0.617,
+      "real_phase": 0.609
+    },
+    {
+      "k": 0.014729786482717564,
+      "window_ratio": 0.8721573200869516,
+      "synthetic_phase": 0.6016,
+      "real_phase": 0.5938
+    },
+    {
+      "k": 0.016500101956124797,
+      "window_ratio": 0.8593231354086504,
+      "synthetic_phase": 0.6723,
+      "real_phase": 0.6635
+    },
+    {
+      "k": 0.018275183743854433,
+      "window_ratio": 0.7886054927593349,
+      "synthetic_phase": 0.6831,
+      "real_phase": 0.6742
+    },
+    {
+      "k": 0.0197406239789156,
+      "window_ratio": 0.7176615431295489,
+      "synthetic_phase": 0.706,
+      "real_phase": 0.6968
+    },
+    {
+      "k": 0.02126948915694421,
+      "window_ratio": 0.7175747342117094,
+      "synthetic_phase": 0.6727,
+      "real_phase": 0.6639
+    },
+    {
+      "k": 0.022777750093752828,
+      "window_ratio": 0.7907346385811516,
+      "synthetic_phase": 0.6655,
+      "real_phase": 0.6568
+    },
+    {
+      "k": 0.024331794536376614,
+      "window_ratio": 0.8269455628982427,
+      "synthetic_phase": 0.633,
+      "real_phase": 0.6247
+    },
+    {
+      "k": 0.025821475171451436,
+      "window_ratio": 0.8318107952531535,
+      "synthetic_phase": null,
+      "real_phase": null
+    }
+  ],
+  "test_B_binning_ratio_first15": [
+    1.1211410611544468,
+    1.1211410611544468,
+    1.1211410611544468,
+    1.1081363106310336,
+    1.0624989575515047,
+    1.0010286956221834,
+    0.9428191898841315,
+    0.9014054102353918,
+    0.9211579652166944,
+    0.9551404001631162,
+    0.9830325148077588,
+    1.0011627055674144,
+    0.9704398008315923,
+    0.9363843665842154,
+    0.9049792401942429
+  ],
+  "test_B_k_first15": [
+    0.004009119509968842,
+    0.005441398092702654,
+    0.0072404044616919145,
+    0.008885765876316733,
+    0.00998027261060109,
+    0.011612233372072326,
+    0.013353794247475126,
+    0.014729786482717564,
+    0.016500101956124797,
+    0.018275183743854433,
+    0.0197406239789156,
+    0.02126948915694421,
+    0.022777750093752828,
+    0.024331794536376614,
+    0.025821475171451436
+  ],
+  "wall_time_s": 39.33175706863403
+}
