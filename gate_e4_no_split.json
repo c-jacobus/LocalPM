@@ -1,0 +1,7 @@
+{
+  "gate": "E4 (no-split vs matched-operator monolithic)",
+  "max_1-r": 2.446115421328443e-07,
+  "max_|Pratio-1|": 0.0006954336404085826,
+  "tol_r": 0.0001,
+  "tol_p": 0.01
+}

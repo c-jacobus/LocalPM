@@ -46,11 +46,16 @@ import jax.numpy as jnp
 
 import buffer_width_test as bwt
 from discodj import DiscoDJ
-from checkpointed_multi_chunk import run_open_buffered_subbox_general_checkpointed as run_chunk
+from checkpointed_multi_chunk import (
+    run_open_buffered_subbox_general_checkpointed as run_chunk,
+    run_open_buffered_subbox_prextracted_checkpointed as run_chunk_prextracted,
+)
+from multi_chunk_tiling import extract_cube_general
 from buffer_kband_convergence import kbinned_diagnostics
 from discodj.core.scatter_and_gather import scatter
+import build_2lpt_ghost_history
 
-RESULTS_DIR = Path("/home/users/jacobus/LocalPM/results/p_suite")
+RESULTS_DIR = Path(__file__).resolve().parent.parent / "results" / "p_suite"
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
 CACHE_DIR = Path(os.environ.get("SCRATCH", "/tmp")) / "hyppm_runs" / "multichunk_ic_cache"
@@ -115,7 +120,10 @@ def build_super_box_cached(tag):
     return cosmo, q_grid, grad_phi_ini_grid, grad_inv_mu2_grid
 
 
-def run_config(res_super, boxsize_super, tag):
+def run_config(res_super, boxsize_super, tag, free_ic_during_mono=False,
+               chunk_size_local=None, chunk_size_full=None, free_ic_during_chunks=False,
+               apply_zero_mode_projection=True, m_substep_multiplier=1, m_extra_time_multiplier=1,
+               tidal_smoothing_scale=None, oracle_phi_tag=None, precomputed_ghost_tag=None):
     assert res_super % N_CHUNKS_PER_AXIS == 0
     res_sub_core = res_super // N_CHUNKS_PER_AXIS
     dx = boxsize_super / res_super
@@ -145,7 +153,39 @@ def run_config(res_super, boxsize_super, tag):
         delta_mono = onp.load(mono_cache)
     else:
         print(f"=== [{tag}] monolithic reference ===")
-        pos_super, n_part_super = bwt.run_reference_super(cosmo, q_grid, grad_phi_ini_grid, grad_inv_mu2_grid)
+        if free_ic_during_mono:
+            # At res_super=512, `run_reference_super`'s own internal `.reshape(-1,3)` allocates a
+            # SEPARATE ~3.2GB buffer per kernel array rather than aliasing (confirmed empirically
+            # this session: JAX reshape is not a view here) -- so the grid-shaped copies below
+            # (needed again for the chunk loop) and their flat copies (needed for the dynamics
+            # call) are simultaneously live for the whole ~6-step monolithic run, on this session's
+            # 40GB-A100-only node close enough to that ceiling that it's the difference between
+            # fitting and OOMing (no larger single-GPU option exists on this cluster). Move the
+            # grid-shaped copies to host, upload ALREADY-flat versions instead (confirmed
+            # empirically: reshape-to-identical-shape IS a true no-op, same buffer, zero extra
+            # memory) so only ONE ~9.7GB copy is GPU-resident during the call, then restore the
+            # grid-shaped GPU copies from the same host arrays afterward for the chunk loop
+            # (bit-identical, no LPT recompute). Off by default -- 128/256 never needed this.
+            q_grid_cpu = onp.asarray(q_grid)
+            grad_phi_ini_grid_cpu = onp.asarray(grad_phi_ini_grid)
+            grad_inv_mu2_grid_cpu = onp.asarray(grad_inv_mu2_grid)
+            del q_grid, grad_phi_ini_grid, grad_inv_mu2_grid
+            gc.collect()
+            jax.clear_caches()
+            gpu = jax.devices("gpu")[0]
+            q_flat = jax.device_put(jnp.asarray(q_grid_cpu.reshape(-1, 3)), gpu)
+            grad_phi_ini_flat = jax.device_put(jnp.asarray(grad_phi_ini_grid_cpu.reshape(-1, 3)), gpu)
+            grad_inv_mu2_flat = jax.device_put(jnp.asarray(grad_inv_mu2_grid_cpu.reshape(-1, 3)), gpu)
+            pos_super, n_part_super = bwt.run_reference_super(cosmo, q_flat, grad_phi_ini_flat, grad_inv_mu2_flat)
+            del q_flat, grad_phi_ini_flat, grad_inv_mu2_flat
+            gc.collect()
+            jax.clear_caches()
+            q_grid = jax.device_put(jnp.asarray(q_grid_cpu), gpu)
+            grad_phi_ini_grid = jax.device_put(jnp.asarray(grad_phi_ini_grid_cpu), gpu)
+            grad_inv_mu2_grid = jax.device_put(jnp.asarray(grad_inv_mu2_grid_cpu), gpu)
+            del q_grid_cpu, grad_phi_ini_grid_cpu, grad_inv_mu2_grid_cpu
+        else:
+            pos_super, n_part_super = bwt.run_reference_super(cosmo, q_grid, grad_phi_ini_grid, grad_inv_mu2_grid)
         mesh_super = jnp.zeros((res_super,) * 3, dtype=jnp.float64)
         delta_mono = onp.asarray(scatter(mesh_super, pos_super, n_part_super, res_super, boxsize_super,
                                          dtype_num=64, worder=2))
@@ -155,31 +195,106 @@ def run_config(res_super, boxsize_super, tag):
         jax.clear_caches()
     print(f"    ... {time.time()-tm:.1f}s")
 
-    assembled = onp.zeros((res_super,) * 3)
+    chunk_specs = []
     for ix in range(N_CHUNKS_PER_AXIS):
         for iy in range(N_CHUNKS_PER_AXIS):
             for iz in range(N_CHUNKS_PER_AXIS):
-                tc = time.time()
-                chunk_cache = CACHE_DIR / f"chunk_{tag}_{ix}{iy}{iz}.npy"
                 lo_x, hi_x, lo_y, hi_y, lo_z, hi_z = chunk_bounds(res_sub_core, ix, iy, iz)
-                if chunk_cache.exists():
-                    delta_c_core = onp.load(chunk_cache)
-                    print(f"=== [{tag}] chunk ({ix},{iy},{iz}): loaded cache, {time.time()-tc:.1f}s ===")
-                else:
-                    pos_c, n_part_c, boxsize_c, res_c = run_chunk(
-                        cosmo, q_grid, grad_phi_ini_grid, grad_inv_mu2_grid,
-                        lo_x - buf_cells, hi_x + buf_cells, lo_y - buf_cells, hi_y + buf_cells,
-                        lo_z - buf_cells, hi_z + buf_cells, use_checkpoint=True)
-                    mesh_c = jnp.zeros((res_c,) * 3, dtype=jnp.float64)
-                    delta_c_full = onp.asarray(scatter(mesh_c, pos_c, n_part_c, res_c, boxsize_c,
-                                                       dtype_num=64, worder=2))
-                    b = buf_cells
-                    delta_c_core = delta_c_full[b:b + res_sub_core, b:b + res_sub_core, b:b + res_sub_core]
-                    onp.save(chunk_cache, delta_c_core)
-                    print(f"=== [{tag}] chunk ({ix},{iy},{iz}) done, {time.time()-tc:.1f}s ===")
-                    del pos_c, delta_c_full
-                    gc.collect()
-                assembled[lo_x:hi_x, lo_y:hi_y, lo_z:hi_z] = delta_c_core
+                chunk_specs.append((ix, iy, iz, lo_x - buf_cells, hi_x + buf_cells,
+                                   lo_y - buf_cells, hi_y + buf_cells, lo_z - buf_cells, hi_z + buf_cells))
+
+    q_full_flat = gp_full_flat = gm_full_flat = None
+    local_extracts_cpu = {}
+    if free_ic_during_chunks and not all(
+            (CACHE_DIR / f"chunk_{tag}_{ix}{iy}{iz}.npy").exists() for ix, iy, iz, *_ in chunk_specs):
+        # Same duplication problem as `free_ic_during_mono`, but INSIDE each chunk's own dynamics
+        # call: `extract_cube_general` needs q_grid/grad_phi_ini_grid/grad_inv_mu2_grid GRID-
+        # SHAPED, while the per-step full-superbox ghost scatter needs them FLAT -- both were
+        # built from the SAME grid-shaped parameters inside one call, so both (~19GB combined at
+        # res_super=512) were simultaneously GPU-resident, still enough to OOM a 40GB A100 even
+        # after chunking scatter/gather and hoisting the per-step reshape (both already fixed this
+        # session). Extract every chunk's own (small) local kernels FIRST while the grid-shaped
+        # copies are still resident, cache each to host immediately (not held on GPU
+        # simultaneously), THEN free the grid-shaped copies and build flat full-box versions ONCE
+        # (identical across every chunk) -- so during the actual per-chunk DYNAMICS, only ONE of
+        # {grid-shaped, flat} is ever GPU-resident, never both. Off by default -- 128/256 never
+        # needed this.
+        print(f"=== [{tag}] extracting local kernels for {len(chunk_specs)} chunks before freeing "
+             f"grid-shaped IC ===")
+        for ix, iy, iz, lx, hx, ly, hy, lz, hz in chunk_specs:
+            if (CACHE_DIR / f"chunk_{tag}_{ix}{iy}{iz}.npy").exists():
+                continue
+            q_l, gp_l, gm_l = extract_cube_general(
+                q_grid, grad_phi_ini_grid, grad_inv_mu2_grid, lx, hx, ly, hy, lz, hz)
+            local_extracts_cpu[(ix, iy, iz)] = (onp.asarray(q_l), onp.asarray(gp_l), onp.asarray(gm_l))
+        q_grid_cpu = onp.asarray(q_grid)
+        grad_phi_ini_grid_cpu = onp.asarray(grad_phi_ini_grid)
+        grad_inv_mu2_grid_cpu = onp.asarray(grad_inv_mu2_grid)
+        del q_grid, grad_phi_ini_grid, grad_inv_mu2_grid
+        gc.collect()
+        jax.clear_caches()
+        gpu = jax.devices("gpu")[0]
+        q_full_flat = jax.device_put(jnp.asarray(q_grid_cpu.reshape(-1, 3)), gpu)
+        gp_full_flat = jax.device_put(jnp.asarray(grad_phi_ini_grid_cpu.reshape(-1, 3)), gpu)
+        gm_full_flat = jax.device_put(jnp.asarray(grad_inv_mu2_grid_cpu.reshape(-1, 3)), gpu)
+        del q_grid_cpu, grad_phi_ini_grid_cpu, grad_inv_mu2_grid_cpu
+
+        if precomputed_ghost_tag is not None:
+            # Speed optimization (this session): build the 2LPT ghost potential ONCE per step,
+            # shared across all 8 chunks, instead of each chunk redundantly recomputing the SAME
+            # full-superbox 2LPT scatter + FFT-Poisson solve (~27% of a chunk's own total time,
+            # `profile_chunk_timing_breakdown.py`). Uses the SAME flat kernels just built above.
+            build_2lpt_ghost_history.build_and_cache_2lpt_ghost_history(
+                precomputed_ghost_tag, cosmo, q_full_flat, gp_full_flat, gm_full_flat,
+                boxsize_super, res_super, bwt.A_INI, bwt.A_END, bwt.N_P,
+                chunk_size_full=chunk_size_full)
+
+    assembled = onp.zeros((res_super,) * 3)
+    for ix, iy, iz, lo_x_b, hi_x_b, lo_y_b, hi_y_b, lo_z_b, hi_z_b in chunk_specs:
+        tc = time.time()
+        chunk_cache = CACHE_DIR / f"chunk_{tag}_{ix}{iy}{iz}.npy"
+        lo_x, hi_x, lo_y, hi_y, lo_z, hi_z = chunk_bounds(res_sub_core, ix, iy, iz)
+        if chunk_cache.exists():
+            delta_c_core = onp.load(chunk_cache)
+            print(f"=== [{tag}] chunk ({ix},{iy},{iz}): loaded cache, {time.time()-tc:.1f}s ===")
+        else:
+            if free_ic_during_chunks:
+                gpu = jax.devices("gpu")[0]
+                q_l_cpu, gp_l_cpu, gm_l_cpu = local_extracts_cpu[(ix, iy, iz)]
+                q_l = jax.device_put(jnp.asarray(q_l_cpu), gpu)
+                gp_l = jax.device_put(jnp.asarray(gp_l_cpu), gpu)
+                gm_l = jax.device_put(jnp.asarray(gm_l_cpu), gpu)
+                res_local_this = hi_x_b - lo_x_b
+                pos_c, n_part_c, boxsize_c, res_c = run_chunk_prextracted(
+                    cosmo, q_l, gp_l, gm_l, q_full_flat, gp_full_flat, gm_full_flat,
+                    res_local_this, res_super, lo_x_b, hi_x_b, lo_y_b, hi_y_b, lo_z_b, hi_z_b,
+                    use_checkpoint=True, chunk_size_local=chunk_size_local, chunk_size_full=chunk_size_full,
+                    apply_zero_mode_projection=apply_zero_mode_projection,
+                    m_substep_multiplier=m_substep_multiplier,
+                    m_extra_time_multiplier=m_extra_time_multiplier,
+                    tidal_smoothing_scale=tidal_smoothing_scale,
+                    oracle_phi_tag=oracle_phi_tag, precomputed_ghost_tag=precomputed_ghost_tag)
+                del q_l, gp_l, gm_l
+            else:
+                pos_c, n_part_c, boxsize_c, res_c = run_chunk(
+                    cosmo, q_grid, grad_phi_ini_grid, grad_inv_mu2_grid,
+                    lo_x_b, hi_x_b, lo_y_b, hi_y_b, lo_z_b, hi_z_b, use_checkpoint=True,
+                    chunk_size_local=chunk_size_local, chunk_size_full=chunk_size_full,
+                    apply_zero_mode_projection=apply_zero_mode_projection,
+                    m_substep_multiplier=m_substep_multiplier,
+                    m_extra_time_multiplier=m_extra_time_multiplier,
+                    tidal_smoothing_scale=tidal_smoothing_scale,
+                    oracle_phi_tag=oracle_phi_tag, precomputed_ghost_tag=precomputed_ghost_tag)
+            mesh_c = jnp.zeros((res_c,) * 3, dtype=jnp.float64)
+            delta_c_full = onp.asarray(scatter(mesh_c, pos_c, n_part_c, res_c, boxsize_c,
+                                               dtype_num=64, worder=2))
+            b = buf_cells
+            delta_c_core = delta_c_full[b:b + res_sub_core, b:b + res_sub_core, b:b + res_sub_core]
+            onp.save(chunk_cache, delta_c_core)
+            print(f"=== [{tag}] chunk ({ix},{iy},{iz}) done, {time.time()-tc:.1f}s ===")
+            del pos_c, delta_c_full
+            gc.collect()
+        assembled[lo_x:hi_x, lo_y:hi_y, lo_z:hi_z] = delta_c_core
 
     rel_rms = float(onp.linalg.norm(assembled - delta_mono) / onp.linalg.norm(delta_mono))
 
@@ -234,7 +349,12 @@ def run_config(res_super, boxsize_super, tag):
     with open(RESULTS_DIR / f"multi_chunk_resolution_scan_{tag}.json", "w") as f:
         json.dump(result, f, indent=2)
 
-    del cosmo, q_grid, grad_phi_ini_grid, grad_inv_mu2_grid, delta_mono, assembled
+    # q_grid/grad_phi_ini_grid/grad_inv_mu2_grid are already gone (never restored) when
+    # free_ic_during_chunks freed them for the last time -- no explicit del needed for those (or
+    # q_full_flat/gp_full_flat/gm_full_flat): the frame is about to be destroyed on return, which
+    # dereferences every local regardless; gc.collect()+clear_caches() below is what actually
+    # matters for reclaiming GPU memory before this function's caller runs the next resolution.
+    del cosmo, delta_mono, assembled
     gc.collect()
     jax.clear_caches()
     return result

@@ -38,7 +38,7 @@ from discodj.core.scatter_and_gather import scatter
 
 from hyppm import driver, forcesplit, hyperbolic, diagnostics
 
-OUT_DIR = Path("/home/users/jacobus/LocalPM/results")
+OUT_DIR = Path(__file__).resolve().parent / "results"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 RES_MULT = int(sys.argv[1]) if len(sys.argv) > 1 else 1

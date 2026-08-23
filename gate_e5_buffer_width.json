@@ -1,0 +1,7 @@
+{
+  "gate": "E5 (buffer-width open domain)",
+  "buffer_mpc": 50.0,
+  "rel_rms_open": 0.2076789704302134,
+  "rel_rms_periodic": 0.3510855002420619,
+  "tol": 0.35
+}

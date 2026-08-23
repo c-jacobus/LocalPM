@@ -20,7 +20,7 @@ from hyppm import diagnostics
 from multi_chunk_resolution_scan import chunk_bounds, N_CHUNKS_PER_AXIS, BOXSIZE_TARGET
 
 CACHE_DIR = Path(os.environ.get("SCRATCH", "/tmp")) / "hyppm_runs" / "multichunk_ic_cache"
-RESULTS_DIR = Path("/home/users/jacobus/LocalPM/results/p_suite")
+RESULTS_DIR = Path(__file__).resolve().parent.parent / "results" / "p_suite"
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
 RES_TARGETS = [128, 256, 512]

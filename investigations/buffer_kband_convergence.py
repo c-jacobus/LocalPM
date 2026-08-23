@@ -21,7 +21,7 @@ from discodj.core.scatter_and_gather import scatter
 
 import buffer_width_test as bwt
 
-RESULTS_DIR = Path("/home/users/jacobus/LocalPM/results/p_suite")
+RESULTS_DIR = Path(__file__).resolve().parent.parent / "results" / "p_suite"
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
 B_LIST = [50.0, 75.0, 100.0, 200.0, 400.0]
