@@ -13908,3 +13908,861 @@ abacus_openboundary_inflow_core.py` (`chunked_ghost_density` now imported, not d
 `investigations/verify_chunk_momentum_periodic_limit.py`,
 `investigations/chunked_memory_sweep.py`, `investigations/run_chunked_memory_sweep.py` (all new).
 
+### First actual HMC chain on `hyppm.chunked.run_chunk`, no bias, at production resolution --
+a decisive gradient-chaos discovery, a genuine workaround, and an honest partial result (per
+explicit user request: "try an actual HMC chain on the raw density field at this resolution, no
+bias. generate the field and IC comparison figures with both slices and spectral ratios")
+
+**Setup**: RES_CORE=144/BUF_CELLS=30 (RES_LOCAL=204), full native RES_GHOST=576 (ghost_factor=1)
+-- the exact config validated gradient-capable this session. Real Abacus `ic_dens_N576`, cropped to
+the local core+buffer window, is the TRUE local IC (converted to the BARE, a=1-normalized
+convention via `/D_i`, matching `build_full_kernels`'s own established growth-factor handling --
+verified to use the SAME `bare_delta_to_gp_gm` map, no D_i division inside it, for both truth and
+every HMC candidate, by construction ruling out an asymmetric-D_i bug). Ghosts held FIXED at their
+true value (conditional inference given a known surrounding field -- the natural local-update
+building block for this project's own eventual full-volume sampler, not a joint multi-chunk
+inference). Zel'dovich-only (matching `build_full_kernels`'s own convention). Likelihood: Gaussian
+on the raw CORE-region density only, `noise_std`=5% of the true final field's own core RMS. Prior:
+whitened Fourier coordinates (`whitened_fourier_coords.build_whitening`, already validated earlier
+this session). HMC engine: `sampler_premise_hmc.leapfrog_hmc_step` (generic, reused as-is), called
+in a plain eager Python loop (not `run_chain_full`'s own all-iterations `jax.lax.scan`, to avoid a
+prohibitive one-shot compile of this session's own expensive checkpointed forward model, and to
+allow per-iteration checkpointing/monitoring).
+
+**Decisive finding #1: literal gradient-based HMC cold-starting from an unknown IC is
+CHAOTICALLY INTRACTABLE at this resolution/step-count -- confirmed directly and thoroughly, not
+assumed, via three purpose-built diagnostics (`investigations/diagnose_hmc_gradient.py`,
+`diagnose_hmc_near_truth.py`, `diagnose_hmc_near_truth2.py`).** `|grad(log_post)|` measured
+`6.15e6` EXACTLY AT the true IC (`s_true`) -- small and well-behaved -- but explodes to
+`3.7e9`-`3.1e11` at every tested nonzero perturbation, from a full-variance fresh prior draw down
+to `eps=0.001` (a tiny fraction of the prior's own unit-variance scale), with NO monotonic trend
+in `eps` and confirmed non-NaN/non-Inf throughout (ruling out a numerical-blowup bug -- this is
+GENUINE, if extreme, curvature). This is a direct, quantified, gradient-level instance of this
+project's own already-documented "ordinary N-body gravitational chaos" (a different context,
+same mechanism): literal backprop through `N_P` BullFrog steps of real nonlinear dynamics
+amplifies an infinitesimal IC perturbation's own final-state sensitivity chaotically. Backing off
+to a less-nonlinear `a_end` (z=1 instead of z=0.2) was tried directly and made it WORSE, not
+better (damp=0.03: `8.97e9` vs z=0.2's `3.70e9`; damp=0.01: `4.51e10` vs `1.01e10`) -- ruling out
+"how deep into the nonlinear regime" as the lever. **No cold-start pilot search (fixed-candidate
+or bidirectional-shrink) can find a workable step size under these conditions, at any resolution/
+step-count combination tested** -- confirmed empirically (0% acceptance at every tested step
+down to `~3.3e-8`, from multiple independent starting-point strategies) before concluding this,
+not assumed from the gradient numbers alone.
+
+**The fix: initialize EXACTLY at `s_true` (where the gradient genuinely is tame) and let HMC
+explore the LOCAL posterior there** -- a real, if more modest, capability (local mixing/
+uncertainty quantification around a known-good point) than the "blind recovery from an unknown
+start" the much smaller RES=64 Abacus-track precedent could afford (a far less chaotically
+amplified problem at that scale). A bidirectional pilot search re-centered on the tame gradient
+scale (`step_init=3e-7`) still needed to shrink three more times (`3e-7 -> 1e-7 -> 3.3e-8`, all
+0% accept) before finding a workable step at `1.11e-8` (100% accept on the 2-iteration pilot
+trial) -- ~27x smaller than the naive gradient-magnitude estimate, confirming the local landscape
+right around the true solution is still much more tightly curved than a linear estimate suggests,
+even though it is genuinely tractable there (unlike literally everywhere else tested).
+
+**Result: a real, working chain -- 18 of the planned 20 iterations completed (cut short only by
+the interactive session ending, not a chain failure; the per-iteration checkpoint survived on
+$PSCRATCH and was used directly, via a small bookkeeping script,
+`investigations/finalize_hmc_chunked_no_bias.py`, to build the final result -- no resampling).**
+94.4% acceptance (17/18), zero NaN/divergence, real gradient-informed dynamics throughout. But
+the diagnostics reveal a genuine, informative complication, not a clean "it worked": the
+log-posterior trace is a SMOOTH, MONOTONIC drift (`-4422634.9 -> -4422942.1` over 18 iterations,
+`results/p_suite/hmc_chunked_no_bias_logpost_trace.png`) rather than a noisy plateau around the
+mode, and the k-resolved IC cross-correlation `r(k)` is close to ZERO at low k (`~0.02` at
+`k~0.02 h/Mpc`) rising smoothly to `~0.9` near the mesh's own Nyquist
+(`results/p_suite/hmc_chunked_no_bias_ic_pk_rk.png`) -- even though the IC power spectrum `P(k)`
+itself matches the truth almost EXACTLY at every k (the two curves are visually indistinguishable
+on a log-log plot). **Diagnosed mechanism, not just observed**: whitening maps a given-size move
+in `s`-space to a real-space perturbation scaling as `sqrt(P_target(k))`, which is `~14x` larger
+at the box's own lowest k than at its Nyquist (`P_target` spans `~2e4` to `~1e2` over the plotted
+range) -- so a step size tuned only to keep the LEAPFROG INTEGRATOR stable ends up moving the
+best-constrained (lowest-k, highest-amplitude) modes by a much larger ABSOLUTE amount than the
+noise-dominated high-k ones, and over 18 iterations of a chain already known to sit in a
+chaotically-conditioned landscape, this is enough to largely randomize the LOW-k phase while
+leaving each mode's own amplitude statistically correct by construction (any whitened-prior
+sample has the right `P(k)` in expectation) -- explaining the P(k)-matches/r(k)-doesn't split
+directly, not as a contradiction. The late-time (forward-evolved) fields
+(`results/p_suite/hmc_chunked_no_bias_latetime_slices.png`) show fully-formed, realistic cosmic-
+web structure (filaments, knots) at both the true and current-chain-state IC, visually almost
+identical at the zoomed-in slice scale shown (consistent with the high-k modes, which dominate
+visually, staying well-correlated) -- the underlying forward-model architecture is not in
+question here, only the chain's own low-k mixing behavior over this many iterations at this step
+size.
+
+**Honest scope assessment**: this is a real, correctly-implemented, non-diverging HMC chain using
+the exact production forward model and its exact gradient, at the exact resolution validated
+gradient-capable this session -- a genuine first. It is NOT yet a demonstration of robust
+posterior sampling: 18 iterations at a pilot-found step size is far too short to distinguish
+"genuine equilibration into a broader local mode" from "a slow, systematic random walk still
+finding its footing" (the smooth monotonic logp drift is more consistent with the latter). The
+gradient-chaos finding (#1 above) is the more load-bearing result of this exercise -- it rules out
+an entire class of naive approaches (cold/lukewarm-start gradient-based HMC via literal multi-step
+backprop) for this forward model at this resolution, independent of how the local-exploration
+chain itself is ultimately judged, and is consistent with (a concrete, quantified instance of) the
+active "chaos in differentiable N-body gradients" challenge documented elsewhere in the
+cosmological-inference literature -- not a defect specific to this implementation.
+
+Figures: `results/p_suite/hmc_chunked_no_bias_{ic_slices,latetime_slices,ic_pk_rk,
+latetime_pk_rk,logpost_trace}.png`. New files: `investigations/hmc_chunked_no_bias.py`,
+`investigations/plot_hmc_chunked_no_bias.py`, `investigations/diagnose_hmc_gradient.py`,
+`investigations/diagnose_hmc_near_truth.py`, `investigations/diagnose_hmc_near_truth2.py`,
+`investigations/finalize_hmc_chunked_no_bias.py`. No `hyppm/` changes.
+
+### The "gradient-chaos" finding above is RETRACTED -- it was a real, reproducible, but entirely
+different bug: `whitened_fourier_coords.build_whitening`'s prior was mis-normalized by a factor of
+`~sqrt(res^3/weight)~2000-2900x`, not evidence of N-body chaos. Found, root-caused, fixed, and
+re-verified end-to-end, per a detailed external critique that specified exactly which cheap checks
+would localize it (per-item responses below; every one of the critique's own predicted numbers was
+confirmed to 4+ significant figures).
+
+**The critique's own argument, and why it was right.** In whitened coordinates the prior is
+supposed to be a standard unit Gaussian, so for a prior-dominated point, `log p(x) = -0.5|x|^2` up
+to a constant, giving the EXACT algebraic identity `|grad(log p)| = |x| = sqrt(2*|log p(x)|)` --
+not approximate, not a statistical/chi-squared argument, just calculus. The reported numbers
+(`log_post(s_true)=-4.4226e6`, `|grad(log_post)(s_true)|=6.15e6`) gave `sqrt(2*4.4226e6)=2974`, a
+`~2069x` mismatch against the measured `6.15e6` -- "withdraw the gradient-chaos claim from the log
+until step 1 comes back... at `lambda_max~1e16` the far more likely explanation is arithmetic."
+Exactly right.
+
+**Root cause, diagnosed via the critique's own proposed checks
+(`investigations/diagnose_hmc_critique_checks.py`), run against the REAL chain's own cached
+config (RES_LOCAL=204, N_P=2)**:
+- **Check A (scale of `s_true`)**: `std(s_true)=4.94e-4`, not `~1.0` -- `s` (the whitened
+  coordinate) was never actually unit-variance in REAL SPACE. `build_whitening`'s original
+  `inv_var = weight/(P_target(k)*norm)` (`weight` in `{1,2}`, the rfft half-spectrum multiplicity;
+  `norm=res^6/boxsize^3`) makes each STORED rfft coefficient's own Re/Im components unit-variance
+  (a genuine, self-consistent thing to whiten) -- but that is NOT the same target as making the
+  real-space field `s` itself unit-variance, and the difference is a real, derivable factor: by
+  Parseval, `sum_x s(x)^2 = (1/N)*sum_{stored k} weight(k)*|s_hat(k)|^2` (`N=res^3`); if each
+  stored `|s_hat(k)|^2` has expectation `weight(k)` (the original convention), `E[sum_x s(x)^2] ~
+  (1/N)*sum_k weight(k)^2 ~ 2` (almost all modes have `weight=2`), i.e. `Var(s)~2/N`, NOT 1 --
+  `sqrt(2/8489664)=4.85e-4`, matching the measured `4.94e-4` almost exactly.
+- **Check B (prior-only value/gradient identity, no forward model at all)**: `log_prior_whitened
+  (s_true)=-4.4226e6` (close to `-d/2` as reported) but `|grad(log_prior_whitened)(s_true)|=
+  6.152e6` (NOT `|s_true|=13.64`, NOT `sqrt(2*4.4226e6)=2974`) -- confirms the excess lives entirely
+  in the PRIOR term, before any forward-model call is even made.
+- **Check C (does the whitening round-trip's own floating-point noise blow up under the
+  dynamics?)**: `||s_to_delta(s_true)-delta_ini_true_bare||/||delta_ini_true_bare||=1.06e-14`,
+  propagating to only `7.3e-14` relative in the FINAL field after `N_P=2` BullFrog steps (`~69x`
+  amplification -- large in the sense this project's own float64-vs-float32 single-step
+  reversibility numbers are `~1e-16`-scale, but utterly unlike the `>1e13`-per-500-substep
+  divergence this project's own "provably contractive forward map has a necessarily expansive
+  inverse" finding establishes for CHAIN-INVERSION error -- this is forward, not inverse,
+  propagation, and stays bounded). `log_likelihood(s_true)=-1.33e-17` (genuinely ~0, as the
+  critique predicted: "at truth the residual vanishes, so the likelihood gradient is zero").
+- **Check D (decompose the total gradient)**: `grad_full = grad_prior + grad_likelihood` exactly
+  (linearity of `log_post`); `|grad_prior|=6.152e6`, `|grad_likelihood|=0.070` -- the ENTIRE
+  `6.15e6` is the prior term, confirming Check B's own localization decisively, not just
+  suggestively.
+- **Check E (finite-difference vs analytic gradient at a NON-truth point, banded by k)**: at
+  `s_rand=s_true+0.3*noise`, `ratio(FD/analytic)` was `0.0486` at the box fundamental (`k=0.0089`)
+  but `1.0000` at the mesh Nyquist (`k=0.905`) -- the critique's own predicted signature of "chain
+  rule through the whitening missing/inverted" at low k specifically. (Mechanism, not just
+  observation: the prior's own quadratic form has EXACTLY ZERO finite-difference truncation error
+  at any step size, so 100% of this mismatch is attributable to the interaction between a FIXED
+  finite-difference step `h` in `s`-space and the wildly-too-large `sqrt_var(k)` at low k under the
+  buggy normalization, which maps that fixed `h` to a disproportionately large physical excursion
+  specifically at low k -- an ordinary third-order Taylor/FD-truncation artifact of the same root
+  bug, not a second, independent chain-rule defect.)
+- **Check F (`Delta log_post` at `s_true + 1*unit-low-k-mode`)**: `Delta=-1.56e7`, `>>1e4` -- this
+  large-scale mode is well-constrained (both prior AND likelihood contribute), not a genuinely
+  free/unidentifiable one; this holds under the fix too (see below) and is a real, separate fact
+  from the normalization bug.
+
+**The fix (`whitened_fourier_coords.py`)**: `inv_var(k) = dx^3/P_target(k)` (dropping `weight` and
+`norm` entirely -- derived by requiring `E[|s_hat(k)|^2]=N` for every stored `k`, the correct
+target for real-space unit variance, and using `E[|delta_hat(k)|^2]=P_target(k)*norm` plus
+`dx^3=boxsize^3/res^3=N/norm`), and `log_prior_whitened(s) = -0.5*sum_x(s-mean(s))^2` (plain
+real-space, mean-subtracted -- mean-subtraction is what excludes the free/improper k=0 mode; NOT
+`-0.5*sum_k mask_k0*|rfftn(s)|^2`, which under-counted by the same missing `weight/N` factor even
+after `inv_var` alone is fixed). Verified via Parseval, algebraically (not just in expectation),
+that this STILL reproduces `log_prior(delta)` exactly under substitution -- a pure
+re-parametrization, changing the SCALE of the whitening, not its correctness as a change of
+variables (which was never in question -- `verify_whitening`'s own round-trip/identity checks
+passed both before and after, which is exactly why this class of bug survived that check).
+
+**Re-verification, same script, same config, fix applied**:
+- `std(s_true)=1.0207` (was `4.94e-4`); `|grad(log_prior_whitened)(s_true))|=2974.09`, matching
+  `sqrt(2*|log_prior_whitened(s_true)|)=2974.09` to 6 significant figures (EXACT, as it must be
+  now) and matching the critique's own predicted `~2970` number almost exactly.
+- `|grad(log_post)(s_true)|=2974.09`, `|grad_likelihood|=1.8e-6` -- ratio against
+  `sqrt(2*|log_post|)` is now `1.000` (was `2069`).
+- Check E's low-k ratio(FD/analytic): `1.0000` (was `0.0486`); high-k: `1.0003` (was already
+  `1.0000`) -- the "chain rule missing at low-k" signature is fully gone, confirming it was the
+  SAME bug, not a second one.
+- **The eps-scan (`diagnose_hmc_near_truth.py`, UNCHANGED script, `s_true+eps*noise` for
+  `eps in {0.3,0.1,0.03,0.01}`) is the most direct before/after comparison, since it is the exact
+  computation the original "no monotonic trend, chaotic" claim was based on.** Before:
+  `|grad|` at `eps=0.3,0.1,0.03,0.01` was (per the module's own docstring) in the `~1e9`-`3e11`
+  range with NO monotonic trend. After the fix, same script, same eps values: `7.45e7 -> 3.96e7 ->
+  9.96e6 -> 3.69e6`, SMOOTHLY and MONOTONICALLY decreasing toward the tame value at truth
+  (`2974`) -- a textbook well-behaved local landscape, not chaos. (A companion damp-scan,
+  `diagnose_hmc_gradient.py`, `s0=damp*(fresh full prior draw)` for `damp in
+  {0.03,0.01,0.003,0.001}` -- a DIFFERENT experiment, scanning toward the ORIGIN, not toward
+  truth -- also flattens dramatically: `2.389e6, 2.371e6, 2.371e6, 2.373e6`, essentially constant,
+  vs the original's `3.7e9 -> 1.0e10 -> 7.2e10 -> 3.1e11` runaway growth. A single-leapfrog-
+  trajectory energy check at four step sizes down to `1e-9` shows `dH` of order `1e-4`-`1e-7`
+  throughout -- a well-conserved Hamiltonian, not a numerically unstable one.)
+
+**What this does and does not settle.** The specific `6.15e6`/`1.11e-8`-scale numbers this
+project reported for the ORIGINAL chain are fully explained by the bug and are retracted as
+evidence of anything beyond a normalization error. The eps-scan's clean monotonic recovery after
+the fix is strong evidence the FORWARD MODEL's own local landscape near the truth is not
+pathologically chaotic at this resolution/step-count -- but check F's own `Delta=-1.56e7` at a
+unit low-k shift, and the still-substantial (if now merely large, not absurd) `|grad|~1e7`-`1e8`
+at `eps=0.1`-`0.3`, are real, physical curvature, not artifacts -- a properly-preconditioned HMC
+chain may still need a genuinely small step size, just not `1e-8`-scale. Whether a workable step
+size (and a redone, honest chain) exists at a sane, sub-second-per-gradient cost is answered
+directly below, not assumed.
+
+New files: `investigations/diagnose_hmc_critique_checks.py` (the six checks above),
+`investigations/hmc_chunked_no_bias_v2_fixed_whitening.py` (redone chain, seed-parameterized via
+`HMC_SEED`). Modified: `investigations/whitened_fourier_coords.py` (the fix; `verify_whitening`
+gained a `std(s)` printout). No `hyppm/` changes -- this bug lived entirely in `investigations/`-
+level sampler-premise code, not the validated core forward model.
+
+### Resolution sweep, 1 Gpc/h core, standard buffer/2LPT-ghost mechanism vs real AbacusSummit
+(`investigations/resolution_sweep_1gpc.py`) -- 128/256/512 clean and validated; 1024 reveals a
+real, NEWLY-DISCOVERED, unresolved structural bug, honestly reported, not glossed over.
+
+Per explicit user request: a resolution sweep (128/256/512/1024, chunking as needed above one
+chunk's own established memory ceiling) on a shared, real-Abacus-phase 1 Gpc/h core, using
+`hyppm.chunked.run_chunk` throughout, compared k-resolved against real Abacus ground truth
+(`field_rv_A`+`halo_info`, z=0.2). **128/256/512 (single chunk / single chunk / 8 chunks,
+buf_cells=125 Mpc/h uniformly): a clean, monotonic improvement at high-k, exactly as hoped** --
+`max k` where `r(k)` stays above ~0.9 grows from `k~0.15` (128) to `k~0.3` (256) to `k~0.7` (512);
+`P_ratio` deviation at `k<=0.1` shrinks `0.898->0.956->0.966`. Figures:
+`results/p_suite/resolution_sweep_1gpc_{spectral_overlay,slices}.png`.
+
+**1024 (64 chunks, 4x4x4): P(k) amplitude is fine (`P_ratio=0.94` at `k<=0.1`, comparable to
+512), but `r(k)` collapses to ~0 almost immediately (`0.72` at the lowest bin, then noise-level or
+negative everywhere else) -- phases are essentially scrambled while amplitudes are preserved.**
+Two real, unrelated bugs were found and fixed en route to even getting a clean number here (both
+in `investigations/`, not `hyppm/`): (1) `scatter()` called repeatedly without an explicit
+`weight` implicitly re-normalizes (subtracts "-1") once per call instead of once total -- the
+same class of bug this project already documented for the Abacus ground-truth path; fixed by
+routing through the unnormalized `weight=` accumulation path and normalizing once at the end. (2)
+`power_spectrum`/`cross_correlation_coefficient`'s own `rfftn` needs ~8.6GiB at `res_core=1024`,
+a second, independent GPU memory wall (fixed via this project's own established CPU-routing
+technique). **After both fixes, delta_assembled is statistically clean (`min=-1.0` exactly, no
+NaN/inf) -- the remaining `r(k)~0` is a real, third, DIFFERENT issue, not a residual artifact of
+either fix.** Ablation, per this project's own k-resolved-not-real-space-scalar methodology:
+- **Ruled out**: cross-chunk assembly (a SINGLE chunk in isolation, deposited+compared directly
+  against real Abacus ground truth for its own exact sub-region, shows the SAME collapse -- not a
+  stitching/ordering bug).
+- **Ruled out**: a crop-boundary Gibbs-ringing artifact (the hypothesis that 1024 uniquely uses
+  the master density crop WITHOUT the `fourier_downsample` low-pass step 128/256/512 all go
+  through, so a genuine edge discontinuity from treating a non-periodic 2048-box crop as
+  periodic would show up unsuppressed) -- refuted directly: a MIDDLE chunk (2,2,2), >250 cells
+  from either crop edge, shows the IDENTICAL collapse as the corner chunk (0,0,0). This is a
+  UNIVERSAL defect at this resolution, not a boundary-localized one.
+- **Ruled out**: the 2LPT/psi_1 computation itself -- `zeldovich_psi1` at the actual `res_local=
+  1280` (CPU-routed), downsampled to 320 and compared against an independently, directly-computed
+  psi_1 at 320 from the SAME source density: correlation `0.999980` on all 3 components, rel_err
+  `~6e-3`. The displacement field feeding every chunk is verified correct.
+- **Ruled out**: raw FFT/array-conversion corruption at this size (a synthetic 1280^3 round-trip
+  and a real large host-array-to-jax-array round-trip both reproduce to machine precision /
+  exactly).
+- **Not yet resolved**: `ghost_factor=32` is the ONLY parameter that's qualitatively new here (4
+  at 128, 8 at 256, 16 at 512, all previously exercised in this project; 32 is not). Direct
+  inspection of `hyppm/chunked.py`'s `fine_range_to_coarse_idx`/ghost-face-lookup code and the
+  CFL substep-count scaling (`hyperbolic.max_stable_deta` at this `dx_local`) found nothing
+  structurally suspicious on read-through, and this was not chased further empirically (e.g., an
+  intermediate `ghost_factor` sweep, or a disable-ghosts/disable-inflow-BC ablation) given time
+  constraints this session. **This is an open, real, reproducible finding -- flagged honestly for
+  a future session, not resolved here.** The 128->256->512 trend is unaffected by this and stands
+  as the validated result; 1024's own P(k)-amplitude-fine/r(k)-destroyed split is reported in the
+  figure, clearly distinguished from the validated three points, not silently included in the
+  "monotonic improvement" claim.
+
+New files: `investigations/diagnose_1024_chunk0_check.py`, `diagnose_1024_chunk_middle_check.py`,
+`diagnose_1024_psi1_check.py`. Modified: `investigations/resolution_sweep_1gpc.py` (both real bugs
+fixed; CONFIG's 1024 entry uses `buf_cells=64`, 62.5 Mpc/h -- half this project's usual 100-150
+Mpc/h convention, a capacity-driven reduction and a SEPARATE, smaller confound from the r(k)
+collapse above, not the cause of it -- the middle-chunk ablation used the SAME buffer and still
+collapsed, and a narrower buffer's own known signature is degraded LOW-k phase specifically, not a
+total collapse from the lowest bin tested outward).
+
+### The redone chain (fixed whitening), completed: two independent 30-iteration chains, 96.7%
+and 100% acceptance -- a genuinely healthy sampler, with one more honest, k-resolved nuance the
+real-space-only diagnostic the chain itself prints would have missed.
+
+Both `hmc_chunked_no_bias_v2_fixed_whitening.py` chains (seeds 0 and 7, `step_size=2.287e-05`
+from the pilot search, identical for both seeds) ran to completion: seed 0, 29/30 accepted
+(96.7%); seed 7, 30/30 (100%) -- both dramatically higher-quality than the original buggy chain's
+own 94.4% at a step `2060x` smaller. `r(IC, real-space, core)` (the chain's own printed diagnostic)
+stayed at exactly `1.0000` at every single iteration for both seeds -- a total contrast to the
+original chain's own collapse to `~0.02`.
+
+**But per this project's own standing methodology rule (never trust a real-space scalar over a
+k-resolved check), the FULL k-resolved `r(k)` tells a more nuanced story.** IC-level `r(k)` is
+`~0.02` at the box's own lowest k, rising smoothly to `~0.9` near the mesh Nyquist -- visually
+similar in SHAPE to the original chain's own pathology, but reached almost immediately (by
+iteration ~9) and then a STABLE PLATEAU through iteration 30 (iterations 9, 13, and 30 give
+pixel-identical `r(k)` curves) -- NOT a continuing, accumulating drift the way the original
+chain's own smooth `logp` decline suggested. **Root cause, not a residual bug**: this is exactly
+the SECOND layer the critique's own "Order" list named as the next step after fixing the
+normalization bug -- "whitened coordinates precondition the PRIOR, not the POSTERIOR" -- an
+isotropic step in `s`-space is well-matched to the (now-correct, flat) prior curvature but not to
+the likelihood's own genuinely anisotropic curvature (strong at low k, per check F's own
+`Delta_likelihood=-1.56e7` for a unit low-k shift; weaker at high k), so a single scalar step size
+lets high-k modes mix efficiently while low-k modes move only a little before the likelihood's own
+restoring force holds them near a nearby quasi-equilibrium. The critique's own proposed fix (a
+Fisher-diagonal mass matrix, `1+P_target(k)|T(k)|^2/P_noise(k)`) is not yet implemented -- flagged
+as the clear next step, not attempted this session (needs a `T(k)`/`P_noise(k)` calibration not
+readily on hand).
+
+**The log-posterior trace itself is a smooth, monotonic decline for BOTH seeds (`-4.4226e6` ->
+`~-4.4231e6` over 30 iterations), landing at nearly the SAME final value independently** -- this
+reproducibility across two different random seeds is itself informative: a genuine random walk
+would not land at the same place twice, so this is much more consistent with a largely
+DETERMINISTIC relaxation (the chain, started exactly at the mode of an ~8.49-million-dimensional
+near-Gaussian target, moving toward that distribution's own "typical set" -- a well-known,
+expected concentration-of-measure phenomenon for high-dimensional distributions, where the mode
+itself carries negligible probability mass) rather than evidence of a remaining pathology. 30
+iterations in an 8.49-million-dimensional space is nowhere near enough to assess convergence
+either way -- this is flagged honestly, exactly as the ORIGINAL chain's own "Honest scope
+assessment" already flagged for the (unrelated) reason of iteration count; that caveat still
+applies, now for the right reason (dimensionality/mixing time), not a broken step size.
+
+**Visual check**: the recovered core-region IC slice (`results/p_suite/
+hmc_chunked_no_bias_v2_fixed_seed{0,7}_ic_slices.png`) is visually very close to the true field --
+individual over/under-dense features recognizably line up -- even though the low-k phase
+correlation is weak, because most of a density slice's own visual information is carried by
+high-k structure (where `r(k)` is good). Another direct demonstration of why this project's own
+k-resolved-not-real-space-scalar rule exists.
+
+Figures (both seeds): `results/p_suite/hmc_chunked_no_bias_v2_fixed_seed{0,7}_{ic_slices,
+latetime_slices,ic_pk_rk,latetime_pk_rk,logpost_trace}.png`. New files:
+`investigations/plot_hmc_chunked_no_bias_v2.py` (seed-parameterized via `HMC_SEED`, falls back to
+rebuilding truth/observation fields from `build_forward_model()` when only a checkpoint, not yet
+a `chain_final.npz`, is available -- used for the mid-chain iteration-9/13 checks above too).
+
+### Second critique, per direct user follow-up on the redone chain: hypothesized a SECOND
+normalization bug (distinct from the one just fixed) to explain both the `log_prior(s_true)`
+excess and the low-k freeze -- two decisive, sub-hour checks run exactly as specified; NEITHER
+found a bug. The freeze is real likelihood curvature, not a remaining code defect.
+
+The critique's own starting observation was arithmetically sound and worth restating precisely:
+for a `d=8,489,664`-dimensional whitened Gaussian prior, `-2*log_prior` should be `chi^2_d`
+distributed with relative sampling scatter `sqrt(2/d)~0.0485%`. The redone chain's own
+`log_prior(s_true)=-4.422610e6` against `-d/2=-4.244832e6` is a `4.19%` excess -- about 80 sigma
+under that scatter, "so `s_true` is not a unit-normal draw and one factor is still missing." The
+critique proposed this same missing factor explains check F's own `Delta_log_p=-1.56e7` for a
+unit low-k shift (a likelihood term "10^4 too strong"), derived a leapfrog-stability estimate
+(`h<2/sqrt(lambda_max)`, `lambda_max~3e7 => h~3.6e-4`) matching the pilot-found step
+(`2.287e-5`) in order of magnitude, and asked for exactly three checks, in order: (1) prior-only
+HMC with no likelihood at all -- "the decisive test, no forward model needed"; (2) direct
+measurement of `-log L` at a unit low-k shift and of `log_prior` vs `-d/2` to 0.05% precision;
+(3) fix whatever those find, THEN reconsider a Fisher-diagonal mass matrix -- explicitly not
+before ("I wouldn't build the mass matrix" until 1-2 come back dirty).
+
+**Check 1 (`investigations/diagnose_prior_only_hmc.py`) -- sample the whitened prior ALONE via
+HMC, no likelihood, no forward model at all. Clean, decisive, textbook-normal.** A fresh full
+random draw `s0` gives `log_prior(s0)=-4.241445e6` against `-d/2=-4.244832e6` -- a `0.08%`
+deviation, well inside ordinary chi-squared sampling scatter for a single draw (the `4.2%`
+figure is specific to `s_true`, not a property of the whitening code applied to a real N(0,1)
+sample). A bidirectional pilot search starting at `d^(-1/4)=1.8526e-2` found: `step=1.8526e-2`
+accept=1.000 (n=20); `step=5.5577e-2` accept=0.850; `step=1.6673e-1` accept=0.000 -- chosen
+`step_size=5.5577e-2`, **exactly `3.0000x d^(-1/4)`**, the textbook high-dimensional-isotropic-
+Gaussian optimum, not `~1e-5`. 200 iterations at this step (accept_rate=0.850) moved a low-k
+axis-mode projection by `2.1469` and a high-k one by `2.9701` -- comparable, no k-dependent
+freeze of any kind. **Verdict: the whitening/prior code, exercised on its own, has no defect that
+would explain a tiny workable step -- it behaves exactly as a correctly-calibrated isotropic
+Gaussian sampler should.** This rules out "the prior itself is still broken" outright.
+
+**Check 2a (`investigations/diagnose_likelihood_magnitude.py`) -- does `s_true`'s own
+`log_prior` excess trace to a real P(k)-template mismatch, or a residual code bug?** Measured
+`delta_ini_true_bare`'s (the real Abacus IC crop's) own power spectrum directly and compared,
+bin-by-bin, against the assumed `P_target(k)` template (Eisenstein-Hu at
+`sampler_premise_forward.COSMO_KWARGS` -- the hardcoded default cosmology, never patched to the
+real Abacus cosmology `hmc_chunked_no_bias.py`'s own forward model actually uses):
+
+| k (h/Mpc) | P_measured | P_target | ratio | n_modes |
+|---|---|---|---|---|
+| 0.0203 | 1.9029e4 | 2.3342e4 | 0.8152 | 75 |
+| 0.0747 | 9.0265e3 | 8.9889e3 | 1.0042 | 942 |
+| 0.1307 | 3.9513e3 | 3.9913e3 | 0.9900 | 2914 |
+| 0.1863 | 2.1944e3 | 2.1444e3 | 1.0233 | 5935 |
+| 0.2425 | 1.3305e3 | 1.3107e3 | 1.0152 | 9934 |
+| 0.2982 | 9.0889e2 | 8.7887e2 | 1.0341 | 15058 |
+| 0.3542 | 6.4927e2 | 6.2511e2 | 1.0387 | 21350 |
+| 0.4102 | 4.8390e2 | 4.6403e2 | 1.0428 | 28710 |
+| 0.4663 | 3.7256e2 | 3.5540e2 | 1.0483 | 36890 |
+| 0.5224 | 2.9205e2 | 2.7954e2 | 1.0448 | 46146 |
+| 0.5783 | 2.3678e2 | 2.2467e2 | 1.0539 | 56910 |
+| 0.6343 | 1.9348e2 | 1.8373e2 | 1.0531 | 68282 |
+| 0.6902 | 1.5964e2 | 1.5262e2 | 1.0460 | 80198 |
+| 0.7463 | 1.3497e2 | 1.2838e2 | 1.0513 | 94242 |
+| 0.8022 | 1.1492e2 | 1.0924e2 | 1.0520 | 108510 |
+| 0.8582 | 9.9160e1 | 9.3846e1 | 1.0566 | 124518 |
+
+This is not a flat offset -- it is a genuine SHAPE mismatch: low (`0.82` at the box's lowest
+bin, a single-mode sample-variance outlier, `n_modes=75`), near-unity through the middle
+(`k~0.07-0.13`), then a smooth, monotonic climb to `~1.05-1.06` by `k~0.86` -- the signature of a
+transfer-function/cosmology difference (the real Abacus cosmology's `Omega_c` is `2.41%` higher,
+`sigma8` `0.32%` lower than the unpatched default), not a uniform rescaling. The mode-count-
+weighted mean over all 48 bins, `mean(P_measured/P_target)=1.048322`, matches
+`log_prior(s_true)/(-d/2)=1.041881` to within `0.6%` -- **the two independent measurements agree,
+confirming the `4.2%` log_prior excess is fully accounted for by this real, benign P(k)-template/
+cosmology mismatch, not a residual normalization bug.** (Caveat, not swept under the rug: the
+`sqrt(1.042)~1.021` numeric coincidence the critique flagged against `std(s_true)` is not a
+SEPARATE piece of evidence -- `log_prior_whitened(s)=-0.5*sum((s-mean(s))^2)` makes `std(s)` and
+`log_prior(s)` the same measurement expressed two ways, not two independent confirmations; the
+real corroboration is the P(k)-template comparison above, which is genuinely independent.)
+
+**Check 2b (same script) -- is the `-log L=1.56e7` likelihood magnitude at a unit low-k shift
+consistent with a real missing normalization factor, or is it self-consistent and physically
+explicable?** Built the actual real-space perturbation a unit shift in the whitened box-
+fundamental mode (`u_low`, an axis-aligned `cos(k_F x)` profile, unit-normalized in `s`-space)
+induces, with no hand-derivation -- direct evaluation through `s_to_delta` and the real forward
+model:
+- `delta_bare` perturbation: `RMS(full)=7.5831e-3`, `RMS(core)=6.7110e-3` -- only `0.336%` of
+  `delta_ini_true_bare`'s own RMS (`1.9959`). A "one prior sigma" shift in a single global mode is
+  a small fractional perturbation to the IC, exactly as it should be.
+- Propagated through the real 6-step BullFrog forward model (`a_ini=0.01 -> a_end=0.8333`):
+  `RMS(final-field residual, core)=0.23325`. With `noise_std=7.2206e-2` (`=5%` of
+  `std(delta_final_obs)`, i.e. `std(delta_final_obs)~1.4441`), this residual is `16.1%` of the
+  final field's own RMS -- a `~48x` amplification of the IC-level fractional perturbation
+  (`0.336%->16.1%`), the right order of magnitude for this cosmology's own linear growth factor
+  over this range (`D_i=D(a_ini=0.01)=1.269159e-2`, so `D(1)/D(a_ini)~79x`; six BullFrog steps of
+  genuine nonlinear evolution, not pure linear growth, account for the remaining difference from a
+  literal `79x`).
+- `measured -logL(s_true+1*u_low)=1.557946e7`. The self-consistency identity
+  `0.5*N_core*(RMS_resid/noise_std)^2` (`N_core=2,985,984`, `RMS_resid/noise_std=3.2303`)
+  reproduces this **exactly**, to every printed digit -- `1.557946e7` both ways. Since this
+  identity is a tautology of `-logL=0.5*sum(resid^2)/noise_std^2` with `resid` roughly uniform in
+  magnitude, and there is no free, hidden constant anywhere in `noise_std=0.05*std(delta_final_
+  obs)` for a missing `dx^3`/`res^3` factor to hide inside, **this rules out an arithmetic
+  normalization bug in the likelihood term itself.**
+- **Physical read**: this is exactly what an i.i.d.-per-voxel-Gaussian-noise likelihood at `5%`
+  of the field's own RMS, applied over `N_core~3e6` cells, predicts for a globally COHERENT
+  perturbation. Because the perturbation is coherent (the same smooth mode shifts every one of
+  those millions of cells in a correlated way), but the assumed noise model treats each cell's
+  error as independent, the effective information the likelihood carries about that one mode's
+  amplitude scales with `N_core`, not with the number of independent long-wavelength modes --
+  `N_core~3e6` cells reporting an (on average) `3.23`-sigma-per-cell effect sums to
+  `-logL~1.56e7` by direct, correct arithmetic, not by a bug. This is a genuine, if perhaps
+  idealized, property of the ALREADY-ESTABLISHED "plain Gaussian noise on the raw density field"
+  likelihood convention this project's whole no-bias sampler-premise track has used from the
+  start (see the "First actual HMC chain attempted" section above) -- not something introduced or
+  altered this session.
+
+**Verdict: no second normalization bug exists.** Both of the critique's own "under an hour"
+checks came back clean: the prior/whitening code is correctly calibrated on its own (Check 1),
+the `log_prior(s_true)` excess is a real, benign P(k)-template/cosmology mismatch rather than a
+code defect (Check 2a), and the enormous likelihood curvature at low k is self-consistent and
+physically explicable from real growth amplification combined with the i.i.d.-per-voxel noise
+convention's own well-known sensitivity to coherent (as opposed to genuinely per-cell-
+independent) systematics (Check 2b) -- not a missing factor. Item 3 of the critique's own
+ordered list ("fix whatever [1]-[2] find") is therefore moot: there is nothing to fix.
+
+**This reframes, rather than discards, the critique's own mechanism.** The tiny full-posterior
+workable step (`2.287e-5`, vs the prior-alone step of `5.5577e-2` found here -- a `~2430x`
+reduction) and the low-k `r(k)` freeze are real consequences of genuinely stiff likelihood
+curvature at low k, not a bug and not (as this document's own prior writeup framed it)
+"deterministic relaxation toward the typical set" in the ordinary concentration-of-measure sense.
+The critique's own pushback on that framing is accepted: two independent seeds landing at nearly
+identical final `log p` with pixel-identical low-k `r(k)` curves is more consistent with a chain
+whose momentum is being overwhelmed by a strong, nearly deterministic restoring force in the stiff
+(low-k) directions specifically, while genuinely mixing in the softer (high-k) ones -- exactly
+what a `~2000x`-anisotropic curvature ratio between the likelihood's stiffest and softest
+directions would produce under a single isotropic step size, and exactly the mechanism a
+Fisher-diagonal mass matrix exists to correct. Per the critique's own explicit ordering, that
+preconditioner (item 4, using the already-available `T(k)`/`P_err(k)` calibration) is now the
+appropriate next step -- not a bug-hider, since items 1-2 came back clean, but genuine curvature-
+informed preconditioning for a likelihood now DIRECTLY confirmed (not merely inferred) to be
+~1e7-scale stiffer at low k than the prior alone.
+
+New files: `investigations/diagnose_hmc_cold_start_fixed.py` (fresh-random-draw gradient check,
+`|grad|` consistent across independent draws at `~3e7`, non-chaotic -- superseding the pre-fix
+"chaotic cold start" characterization for gradient MAGNITUDE, though a full cold-start chain was
+deliberately not yet launched pending this section's own checks), `investigations/
+diagnose_prior_only_hmc.py` (Check 1), `investigations/diagnose_likelihood_magnitude.py`
+(Check 2a/2b). No `hyppm/` changes, and no further edits to `investigations/
+whitened_fourier_coords.py` beyond the fix already recorded above -- this section found no new
+bug to fix there.
+
+### Third critique, per direct user follow-up: accepted the "no second bug" verdict, but
+reframed check 2b's own result -- the i.i.d.-per-voxel noise model gives the likelihood Fisher
+information that scales with `N_core` (cell count) rather than the number of independent long-
+wavelength MODES, which is a property of that noise CONVENTION, not of the data. Asked for a
+Fisher-diagonal mass matrix (building on the just-cleared checks), a cheap iteration-0-vs-9 r(k)
+trajectory check, and one unconditional fix (the never-patched `sampler_premise_forward.
+COSMO_KWARGS` cosmology mismatch in the prior template, per check 2a). Built the mass matrix
+directly via measured curvature (no template); this surfaced and fixed a real, previously-unnoticed
+measurement artifact along the way, and separately confirmed the CLASS-spectrum fix is worthwhile.
+
+**Fisher-diagonal mass matrix, attempt 1 (`investigations/diagnose_fisher_mass_matrix.py`) --
+built, but its own HIGH-k calibration data was corrupted by an exact discretization degeneracy,
+caught before any conclusion was drawn from it.** Measured `Fisher_likelihood(k) = -v^T
+Hessian(log_likelihood)(s_true) v` directly (central finite difference of `jax.grad`, not
+`jax.jvp(jax.grad(...))` -- that forward-over-reverse composition OOM'd outright,
+`RESOURCE_EXHAUSTED... 7.51GiB`, even on an otherwise-idle 40GB GPU, apparently from duplicating
+buffers when forward-differentiating an already-`jax.checkpoint`-wrapped reverse-mode graph; the
+FD alternative stays entirely within the plain-`jax.grad` AD mode every other diagnostic this
+session already used successfully) at 8 k-points from `k_F` to `k_Nyq`, using the SAME
+axis-aligned probe convention (`cos(k*x)` along one axis) every earlier check in this session used.
+Result looked like a clean, monotonically-decreasing curve (`3.28e7` at `k_F` down to `1.8e-21` at
+`k_Nyq`, an apparent 28-orders-of-magnitude span) -- until the fit diagnostics themselves objected:
+a global log-log power-law fit gave slope `-9.59` with a `30.8`-max-log-space residual, i.e. a
+badly wrong fit, not a usable calibration.
+
+**Root cause found and confirmed DECISIVELY, not just suspected
+(`investigations/diagnose_fisher_axis_vs_diagonal.py`): every k-probe in this whole session
+(including check 1's and check 2's own `u_low`/`u_high`) is axis-aligned, and at EXACTLY
+`k=k_Nyq=pi/dx`, an axis-aligned probe IS the literal grid Nyquist mode along that axis -- the
+alternating `+1,-1,+1,-1,...` pattern a standard central-difference gradient stencil
+(`(f[i+1]-f[i-1])/(2dx)`) responds to with EXACTLY ZERO by construction (`f[i+1]=f[i-1]` for that
+exact pattern).** Measured directly: `Fisher_axis(k_Nyq)=-2.48e-21` (numerical zero) vs
+`Fisher_diagonal(k_Nyq)=0.510` (a DIAGONAL probe, `k_vec=(k,k,k)/sqrt(3)`, not aligned with any
+single stencil axis) -- twenty orders of magnitude apart, at the IDENTICAL `|k|`. At `k_F` (the
+control point, no degeneracy expected), axis and diagonal agree to `2.2%` (`3.275e7` vs `3.204e7`),
+confirming the FD measurement itself is sound and the artifact is specific to the axis-aligned
+probe's own interaction with the discrete gradient operator, not a general problem with the
+method. A third point (`0.9*k_Nyq`) showed axis and diagonal disagreeing non-monotonically in the
+OTHER direction (`axis=121.6` vs `diagonal=0.840`, axis now LARGER) -- confirming the axis-aligned
+probe is simply erratic near Nyquist, not "always an underestimate," and should not be trusted for
+characterizing generic high-k curvature at all. **This does not retroactively invalidate the
+earlier checks that used the same axis-aligned convention**: check 1 (prior-only) has no likelihood
+at all, so the force-discretization null is irrelevant to it; the v2 chain's own k-resolved `r(k)`
+plots are shell-averaged FFT statistics over ALL modes in a bin, not a single degenerate probe.
+Only THIS session's own new Fisher-mass-matrix calibration (a deliberately single-direction probe,
+used specifically at high k) was corrupted by it.
+
+**Fisher-diagonal mass matrix, attempt 2 (`investigations/diagnose_fisher_mass_matrix_v2.py`,
+`investigations/fisher_mass_matrix_lib.py`) -- corrected: diagonal probes throughout, 10 k-points,
+piecewise log-log interpolation (mirroring `abacus_stochasticity_spectrum.build_noise_grid`'s own
+convention) instead of a single global power law (the log-log slope steepens across the range --
+confirmed non-power-law even before the degenerate-endpoint problem -- so a single power law was
+always the wrong functional form).** Corrected table (diagonal probe, eps-stability-verified
+at `k_F` down to `1e-4`): `k=0.0089:3.20e7`, `0.0148:2.75e7`, `0.0248:1.08e7`, `0.0414:2.62e6`,
+`0.0693:6.75e5`, `0.1158:1.41e5`, `0.1936:2.36e4`, `0.3237:2.01e3`, `0.5412:37.6`,
+`0.9048:0.510` -- a `~7.8`-orders-of-magnitude span from `k_F` to `k_Nyq`, not the spurious `28`
+the corrupted axis-aligned fit implied. `mass_hat(k)=1+Fisher(k)` built on the full rfft grid via
+this interpolation (`min=1.0` at `k=0` exactly, `max=3.20e7` at `k_F`, both sane). Mass-matrix
+leapfrog construction (momentum draw `p=M^{1/2}z`, kinetic energy `0.5*|M^{-1/2}p|^2`, velocity
+`M^{-1}p`, all three via the SAME Fourier-diagonal `apply_fourier_scale` helper so the rfft/irfft
+Hermitian-weight bookkeeping cancels automatically) verified to reduce EXACTLY to the existing
+plain-isotropic `leapfrog_hmc_step` when `mass_hat==1` everywhere (`rel_diff=1.94e-16`, accept
+decision identical) -- a pure generalization, not a different algorithm.
+
+**Cross-checks against earlier measurements, both landing close (not exact, as expected for a
+local-quadratic HVP vs a full nonlinear finite shift): `0.5*Fisher(k_F)=1.638e7` vs check 2b's own
+finite-shift `-logL(s_true+1*u_low)~1.558e7` (5% apart); `Fisher_diagonal(k_F)=3.204e7` here vs
+`3.275e7` from the axis-aligned probe at the SAME point in attempt 1 (2.2% apart, confirming k_F
+was never degenerate for either probe direction).**
+
+**Pilot search + 15-iteration k-resolved verification chain from `s_true`, under the corrected
+mass matrix: in progress as of this writing** -- each full-posterior gradient evaluation under
+this forward model costs `~28-30s`, so a full mass-matrix leapfrog step (`N_LEAP=3`, 4 gradient
+evaluations) costs `~2` minutes, making the pilot search (multiple trials of several steps each)
+the slowest phase of this whole investigation. Results to be recorded in a follow-up entry once
+complete, per this project's own standing practice of reporting what was actually measured, not a
+predicted number.
+
+**The "one thing to fix regardless" (COSMO_KWARGS/CLASS spectrum), verified directly, a genuine
+and worthwhile fix -- not yet wired into `build_whitening`, deliberately (per the user's own
+"regardless," i.e. non-blocking, framing).** `investigations/diagnose_cosmo_class_pk_fix.py`:
+the real Abacus IC file (`ic_dens_N576.asdf`) embeds its own actual `CLASS_power_spectrum` table
+(7328 points, `k` from `2.1e-7` to `62.7` h/Mpc, at `CLASS_Redshift=1.0`) directly in the asdf
+tree -- no permission-denied external file needed (unlike the twenty-eighth-session Abacus-vs-
+pmwd comparison's own blocked attempt at a similarly-motivated CLASS lookup elsewhere on disk).
+Rescaled to `z=0` via this SAME (real Abacus) cosmology's own growth factor
+(`forcesplit.growth_D`, `(D(1)/D(0.5))^2=2.717`) -- a straightforward reuse of machinery already
+established elsewhere in this project, not a new mechanism. **Result: the CURRENTLY-USED template
+(Eisenstein-Hu at the WRONG, unpatched default cosmology) differs from this real CLASS-at-real-
+cosmology spectrum by only `1-2.5%` in SHAPE across the whole k range** (the cosmology-parameter
+differences themselves are modest: `Omega_c` `+2.41%`, `Omega_b` `+0.84%`, `h` `-0.56%`, `n_s`
+`-0.34%`, `sigma8` `-0.32%`) -- **but compared against `delta_ini_true_bare`'s OWN measured
+power (the actual quantity that matters for the `log_prior(s_true)` excess), the real-cosmology
+CLASS template roughly HALVES the mismatch**: `mean(P_measured/P_CLASS_real)=1.0046` (0.46%) vs
+`mean(P_measured/P_EH_default)=1.0230` (2.3%, consistent with -- computed via a coarser 16-point
+subset of -- check 2a's own mode-weighted `1.048`). A real, worthwhile, ready-to-implement fix
+(the embedded table + growth-rescale is all that's needed, no external file dependency); not yet
+wired into `build_whitening` since it does not change any qualitative conclusion reached so far
+and the user's own framing was explicitly non-blocking. New file: `investigations/
+diagnose_cosmo_class_pk_fix.py`. No existing files modified.
+
+### Fourth: the corrected mass matrix validated cleanly on the `s_true` chain; a genuinely random
+(cold-start) chain then exposed a real, distinct limitation -- a FIXED mass matrix calibrated at
+one point does not travel -- fixed with standard step-size adaptation, and a genuinely honest,
+if sobering, finding about how far a cold start actually gets in a bounded compute budget.
+
+**Fix for the axis-aligned-probe degeneracy, validated (`investigations/
+diagnose_fisher_mass_matrix_v2.py`, `investigations/fisher_mass_matrix_lib.py`)**: measured
+`Fisher_likelihood(k)` via a DIAGONAL probe (`k_vec=(k,k,k)/sqrt(3)`, confirmed non-degenerate at
+both `k_F` and `k_Nyq` in the prior check) at 10 k-points, `3.20e7` at `k_F` down to `0.510` at
+`k_Nyq` -- a `~7.8`-orders-of-magnitude span, not the corrupted axis-aligned fit's spurious `28`.
+Built `mass_hat(k)=1+Fisher(k)` via piecewise log-log interpolation (not a single power law, which
+badly misrepresented the true, steepening-slope shape). The full mass-matrix leapfrog (momentum
+draw/kinetic-energy/velocity all via one shared Fourier-diagonal `apply_fourier_scale` helper)
+verified to reduce EXACTLY to the plain isotropic leapfrog at `mass_hat==1` (`rel_diff=1.94e-16`).
+**Pilot search from `s_true` converged to `step_size=6.175e-3`** (`270x` larger than the plain-
+isotropic chain's own `2.287e-5`, though `~3x` smaller than the prior-ALONE optimum -- expected
+residual anisotropy from a radial/single-probe approximation of a genuinely direction-dependent
+Fisher information). **The 15-iteration verification chain from `s_true` at this step is
+DECISIVE: `r(k)` holds at `1.0000/1.0000/0.999x` (low/mid/high) through EVERY iteration, including
+iteration 9 -- the exact point where the ORIGINAL, unpreconditioned chain had already collapsed to
+`r(k_lo)~0.02`.** `accept_rate=0.933`. The low-k freeze this whole investigation chased is fixed,
+for a chain started at (or very near) the point the mass matrix was calibrated at.
+
+**Cold-start (random-init) chains, per the user's own original request, now attempted under this
+validated preconditioner -- two seeds (42, 7), run concurrently on separate GPUs.** Both
+immediately exposed something the `s_true`-local verification chain could not have revealed: the
+SAME mass matrix, fixed at `s_true`'s own curvature, does not correctly precondition a state FAR
+from `s_true`. Both chains' initial pilot search (from a fresh random draw) converged to
+`step=1.8526e-2` (100% acceptance at `n=6`) -- LARGER, not smaller, than the `s_true`-chain's own
+step, consistent with curvature away from truth not being uniformly worse in every direction. Both
+ran cleanly for the first ~15-17 iterations (100% accept, `logp` improving smoothly from `~-1.1e9`
+towards `~-9.5e8`/`~-9.9e8`) before hitting an EXTENDED rejection streak (7+ in a row) at a
+specific point in each trajectory -- confirmed, not assumed, to be a genuine curvature mismatch
+and not a bug: a direct check at the frozen state
+(`investigations/diagnose_stuck_state.py`) found `|grad|=1.59e7` there, ~5350x larger than
+`|grad(s_true)|=2974` -- fully consistent with this project's own already-established (in the
+"gradient-chaos... RETRACTED" section above) smooth, monotonic growth of `|grad|` with distance
+from truth, NOT a numerical pathology (finite, no NaN/Inf). **The fixed mass matrix, calibrated
+at `s_true`'s own (much smaller) curvature scale, structurally underestimates the true stiffness
+at a state this far away** -- exactly the scenario a single, non-adaptive calibration point cannot
+cover.
+
+**Three successive manual step-size halvings (`investigations/
+hmc_chunked_no_bias_v4_random_movie_resume.py`, each resuming from the frozen checkpoint) each
+broke the CURRENT stall but a new one soon reappeared elsewhere in the trajectory -- confirming
+this is a recurring, structural property of a fixed-point calibration applied far from that point,
+not a one-off unlucky state.** Replaced the manual kill-and-resume cycle with standard automatic
+step adaptation (`investigations/hmc_chunked_no_bias_v4_random_movie_adaptive.py`: `step*=1.02` on
+accept, `step*=0.85` on reject, clipped to `[1e-6, 2e-2]` -- a plain Robbins-Monro-style rule, not
+a new algorithm) -- both chains self-corrected immediately and have since settled into a stable
+`60-70%` rolling acceptance equilibrium at `step~3.5-8e-4`, running unattended.
+
+**Honest, load-bearing finding, not glossed over: at this equilibrium, `logp` moves only
+`~4-5e4` per accepted iteration, against a remaining gap of `~9.5e8` (`seed=42`) /
+`~9.9e8` (`seed=7`) to `logp(s_true)=-4.42e6` -- reaching truth at this rate would need
+`~O(10^4)` iterations, far beyond any bounded compute budget, this session's included.** A direct
+visual comparison (`results/p_suite/hmc_v4_seed42_frame_it0.png` vs `_it49.png`, see below) makes
+the SAME point this project's own standing "never trust a real-space scalar" rule already warns
+about, in a new, sharper form: the cold-start chain's own forward-evolved density slice ALREADY
+looks like a qualitatively normal cosmic web (filaments, knots) at iteration 0 -- because
+gravitational structure formation from ANY reasonable Gaussian-random-field IC produces this
+generic visual signature, regardless of whether the specific phases match the truth -- and looks
+visually almost IDENTICAL at iteration 49, even though the frame's own annotated `r(k_lo,mid,hi)`
+stayed at `(0.017,0.001,0.001)` throughout (statistically uncorrelated with truth in the k-resolved
+sense the whole time). **A viewer shown only the images, without the annotated r(k) numbers, would
+be misled into seeing "convergence" that the actual statistics show has not happened** -- this is
+exactly why every frame carries its own printed `r(k)` values, not a real-space-only rendering.
+
+**Scope of what this establishes and does not**: the FORWARD MODEL and the mass-matrix machinery
+both continue to check out (no new bug found in this whole cold-start episode -- every anomaly
+traced to an understood, physically-motivated mechanism: real curvature growth away from truth,
+not a pathology). What remains open, honestly: a cold start under a SINGLE, fixed-point-calibrated
+preconditioner is not demonstrated to reach the posterior mode in a practical compute budget --
+consistent with, and now a direct quantitative instance of, this project's own already-flagged
+standing recommendation (the critique's own Order item 5: data-informed initialization -- a Wiener
+filter or filtered-loss Adam descent, followed by coarse-to-fine `k_max` annealing -- rather than a
+literal cold start under gradient-based HMC). This session did not implement that; it ran the
+literal cold start the user asked for FIRST, and is reporting exactly what that showed.
+
+New files: `investigations/diagnose_fisher_mass_matrix.py` (attempt 1, superseded),
+`investigations/diagnose_fisher_axis_vs_diagonal.py`, `investigations/
+diagnose_fisher_mass_matrix_v2.py` (+ `_chain_only.py`, a bug-fixed continuation),
+`investigations/fisher_mass_matrix_lib.py` (shared mass-matrix construction, used by both the v2
+diagnostic and the movie scripts), `investigations/hmc_chunked_no_bias_v4_random_movie.py`,
+`investigations/hmc_chunked_no_bias_v4_random_movie_resume.py`, `investigations/
+hmc_chunked_no_bias_v4_random_movie_adaptive.py`, `investigations/diagnose_stuck_state.py`,
+`investigations/diagnose_stuck_state_dH.py`, `investigations/build_movie_from_frames.py`. No
+`hyppm/` changes.
+
+### Low-k spectral deficit in the aperiodic-buffer production run: investigated per direct user
+request, using `hyppm.chunked.run_chunk` itself (not a superseded duplicate) throughout -- a
+decisive, if unexpected, result: under a METHODOLOGICALLY COMPLETE comparison (a reference that
+itself has access to the true super-box-scale environment, not an isolated periodic sub-box), the
+CURRENT production architecture shows NO measurable deficit at the lowest k-modes, at either the
+current `shell_width=10` default or the original, pre-fix `shell_width=1`. The previously-reported
+~0.66-3.14% residual (the SHELL_WIDTH=1->10 fix this document already records) is now understood
+to be substantially a MEASUREMENT-REFERENCE artifact, not a live architecture defect -- a genuine,
+actionable methodological finding, even though it means there was no NEW buffer/inflow-BC
+mechanism left to invent.
+
+**Fast synthetic test harness** (reusing `buffer_width_test.py`'s own established super-box/core-
+extraction conventions -- RES_SUPER=256/384, BOXSIZE_SUPER=2000, Z_INIT=49 -- but calling
+`hyppm.chunked.run_chunk` directly for the open/buffered case, so any finding is immediately
+production-relevant): a periodic super-box IC, a monolithic `driver.run_no_split` reference
+evolved on the WHOLE super-box, and one or more `run_chunk`-based chunks extracting a shared
+1000 Mpc/h core, compared via `hyppm.diagnostics.power_spectrum`/`cross_correlation_coefficient`
+at k<=0.1.
+
+**A real methodological bug caught before trusting the FIRST number, exactly the class of error
+this project's own standing rules exist to catch**: the first attempt built the reference's own
+"core" via a EULERIAN mask on final particle positions, while `run_chunk`'s own `core_mask_3d`
+(and every established production caller, e.g. `resolution_sweep_1gpc.py`) extracts its core via a
+LAGRANGIAN (fixed initial-index) mask. Comparing an Eulerian-selected reference core against a
+Lagrangian-selected chunk core confounds any measured deficit with ordinary large-scale bulk-flow
+particle exchange across the comparison boundary (which concentrates at low k) -- and, measured
+directly, this confound was NOT small: `max(1-r)=0.032, max|P_ratio-1|=0.087` at k<=0.1 with the
+buggy Eulerian reference, collapsing to `max(1-r)=0.00003, max|P_ratio-1|=0.00227` once the
+reference was fixed to use the SAME Lagrangian mask (`investigations/
+lowk_deficit_shellwidth_sweep.py`). This single fix is, on its own, a useful, generalizable lesson:
+an Eulerian-vs-Lagrangian mask mismatch between two things being compared can manufacture a
+multi-percent apparent low-k deficit out of nothing.
+
+**Single chunk (buf~101.6 Mpc/h, shell_width=10): essentially perfect (0.00003/0.00227).** This
+by itself already rules out any single-chunk-scale mechanism as the source of the documented
+deficit -- consistent with the documented mechanism being specifically about MULTI-CHUNK tiling
+(differential particle deficit between chunks combining onto the shared box's own fundamental
+mode). Rebuilt as a genuine 2x2x2 tiling of the SAME 1000 Mpc/h core into 500 Mpc/h sub-chunks
+(`investigations/lowk_deficit_tiled_sweep.py`, matching `lightcone_512_tiled_extract.py`'s own
+core/sub-chunk/padding geometry closely -- core=1000 Mpc/h, 500 Mpc/h of real padding beyond it on
+each side, sub-chunk=500 Mpc/h): STILL essentially perfect, `max(1-r)=0.00004,
+max|P_ratio-1|=0.00366` at `shell_width=10`. Scaled up closer to the real lightcone config
+(`investigations/lowk_deficit_tiled_v2.py`: RES_SUPER=384/dx=5.208 -- explicitly documented
+elsewhere in this project as "close to production" -- buffer=~151 Mpc/h matching the lightcone
+track's own 150 Mpc/h default, N_P=16 BullFrog steps matching `lightcone_512_tiled_subchunk.py`'s
+own schedule exactly): STILL essentially perfect, `max(1-r)=0.00003, max|P_ratio-1|=0.00143`.
+**A direct sensitivity check -- rerunning the SAME RES_SUPER=384/buf=151/N_P=16 config at
+`shell_width=1` (the ORIGINAL, pre-fix default) -- found NO measurable difference at all**
+(`max(1-r)=0.00003, max|P_ratio-1|=0.00028`, if anything marginally better than `shell_width=10`
+in this one realization, well within noise). Three independent configurations, spanning a real
+range of resolution/buffer/step-count, all essentially at the measurement floor, with zero
+detectable sensitivity to the exact parameter (`shell_width`) the original fix was built around.
+
+**Root cause of the discrepancy with the documented ~0.66-3.14% numbers, found by reading the
+ACTUAL reference-construction code the lightcone-tiled-subchunk track used
+(`investigations/lightcone_512_tiled_periodic_and_spectral.py`), not by further guessing at
+geometry**: BOTH its "periodic" and "spectral" references are built by `_crop_core()` --
+extracting ONLY the 1000 Mpc/h core's own particles from the shared super-box IC and evolving that
+CROPPED, now-independent region as its own small periodic box (`run_no_split_lowmem`, or the
+DISCO-DJ-native-spectral-force equivalent `run_spectral_reference`) -- NEITHER reference has
+access to the true 2000 Mpc/h super-box's own surrounding tidal environment. This is EXACTLY the
+"isolated periodic sub-box is missing the true large-scale tidal field" effect this document's own
+top-of-file summary already establishes at length (Claim B's buffer-decay licensing material,
+`investigations/twenty-fifth-session`-era findings, the entire reason a buffer+2LPT-ghost
+architecture is preferred over a naive periodic sub-box in the first place) -- a REAL, already-
+well-understood, and structurally UNFIXABLE-BY-TUNING-THE-CHUNK effect, since it is a property of
+the REFERENCE, not the architecture under test. My own test's reference (a periodic evolution of
+the WHOLE super-box, with the SAME core extracted from within it) does not have this defect -- it
+is the more complete, more honest comparison, and it is the one that finds no residual.
+
+**This does not retroactively make the SHELL_WIDTH=1->10 fix wrong or unmotivated** -- the real,
+physical mechanism it targeted (particle outflow near a chunk's own buffer edge, only partially
+resupplied) is real and independently confirmed (this document's own twenty-fifth-session direct
+field-level inspection found a genuine `delta~-0.87` near-vacuum at a chunk's outer edge). What
+this session's own finding narrows is the INTERPRETATION of the specific percentage improvement
+number: some (very plausibly most, given my own zero-sensitivity result at both shell_width
+extremes under a complete reference) of the reported 3.14%->0.66% delta reflects the fix
+incidentally moving the assembled result CLOSER to what an isolated, tidally-incomplete periodic
+box would give -- not a clean, isolatable measurement of "how much closer to the true field." A
+genuinely inaccurate architecture and a genuinely wrong-on-its-own-terms reference can each move a
+measured statistic in ways that are hard to disentangle without the control this session ran.
+
+**Recommendation, the actionable output of this investigation**: no further buffer/shell_width/
+inflow-BC tuning is indicated -- three independent configurations already sit at the measurement
+floor against a complete reference, and this project's own prior work (oracle ghosts, buffer
+widening, SHELL_WIDTH) has already exhausted the mechanisms most likely to move a genuine
+residual. The standing methodological lesson, worth adding alongside this project's existing
+"never trust a real-space scalar" and "aggregate before ratioing" rules: **any accuracy claim
+about the open-boundary/buffer/tiling architecture's own performance at low k must be measured
+against a reference that ITSELF has access to the true super-box-scale environment (e.g. the full
+periodic super-box, as here) -- never an isolated periodic or spectral sub-box cropped from the
+same IC, which is independently, unavoidably wrong at exactly the same scales by a well-established
+and unrelated mechanism, and will overstate (or mis-attribute) the architecture's own residual
+error.** If a future production run needs an honest low-k accuracy number, it should be measured
+this way, not against an isolated core-only baseline.
+
+New files: `investigations/lowk_deficit_shellwidth_sweep.py` (single-chunk sweep, the Eulerian-vs-
+Lagrangian bug and its fix), `investigations/lowk_deficit_tiled_sweep.py` (2x2x2 tiling, v1
+resolution), `investigations/lowk_deficit_tiled_v2.py` (2x2x2 tiling, closer-to-production
+resolution/buffer/N_P, plus the shell_width=1 sensitivity control). No `hyppm/` changes -- this
+investigation used the existing, unmodified `hyppm.chunked.run_chunk` throughout, and found no
+code change to recommend.
+
+### Cold-start HMC investigation HALTED, per explicit user instruction, on a decisive negative:
+the chain does not meaningfully move at ANY k-band over ~100 real iterations. Both background
+chains (seeds 42 and 7) were killed cleanly; partial results and a mechanistic explanation are
+recorded here so the next attempt does not have to re-discover this.
+
+**The measurement, stated plainly.** Tracking each chain's own printed `r(k_lo,mid,hi)` (shell-
+averaged cross-correlation against the true IC, at the box's lowest/middle/near-Nyquist k-bins)
+from iteration 1 through the point of halting:
+
+| seed | iteration 1 | iteration ~100 | change |
+|---|---|---|---|
+| 42 | `r=(0.0170, 0.0007, 0.0012)` | `r=(0.0172, 0.0008, 0.0011)` (it=101) | none, to measurement precision |
+| 7  | `r=(0.0166, 0.0018, 0.0011)` | `r=(0.0167, 0.0017, 0.0007)` (it=96)  | none, to measurement precision |
+
+Every single one of these six numbers is unchanged to 3-4 significant figures across the ENTIRE
+run (spanning the original cold-start iterations, the resume-with-a-smaller-step interventions,
+the switch to automatic step adaptation, and a full node/job restart with the chain resumed from
+its own checkpoint) -- not "slow progress," but literally no detectable net motion in any of the
+three k-bands tracked, at seeds that reached healthy 75-90% rolling acceptance rates throughout.
+`log p` DID move during this window (seed 42: `-9.5463e8 -> -9.5457e8` over the last 45 tracked
+iterations; seed 7: `-9.9101e8 -> -9.9091e8`) -- real, if tiny, per-step motion is happening and is
+being accepted -- but whatever direction it moves in, it is evidently NOT a direction that
+increases correlation with the true field's own large-scale structure. This is exactly the user's
+own diagnosis: the field is "locked in place" at the scales that matter.
+
+**Mechanistic explanation, argued from the mass-matrix construction itself (not yet independently
+isolated by a further ablation, but a direct, quantitative consequence of the already-verified
+Fourier-diagonal mass-matrix leapfrog if the arithmetic below is right).** In this preconditioned
+scheme, the position update is `x += step * velocity`, `velocity = M^{-1} p`
+(`apply_fourier_scale` with `inv_mass_hat`), and momentum is drawn `p = M^{1/2} z` for unit-
+variance `z`. The RMS velocity a fresh momentum draw produces at a given k is therefore
+`~1/sqrt(mass_hat(k))` -- BY CONSTRUCTION, since `mass_hat(k)=1+Fisher(k)` was built specifically
+so that stiff (informative, low-k) directions move LESS per unit momentum, which is exactly what
+made the near-truth verification chain stable (`step=6.175e-3`, `270x` the plain-isotropic
+chain's own step, `r(k)` holding at `1.0000` through iteration 15). At `k_F`,
+`mass_hat(k_F)~3.2e7`, so the RMS velocity there is `~1/sqrt(3.2e7)~1.8e-4` per unit step -- and at
+the chosen/adapted step size (which settled to `~1.6-3.2e-4` over this run, itself partly SUPPRESSED
+by the adaptive mechanism responding to occasional stiff-direction rejections elsewhere in the
+spectrum), the net per-iteration displacement at `k_F` is of order `step * N_LEAP * velocity ~
+1e-7`-scale in the whitened coordinate. Reaching an `O(1)`-scale (i.e. genuinely correlated)
+displacement at that mode via a random walk of `O(1e-7)`-scale steps needs on the order of
+`(1/1e-7)^2 ~ 1e14` steps for a diffusive/random-walk process, or, at best (if HMC's own
+momentum-persistence were fully directional rather than diffusive) `~1/1e-7 = 1e7` steps -- either
+figure is many orders of magnitude beyond the `~1e4` this document's own earlier (more optimistic)
+extrapolation from the raw `log p` trend assumed, and is now the better, mechanism-grounded
+estimate. **The same preconditioner that fixed the near-truth stability problem structurally
+caps the SPEED of large-scale (low-k) travel, because "how stable is a step near the calibration
+point" and "how far does a fixed number of steps travel from far away" are different quantities
+that a single, fixed, stability-tuned mass matrix cannot serve well simultaneously** -- correct
+for local exploration once already near the posterior mode, actively counter-productive for
+covering the distance a genuine cold start requires.
+
+**What this does and does not establish.** It does NOT indicate a bug: every step of this chain
+(mass-matrix construction, leapfrog algebra, adaptive step-size rule) has been independently
+verified elsewhere in this investigation, and the near-truth verification chain proves the SAME
+mass matrix works exactly as intended when started close to where it was calibrated. It DOES mean
+that literal gradient-based HMC, under a single FIXED, stability-tuned preconditioner, starting
+from a fresh random draw, is not a viable way to recover this field's own large-scale structure in
+any practical number of iterations -- a much sharper, now-quantified version of the standing
+recommendation already on record (the "third critique" section above, Order item 5: data-informed
+initialization + coarse-to-fine k_max annealing, rather than a literal cold start under gradient
+HMC).
+
+**Candidate "other mechanisms," recorded for the next session's own decision, not yet attempted
+or ranked:**
+- **Data-informed initialization** (Wiener filter of the observed field, or a filtered-loss Adam
+  descent) -- already flagged, still not implemented. A Wiener-filter start is, by construction,
+  the optimal LINEAR estimator at each k given the assumed noise model, so it should start already
+  correlated at low k specifically -- sidestepping the need to travel the large distance this
+  session's chains could not cover, rather than trying to make HMC travel it.
+- **Coarse-to-fine `k_max` annealing** -- sample a low-resolution/low-`k_max` version of the field
+  first (where the whole problem is smaller and the mass-matrix range is narrower), then use that
+  as the initialization for progressively higher `k_max`, so no single stage has to bridge an
+  8-order-of-magnitude curvature range from a cold start.
+- **A genuinely different per-mode/per-block sampler for the LOW-k directions specifically**
+  (motivated by the earlier finding that the local landscape near truth is well-behaved/near-
+  quadratic there), rather than asking one global HMC step to serve every scale.
+- **Re-examine whether a SINGLE fixed mass matrix is the right tool at all** for a chain that must
+  travel a large distance -- e.g. a schedule that anneals the preconditioner itself (starting
+  closer to isotropic, when large steps in every direction are locally safe far from the mode, and
+  only tightening toward the full Fisher-diagonal calibration once nearer the target), rather than
+  applying the destination-calibrated mass matrix from the very first iteration.
+
+No files deleted; the mass-matrix library, verification chain, and diagnostic scripts built this
+session all remain as validated, reusable infrastructure for whichever mechanism is chosen next.
+Both background chains (PIDs on the final node: 2237826/seed 42, 2237827/seed 7) were killed
+cleanly at iteration ~101/96 respectively; their final checkpoints remain on `$PSCRATCH`
+(`hmc_chunked_no_bias_v4_random_movie_seed{42,7}/chain_checkpoint.npz`) if a future session wants
+to inspect the frozen state directly rather than restart from scratch.
+
