@@ -2861,6 +2861,9 @@ newest section for the full account. Figure: `results/p_suite/quijote_meshres_sw
   Mpc/h) -- see the "Abacus harness" section above for the confirmed low-k deficit this floor
   fixes. Coarser resolutions need explicit justification/re-validation before trusting an
   accuracy claim.
+- **BOXSIZE_SUPER=1000 Mpc/h (1 Gpc/h) is the project-wide standard box size, unless a specific
+  investigation states otherwise (added per explicit user instruction).** Pair with the
+  resolution standard immediately below.
 - **New project-wide default, superseding the above for any 1 Gpc/h-scale box (added per
   explicit user instruction, Quijote meshres-sweep track): RES_PARTICLE=512, RES_PM=1024 for a
   BOXSIZE_SUPER=1000 Mpc/h box** (dx_particle=1.953125 Mpc/h -- matching Quijote's own native
@@ -2893,6 +2896,22 @@ newest section for the full account. Figure: `results/p_suite/quijote_meshres_sw
   ~1031 Mpc/h at this resolution.** `field_subcycle`'s own `unroll` parameter (reducing from the
   default 8) is a known, untried-here lever that may buy modest additional headroom, not a path
   to a qualitatively larger box on its own. See RESULTS.md's newest section for every number.
+- **Time-resolution (N_P) sweep at this same grid scale, per direct user request: a real trend
+  found, but NON-monotonic, not a simple "more steps = better" lever.** `mean(P_ratio)` in the
+  science band (`k<=0.15`) is flat/excellent across N_P=4..64 (no benefit from more steps there).
+  At higher k (0.2-1.0), amplitude (`P_ratio`) improves substantially from N_P=4->16 then
+  plateaus by 32-64, while **phase (`r(k)`) ALSO improves 4->16 but then gets measurably WORSE
+  from 16->64** (e.g. `r(k=1.0)`: `0.976->0.969->0.959`) -- a real trade-off, not noise. This is
+  an independent confirmation, via real Quijote ground truth, of this project's own already-
+  established "relaxed vs propagating regime" finding (the "retarded-gravity/Phi-dot" thread,
+  same file, elsewhere): this architecture's field solver is validated as an accurate ELLIPTIC
+  RELAXATION scheme specifically when the field fully relaxes within a BullFrog step, and moving
+  away from that regime (more, smaller steps) degrades accuracy, not improves it indefinitely.
+  **Practical upshot: N_P~16-32 is a genuine sweet spot for this grid scale, not merely this
+  project's own historical default by convention -- do not assume increasing N_P is a free
+  accuracy win.** Force-mesh resolution and time resolution are complementary, separate levers
+  (mesh fixes the low-k deficit; time resolution trades amplitude for phase at higher k) -- see
+  RESULTS.md's newest section for the full k-resolved numbers.
 
 ## Environment
 - Source (this repo: hyppm/, tests/, slurm/, DESIGN.md, CLAUDE.md) lives at $HOME/LocalPM.

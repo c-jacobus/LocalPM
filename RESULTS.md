@@ -15934,3 +15934,61 @@ volume at this resolution on one GPU -- consistent with, and now quantitatively 
 project's own existing chunking machinery, not a new conclusion. New file, no `hyppm/` changes:
 `investigations/quijote_meshres_capacity_test.py`.
 
+### Time-resolution (N_P) sweep at the new standard grid scale, per direct user request: searching
+for a similar trend to the mesh-resolution sweep -- found one, but a more nuanced, NON-monotonic
+one, with a mechanistic explanation this project has already established from a different angle.
+
+**Method**: `investigations/quijote_np_sweep_run.py` -- identical whole-box, no-crop,
+real-N-body-ground-truth methodology as the mesh-resolution sweep, holding RES_PM=1024 and
+RES_PARTICLE=512 (the new project-wide 1 Gpc/h default) FIXED, sweeping only `N_P` (BullFrog step
+count) = 4, 8, 16, 32, 64. `N_P=16` reused the already-cached RES_PM=1024 whole-box result. All
+five levels completed with an exact mass audit (`rel_err=0.0`); wall time grew mildly with `N_P`
+(4: 517s: 8: 552s; 16: ~592s, cached; 32: 772s; 64: 1055s) -- NOT the `~res^4`-style blowup the
+mesh sweep showed, consistent with this project's own already-established finding that TOTAL
+substep count across a run is roughly `N_P`-invariant (fewer, bigger BullFrog steps need
+proportionally more substeps each) -- the mild growth here reflects real per-call/recompilation
+overhead (a fresh `m_n` every step forces a fresh `jax.lax.scan` compile), not the substep count
+itself.
+
+**Result: at low k (`k<=0.15`ish), all five levels are already excellent and effectively
+INDISTINGUISHABLE** (`mean(P_ratio)`, the robust metric, is `1.0007/1.0020/1.0022/1.0021/1.0025`
+for N_P=4/8/16/32/64 -- flat within noise). A first look at `max|P_ratio-1|` in this band seemed
+to show N_P=64 doing WORSE than N_P=8 (`0.0405` vs `0.0044`) -- checked directly and this is a
+single-noisy-mode artifact (this project's own standing "don't trust the worst point in a low-k
+band without checking if it's one noisy bin" rule): every level's own worst point in this band
+lands at the SAME lowest-k bin (`k~0.0086`, a handful of modes), not a spreading trend.
+
+**The REAL, k-resolved (not just band-summary) picture, read directly off point values at
+k=0.2/0.3/0.5/0.7/1.0 -- clean and mechanistically interpretable, not noisy:**
+- `P(k)` amplitude ratio improves substantially from N_P=4->8->16 at EVERY k checked (e.g. at
+  k=0.5: `0.884->0.941->0.959`; at k=1.0: `0.713->0.826->0.868`), then PLATEAUS from 16->32->64
+  (k=0.5: `0.959->0.961->0.960`; k=1.0: `0.868->0.873->0.875`) -- diminishing returns kick in
+  right around N_P=16-32, similar in character to the mesh sweep's own plateau (though for a
+  different underlying reason).
+- **`r(k)` (phase) shows a genuine, mechanistically real NON-monotonicity: it ALSO improves
+  N_P=4->8->16 (k=0.7: `0.983->0.990->0.990`), but then gets WORSE, not flat, from 16->32->64**
+  (k=0.7: `0.9901->0.9863->0.9817`; k=1.0: `0.9763->0.9685->0.9590`) -- more time steps past
+  roughly N_P~16 measurably HURTS phase accuracy at these k, even as amplitude keeps improving
+  or holds steady.
+
+**Mechanism: this is a direct, independent confirmation of an ALREADY-ESTABLISHED finding in this
+project, from a completely different investigation angle (real external ground truth, not a
+self-consistency check).** CLAUDE.md's own "retarded-gravity/Phi-dot" thread found, several
+sessions ago, that this architecture's own hyperbolic field solver is validated as an accurate
+ELLIPTIC RELAXATION scheme specifically in the regime where the field fully relaxes within a
+BullFrog step (`cs*eta_BullFrogStep > L_box`) -- and that accuracy DEGRADES monotonically moving
+away from that "relaxed" regime toward genuine wave propagation as `N_p` grows (there, tested at
+`N_p` up to 96 on a synthetic/self-consistency setup). This sweep reproduces the SAME qualitative
+signature -- an accuracy optimum at moderate `N_P`, degrading (specifically in PHASE, `r(k)`) as
+`N_P` grows further -- on REAL Quijote ground truth this time, not a self-consistency check. **The
+two sweeps are complementary, not redundant: force-mesh resolution fixes the LOW-k deficit (a
+discretization/aliasing effect, already closed by RES_PM=768-1024); time resolution trades off
+amplitude convergence against phase accuracy at HIGHER k, with a sweet spot around N_P~16-32, not
+a "more is strictly better" lever.** Neither sweep, alone or combined, is expected to reach 1% out
+to k~0.5-1.0 -- the residual gap there is consistent with this project's own long-accepted
+quasi-N-body/few-step deficit relative to a fully time-resolved N-body code (Quijote itself),
+which no amount of EITHER lever fully closes on its own. Figure:
+`results/p_suite/quijote_np_sweep_compare.png`; full data:
+`results/p_suite/quijote_np_sweep_compare.json`. New files, no `hyppm/` changes:
+`investigations/quijote_np_sweep_run.py`, `investigations/quijote_np_sweep_compare.py`.
+
