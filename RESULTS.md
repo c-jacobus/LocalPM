@@ -15876,3 +15876,61 @@ elsewhere in this file. Figure: `results/p_suite/quijote_meshres_sweep_compare.p
 `results/p_suite/quijote_meshres_sweep_compare.json`. New files, no `hyppm/` changes:
 `investigations/quijote_meshres_sweep_run.py`, `investigations/quijote_meshres_sweep_compare.py`.
 
+### Single-GPU capacity at the new default resolution, per direct user question: how large a box
+fits, holding dx_particle=1.953125 Mpc/h / dx_mesh=0.976563 Mpc/h fixed (RES_PM always 2x
+RES_PARTICLE)? Answer: barely past 1 Gpc/h -- essentially no headroom above the box size that
+just motivated this resolution choice.
+
+**Method**: `investigations/quijote_meshres_capacity_test.py` -- a pure memory-capacity probe
+(synthetic, not real-phase, ICs; a plain regular grid + random displacement, since this question
+is about the DRIVER's own footprint, not accuracy) running a short `N_P=2` `run_no_split_
+lowmem_fp32safe` whole-box periodic pass at increasing `RES_PARTICLE` (`BOXSIZE = RES_PARTICLE *
+1.953125`, `RES_PM = 2*RES_PARTICLE`). A short run is sufficient: the peak memory pattern
+(persistent `x`/`pi`/`phi`/`phi_prev` plus one step's own transient scatter/gather/field-solve
+arrays) is already fully established within the first step and does not grow with more steps --
+confirmed directly, since `N_P=2` here already exercises `field_subcycle` at both a large- and
+small-`m_n` extreme (the substep count roughly halves step-to-step) without needing a full
+16-step production run.
+
+**Bisection result**: `RES_PARTICLE=512` (BOXSIZE=1000, the already-validated Quijote config)
+and `RES_PARTICLE=528` (BOXSIZE=1031.25) both succeed cleanly. `RES_PARTICLE=544` (BOXSIZE=
+1062.5) and everything larger tested (576, 608, 640, 704, 768, 832 Mpc/h-equivalent) FAILS, via
+THREE mechanistically distinct failure modes depending on exact size, not one:
+1. **OOM inside the one-time FFT Poisson warm-start** (`driver.fft_poisson_solve`'s own
+   `get_fourier_grid`/`inv_laplace_kernel` construction) -- hit at `RES_PARTICLE=640` (3.91GiB
+   short) and `RES_PARTICLE=608` (10.06GiB short). This is a genuinely necessary dense array
+   (the Poisson kernel and the rfft'd density must both span the full mesh to multiply
+   element-wise), not a wasteful redundant one -- unlike the ALREADY-FIXED redundant-
+   reconstruction-on-every-checkpoint-recompute issue `precompute_poisson_kernel` solved
+   elsewhere in this project, this is the ONE-TIME cost of building it AT ALL, which simply grows
+   as `res_pm^3` and eventually cannot be avoided by that fix.
+2. **OOM inside the recurring per-step `field_subcycle` scan itself** -- hit at
+   `RES_PARTICLE=544` (4.80GiB short), the tightest/closest-to-the-edge failure found. This is
+   the SAME already-known lever this project has pulled before at a different resolution
+   (`driver.field_subcycle`'s own `unroll` parameter, default 8 -- CLAUDE.md's own
+   `subcycle_unroll=1` fix for the RES_PM=768 Abacus track) but was NOT retried here; reducing it
+   is the most promising untried lever if a larger box is wanted without chunking.
+3. **A qualitatively DIFFERENT failure: an XLA autotuning wall, not OOM** -- `RES_PARTICLE=576`
+   (`RES_PM=1152`) failed with `INTERNAL: Autotuning failed for HLO... f32[1152,1152,577]
+   fusion... NOT_FOUND: No valid config found!`, inside `get_fourier_grid`'s own reduction sum --
+   the compiler could not find a valid kernel configuration for this SPECIFIC tensor shape at
+   all, regardless of available memory. This is the same CLASS of issue (not the same instance)
+   as this project's own already-documented `chunk_size`-driven XLA autotuning failure at
+   `n_part~2.3e8` elsewhere in the Abacus track -- a real, size-shape-specific compiler
+   limitation, not purely a capacity question.
+
+**Answer: on this hardware (single 40GB A100), at this project's new default resolution, the
+largest whole-box (unchunked, periodic) run confirmed to fit is BOXSIZE~1031 Mpc/h
+(RES_PARTICLE=528, RES_PM=1056) -- only ~3% past the 1000 Mpc/h Quijote box that motivated this
+resolution standard, with the very next tested increment (1062.5 Mpc/h) already failing.** This
+project's own new 512/1024-at-1-Gpc default is thus NOT comfortably inside the single-GPU
+ceiling -- it is close to it. Scaling to a genuinely larger box (e.g. the 2 Gpc/h Abacus-track
+scale, or larger) at this SAME physical resolution will need either: (a) the `field_subcycle`
+`unroll` reduction lever (untried here, likely worth ~10-20% more headroom based on this
+project's own prior experience with it, not enough alone to reach 2 Gpc/h); or (b) this project's
+own already-validated chunking architecture (`hyppm.chunked.run_chunk`, open-boundary/buffer/
+2LPT-ghost), which is the ONLY currently-available way to reach a materially larger effective
+volume at this resolution on one GPU -- consistent with, and now quantitatively motivating, this
+project's own existing chunking machinery, not a new conclusion. New file, no `hyppm/` changes:
+`investigations/quijote_meshres_capacity_test.py`.
+

@@ -2878,6 +2878,21 @@ newest section for the full account. Figure: `results/p_suite/quijote_meshres_sw
   plateaus with 768 in the science band, so 768 remains an acceptable, cheaper alternative to
   1024 specifically for `k<=0.1` work, with 1024 justified when the science case extends past
   `k~0.15-0.2`.
+- **Single-GPU capacity at this new default, measured directly (per explicit user question): the
+  1 Gpc/h reference box has almost NO headroom left on a single 40GB A100.** Holding
+  dx_particle=1.953125/dx_mesh=0.976563 Mpc/h fixed (RES_PM=2x RES_PARTICLE) and scaling both up
+  together, a whole-box (unchunked, periodic) run fits up to BOXSIZE~1031 Mpc/h
+  (RES_PARTICLE=528, RES_PM=1056) -- only ~3% past 1000 Mpc/h -- and fails at every larger size
+  tested (1062.5 Mpc/h and up), via three DISTINCT failure modes: OOM in the one-time FFT
+  Poisson warm-start (a genuinely necessary dense array, not a redundant-reconstruction issue
+  this project has already fixed elsewhere); OOM in the recurring per-step `field_subcycle` scan
+  itself; and a separate XLA autotuning wall (`NOT_FOUND: No valid config found!` for a specific
+  tensor shape, not a memory limit at all) at `res_pm=1152`. **Any future work needing a
+  materially larger volume at this SAME resolution must use this project's own already-validated
+  chunking architecture (`hyppm.chunked.run_chunk`) -- there is no single-GPU whole-box path past
+  ~1031 Mpc/h at this resolution.** `field_subcycle`'s own `unroll` parameter (reducing from the
+  default 8) is a known, untried-here lever that may buy modest additional headroom, not a path
+  to a qualitatively larger box on its own. See RESULTS.md's newest section for every number.
 
 ## Environment
 - Source (this repo: hyppm/, tests/, slurm/, DESIGN.md, CLAUDE.md) lives at $HOME/LocalPM.
