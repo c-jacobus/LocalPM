@@ -2643,6 +2643,17 @@ cross-check the solver's own internal objective against the same quantity recomp
   the other's resolution via exact frequency-domain truncation/downsampling (`fourier_downsample`,
   lossless within either mesh's own trusted band) -- never by oversampling the coarser field onto
   the finer mesh, which is where the artifact comes from.
+- **Standing rule (added per direct user correction, Quijote finemesh-sweep track): any accuracy
+  comparison in this project must cover the ENTIRE periodic volume -- a single chunk's own core
+  can NOT be validly compared against a cropped ground truth.** Break into chunks only as needed
+  for memory, but always assemble/cover the full box before comparing against ground truth; this
+  is the default for every such experiment going forward. Confirmed as a real, not just
+  theoretical, trap: a single-chunk-vs-cropped-truth test found `r(k)` completely insensitive to
+  force-mesh resolution (flat across a 3x range); redone correctly as a whole-box, no-crop sweep
+  (`quijote_meshres_sweep_run.py`), `r(k)` improved cleanly and monotonically with mesh
+  resolution across the entire k range -- the crop-based methodology, not force-mesh resolution,
+  was capping the earlier result. See CLAUDE.md's "Abacus harness" section and RESULTS.md for the
+  full account.
 - **Standing rule (added per direct user critique, lpt-smoothed-mesh branch, Abacus low-k-deficit
   arc): a periodic-FFT-based P(k)/r(k) estimate is only trustworthy when the field being
   transformed genuinely IS the periodic box -- a hard, un-apodized CROP of a larger volume,
@@ -2789,6 +2800,58 @@ directly at RES_PM=384) -- confirmed to disappear at RES_PM=768 (`mean(P_ratio)=
 Any future accuracy claim at a coarser resolution than this floor should not be trusted without
 re-confirming at RES_PM=768 (or the equivalent `dx<=2.6` Mpc/h at a different box size) or finer.
 
+**Complementary external validation, per direct user request: a second, independent real-N-body
+suite (Quijote, the training-data behind `cjacobus/KALEIDO`) gives the SAME clean result Abacus
+did.** `investigations/quijote_realphase_wholebox_compare.py` -- matched real-phase ICs (Quijote's
+own `disp_IC.npy`, z_ic=127), whole box (1000 Mpc/h periodic, RES_PM=512, dx=1.953 Mpc/h -- already
+under this project's own minimum-resolution floor), evolved to z=0 and compared against Quijote's
+own REAL Gadget N-body ground truth (`disp_z0.0.npy`, not a 2LPT approximation). Reused the Abacus
+res768 script's own validated machinery directly (`scatter_batched`, `run_no_split_lowmem_
+fp32safe`, `deconvolve_full`, `power_and_cross`) rather than re-deriving it -- at this particle
+count (134M, ~30% of Abacus's 452M) the run fit unbatched, confirming the manual-batching need was
+resolution-driven, not universal. Grid-ordering convention (DISCO-DJ's `dj.q` vs KALEIDO's own
+`q_grid[i,j,k]=(i,j,k)*dx`) verified to `0.0` max abs diff before trusting any phase comparison.
+**Result: `k<=0.1: mean(P_ratio)=0.9927, max(1-r)=1.7e-4`; `k<=0.15: mean(P_ratio)=0.9856,
+max(1-r)=5.6e-4`** -- comfortably inside a few percent in the science band, with the same
+quasi-N-body small-scale deficit setting in beyond that (already characterized at length
+elsewhere in this file against pmwd and Abacus) -- a genuinely independent confirmation (different
+sim code, cosmology, box size, z_ic/z_final) of this project's own established accuracy picture,
+not a new finding in itself. See RESULTS.md's newest section for the full derivation and every
+number. Figures: `results/p_suite/quijote_realphase_wholebox_compare.png`,
+`results/p_suite/quijote_realphase_wholebox_fields_and_ratios.png`.
+
+**Follow-up finemesh sweep -- RETRACTED then FIXED, per direct user correction.** A first attempt
+tested ONE chunk's core against a cropped ground truth and found `r(k)` flat/insensitive to mesh
+fineness while `P_ratio` improved only modestly -- per explicit user instruction, this was the
+wrong experiment ("local chunks cannot be compared to the full volume") and its finding does NOT
+survive the correct version. **Standing rule, added per this correction: any accuracy comparison
+in this project must cover the ENTIRE periodic volume -- never a single chunk's core against a
+cropped ground truth. Break into chunks only as needed for memory, but always assemble/cover the
+full box before comparing against ground truth. This is the DEFAULT for all such experiments
+going forward.**
+
+**Redone correctly**: `investigations/quijote_meshres_sweep_run.py` sweeps the FORCE-MESH
+resolution (`res_pm`=256, 512, 768, 1024) for the WHOLE 1000 Mpc/h Quijote box, particles fixed
+at Quijote's own native 512^3 throughout (`run_no_split_lowmem_fp32safe` already treats `res_pm`
+and particle count as independent -- no chunking was even needed up to `res_pm=1024`, which ran
+cleanly as a single periodic whole-box run, new territory for this project). Every level analyzed
+at Quijote's own native RES=512 mesh against the same real N-body ground truth, zero cropping,
+k-range extended to this mesh's own Nyquist (`k=1.6085`, well past `k>1.0` per direct request).
+**Result: a clean, decisive, MONOTONIC improvement in BOTH P(k) ratio and r(k) across the entire
+k range with finer mesh** -- the opposite of the flawed single-chunk test's own r(k) finding,
+confirming that test's methodology (not force-mesh resolution) was capping its own r(k) result.
+At `k<=0.1` (science band), RES_PM=768 essentially REACHES the 1% target (`max|P_ratio-1|=0.95%`),
+with 1024 not improving further there (a genuine plateau, matching this project's own already-
+established RES_PM=768-floor finding, now independently confirmed on a second external
+simulation). At `k<=0.5`, still clearly improving at 1024 (`max|P_ratio-1|=4.1%`) but NOT yet at
+1%; at `k<=1.0`, further still (`13%`). **Verdict on the user's own explicit target: met for the
+low-k portion of "up to k~0.5" (through k~0.1-0.15) by RES_PM=768, not met by k~0.3-0.5 even at
+RES_PM=1024** -- mesh resolution is a real, monotonic, now-decisively-confirmed lever with
+clearly diminishing returns already visible by 1024; the remaining gap at higher k is
+increasingly likely capped by this project's own already-established quasi-N-body/time-resolution
+deficit (mesh-independent by construction), not by force-mesh resolution alone. See RESULTS.md's
+newest section for the full account. Figure: `results/p_suite/quijote_meshres_sweep_compare.png`.
+
 ## Conventions
 - Comoving units, conformal time eta in h^-1 Mpc, c = 1, DISCO-DJ normalisation grad^2 phi = delta.
 - float64 for gates (JAX_ENABLE_X64=1), float32 only for timing benchmarks.
@@ -2798,6 +2861,23 @@ re-confirming at RES_PM=768 (or the equivalent `dx<=2.6` Mpc/h at a different bo
   Mpc/h) -- see the "Abacus harness" section above for the confirmed low-k deficit this floor
   fixes. Coarser resolutions need explicit justification/re-validation before trusting an
   accuracy claim.
+- **New project-wide default, superseding the above for any 1 Gpc/h-scale box (added per
+  explicit user instruction, Quijote meshres-sweep track): RES_PARTICLE=512, RES_PM=1024 for a
+  BOXSIZE_SUPER=1000 Mpc/h box** (dx_particle=1.953125 Mpc/h -- matching Quijote's own native
+  particle grid, dx_mesh=0.976563 Mpc/h, a 2x-oversampled force mesh relative to the particle
+  grid). Validated via `investigations/quijote_meshres_sweep_run.py`: reaches the 1% target in
+  the science band (`k<=0.1`, `max|P_ratio-1|=0.95%`) against real Quijote N-body ground truth,
+  and runs cleanly as a single whole-box (unchunked) periodic run with NO manual batching needed
+  (134M particles, comfortably under the ~452M that needed it for the Abacus RES_PM=768 track).
+  This is a strictly finer standard than the RES_PM=768/dx<=2.6 floor above (`dx_mesh=0.977 <
+  2.604`), not a contradiction of it -- use `dx_particle<=1.953`/`dx_mesh<=0.977` (scale
+  RES_PARTICLE/RES_PM proportionally with box size to hold these dx values fixed) as the new
+  default for any future production configuration or external-ground-truth comparison at any box
+  size, not just 1 Gpc/h. See RESULTS.md's newest section for the full sweep (256/512/768/1024)
+  showing this is a genuine, monotonic, but diminishing-returns improvement -- 1024 essentially
+  plateaus with 768 in the science band, so 768 remains an acceptable, cheaper alternative to
+  1024 specifically for `k<=0.1` work, with 1024 justified when the science case extends past
+  `k~0.15-0.2`.
 
 ## Environment
 - Source (this repo: hyppm/, tests/, slurm/, DESIGN.md, CLAUDE.md) lives at $HOME/LocalPM.

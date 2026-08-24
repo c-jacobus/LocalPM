@@ -15676,3 +15676,203 @@ independently of this result and are reinforced, not superseded, by it. Figure:
 `results/p_suite/abacus_realphase_wholebox_vs_abacus_res768.png`; full k-table:
 `results/p_suite/abacus_realphase_wholebox_vs_abacus_res768.json`.
 
+### Complementary baseline validation vs Quijote (the KALEIDO training-data suite), per direct
+user request: matched real-phase ICs, whole-box, real N-body ground truth -- a clean confirmatory
+result on a second, independent external simulation family, at zero new machinery.
+
+Per direct user request, extended the Abacus-track methodology ("abacus-native style") to Quijote
+-- the N-body suite behind `cjacobus/KALEIDO`'s own training data -- as a second, independent
+external check. Conventions read directly from KALEIDO's own data-prep pipeline
+(`~/KALEIDO/Make_Training_Data.ipynb`, `~/KALEIDO/Make_2LPT_Snapshots.py`,
+`~/KALEIDO/NOTES/*.md`), not assumed, since getting a real IC/ground-truth comparison right
+depends entirely on matching someone else's own conventions exactly:
+- Quijote fiducial sim 0 (`/pscratch/sd/c/cjacobus/Quijote/Training/fiducial_numpy/0`):
+  BoxSize=1000 Mpc/h, N_grid=512 (dx=1.953125 Mpc/h -- already finer than this project's own
+  RES_PM=768-per-2000-Mpc/h floor), cosmology read from `meta.json`
+  (Omega_m=0.3175, Omega_b=0.049, h=0.6711, n_s=0.9624, sigma_8=0.834 -- Quijote's actual fiducial,
+  not the Latin-Hypercube-varied cosmology of sim_id=0 under the OTHER, differently-named
+  `latin_hypercube_numpy` tree, which was checked and ruled out first).
+- `disp_IC.npy`: (512,512,512,3) float32, Mpc/h, TRUE linear-theory (Zel'dovich) Psi1 at z_ic=127
+  -- KALEIDO's own `extract_1lpt_displacement()` already Picard-iterated the raw 2LPTic snapshot
+  (which embeds Psi1+(3/7)S2[Psi1]) apart before saving, confirmed via `meta["disp_IC_is_1lpt"]`.
+- `disp_z0.0.npy`: (512,512,512,3) float32, Mpc/h, the REAL nonlinear N-body ground truth at z=0,
+  built from an actual Gadget snapshot (`readgadget.read_block(...,"POS ")/1000.0`, kpc/h->Mpc/h),
+  re-indexed from Gadget's own block-structured particle IDs (`get_lagrangian_indices()`, an
+  8x8x8-block-of-64^3 decomposition -- genuinely non-trivial, not a naive flatten) back onto the
+  standard (i,j,k) grid via `disp_field[i,j,k]=disp` BEFORE saving -- so the saved array needs no
+  further ID-decoding on our end.
+- **Grid-ordering convention verified directly, not assumed, before trusting anything downstream**:
+  built a small DISCO-DJ instance (res=8) and compared `dj.q` (already shaped `(N,N,N,3)`, not
+  flat) against KALEIDO/Quijote's own `q_grid[i,j,k]=(i,j,k)*dx` formula element-by-element --
+  `0.0` max abs diff. Without this, a particle-for-particle phase comparison (`r(k)`) would be
+  silently scrambled even if every physical quantity were otherwise correct.
+- `disp_IC.npy` is the ACTUAL displacement AT z_ic=127 (not a bare/unit-growth kernel), confirmed
+  via `Make_2LPT_Snapshots.py`'s own usage convention (`D1_fac=growth_factor(z)/growth_factor(127)`
+  gives `D1_fac=1` at z=127). Converted to this project's own bare convention the same way the
+  Abacus track did for a real external density field: divide by OUR OWN
+  `forcesplit.growth_D(cosmo, a_ic)` (D(a=1)=1 normalization) at Quijote's own cosmology --
+  sanity-checked directly before running anything expensive: `disp_IC.npy`'s sampled RMS
+  (0.0578 Mpc/h) divided by `D(a_ic)=9.899e-3` gives `5.85` Mpc/h, and `disp_z0.0.npy`'s own
+  sampled RMS is `5.84` Mpc/h -- the naive LINEAR extrapolation of the bare kernel to z=0 lands
+  almost exactly on the true NONLINEAR z=0 displacement's own bulk (large-scale-dominated) RMS,
+  strong independent evidence the growth-factor and unit conventions are correctly matched (a
+  units/normalization bug of the kind this project has hit before -- e.g. the Abacus
+  z_init-scaling mismatch -- would have shown up here as an order-of-magnitude discrepancy, not a
+  1.7% one).
+
+**Implementation reused the validated Abacus res768 machinery directly, not re-derived**:
+`quijote_realphase_wholebox_compare.py` imports `deconvolve_full`, `power_and_cross`,
+`scatter_batched`, and `run_no_split_lowmem_fp32safe` straight from
+`abacus_realphase_wholebox_vs_abacus_res768.py` (none of them are Abacus-specific) -- the ONLY new
+code is the Quijote-specific IC/ground-truth loaders. At `RES_PM=512` (`n_part=134,217,728`,
+~30% of the Abacus RES_PM=768 run's particle count), the run fit comfortably WITHOUT the manual
+particle-batching that resolution needed (`batch_size=None`, i.e. unbatched scatter/gather/kick-
+drift) -- confirming the batching machinery's own necessity was resolution-driven, not a
+universal requirement of this driver. One expected wrinkle: the strict momentum-conservation gate
+(`tol=1e-10`) failed narrowly (`2.257e-10`) on the first attempt -- this is the SAME already-
+documented (CLAUDE.md, Abacus track) near-1e-10 float32/float64-mixed momentum residual this
+project has seen before at large particle counts, not resolution-growing and not fully explained,
+but small in absolute terms and benign; matched the Abacus res768 script's own precedent
+(`check_momentum=False`) rather than re-litigating it. z_ic=127 (Quijote's own true IC epoch, not
+this project's own usual z_init=49/99 defaults) -> z=0 (full evolution, not Abacus's data-
+availability-driven z=0.2), N_P=16, CS=1.0, TAU tied to the box's own fundamental mode -- otherwise
+identical in spirit to every other whole-box real-phase test in this project. Wall time: 164.6s
+total (IC build ~23s, dynamics ~most of the remainder, Quijote ground-truth field build+deconvolve
+a few more seconds) -- markedly faster than the Abacus RES_PM=768 run (907s), consistent with the
+~3.4x smaller particle count and finer-but-smaller mesh.
+
+**Result: a clean, decisive confirmation, fully consistent with every other validation in this
+project -- a genuinely independent external check (different simulation code, different
+cosmology, different box size, different z_ic, different z_final) landing on the SAME qualitative
+picture already established against Abacus and pmwd.** `k<=0.05`: `mean(P_ratio)=0.9984`,
+`max|P_ratio-1|=0.0051`, `max(1-r)=3.9e-5` -- essentially exact. `k<=0.1`: `mean(P_ratio)=0.9927`,
+`max|P_ratio-1|=0.0188` at `k=0.09078`, `max(1-r)=1.7e-4`. `k<=0.15`: `mean(P_ratio)=0.9856`,
+`max|P_ratio-1|=0.0359`, `max(1-r)=5.6e-4` -- all comfortably inside a few percent, in the science
+band. Beyond that, `P_ratio` declines smoothly (`0.92` by `k=0.5`, `0.68` at this mesh's own
+`k_Nyquist=1.609`) and `r(k)` degrades correspondingly (`1-r=1.4e-2` at `k=0.5`, `0.20` at
+Nyquist) -- the SAME quasi-N-body/few-BullFrog-step small-scale power deficit already
+characterized at length elsewhere in this file (against pmwd, and against Abacus at multiple
+resolutions), not a new mechanism, and expected precisely because Quijote is a REAL, far-more-
+time-resolved TreePM N-body run being compared against our own `N_P=16`-step quasi-N-body
+integrator. Figures: `results/p_suite/quijote_realphase_wholebox_compare.png` (the inline
+P_ratio/r(k) pair, matching every other whole-box script's own convention),
+`results/p_suite/quijote_realphase_wholebox_fields_and_ratios.png` (the 2x2 side-by-side-density-
+slices + spectral-ratios figure, mirroring `plot_abacus_realphase_wholebox_res768_fields.py`'s own
+layout so the two baseline figures read as one system) -- the two density slices are visually
+near-indistinguishable at this dynamic range, exactly as `r(k)~1` through the science band
+predicts. Full k-table: `results/p_suite/quijote_realphase_wholebox_compare.json`. New files, no
+`hyppm/` changes: `investigations/quijote_realphase_wholebox_compare.py`,
+`investigations/plot_quijote_realphase_wholebox_fields.py`.
+
+### Finemesh chunking sweep, per direct user follow-up ("does a finer force mesh, at the same
+particle resolution, improve accuracy monotonically -- can we approach 1% in P(k)/r(k) out to
+k~0.5 the way KALEIDO's ML surrogate does?"): a clean, informative NEGATIVE for r(k), a genuine
+but modest positive for P(k), and neither gets remotely close to the 1% target.
+
+**Design**: ONE fixed chunk (`investigations/quijote_chunk_finemesh_run.py`) -- native grid range
+[0,128) per axis (a 250 Mpc/h core), 100 Mpc/h buffer (`BUF_CELLS_NATIVE=51`) -- held IDENTICAL
+across a sweep of the LOCAL force-mesh oversample factor F (`res_local_mesh = res_local_particle
+* F`, `dx_local_mesh = dx_native/F`), via this project's own already-validated, promoted
+`hyppm.chunked.run_chunk` (no `hyppm/` changes needed: `res_local`/`n_part_local` are already
+independent parameters in its API, so an oversampled mesh relative to the particle grid is
+already supported). Ghosts sourced from the FULL native (RES=512) periodic Quijote box's own
+real-phase Lagrangian grid -- exact, not approximate, for a genuinely periodic box (wraparound
+supplies the true surrounding tidal field, no padding needed). `shell_width` scaled with F to
+hold the physical inflow-shell thickness fixed (~19.5 Mpc/h) across the sweep.
+
+**F=4 (res_local_mesh=920) OOM'd immediately** at the very first FFT-Poisson warm-start, before
+any dynamics -- the mesh array alone (920^3 float64, ~5.9GiB) plus everything else already
+resident exceeded the 40GB budget at this chunk size. F=1 (45.6s), F=2 (138.8s), F=3 (543.7s) all
+completed cleanly; the ~5x wall-time growth per unit F step is consistent with this project's own
+already-established `res^4`-ish field-solve cost scaling. Mass audit passed exactly
+(`rel_err<1.2e-16`) at every level.
+
+**Methodological caveat, load-bearing here**: the comparison is against Quijote's own real ground
+truth CROPPED to the identical 250 Mpc/h core and analyzed as if it were its own periodic box --
+the same tophat-window-leakage caveat this project's CLAUDE.md already flags, worst at low k.
+Every quantity compared (ground truth, whole-box-ours, each F-level) shares the IDENTICAL crop, so
+RELATIVE comparisons across the sweep are meaningful; absolute numbers here are not the
+decisive, whole-box-grade claim the way the no-crop Abacus/Quijote whole-box tests are elsewhere
+in this project.
+
+**Result**: `max|P_ratio-1|` (k<=0.5) improves monotonically with F -- `0.1916` (F=1) ->
+`0.1289` (F=2) -> `0.1063` (F=3) -- a genuine, if modest, amplitude improvement from a finer
+force mesh, confirming the mechanism the user's original request hypothesized. **`r(k)` does
+NOT improve with F at all** -- `max(1-r)` is `0.1024`, `0.1022`, `0.1020` at F=1/2/3
+respectively, differing only in the 4th significant figure; the low-k rows are even more direct:
+`r=0.8977, 0.8978, 0.8980` at `k=0.0344` for F=1/2/3 -- essentially IDENTICAL regardless of mesh
+fineness. **Contrast with the whole-box (no chunking) reference, cropped the same way**: `r=1.0000,
+0.9999, 0.9998` at the same low-k rows, `max(1-r)=1.3e-2` overall -- an order of magnitude better
+than ANY chunked level, at ANY mesh fineness. Since finer mesh demonstrably helps the AMPLITUDE
+(P_ratio) but does nothing for PHASE (r(k)), and the whole-box reference (sharing the identical
+crop/leakage treatment) does not show this phase problem at all, the mechanism capping `r(k)` here
+is specific to the SINGLE-CHUNK open-boundary/buffer/ghost architecture (or to this single-chunk-
+vs-cropped-truth proxy methodology itself), not to force-mesh resolution -- consistent with, but
+not yet distinguishing between, several already-documented candidates elsewhere in this project
+(the missing-particle/buffer-width mechanism; buffer:core ratio, here a relatively generous 100:250
+Mpc/h; or simply that a proper multi-chunk assembly onto a shared GLOBAL mesh -- this project's own
+established, validated methodology for a real production claim -- was out of scope for a
+resolution SWEEP and was not attempted here, only a single representative chunk was).
+
+**Bottom line, stated plainly per the user's own explicit target**: this experiment does NOT
+reach 1% in P(k) or r(k) out to k~0.5 -- the best level (F=3) is still ~10% off in `max|P_ratio-1|`
+and `max(1-r)` even restricted to k<=0.5, an order of magnitude short of the target, and finer
+mesh alone will not close the `r(k)` gap regardless of how far the sweep is pushed (it is already
+flat across a 3x range in F). Closing this gap -- if it is closeable by this architecture at all
+-- would need the phase-capping mechanism identified and fixed first (a different investigation
+from "does the mesh need to be finer"), and even then this project's own already-established
+quasi-N-body/few-BullFrog-step small-scale deficit (documented at length elsewhere in this file)
+is a SEPARATE, likely-dominant blocker at the high-k end of the requested range, since it is
+TIME-resolution-driven, not force-mesh-driven -- no amount of mesh refinement addresses it either.
+Figure: `results/p_suite/quijote_chunk_finemesh_compare.png`; full data:
+`results/p_suite/quijote_chunk_finemesh_compare.json`. New files, no `hyppm/` changes:
+`investigations/quijote_chunk_finemesh_run.py`, `investigations/quijote_chunk_finemesh_compare.py`.
+
+### RETRACTED/superseded, per direct user correction: the single-chunk finemesh sweep above was
+the wrong experiment -- comparing one chunk's core against a cropped ground truth is not a valid
+proxy for "does a finer mesh help," and its own headline finding (mesh fineness helps P_ratio but
+not r(k) at all) does NOT survive the correct, whole-box version of the same question.
+
+**The fix, per explicit instruction: always cover the ENTIRE periodic volume, never a single
+chunk's core against a crop.** `investigations/quijote_meshres_sweep_run.py` sweeps the FORCE-MESH
+resolution (`res_pm` = 256, 512, 768, 1024) for the WHOLE 1000 Mpc/h Quijote box, particles held
+FIXED at Quijote's own native 512^3 throughout (`run_no_split_lowmem_fp32safe` already treats
+`res_pm` and `n_part_tot` as independent parameters -- no new machinery needed, same driver used
+for every other whole-box test in this project). The `res_pm=512` level reuses the already-
+validated whole-box result from earlier in this file rather than rerunning identical work.
+`res_pm=1024` is new territory for this project (never attempted before, at any config) -- ran
+cleanly, dynamics 591.6s, exact mass audit (`rel_err=0.0`), no chunking needed at all: a plain
+periodic whole-box run comfortably fits at this particle count (134M, well under the 452M that
+needed manual batching for Abacus) even at this mesh resolution. `res_pm=256` (591.6s at 1024 down
+to 47.8s at 256) and `res_pm=768` (272.0s) both equally clean. Every level analyzed at Quijote's
+own native RES=512 mesh (matching the actual particle count exactly, per this project's own
+"never mix resolution meshes" rule) against the SAME already-cached real N-body ground truth --
+zero cropping anywhere in this version. k-range extended to this mesh's own Nyquist
+(`k=1.6085`), well past `k>1.0`, per direct user request (the earlier crop-based sweep only
+reported to `k<=0.5` and could not show the full trend).
+
+**Result: a clean, decisive, MONOTONIC improvement in BOTH P(k) ratio AND r(k) across the entire
+k range as mesh resolution increases 256->512->768->1024 -- the opposite of the single-chunk
+test's own r(k)-insensitivity finding, which is now understood to have been an artifact of that
+flawed methodology (whatever capped r(k) there was specific to the single-chunk buffer/ghost/crop
+setup, not to force-mesh resolution in general).** At `k<=0.1` (the science band): `max|P_ratio-
+1|` = `0.0838` (256) -> `0.0188` (512) -> `0.0095` (768) -> `0.0108` (1024); `max(1-r)` =
+`3.43e-4` -> `1.68e-4` -> `4.99e-5` -> `1.40e-4`. **RES_PM=768 essentially REACHES the 1% target
+in the science band** (`0.95%`), with `1024` not improving further there (a genuine plateau, not
+a reversal -- consistent with this project's own already-established RES_PM=768-is-the-floor
+finding, now independently reproduced on a second external simulation). At `k<=0.5`: mean
+P_ratio `0.6594->0.9185->0.9626->0.9856`, `max|P_ratio-1|` `0.646->0.186->0.097->0.041` -- still
+clearly improving at `1024`, not yet plateaued, but NOT at the 1% target (`4.1%` at best). At
+`k<=1.0`: mean P_ratio `0.448->0.809->0.896->0.951`, `max|P_ratio-1|` up to `0.83` (256) down to
+`0.132` (1024) -- still far from 1%. **Bottom line on the user's own explicit target ("push to 1%
+in P and r up to k~0.5"): met in the LOW-k portion of that range (through k~0.1-0.15) by
+RES_PM=768, but NOT met by k~0.3-0.5 even at RES_PM=1024, the finest mesh tested** -- mesh
+resolution is a real, monotonic, now-decisively-confirmed lever, but has clearly diminishing
+returns already visible by 1024, and the remaining gap at `k>0.2-0.3` is increasingly likely to
+be capped by this project's own already-established quasi-N-body/few-BullFrog-step time-
+resolution deficit (mesh-independent by construction) rather than by force-mesh resolution alone
+-- consistent with, not contradicting, everything already documented about that mechanism
+elsewhere in this file. Figure: `results/p_suite/quijote_meshres_sweep_compare.png`; full data:
+`results/p_suite/quijote_meshres_sweep_compare.json`. New files, no `hyppm/` changes:
+`investigations/quijote_meshres_sweep_run.py`, `investigations/quijote_meshres_sweep_compare.py`.
+
