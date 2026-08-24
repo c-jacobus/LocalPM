@@ -2912,6 +2912,15 @@ newest section for the full account. Figure: `results/p_suite/quijote_meshres_sw
   accuracy win.** Force-mesh resolution and time resolution are complementary, separate levers
   (mesh fixes the low-k deficit; time resolution trades amplitude for phase at higher k) -- see
   RESULTS.md's newest section for the full k-resolved numbers.
+- **N_P=16 is recorded as the project-wide default BullFrog step count going forward (added per
+  explicit user instruction), for the reason measured directly above: it sits at the sweet spot
+  of the N_P sweep (amplitude gains from more steps have already plateaued by 16, and phase
+  accuracy has not yet started degrading the way it measurably does by 32-64) -- not merely this
+  project's own long-standing historical convention.** Pair with RES_PARTICLE=512/RES_PM=1024 and
+  BOXSIZE_SUPER=1000 Mpc/h as the full standard production configuration for this line of work.
+  With BOTH resolution axes now understood and essentially exhausted as levers for the remaining
+  higher-k power deficit, see RESULTS.md's newest section ("what remains as an improvement
+  lever") for the reasoned next-candidate discussion this directly motivated.
 
 ## Environment
 - Source (this repo: hyppm/, tests/, slurm/, DESIGN.md, CLAUDE.md) lives at $HOME/LocalPM.

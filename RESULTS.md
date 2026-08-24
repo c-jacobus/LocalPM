@@ -15992,3 +15992,100 @@ which no amount of EITHER lever fully closes on its own. Figure:
 `results/p_suite/quijote_np_sweep_compare.json`. New files, no `hyppm/` changes:
 `investigations/quijote_np_sweep_run.py`, `investigations/quijote_np_sweep_compare.py`.
 
+**N_P=16 is recorded as the project-wide default going forward (per explicit user instruction):
+it sits exactly at the sweet spot the sweep measured (amplitude gains from more steps have
+already plateaued by 16; phase accuracy has not yet started degrading the way it measurably does
+by 32-64), not merely at this project's own long-standing historical convention. Standard
+production configuration for this line of work is now: BOXSIZE_SUPER=1000 Mpc/h,
+RES_PARTICLE=512, RES_PM=1024, N_P=16.**
+
+### What remains as an improvement lever for the higher-k power deficit, now that BOTH resolution
+axes are understood and essentially exhausted -- a reasoned discussion, per direct user request,
+not a new experiment.
+
+**The logical force of the two sweeps, stated plainly.** Two, and only two, numerical-resolution
+axes exist in this architecture's own accuracy budget: how finely the FORCE is computed at fixed
+physical positions (mesh resolution) and how finely TIME is discretized (N_P/BullFrog step count).
+Both have now been swept, independently, at the SAME fixed particle count (matched exactly to
+Quijote's own native 512^3, eliminating "not enough particles" as a confound by construction --
+Quijote's own ground truth uses this SAME particle count), against the SAME real external ground
+truth, over the SAME full k-range. **Neither closes the higher-k (k>~0.2-0.3) power deficit**:
+mesh resolution plateaus by RES_PM=768-1024 (finer than that buys essentially nothing more, per
+the meshres sweep); time resolution has a sweet spot around N_P~16-32 and going further trades
+phase accuracy AWAY, not toward improvement (per the N_P sweep, immediately above). If the
+deficit were a simple discretization-error story on either axis, pushing that axis further should
+have kept helping, at least until diminishing returns set in smoothly -- instead, one axis
+plateaus and the other actively reverses. **This is itself informative, not just a dead end: a
+deficit that survives BOTH the mesh-resolution axis AND the time-resolution axis being pushed to
+(and past) their own practical limits is more likely a MISSING PHYSICS/architecture-level gap than
+a lingering discretization error on either axis** -- the two sweeps together constitute a real
+elimination argument, not just two separate null results.
+
+**Candidate levers, reasoned through and prioritized, not just listed:**
+
+1. **Missing short-range (sub-mesh-cell) force physics -- the leading candidate.** This
+   architecture is a PURE particle-mesh (PM) method: all gravity is computed via the mesh (CIC
+   deposit -> field solve -> CIC gather), with no supplementary short-range correction for
+   particle pairs closer than a mesh cell. Quijote's own ground truth, by contrast, is a TreePM
+   code (a standard N-body technique specifically BECAUSE pure PM alone is known to under-produce
+   small-scale clustering power -- this is not a new or speculative claim, it is the textbook
+   reason TreePM/P3M methods were invented over pure PM in the first place). A pure-PM force is
+   effectively SOFTENED at the sub-cell scale by the CIC deposit/gather's own spatial extent,
+   suppressing exactly the close-pair/halo-core clustering that dominates power at k beyond
+   `k~0.2-0.3` (h/Mpc) -- the SAME range where our own deficit sets in and where NEITHER
+   resolution axis helped. Critically, this is a genuinely DIFFERENT kind of gap from either
+   resolution axis: it is not "the force is computed imprecisely," it is "a real physical
+   contribution to the force is absent from the calculation entirely," which is exactly why
+   refining either the mesh or the time axis cannot close it -- you cannot converge onto a
+   physical term that was never included. This project ALREADY has split-architecture machinery
+   (`hyppm/kernelsplit.py`'s long-range/short-range Green's-function split, currently superseded
+   for its ORIGINAL purpose -- decoupling `cs<<c` -- but architecturally exactly the right shape
+   for grafting a genuine short-range pairwise/tree correction onto the existing PM long-range
+   force) that could plausibly be repurposed for this, rather than needing an entirely new
+   short-range channel built from scratch. This is a real, structural project extension, not a
+   parameter sweep -- scoped as a candidate here, not attempted.
+
+2. **The already-built, already-validated composite-ratio correction is NOT applied anywhere in
+   this session's Quijote work -- a concrete, cheap, immediately-actionable gap, though expected
+   to be a SMALL contribution relative to (1).** `run_no_split_lowmem_fp32safe` (the driver used
+   for every whole-box Quijote run in this arc) has no `apply_correction` parameter at all --
+   unlike the promoted `hyppm.driver.run_no_split`/`hyppm.chunked.run_chunk`, where
+   `apply_correction=True` (via `kernelsplit.refit_composite_ratio`) is this project's own
+   RECOMMENDED setting for accuracy-sensitive production work, fixing a real, already-quantified
+   FD-vs-spectral-gradient discretization systematic. This correction targets a SMOOTH, bounded
+   systematic below `k~k_Nyquist/2` (single-digit-percent scale, per its own original
+   validation) -- it is mechanistically a different, smaller effect than candidate (1)'s missing
+   physics, and would not be expected to close a 10-50%-scale deficit at `k>0.3` on its own, but
+   costs nothing to add and is already built. Worth doing as a quick, low-risk check before
+   investing in (1) -- if it measurably helps at all, that's a free win; if it does nothing at
+   this scale, that itself is informative (confirms the deficit is NOT the FD-vs-spectral gap
+   this correction targets, sharpening the case for (1)).
+
+3. **Higher-order mass assignment (TSC/PCS) or interlacing for the CIC deposit/gather itself --
+   lower priority, likely small.** Standard PM literature (Hockney & Eastwood) recommends
+   higher-order mass assignment or grid interlacing (two staggered deposits, cancelling the
+   leading aliasing term) to reduce force-level aliasing at high k. This project's own prior
+   `Idea #8` finding (CLAUDE.md, kernelsplit section) found TSC/PCS catastrophically worse for a
+   DIFFERENT operation (the long-range channel's restriction/prolongation FILTER, which needs a
+   genuine stopband a mass-assignment kernel does not have) -- that finding does NOT transfer
+   directly to the ORDINARY particle-to-mesh deposit/gather in the main force solve, a different
+   operation with different requirements, so it is not automatically ruled out here, but the
+   already-observed MESH-RESOLUTION PLATEAU (RES_PM=768-1024 nearly identical) suggests we are no
+   longer strongly aliasing-limited at the mesh level either -- likely a small, not a dominant,
+   remaining contribution.
+
+4. **A qualitatively different time-integration scheme (not just more/fewer steps of the SAME
+   BullFrog schedule) -- the most speculative, most invasive candidate, not recommended as a
+   near-term next step.** The N_P sweep's own non-monotonic result is a property of THIS
+   integrator's own "relaxed vs propagating regime" behavior, not a generic statement about time
+   resolution -- a genuinely different integrator (different order, different splitting) might
+   not share this ceiling, but designing one is a substantial architecture change, not a
+   parameter sweep, and should only be pursued after (1)/(2) have been tried and their own
+   contributions measured.
+
+**Recommended order, if pursued**: (2) first (cheap, already built, quick to test, and its
+result usefully constrains how much of the deficit is FD-vs-spectral vs something deeper), then
+(1) (the structurally-motivated, most-likely-dominant candidate, building on existing
+`kernelsplit.py` machinery), with (3) as a secondary check alongside either, and (4) deferred
+unless (1)+(2) together still leave a large, unexplained residual.
+
