@@ -1,0 +1,65 @@
+=== Thu Oct  1 04:42:26 AM PDT 2026 (1) gradient gate, C = 128 ===
+[dist] rank 0/4: 4 local / 16 global devices
+[dist] rank 1/4: 4 local / 16 global devices
+[dist] rank 2/4: 4 local / 16 global devices
+[dist] rank 3/4: 4 local / 16 global devices
+[build] prior domain (512, 512, 128) cells = [1000. 1000.  250.] Mpc/h; active 4x4x1 chunks of 128 (+32) at chunk offset (0,0,0); long-range source on 4 windows of 192^3
+[build] prior domain (512, 512, 128) cells = [1000. 1000.  250.] Mpc/h; active 4x4x1 chunks of 128 (+32) at chunk offset (0,0,0); long-range source on 4 windows of 192^3
+[build] device-resident mode: full (GPU 80 GiB); serial paint levels True, prefix recompute True
+[shard] 4 rank(s); box (512, 512, 128) = [1000. 1000.  250.] Mpc/h; rank 0 owns x [0, 128) + halo 105; 4 chunks per rank; spectrum k_y-slab 128
+[build] prior domain (512, 512, 128) cells = [1000. 1000.  250.] Mpc/h; active 4x4x1 chunks of 128 (+32) at chunk offset (0,0,0); long-range source on 4 windows of 192^3
+[build] prior domain (512, 512, 128) cells = [1000. 1000.  250.] Mpc/h; active 4x4x1 chunks of 128 (+32) at chunk offset (0,0,0); long-range source on 4 windows of 192^3
+[lc] R_obs 500 Mpc/h (f_obs 0.7691); gbar(r) at 0.1/0.5/0.9 R_obs: 0.938 1.036 0.978  (242s)
+[calib] truth sigma_8 0.8357 (expected 0.8339); lightcone matter in the observed region: sigma 2.321 skew +27.40 max 836
+[lc] whitened response R_h(k) 6.25e+01 6.17e+00 2.61e+00 1.02e+00 2.31e-02 -9.01e-06 | S/N 0.50 0.65 1.48 0.31 0.00 0.00  (247s)
+[check] 4 rank(s): U0 1.50739332e+07; directional FD (h=0.01) -2.30217950e+04  adjoint -2.30431155e+04  rel 9.26e-04
+[check] 4 rank(s): U0 1.50739332e+07; directional FD (h=0.003) -2.30307720e+04  adjoint -2.30431155e+04  rel 5.36e-04
+W1001 04:53:05.636313  398860 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugonly    job_name: "jax_worker": CANCELLED: CANCELLED
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_message:"CANCELLED", grpc_status:1} [type.googleapis.com/tensorflow.DerivedStatus='']
+W1001 04:53:05.648246  666945 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugproto  job_name: "jax_worker" task_id: 1: UNAVAILABLE: failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.107:63154: Failed to connect to remote host: Connection refused
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.107:63154: Failed to connect to remote host: Connection refused"}
+W1001 04:53:05.649306  540979 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugstr  job_name: "jax_worker" task_id: 2: UNAVAILABLE: failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.107:63154: Failed to connect to remote host: Connection refused
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.107:63154: Failed to connect to remote host: Connection refused"}
+W1001 04:53:05.652560 2135343 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugstr    job_name: "jax_worker" task_id: 3: UNAVAILABLE: failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.107:63154: Failed to connect to remote host: Connection refused
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.107:63154: Failed to connect to remote host: Connection refused"}
+=== Thu Oct  1 04:53:08 AM PDT 2026 exit 0 ===
+=== Thu Oct  1 04:53:08 AM PDT 2026 (2) production shape, C = 256, 8 x 8 x 2: setup + 1 iteration ===
+[dist] rank 0/4: 4 local / 16 global devices
+[dist] rank 3/4: 4 local / 16 global devices
+[dist] rank 1/4: 4 local / 16 global devices
+[dist] rank 2/4: 4 local / 16 global devices
+[build] prior domain (2048, 2048, 512) cells = [4000. 4000. 1000.] Mpc/h; active 8x8x1 chunks of 256 (+32) at chunk offset (0,0,0); long-range source on 32 windows of 320^3
+[build] prior domain (2048, 2048, 512) cells = [4000. 4000. 1000.] Mpc/h; active 8x8x1 chunks of 256 (+32) at chunk offset (0,0,0); long-range source on 32 windows of 320^3
+[build] prior domain (2048, 2048, 512) cells = [4000. 4000. 1000.] Mpc/h; active 8x8x1 chunks of 256 (+32) at chunk offset (0,0,0); long-range source on 32 windows of 320^3
+[build] prior domain (2048, 2048, 512) cells = [4000. 4000. 1000.] Mpc/h; active 8x8x1 chunks of 256 (+32) at chunk offset (0,0,0); long-range source on 32 windows of 320^3
+[build] device-resident mode: full (GPU 80 GiB); serial paint levels True, prefix recompute True
+[shard] 4 rank(s); box (2048, 2048, 512) = [4000. 4000. 1000.] Mpc/h; rank 0 owns x [0, 512) + halo 105; 32 chunks per rank; spectrum k_y-slab 512
+[lc] R_obs 2000 Mpc/h (f_obs 0.7690); gbar(r) at 0.1/0.5/0.9 R_obs: 1.118 0.809 0.592  (464s)
+[calib] truth sigma_8 0.8337 (expected 0.8340); lightcone matter in the observed region: sigma 1.676 skew +21.85 max 583
+[lc] whitened response R_h(k) -5.98e+02 4.33e+00 3.46e+00 2.04e+00 2.73e-01 -1.85e-05 | S/N 1.98 0.03 1.50 1.27 0.03 0.00  (629s)
+[setup] cached to /pscratch/sd/c/cjacobus/hyppm_runs/lightcone_map_sharded_devtest4_prod/setup_r0.npz  (693s)
+[anneal] tblur: k_max 0.050 -> 0.402 (25 stops, 60%) -> 0.4 (24 stops); freeze cap 0.4; mass 1 + F_start
+    obs r +0.93 +0.85 +0.70 +0.54 +0.34 +0.18 +0.08 +0.02 +0.00 +0.00 | A 0.92 0.86 0.70 0.54 0.33 0.19 0.08 0.03 0.01 0.00   (observed region, shells 0.025 0.058 0.093 0.133 0.180 0.250 0.305 0.400 0.500 0.600 0.701)
+    real r +0.86 +0.75 +0.53 +0.31 +0.11 +0.03 +0.01 +0.00 -0.00 -0.00 | A 0.99 0.97 0.94 0.95 0.98 0.99 1.00 1.00 1.00 1.00 | kurt +0.01 | A outside 0.99 1.00 1.00 1.01 1.00 1.00 1.00 1.00 1.00 1.00
+[anneal] start: stop k_max 0.050 U 535795.7 r +0.75 +0.64 +0.31 +0.04 +0.00 (1512s)
+    obs r +0.92 +0.85 +0.70 +0.54 +0.34 +0.18 +0.08 +0.02 +0.00 +0.00 | A 0.90 0.82 0.67 0.51 0.31 0.18 0.08 0.02 0.01 0.00
+    real r +0.88 +0.73 +0.51 +0.29 +0.11 +0.03 +0.01 +0.00 -0.00 -0.00 | A 0.94 0.95 0.93 0.94 0.97 0.99 1.00 1.00 1.00 1.00 | kurt +0.01 | A outside 0.99 1.00 1.00 1.01 1.00 1.00 1.00 1.00 1.00 1.00
+it 0 k_max 0.050 k_pin 0.050 U 479564.0 lr 0.0531 |hist| 1 r +0.75 +0.64 +0.31 +0.04 +0.00 A 0.83 0.67 0.30 0.04 0.00 (535s, total 2047s)
+[anneal] stopping for the wall clock after iteration 0 (15 min left); the next chunk resumes at 1
+W1001 05:27:37.112032  672383 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugonly   job_name: "jax_worker" task_id: 1: CANCELLED: CANCELLED
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_status:1, grpc_message:"CANCELLED"} [type.googleapis.com/tensorflow.DerivedStatus='']
+W1001 05:27:42.113087  405080 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugstr   job_name: "jax_worker": UNAVAILABLE: Cancelling all calls
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"Cancelling all calls"}
+=== Thu Oct  1 05:27:44 AM PDT 2026 exit 0 ===
+nid008252 peak GPU MiB 43541 of 81920,
+nid008253 peak GPU MiB 43565 of 81920,
+srun: peak GPU MiB up of step
+[2026-10-01T12:27:44.560] peak GPU MiB to of ***
+nid008248 peak GPU MiB 42537 of 81920,
+nid008249 peak GPU MiB 43565 of 81920,

@@ -47,6 +47,8 @@ damping of a box-scale k_split -- there is no box-scale mode in this channel by 
 neither concept applies). Local central-difference gradient force extraction, exactly as in the
 original `forcesplit.hyperbolic_acceleration`.
 """
+import functools
+
 import numpy as onp
 import jax
 import jax.numpy as jnp
@@ -183,6 +185,14 @@ def lambda_disc(k_vecs, dx):
     return -(4.0 / dx ** 2) * sum(jnp.sin(kv * dx / 2.0) ** 2 for kv in k_vecs)
 
 
+@functools.lru_cache(maxsize=None)  # memoized per this function's OWN docstring ("call it ONCE
+# per configuration, not per step or per substep") -- `run_chunk` was calling it fresh on every
+# invocation, violating that; also makes this function safe to reach from inside a jax.jit trace
+# (the raw, uncached body does a non-jittable onp.asarray() on a jax array and raises
+# TracerArrayConversionError under tracing -- confirmed directly while jit-wrapping `forward` for
+# a different reason, see ATLAS_WIENER_WARMSTART.md sec 9.5) AS LONG AS it is warmed by one real,
+# eager call at the same (res_pm, boxsize) before the first traced call -- lru_cache intercepts
+# before the function body runs, so a cache hit never touches the non-jittable code path.
 def refit_composite_ratio(res_pm, boxsize, k_lo_frac=0.596831, k_hi_frac=1.160505,
                           science_weight=1.0, k_science=0.1):
     """Local polynomial correction for the FD-vs-spectral composite-ratio (`u*cot(u)`) systematic

@@ -1,0 +1,14 @@
+{
+  "accept_rate": 0.25925925925925924,
+  "final_step_size": 0.0008390912590479601,
+  "noise_std": 0.07270514171575808,
+  "n_iters": 27,
+  "n_leap": 3,
+  "n_p": 2,
+  "wall_s": 8131.112623214722,
+  "seed": 1,
+  "warm_start": "wiener_filter",
+  "r_ic0_wf": 0.18361841656455596,
+  "wf_converged": true,
+  "wf_n_iter": 1
+}

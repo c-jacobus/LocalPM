@@ -1,0 +1,131 @@
+{
+ "config": {
+  "res": 512,
+  "boxsize": 1000.0,
+  "n_s": 8.0,
+  "dtype": 64,
+  "n_particles": 134217728,
+  "chunk": 4000000,
+  "n_bullfrog": 8,
+  "m_n_total": 8614
+ },
+ "stages": [
+  {
+   "stage": "S1 irfftn(s_hat)  [state var]",
+   "fwd_s": 0.010482072830200195,
+   "grad_s": 0.020363569259643555,
+   "peak_gib": 0.0,
+   "grad_peak_gib": 1.0,
+   "compile_s": 0.13312482833862305,
+   "note": ""
+  },
+  {
+   "stage": "S2 fft_2lpt_psi1  [4 FFT]",
+   "fwd_s": 0.04913043975830078,
+   "grad_s": 0.08365821838378906,
+   "peak_gib": 4.007812522351742,
+   "grad_peak_gib": 5.011736653745174,
+   "compile_s": 0.40968918800354004,
+   "note": ""
+  },
+  {
+   "stage": "S2'fft_2lpt full  [+psi_2_ex]",
+   "fwd_s": 0.04999279975891113,
+   "grad_s": 0.08221220970153809,
+   "peak_gib": 4.007812522351742,
+   "grad_peak_gib": 5.011736653745174,
+   "compile_s": 0.37940406799316406,
+   "note": ""
+  },
+  {
+   "stage": "S3 build_operators_jax [9 FFT]",
+   "fwd_s": 0.4872586727142334,
+   "grad_s": 0.8738560676574707,
+   "peak_gib": 9.027344286441803,
+   "grad_peak_gib": 19.608653396368027,
+   "compile_s": 0.8040571212768555,
+   "note": ""
+  },
+  {
+   "stage": "S4a scatter (1x, TSC)",
+   "fwd_s": 0.056745290756225586,
+   "grad_s": null,
+   "peak_gib": 3.750000014901161,
+   "grad_peak_gib": null,
+   "compile_s": 1.4389400482177734,
+   "note": "gradient failed: JaxRuntimeError: INTERNAL: Autotuning failed for HLO: %loop_subtract_fusion = f64[134217728,27,3]{2,1,0} fusion(%wrapped_transpose, %constant.108.0, %get-tuple-element"
+  },
+  {
+   "stage": "S4b field_subcycle (1 step)",
+   "fwd_s": 7.951919317245483,
+   "grad_s": 14.099421977996826,
+   "peak_gib": 3.0000005066394806,
+   "grad_peak_gib": 4.000001460313797,
+   "compile_s": 8.579115390777588,
+   "note": ""
+  },
+  {
+   "stage": "S4c short_range_accel (3x gather)",
+   "fwd_s": null,
+   "grad_s": null,
+   "peak_gib": null,
+   "grad_peak_gib": null,
+   "compile_s": null,
+   "note": "forward failed: JaxRuntimeError: RESOURCE_EXHAUSTED: Failed to allocate request for 51.25GiB (55029269272B) on device ordinal 0"
+  },
+  {
+   "stage": "S4d fft_poisson_solve (warm start)",
+   "fwd_s": 0.01800704002380371,
+   "grad_s": 0.04292011260986328,
+   "peak_gib": 1.0039081647992134,
+   "grad_peak_gib": 4.0,
+   "compile_s": 0.21279597282409668,
+   "note": ""
+  },
+  {
+   "stage": "S4 dynamics, all 8 BullFrog steps",
+   "fwd_s": null,
+   "grad_s": null,
+   "peak_gib": null,
+   "grad_peak_gib": null,
+   "compile_s": null,
+   "note": "forward failed: JaxRuntimeError: INTERNAL: Autotuning failed for HLO: %wrapped_transpose.1 = pred[134217728,27,3]{2,1,0} fusion(%get-tuple-element.404), "
+  },
+  {
+   "stage": "S5 sigma_v + RSD shift",
+   "fwd_s": 0.029517173767089844,
+   "grad_s": 0.012758493423461914,
+   "peak_gib": 0.0,
+   "grad_peak_gib": 1.0,
+   "compile_s": 157.7625904083252,
+   "note": ""
+  },
+  {
+   "stage": "S6a deposit_plain (1 scatter)",
+   "fwd_s": 0.05670571327209473,
+   "grad_s": null,
+   "peak_gib": 3.750000014901161,
+   "grad_peak_gib": null,
+   "compile_s": 0.22366046905517578,
+   "note": "gradient failed: JaxRuntimeError: INTERNAL: Autotuning failed for HLO: %loop_subtract_fusion = f64[134217728,27,3]{2,1,0} fusion(%wrapped_transpose, %constant.107.0, %get-tuple-element"
+  },
+  {
+   "stage": "S6 deposit svd5m (chunk 4M)",
+   "fwd_s": null,
+   "grad_s": null,
+   "peak_gib": null,
+   "grad_peak_gib": null,
+   "compile_s": null,
+   "note": "forward failed: JaxRuntimeError: RESOURCE_EXHAUSTED: Failed to allocate request for 22.08GiB (23710879216B) on device ordinal 0"
+  },
+  {
+   "stage": "S7 likelihood rfftn + taper",
+   "fwd_s": 0.024869680404663086,
+   "grad_s": 0.02472853660583496,
+   "peak_gib": 1.00390625,
+   "grad_peak_gib": 4.0,
+   "compile_s": 0.12161779403686523,
+   "note": ""
+  }
+ ]
+}

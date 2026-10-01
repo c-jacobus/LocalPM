@@ -1,0 +1,9 @@
+{
+  "dln_regular": 0.012005715494478078,
+  "dln_oracle": 0.008483849576606093,
+  "ratio_regular": 32.46226374811254,
+  "ratio_oracle": 22.93948766999934,
+  "P_deltaM_perp_regular": 33978612.564810246,
+  "P_deltaM_perp_oracle": 12570662.293936096,
+  "frac_remaining": 0.7066508931107157
+}

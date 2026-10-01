@@ -26,7 +26,7 @@ import json
 
 import numpy as onp
 
-RESULTS_DIR = "/global/u1/c/cjacobus/LocalPM/results/p_suite"
+RESULTS_DIR = "/global/u1/c/cjacobus/LocalPM/results"
 
 
 def predict_ratio(res, boxsize, n_bins=10):

@@ -1,0 +1,17 @@
+[build] prior domain (128, 128, 64) cells = [250. 250. 125.] Mpc/h; active 2x2x1 chunks of 64 (+32) at chunk offset (0,0,0); long-range source on 4 windows of 128^3
+/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py:378: DeprecationWarning: jax.sharding.PmapSharding is deprecated; use jax.sharding.NamedSharding instead.
+  sh = lambda a: jax.device_put(a, jax.sharding.PmapSharding.default(a.shape, 0, devs))   # (4, ...) -> one per GPU
+[lc] R_obs 125 Mpc/h (f_obs 0.7205); gbar(r) at r = 0.1/0.5/0.9 R_obs: 0.360 0.937 0.926  (163s)
+[calib] truth sigma_8 0.8140 (expected 0.8320); lightcone matter in the observed region: sigma 2.409 skew +25.63 max 299
+[lc] whitened response R_h(k) -1.39e+00 2.50e+00 1.14e+00 2.44e-01 -2.82e-03 -4.20e-06 | footprint Fisher 3.74e+00 1.20e+01 2.51e+00 1.15e-01 1.53e-05 3.40e-11 | S/N 0.01 1.53 0.45 0.03 0.00 0.00
+  [fisher] k [0.0250, 0.0580): F = -5.7681e+03  (447s)
+  [fisher] k [0.0580, 0.1330): F = -1.1308e+03  (453s)
+  [fisher] k [0.1330, 0.3050): F = 5.3516e-01  (460s)
+  [fisher] k [0.3050, 0.7010): F = 3.7305e-01  (466s)
+  [fisher] k [0.7010, 2.7888): F = 5.5673e-03  (472s)
+[lc] start: U 524367.5  box r +0.34 +0.47 +0.11 -0.00 +0.00  active r +0.51 +0.55 +0.13 +0.00 +0.00 (476s)
+it 1  acc 1 dH -0.01 U 525212.8 eps 0.0050 n_acc 1/0 | active r +0.51 +0.55 +0.13 -0.00 +0.00 | mean(1) sqrt(rA) 0.75 0.79 0.37 0.00 0.05 (490s)
+it 2  acc 1 dH -1.66 U 527090.8 eps 0.0100 n_acc 2/0 | active r +0.51 +0.55 +0.13 -0.00 +0.00 | mean(2) sqrt(rA) 0.76 0.79 0.37 0.00 0.05 (504s)
+it 3  acc 1 dH -35.16 U 528913.7 eps 0.0200 n_acc 3/0 | active r +0.52 +0.55 +0.13 -0.00 +0.00 | mean(3) sqrt(rA) 0.77 0.79 0.37 0.00 0.05 (517s)
+  [regions] std/prior | r(mean,truth), bands low->high k: obs: 0.12|+0.50 0.04|+0.52 0.03|+0.09 0.03|+0.00 0.03|+0.00; 0-50: 0.05|+0.04 0.04|+0.17 0.03|+0.04 0.03|-0.00 0.03|-0.00; 50-100: 0.04|+0.41 0.03|-0.14 0.04|-0.03 0.03|+0.13 0.03|-0.01
+=== Sat Sep 26 04:06:25 PM PDT 2026 exit 0 ===

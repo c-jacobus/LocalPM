@@ -1,0 +1,90 @@
+[dist] rank 1/2: 4 local / 8 global devices
+[dist] rank 0/2: 4 local / 8 global devices
+[build] prior domain (256, 256, 64) cells = [500. 500. 125.] Mpc/h; active 4x4x1 chunks of 64 (+32) at chunk offset (0,0,0); long-range source on 16 windows of 128^3
+[build] prior domain (256, 256, 64) cells = [500. 500. 125.] Mpc/h; active 4x4x1 chunks of 64 (+32) at chunk offset (0,0,0); long-range source on 16 windows of 128^3
+/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py:373: DeprecationWarning: jax.sharding.PmapSharding is deprecated; use jax.sharding.NamedSharding instead.
+  sh = lambda a: jax.device_put(a, jax.sharding.PmapSharding.default(a.shape, 0, devs))   # (4, ...) -> one per GPU
+/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py:373: DeprecationWarning: jax.sharding.PmapSharding is deprecated; use jax.sharding.NamedSharding instead.
+  sh = lambda a: jax.device_put(a, jax.sharding.PmapSharding.default(a.shape, 0, devs))   # (4, ...) -> one per GPU
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 567, in <module>
+    {"check": check, "smoke": smoke}[sys.argv[1]](int(sys.argv[2]), int(sys.argv[3]))
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 535, in check
+    g, m, cache = Mdl["forward"](eps, keep=True)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 432, in forward
+    Wg, icc = ic_groups(eps)
+              ^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 418, in ic_groups
+    outs, icc = icf["m"]["forward"](eps, keep_windows=not RECOMP)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/fftfree_ic_chunked.py", line 230, in forward
+    dl, p1, p2f, slo = p2_f(sh(io2[0](eps, w2)), sh(ioc[0](cd, wc)), sh(ioc[0](cp, wc)))
+                                                 ^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 373, in <lambda>
+    sh = lambda a: jax.device_put(a, jax.sharding.PmapSharding.default(a.shape, 0, devs))   # (4, ...) -> one per GPU
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/api.py", line 2727, in device_put
+    out_flat = dispatch._batched_device_put_impl(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/dispatch.py", line 587, in _batched_device_put_impl
+    y = _device_put_impl(x, device=device, src=src, copy=cp, aval=aval)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/dispatch.py", line 567, in _device_put_impl
+    return _device_put_sharding_impl(x, aval, device, copy)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/dispatch.py", line 460, in _device_put_sharding_impl
+    and _is_supported_cross_host_transfer(x.ndim, x_sharding, s)):
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/dispatch.py", line 358, in _is_supported_cross_host_transfer
+    dst_sharding._to_xla_hlo_sharding(ndim)):
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/sharding_impls.py", line 311, in _to_xla_hlo_sharding
+    raise NotImplementedError("pmap doesn't use OpSharding.")
+NotImplementedError: pmap doesn't use OpSharding.
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 567, in <module>
+    {"check": check, "smoke": smoke}[sys.argv[1]](int(sys.argv[2]), int(sys.argv[3]))
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 535, in check
+    g, m, cache = Mdl["forward"](eps, keep=True)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 432, in forward
+    Wg, icc = ic_groups(eps)
+              ^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 418, in ic_groups
+    outs, icc = icf["m"]["forward"](eps, keep_windows=not RECOMP)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/fftfree_ic_chunked.py", line 230, in forward
+    dl, p1, p2f, slo = p2_f(sh(io2[0](eps, w2)), sh(ioc[0](cd, wc)), sh(ioc[0](cp, wc)))
+                                                 ^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 373, in <lambda>
+    sh = lambda a: jax.device_put(a, jax.sharding.PmapSharding.default(a.shape, 0, devs))   # (4, ...) -> one per GPU
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/api.py", line 2727, in device_put
+    out_flat = dispatch._batched_device_put_impl(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/dispatch.py", line 587, in _batched_device_put_impl
+    y = _device_put_impl(x, device=device, src=src, copy=cp, aval=aval)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/dispatch.py", line 567, in _device_put_impl
+    return _device_put_sharding_impl(x, aval, device, copy)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/dispatch.py", line 460, in _device_put_sharding_impl
+    and _is_supported_cross_host_transfer(x.ndim, x_sharding, s)):
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/dispatch.py", line 358, in _is_supported_cross_host_transfer
+    dst_sharding._to_xla_hlo_sharding(ndim)):
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/sharding_impls.py", line 311, in _to_xla_hlo_sharding
+    raise NotImplementedError("pmap doesn't use OpSharding.")
+NotImplementedError: pmap doesn't use OpSharding.
+W0926 15:23:43.550393 1446674 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugproto   job_name: "jax_worker" task_id: 1: CANCELLED: CANCELLED
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_status:1, grpc_message:"CANCELLED"} [type.googleapis.com/tensorflow.DerivedStatus='']
+W0926 15:23:43.558765 2011084 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugstr  job_name: "jax_worker": UNAVAILABLE: failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.68.14:64015: Failed to connect to remote host: Connection refused
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.68.14:64015: Failed to connect to remote host: Connection refused", grpc_status:14}
+srun: error: nid001477: task 0: Exited with exit code 1
+srun: Terminating StepId=58919439.0
+srun: error: nid001480: task 1: Exited with exit code 1
+=== Sat Sep 26 03:23:47 PM PDT 2026 exit 0 ===

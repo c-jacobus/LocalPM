@@ -1,0 +1,17 @@
+[dist] rank 0/2: 4 local / 8 global devices
+[dist] rank 1/2: 4 local / 8 global devices
+[build] prior domain (256, 256, 64) cells = [500. 500. 125.] Mpc/h; active 4x4x1 chunks of 64 (+32) at chunk offset (0,0,0); long-range source on 8 windows of 128^3
+[shard] 2 rank(s); box (256, 256, 64) = [500. 500. 125.] Mpc/h; rank 0 owns x [0, 128) + halo 105; 8 chunks per rank; spectrum k_y-slab 128
+[build] prior domain (256, 256, 64) cells = [500. 500. 125.] Mpc/h; active 4x4x1 chunks of 64 (+32) at chunk offset (0,0,0); long-range source on 8 windows of 128^3
+[lc] R_obs 250 Mpc/h (f_obs 0.7690); gbar(r) at 0.1/0.5/0.9 R_obs: 1.580 1.155 0.810  (214s)
+[calib] truth sigma_8 0.8384 (expected 0.8333); lightcone matter in the observed region: sigma 2.416 skew +24.42 max 362
+[lc] whitened response R_h(k) 2.30e+01 2.57e+00 1.78e+00 4.14e-01 1.92e-03 -1.53e-04 | S/N 0.55 0.25 0.66 0.06 0.00 0.00  (219s)
+[check] 2 rank(s): U0 4.00458944e+06; directional FD (h=0.01) 1.49545381e+03  adjoint 1.43562819e+03  rel 4.00e-02
+[check] 2 rank(s): U0 4.00458944e+06; directional FD (h=0.003) 1.44810992e+03  adjoint 1.43562819e+03  rel 8.62e-03
+W0928 18:57:35.092312 1327804 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugproto   job_name: "jax_worker" task_id: 1: UNAVAILABLE: failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.69.87:61736: Failed to connect to remote host: Connection refused
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.69.87:61736: Failed to connect to remote host: Connection refused"}
+W0928 18:57:35.091900  268999 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugstr  job_name: "jax_worker": UNAVAILABLE: failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.69.87:61736: Failed to connect to remote host: Connection refused
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.69.87:61736: Failed to connect to remote host: Connection refused", grpc_status:14}
+=== Mon Sep 28 06:57:37 PM PDT 2026 exit 0 ===

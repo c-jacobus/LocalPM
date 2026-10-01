@@ -1,0 +1,163 @@
+=== Sat Sep 26 04:50:56 PM PDT 2026 MAP anneal 4x4x1 Gpc/h on 4 nodes (smoke_4x4x1) ===
+[dist] rank 0/4: 4 local / 16 global devices
+[dist] rank 1/4: 4 local / 16 global devices
+[dist] rank 2/4: 4 local / 16 global devices
+[dist] rank 3/4: 4 local / 16 global devices
+E0926 16:52:15.132753 2118133 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Failed to allocate request for 1000.00MiB (1048576000B) on device ordinal 0
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 1177, in <module>
+    run(int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), float(sys.argv[6]),
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 607, in run
+    Mdl = build(C, B, seed)
+          ^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 314, in build
+    fl_grp = [jnp.stack([flat[c] for c in grp]).astype(jnp.int32) for grp in groups]      # (4, L^3) each
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/numpy/lax_numpy.py", line 4441, in stack
+    return concatenate(new_arrays, axis=axis, dtype=dtype)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/numpy/lax_numpy.py", line 4615, in concatenate
+    arrays_out = [lax.concatenate(arrays_out[i:i+k], axis)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/lax/lax.py", line 1979, in concatenate
+    return concatenate_p.bind(*operands, dimension=dimension)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/core.py", line 632, in bind
+    return self._true_bind(*args, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/core.py", line 648, in _true_bind
+    return self.bind_with_trace(prev_trace, args, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/core.py", line 660, in bind_with_trace
+    return trace.process_primitive(self, args, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/core.py", line 1205, in process_primitive
+    return primitive.impl(*args, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/dispatch.py", line 91, in apply_primitive
+    outs = fun(*args)
+           ^^^^^^^^^^
+ValueError: RESOURCE_EXHAUSTED: Failed to allocate request for 1000.00MiB (1048576000B) on device ordinal 0
+E0926 16:52:16.637608 1470281 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Failed to allocate request for 1000.00MiB (1048576000B) on device ordinal 0
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 1177, in <module>
+    run(int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), float(sys.argv[6]),
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 607, in run
+    Mdl = build(C, B, seed)
+          ^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 314, in build
+    fl_grp = [jnp.stack([flat[c] for c in grp]).astype(jnp.int32) for grp in groups]      # (4, L^3) each
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/numpy/lax_numpy.py", line 4441, in stack
+    return concatenate(new_arrays, axis=axis, dtype=dtype)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/numpy/lax_numpy.py", line 4615, in concatenate
+    arrays_out = [lax.concatenate(arrays_out[i:i+k], axis)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/lax/lax.py", line 1979, in concatenate
+    return concatenate_p.bind(*operands, dimension=dimension)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/core.py", line 632, in bind
+    return self._true_bind(*args, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/core.py", line 648, in _true_bind
+    return self.bind_with_trace(prev_trace, args, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/core.py", line 660, in bind_with_trace
+    return trace.process_primitive(self, args, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/core.py", line 1205, in process_primitive
+    return primitive.impl(*args, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/dispatch.py", line 91, in apply_primitive
+    outs = fun(*args)
+           ^^^^^^^^^^
+ValueError: RESOURCE_EXHAUSTED: Failed to allocate request for 1000.00MiB (1048576000B) on device ordinal 0
+E0926 16:52:16.936854 1502682 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Failed to allocate request for 1000.00MiB (1048576000B) on device ordinal 0
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 1177, in <module>
+    run(int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), float(sys.argv[6]),
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 607, in run
+    Mdl = build(C, B, seed)
+          ^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 314, in build
+    fl_grp = [jnp.stack([flat[c] for c in grp]).astype(jnp.int32) for grp in groups]      # (4, L^3) each
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/numpy/lax_numpy.py", line 4441, in stack
+    return concatenate(new_arrays, axis=axis, dtype=dtype)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/numpy/lax_numpy.py", line 4615, in concatenate
+    arrays_out = [lax.concatenate(arrays_out[i:i+k], axis)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/lax/lax.py", line 1979, in concatenate
+    return concatenate_p.bind(*operands, dimension=dimension)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/core.py", line 632, in bind
+    return self._true_bind(*args, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/core.py", line 648, in _true_bind
+    return self.bind_with_trace(prev_trace, args, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/core.py", line 660, in bind_with_trace
+    return trace.process_primitive(self, args, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/core.py", line 1205, in process_primitive
+    return primitive.impl(*args, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/dispatch.py", line 91, in apply_primitive
+    outs = fun(*args)
+           ^^^^^^^^^^
+ValueError: RESOURCE_EXHAUSTED: Failed to allocate request for 1000.00MiB (1048576000B) on device ordinal 0
+E0926 16:52:17.219334 2276773 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Failed to allocate request for 1000.00MiB (1048576000B) on device ordinal 0
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 1177, in <module>
+    run(int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), float(sys.argv[6]),
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 607, in run
+    Mdl = build(C, B, seed)
+          ^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 314, in build
+    fl_grp = [jnp.stack([flat[c] for c in grp]).astype(jnp.int32) for grp in groups]      # (4, L^3) each
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/numpy/lax_numpy.py", line 4441, in stack
+    return concatenate(new_arrays, axis=axis, dtype=dtype)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/numpy/lax_numpy.py", line 4615, in concatenate
+    arrays_out = [lax.concatenate(arrays_out[i:i+k], axis)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/lax/lax.py", line 1979, in concatenate
+    return concatenate_p.bind(*operands, dimension=dimension)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/core.py", line 632, in bind
+    return self._true_bind(*args, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/core.py", line 648, in _true_bind
+    return self.bind_with_trace(prev_trace, args, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/core.py", line 660, in bind_with_trace
+    return trace.process_primitive(self, args, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/core.py", line 1205, in process_primitive
+    return primitive.impl(*args, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/dispatch.py", line 91, in apply_primitive
+    outs = fun(*args)
+           ^^^^^^^^^^
+ValueError: RESOURCE_EXHAUSTED: Failed to allocate request for 1000.00MiB (1048576000B) on device ordinal 0
+W0926 16:52:17.421310 1471125 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugstr   job_name: "jax_worker": CANCELLED: CANCELLED
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_status:1, grpc_message:"CANCELLED"} [type.googleapis.com/tensorflow.DerivedStatus='']
+W0926 16:52:17.422293 2277355 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugstr  job_name: "jax_worker" task_id: 1: CANCELLED: CANCELLED
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_message:"CANCELLED", grpc_status:1} [type.googleapis.com/tensorflow.DerivedStatus='']
+W0926 16:52:17.422499 2118715 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugstr    job_name: "jax_worker" task_id: 2: CANCELLED: CANCELLED
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_status:1, grpc_message:"CANCELLED"} [type.googleapis.com/tensorflow.DerivedStatus='']
+W0926 16:52:17.433969 1503264 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugproto  job_name: "jax_worker" task_id: 3: UNAVAILABLE: failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.65.69:63253: Failed to connect to remote host: Connection refused
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.65.69:63253: Failed to connect to remote host: Connection refused", grpc_status:14}
+srun: error: nid004025: task 3: Exited with exit code 1
+srun: Terminating StepId=58918677.0
+srun: error: nid004021: task 1: Exited with exit code 1
+srun: error: nid004024: task 2: Exited with exit code 1
+srun: error: nid004020: task 0: Exited with exit code 1
+=== Sat Sep 26 04:52:19 PM PDT 2026 exit 0 ===

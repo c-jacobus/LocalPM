@@ -1,0 +1,14 @@
+{
+  "floor_basis": {
+    "ratio": 32.46226374811254,
+    "sigma_stat": 0.00036983605295167155,
+    "delta_lnsigma8": 0.012005715494478078,
+    "overall_frac_S_perp": 0.7734806099450118
+  },
+  "model_basis": {
+    "ratio": 35.599175537585026,
+    "sigma_stat": 0.00036461551709946805,
+    "delta_lnsigma8": 0.012980011796951298,
+    "overall_frac_S_perp": 0.7957884826353674
+  }
+}

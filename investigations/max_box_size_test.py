@@ -43,7 +43,7 @@ CS = 1.0
 K_F = 2 * onp.pi / BOXSIZE
 TAU = float(hyperbolic.critical_damping(CS, K_F))
 COSMO_KWARGS = dict(Omega_c=0.259622, Omega_b=0.0488911, h=0.67742, n_s=0.96822, sigma8=0.8105)
-RESULTS_DIR = Path(__file__).resolve().parent.parent / "results" / "p_suite"
+RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
 

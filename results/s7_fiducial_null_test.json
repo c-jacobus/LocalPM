@@ -1,0 +1,10 @@
+{
+  "max_diff_disp": 3.0273437459982233e-05,
+  "rms_diff_disp": 1.3199033469275388e-05,
+  "same_group_labels": true,
+  "frac_member_mismatch": 0.0,
+  "n_halos_new": 152081,
+  "n_halos_old": 152081,
+  "T_new_pipeline": 0.970124495525997,
+  "T_session4": 0.9701
+}

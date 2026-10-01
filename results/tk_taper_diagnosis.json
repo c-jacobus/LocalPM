@@ -1,0 +1,44 @@
+{
+ "res": 64,
+ "box": 200.0,
+ "k_nyq": 1.0053096491487339,
+ "lam": 1.0053096491487339,
+ "ceiling": 0.456,
+ "operators": [
+  {
+   "name": "O_delta",
+   "frac_P_above_ceiling": 0.5710507959292811,
+   "frac_P_above_lambda": 3.553479233604325e-32,
+   "mean_T_c1m1": 1.349366228923111,
+   "mean_T_c1m3": 1.9859147731327687
+  },
+  {
+   "name": "O_delta2",
+   "frac_P_above_ceiling": 0.8051650519357012,
+   "frac_P_above_lambda": 0.18475187025586276,
+   "mean_T_c1m1": 1.6201041147075315,
+   "mean_T_c1m3": 2.688507971882248
+  },
+  {
+   "name": "O_s2",
+   "frac_P_above_ceiling": 0.7380086164312765,
+   "frac_P_above_lambda": 0.1946260967703185,
+   "mean_T_c1m1": 1.597119710215068,
+   "mean_T_c1m3": 2.6190191215299685
+  },
+  {
+   "name": "O_lap",
+   "frac_P_above_ceiling": 0.9780959049673958,
+   "frac_P_above_lambda": 4.7577054651714346e-32,
+   "mean_T_c1m1": 1.7129643151073184,
+   "mean_T_c1m3": 2.972041229727634
+  },
+  {
+   "name": "delta_Lf",
+   "frac_P_above_ceiling": 0.5710507959292811,
+   "frac_P_above_lambda": 3.553479233604325e-32,
+   "mean_T_c1m1": 1.349366228923111,
+   "mean_T_c1m3": 1.9859147731327687
+  }
+ ]
+}

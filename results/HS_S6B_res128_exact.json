@@ -1,0 +1,77 @@
+{
+  "S6.4": {
+    "timings": {
+      "production model": {
+        "value_and_grad": 1.908774773279826,
+        "compile": 36.75414490699768
+      },
+      "surrogate alone": {
+        "value_and_grad": 0.2911163965861003,
+        "compile": 25.145634651184082
+      },
+      "surrogate, NO centroid": {
+        "value_and_grad": 0.09500400225321452,
+        "compile": 5.793863773345947
+      },
+      "model + surrogate": {
+        "value_and_grad": 2.2319857279459634,
+        "compile": 216.22418570518494
+      },
+      "model + surr, NO centroid": {
+        "value_and_grad": 2.0290233294169107,
+        "compile": 91.80217480659485
+      },
+      "surrogate, RAW": {
+        "value_and_grad": 0.07894182205200195,
+        "compile": 45.69381380081177
+      },
+      "model + surr, RAW": {
+        "value_and_grad": 1.923458417256673,
+        "compile": 80.08325433731079
+      }
+    },
+    "overhead_fraction": 0.16932901628344954,
+    "overhead_fraction_no_centroid": 0.06299777104161075,
+    "overhead_fraction_raw": 0.0076927064326277605,
+    "passed": true,
+    "n_levels": 10,
+    "baseline": "production forward model (hyppm.bullfrog dynamics + HEFT operators + RSD LOS deposit)"
+  },
+  "S6.2": {
+    "slices": {
+      "random": {
+        "worst_rel_mismatch": 5.7807531105497977e-08,
+        "truncation_floor_rel": 3.4228957406231216e-08,
+        "ratio": 1.6888487259321079
+      },
+      "barrier_crossing": {
+        "worst_rel_mismatch": 0.20870442690330637,
+        "truncation_floor_rel": 0.10738793324332468,
+        "ratio": 1.9434625530078316
+      }
+    },
+    "rootfind_n_jumps": 3,
+    "passed": true,
+    "note": "scored as a jump in dL/dt against the FD truncation floor; the first attempt used max|d2|/median|d2|, which measures curvature variation, and summed the root-find reference over 128^3 cells, which averaged its own discontinuities away"
+  },
+  "_meta": {
+    "res": 128,
+    "boxsize": 250.0,
+    "dx": 1.953125,
+    "levels": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "sigma_B": 0.3724507038152604,
+    "moment": "exact",
+    "wall_seconds": 677.9652876853943
+  }
+}

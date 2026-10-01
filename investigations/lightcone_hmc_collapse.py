@@ -41,12 +41,12 @@ import jax.numpy as jnp
 
 from discodj import DiscoDJ
 from hyppm import chunked, hyperbolic
-import heft_common as hc
-from heft_prior import build_whitening_heft
-from heft_p3_1_map import rAcosdphi_by_kshell
-import halo_surrogate as hs
-import hs_collapse_anneal as A
-from local_2lpt import fft_2lpt
+from hyppm.inference import heft_common as hc
+from hyppm.inference.heft_prior import build_whitening_heft
+from hyppm.inference.heft_p3_1_map import rAcosdphi_by_kshell
+from hyppm.tracer import halo_surrogate as hs
+from hyppm.tracer import hs_collapse_anneal as A
+from hyppm.ic.local_2lpt import fft_2lpt
 from hyppm.paint import deposit_plain
 
 BOX = float(os.environ.get("LH_BOX", 1000.0))
@@ -79,11 +79,12 @@ def comoving_shell(cosmo, a_grid):
     return onp.concatenate([onp.cumsum(d_eta[::-1])[::-1], [0.0]])
 
 
-def main():
-    n_iter = int(sys.argv[1]) if len(sys.argv) > 1 else 20
-    n_leap = int(sys.argv[2]) if len(sys.argv) > 2 else 8
-    movie = os.environ.get("LH_MOVIE", "")
-    fwd_only = os.environ.get("LH_FORWARD_ONLY", "") == "1"
+def build_problem(fwd_only=False):
+    """Everything up to and including the start: forward model, mock, likelihood, Wiener start.
+
+    Shared by this HMC runner and `lightcone_anneal_collapse.py`, so the two measure the SAME
+    posterior from the SAME start rather than two copies that can drift apart. Returns None in
+    forward-only mode, else a dict of the objects the samplers/optimisers need."""
     os.makedirs(OUT, exist_ok=True)
     t0 = time.time()
 
@@ -239,8 +240,30 @@ def main():
     print(f"  building the mock ... ({time.time()-t0:.0f}s)", flush=True)
     d_clean = forward(x_true)
     noise_var = 1.0 / (N_BAR * DX ** 3)
-    D_obs = d_clean + jnp.asarray(onp.random.default_rng(12345).normal(
-        scale=onp.sqrt(noise_var), size=d_clean.shape))
+    # LH_NOISE=poisson: the galaxies are COUNTS, N ~ Poisson(n_bar dx^3 d), so a
+    # cluster's count scatters as sqrt(N) rather than with the mean-density error bar every cell
+    # gets under the default homoscedastic Gaussian mock (whose data the likelihood then matches
+    # exactly -- an inverse crime that makes a cluster cell ~d times too informative).
+    NOISE = os.environ.get("LH_NOISE", "gauss")
+    if NOISE == "poisson":
+        # the collapse tracer's field is a DENSITY in units of the mean (non-negative, mean ~1), not
+        # a contrast: the expected count per cell is n_bar dx^3 * d, and the data are N / (n_bar dx^3)
+        # in the same units, so model and data agree in expectation and the variance at mean
+        # density equals the homoscedastic noise_var
+        d_np = onp.asarray(d_clean)
+        lam = N_BAR * DX ** 3 * d_np
+        print(f"  [mock] Poisson: galaxy field is a density in units of the mean: min {d_np.min():.4g}, "
+              f"mean {d_np.mean():.4f}; fraction of cells < 0 = {float(onp.mean(lam < 0)):.2e} "
+              f"(clipped to 0); expected {float(lam.sum()):.0f} galaxies", flush=True)
+        n_gal = onp.random.default_rng(12345).poisson(onp.clip(lam, 0.0, None))
+        D_obs = jnp.asarray(n_gal / (N_BAR * DX ** 3), dtype=d_clean.dtype)
+        print(f"  [mock] {int(n_gal.sum())} galaxies in the cube; std(D - d_clean) "
+              f"{float(jnp.std(D_obs - d_clean)):.3f} vs mean-density sqrt(noise_var) "
+              f"{onp.sqrt(noise_var):.3f}", flush=True)
+    else:
+        assert NOISE == "gauss", f"LH_NOISE={NOISE}"
+        D_obs = d_clean + jnp.asarray(onp.random.default_rng(12345).normal(
+            scale=onp.sqrt(noise_var), size=d_clean.shape))
     norm_ll = 1.0 / noise_var
     print(f"  mock: sigma(d_gal) = {float(jnp.std(d_clean)):.4f}, noise rms "
           f"{onp.sqrt(noise_var):.4f}, n_bar {N_BAR:.1e}  ({time.time()-t0:.0f}s)", flush=True)
@@ -293,13 +316,14 @@ def main():
                 [float(abs(x[3] - x[4])) for x in tb])
 
     start_mode = os.environ.get("LH_START", "wf")
+    wf_parts = {}
     if start_mode == "truth":
         s = jnp.asarray(x_true.at[0, 0, 0].set(0.0))
     elif start_mode == "prior":
         s = jnp.asarray(s2x(draw(onp.random.default_rng(7))).at[0, 0, 0].set(0.0))
     else:
-        from heft_p3_1_wf_warmstart import calibrate_response, shell_to_grid
-        from heft_prior import build_p_lin_grid
+        from hyppm.inference.heft_p3_1_wf_warmstart import calibrate_response, shell_to_grid
+        from hyppm.inference.heft_prior import build_p_lin_grid
         t_wf = time.time()
 
         def fwd_padded(s_hat_phys):
@@ -323,6 +347,8 @@ def main():
         filt = onp.where(S_g > 0, T_g * S_g / (T_g ** 2 * S_g + N_g), 0.0)
         D_pad = jnp.fft.rfftn(jnp.zeros((RES,) * 3).at[:NC, :NC, :NC].set(D_obs))
         s = s2x(jnp.asarray(filt) * D_pad).at[0, 0, 0].set(0.0)
+        g_wf = jnp.asarray(onp.where(S_g > 0, N_g / (T_g ** 2 * S_g + N_g), 1.0))
+        wf_parts = dict(x_wf=s, g_wf=g_wf, T_g=T_g, N_g=N_g, S_g=S_g, T_sh=T_sh, k_ed=k_ed)
         if start_mode == "wfcr":
             # sec 57's CONSTRAINED REALISATION: the WF mean is amplitude-suppressed by
             # construction (it is a posterior MEAN), so a chain started on it begins with no power
@@ -330,7 +356,6 @@ def main():
             # footprint" the bare-WF chain never recovered from. Adding the filter's own posterior
             # noise, x = x_WF + sqrt(g) xi with g = N/(T^2 S + N), restores prior variance there by
             # the Wiener identity while leaving the constrained modes at the filter's estimate.
-            g_wf = jnp.asarray(onp.where(S_g > 0, N_g / (T_g ** 2 * S_g + N_g), 1.0))
             xi = s2x(draw(onp.random.default_rng(3000 + SEED))).at[0, 0, 0].set(0.0)
             s = (s + jnp.sqrt(g_wf) * xi).at[0, 0, 0].set(0.0)
             print(f"    [WF] constrained realisation: g = {float(jnp.min(g_wf)):.3f}.."
@@ -340,6 +365,22 @@ def main():
               + " ".join(f"{v:.3g}" for v in T_sh[::6]) + "  | cos "
               + " ".join(f"{x[5]:+.3f}" for x in tb) + "  | A "
               + " ".join(f"{x[4]:.2f}" for x in tb), flush=True)
+    return dict(K_EDGES=K_EDGES, draw=draw, forward=forward, mean_diag=mean_diag, s=s, s2x=s2x,
+                shells=shells, t0=t0, vg=vg, x2s=x2s, x_true=x_true, U=U, D_obs=D_obs,
+                d_clean=d_clean, noise_var=noise_var, norm_ll=norm_ll, log_prior=log_prior,
+                kmag=kmag, s_true_phys=s_true_phys, start_mode=start_mode, **wf_parts)
+
+
+def main():
+    n_iter = int(sys.argv[1]) if len(sys.argv) > 1 else 20
+    n_leap = int(sys.argv[2]) if len(sys.argv) > 2 else 8
+    movie = os.environ.get("LH_MOVIE", "")
+    P = build_problem(os.environ.get("LH_FORWARD_ONLY", "") == "1")
+    if P is None:
+        return
+    K_EDGES, draw, forward, mean_diag, s, s2x, shells, t0, vg, x2s, x_true = (
+        P[k] for k in ("K_EDGES", "draw", "forward", "mean_diag", "s", "s2x", "shells", "t0",
+                       "vg", "x2s", "x_true"))
     tg = time.time()
     u, g = vg(s); u = float(u); g.block_until_ready()
     print(f"  gradient OK: U = {u:.6e}  |grad| = {float(jnp.linalg.norm(g)):.4e}"

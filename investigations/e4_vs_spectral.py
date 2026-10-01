@@ -22,7 +22,7 @@ from discodj.core.scatter_and_gather import scatter
 from hyppm import driver, forcesplit, hyperbolic, diagnostics
 
 OUT_DIR = Path(os.environ.get("HYPPM_OUT", "."))
-RESULTS_DIR = Path("/home/users/jacobus/LocalPM/results/p_suite")
+RESULTS_DIR = Path("/home/users/jacobus/LocalPM/results")
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
 RES = 256

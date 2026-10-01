@@ -1,0 +1,352 @@
+{
+  "rows": [
+    {
+      "method": "plain",
+      "m_total": 10,
+      "max_1mr": 0.34631638274378673,
+      "max_pdev": 1.6583798063545876,
+      "wall_s": 7.713069915771484
+    },
+    {
+      "method": "plain",
+      "m_total": 24,
+      "max_1mr": 0.18801136729605905,
+      "max_pdev": 1.1137164578304017,
+      "wall_s": 6.336820602416992
+    },
+    {
+      "method": "plain",
+      "m_total": 50,
+      "max_1mr": 0.046258572151500754,
+      "max_pdev": 0.39097713288743075,
+      "wall_s": 7.041144847869873
+    },
+    {
+      "method": "plain",
+      "m_total": 100,
+      "max_1mr": 0.003880875385234739,
+      "max_pdev": 0.04678430731752159,
+      "wall_s": 7.277485609054565
+    },
+    {
+      "method": "nested",
+      "tau_coarse_name": "box_fundamental",
+      "k_coarse": 10,
+      "k_fine": 5,
+      "fine_equiv_cost": 5.0390625,
+      "max_1mr": 0.5768077797682756,
+      "max_pdev": 3.2331111517878686,
+      "wall_s": 11.179065465927124
+    },
+    {
+      "method": "nested",
+      "tau_coarse_name": "box_fundamental",
+      "k_coarse": 20,
+      "k_fine": 5,
+      "fine_equiv_cost": 5.078125,
+      "max_1mr": 0.5767059892335863,
+      "max_pdev": 3.2328627104714345,
+      "wall_s": 8.081032037734985
+    },
+    {
+      "method": "nested",
+      "tau_coarse_name": "box_fundamental",
+      "k_coarse": 40,
+      "k_fine": 5,
+      "fine_equiv_cost": 5.15625,
+      "max_1mr": 0.5766269885239919,
+      "max_pdev": 3.2329239310294104,
+      "wall_s": 7.644359827041626
+    },
+    {
+      "method": "nested",
+      "tau_coarse_name": "box_fundamental",
+      "k_coarse": 10,
+      "k_fine": 10,
+      "fine_equiv_cost": 10.0390625,
+      "max_1mr": 0.5859952946864226,
+      "max_pdev": 3.9337158575986306,
+      "wall_s": 8.416864156723022
+    },
+    {
+      "method": "nested",
+      "tau_coarse_name": "box_fundamental",
+      "k_coarse": 20,
+      "k_fine": 10,
+      "fine_equiv_cost": 10.078125,
+      "max_1mr": 0.5859026533477987,
+      "max_pdev": 3.931942316328483,
+      "wall_s": 8.760177373886108
+    },
+    {
+      "method": "nested",
+      "tau_coarse_name": "box_fundamental",
+      "k_coarse": 40,
+      "k_fine": 20,
+      "fine_equiv_cost": 20.15625,
+      "max_1mr": 0.3910595185573692,
+      "max_pdev": 2.6330769517131523,
+      "wall_s": 9.071027278900146
+    },
+    {
+      "method": "nested",
+      "tau_coarse_name": "box_fundamental",
+      "k_coarse": 80,
+      "k_fine": 20,
+      "fine_equiv_cost": 20.3125,
+      "max_1mr": 0.39104756484484027,
+      "max_pdev": 2.633101005995253,
+      "wall_s": 9.196416854858398
+    },
+    {
+      "method": "nested",
+      "tau_coarse_name": "box_fundamental",
+      "k_coarse": 10,
+      "k_fine": 20,
+      "fine_equiv_cost": 20.0390625,
+      "max_1mr": 0.3918079663968299,
+      "max_pdev": 2.6424439273077085,
+      "wall_s": 9.452901840209961
+    },
+    {
+      "method": "nested",
+      "tau_coarse_name": "coarse_nyquist",
+      "k_coarse": 10,
+      "k_fine": 5,
+      "fine_equiv_cost": 5.0390625,
+      "max_1mr": 0.578832648410022,
+      "max_pdev": 3.2328440646238477,
+      "wall_s": 7.876257658004761
+    },
+    {
+      "method": "nested",
+      "tau_coarse_name": "coarse_nyquist",
+      "k_coarse": 20,
+      "k_fine": 5,
+      "fine_equiv_cost": 5.078125,
+      "max_1mr": 0.5782026617474151,
+      "max_pdev": 3.232923638313589,
+      "wall_s": 8.126274347305298
+    },
+    {
+      "method": "nested",
+      "tau_coarse_name": "coarse_nyquist",
+      "k_coarse": 40,
+      "k_fine": 5,
+      "fine_equiv_cost": 5.15625,
+      "max_1mr": 0.5776267833382474,
+      "max_pdev": 3.232940143300916,
+      "wall_s": 7.806332588195801
+    },
+    {
+      "method": "nested",
+      "tau_coarse_name": "coarse_nyquist",
+      "k_coarse": 10,
+      "k_fine": 10,
+      "fine_equiv_cost": 10.0390625,
+      "max_1mr": 0.5876926189767184,
+      "max_pdev": 3.9354663377096895,
+      "wall_s": 9.073389053344727
+    },
+    {
+      "method": "nested",
+      "tau_coarse_name": "coarse_nyquist",
+      "k_coarse": 20,
+      "k_fine": 10,
+      "fine_equiv_cost": 10.078125,
+      "max_1mr": 0.5871809546496584,
+      "max_pdev": 3.9339738008759273,
+      "wall_s": 9.243079423904419
+    },
+    {
+      "method": "nested",
+      "tau_coarse_name": "coarse_nyquist",
+      "k_coarse": 40,
+      "k_fine": 20,
+      "fine_equiv_cost": 20.15625,
+      "max_1mr": 0.39201282976969554,
+      "max_pdev": 2.633778706709173,
+      "wall_s": 9.48393702507019
+    },
+    {
+      "method": "nested",
+      "tau_coarse_name": "coarse_nyquist",
+      "k_coarse": 80,
+      "k_fine": 20,
+      "fine_equiv_cost": 20.3125,
+      "max_1mr": 0.3916314306926616,
+      "max_pdev": 2.63321761951703,
+      "wall_s": 9.238317489624023
+    },
+    {
+      "method": "nested",
+      "tau_coarse_name": "coarse_nyquist",
+      "k_coarse": 10,
+      "k_fine": 20,
+      "fine_equiv_cost": 20.0390625,
+      "max_1mr": 0.3933173525319642,
+      "max_pdev": 2.6480068878546326,
+      "wall_s": 9.33713960647583
+    },
+    {
+      "method": "nested_additive",
+      "tau_coarse_name": "box_fundamental",
+      "k_coarse": 10,
+      "k_fine": 5,
+      "fine_equiv_cost": 5.0390625,
+      "max_1mr": 0.37589228433154165,
+      "max_pdev": 1.345409983968537,
+      "wall_s": 8.0864839553833
+    },
+    {
+      "method": "nested_additive",
+      "tau_coarse_name": "box_fundamental",
+      "k_coarse": 20,
+      "k_fine": 5,
+      "fine_equiv_cost": 5.078125,
+      "max_1mr": 0.37560079002722035,
+      "max_pdev": 1.3451727394106592,
+      "wall_s": 8.588006019592285
+    },
+    {
+      "method": "nested_additive",
+      "tau_coarse_name": "box_fundamental",
+      "k_coarse": 40,
+      "k_fine": 5,
+      "fine_equiv_cost": 5.15625,
+      "max_1mr": 0.3754316993996827,
+      "max_pdev": 1.3452017691874043,
+      "wall_s": 8.12302565574646
+    },
+    {
+      "method": "nested_additive",
+      "tau_coarse_name": "box_fundamental",
+      "k_coarse": 10,
+      "k_fine": 10,
+      "fine_equiv_cost": 10.0390625,
+      "max_1mr": 0.3406033819729203,
+      "max_pdev": 1.635194085885137,
+      "wall_s": 8.835745334625244
+    },
+    {
+      "method": "nested_additive",
+      "tau_coarse_name": "box_fundamental",
+      "k_coarse": 20,
+      "k_fine": 10,
+      "fine_equiv_cost": 10.078125,
+      "max_1mr": 0.34038910918684684,
+      "max_pdev": 1.6315594599084267,
+      "wall_s": 9.119794607162476
+    },
+    {
+      "method": "nested_additive",
+      "tau_coarse_name": "box_fundamental",
+      "k_coarse": 40,
+      "k_fine": 20,
+      "fine_equiv_cost": 20.15625,
+      "max_1mr": 0.19389970353175479,
+      "max_pdev": 1.1969803246128086,
+      "wall_s": 9.513922452926636
+    },
+    {
+      "method": "nested_additive",
+      "tau_coarse_name": "box_fundamental",
+      "k_coarse": 80,
+      "k_fine": 20,
+      "fine_equiv_cost": 20.3125,
+      "max_1mr": 0.19387753245461914,
+      "max_pdev": 1.19699528604324,
+      "wall_s": 9.342525482177734
+    },
+    {
+      "method": "nested_additive",
+      "tau_coarse_name": "box_fundamental",
+      "k_coarse": 10,
+      "k_fine": 20,
+      "fine_equiv_cost": 20.0390625,
+      "max_1mr": 0.1947768879883497,
+      "max_pdev": 1.20276322078518,
+      "wall_s": 9.391826868057251
+    },
+    {
+      "method": "nested_additive",
+      "tau_coarse_name": "coarse_nyquist",
+      "k_coarse": 10,
+      "k_fine": 5,
+      "fine_equiv_cost": 5.0390625,
+      "max_1mr": 0.3800914398427342,
+      "max_pdev": 1.3440875588890115,
+      "wall_s": 8.294813871383667
+    },
+    {
+      "method": "nested_additive",
+      "tau_coarse_name": "coarse_nyquist",
+      "k_coarse": 20,
+      "k_fine": 5,
+      "fine_equiv_cost": 5.078125,
+      "max_1mr": 0.37886076951474223,
+      "max_pdev": 1.3446776237697184,
+      "wall_s": 8.374239444732666
+    },
+    {
+      "method": "nested_additive",
+      "tau_coarse_name": "coarse_nyquist",
+      "k_coarse": 40,
+      "k_fine": 5,
+      "fine_equiv_cost": 5.15625,
+      "max_1mr": 0.37764535025756707,
+      "max_pdev": 1.3450009292514848,
+      "wall_s": 7.848030090332031
+    },
+    {
+      "method": "nested_additive",
+      "tau_coarse_name": "coarse_nyquist",
+      "k_coarse": 10,
+      "k_fine": 10,
+      "fine_equiv_cost": 10.0390625,
+      "max_1mr": 0.343477347190451,
+      "max_pdev": 1.6315948968288945,
+      "wall_s": 8.538195133209229
+    },
+    {
+      "method": "nested_additive",
+      "tau_coarse_name": "coarse_nyquist",
+      "k_coarse": 20,
+      "k_fine": 10,
+      "fine_equiv_cost": 10.078125,
+      "max_1mr": 0.34275820264347523,
+      "max_pdev": 1.631211105656067,
+      "wall_s": 9.222219705581665
+    },
+    {
+      "method": "nested_additive",
+      "tau_coarse_name": "coarse_nyquist",
+      "k_coarse": 40,
+      "k_fine": 20,
+      "fine_equiv_cost": 20.15625,
+      "max_1mr": 0.1953433497782392,
+      "max_pdev": 1.1975027711859307,
+      "wall_s": 9.290536403656006
+    },
+    {
+      "method": "nested_additive",
+      "tau_coarse_name": "coarse_nyquist",
+      "k_coarse": 80,
+      "k_fine": 20,
+      "fine_equiv_cost": 20.3125,
+      "max_1mr": 0.1948235448290937,
+      "max_pdev": 1.1971317864373598,
+      "wall_s": 9.322678327560425
+    },
+    {
+      "method": "nested_additive",
+      "tau_coarse_name": "coarse_nyquist",
+      "k_coarse": 10,
+      "k_fine": 20,
+      "fine_equiv_cost": 20.0390625,
+      "max_1mr": 0.19652918343599868,
+      "max_pdev": 1.206324104304676,
+      "wall_s": 9.304283618927002
+    }
+  ]
+}

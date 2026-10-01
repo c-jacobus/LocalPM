@@ -1,0 +1,26 @@
+{
+ "config": {
+  "res": 512,
+  "box": 1000.0,
+  "n_p": 4,
+  "dtype": 32,
+  "chunk": 2000000,
+  "ckpt": true,
+  "group": 1,
+  "barrier": true,
+  "scan_steps": true,
+  "n_particles": 134217728,
+  "substeps": 8614
+ },
+ "forward": {
+  "compile_s": 4.284156560897827,
+  "wall_s": 25.31055498123169,
+  "temp_gib": 12.042975269258022,
+  "total_gib": 13.042975269258022,
+  "value": 0.01029646024107933
+ },
+ "gradient": {
+  "fail": "RESOURCE_EXHAUSTED: Failed to allocate request for 39.44GiB (42350013616B) on device ordinal 0"
+ },
+ "total_s": 80.4860110282898
+}

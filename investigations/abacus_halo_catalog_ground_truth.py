@@ -33,7 +33,7 @@ from discodj.core.scatter_and_gather import scatter
 
 from abacus_matched_ic_500mpc_openboundary import RES_CORE as RES_CORE_500, BOXSIZE_CORE as BOXSIZE_CORE_500
 
-RESULTS_DIR = Path("/global/u1/c/cjacobus/LocalPM/results/p_suite")
+RESULTS_DIR = Path("/global/u1/c/cjacobus/LocalPM/results")
 BOX_DIR = "/global/cfs/cdirs/desi/public/cosmosim/AbacusSummit/AbacusSummit_base_c000_ph000"
 Z_LABEL = "z0.200"
 BOXSIZE_FULL = 2000.0

@@ -1,0 +1,72 @@
+[dist] rank 0/2: 4 local / 8 global devices
+[dist] rank 1/2: 4 local / 8 global devices
+[build] prior domain (256, 256, 64) cells = [500. 500. 125.] Mpc/h; active 4x4x1 chunks of 64 (+32) at chunk offset (0,0,0); long-range source on 16 windows of 128^3
+[build] prior domain (256, 256, 64) cells = [500. 500. 125.] Mpc/h; active 4x4x1 chunks of 64 (+32) at chunk offset (0,0,0); long-range source on 16 windows of 128^3
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 567, in <module>
+    {"check": check, "smoke": smoke}[sys.argv[1]](int(sys.argv[2]), int(sys.argv[3]))
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 529, in check
+    Mdl = build(C, B)
+          ^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 393, in build
+    fl_H = [toH(f) for f in fl_grp]
+            ^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 392, in <lambda>
+    toH = (lambda a: jax.device_put(a, cpu)) if host_mode else to0
+                     ^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/api.py", line 2727, in device_put
+    out_flat = dispatch._batched_device_put_impl(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/dispatch.py", line 587, in _batched_device_put_impl
+    y = _device_put_impl(x, device=device, src=src, copy=cp, aval=aval)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/dispatch.py", line 567, in _device_put_impl
+    return _device_put_sharding_impl(x, aval, device, copy)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/dispatch.py", line 522, in _device_put_sharding_impl
+    return pxla.batched_device_put(aval, SingleDeviceSharding(device), [x],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/interpreters/pxla.py", line 248, in batched_device_put
+    return xc.batched_device_put(aval, sharding, xs, list(devices), committed,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax.errors.JaxRuntimeError: INVALID_ARGUMENT: Cannot copy array to non-addressable device: TFRT_CPU_0
+/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py:373: DeprecationWarning: jax.sharding.PmapSharding is deprecated; use jax.sharding.NamedSharding instead.
+  sh = lambda a: jax.device_put(a, jax.sharding.PmapSharding.default(a.shape, 0, devs))   # (4, ...) -> one per GPU
+E0926 15:21:17.032302 1128070 rendezvous.cc:92] [id=2] This thread has been waiting for `initialize clique for rank 2; clique=devices=[0,1,2,3,4,5,6,7]; is_p2p=0; root_device=-1; num_local_participants=4; incarnations=[]; run_id=1953146922` for 10 seconds and may be stuck. All 4 threads joined the rendezvous, however the leader has not marked the rendezvous as completed. Leader can be deadlocked inside the rendezvous callback.
+E0926 15:21:17.032302 1128073 rendezvous.cc:92] [id=1] This thread has been waiting for `initialize clique for rank 3; clique=devices=[0,1,2,3,4,5,6,7]; is_p2p=0; root_device=-1; num_local_participants=4; incarnations=[]; run_id=1953146922` for 10 seconds and may be stuck. All 4 threads joined the rendezvous, however the leader has not marked the rendezvous as completed. Leader can be deadlocked inside the rendezvous callback.
+E0926 15:21:17.032302 1128067 rendezvous.cc:92] [id=0] This thread has been waiting for `initialize clique for rank 1; clique=devices=[0,1,2,3,4,5,6,7]; is_p2p=0; root_device=-1; num_local_participants=4; incarnations=[]; run_id=1953146922` for 10 seconds and may be stuck. All 4 threads joined the rendezvous, however the leader has not marked the rendezvous as completed. Leader can be deadlocked inside the rendezvous callback.
+E0926 15:26:01.000768 1127628 coordination_service.cc:1728] Shutdown barrier in coordination service has failed:
+DEADLINE_EXCEEDED: Barrier timed out. Id: Shutdown::4958503589902216345::0. This usually happens because a task triggered the barrier too early or too slowly. Please look at the task logs (both timed out and first task) to debug further.
+# of tasks that reached the barrier: 1/2.
+The first task at the barrier: /job:jax_worker/replica:0/task:1. Some timed out task names:
+/job:jax_worker/replica:0/task:0
+ [type.googleapis.com/tensorflow.BarrierError='\n\x1dShutdown::4958503589902216345'] [type.googleapis.com/tensorflow.CoordinationServiceError='']
+This suggests that the workers are out of sync. Either at least one worker (a) crashed early due to program error or scheduler events (e.g. preemption, eviction), (b) was too fast in its execution, or (c) too slow / hanging. Check the logs (both the program and scheduler events) for an earlier error to identify the root cause.
+E0926 15:26:01.000828 1127628 coordination_service.cc:1763] Use error polling to propagate the following error to all tasks: INTERNAL: Shutdown barrier has failed.
+Barrier result: 'DEADLINE_EXCEEDED: Barrier timed out. Id: Shutdown::4958503589902216345::0. This usually happens because a task triggered the barrier too early or too slowly. Please look at the task logs (both timed out and first task) to debug further.
+# of tasks that reached the barrier: 1/2.
+The first task at the barrier: /job:jax_worker/replica:0/task:1. Some timed out task names:
+/job:jax_worker/replica:0/task:0
+ [type.googleapis.com/tensorflow.BarrierError='\n\x1dShutdown::4958503589902216345'] [type.googleapis.com/tensorflow.CoordinationServiceError=''] [type.googleapis.com/tensorflow.CoordinationServiceError='']
+E0926 15:26:01.001416 1127651 coordination_service_agent.cc:286] Polled an error from coordination service (this can be an error from this or another task).
+E0926 15:26:01.003128 1122826 coordination_service_agent.cc:286] Polled an error from coordination service (this can be an error from this or another task).
+F0926 15:26:01.001565 1127651 client.h:80] Terminating process because the JAX distributed service detected fatal errors. This most likely indicates that another task died; see the other task logs for more details. Disable Python buffering, i.e. `python -u`, to be sure to see all the previous output. absl::Status: INTERNAL: Shutdown barrier has failed.
+Barrier result: 'DEADLINE_EXCEEDED: Barrier timed out. Id: Shutdown::4958503589902216345::0. This usually happens because a task triggered the barrier too early or too slowly. Please look at the task logs (both timed out and first task) to debug further.
+# of tasks that reached the barrier: 1/2.
+The first task at the barrier: /job:jax_worker/replica:0/task:1. Some timed out task names:
+/job:jax_worker/replica:0/task:0
+ [type.googleapis.com/tensorflow.BarrierError='\n\x1dShutdown::4958503589902216345'] [type.googleapis.com/tensorflow.CoordinationServiceError='']
+
+F0926 15:26:01.003314 1122826 client.h:80] Terminating process because the JAX distributed service detected fatal errors. This most likely indicates that another task died; see the other task logs for more details. Disable Python buffering, i.e. `python -u`, to be sure to see all the previous output. absl::Status: INTERNAL: Shutdown barrier has failed.
+Barrier result: 'DEADLINE_EXCEEDED: Barrier timed out. Id: Shutdown::4958503589902216345::0. This usually happens because a task triggered the barrier too early or too slowly. Please look at the task logs (both timed out and first task) to debug further.
+# of tasks that reached the barrier: 1/2.
+The first task at the barrier: /job:jax_worker/replica:0/task:1. Some timed out task names:
+/job:jax_worker/replica:0/task:0
+ [type.googleapis.com/tensorflow.BarrierError='\n\x1dShutdown::4958503589902216345'] [type.googleapis.com/tensorflow.CoordinationServiceError='']
+
+RPC: /tensorflow.CoordinationService/PollForError [type.googleapis.com/tensorflow.CoordinationServiceError='']
+RPC: /tensorflow.CoordinationService/PollForError [type.googleapis.com/tensorflow.CoordinationServiceError='']
+srun: error: nid003372: task 1: Exited with exit code 1
+srun: Terminating StepId=58919362.0
+srun: error: nid003369: task 0: Exited with exit code 1
+=== Sat Sep 26 03:26:02 PM PDT 2026 exit 0 ===

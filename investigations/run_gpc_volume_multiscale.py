@@ -44,7 +44,7 @@ from discodj.core.scatter_and_gather import scatter
 from hyppm import forcesplit, hyperbolic, diagnostics
 from run_no_split_production import run_no_split_production
 
-OUT_DIR = Path(__file__).resolve().parent.parent / "results" / "p_suite"
+OUT_DIR = Path(__file__).resolve().parent.parent / "results"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 RES = int(sys.argv[1])

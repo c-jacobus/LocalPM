@@ -1,0 +1,91 @@
+{
+  "push2_rows": [
+    {
+      "level": 4,
+      "M": 37327197913203.39,
+      "N_halo": 77880,
+      "completeness": 0.7500708314078373,
+      "err": 0.0026877526926480278
+    },
+    {
+      "level": 5,
+      "M": 61103414651062.16,
+      "N_halo": 44286,
+      "completeness": 0.7373384519619837,
+      "err": 0.0035037543903289016
+    },
+    {
+      "level": 6,
+      "M": 97979414057769.84,
+      "N_halo": 25437,
+      "completeness": 0.7251991742065306,
+      "err": 0.004546993735783249
+    },
+    {
+      "level": 7,
+      "M": 157453483845520.12,
+      "N_halo": 14241,
+      "completeness": 0.6970013293431111,
+      "err": 0.0058406793339672285
+    },
+    {
+      "level": 8,
+      "M": 251933692753079.75,
+      "N_halo": 7684,
+      "completeness": 0.6706061177901875,
+      "err": 0.007650218388189283
+    },
+    {
+      "level": 9,
+      "M": 404216260004323.06,
+      "N_halo": 3701,
+      "completeness": 0.631050469309409,
+      "err": 0.010373004146687145
+    },
+    {
+      "level": 10,
+      "M": 642701954261233.5,
+      "N_halo": 1520,
+      "completeness": 0.6728205331865061,
+      "err": 0.01725748254719366
+    },
+    {
+      "level": 11,
+      "M": 1029368046656209.6,
+      "N_halo": 560,
+      "completeness": 0.7206015433785229,
+      "err": 0.030450973017514715
+    },
+    {
+      "level": 12,
+      "M": 1645826454665643.2,
+      "N_halo": 153,
+      "completeness": 0.960276656758,
+      "err": 0.07763376638486724
+    },
+    {
+      "level": 13,
+      "M": 2640209513736262.5,
+      "N_halo": 36,
+      "completeness": 1.3593865835086607,
+      "err": 0.2265644305847768
+    }
+  ],
+  "completeness_good_range": [
+    0.631050469309409,
+    0.7500708314078373
+  ],
+  "smooth_correction_defensible": true,
+  "noisy_levels": [
+    12,
+    13
+  ],
+  "push3_R2": 0.9831219661451241,
+  "push3_one_minus_R2": 0.01687803385487585,
+  "push3_verdict": "O_1 is NEARLY REDUNDANT (1.69% independent). Section 26's finding that dropping it makes the model worse than HEFT alone is therefore about that small residual -- a much sharper question than 'O_1 is load-bearing'.",
+  "meta": {
+    "seed": 2,
+    "barrier": "sc",
+    "wall_seconds": 58.62521195411682
+  }
+}

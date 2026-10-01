@@ -61,7 +61,7 @@ from abacus_realphase_wholebox_vs_abacus_res768 import (
     deconvolve_full, power_and_cross, scatter_batched, run_no_split_lowmem_fp32safe,
 )
 
-RESULTS_DIR = Path(__file__).resolve().parent.parent / "results" / "p_suite"
+RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"
 CACHE_DIR = Path("/pscratch/sd/c/cjacobus/hyppm_runs/quijote_realphase_wholebox_compare")
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
 

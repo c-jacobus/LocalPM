@@ -51,7 +51,7 @@ import jax
 jax.config.update("jax_enable_x64", True)
 import jax.numpy as jnp
 
-from sampler_premise_posterior import build_p_target_grid, make_log_prior
+from hyppm.inference.sampler_premise_posterior import build_p_target_grid, make_log_prior
 
 
 def build_whitening(res, boxsize):

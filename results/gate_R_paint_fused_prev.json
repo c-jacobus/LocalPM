@@ -1,0 +1,53 @@
+{
+ "suite": "R_paint_fused",
+ "n_gates": 7,
+ "n_pass": 7,
+ "all_pass": true,
+ "gates": {
+  "R1_fused_forward": {
+   "pass": true,
+   "rel": 8.451785049128509e-16
+  },
+  "R2_fused_all_three_vjps": {
+   "pass": true,
+   "grad_pos": 3.314780112003427e-16,
+   "grad_weight": 4.2083959820681165e-16,
+   "grad_sigma": 4.906466259858999e-16
+  },
+  "R3_sigma_off_grid_and_zero_weight": {
+   "pass": true,
+   "fwd": 3.3510644554838335e-16,
+   "grad_pos": 3.3277284718159406e-16,
+   "grad_weight": 3.7228704095423644e-16,
+   "grad_sigma": 4.906466259858999e-16,
+   "n_zero_weight": 310.0
+  },
+  "R4_gather_vs_discodj": {
+   "pass": true,
+   "fwd": 5.654700410248582e-15,
+   "grad_mesh": 3.012590367892629e-15,
+   "grad_pos": 3.36718666504485e-12
+  },
+  "R5_short_range_acceleration": {
+   "pass": true,
+   "fwd": 8.251199466830675e-15,
+   "grad_phi": 3.9390239663067e-15,
+   "grad_pos": 2.524105394940669e-11
+  },
+  "R6_chunk_invariance": {
+   "pass": true,
+   "deposit_fwd": 6.036989320806078e-16,
+   "deposit_grad": 4.906466259858998e-16,
+   "gather_fwd": 4.595127055344296e-16
+  },
+  "R7_interface_independent_of_channels": {
+   "pass": true,
+   "fused_rank3_gib": 0.002236016094684601,
+   "fused_rank7_gib": 0.002236016094684601,
+   "unfused_rank3_gib": 0.002236016094684601,
+   "unfused_rank7_gib": 0.002236016094684601,
+   "growth_fused": 1.0,
+   "growth_unfused": 1.0
+  }
+ }
+}

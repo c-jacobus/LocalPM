@@ -1,0 +1,32 @@
+{
+ "mosaic_c64_L10y": {
+  "L": 10,
+  "n_iter": 180,
+  "grads": 1800,
+  "r_end": [
+   0.923,
+   0.881,
+   0.578
+  ],
+  "A_end": 1.132,
+  "U_end": 1051132.8,
+  "eps_end": 0.0417,
+  "acc_2nd_half": 0.72,
+  "exact_from_grad": 830
+ },
+ "mosaic_c64_L40y": {
+  "L": 40,
+  "n_iter": 45,
+  "grads": 1800,
+  "r_end": [
+   0.959,
+   0.91,
+   0.62
+  ],
+  "A_end": 1.111,
+  "U_end": 1052328.4,
+  "eps_end": 0.035,
+  "acc_2nd_half": 0.65,
+  "exact_from_grad": 1000
+ }
+}

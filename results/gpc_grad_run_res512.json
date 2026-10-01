@@ -1,0 +1,17 @@
+{
+ "res": 512,
+ "box": 1000.0,
+ "n_p": 8,
+ "loss": 0.0009026411571539938,
+ "forward_first_s": 81.57691168785095,
+ "forward_s": 49.31790900230408,
+ "peak_gib_after_forward": 0.0,
+ "grad_first_s": 243.57700181007385,
+ "peak_gib_after_grad": 0.0,
+ "grad_finite": true,
+ "grad_norm": 0.00307785184122622,
+ "grad_s": 25.786344528198242,
+ "reconstruction_max_dx_mpc": 0.0045166015625,
+ "reconstruction_max_dpi": 0.25714778900146484,
+ "peak_gib": 0.0
+}

@@ -1,0 +1,12 @@
+{
+  "accept_rate": 0.8695652173913043,
+  "final_step_size": 0.008327610896131297,
+  "n_iters": 46,
+  "n_leap": 3,
+  "n_p": 2,
+  "wall_s": 16225.179176568985,
+  "seed": 1,
+  "warm_start": "wiener_filter",
+  "likelihood": "k_weighted",
+  "r_ic0_wf": 0.18361841656455596
+}

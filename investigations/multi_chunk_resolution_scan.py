@@ -55,7 +55,7 @@ from buffer_kband_convergence import kbinned_diagnostics
 from discodj.core.scatter_and_gather import scatter
 import build_2lpt_ghost_history
 
-RESULTS_DIR = Path(__file__).resolve().parent.parent / "results" / "p_suite"
+RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
 CACHE_DIR = Path(os.environ.get("SCRATCH", "/tmp")) / "hyppm_runs" / "multichunk_ic_cache"

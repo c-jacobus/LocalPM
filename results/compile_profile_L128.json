@@ -1,0 +1,37 @@
+{
+ "acc (one force)": {
+  "lower_s": 0.4865453243255615,
+  "compile_s": 5.842848777770996,
+  "hlo_lines": 3230
+ },
+ "dynamics (8 steps)": {
+  "lower_s": 0.5887622833251953,
+  "compile_s": 4.665531158447266,
+  "hlo_lines": 3516
+ },
+ "back (8 steps, reversible)": {
+  "lower_s": 0.9033908843994141,
+  "compile_s": 6.501721382141113,
+  "hlo_lines": 6701
+ },
+ "level_out fwd (1 level)": {
+  "lower_s": 0.5448055267333984,
+  "compile_s": 9.820761919021606,
+  "hlo_lines": 4730
+ },
+ "level_out vjp (1 level)": {
+  "lower_s": 1.9421873092651367,
+  "compile_s": 20.747785329818726,
+  "hlo_lines": 9816
+ },
+ "chunk_fwd": {
+  "lower_s": 1.8142499923706055,
+  "compile_s": 29.728073835372925,
+  "hlo_lines": 14314
+ },
+ "chunk_bwd": {
+  "lower_s": 5.324620246887207,
+  "compile_s": 53.407142162323,
+  "hlo_lines": 28438
+ }
+}

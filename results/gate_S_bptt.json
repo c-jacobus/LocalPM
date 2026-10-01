@@ -1,0 +1,32 @@
+{
+ "suite": "S_bptt",
+ "n_gates": 4,
+ "n_pass": 4,
+ "all_pass": true,
+ "gates": {
+  "S1_uniform_m_is_a_refinement": {
+   "pass": true,
+   "worst_rel": 0.00021179828250756202
+  },
+  "S2_partition_is_optimal": {
+   "pass": true,
+   "cost_1": 19832.0,
+   "overhead_1": 2.302298583700952,
+   "cost_2": 11138.0,
+   "overhead_2": 1.2930113768284188,
+   "cost_3": 9518.0,
+   "overhead_3": 1.104945437659624,
+   "cost_4": 9013.0,
+   "overhead_4": 1.0463199442767588
+  },
+  "S3_segmentation_is_exact": {
+   "pass": true,
+   "forward": 0.0,
+   "gradient": 0.0
+  },
+  "S4_cfl_margin_preserved": {
+   "pass": true,
+   "worst_deta_over_max": 0.9500000000000001
+  }
+ }
+}

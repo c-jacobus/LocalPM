@@ -44,14 +44,14 @@ jax.config.update("jax_enable_x64", True)
 import jax.numpy as jnp
 import asdf
 
-import sampler_premise_forward as spf
-from sampler_premise_posterior import make_log_posterior
+from hyppm.inference import sampler_premise_forward as spf
+from hyppm.inference.sampler_premise_posterior import make_log_posterior
 from sampler_premise_hmc import run_chain_full
 from abacus_chunked_highres_compare import fourier_downsample
 from hyppm import forcesplit
 from hyppm.diagnostics import cross_correlation_coefficient, power_spectrum
 
-RESULTS_DIR = Path("/global/u1/c/cjacobus/LocalPM/results/p_suite")
+RESULTS_DIR = Path("/global/u1/c/cjacobus/LocalPM/results")
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
 DENS_PATH = ("/global/cfs/cdirs/desi/public/cosmosim/AbacusSummit/ic/"

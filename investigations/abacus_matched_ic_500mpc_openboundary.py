@@ -55,13 +55,13 @@ from discodj.core.scatter_and_gather import scatter
 from hyppm import driver, forcesplit, hyperbolic
 from hyppm.diagnostics import power_spectrum, cross_power_spectrum
 
-from local_2lpt import fft_2lpt
+from hyppm.ic.local_2lpt import fft_2lpt
 import buffer_width_test as bwt
 import checkpointed_multi_chunk as cmc
 
 CACHE_DIR = Path("/pscratch/sd/c/cjacobus/hyppm_runs/abacus_matched_ic_500mpc_ob")
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
-RESULTS_DIR = Path("/global/u1/c/cjacobus/LocalPM/results/p_suite")
+RESULTS_DIR = Path("/global/u1/c/cjacobus/LocalPM/results")
 
 IC_DIR = "/global/cfs/cdirs/desi/public/cosmosim/AbacusSummit/ic/AbacusSummit_base_c000_ph000"
 DENS_PATH = f"{IC_DIR}/ic_dens_N576.asdf"

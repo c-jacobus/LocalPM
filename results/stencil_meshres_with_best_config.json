@@ -1,0 +1,68 @@
+{
+  "summary": [
+    {
+      "res_pm": 256,
+      "mean_P_ratio_k_le_0.1": 0.9665596656693961,
+      "max_abs_P_ratio_minus1_k_le_0.1": 0.08380135365747776,
+      "max_1_minus_r_k_le_0.1": 0.000342883075767908,
+      "mean_P_ratio_k_le_0.5": 0.6594444413064076,
+      "max_abs_P_ratio_minus1_k_le_0.5": 0.6454662359909431,
+      "max_1_minus_r_k_le_0.5": 0.08645750334442337,
+      "mean_P_ratio_k_le_1.0": 0.4478438611879372,
+      "max_abs_P_ratio_minus1_k_le_1.0": 0.8335815064069335,
+      "max_1_minus_r_k_le_1.0": 0.2846223012862349,
+      "mean_P_ratio_k_le_1.6084954386379742": 0.32416249105882167,
+      "max_abs_P_ratio_minus1_k_le_1.6084954386379742": 0.9106779309206133,
+      "max_1_minus_r_k_le_1.6084954386379742": 0.5097719825082543
+    },
+    {
+      "res_pm": 512,
+      "mean_P_ratio_k_le_0.1": 0.9926578992549857,
+      "max_abs_P_ratio_minus1_k_le_0.1": 0.01877022517039595,
+      "max_1_minus_r_k_le_0.1": 0.00016826652772361506,
+      "mean_P_ratio_k_le_0.5": 0.9185081244225105,
+      "max_abs_P_ratio_minus1_k_le_0.5": 0.1856646211218882,
+      "max_1_minus_r_k_le_0.5": 0.013974688425518744,
+      "mean_P_ratio_k_le_1.0": 0.8086557531001107,
+      "max_abs_P_ratio_minus1_k_le_1.0": 0.40952742755889837,
+      "max_1_minus_r_k_le_1.0": 0.06809187201233491,
+      "mean_P_ratio_k_le_1.6084954386379742": 0.6787169113116739,
+      "max_abs_P_ratio_minus1_k_le_1.6084954386379742": 0.6410296760000436,
+      "max_1_minus_r_k_le_1.6084954386379742": 0.20152956974869962
+    },
+    {
+      "res_pm": 768,
+      "mean_P_ratio_k_le_0.1": 1.0003794798215198,
+      "max_abs_P_ratio_minus1_k_le_0.1": 0.009503675675497814,
+      "max_1_minus_r_k_le_0.1": 4.988096637004169e-05,
+      "mean_P_ratio_k_le_0.5": 0.9626202930679018,
+      "max_abs_P_ratio_minus1_k_le_0.5": 0.09697332230652744,
+      "max_1_minus_r_k_le_0.5": 0.0032032148891977252,
+      "mean_P_ratio_k_le_1.0": 0.8960781421140024,
+      "max_abs_P_ratio_minus1_k_le_1.0": 0.24054198746248434,
+      "max_1_minus_r_k_le_1.0": 0.03649729167794358,
+      "mean_P_ratio_k_le_1.6084954386379742": 0.8101128764057359,
+      "max_abs_P_ratio_minus1_k_le_1.6084954386379742": 0.420472438092381,
+      "max_1_minus_r_k_le_1.6084954386379742": 0.14794436188012483
+    },
+    {
+      "res_pm": 1024,
+      "mean_P_ratio_k_le_0.1": 1.0022169728873598,
+      "max_abs_P_ratio_minus1_k_le_0.1": 0.010822243222132544,
+      "max_1_minus_r_k_le_0.1": 0.0001400915926714763,
+      "mean_P_ratio_k_le_0.5": 0.9855582701228505,
+      "max_abs_P_ratio_minus1_k_le_0.5": 0.041110251941196996,
+      "max_1_minus_r_k_le_0.5": 0.004732389697579387,
+      "mean_P_ratio_k_le_1.0": 0.9506339357710567,
+      "max_abs_P_ratio_minus1_k_le_1.0": 0.13241966019762363,
+      "max_1_minus_r_k_le_1.0": 0.02372229271674342,
+      "mean_P_ratio_k_le_1.6084954386379742": 0.8885461205185183,
+      "max_abs_P_ratio_minus1_k_le_1.6084954386379742": 0.2973159736234572,
+      "max_1_minus_r_k_le_1.6084954386379742": 0.08196478941476493
+    }
+  ],
+  "note": "best stencil config = OFF, per SR8 + the strength diagnostic (see STENCIL_RESULTS.md); identical data to quijote_meshres_sweep_compare.json, relabeled for this investigation",
+  "res_particle": 512,
+  "boxsize": 1000.0,
+  "k_nyquist": 1.6084954386379742
+}

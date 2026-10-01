@@ -1,0 +1,34 @@
+{
+ "config": {
+  "res": 512,
+  "box": 1000.0,
+  "n_p": 8,
+  "dtype": 32,
+  "chunk": 1000000,
+  "ckpt": true,
+  "group": 1,
+  "barrier": true,
+  "scan_steps": true,
+  "seg": 4,
+  "buckets": 1,
+  "substeps_run": 19832,
+  "unroll": 8,
+  "n_particles": 134217728,
+  "substeps": 8614
+ },
+ "forward": {
+  "compile_s": 4.351729393005371,
+  "wall_s": 33.84278202056885,
+  "temp_gib": 12.04297574609518,
+  "total_gib": 13.04297574609518,
+  "value": 0.009985373355448246
+ },
+ "gradient": {
+  "compile_s": 15.853659629821777,
+  "wall_s": 111.89640188217163,
+  "temp_gib": 34.380328103899956,
+  "total_gib": 35.380328103899956,
+  "value": 18539.486328125
+ },
+ "total_s": 320.27947878837585
+}

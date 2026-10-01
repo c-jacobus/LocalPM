@@ -1,0 +1,51 @@
+{
+ "res": 512,
+ "box": 1000.0,
+ "dx": 1.953125,
+ "buf_cells": 24,
+ "buf_mpc": 46.875,
+ "n_p": 8,
+ "device_gib": 38.0,
+ "rows": [
+  {
+   "n_chunk": 1,
+   "n_cores": 1,
+   "L_core": 1000.0,
+   "NL": 560,
+   "overhead": 1.308441162109375,
+   "gib_loop": 173.40037836879492,
+   "gib_scan": 67.38878903537989,
+   "fits_scan": false
+  },
+  {
+   "n_chunk": 2,
+   "n_cores": 8,
+   "L_core": 500.0,
+   "NL": 304,
+   "overhead": 1.674560546875,
+   "gib_loop": 27.73701872676611,
+   "gib_scan": 10.780252791941166,
+   "fits_scan": true
+  },
+  {
+   "n_chunk": 4,
+   "n_cores": 64,
+   "L_core": 250.0,
+   "NL": 176,
+   "overhead": 2.599609375,
+   "gib_loop": 5.400334022939205,
+   "gib_scan": 2.1113067641854286,
+   "fits_scan": true
+  },
+  {
+   "n_chunk": 8,
+   "n_cores": 512,
+   "L_core": 125.0,
+   "NL": 112,
+   "overhead": 5.359375,
+   "gib_loop": 1.3989801034331322,
+   "gib_scan": 0.6363330855965614,
+   "fits_scan": true
+  }
+ ]
+}

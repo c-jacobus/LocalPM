@@ -35,11 +35,11 @@ from abacus_matched_ic_500mpc import (RES_NATIVE_FULL, BOXSIZE_FULL, DX, A_INI, 
                                       COSMO_KWARGS, DENS_PATH, deconvolve)
 from abacus_halo_catalog_ground_truth import build_halo_plus_field_ground_truth
 from abacus_openboundary_inflow_core import run_open_buffered_subbox_inflow_checkpointed
-from local_2lpt import fft_2lpt
+from hyppm.ic.local_2lpt import fft_2lpt
 from hyppm import forcesplit
 from hyppm.diagnostics import power_spectrum, cross_power_spectrum
 
-RESULTS_DIR = Path("/global/u1/c/cjacobus/LocalPM/results/p_suite")
+RESULTS_DIR = Path("/global/u1/c/cjacobus/LocalPM/results")
 CACHE_DIR = Path("/pscratch/sd/c/cjacobus/hyppm_runs/abacus_matched_ic_500mpc_ob_full2000")
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
 

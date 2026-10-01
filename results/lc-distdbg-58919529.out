@@ -1,0 +1,19 @@
+[dist] rank 0/2: 4 local / 8 global devices
+[dist] rank 1/2: 4 local / 8 global devices
+[build] prior domain (256, 256, 64) cells = [500. 500. 125.] Mpc/h; active 4x4x1 chunks of 64 (+32) at chunk offset (0,0,0); long-range source on 16 windows of 128^3
+[build] prior domain (256, 256, 64) cells = [500. 500. 125.] Mpc/h; active 4x4x1 chunks of 64 (+32) at chunk offset (0,0,0); long-range source on 16 windows of 128^3
+/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py:376: DeprecationWarning: jax.device_put_sharded is deprecated; use jax.device_put instead.
+  sh = lambda a: jax.device_put_sharded([a[i] for i in range(NDEV)], devs)
+/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py:376: DeprecationWarning: jax.device_put_sharded is deprecated; use jax.device_put instead.
+  sh = lambda a: jax.device_put_sharded([a[i] for i in range(NDEV)], devs)
+forward 182.7s  gradient 299.5s (with compile); galaxy mean 1.0258 std 6.2243; lightcone mass 4.194304e+06 expected 4.194304e+06
+forward 181.1s  gradient 299.5s (with compile); galaxy mean 1.0258 std 6.2243; lightcone mass 4.194304e+06 expected 4.194304e+06
+C 64 B 32 NCH 4 N_P 16: directional FD (h=0.03) -5.811482e+04  adjoint -5.834109e+04  rel 3.89e-03
+C 64 B 32 NCH 4 N_P 16: directional FD (h=0.03) -5.811482e+04  adjoint -5.834109e+04  rel 3.89e-03
+W0926 15:35:00.471803  564448 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugstr  job_name: "jax_worker" task_id: 1: UNAVAILABLE: failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.67.223:64105: Failed to connect to remote host: Connection refused
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.67.223:64105: Failed to connect to remote host: Connection refused"}
+W0926 15:35:00.469643 2039088 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugproto  job_name: "jax_worker": UNAVAILABLE: failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.67.223:64105: Failed to connect to remote host: Connection refused
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.67.223:64105: Failed to connect to remote host: Connection refused", grpc_status:14}
+=== Sat Sep 26 03:35:02 PM PDT 2026 exit 0 ===

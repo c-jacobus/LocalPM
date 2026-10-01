@@ -1,0 +1,50 @@
+{
+ "smooth_0": {
+  "s_A | s_B": 0.2546543454240928,
+  "s_A | chain A (plain HMC)": 0.2546510143655996,
+  "s_A | chain B (plain HMC)": 0.25438235341621457,
+  "s_A | local PT from s_B, cold rung": 0.2673359435735658,
+  "s_B | chain A (plain HMC)": 0.25847047496970676,
+  "s_B | chain B (plain HMC)": 0.2688310748943358,
+  "s_B | local PT from s_B, cold rung": 0.34966052989077523,
+  "chain A (plain HMC) | chain B (plain HMC)": 0.9974476090888166,
+  "chain A (plain HMC) | local PT from s_B, cold rung": 0.52694874607936,
+  "chain B (plain HMC) | local PT from s_B, cold rung": 0.5317359911795351
+ },
+ "smooth_3": {
+  "s_A | s_B": 0.6922559075932884,
+  "s_A | chain A (plain HMC)": 0.6214012844933327,
+  "s_A | chain B (plain HMC)": 0.6166618056149639,
+  "s_A | local PT from s_B, cold rung": 0.8055627444493104,
+  "s_B | chain A (plain HMC)": 0.6427577255151739,
+  "s_B | chain B (plain HMC)": 0.6590675377935209,
+  "s_B | local PT from s_B, cold rung": 0.7521635052463378,
+  "chain A (plain HMC) | chain B (plain HMC)": 0.9978736829958234,
+  "chain A (plain HMC) | local PT from s_B, cold rung": 0.8329063603597453,
+  "chain B (plain HMC) | local PT from s_B, cold rung": 0.8342292349197811
+ },
+ "smooth_6": {
+  "s_A | s_B": 0.7994525066343376,
+  "s_A | chain A (plain HMC)": 0.7877606340411957,
+  "s_A | chain B (plain HMC)": 0.7817484320381645,
+  "s_A | local PT from s_B, cold rung": 0.9298913477717503,
+  "s_B | chain A (plain HMC)": 0.7972156197785994,
+  "s_B | chain B (plain HMC)": 0.8067749867369499,
+  "s_B | local PT from s_B, cold rung": 0.8731420384107741,
+  "chain A (plain HMC) | chain B (plain HMC)": 0.9990367816595286,
+  "chain A (plain HMC) | local PT from s_B, cold rung": 0.9125975114549416,
+  "chain B (plain HMC) | local PT from s_B, cold rung": 0.9123516766698866
+ },
+ "smooth_10": {
+  "s_A | s_B": 0.8690205796351251,
+  "s_A | chain A (plain HMC)": 0.8978143913566156,
+  "s_A | chain B (plain HMC)": 0.8959530768502455,
+  "s_A | local PT from s_B, cold rung": 0.9807068949545564,
+  "s_B | chain A (plain HMC)": 0.8591882809332031,
+  "s_B | chain B (plain HMC)": 0.8620000596211183,
+  "s_B | local PT from s_B, cold rung": 0.9123341388799027,
+  "chain A (plain HMC) | chain B (plain HMC)": 0.9997354116061479,
+  "chain A (plain HMC) | local PT from s_B, cold rung": 0.9416229093045928,
+  "chain B (plain HMC) | local PT from s_B, cold rung": 0.9412957112065755
+ }
+}

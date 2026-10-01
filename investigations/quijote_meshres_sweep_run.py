@@ -38,7 +38,7 @@ from quijote_realphase_wholebox_compare import (
     CACHE_DIR as WHOLEBOX_CACHE_DIR,
 )
 
-RESULTS_DIR = Path(__file__).resolve().parent.parent / "results" / "p_suite"
+RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"
 CACHE_DIR = Path("/pscratch/sd/c/cjacobus/hyppm_runs/quijote_meshres_sweep")
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
 

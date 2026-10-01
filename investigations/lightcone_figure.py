@@ -25,7 +25,7 @@ import matplotlib.patches as mpl_patches
 from lightcone_geometry import build_lightcone_geometry
 from lightcone_extract import CACHE_DIR, N_CHUNKS_PER_AXIS, BOXSIZE_SUPER
 
-RESULTS_DIR = Path(__file__).resolve().parent.parent / "results" / "lightcone"
+RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
 BOXSIZE_CHUNK = 1000.0

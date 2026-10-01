@@ -29,13 +29,13 @@ import asdf
 from discodj.core.scatter_and_gather import scatter
 from discodj.core.grids import get_fourier_grid
 
-import sampler_premise_forward as spf
+from hyppm.inference import sampler_premise_forward as spf
 from abacus_ic_recovery_test import patch_abacus_cosmology, ABACUS_COSMO_KWARGS
 from abacus_chunked_highres_compare import fourier_downsample
 from hyppm import forcesplit
 from hyppm.diagnostics import cross_correlation_coefficient, power_spectrum
 
-RESULTS_DIR = Path("/global/u1/c/cjacobus/LocalPM/results/p_suite")
+RESULTS_DIR = Path("/global/u1/c/cjacobus/LocalPM/results")
 CACHE_DIR = Path("/pscratch/sd/c/cjacobus/hyppm_runs/abacus_native144")
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
 

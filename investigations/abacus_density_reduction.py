@@ -193,7 +193,7 @@ def main():
         except Exception as e:
             print(f"  [{label}] comparison failed: {e}", flush=True)
 
-    with open("/global/u1/c/cjacobus/LocalPM/results/p_suite/abacus_density_reduction.json", "w") as f:
+    with open("/global/u1/c/cjacobus/LocalPM/results/abacus_density_reduction.json", "w") as f:
         json.dump(result, f, indent=2)
     print(f"\ntotal wall time: {time.time() - t0:.1f}s", flush=True)
     print("DONE", flush=True)

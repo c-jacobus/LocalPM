@@ -1,0 +1,165 @@
+=== Wed Sep 30 07:25:33 AM PDT 2026 sharded MAP 4x4x1 Gpc/h on 4 nodes (smoke_4x4x1) ===
+[dist] rank 0/4: 4 local / 16 global devices
+[dist] rank 3/4: 4 local / 16 global devices
+[dist] rank 1/4: 4 local / 16 global devices
+[dist] rank 2/4: 4 local / 16 global devices
+[build] prior domain (2048, 2048, 512) cells = [4000. 4000. 1000.] Mpc/h; active 8x8x1 chunks of 256 (+32) at chunk offset (0,0,0); long-range source on 32 windows of 320^3
+[build] prior domain (2048, 2048, 512) cells = [4000. 4000. 1000.] Mpc/h; active 8x8x1 chunks of 256 (+32) at chunk offset (0,0,0); long-range source on 32 windows of 320^3
+[build] prior domain (2048, 2048, 512) cells = [4000. 4000. 1000.] Mpc/h; active 8x8x1 chunks of 256 (+32) at chunk offset (0,0,0); long-range source on 32 windows of 320^3
+[build] device-resident mode: lite (GPU 40 GiB); serial paint levels True, prefix recompute True
+[build] prior domain (2048, 2048, 512) cells = [4000. 4000. 1000.] Mpc/h; active 8x8x1 chunks of 256 (+32) at chunk offset (0,0,0); long-range source on 32 windows of 320^3
+[shard] 4 rank(s); box (2048, 2048, 512) = [4000. 4000. 1000.] Mpc/h; rank 0 owns x [0, 512) + halo 105; 32 chunks per rank; spectrum k_y-slab 512
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py", line 639, in <module>
+    main(int(sys.argv[1]), int(sys.argv[2]), sys.argv[3])
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py", line 145, in main
+    g = onp.asarray(fwd(noise(4242 + i))[0])
+                    ^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py", line 113, in <lambda>
+    fwd = lambda e: Mdl["forward"](jnp.asarray(e))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 570, in forward
+    acc = plc_lc(acc, to0(LP["fwd"](sh(P1), sh(P2), LP["q"], LP["own"])), flc)
+                                    ^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 507, in sh
+    return _sh0(a)
+           ^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 444, in <lambda>
+    sh = lambda a: jax.device_put_sharded([a[i] for i in range(NDEV)], devs)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/api.py", line 2818, in device_put_sharded
+    return tree_map(_device_put_sharded, *shards)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/tree_util.py", line 369, in tree_map
+    return treedef.unflatten(f(*xs) for xs in zip(*all_leaves))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/tree_util.py", line 369, in <genexpr>
+    return treedef.unflatten(f(*xs) for xs in zip(*all_leaves))
+                             ^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/api.py", line 2814, in _device_put_sharded
+    return pxla.batched_device_put(stacked_aval, sharding, ys, list(devices))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/interpreters/pxla.py", line 248, in batched_device_put
+    return xc.batched_device_put(aval, sharding, xs, list(devices), committed,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax.errors.JaxRuntimeError: INVALID_ARGUMENT: device_put expects an array with exactly one shard, got an array with with 4 shards.
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py", line 639, in <module>
+    main(int(sys.argv[1]), int(sys.argv[2]), sys.argv[3])
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py", line 145, in main
+    g = onp.asarray(fwd(noise(4242 + i))[0])
+                    ^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py", line 113, in <lambda>
+    fwd = lambda e: Mdl["forward"](jnp.asarray(e))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 570, in forward
+    acc = plc_lc(acc, to0(LP["fwd"](sh(P1), sh(P2), LP["q"], LP["own"])), flc)
+                                    ^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 507, in sh
+    return _sh0(a)
+           ^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 444, in <lambda>
+    sh = lambda a: jax.device_put_sharded([a[i] for i in range(NDEV)], devs)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/api.py", line 2818, in device_put_sharded
+    return tree_map(_device_put_sharded, *shards)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/tree_util.py", line 369, in tree_map
+    return treedef.unflatten(f(*xs) for xs in zip(*all_leaves))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/tree_util.py", line 369, in <genexpr>
+    return treedef.unflatten(f(*xs) for xs in zip(*all_leaves))
+                             ^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/api.py", line 2814, in _device_put_sharded
+    return pxla.batched_device_put(stacked_aval, sharding, ys, list(devices))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/interpreters/pxla.py", line 248, in batched_device_put
+    return xc.batched_device_put(aval, sharding, xs, list(devices), committed,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax.errors.JaxRuntimeError: INVALID_ARGUMENT: device_put expects an array with exactly one shard, got an array with with 4 shards.
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py", line 639, in <module>
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py", line 639, in <module>
+    main(int(sys.argv[1]), int(sys.argv[2]), sys.argv[3])
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py", line 145, in main
+    g = onp.asarray(fwd(noise(4242 + i))[0])
+                    ^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py", line 113, in <lambda>
+    fwd = lambda e: Mdl["forward"](jnp.asarray(e))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 570, in forward
+    main(int(sys.argv[1]), int(sys.argv[2]), sys.argv[3])
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py", line 145, in main
+    g = onp.asarray(fwd(noise(4242 + i))[0])
+                    ^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py", line 113, in <lambda>
+    acc = plc_lc(acc, to0(LP["fwd"](sh(P1), sh(P2), LP["q"], LP["own"])), flc)
+                                    ^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 507, in sh
+    fwd = lambda e: Mdl["forward"](jnp.asarray(e))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 570, in forward
+    return _sh0(a)
+           ^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 444, in <lambda>
+    acc = plc_lc(acc, to0(LP["fwd"](sh(P1), sh(P2), LP["q"], LP["own"])), flc)
+                                    ^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 507, in sh
+    sh = lambda a: jax.device_put_sharded([a[i] for i in range(NDEV)], devs)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/api.py", line 2818, in device_put_sharded
+    return tree_map(_device_put_sharded, *shards)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/tree_util.py", line 369, in tree_map
+    return _sh0(a)
+           ^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 444, in <lambda>
+    return treedef.unflatten(f(*xs) for xs in zip(*all_leaves))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/tree_util.py", line 369, in <genexpr>
+    return treedef.unflatten(f(*xs) for xs in zip(*all_leaves))
+                             ^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/api.py", line 2814, in _device_put_sharded
+    return pxla.batched_device_put(stacked_aval, sharding, ys, list(devices))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    sh = lambda a: jax.device_put_sharded([a[i] for i in range(NDEV)], devs)
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/interpreters/pxla.py", line 248, in batched_device_put
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/api.py", line 2818, in device_put_sharded
+    return xc.batched_device_put(aval, sharding, xs, list(devices), committed,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax.errors.JaxRuntimeError: INVALID_ARGUMENT: device_put expects an array with exactly one shard, got an array with with 4 shards.
+    return tree_map(_device_put_sharded, *shards)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/tree_util.py", line 369, in tree_map
+    return treedef.unflatten(f(*xs) for xs in zip(*all_leaves))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/tree_util.py", line 369, in <genexpr>
+    return treedef.unflatten(f(*xs) for xs in zip(*all_leaves))
+                             ^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/api.py", line 2814, in _device_put_sharded
+    return pxla.batched_device_put(stacked_aval, sharding, ys, list(devices))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/interpreters/pxla.py", line 248, in batched_device_put
+    return xc.batched_device_put(aval, sharding, xs, list(devices), committed,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax.errors.JaxRuntimeError: INVALID_ARGUMENT: device_put expects an array with exactly one shard, got an array with with 4 shards.
+W0930 07:31:42.838969 1888283 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugproto   job_name: "jax_worker" task_id: 3: UNAVAILABLE: failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.69.40:65204: Failed to connect to remote host: Connection refused
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.69.40:65204: Failed to connect to remote host: Connection refused", grpc_status:14}
+W0930 07:31:42.839226 1792331 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugstr    job_name: "jax_worker" task_id: 2: UNAVAILABLE: failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.69.40:65204: Failed to connect to remote host: Connection refused
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.69.40:65204: Failed to connect to remote host: Connection refused", grpc_status:14}
+W0930 07:31:42.840684  377234 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugstr   job_name: "jax_worker" task_id: 1: UNAVAILABLE: failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.69.40:65204: Failed to connect to remote host: Connection refused
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.69.40:65204: Failed to connect to remote host: Connection refused", grpc_status:14}
+W0930 07:31:42.838163 1816343 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugonly    job_name: "jax_worker": UNAVAILABLE: failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.69.40:65204: Failed to connect to remote host: Connection refused
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.69.40:65204: Failed to connect to remote host: Connection refused"}
+srun: error: nid001537: task 3: Exited with exit code 1
+srun: Terminating StepId=59055796.0
+srun: error: nid001517: task 2: Exited with exit code 1
+srun: error: nid001516: task 1: Exited with exit code 1
+srun: error: nid001513: task 0: Exited with exit code 1
+=== Wed Sep 30 07:31:45 AM PDT 2026 exit 0 ===

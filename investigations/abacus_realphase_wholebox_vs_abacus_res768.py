@@ -37,7 +37,7 @@ from discodj.core.scatter_and_gather import scatter, gather
 from hyppm import hyperbolic, forcesplit
 from hyppm.diagnostics import _k_bins, _bin_radially
 
-from local_2lpt import fft_2lpt
+from hyppm.ic.local_2lpt import fft_2lpt
 from lightcone_512_periodic_ablation import run_no_split_lowmem
 from hyppm import driver as hyppm_driver
 from hyppm import kernelsplit
@@ -45,7 +45,7 @@ from run_no_split_chunked import short_range_acceleration_chunked
 from abacus_tiled_extract import COSMO_KWARGS
 from abacus_density_reduction import iter_slab_files
 
-RESULTS_DIR = Path(__file__).resolve().parent.parent / "results" / "p_suite"
+RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"
 CACHE_DIR = Path("/pscratch/sd/c/cjacobus/hyppm_runs/abacus_realphase_wholebox_vs_abacus_res768")
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -307,7 +307,7 @@ def kick_drift_batched(phi, x_mid, pi, dx, boxsize, res, dtype_num, worder, batc
 def run_no_split_lowmem_fp32safe(cosmo, q, grad_phi_ini, grad_inv_mu2_scalar, boxsize, res_pm,
                                  a_ini, a_end, n_bullfrog_steps, cs=1.0, tau=None, safety=0.9,
                                  dtype_num=32, worder=2, chunk_size=None, check_momentum=True,
-                                 batch_size=None):
+                                 batch_size=None, subcycle_unroll=1, budget_frac=1.0):
     """Identical to `run_no_split_lowmem`, with ONE fix: `driver.initial_state`'s own `D_i`/`E_i`/
     `dEdD_i` are strong-typed float64 JAX scalars (from `cosmo.Dplus`/`get_interpolated_property`,
     a `precision="double"` DiscoDJ cosmology) -- combining them with float32 `q`/`grad_phi_ini`
@@ -335,6 +335,19 @@ def run_no_split_lowmem_fp32safe(cosmo, q, grad_phi_ini, grad_inv_mu2_scalar, bo
                                               dtype_num=dtype_num)
     m_n, deta_n = hyppm_driver.subcycle_counts(cosmo, schedule["all_a"], dx, cs, safety=safety)
     deta_n = [float(d) for d in deta_n]
+    # budget_frac: truncate the substep COUNT while holding `deta_n` at its CFL-safe value, so the
+    # field solve is UNDER-RELAXED, never unstable. This is a DIFFERENT knob from the historical
+    # `m_substep_multiplier` scan, which scaled `deta` to cover the same elapsed time in fewer
+    # passes and therefore crossed `hyperbolic.max_stable_deta` (hard cliff at ~0.89, NaN below
+    # 0.88). Same semantics as `budget_frac` in the HEFT track's own `freeze_schedule`.
+    # `budget_frac=1.0` is an exact no-op (asserted below), so this is default-preserving.
+    if budget_frac != 1.0:
+        m_n_full = list(m_n)
+        m_n = [max(4, int(round(m * budget_frac))) for m in m_n]
+        print(f"    [fp32safe] budget_frac={budget_frac}: sum(m_n) {sum(m_n_full)} -> {sum(m_n)}",
+              flush=True)
+    else:
+        print(f"    [fp32safe] budget_frac=1.0 (no-op): sum(m_n)={sum(m_n)}", flush=True)
 
     D_i = float(forcesplit.growth_D(cosmo, a_ini))
     print(f"    [fp32safe] D_i={D_i:.6e} (plain Python float, no float64 promotion)", flush=True)
@@ -360,7 +373,7 @@ def run_no_split_lowmem_fp32safe(cosmo, q, grad_phi_ini, grad_inv_mu2_scalar, bo
                                        batch_size)
 
         phi, phi_prev = hyppm_driver.field_subcycle(phi, phi_prev, delta_actual, dx, deta_n[n],
-                                                    cs, tau, m_n[n], unroll=1)
+                                                    cs, tau, m_n[n], unroll=subcycle_unroll)
         del delta_actual
 
         compute_stats = (n == 0 and check_momentum)

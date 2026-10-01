@@ -1,0 +1,131 @@
+{
+ "config": {
+  "res": 256,
+  "boxsize": 1000.0,
+  "n_s": 8.0,
+  "dtype": 64,
+  "n_particles": 16777216,
+  "chunk": 4000000,
+  "n_bullfrog": 8,
+  "m_n_total": 4307
+ },
+ "stages": [
+  {
+   "stage": "S1 irfftn(s_hat)  [state var]",
+   "fwd_s": 0.0018620491027832031,
+   "grad_s": 0.022033214569091797,
+   "peak_gib": 0.0,
+   "grad_peak_gib": 0.125,
+   "compile_s": 0.12171316146850586,
+   "note": ""
+  },
+  {
+   "stage": "S2 fft_2lpt_psi1  [4 FFT]",
+   "fwd_s": 0.007390499114990234,
+   "grad_s": 0.029599905014038086,
+   "peak_gib": 0.5019531473517418,
+   "grad_peak_gib": 0.6279390081763268,
+   "compile_s": 0.3805525302886963,
+   "note": ""
+  },
+  {
+   "stage": "S2'fft_2lpt full  [+psi_2_ex]",
+   "fwd_s": 0.018457889556884766,
+   "grad_s": 0.01126861572265625,
+   "peak_gib": 0.5019531473517418,
+   "grad_peak_gib": 0.6279390081763268,
+   "compile_s": 0.5030126571655273,
+   "note": ""
+  },
+  {
+   "stage": "S3 build_operators_jax [9 FFT]",
+   "fwd_s": 0.01816558837890625,
+   "grad_s": 0.0378572940826416,
+   "peak_gib": 1.131836473941803,
+   "grad_peak_gib": 2.4568541944026947,
+   "compile_s": 0.7363357543945312,
+   "note": ""
+  },
+  {
+   "stage": "S4a scatter (1x, TSC)",
+   "fwd_s": 0.016583919525146484,
+   "grad_s": 1.8980991840362549,
+   "peak_gib": 0.4687500149011612,
+   "grad_peak_gib": 36.84375097602606,
+   "compile_s": 0.29935455322265625,
+   "note": ""
+  },
+  {
+   "stage": "S4b field_subcycle (1 step)",
+   "fwd_s": 0.5056145191192627,
+   "grad_s": 0.8989784717559814,
+   "peak_gib": 0.3750005066394806,
+   "grad_peak_gib": 0.500001460313797,
+   "compile_s": 1.1085553169250488,
+   "note": ""
+  },
+  {
+   "stage": "S4c short_range_accel (3x gather)",
+   "fwd_s": 0.186248779296875,
+   "grad_s": 0.25006699562072754,
+   "peak_gib": 8.43750074505806,
+   "grad_peak_gib": 9.437500737607479,
+   "compile_s": 0.9031503200531006,
+   "note": ""
+  },
+  {
+   "stage": "S4d fft_poisson_solve (warm start)",
+   "fwd_s": 0.01873612403869629,
+   "grad_s": 0.006748199462890625,
+   "peak_gib": 0.125977523624897,
+   "grad_peak_gib": 0.5,
+   "compile_s": 0.20945978164672852,
+   "note": ""
+  },
+  {
+   "stage": "S4 dynamics, all 8 BullFrog steps",
+   "fwd_s": 4.101449489593506,
+   "grad_s": null,
+   "peak_gib": 21.421888180077076,
+   "grad_peak_gib": null,
+   "compile_s": 12.998070240020752,
+   "note": "gradient failed: JaxRuntimeError: RESOURCE_EXHAUSTED: Failed to allocate request for 136.69GiB (146767113792B) on device ordinal 0"
+  },
+  {
+   "stage": "S5 sigma_v + RSD shift",
+   "fwd_s": 0.014122247695922852,
+   "grad_s": 0.0020821094512939453,
+   "peak_gib": 1.4901161193847656e-08,
+   "grad_peak_gib": 0.125,
+   "compile_s": 20.182653665542603,
+   "note": ""
+  },
+  {
+   "stage": "S6a deposit_plain (1 scatter)",
+   "fwd_s": 0.007893085479736328,
+   "grad_s": null,
+   "peak_gib": 0.4687500149011612,
+   "grad_peak_gib": null,
+   "compile_s": 0.1809999942779541,
+   "note": "gradient failed: JaxRuntimeError: RESOURCE_EXHAUSTED: Failed to allocate request for 46.41GiB (49828332568B) on device ordinal 0"
+  },
+  {
+   "stage": "S6 deposit svd5m (chunk 4M)",
+   "fwd_s": 0.24119830131530762,
+   "grad_s": 0.5437982082366943,
+   "peak_gib": 3.766554743051529,
+   "grad_peak_gib": 10.636891275644302,
+   "compile_s": 8.868406057357788,
+   "note": ""
+  },
+  {
+   "stage": "S7 likelihood rfftn + taper",
+   "fwd_s": 0.006110668182373047,
+   "grad_s": 0.004514217376708984,
+   "peak_gib": 0.1259765625,
+   "grad_peak_gib": 0.5,
+   "compile_s": 0.14885902404785156,
+   "note": ""
+  }
+ ]
+}

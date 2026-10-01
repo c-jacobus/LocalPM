@@ -1,0 +1,68 @@
+{
+  "summary": [
+    {
+      "res_pm": 256,
+      "baseline_max_abs_P_ratio_minus1_k_le_0.1": 0.08380135365747776,
+      "stencil_max_abs_P_ratio_minus1_k_le_0.1": 0.04457742212771876,
+      "pct_improvement_k_le_0.1": 46.80584479587219,
+      "baseline_max_abs_P_ratio_minus1_k_le_0.3": 0.4345491618287124,
+      "stencil_max_abs_P_ratio_minus1_k_le_0.3": 0.2510559279335347,
+      "pct_improvement_k_le_0.3": 42.22611617129428,
+      "baseline_max_abs_P_ratio_minus1_k_le_0.5": 0.6454662359909431,
+      "stencil_max_abs_P_ratio_minus1_k_le_0.5": 0.41653367756903104,
+      "pct_improvement_k_le_0.5": 35.467782148270935,
+      "baseline_max_abs_P_ratio_minus1_k_le_1.0": 0.8335815064069335,
+      "stencil_max_abs_P_ratio_minus1_k_le_1.0": 0.6345950361049049,
+      "pct_improvement_k_le_1.0": 23.871267389284963
+    },
+    {
+      "res_pm": 512,
+      "baseline_max_abs_P_ratio_minus1_k_le_0.1": 0.01877022517039595,
+      "stencil_max_abs_P_ratio_minus1_k_le_0.1": 0.013243142673666886,
+      "pct_improvement_k_le_0.1": 29.446010618169222,
+      "baseline_max_abs_P_ratio_minus1_k_le_0.3": 0.09548386492570471,
+      "stencil_max_abs_P_ratio_minus1_k_le_0.3": 0.05521384505706395,
+      "pct_improvement_k_le_0.3": 42.1746856392696,
+      "baseline_max_abs_P_ratio_minus1_k_le_0.5": 0.1856646211218882,
+      "stencil_max_abs_P_ratio_minus1_k_le_0.5": 0.10989807966396536,
+      "pct_improvement_k_le_0.5": 40.808281620967705,
+      "baseline_max_abs_P_ratio_minus1_k_le_1.0": 0.40952742755889837,
+      "stencil_max_abs_P_ratio_minus1_k_le_1.0": 0.27753069545428743,
+      "pct_improvement_k_le_1.0": 32.23147540847606
+    },
+    {
+      "res_pm": 768,
+      "baseline_max_abs_P_ratio_minus1_k_le_0.1": 0.009503675675497814,
+      "stencil_max_abs_P_ratio_minus1_k_le_0.1": 0.009505529218549968,
+      "pct_improvement_k_le_0.1": -0.019503433360354164,
+      "baseline_max_abs_P_ratio_minus1_k_le_0.3": 0.04330118165957342,
+      "stencil_max_abs_P_ratio_minus1_k_le_0.3": 0.03599622696107985,
+      "pct_improvement_k_le_0.3": 16.87010473738082,
+      "baseline_max_abs_P_ratio_minus1_k_le_0.5": 0.09697332230652744,
+      "stencil_max_abs_P_ratio_minus1_k_le_0.5": 0.08143504232139598,
+      "pct_improvement_k_le_0.5": 16.023252184776965,
+      "baseline_max_abs_P_ratio_minus1_k_le_1.0": 0.24054198746248434,
+      "stencil_max_abs_P_ratio_minus1_k_le_1.0": 0.19405897933459926,
+      "pct_improvement_k_le_1.0": 19.32428039621761
+    },
+    {
+      "res_pm": 1024,
+      "baseline_max_abs_P_ratio_minus1_k_le_0.1": 0.010822243222132544,
+      "stencil_max_abs_P_ratio_minus1_k_le_0.1": 0.010824398460180573,
+      "pct_improvement_k_le_0.1": -0.019914891984886694,
+      "baseline_max_abs_P_ratio_minus1_k_le_0.3": 0.017270261668526188,
+      "stencil_max_abs_P_ratio_minus1_k_le_0.3": 0.01561508038056214,
+      "pct_improvement_k_le_0.3": 9.583996581710723,
+      "baseline_max_abs_P_ratio_minus1_k_le_0.5": 0.041110251941196996,
+      "stencil_max_abs_P_ratio_minus1_k_le_0.5": 0.03741803978672498,
+      "pct_improvement_k_le_0.5": 8.981244288537225,
+      "baseline_max_abs_P_ratio_minus1_k_le_1.0": 0.13241966019762363,
+      "stencil_max_abs_P_ratio_minus1_k_le_1.0": 0.11712398180662109,
+      "pct_improvement_k_le_1.0": 11.550911978006296
+    }
+  ],
+  "res_particle": 512,
+  "boxsize": 1000.0,
+  "k_nyquist": 1.6084954386379742,
+  "stencil_config": "w=4, eps_soft=0.3*dx_mesh, resolution-matched calibration"
+}

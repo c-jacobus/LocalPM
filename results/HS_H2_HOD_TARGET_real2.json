@@ -1,0 +1,15 @@
+{
+  "n_bar": 0.000299822,
+  "n_cen": 208528,
+  "n_sat": 91294,
+  "f_sat": 0.30449399977319874,
+  "n_halo": 265783,
+  "M_min_above_floor": true,
+  "field_std": 12.296419912745927,
+  "note": "input HOD parameters are in HS_H2_SEALED_TRUTH_*.json and must not be read by the fit",
+  "meta": {
+    "seed": 2,
+    "nbar_target": 0.0003,
+    "wall_seconds": 14.298708438873291
+  }
+}

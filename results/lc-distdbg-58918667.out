@@ -1,0 +1,30 @@
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 567, in <module>
+    {"check": check, "smoke": smoke}[sys.argv[1]](int(sys.argv[2]), int(sys.argv[3]))
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 529, in check
+    Mdl = build(C, B)
+          ^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 303, in build
+    assert len(chunks) % NDEV == 0 and jax.local_device_count() >= NDEV
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 567, in <module>
+    {"check": check, "smoke": smoke}[sys.argv[1]](int(sys.argv[2]), int(sys.argv[3]))
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 529, in check
+    Mdl = build(C, B)
+          ^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 303, in build
+    assert len(chunks) % NDEV == 0 and jax.local_device_count() >= NDEV
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+W0926 14:58:31.635841 1145990 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugonly    job_name: "jax_worker": CANCELLED: CANCELLED
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_message:"CANCELLED", grpc_status:1} [type.googleapis.com/tensorflow.DerivedStatus='']
+W0926 14:58:31.639263  846156 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugstr  job_name: "jax_worker" task_id: 1: UNAVAILABLE: failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.66.137:63243: Failed to connect to remote host: Connection refused
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.66.137:63243: Failed to connect to remote host: Connection refused", grpc_status:14}
+srun: error: nid003256: task 0: Exited with exit code 1
+srun: Terminating StepId=58918667.0
+srun: error: nid003396: task 1: Exited with exit code 1
+=== Sat Sep 26 02:58:34 PM PDT 2026 exit 0 ===

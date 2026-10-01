@@ -1,0 +1,19 @@
+{
+ "config": {
+  "res": 512,
+  "box": 1000.0,
+  "n_p": 8,
+  "dtype": 64,
+  "chunk": 2000000,
+  "ckpt": true,
+  "n_particles": 134217728,
+  "substeps": 8614
+ },
+ "forward": {
+  "fail": "RESOURCE_EXHAUSTED: Failed to allocate request for 47.36GiB (50850869592B) on device ordinal 0"
+ },
+ "gradient": {
+  "fail": "RESOURCE_EXHAUSTED: Failed to allocate request for 172.88GiB (185627903688B) on device ordinal 0"
+ },
+ "total_s": 54.323378562927246
+}

@@ -1,0 +1,58 @@
+{
+ "suite": "Q_paint_chunked",
+ "n_gates": 8,
+ "n_pass": 8,
+ "all_pass": true,
+ "gates": {
+  "Q1_chunk_invariance_forward": {
+   "pass": true,
+   "worst_rel": 3.017168188616121e-16,
+   "worst_chunk": 1024.0,
+   "n_particles": 65537.0
+  },
+  "Q2_chunk_invariance_gradient": {
+   "pass": true,
+   "worst_grad_pos": 0.0,
+   "worst_grad_weight": 4.28250654477194e-16
+  },
+  "Q3_chunk_invariance_end_to_end": {
+   "pass": true,
+   "worst_rel": 3.7484134193704775e-16,
+   "mass_drift": 0.0
+  },
+  "Q4_order_restriction_enforced": {
+   "pass": true,
+   "n_refused": 4.0,
+   "n_tested": 4.0,
+   "tsc_accepted": 1.0
+  },
+  "Q5_memory_ceiling": {
+   "pass": true,
+   "peak_full_gib": 0.7376077622175217,
+   "peak_half_gib": 0.3805232271552086,
+   "peak_quarter_gib": 0.13744954764842987,
+   "ratio_half": 0.5158883171337773,
+   "ratio_quarter": 0.18634503958473228,
+   "bytes_per_particle": 396.000152,
+   "n_max_at_30gib": 81344046.35279028
+  },
+  "Q6_force_solve_untouched": {
+   "pass": true,
+   "step_drift": 0.0,
+   "laplacian_drift": 0.0,
+   "cfl_drift": 0.0
+  },
+  "Q7_custom_vjp_agrees": {
+   "pass": true,
+   "fwd": 4.88493897204515e-16,
+   "grad_pos": 3.437297618023793e-16,
+   "grad_weight": 4.81767996417984e-16
+  },
+  "Q8_custom_vjp_vs_discodj": {
+   "pass": true,
+   "fwd": 1.5444230849617922e-14,
+   "grad_pos": 8.059967501849317e-10,
+   "grad_weight": 5.795845317884373e-15
+  }
+ }
+}

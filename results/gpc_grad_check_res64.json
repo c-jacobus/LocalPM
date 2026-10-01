@@ -1,0 +1,14 @@
+{
+ "res": 64,
+ "loss": [
+  -0.029098644852638245,
+  -0.02909865789115429
+ ],
+ "cos_rev_vs_autodiff": 1.0,
+ "rel_rev_vs_autodiff": 3.020134045073064e-06,
+ "directional_fd": -0.07465891540050507,
+ "directional_adjoint": -0.0747455433011055,
+ "fd_rel": 0.001160315551541582,
+ "reconstruction_max_dx": 0.0002460479736328125,
+ "reconstruction_max_dpi": 0.00714874267578125
+}

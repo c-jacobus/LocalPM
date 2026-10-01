@@ -1,0 +1,16 @@
+{
+ "baseline_20pole": {
+  "poles": 20,
+  "seconds_per_field": 50.587633087998256
+ },
+ "band_ks0.03_ppd5": {
+  "poles": 13,
+  "seconds_per_field": 38.37635467900691
+ },
+ "ir_12gpc_h15.6": {
+  "grid": 768,
+  "fft_pair_two_fields_s": 0.05856736750138225,
+  "restrict_1level_768_s": 0.02689924999140203,
+  "prolong_1level_to_768_s": 0.05861049200029811
+ }
+}

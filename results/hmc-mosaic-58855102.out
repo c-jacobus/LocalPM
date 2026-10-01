@@ -1,0 +1,14 @@
+=== Fri Sep 25 11:21:32 PM PDT 2026 starting chunked HMC, 2x2x1 x 500 Mpc/h ===
+kernel: gauss
+mass: taper
+/global/u1/c/cjacobus/LocalPM/investigations/chunk_hmc_mosaic.py:406: DeprecationWarning: jax.device_put_sharded is deprecated; use jax.device_put instead.
+  P1 = jax.device_put_sharded(list(to_parts(p1)), devs)
+  Wiener CR start: response R(k) 4.13e+02 1.18e+02 7.94e+01 2.90e+01 5.66e-01 -7.77e-04 | per-mode S/N 0.01 19.60 5.76 0.42 0.00 0.00
+it 1 acc 1 dH -8.00 U 33604496.0 eps 0.0200 n_acc 1 r +0.89 +0.55 +0.08 +0.00 -0.00 A 0.89 0.95 1.00 1.00 1.00 (1393s)
+it 2 acc 0 dH +25018940.00 U 33604496.0 eps 0.3779 n_acc 1 r +0.89 +0.55 +0.08 +0.00 -0.00 A 0.89 0.95 1.00 1.00 1.00 (2832s)
+it 3 acc 0 dH +18370424.00 U 33604496.0 eps 0.2318 n_acc 1 r +0.89 +0.55 +0.08 +0.00 -0.00 A 0.89 0.95 1.00 1.00 1.00 (4251s)
+it 4 acc 1 dH -44.00 U 33707964.0 eps 0.0353 n_acc 2 r +0.91 +0.71 +0.11 +0.00 +0.00 A 0.97 1.06 0.98 1.00 1.00 (5646s)
+it 5 acc 0 dH +210100.00 U 33707964.0 eps 0.0684 n_acc 2 r +0.91 +0.71 +0.11 +0.00 +0.00 A 0.97 1.06 0.98 1.00 1.00 (7009s)
+[2026-09-26T08:29:29.870] error: *** STEP 58855102.0 ON nid001777 CANCELLED AT 2026-09-26T08:29:29 DUE to SIGNAL Terminated ***
+[2026-09-26T08:29:29.871] error: *** JOB 58855102 ON nid001777 CANCELLED AT 2026-09-26T08:29:29 DUE to SIGNAL Terminated ***
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.

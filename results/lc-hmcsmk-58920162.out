@@ -1,0 +1,25 @@
+[build] prior domain (128, 128, 64) cells = [250. 250. 125.] Mpc/h; active 2x2x1 chunks of 64 (+32) at chunk offset (0,0,0); long-range source on 4 windows of 128^3
+/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py:378: DeprecationWarning: jax.sharding.PmapSharding is deprecated; use jax.sharding.NamedSharding instead.
+  sh = lambda a: jax.device_put(a, jax.sharding.PmapSharding.default(a.shape, 0, devs))   # (4, ...) -> one per GPU
+[lc] R_obs 125 Mpc/h (f_obs 0.7205); gbar(r) at r = 0.1/0.5/0.9 R_obs: 0.360 0.937 0.926  (174s)
+[calib] truth sigma_8 0.8140 (expected 0.8320); lightcone matter in the observed region: sigma 2.409 skew +25.63 max 299
+[lc] whitened response R_h(k) -1.39e+00 2.50e+00 1.14e+00 2.44e-01 -2.82e-03 -4.20e-06 | footprint Fisher 3.74e+00 1.20e+01 2.51e+00 1.15e-01 1.53e-05 3.40e-11 | S/N 0.01 1.53 0.45 0.03 0.00 0.00
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 1174, in <module>
+    run(int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), float(sys.argv[6]),
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 884, in run
+    Fk_fd = fd_fisher(U_and_grad, e, K, irf, taper(onp.eye(len(W2))[0]), out_dir, t0)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 1017, in fd_fisher
+    gp = U_and_grad(e + h * v, W_exact)[1] - (e + h * v)          # likelihood gradient only
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 815, in U_and_grad
+    g, m, cache = Mdl["forward"](e, keep=True)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_hmc_mosaic.py", line 463, in forward
+    assert nmiss == 0, f"{nmiss} particles never crossed the light shell"
+           ^^^^^^^^^^
+AssertionError: 8388608 particles never crossed the light shell
+srun: error: nid001308: task 0: Exited with exit code 1
+srun: Terminating StepId=58920162.0
+=== Sat Sep 26 03:40:40 PM PDT 2026 exit 0 ===

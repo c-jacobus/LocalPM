@@ -1,0 +1,43 @@
+[dist] rank 0/2: 4 local / 8 global devices
+[dist] rank 1/2: 4 local / 8 global devices
+[build] prior domain (256, 256, 64) cells = [500. 500. 125.] Mpc/h; active 4x4x1 chunks of 64 (+32) at chunk offset (0,0,0); long-range source on 8 windows of 128^3
+[build] prior domain (256, 256, 64) cells = [500. 500. 125.] Mpc/h; active 4x4x1 chunks of 64 (+32) at chunk offset (0,0,0); long-range source on 8 windows of 128^3
+[build] prior domain (256, 256, 64) cells = [500. 500. 125.] Mpc/h; active 4x4x1 chunks of 64 (+32) at chunk offset (0,0,0); long-range source on 8 windows of 128^3
+[build] prior domain (256, 256, 64) cells = [500. 500. 125.] Mpc/h; active 4x4x1 chunks of 64 (+32) at chunk offset (0,0,0); long-range source on 8 windows of 128^3
+[rank 0/2] slab x [0, 128): galaxy 1.26e-05  matter 8.89e-06  gradient 2.36e-05  delta_L 0.00e+00  (max |diff| / max |global|)
+[rank 1/2] slab x [128, 256): galaxy 1.12e-05  matter 7.88e-06  gradient 2.93e-05  delta_L 0.00e+00  (max |diff| / max |global|)
+W0928 17:08:32.784624  328951 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugproto  job_name: "jax_worker": CANCELLED: CANCELLED
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_message:"CANCELLED", grpc_status:1} [type.googleapis.com/tensorflow.DerivedStatus='']
+W0928 17:08:32.797752 2149955 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugonly   job_name: "jax_worker" task_id: 1: UNAVAILABLE: failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.64.181:62586: Failed to connect to remote host: Connection refused
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.64.181:62586: Failed to connect to remote host: Connection refused", grpc_status:14}
+[dist] rank 0/2: 4 local / 8 global devices
+[dist] rank 1/2: 4 local / 8 global devices
+[build] prior domain (256, 256, 64) cells = [500. 500. 125.] Mpc/h; active 4x4x1 chunks of 64 (+32) at chunk offset (0,0,0); long-range source on 8 windows of 128^3
+[shard] 2 rank(s); box (256, 256, 64) = [500. 500. 125.] Mpc/h; rank 0 owns x [0, 128) + halo 105; 8 chunks per rank; spectrum k_y-slab 128
+[build] prior domain (256, 256, 64) cells = [500. 500. 125.] Mpc/h; active 4x4x1 chunks of 64 (+32) at chunk offset (0,0,0); long-range source on 8 windows of 128^3
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py", line 364, in <module>
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py", line 364, in <module>
+    main(int(sys.argv[1]), int(sys.argv[2]), sys.argv[3])
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py", line 89, in main
+    main(int(sys.argv[1]), int(sys.argv[2]), sys.argv[3])
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py", line 89, in main
+    f_obs = float(ar(mask.sum())) / N
+            ^^^^^^^^^^^^^^^^^^^^^
+TypeError: only 0-dimensional arrays can be converted to Python scalars
+    f_obs = float(ar(mask.sum())) / N
+            ^^^^^^^^^^^^^^^^^^^^^
+TypeError: only 0-dimensional arrays can be converted to Python scalars
+W0928 17:09:20.226135  335480 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugproto   job_name: "jax_worker": CANCELLED: CANCELLED
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_status:1, grpc_message:"CANCELLED"} [type.googleapis.com/tensorflow.DerivedStatus='']
+W0928 17:09:20.226329 2156173 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugproto   job_name: "jax_worker" task_id: 1: CANCELLED: CANCELLED
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_message:"CANCELLED", grpc_status:1} [type.googleapis.com/tensorflow.DerivedStatus='']
+srun: error: nid001904: task 0: Exited with exit code 1
+srun: Terminating StepId=59044986.1
+srun: error: nid001905: task 1: Exited with exit code 1
+=== Mon Sep 28 05:09:21 PM PDT 2026 exit 0 ===

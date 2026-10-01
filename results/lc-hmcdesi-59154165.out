@@ -1,0 +1,29 @@
+=== Thu Oct  1 05:43:43 AM PDT 2026 HMC chunk of lchmc_desi_slab on nid008252 ===
+[build] prior domain (1024, 1024, 128) cells = [2000. 2000.  250.] Mpc/h; active 8x8x1 chunks of 128 (+32) at chunk offset (0,0,0); long-range source on 64 windows of 192^3
+[build] device-resident mode: full (GPU 80 GiB); serial paint levels True, prefix recompute True
+[shard] 1 rank(s); box (1024, 1024, 128) = [2000. 2000.  250.] Mpc/h; rank 0 owns x [0, 1024) + halo 105; 64 chunks per rank; spectrum k_y-slab 1024
+[lc] R_obs 1000 Mpc/h (f_obs 0.5399); gbar(r) at 0.1/0.5/0.9 R_obs: 1.056 1.002 0.871  (217s)
+[calib] truth sigma_8 0.8332 (expected 0.8339); lightcone matter in the observed region: sigma 1.958 skew +22.92 max 429
+[lc] whitened response R_h(k) 6.45e+01 2.65e+00 2.10e+00 9.98e-01 6.61e-02 1.95e-05 | S/N 0.27 0.16 0.53 0.36 0.00 0.00  (275s)
+[fisher] dropped 1 non-positive shell(s); interpolated from the positive ones
+[setup] cached to /pscratch/sd/c/cjacobus/hyppm_runs/lightcone_map_sharded_lchmc_desi_slab/setup_r0.npz  (326s)
+[anneal] tblur: k_max 0.050 -> 0.402 (25 stops, 60%) -> 0.4 (24 stops); freeze cap 0.4; mass 1 + F_start
+    obs r +0.83 +0.81 +0.67 +0.50 +0.30 +0.15 +0.07 +0.03 +0.02 +0.02 | A 0.71 0.77 0.63 0.48 0.28 0.15 0.06 0.03 0.02 0.01   (observed region, shells 0.025 0.058 0.093 0.133 0.180 0.250 0.305 0.400 0.500 0.600 0.701)
+    real r +0.59 +0.61 +0.42 +0.24 +0.08 +0.02 +0.00 +0.00 +0.00 +0.00 | A 0.97 1.03 1.01 1.01 1.00 1.00 1.00 1.00 1.00 1.00 | kurt +0.01 | A outside 0.94 1.01 1.00 1.01 1.00 1.00 1.00 1.00 1.00 1.00
+[anneal] start: stop k_max 0.050 U 19027.2 r +0.56 +0.49 +0.23 +0.02 -0.00 (534s)
+[hmc] resumed at trajectory 2 (1 accepted)
+[hmc] start: L 20, 300 trajectories, warm-up to 50 accepts, eps 0.0400, U 67161674.3  (625s)
+    real r +0.67 +0.60 +0.37 +0.20 +0.06 +0.02 +0.00 +0.00 +0.00 +0.00 | A 0.89 0.98 1.00 1.01 1.00 1.00 0.99 1.00 1.00 1.00 | kurt +0.01 | A outside 0.95 1.01 1.01 1.01 1.00 1.00 1.00 1.00 1.00 1.00
+traj 2 a 1.00 A dH -15.1 eps 0.0400 n_acc 2 w0 0.000 U 67145839.5 (1609s, total 2234s)
+    real r +0.67 +0.60 +0.37 +0.20 +0.06 +0.02 +0.00 +0.00 +0.00 +0.00 | A 0.89 0.98 1.00 1.01 1.00 1.00 0.99 1.00 1.00 1.00 | kurt +0.01 | A outside 0.95 1.01 1.01 1.01 1.00 1.00 1.00 1.00 1.00 1.00
+traj 3 a 0.00 - dH +60.8 eps 0.0682 n_acc 2 w0 0.000 U 67154604.7 (1667s, total 3902s)
+    real r +0.67 +0.60 +0.37 +0.19 +0.06 +0.02 +0.00 +0.00 +0.00 +0.00 | A 0.88 0.98 1.00 1.01 1.00 1.00 0.99 1.00 1.00 1.00 | kurt +0.01 | A outside 0.95 1.01 1.01 1.01 1.00 1.00 1.00 1.00 1.00 1.00
+traj 4 a 1.00 A dH -0.0834 eps 0.0072 n_acc 3 w0 0.000 U 67151884.6 (1575s, total 5479s)
+    real r +0.68 +0.60 +0.38 +0.19 +0.06 +0.02 +0.00 +0.00 +0.00 -0.00 | A 0.88 0.97 0.99 1.01 0.99 1.00 0.99 1.00 1.00 1.00 | kurt +0.01 | A outside 0.94 1.01 1.01 1.01 1.00 1.00 1.00 1.00 1.00 1.00
+traj 5 a 1.00 A dH -0.193 eps 0.0121 n_acc 4 w0 0.000 U 67159037.7 (1645s, total 7125s)
+    real r +0.70 +0.62 +0.39 +0.20 +0.06 +0.01 +0.01 +0.00 +0.00 +0.00 | A 0.87 0.96 0.97 0.99 0.99 0.99 0.99 1.00 1.00 1.00 | kurt +0.01 | A outside 0.95 1.00 1.01 1.01 1.00 1.00 1.00 1.00 1.00 1.00
+traj 6 a 1.00 A dH -0.735 eps 0.0217 n_acc 5 w0 0.000 U 67169047.0 (1648s, total 8778s)
+    real r +0.75 +0.66 +0.45 +0.22 +0.06 +0.01 +0.00 -0.00 +0.00 +0.00 | A 0.85 0.93 0.94 0.96 0.98 0.99 0.99 1.00 1.00 1.00 | kurt +0.01 | A outside 0.96 0.99 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+traj 7 a 1.00 A dH -2.25 eps 0.0400 n_acc 6 w0 0.000 U 67179517.6 (1657s, total 10436s)
+[hmc] stopping for the wall clock after trajectory 7
+=== Thu Oct  1 08:37:57 AM PDT 2026 exit 0 ===

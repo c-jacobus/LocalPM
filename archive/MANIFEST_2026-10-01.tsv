@@ -1,0 +1,883 @@
+# source	destination	reason   (cleanup 2026-10-01; full pre-cleanup backup: /pscratch/sd/c/cjacobus/hyppm_backups/LocalPM_pre_cleanup_2026-10-01.tar.gz)
+investigations/a1_hc3_adaptive_output.py	archive/investigations/a1_hc3_adaptive_output.py	pass1: closed/superseded line
+investigations/a4_velocity_dispersion.py	archive/investigations/a4_velocity_dispersion.py	pass1: closed/superseded line
+investigations/adaptive_deposit.py	archive/investigations/adaptive_deposit.py	pass1: closed/superseded line
+investigations/adhesion.py	archive/investigations/adhesion.py	pass1: closed/superseded line
+investigations/barrier_scan_production.py	archive/investigations/barrier_scan_production.py	pass1: closed/superseded line
+investigations/barrier_two_basins.py	archive/investigations/barrier_two_basins.py	pass1: closed/superseded line
+investigations/buffer_lagrangian_ownership_test.py	archive/investigations/buffer_lagrangian_ownership_test.py	pass1: closed/superseded line
+investigations/cfl_chaos_check.py	archive/investigations/cfl_chaos_check.py	pass1: closed/superseded line
+investigations/cfl_chaos_compare.py	archive/investigations/cfl_chaos_compare.py	pass1: closed/superseded line
+investigations/chunk_grad_lowk.py	archive/investigations/chunk_grad_lowk.py	pass1: closed/superseded line
+investigations/chunk_grad_memory_probe.py	archive/investigations/chunk_grad_memory_probe.py	pass1: closed/superseded line
+investigations/chunk_infer_anneal.py	archive/investigations/chunk_infer_anneal.py	pass1: closed/superseded line
+investigations/chunk_infer_anneal_render.py	archive/investigations/chunk_infer_anneal_render.py	pass1: closed/superseded line
+investigations/chunk_infer_galaxy_movie.py	archive/investigations/chunk_infer_galaxy_movie.py	pass1: closed/superseded line
+investigations/chunk_infer_galaxy_render.py	archive/investigations/chunk_infer_galaxy_render.py	pass1: closed/superseded line
+investigations/chunk_infer_globalpsi.py	archive/investigations/chunk_infer_globalpsi.py	pass1: closed/superseded line
+investigations/chunk_infer_openbc_anneal.py	archive/investigations/chunk_infer_openbc_anneal.py	pass1: closed/superseded line
+investigations/chunk_infer_openbc_smooth.py	archive/investigations/chunk_infer_openbc_smooth.py	pass1: closed/superseded line
+investigations/chunk_infer_parallel.py	archive/investigations/chunk_infer_parallel.py	pass1: closed/superseded line
+investigations/chunk_size_sweep.py	archive/investigations/chunk_size_sweep.py	pass1: closed/superseded line
+investigations/compare_grouped_vs_single_memory.py	archive/investigations/compare_grouped_vs_single_memory.py	pass1: closed/superseded line
+investigations/debug_extract_cube.py	archive/investigations/debug_extract_cube.py	pass1: closed/superseded line
+investigations/debug_gate_c.py	archive/investigations/debug_gate_c.py	pass1: closed/superseded line
+investigations/debug_gate_d.py	archive/investigations/debug_gate_d.py	pass1: closed/superseded line
+investigations/debug_granular.py	archive/investigations/debug_granular.py	pass1: closed/superseded line
+investigations/debug_ic_comparison.py	archive/investigations/debug_ic_comparison.py	pass1: closed/superseded line
+investigations/debug_jax_native_fix.py	archive/investigations/debug_jax_native_fix.py	pass1: closed/superseded line
+investigations/debug_promotion_mismatch.py	archive/investigations/debug_promotion_mismatch.py	pass1: closed/superseded line
+investigations/debug_real_fn_toy_grid.py	archive/investigations/debug_real_fn_toy_grid.py	pass1: closed/superseded line
+investigations/debug_reshape_isolated.py	archive/investigations/debug_reshape_isolated.py	pass1: closed/superseded line
+investigations/debug_toy_extract.py	archive/investigations/debug_toy_extract.py	pass1: closed/superseded line
+investigations/diagnose_hmc_check_f_decompose.py	archive/investigations/diagnose_hmc_check_f_decompose.py	pass1: closed/superseded line
+investigations/diagnose_hmc_cold_start_fixed.py	archive/investigations/diagnose_hmc_cold_start_fixed.py	pass1: closed/superseded line
+investigations/diagnose_hmc_critique_checks.py	archive/investigations/diagnose_hmc_critique_checks.py	pass1: closed/superseded line
+investigations/diagnose_hmc_gradient.py	archive/investigations/diagnose_hmc_gradient.py	pass1: closed/superseded line
+investigations/diagnose_hmc_near_truth.py	archive/investigations/diagnose_hmc_near_truth.py	pass1: closed/superseded line
+investigations/diagnose_hmc_near_truth2.py	archive/investigations/diagnose_hmc_near_truth2.py	pass1: closed/superseded line
+investigations/eps_soft_lh_cosmology_check.py	archive/investigations/eps_soft_lh_cosmology_check.py	pass1: closed/superseded line
+investigations/estimator_two_deliverables.py	archive/investigations/estimator_two_deliverables.py	pass1: closed/superseded line
+investigations/eta_rep_sweep.py	archive/investigations/eta_rep_sweep.py	pass1: closed/superseded line
+investigations/g6_2lpt_variable.py	archive/investigations/g6_2lpt_variable.py	pass1: closed/superseded line
+investigations/g6_np_sweep.py	archive/investigations/g6_np_sweep.py	pass1: closed/superseded line
+investigations/gated_stencil.py	archive/investigations/gated_stencil.py	pass1: closed/superseded line
+investigations/halo_arm_pk_compare.py	archive/investigations/halo_arm_pk_compare.py	pass1: closed/superseded line
+investigations/halo_arm_pk_compare_maps.py	archive/investigations/halo_arm_pk_compare_maps.py	pass1: closed/superseded line
+investigations/halo_collapse_gates.py	archive/investigations/halo_collapse_gates.py	pass1: closed/superseded line
+investigations/halo_model_positions_run.py	archive/investigations/halo_model_positions_run.py	pass1: closed/superseded line
+investigations/hc1_id_lagrangian_check.py	archive/investigations/hc1_id_lagrangian_check.py	pass1: closed/superseded line
+investigations/hc2_roc_run.py	archive/investigations/hc2_roc_run.py	pass1: closed/superseded line
+investigations/heft_h0_closure.py	archive/investigations/heft_h0_closure.py	pass1: closed/superseded line
+investigations/heft_h0_gates.py	archive/investigations/heft_h0_gates.py	pass1: closed/superseded line
+investigations/heft_h1_com_error.py	archive/investigations/heft_h1_com_error.py	pass1: closed/superseded line
+investigations/heft_h1_error_census.py	archive/investigations/heft_h1_error_census.py	pass1: closed/superseded line
+investigations/heft_h3_Di_diagnostic.py	archive/investigations/heft_h3_Di_diagnostic.py	pass1: closed/superseded line
+investigations/heft_h3_fit.py	archive/investigations/heft_h3_fit.py	pass1: closed/superseded line
+investigations/heft_h3_transfer_grid.py	archive/investigations/heft_h3_transfer_grid.py	pass1: closed/superseded line
+investigations/heft_h4_rsd.py	archive/investigations/heft_h4_rsd.py	pass1: closed/superseded line
+investigations/heft_h4_transfer.py	archive/investigations/heft_h4_transfer.py	pass1: closed/superseded line
+investigations/heft_h6_velocity_budget.py	archive/investigations/heft_h6_velocity_budget.py	pass1: closed/superseded line
+investigations/heft_h7_convergence.py	archive/investigations/heft_h7_convergence.py	pass1: closed/superseded line
+investigations/heft_h7_oracle.py	archive/investigations/heft_h7_oracle.py	pass1: closed/superseded line
+investigations/heft_ladder_rsd_movie.py	archive/investigations/heft_ladder_rsd_movie.py	pass1: closed/superseded line
+investigations/heft_ladder_rsd_render.py	archive/investigations/heft_ladder_rsd_render.py	pass1: closed/superseded line
+investigations/heft_p3_1_b1_systematic.py	archive/investigations/heft_p3_1_b1_systematic.py	pass1: closed/superseded line
+investigations/heft_p3_1_barrier_test.py	archive/investigations/heft_p3_1_barrier_test.py	pass1: closed/superseded line
+investigations/heft_p3_1_basin_interp.py	archive/investigations/heft_p3_1_basin_interp.py	pass1: closed/superseded line
+investigations/heft_p3_1_basin_mass.py	archive/investigations/heft_p3_1_basin_mass.py	pass1: closed/superseded line
+investigations/heft_p3_1_basin_params.py	archive/investigations/heft_p3_1_basin_params.py	pass1: closed/superseded line
+investigations/heft_p3_1_chain_streaming.py	archive/investigations/heft_p3_1_chain_streaming.py	pass1: closed/superseded line
+investigations/heft_p3_1_config_bench.py	archive/investigations/heft_p3_1_config_bench.py	pass1: closed/superseded line
+investigations/heft_p3_1_dense_logdet.py	archive/investigations/heft_p3_1_dense_logdet.py	pass1: closed/superseded line
+investigations/heft_p3_1_flat_direction.py	archive/investigations/heft_p3_1_flat_direction.py	pass1: closed/superseded line
+investigations/heft_p3_1_hmc_realistic.py	archive/investigations/heft_p3_1_hmc_realistic.py	pass1: closed/superseded line
+investigations/heft_p3_1_hmc_typical_set.py	archive/investigations/heft_p3_1_hmc_typical_set.py	pass1: closed/superseded line
+investigations/heft_p3_1_hvp_epsscan.py	archive/investigations/heft_p3_1_hvp_epsscan.py	pass1: closed/superseded line
+investigations/heft_p3_1_j4_compare.py	archive/investigations/heft_p3_1_j4_compare.py	pass1: closed/superseded line
+investigations/heft_p3_1_j5_coverage.py	archive/investigations/heft_p3_1_j5_coverage.py	pass1: closed/superseded line
+investigations/heft_p3_1_j6_recon_basin.py	archive/investigations/heft_p3_1_j6_recon_basin.py	pass1: closed/superseded line
+investigations/heft_p3_1_joint_sampler.py	archive/investigations/heft_p3_1_joint_sampler.py	pass1: closed/superseded line
+investigations/heft_p3_1_kmax_ladder.py	archive/investigations/heft_p3_1_kmax_ladder.py	pass1: closed/superseded line
+investigations/heft_p3_1_line_scan.py	archive/investigations/heft_p3_1_line_scan.py	pass1: closed/superseded line
+investigations/heft_p3_1_lpt_recon.py	archive/investigations/heft_p3_1_lpt_recon.py	pass1: closed/superseded line
+investigations/heft_p3_1_marginalize_b.py	archive/investigations/heft_p3_1_marginalize_b.py	pass1: closed/superseded line
+investigations/heft_p3_1_measure_pnoise.py	archive/investigations/heft_p3_1_measure_pnoise.py	pass1: closed/superseded line
+investigations/heft_p3_1_noise_model.py	archive/investigations/heft_p3_1_noise_model.py	pass1: closed/superseded line
+investigations/heft_p3_1_noiseless_closure.py	archive/investigations/heft_p3_1_noiseless_closure.py	pass1: closed/superseded line
+investigations/heft_p3_1_permode_fisher.py	archive/investigations/heft_p3_1_permode_fisher.py	pass1: closed/superseded line
+investigations/heft_p3_1_phase_mechanism.py	archive/investigations/heft_p3_1_phase_mechanism.py	pass1: closed/superseded line
+investigations/heft_p3_1_pool_arms.py	archive/investigations/heft_p3_1_pool_arms.py	pass1: closed/superseded line
+investigations/heft_p3_1_prior_calib.py	archive/investigations/heft_p3_1_prior_calib.py	pass1: closed/superseded line
+investigations/heft_p3_1_r_decomposition.py	archive/investigations/heft_p3_1_r_decomposition.py	pass1: closed/superseded line
+investigations/heft_p3_1_real_noise.py	archive/investigations/heft_p3_1_real_noise.py	pass1: closed/superseded line
+investigations/heft_p3_1_recon_map.py	archive/investigations/heft_p3_1_recon_map.py	pass1: closed/superseded line
+investigations/heft_p3_1_recon_null.py	archive/investigations/heft_p3_1_recon_null.py	pass1: closed/superseded line
+investigations/heft_p3_1_restricted_map.py	archive/investigations/heft_p3_1_restricted_map.py	pass1: closed/superseded line
+investigations/heft_p3_1_sampler_prior_gate.py	archive/investigations/heft_p3_1_sampler_prior_gate.py	pass1: closed/superseded line
+investigations/heft_p3_1_shrinkage_gate.py	archive/investigations/heft_p3_1_shrinkage_gate.py	pass1: closed/superseded line
+investigations/heft_p3_1_truth_perturb.py	archive/investigations/heft_p3_1_truth_perturb.py	pass1: closed/superseded line
+investigations/heft_p3_1_v5_fisher_precond.py	archive/investigations/heft_p3_1_v5_fisher_precond.py	pass1: closed/superseded line
+investigations/heft_p3_1_v6_shell_fisher_probe.py	archive/investigations/heft_p3_1_v6_shell_fisher_probe.py	pass1: closed/superseded line
+investigations/heft_p3_1_wf_anneal.py	archive/investigations/heft_p3_1_wf_anneal.py	pass1: closed/superseded line
+investigations/heft_p3_1_wf_distance.py	archive/investigations/heft_p3_1_wf_distance.py	pass1: closed/superseded line
+investigations/heft_p3_1_wf_movie.py	archive/investigations/heft_p3_1_wf_movie.py	pass1: closed/superseded line
+investigations/heft_p3_1_wf_start_test.py	archive/investigations/heft_p3_1_wf_start_test.py	pass1: closed/superseded line
+investigations/heft_s10_deliverable.py	archive/investigations/heft_s10_deliverable.py	pass1: closed/superseded line
+investigations/heft_s10_oracle.py	archive/investigations/heft_s10_oracle.py	pass1: closed/superseded line
+investigations/heft_s10_realization2.py	archive/investigations/heft_s10_realization2.py	pass1: closed/superseded line
+investigations/heft_s11_band_and_oracle2.py	archive/investigations/heft_s11_band_and_oracle2.py	pass1: closed/superseded line
+investigations/heft_s12_mu_wedges.py	archive/investigations/heft_s12_mu_wedges.py	pass1: closed/superseded line
+investigations/heft_s12_synthetic_noise.py	archive/investigations/heft_s12_synthetic_noise.py	pass1: closed/superseded line
+investigations/heft_s12_tracer_dependence.py	archive/investigations/heft_s12_tracer_dependence.py	pass1: closed/superseded line
+investigations/heft_s12_zdep_analysis.py	archive/investigations/heft_s12_zdep_analysis.py	pass1: closed/superseded line
+investigations/heft_s12_zdep_analysis_abundance.py	archive/investigations/heft_s12_zdep_analysis_abundance.py	pass1: closed/superseded line
+investigations/heft_s12_zdep_forward_run.py	archive/investigations/heft_s12_zdep_forward_run.py	pass1: closed/superseded line
+investigations/heft_s12_zdep_power_diagnostic.py	archive/investigations/heft_s12_zdep_power_diagnostic.py	pass1: closed/superseded line
+investigations/heft_s12_zdep_prep.py	archive/investigations/heft_s12_zdep_prep.py	pass1: closed/superseded line
+investigations/heft_s5_counterterm.py	archive/investigations/heft_s5_counterterm.py	pass1: closed/superseded line
+investigations/heft_s5_odelta_ladder.py	archive/investigations/heft_s5_odelta_ladder.py	pass1: closed/superseded line
+investigations/heft_s5_rescore.py	archive/investigations/heft_s5_rescore.py	pass1: closed/superseded line
+investigations/heft_s6_h5_pilot.py	archive/investigations/heft_s6_h5_pilot.py	pass1: closed/superseded line
+investigations/heft_s6_h5_prep.py	archive/investigations/heft_s6_h5_prep.py	pass1: closed/superseded line
+investigations/heft_s6_leakage_test.py	archive/investigations/heft_s6_leakage_test.py	pass1: closed/superseded line
+investigations/heft_s6_sigma8_precheck.py	archive/investigations/heft_s6_sigma8_precheck.py	pass1: closed/superseded line
+investigations/heft_s7_fiducial_null_test.py	archive/investigations/heft_s7_fiducial_null_test.py	pass1: closed/superseded line
+investigations/heft_s7_fiducial_seed2.py	archive/investigations/heft_s7_fiducial_seed2.py	pass1: closed/superseded line
+investigations/heft_s7_frozen_b_and_leakage.py	archive/investigations/heft_s7_frozen_b_and_leakage.py	pass1: closed/superseded line
+investigations/heft_s7_h4_seed2.py	archive/investigations/heft_s7_h4_seed2.py	pass1: closed/superseded line
+investigations/heft_s8_sigma8_bias.py	archive/investigations/heft_s8_sigma8_bias.py	pass1: closed/superseded line
+investigations/heft_s9_sigma8_reproject.py	archive/investigations/heft_s9_sigma8_reproject.py	pass1: closed/superseded line
+investigations/hmc_1gpc_build_k_weighted_calibration.py	archive/investigations/hmc_1gpc_build_k_weighted_calibration.py	pass1: closed/superseded line
+investigations/hmc_1gpc_diagnose_mass_matrix_mismatch.py	archive/investigations/hmc_1gpc_diagnose_mass_matrix_mismatch.py	pass1: closed/superseded line
+investigations/hmc_1gpc_diagnose_model_error.py	archive/investigations/hmc_1gpc_diagnose_model_error.py	pass1: closed/superseded line
+investigations/hmc_1gpc_diagnose_prior_arbitrage.py	archive/investigations/hmc_1gpc_diagnose_prior_arbitrage.py	pass1: closed/superseded line
+investigations/hmc_1gpc_iteration_once.py	archive/investigations/hmc_1gpc_iteration_once.py	pass1: closed/superseded line
+investigations/hmc_1gpc_iteration_once_v2.py	archive/investigations/hmc_1gpc_iteration_once_v2.py	pass1: closed/superseded line
+investigations/hmc_1gpc_iteration_once_v3.py	archive/investigations/hmc_1gpc_iteration_once_v3.py	pass1: closed/superseded line
+investigations/hmc_1gpc_noisy_data_gate.py	archive/investigations/hmc_1gpc_noisy_data_gate.py	pass1: closed/superseded line
+investigations/hmc_1gpc_noisy_fisher_calib.py	archive/investigations/hmc_1gpc_noisy_fisher_calib.py	pass1: closed/superseded line
+investigations/hmc_1gpc_noisy_fisher_spotcheck.py	archive/investigations/hmc_1gpc_noisy_fisher_spotcheck.py	pass1: closed/superseded line
+investigations/hmc_1gpc_refisher_at_current_state.py	archive/investigations/hmc_1gpc_refisher_at_current_state.py	pass1: closed/superseded line
+investigations/hmc_1gpc_refisher_at_current_state_full.py	archive/investigations/hmc_1gpc_refisher_at_current_state_full.py	pass1: closed/superseded line
+investigations/hmc_1gpc_verify_analytic_mass.py	archive/investigations/hmc_1gpc_verify_analytic_mass.py	pass1: closed/superseded line
+investigations/hmc_1gpc_wf_warmstart.py	archive/investigations/hmc_1gpc_wf_warmstart.py	pass1: closed/superseded line
+investigations/hmc_1gpc_wf_warmstart_v2.py	archive/investigations/hmc_1gpc_wf_warmstart_v2.py	pass1: closed/superseded line
+investigations/hmc_1gpc_wf_warmstart_v3.py	archive/investigations/hmc_1gpc_wf_warmstart_v3.py	pass1: closed/superseded line
+investigations/hmc_chunked_no_bias_v2_fixed_whitening.py	archive/investigations/hmc_chunked_no_bias_v2_fixed_whitening.py	pass1: closed/superseded line
+investigations/hmc_chunked_no_bias_v3_random_init.py	archive/investigations/hmc_chunked_no_bias_v3_random_init.py	pass1: closed/superseded line
+investigations/hmc_chunked_no_bias_v4_random_movie.py	archive/investigations/hmc_chunked_no_bias_v4_random_movie.py	pass1: closed/superseded line
+investigations/hmc_chunked_no_bias_v4_random_movie_adaptive.py	archive/investigations/hmc_chunked_no_bias_v4_random_movie_adaptive.py	pass1: closed/superseded line
+investigations/hmc_chunked_no_bias_v4_random_movie_resume.py	archive/investigations/hmc_chunked_no_bias_v4_random_movie_resume.py	pass1: closed/superseded line
+investigations/hmf_lagrangian_cross_match.py	archive/investigations/hmf_lagrangian_cross_match.py	pass1: closed/superseded line
+investigations/hmf_total_mass_check.py	archive/investigations/hmf_total_mass_check.py	pass1: closed/superseded line
+investigations/interlacing_deposit.py	archive/investigations/interlacing_deposit.py	pass1: closed/superseded line
+investigations/interlacing_meshres_run.py	archive/investigations/interlacing_meshres_run.py	pass1: closed/superseded line
+investigations/interlacing_pure_tone_test.py	archive/investigations/interlacing_pure_tone_test.py	pass1: closed/superseded line
+investigations/investigate_gate_b_fieldonly.py	archive/investigations/investigate_gate_b_fieldonly.py	pass1: closed/superseded line
+investigations/investigate_gate_b_fieldonly_latestart.py	archive/investigations/investigate_gate_b_fieldonly_latestart.py	pass1: closed/superseded line
+investigations/investigate_gate_b_fieldonly_tau0.py	archive/investigations/investigate_gate_b_fieldonly_tau0.py	pass1: closed/superseded line
+investigations/investigate_gate_e_gradorder.py	archive/investigations/investigate_gate_e_gradorder.py	pass1: closed/superseded line
+investigations/investigate_gate_e_respm192.py	archive/investigations/investigate_gate_e_respm192.py	pass1: closed/superseded line
+investigations/investigate_gate_e_respm256.py	archive/investigations/investigate_gate_e_respm256.py	pass1: closed/superseded line
+investigations/investigate_gate_e_tau0.py	archive/investigations/investigate_gate_e_tau0.py	pass1: closed/superseded line
+investigations/jvp_exact_test.py	archive/investigations/jvp_exact_test.py	pass1: closed/superseded line
+investigations/jvp_exterior_test.py	archive/investigations/jvp_exterior_test.py	pass1: closed/superseded line
+investigations/kband_gradient_diagnostics.py	archive/investigations/kband_gradient_diagnostics.py	pass1: closed/superseded line
+investigations/kband_make_reference.py	archive/investigations/kband_make_reference.py	pass1: closed/superseded line
+investigations/kband_run_one_b.py	archive/investigations/kband_run_one_b.py	pass1: closed/superseded line
+investigations/ladder_analyze.py	archive/investigations/ladder_analyze.py	pass1: closed/superseded line
+investigations/ladder_bias_refit.py	archive/investigations/ladder_bias_refit.py	pass1: closed/superseded line
+investigations/ladder_gate_l1_l2.py	archive/investigations/ladder_gate_l1_l2.py	pass1: closed/superseded line
+investigations/ladder_gate_l3_physical.py	archive/investigations/ladder_gate_l3_physical.py	pass1: closed/superseded line
+investigations/ladder_gate_l3_unit.py	archive/investigations/ladder_gate_l3_unit.py	pass1: closed/superseded line
+investigations/ladder_map_500.py	archive/investigations/ladder_map_500.py	pass1: closed/superseded line
+investigations/ladder_ringing_diag.py	archive/investigations/ladder_ringing_diag.py	pass1: closed/superseded line
+investigations/ladder_vs_direct.py	archive/investigations/ladder_vs_direct.py	pass1: closed/superseded line
+investigations/lcore_scan_500.py	archive/investigations/lcore_scan_500.py	pass1: closed/superseded line
+investigations/local_2lpt_dealiasing_check.py	archive/investigations/local_2lpt_dealiasing_check.py	pass1: closed/superseded line
+investigations/local_2lpt_gates.py	archive/investigations/local_2lpt_gates.py	pass1: closed/superseded line
+investigations/local_2lpt_split.py	archive/investigations/local_2lpt_split.py	pass1: closed/superseded line
+investigations/lpt_frame_integrator_test.py	archive/investigations/lpt_frame_integrator_test.py	pass1: closed/superseded line
+investigations/lpt_mesh_adaptive_composition.py	archive/investigations/lpt_mesh_adaptive_composition.py	pass1: closed/superseded line
+investigations/lpt_mesh_d3_large_amplitude.py	archive/investigations/lpt_mesh_d3_large_amplitude.py	pass1: closed/superseded line
+investigations/lpt_mesh_d3_pure_tone.py	archive/investigations/lpt_mesh_d3_pure_tone.py	pass1: closed/superseded line
+investigations/lpt_mesh_d5_cost.py	archive/investigations/lpt_mesh_d5_cost.py	pass1: closed/superseded line
+investigations/lpt_mesh_deposit.py	archive/investigations/lpt_mesh_deposit.py	pass1: closed/superseded line
+investigations/lpt_mesh_dynamics.py	archive/investigations/lpt_mesh_dynamics.py	pass1: closed/superseded line
+investigations/lpt_mesh_eigenclip.py	archive/investigations/lpt_mesh_eigenclip.py	pass1: closed/superseded line
+investigations/lpt_mesh_eigenclip_diagnose.py	archive/investigations/lpt_mesh_eigenclip_diagnose.py	pass1: closed/superseded line
+investigations/lpt_mesh_eigenclip_diagnose2.py	archive/investigations/lpt_mesh_eigenclip_diagnose2.py	pass1: closed/superseded line
+investigations/lpt_mesh_eigenclip_v2.py	archive/investigations/lpt_mesh_eigenclip_v2.py	pass1: closed/superseded line
+investigations/lpt_mesh_m2_v2.py	archive/investigations/lpt_mesh_m2_v2.py	pass1: closed/superseded line
+investigations/lpt_mesh_operator.py	archive/investigations/lpt_mesh_operator.py	pass1: closed/superseded line
+investigations/lpt_mesh_phase1_gates.py	archive/investigations/lpt_mesh_phase1_gates.py	pass1: closed/superseded line
+investigations/lpt_mesh_targeted_smoothing.py	archive/investigations/lpt_mesh_targeted_smoothing.py	pass1: closed/superseded line
+investigations/lpt_mesh_true_composition.py	archive/investigations/lpt_mesh_true_composition.py	pass1: closed/superseded line
+investigations/lpt_mesh_true_composition_chainrule.py	archive/investigations/lpt_mesh_true_composition_chainrule.py	pass1: closed/superseded line
+investigations/lpt_mesh_viability.py	archive/investigations/lpt_mesh_viability.py	pass1: closed/superseded line
+investigations/lpt_mesh_viability_v2.py	archive/investigations/lpt_mesh_viability_v2.py	pass1: closed/superseded line
+investigations/mm_hessian_operator.py	archive/investigations/mm_hessian_operator.py	pass1: closed/superseded line
+investigations/mm_mesh_motion.py	archive/investigations/mm_mesh_motion.py	pass1: closed/superseded line
+investigations/momentum_drift_float64_check.py	archive/investigations/momentum_drift_float64_check.py	pass1: closed/superseded line
+investigations/mu_calibration_discodj_spectral.py	archive/investigations/mu_calibration_discodj_spectral.py	pass1: closed/superseded line
+investigations/mu_calibration_np_ladder_spectral.py	archive/investigations/mu_calibration_np_ladder_spectral.py	pass1: closed/superseded line
+investigations/mu_calibration_np_sweep.py	archive/investigations/mu_calibration_np_sweep.py	pass1: closed/superseded line
+investigations/mu_calibration_respm_scan_spectral.py	archive/investigations/mu_calibration_respm_scan_spectral.py	pass1: closed/superseded line
+investigations/mu_calibration_test.py	archive/investigations/mu_calibration_test.py	pass1: closed/superseded line
+investigations/mu_ceiling_and_mass_stratified.py	archive/investigations/mu_ceiling_and_mass_stratified.py	pass1: closed/superseded line
+investigations/mu_model_vs_model_mass_stratified.py	archive/investigations/mu_model_vs_model_mass_stratified.py	pass1: closed/superseded line
+investigations/mu_np16_vs_np1024_mass_stratified.py	archive/investigations/mu_np16_vs_np1024_mass_stratified.py	pass1: closed/superseded line
+investigations/multi_chunk_assembly_grad.py	archive/investigations/multi_chunk_assembly_grad.py	pass1: closed/superseded line
+investigations/multi_chunk_lagrangian_assembly.py	archive/investigations/multi_chunk_lagrangian_assembly.py	pass1: closed/superseded line
+investigations/multichunk_grad_aggregate.py	archive/investigations/multichunk_grad_aggregate.py	pass1: closed/superseded line
+investigations/multichunk_grad_mono_one.py	archive/investigations/multichunk_grad_mono_one.py	pass1: closed/superseded line
+investigations/multichunk_grad_one_chunk.py	archive/investigations/multichunk_grad_one_chunk.py	pass1: closed/superseded line
+investigations/multichunk_grad_tiled_one.py	archive/investigations/multichunk_grad_tiled_one.py	pass1: closed/superseded line
+investigations/openbc_cost_probe.py	archive/investigations/openbc_cost_probe.py	pass1: closed/superseded line
+investigations/openbc_jit_speedup.py	archive/investigations/openbc_jit_speedup.py	pass1: closed/superseded line
+investigations/paint_deposit_compare_fig.py	archive/investigations/paint_deposit_compare_fig.py	pass1: closed/superseded line
+investigations/paint_gate_g1.py	archive/investigations/paint_gate_g1.py	pass1: closed/superseded line
+investigations/paint_gate_g2_wideangle.py	archive/investigations/paint_gate_g2_wideangle.py	pass1: closed/superseded line
+investigations/paint_gate_g4_logdet.py	archive/investigations/paint_gate_g4_logdet.py	pass1: closed/superseded line
+investigations/paint_profile_forward.py	archive/investigations/paint_profile_forward.py	pass1: closed/superseded line
+investigations/paint_speed_compare.py	archive/investigations/paint_speed_compare.py	pass1: closed/superseded line
+investigations/plot_final_states.py	archive/investigations/plot_final_states.py	pass1: closed/superseded line
+investigations/plot_hmc_chunked_no_bias.py	archive/investigations/plot_hmc_chunked_no_bias.py	pass1: closed/superseded line
+investigations/plot_hmc_chunked_no_bias_v2.py	archive/investigations/plot_hmc_chunked_no_bias_v2.py	pass1: closed/superseded line
+investigations/plot_hmc_critique_gradient_fix.py	archive/investigations/plot_hmc_critique_gradient_fix.py	pass1: closed/superseded line
+investigations/plot_lpt_mesh_dynamics.py	archive/investigations/plot_lpt_mesh_dynamics.py	pass1: closed/superseded line
+investigations/plot_lpt_mesh_dynamics_6step.py	archive/investigations/plot_lpt_mesh_dynamics_6step.py	pass1: closed/superseded line
+investigations/plot_lpt_mesh_summary.py	archive/investigations/plot_lpt_mesh_summary.py	pass1: closed/superseded line
+investigations/plot_mesh_motion_kappa.py	archive/investigations/plot_mesh_motion_kappa.py	pass1: closed/superseded line
+investigations/pm_pair_force_fit_composite_ratio.py	archive/investigations/pm_pair_force_fit_composite_ratio.py	pass1: closed/superseded line
+investigations/pmwd_efficiency_rerun.py	archive/investigations/pmwd_efficiency_rerun.py	pass1: closed/superseded line
+investigations/prior_phase0_closure_filter.py	archive/investigations/prior_phase0_closure_filter.py	pass1: closed/superseded line
+investigations/prior_phase0_closure_fit.py	archive/investigations/prior_phase0_closure_fit.py	pass1: closed/superseded line
+investigations/prior_phase0_closure_report.py	archive/investigations/prior_phase0_closure_report.py	pass1: closed/superseded line
+investigations/prior_phase0_closure_v2.py	archive/investigations/prior_phase0_closure_v2.py	pass1: closed/superseded line
+investigations/prior_symbol_fit.py	archive/investigations/prior_symbol_fit.py	pass1: closed/superseded line
+investigations/prior_symbol_fit_btb.py	archive/investigations/prior_symbol_fit_btb.py	pass1: closed/superseded line
+investigations/prior_symbol_fit_continuum_minimax.py	archive/investigations/prior_symbol_fit_continuum_minimax.py	pass1: closed/superseded line
+investigations/prior_symbol_fit_invariants.py	archive/investigations/prior_symbol_fit_invariants.py	pass1: closed/superseded line
+investigations/prior_symbol_fit_mpmath_check.py	archive/investigations/prior_symbol_fit_mpmath_check.py	pass1: closed/superseded line
+investigations/prior_symbol_fit_sos_check.py	archive/investigations/prior_symbol_fit_sos_check.py	pass1: closed/superseded line
+investigations/prior_symbol_fit_sos_e1e2.py	archive/investigations/prior_symbol_fit_sos_e1e2.py	pass1: closed/superseded line
+investigations/prior_symbol_fit_staged.py	archive/investigations/prior_symbol_fit_staged.py	pass1: closed/superseded line
+investigations/prior_symbol_fit_stieltjes.py	archive/investigations/prior_symbol_fit_stieltjes.py	pass1: closed/superseded line
+investigations/prior_symbol_fit_svd_recipe.py	archive/investigations/prior_symbol_fit_svd_recipe.py	pass1: closed/superseded line
+investigations/prior_symbol_fit_threelevel.py	archive/investigations/prior_symbol_fit_threelevel.py	pass1: closed/superseded line
+investigations/prior_symbol_fit_threelevel_angular.py	archive/investigations/prior_symbol_fit_threelevel_angular.py	pass1: closed/superseded line
+investigations/prior_symbol_fit_threelevel_combined.py	archive/investigations/prior_symbol_fit_threelevel_combined.py	pass1: closed/superseded line
+investigations/prior_symbol_fit_threelevel_staged.py	archive/investigations/prior_symbol_fit_threelevel_staged.py	pass1: closed/superseded line
+investigations/run_a2_cic_control.py	archive/investigations/run_a2_cic_control.py	pass1: closed/superseded line
+investigations/run_a2_production.py	archive/investigations/run_a2_production.py	pass1: closed/superseded line
+investigations/run_a3_production.py	archive/investigations/run_a3_production.py	pass1: closed/superseded line
+investigations/run_a4_production.py	archive/investigations/run_a4_production.py	pass1: closed/superseded line
+investigations/run_a6_production.py	archive/investigations/run_a6_production.py	pass1: closed/superseded line
+investigations/run_no_split_adaptive_softening.py	archive/investigations/run_no_split_adaptive_softening.py	pass1: closed/superseded line
+investigations/run_no_split_adhesion.py	archive/investigations/run_no_split_adhesion.py	pass1: closed/superseded line
+investigations/run_no_split_discodj_spectral.py	archive/investigations/run_no_split_discodj_spectral.py	pass1: closed/superseded line
+investigations/run_no_split_interlaced.py	archive/investigations/run_no_split_interlaced.py	pass1: closed/superseded line
+investigations/run_no_split_production_scan_v2.py	archive/investigations/run_no_split_production_scan_v2.py	pass1: closed/superseded line
+investigations/run_no_split_production_scan_v3.py	archive/investigations/run_no_split_production_scan_v3.py	pass1: closed/superseded line
+investigations/run_no_split_scan_grouped.py	archive/investigations/run_no_split_scan_grouped.py	pass1: closed/superseded line
+investigations/run_no_split_scan_memory.py	archive/investigations/run_no_split_scan_memory.py	pass1: closed/superseded line
+investigations/run_no_split_scan_warmcold.py	archive/investigations/run_no_split_scan_warmcold.py	pass1: closed/superseded line
+investigations/s_theta_eps_compare.py	archive/investigations/s_theta_eps_compare.py	pass1: closed/superseded line
+investigations/s_theta_eps_tradeoff_curve.py	archive/investigations/s_theta_eps_tradeoff_curve.py	pass1: closed/superseded line
+investigations/s_theta_eps_tradeoff_curve_f025.py	archive/investigations/s_theta_eps_tradeoff_curve_f025.py	pass1: closed/superseded line
+investigations/s_theta_lh_sweep.py	archive/investigations/s_theta_lh_sweep.py	pass1: closed/superseded line
+investigations/s_theta_lh_sweep_a3.py	archive/investigations/s_theta_lh_sweep_a3.py	pass1: closed/superseded line
+investigations/s_theta_lh_sweep_a3_eps04.py	archive/investigations/s_theta_lh_sweep_a3_eps04.py	pass1: closed/superseded line
+investigations/s_theta_lh_sweep_a3_eps_param.py	archive/investigations/s_theta_lh_sweep_a3_eps_param.py	pass1: closed/superseded line
+investigations/s_theta_lh_sweep_a3_f_eps_param.py	archive/investigations/s_theta_lh_sweep_a3_f_eps_param.py	pass1: closed/superseded line
+investigations/s_theta_regress.py	archive/investigations/s_theta_regress.py	pass1: closed/superseded line
+investigations/s_theta_regress_compare.py	archive/investigations/s_theta_regress_compare.py	pass1: closed/superseded line
+investigations/sampler_premise_matched_kbin.py	archive/investigations/sampler_premise_matched_kbin.py	pass1: closed/superseded line
+investigations/sampler_premise_run.py	archive/investigations/sampler_premise_run.py	pass1: closed/superseded line
+investigations/sampler_premise_run_v2.py	archive/investigations/sampler_premise_run_v2.py	pass1: closed/superseded line
+investigations/sampler_premise_run_v3_res64.py	archive/investigations/sampler_premise_run_v3_res64.py	pass1: closed/superseded line
+investigations/seam_vs_buffer.py	archive/investigations/seam_vs_buffer.py	pass1: closed/superseded line
+investigations/stencil_meshres_final_compare.py	archive/investigations/stencil_meshres_final_compare.py	pass1: closed/superseded line
+investigations/stencil_meshres_sweep_run.py	archive/investigations/stencil_meshres_sweep_run.py	pass1: closed/superseded line
+investigations/stencil_meshres_with_best_config.py	archive/investigations/stencil_meshres_with_best_config.py	pass1: closed/superseded line
+investigations/stencil_particle_tracking.py	archive/investigations/stencil_particle_tracking.py	pass1: closed/superseded line
+investigations/stencil_pm_driver.py	archive/investigations/stencil_pm_driver.py	pass1: closed/superseded line
+investigations/stencil_pm_driver_gated.py	archive/investigations/stencil_pm_driver_gated.py	pass1: closed/superseded line
+investigations/stencil_pm_driver_twotier.py	archive/investigations/stencil_pm_driver_twotier.py	pass1: closed/superseded line
+investigations/stencil_regression_check.py	archive/investigations/stencil_regression_check.py	pass1: closed/superseded line
+investigations/stencil_sr8_final_compare.py	archive/investigations/stencil_sr8_final_compare.py	pass1: closed/superseded line
+investigations/stencil_sr8_sweep_compare.py	archive/investigations/stencil_sr8_sweep_compare.py	pass1: closed/superseded line
+investigations/stencil_sr8_sweep_eps_compare.py	archive/investigations/stencil_sr8_sweep_eps_compare.py	pass1: closed/superseded line
+investigations/stencil_sr8_sweep_run.py	archive/investigations/stencil_sr8_sweep_run.py	pass1: closed/superseded line
+investigations/stencil_strength_diagnostic.py	archive/investigations/stencil_strength_diagnostic.py	pass1: closed/superseded line
+investigations/tessellation_deposit.py	archive/investigations/tessellation_deposit.py	pass1: closed/superseded line
+investigations/tessellation_dynamics.py	archive/investigations/tessellation_dynamics.py	pass1: closed/superseded line
+investigations/tessellation_dynamics_windowcorr.py	archive/investigations/tessellation_dynamics_windowcorr.py	pass1: closed/superseded line
+investigations/tessellation_dynamics_wtet_corrected.py	archive/investigations/tessellation_dynamics_wtet_corrected.py	pass1: closed/superseded line
+investigations/tessellation_force_rms_per_step.py	archive/investigations/tessellation_force_rms_per_step.py	pass1: closed/superseded line
+investigations/tessellation_g2_plot.py	archive/investigations/tessellation_g2_plot.py	pass1: closed/superseded line
+investigations/tessellation_gates.py	archive/investigations/tessellation_gates.py	pass1: closed/superseded line
+investigations/tessellation_meshres_sweep_run.py	archive/investigations/tessellation_meshres_sweep_run.py	pass1: closed/superseded line
+investigations/tessellation_phase0.py	archive/investigations/tessellation_phase0.py	pass1: closed/superseded line
+investigations/tessellation_t10_deficit_vs_truth_growth.py	archive/investigations/tessellation_t10_deficit_vs_truth_growth.py	pass1: closed/superseded line
+investigations/tessellation_window_correction.py	archive/investigations/tessellation_window_correction.py	pass1: closed/superseded line
+investigations/tessellation_wtet_analytic.py	archive/investigations/tessellation_wtet_analytic.py	pass1: closed/superseded line
+investigations/test_a3_aot_regression.py	archive/investigations/test_a3_aot_regression.py	pass1: closed/superseded line
+investigations/test_a3_aot_singlestep.py	archive/investigations/test_a3_aot_singlestep.py	pass1: closed/superseded line
+investigations/test_aot_gated_stencil.py	archive/investigations/test_aot_gated_stencil.py	pass1: closed/superseded line
+investigations/test_complementary_mask_pair_forward.py	archive/investigations/test_complementary_mask_pair_forward.py	pass1: closed/superseded line
+investigations/test_mesh_motion.py	archive/investigations/test_mesh_motion.py	pass1: closed/superseded line
+investigations/test_mm2_strong_deformation.py	archive/investigations/test_mm2_strong_deformation.py	pass1: closed/superseded line
+investigations/test_one_chunk_grad_memory.py	archive/investigations/test_one_chunk_grad_memory.py	pass1: closed/superseded line
+investigations/test_s3_jit_speedup.py	archive/investigations/test_s3_jit_speedup.py	pass1: closed/superseded line
+investigations/test_v3_bisection.py	archive/investigations/test_v3_bisection.py	pass1: closed/superseded line
+investigations/track_a_potential_error.py	archive/investigations/track_a_potential_error.py	pass1: closed/superseded line
+investigations/track_a_potential_error_kplot.py	archive/investigations/track_a_potential_error_kplot.py	pass1: closed/superseded line
+investigations/track_a_schedule_shape.py	archive/investigations/track_a_schedule_shape.py	pass1: closed/superseded line
+investigations/track_a_self_correction.py	archive/investigations/track_a_self_correction.py	pass1: closed/superseded line
+investigations/track_a_warm_start_predictor.py	archive/investigations/track_a_warm_start_predictor.py	pass1: closed/superseded line
+investigations/two_tier_stencil.py	archive/investigations/two_tier_stencil.py	pass1: closed/superseded line
+investigations/verify_checkpointed.py	archive/investigations/verify_checkpointed.py	pass1: closed/superseded line
+investigations/verify_checkpointed_chunked_edit.py	archive/investigations/verify_checkpointed_chunked_edit.py	pass1: closed/superseded line
+investigations/verify_checkpointed_cmp.py	archive/investigations/verify_checkpointed_cmp.py	pass1: closed/superseded line
+investigations/verify_checkpointed_monolithic.py	archive/investigations/verify_checkpointed_monolithic.py	pass1: closed/superseded line
+investigations/verify_checkpointed_multichunk.py	archive/investigations/verify_checkpointed_multichunk.py	pass1: closed/superseded line
+investigations/verify_coarse_init.py	archive/investigations/verify_coarse_init.py	pass1: closed/superseded line
+investigations/verify_edge_chunk_vs_monolithic.py	archive/investigations/verify_edge_chunk_vs_monolithic.py	pass1: closed/superseded line
+investigations/verify_grouped_scan.py	archive/investigations/verify_grouped_scan.py	pass1: closed/superseded line
+investigations/verify_multi_chunk_general.py	archive/investigations/verify_multi_chunk_general.py	pass1: closed/superseded line
+investigations/verify_production_kernelsplit.py	archive/investigations/verify_production_kernelsplit.py	pass1: closed/superseded line
+investigations/verify_production_matched.py	archive/investigations/verify_production_matched.py	pass1: closed/superseded line
+investigations/verify_production_screened.py	archive/investigations/verify_production_screened.py	pass1: closed/superseded line
+investigations/verify_promotion.py	archive/investigations/verify_promotion.py	pass1: closed/superseded line
+investigations/verify_repeatability.py	archive/investigations/verify_repeatability.py	pass1: closed/superseded line
+investigations/verify_step_scan.py	archive/investigations/verify_step_scan.py	pass1: closed/superseded line
+investigations/verify_v2_driver.py	archive/investigations/verify_v2_driver.py	pass1: closed/superseded line
+investigations/vjp_bandlimited.py	archive/investigations/vjp_bandlimited.py	pass1: closed/superseded line
+investigations/vjp_exterior_test.py	archive/investigations/vjp_exterior_test.py	pass1: closed/superseded line
+investigations/vjp_exterior_test_checkpointed.py	archive/investigations/vjp_exterior_test_checkpointed.py	pass1: closed/superseded line
+investigations/vjp_exterior_test_complementary.py	archive/investigations/vjp_exterior_test_complementary.py	pass1: closed/superseded line
+investigations/vjp_kresolved_analysis.py	archive/investigations/vjp_kresolved_analysis.py	pass1: closed/superseded line
+investigations/vjp_kresolved_complementary.py	archive/investigations/vjp_kresolved_complementary.py	pass1: closed/superseded line
+investigations/abacus_arbitrage_checks.py	archive/investigations/abacus_arbitrage_checks.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_bias_layer.py	archive/investigations/abacus_bias_layer.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_forward_model_compare.py	archive/investigations/abacus_forward_model_compare.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_forward_model_z02_compare.py	archive/investigations/abacus_forward_model_z02_compare.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_fullbox_discodj_pm.py	archive/investigations/abacus_fullbox_discodj_pm.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_gpc_chunked_max_res.py	archive/investigations/abacus_gpc_chunked_max_res.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_gpc_chunked_max_res_v2.py	archive/investigations/abacus_gpc_chunked_max_res_v2.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_gpc_chunked_max_res_v3.py	archive/investigations/abacus_gpc_chunked_max_res_v3.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_gpc_ghost_decoupled_checkpointed.py	archive/investigations/abacus_gpc_ghost_decoupled_checkpointed.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_gpc_ghost_decoupled_core.py	archive/investigations/abacus_gpc_ghost_decoupled_core.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_ground_truth_offset.py	archive/investigations/abacus_ground_truth_offset.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_halo_slab_sample.py	archive/investigations/abacus_halo_slab_sample.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_ic_compare.py	archive/investigations/abacus_ic_compare.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_ic_phase_check_full_k.py	archive/investigations/abacus_ic_phase_check_full_k.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_ic_recovery_no_bias_real_matter.py	archive/investigations/abacus_ic_recovery_no_bias_real_matter.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_joint_bias_inference.py	archive/investigations/abacus_joint_bias_inference.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_joint_bias_inference_measured_noise.py	archive/investigations/abacus_joint_bias_inference_measured_noise.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_joint_param_posterior.py	archive/investigations/abacus_joint_param_posterior.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_matched_ic_500mpc_corrected_pk_rk.py	archive/investigations/abacus_matched_ic_500mpc_corrected_pk_rk.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_matched_ic_500mpc_corrections_summary.py	archive/investigations/abacus_matched_ic_500mpc_corrections_summary.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_matched_ic_500mpc_discodj_pm_compare.py	archive/investigations/abacus_matched_ic_500mpc_discodj_pm_compare.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_matched_ic_500mpc_full_k_diagnosis.py	archive/investigations/abacus_matched_ic_500mpc_full_k_diagnosis.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_matched_ic_500mpc_openboundary_clean.py	archive/investigations/abacus_matched_ic_500mpc_openboundary_clean.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_matched_ic_500mpc_openboundary_inflow_sweep.py	archive/investigations/abacus_matched_ic_500mpc_openboundary_inflow_sweep.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_matched_ic_500mpc_tiled.py	archive/investigations/abacus_matched_ic_500mpc_tiled.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_matched_ic_500mpc_tiled_v2.py	archive/investigations/abacus_matched_ic_500mpc_tiled_v2.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_matched_ic_500mpc_tiled_v3.py	archive/investigations/abacus_matched_ic_500mpc_tiled_v3.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_native144_reconstruction.py	archive/investigations/abacus_native144_reconstruction.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_native288_ceiling.py	archive/investigations/abacus_native288_ceiling.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_openboundary_full2000_placement2.py	archive/investigations/abacus_openboundary_full2000_placement2.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_realphase_field_level_compare.py	archive/investigations/abacus_realphase_field_level_compare.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_realphase_wholebox_vs_abacus.py	archive/investigations/abacus_realphase_wholebox_vs_abacus.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_res768_compare.py	archive/investigations/abacus_res768_compare.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_res_boxsize_scan_discodj_pm.py	archive/investigations/abacus_res_boxsize_scan_discodj_pm.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_stochasticity_spectrum.py	archive/investigations/abacus_stochasticity_spectrum.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_tiled_assemble_compare.py	archive/investigations/abacus_tiled_assemble_compare.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_tiled_density_slices.py	archive/investigations/abacus_tiled_density_slices.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_tiled_extract_realphase.py	archive/investigations/abacus_tiled_extract_realphase.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_tiled_registration_search.py	archive/investigations/abacus_tiled_registration_search.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_tiled_seam_diagnosis.py	archive/investigations/abacus_tiled_seam_diagnosis.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_tiled_subchunk.py	archive/investigations/abacus_tiled_subchunk.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_tiled_window_filter.py	archive/investigations/abacus_tiled_window_filter.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_tiled_windowed_compare.py	archive/investigations/abacus_tiled_windowed_compare.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_transfer_function_calibration.py	archive/investigations/abacus_transfer_function_calibration.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/abacus_windowed_crop_reduction.py	archive/investigations/abacus_windowed_crop_reduction.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/b3_lambdadisc_fix.py	archive/investigations/b3_lambdadisc_fix.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/b3_relaxed_completeness.py	archive/investigations/b3_relaxed_completeness.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/batched_multi_chunk.py	archive/investigations/batched_multi_chunk.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/bc_type_ablation.py	archive/investigations/bc_type_ablation.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/bench_field_subcycle_fast_512.py	archive/investigations/bench_field_subcycle_fast_512.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/bench_field_subcycle_vjp_memory.py	archive/investigations/bench_field_subcycle_vjp_memory.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/bench_fir_restrict.py	archive/investigations/bench_fir_restrict.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/bench_fused_matched320.py	archive/investigations/bench_fused_matched320.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/bench_fused_vs_production.py	archive/investigations/bench_fused_vs_production.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/bench_halfband_cascade.py	archive/investigations/bench_halfband_cascade.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/bench_higher_order_mass_assignment.py	archive/investigations/bench_higher_order_mass_assignment.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/bench_kernelsplit_matched_512.py	archive/investigations/bench_kernelsplit_matched_512.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/bench_laplacian_stencil.py	archive/investigations/bench_laplacian_stencil.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/bench_pallas_fused_gather.py	archive/investigations/bench_pallas_fused_gather.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/bench_pallas_fused_scatter.py	archive/investigations/bench_pallas_fused_scatter.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/bench_pallas_gather_vjp.py	archive/investigations/bench_pallas_gather_vjp.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/bench_pallas_stencil.py	archive/investigations/bench_pallas_stencil.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/bench_pallas_stencil_portability.py	archive/investigations/bench_pallas_stencil_portability.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/bench_vmap_vs_serial.py	archive/investigations/bench_vmap_vs_serial.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/budget_speed_accuracy_compare.py	archive/investigations/budget_speed_accuracy_compare.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/buffer_inflow_bc.py	archive/investigations/buffer_inflow_bc.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/buffer_inflow_test.py	archive/investigations/buffer_inflow_test.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/buffer_moneyplot.py	archive/investigations/buffer_moneyplot.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/buffer_oracle_halo_test.py	archive/investigations/buffer_oracle_halo_test.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/buffer_oracle_halo_test_v2.py	archive/investigations/buffer_oracle_halo_test_v2.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/build_bare_2lpt_field.py	archive/investigations/build_bare_2lpt_field.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/build_movie_from_frames.py	archive/investigations/build_movie_from_frames.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/build_oracle_phi_history.py	archive/investigations/build_oracle_phi_history.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/checkpointed_buffered_subbox.py	archive/investigations/checkpointed_buffered_subbox.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/checkpointed_complementary_mask_pair.py	archive/investigations/checkpointed_complementary_mask_pair.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/checkpointed_monolithic.py	archive/investigations/checkpointed_monolithic.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/checkpointed_multi_chunk_meanfix.py	archive/investigations/checkpointed_multi_chunk_meanfix.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/chunked_core.py	archive/investigations/chunked_core.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/chunked_memory_sweep.py	archive/investigations/chunked_memory_sweep.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/coarse_initial_solve.py	archive/investigations/coarse_initial_solve.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/coarse_predictor_velocity_carried.py	archive/investigations/coarse_predictor_velocity_carried.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/coarse_predictor_velocity_carried_ext.py	archive/investigations/coarse_predictor_velocity_carried_ext.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/coarse_predictor_warmstart.py	archive/investigations/coarse_predictor_warmstart.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/compare_pmwd_pk.py	archive/investigations/compare_pmwd_pk.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/complementary_mask_pair.py	archive/investigations/complementary_mask_pair.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/confirm_axis_blast_radius.py	archive/investigations/confirm_axis_blast_radius.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/confirm_shotnoise_mechanism.py	archive/investigations/confirm_shotnoise_mechanism.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/corrected_vs_spectral.py	archive/investigations/corrected_vs_spectral.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/cs_equals_c_retardation_test.py	archive/investigations/cs_equals_c_retardation_test.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/decisive_force_path_test.py	archive/investigations/decisive_force_path_test.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/decomposition_split_vs_discretization.py	archive/investigations/decomposition_split_vs_discretization.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/deformation.py	archive/investigations/deformation.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_1024_chunk0_check.py	archive/investigations/diagnose_1024_chunk0_check.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_1024_chunk_middle_check.py	archive/investigations/diagnose_1024_chunk_middle_check.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_1024_psi1_check.py	archive/investigations/diagnose_1024_psi1_check.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_2lpt_fundamental_mode.py	archive/investigations/diagnose_2lpt_fundamental_mode.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_2lpt_vs_chunk_bias.py	archive/investigations/diagnose_2lpt_vs_chunk_bias.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_512_chunk_timing.py	archive/investigations/diagnose_512_chunk_timing.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_abacus_matter_noise.py	archive/investigations/diagnose_abacus_matter_noise.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_aend_resonance.py	archive/investigations/diagnose_aend_resonance.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_block_bias_power.py	archive/investigations/diagnose_block_bias_power.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_chunk_anomaly_correlates.py	archive/investigations/diagnose_chunk_anomaly_correlates.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_chunk_edge_profile.py	archive/investigations/diagnose_chunk_edge_profile.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_chunk_edge_profile_widebuf.py	archive/investigations/diagnose_chunk_edge_profile_widebuf.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_chunk_mean_bias.py	archive/investigations/diagnose_chunk_mean_bias.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_chunk_timing.py	archive/investigations/diagnose_chunk_timing.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_cosmo_class_pk_fix.py	archive/investigations/diagnose_cosmo_class_pk_fix.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_cross_ablation.py	archive/investigations/diagnose_cross_ablation.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_cross_freshghost.py	archive/investigations/diagnose_cross_freshghost.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_cross_trueperiodic.py	archive/investigations/diagnose_cross_trueperiodic.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_decoupling_256_2chunk.py	archive/investigations/diagnose_decoupling_256_2chunk.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_decoupling_4chunk_small.py	archive/investigations/diagnose_decoupling_4chunk_small.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_decoupling_postfix.py	archive/investigations/diagnose_decoupling_postfix.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_edge_decay_extrapolate.py	archive/investigations/diagnose_edge_decay_extrapolate.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_finedx_open_boundary.py	archive/investigations/diagnose_finedx_open_boundary.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_fisher_axis_vs_diagonal.py	archive/investigations/diagnose_fisher_axis_vs_diagonal.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_fisher_mass_matrix.py	archive/investigations/diagnose_fisher_mass_matrix.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_fisher_mass_matrix_v2.py	archive/investigations/diagnose_fisher_mass_matrix_v2.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_fisher_mass_matrix_v2_chain_only.py	archive/investigations/diagnose_fisher_mass_matrix_v2_chain_only.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_ghost_face_seam.py	archive/investigations/diagnose_ghost_face_seam.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_ghost_ringing.py	archive/investigations/diagnose_ghost_ringing.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_ghost_ringing_chunk3.py	archive/investigations/diagnose_ghost_ringing_chunk3.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_ghost_ringing_hires.py	archive/investigations/diagnose_ghost_ringing_hires.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_inflow_bc_ringing.py	archive/investigations/diagnose_inflow_bc_ringing.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_leave_one_chunk_oracle.py	archive/investigations/diagnose_leave_one_chunk_oracle.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_likelihood_magnitude.py	archive/investigations/diagnose_likelihood_magnitude.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_open_boundary_ringing.py	archive/investigations/diagnose_open_boundary_ringing.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_openbc_warmstart_fix.py	archive/investigations/diagnose_openbc_warmstart_fix.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_prior_only_hmc.py	archive/investigations/diagnose_prior_only_hmc.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_propagation_no_lightcone.py	archive/investigations/diagnose_propagation_no_lightcone.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_raw_2lpt_field.py	archive/investigations/diagnose_raw_2lpt_field.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_seed_dependence.py	archive/investigations/diagnose_seed_dependence.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_selection_ringing.py	archive/investigations/diagnose_selection_ringing.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_stuck_state.py	archive/investigations/diagnose_stuck_state.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_stuck_state_dH.py	archive/investigations/diagnose_stuck_state_dH.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_warmstart_sweep.py	archive/investigations/diagnose_warmstart_sweep.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_wave_temporal.py	archive/investigations/diagnose_wave_temporal.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_wraparound_fix_nowrap.py	archive/investigations/diagnose_wraparound_fix_nowrap.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_wraparound_ic_only.py	archive/investigations/diagnose_wraparound_ic_only.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_wraparound_nodecoupling.py	archive/investigations/diagnose_wraparound_nodecoupling.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/diagnose_wraparound_ringing.py	archive/investigations/diagnose_wraparound_ringing.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/discodj_pm_baseline_compare.py	archive/investigations/discodj_pm_baseline_compare.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/discodj_pm_baseline_correction_test.py	archive/investigations/discodj_pm_baseline_correction_test.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/drp_gradient.py	archive/investigations/drp_gradient.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/drp_gradient_e4_test.py	archive/investigations/drp_gradient_e4_test.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/drp_m_scan.py	archive/investigations/drp_m_scan.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/e3_no_split.py	archive/investigations/e3_no_split.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/e3_telescoped_dynamics.py	archive/investigations/e3_telescoped_dynamics.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/excursion_reference.py	archive/investigations/excursion_reference.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/external_force_test.py	archive/investigations/external_force_test.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/f3_single_expr_fusion.py	archive/investigations/f3_single_expr_fusion.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/f5_budget_frac_respm1024.py	archive/investigations/f5_budget_frac_respm1024.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/fast_diagnostics.py	archive/investigations/fast_diagnostics.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/finalize_hmc_chunked_no_bias.py	archive/investigations/finalize_hmc_chunked_no_bias.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/fix1_matched_gradient.py	archive/investigations/fix1_matched_gradient.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/fix2a_staggered_gradient.py	archive/investigations/fix2a_staggered_gradient.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/float32_test.py	archive/investigations/float32_test.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/force_compare_localpm_vs_discodj.py	archive/investigations/force_compare_localpm_vs_discodj.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/fp32_accumulated_reversibility.py	archive/investigations/fp32_accumulated_reversibility.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/fused_scatter_gather.py	archive/investigations/fused_scatter_gather.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/gate_kernelsplit_completeness.py	archive/investigations/gate_kernelsplit_completeness.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/gate_kernelsplit_production.py	archive/investigations/gate_kernelsplit_production.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/gradient_matched_reference.py	archive/investigations/gradient_matched_reference.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/halfband_cascade.py	archive/investigations/halfband_cascade.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/heft_smooth_ns_render.py	archive/investigations/heft_smooth_ns_render.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/higher_order_mass_assignment.py	archive/investigations/higher_order_mass_assignment.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/hmc_chunked_no_bias.py	archive/investigations/hmc_chunked_no_bias.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/hmf_compare.py	archive/investigations/hmf_compare.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/hmf_mass_stratified_f025.py	archive/investigations/hmf_mass_stratified_f025.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/hs_b1_perlevel_sigma.py	archive/investigations/hs_b1_perlevel_sigma.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/hs_b2_survival_bracket.py	archive/investigations/hs_b2_survival_bracket.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/hs_b3_peak_in_probability.py	archive/investigations/hs_b3_peak_in_probability.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/hs_c_report.py	archive/investigations/hs_c_report.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/hs_d_labels_vs_objects.py	archive/investigations/hs_d_labels_vs_objects.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/hs_dtype_strict_probe.py	archive/investigations/hs_dtype_strict_probe.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/hs_h0b_tau_scan.py	archive/investigations/hs_h0b_tau_scan.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/hs_h0c_fof_definition.py	archive/investigations/hs_h0c_fof_definition.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/hs_h1b_masssplit.py	archive/investigations/hs_h1b_masssplit.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/hs_h4_ladder_extension.py	archive/investigations/hs_h4_ladder_extension.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/hs_p1_perr_decomposition.py	archive/investigations/hs_p1_perr_decomposition.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/hs_p23_tilt_and_span.py	archive/investigations/hs_p23_tilt_and_span.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/hs_plot_session_b.py	archive/investigations/hs_plot_session_b.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/hs_s09_collapsed_fraction.py	archive/investigations/hs_s09_collapsed_fraction.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/hs_s7_preflight.py	archive/investigations/hs_s7_preflight.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/kernelsplit_chunked.py	archive/investigations/kernelsplit_chunked.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lagrangian_locality_force_weighted.py	archive/investigations/lagrangian_locality_force_weighted.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lagrangian_locality_measurement.py	archive/investigations/lagrangian_locality_measurement.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lightcone4_assemble.py	archive/investigations/lightcone4_assemble.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lightcone_512_ablation_compare.py	archive/investigations/lightcone_512_ablation_compare.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lightcone_512_chunk_ablation.py	archive/investigations/lightcone_512_chunk_ablation.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lightcone_512_crop_order_check.py	archive/investigations/lightcone_512_crop_order_check.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lightcone_512_density_slice.py	archive/investigations/lightcone_512_density_slice.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lightcone_512_final_pk_comparison.py	archive/investigations/lightcone_512_final_pk_comparison.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lightcone_512_spectral_reference.py	archive/investigations/lightcone_512_spectral_reference.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lightcone_512_tiled_2lpt_baseline.py	archive/investigations/lightcone_512_tiled_2lpt_baseline.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lightcone_512_tiled_assemble_compare.py	archive/investigations/lightcone_512_tiled_assemble_compare.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lightcone_512_tiled_extract.py	archive/investigations/lightcone_512_tiled_extract.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lightcone_512_tiled_periodic_and_spectral.py	archive/investigations/lightcone_512_tiled_periodic_and_spectral.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lightcone_512_tiled_subchunk.py	archive/investigations/lightcone_512_tiled_subchunk.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lightcone_assemble_margin.py	archive/investigations/lightcone_assemble_margin.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lightcone_center_assemble.py	archive/investigations/lightcone_center_assemble.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lightcone_center_extract.py	archive/investigations/lightcone_center_extract.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lightcone_center_figure.py	archive/investigations/lightcone_center_figure.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lightcone_center_run_chunk.py	archive/investigations/lightcone_center_run_chunk.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lightcone_chunk_poc.py	archive/investigations/lightcone_chunk_poc.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lightcone_collect_timing.py	archive/investigations/lightcone_collect_timing.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lightcone_density_figure.py	archive/investigations/lightcone_density_figure.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lightcone_run_chunk.py	archive/investigations/lightcone_run_chunk.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lightcone_run_chunk_512.py	archive/investigations/lightcone_run_chunk_512.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lightcone_run_chunk_512_fused.py	archive/investigations/lightcone_run_chunk_512_fused.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lightcone_run_chunk_fast.py	archive/investigations/lightcone_run_chunk_fast.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lightcone_selection_jax.py	archive/investigations/lightcone_selection_jax.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/local_restriction_test.py	archive/investigations/local_restriction_test.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lowk_cosmic_variance_control.py	archive/investigations/lowk_cosmic_variance_control.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lowk_deficit_highk_diagnosis.py	archive/investigations/lowk_deficit_highk_diagnosis.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lowk_deficit_periodicity_check.py	archive/investigations/lowk_deficit_periodicity_check.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lowk_deficit_production_config.py	archive/investigations/lowk_deficit_production_config.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lowk_deficit_production_config_resolution_control.py	archive/investigations/lowk_deficit_production_config_resolution_control.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lowk_deficit_shellwidth_sweep.py	archive/investigations/lowk_deficit_shellwidth_sweep.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lowk_deficit_tiled_sweep.py	archive/investigations/lowk_deficit_tiled_sweep.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lowk_deficit_tiled_v2.py	archive/investigations/lowk_deficit_tiled_v2.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/lowk_deficit_window_vs_binning.py	archive/investigations/lowk_deficit_window_vs_binning.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/masked_exterior_test.py	archive/investigations/masked_exterior_test.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/mean_density_ablation.py	archive/investigations/mean_density_ablation.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/mesh_cost_tradeoff.py	archive/investigations/mesh_cost_tradeoff.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/momentum_diag_abacus_config.py	archive/investigations/momentum_diag_abacus_config.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/momentum_scaling_check.py	archive/investigations/momentum_scaling_check.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/ms_msl_compare_movie.py	archive/investigations/ms_msl_compare_movie.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/multi_chunk_assembly_forward.py	archive/investigations/multi_chunk_assembly_forward.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/multi_chunk_meanfix_test.py	archive/investigations/multi_chunk_meanfix_test.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/multi_chunk_resolution_scan_bufwidth_ablation.py	archive/investigations/multi_chunk_resolution_scan_bufwidth_ablation.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/multi_chunk_resolution_scan_extratime_ablation.py	archive/investigations/multi_chunk_resolution_scan_extratime_ablation.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/multi_chunk_resolution_scan_msub_ablation.py	archive/investigations/multi_chunk_resolution_scan_msub_ablation.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/multi_chunk_resolution_scan_noproj_ablation.py	archive/investigations/multi_chunk_resolution_scan_noproj_ablation.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/multi_chunk_resolution_scan_oracle_ablation.py	archive/investigations/multi_chunk_resolution_scan_oracle_ablation.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/multi_chunk_resolution_scan_seedcheck.py	archive/investigations/multi_chunk_resolution_scan_seedcheck.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/multi_chunk_resolution_scan_speedtest.py	archive/investigations/multi_chunk_resolution_scan_speedtest.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/multi_chunk_resolution_scan_tidal_ablation.py	archive/investigations/multi_chunk_resolution_scan_tidal_ablation.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/multi_chunk_seed_scan.py	archive/investigations/multi_chunk_seed_scan.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/multi_chunk_seed_scan_aggregate.py	archive/investigations/multi_chunk_seed_scan_aggregate.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/multigrid_ablation.py	archive/investigations/multigrid_ablation.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/multigrid_fas_budget_check.py	archive/investigations/multigrid_fas_budget_check.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/multigrid_fas_sweep.py	archive/investigations/multigrid_fas_sweep.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/multigrid_halfwidth_sweep2.py	archive/investigations/multigrid_halfwidth_sweep2.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/multigrid_hyperbolic.py	archive/investigations/multigrid_hyperbolic.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/multigrid_jacobi.py	archive/investigations/multigrid_jacobi.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/multigrid_jacobi_sweep.py	archive/investigations/multigrid_jacobi_sweep.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/multigrid_nested_iteration.py	archive/investigations/multigrid_nested_iteration.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/multigrid_nested_iteration_sweep.py	archive/investigations/multigrid_nested_iteration_sweep.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/multigrid_smoothing_sweep.py	archive/investigations/multigrid_smoothing_sweep.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/multigrid_smoothing_sweep2.py	archive/investigations/multigrid_smoothing_sweep2.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/multigrid_smoothing_sweep3.py	archive/investigations/multigrid_smoothing_sweep3.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/multigrid_vs_reference.py	archive/investigations/multigrid_vs_reference.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/nonperiodicity_test.py	archive/investigations/nonperiodicity_test.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/np_sweep_test.py	archive/investigations/np_sweep_test.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/np_tau_scan.py	archive/investigations/np_tau_scan.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/nsub_scan.py	archive/investigations/nsub_scan.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/p0_sign_and_shape.py	archive/investigations/p0_sign_and_shape.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/p1a_isolate_shared_path.py	archive/investigations/p1a_isolate_shared_path.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/p2_screened_kernel.py	archive/investigations/p2_screened_kernel.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/p2c_dynamics_lambdadisc.py	archive/investigations/p2c_dynamics_lambdadisc.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/p2d_fix1_differential.py	archive/investigations/p2d_fix1_differential.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/p2e_fix2a_dynamics.py	archive/investigations/p2e_fix2a_dynamics.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/pairforce_corrected_finalize_plot.py	archive/investigations/pairforce_corrected_finalize_plot.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/pairforce_corrected_v2_compare.py	archive/investigations/pairforce_corrected_v2_compare.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/pallas_fused_gather_vjp.py	archive/investigations/pallas_fused_gather_vjp.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/pallas_fused_scatter.py	archive/investigations/pallas_fused_scatter.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/pallas_fused_stencil.py	archive/investigations/pallas_fused_stencil.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/plot_abacus_bias_convergence.py	archive/investigations/plot_abacus_bias_convergence.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/plot_abacus_joint_param_posterior.py	archive/investigations/plot_abacus_joint_param_posterior.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/plot_abacus_realphase_wholebox_res768_fields.py	archive/investigations/plot_abacus_realphase_wholebox_res768_fields.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/plot_bufwidth_scan.py	archive/investigations/plot_bufwidth_scan.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/plot_discodj_pm_baseline_compare.py	archive/investigations/plot_discodj_pm_baseline_compare.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/plot_hmf.py	archive/investigations/plot_hmf.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/plot_hmf_residual_side_by_side.py	archive/investigations/plot_hmf_residual_side_by_side.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/plot_multi_chunk_resolution_scan.py	archive/investigations/plot_multi_chunk_resolution_scan.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/plot_multichunk_512_seedcheck.py	archive/investigations/plot_multichunk_512_seedcheck.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/plot_potential_error_kplot.py	archive/investigations/plot_potential_error_kplot.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/plot_quijote_realphase_wholebox_fields.py	archive/investigations/plot_quijote_realphase_wholebox_fields.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/plot_reconstruction_vs_ceiling.py	archive/investigations/plot_reconstruction_vs_ceiling.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/plot_res768_vs_384_abacus.py	archive/investigations/plot_res768_vs_384_abacus.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/plot_resolution_sweep_1gpc.py	archive/investigations/plot_resolution_sweep_1gpc.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/plot_scan_memory.py	archive/investigations/plot_scan_memory.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/plot_schedule_shape_and_timing.py	archive/investigations/plot_schedule_shape_and_timing.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/plot_self_correction.py	archive/investigations/plot_self_correction.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/plot_spectral_ratios.py	archive/investigations/plot_spectral_ratios.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/plot_style.py	archive/investigations/plot_style.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/plot_synthetic_sanity_check.py	archive/investigations/plot_synthetic_sanity_check.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/plot_tiled_vs_abacus_matched_colorscale.py	archive/investigations/plot_tiled_vs_abacus_matched_colorscale.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/plot_warm_start_predictor.py	archive/investigations/plot_warm_start_predictor.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/pm_pair_force_calibration.py	archive/investigations/pm_pair_force_calibration.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/pm_pair_force_calibration_multires.py	archive/investigations/pm_pair_force_calibration_multires.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/probe_aend_scan_elliptic.py	archive/investigations/probe_aend_scan_elliptic.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/probe_cs_scan.py	archive/investigations/probe_cs_scan.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/probe_discodj_internal_sensitivity.py	archive/investigations/probe_discodj_internal_sensitivity.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/probe_elliptic_limit.py	archive/investigations/probe_elliptic_limit.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/probe_fully_spectral_split.py	archive/investigations/probe_fully_spectral_split.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/probe_kernelsplit_dynamics_exact.py	archive/investigations/probe_kernelsplit_dynamics_exact.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/probe_kernelsplit_dynamics_relaxed.py	archive/investigations/probe_kernelsplit_dynamics_relaxed.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/probe_ksplit_accuracy.py	archive/investigations/probe_ksplit_accuracy.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/probe_np_scan_elliptic.py	archive/investigations/probe_np_scan_elliptic.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/probe_realspace_divergence.py	archive/investigations/probe_realspace_divergence.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/probe_reference_selfconsistency.py	archive/investigations/probe_reference_selfconsistency.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/probe_split_coefficient.py	archive/investigations/probe_split_coefficient.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/profile_chunk_timing_breakdown.py	archive/investigations/profile_chunk_timing_breakdown.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/profile_dynamics_breakdown.py	archive/investigations/profile_dynamics_breakdown.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/profile_kernelsplit_matched.py	archive/investigations/profile_kernelsplit_matched.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/profile_lightcone_chunk.py	archive/investigations/profile_lightcone_chunk.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/profile_no_split_components.py	archive/investigations/profile_no_split_components.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/profile_res768_memory.py	archive/investigations/profile_res768_memory.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/profile_substep_memory.py	archive/investigations/profile_substep_memory.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/proto_mixed_resolution_chunk.py	archive/investigations/proto_mixed_resolution_chunk.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/quijote_chunk_finemesh_compare.py	archive/investigations/quijote_chunk_finemesh_compare.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/quijote_chunk_finemesh_run.py	archive/investigations/quijote_chunk_finemesh_run.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/quijote_meshres_capacity_test.py	archive/investigations/quijote_meshres_capacity_test.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/quijote_meshres_sweep_compare.py	archive/investigations/quijote_meshres_sweep_compare.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/quijote_np_sweep_compare.py	archive/investigations/quijote_np_sweep_compare.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/quijote_np_sweep_positions.py	archive/investigations/quijote_np_sweep_positions.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/quijote_np_sweep_run.py	archive/investigations/quijote_np_sweep_run.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/relaxation_vs_operator_check.py	archive/investigations/relaxation_vs_operator_check.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/resolution_sweep_1gpc.py	archive/investigations/resolution_sweep_1gpc.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/roofline_field_subcycle_512.py	archive/investigations/roofline_field_subcycle_512.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/run_abacus_tiled_chunk.py	archive/investigations/run_abacus_tiled_chunk.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/run_abacus_tiled_chunk_realphase.py	archive/investigations/run_abacus_tiled_chunk_realphase.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/run_abacus_tiled_realphase_compare.py	archive/investigations/run_abacus_tiled_realphase_compare.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/run_chunked_memory_sweep.py	archive/investigations/run_chunked_memory_sweep.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/run_kernelsplit_matched_chunked.py	archive/investigations/run_kernelsplit_matched_chunked.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/run_no_split_corrected.py	archive/investigations/run_no_split_corrected.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/run_no_split_field_subcycle_fast.py	archive/investigations/run_no_split_field_subcycle_fast.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/run_no_split_field_subcycle_pallas.py	archive/investigations/run_no_split_field_subcycle_pallas.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/run_no_split_fp32.py	archive/investigations/run_no_split_fp32.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/run_no_split_fused.py	archive/investigations/run_no_split_fused.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/run_no_split_pairforce_corrected.py	archive/investigations/run_no_split_pairforce_corrected.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/run_no_split_pallas_fused.py	archive/investigations/run_no_split_pallas_fused.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/run_no_split_production_scan.py	archive/investigations/run_no_split_production_scan.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/run_no_split_scan.py	archive/investigations/run_no_split_scan.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/run_no_split_scan_coarseinit.py	archive/investigations/run_no_split_scan_coarseinit.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/run_no_split_tk_poly_corrected.py	archive/investigations/run_no_split_tk_poly_corrected.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/run_pairforce_corrected_meshres_compare.py	archive/investigations/run_pairforce_corrected_meshres_compare.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/run_pairforce_corrected_single.py	archive/investigations/run_pairforce_corrected_single.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/run_pairforce_corrected_v2_single.py	archive/investigations/run_pairforce_corrected_v2_single.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/sanity_check_production_driver.py	archive/investigations/sanity_check_production_driver.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/science_band_refit.py	archive/investigations/science_band_refit.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/short_range_gates.py	archive/investigations/short_range_gates.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/speed_warmstart_sweep.py	archive/investigations/speed_warmstart_sweep.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/staggered_adjoint_check.py	archive/investigations/staggered_adjoint_check.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/staggered_cost_test.py	archive/investigations/staggered_cost_test.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/staggered_field_solver.py	archive/investigations/staggered_field_solver.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/staggered_momentum_check.py	archive/investigations/staggered_momentum_check.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/staggered_transfer_function.py	archive/investigations/staggered_transfer_function.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/staggered_verify_basics.py	archive/investigations/staggered_verify_basics.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/static_aliasing_budget.py	archive/investigations/static_aliasing_budget.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/static_aliasing_budget_v2.py	archive/investigations/static_aliasing_budget_v2.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/synthetic_hmc_sanity_check.py	archive/investigations/synthetic_hmc_sanity_check.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/tau_downward_scan_np96.py	archive/investigations/tau_downward_scan_np96.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/tau_scan_at_np96.py	archive/investigations/tau_scan_at_np96.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/telescoping_bands_test.py	archive/investigations/telescoping_bands_test.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/test_full_pipeline_jit.py	archive/investigations/test_full_pipeline_jit.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/test_fused_gather.py	archive/investigations/test_fused_gather.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/test_hoisted_reversibility_mixed.py	archive/investigations/test_hoisted_reversibility_mixed.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/test_hoisted_zero_mode.py	archive/investigations/test_hoisted_zero_mode.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/test_jit_wrapping.py	archive/investigations/test_jit_wrapping.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/test_momentum_float32_precision.py	archive/investigations/test_momentum_float32_precision.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/test_pallas_gather_correctness.py	archive/investigations/test_pallas_gather_correctness.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/test_pallas_gather_vjp_correctness.py	archive/investigations/test_pallas_gather_vjp_correctness.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/test_pallas_scatter_correctness.py	archive/investigations/test_pallas_scatter_correctness.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/test_pallas_stencil_drift_and_reversibility.py	archive/investigations/test_pallas_stencil_drift_and_reversibility.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/test_res768_coarseinit.py	archive/investigations/test_res768_coarseinit.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/tidal_tensor_test.py	archive/investigations/tidal_tensor_test.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/time_pallas_fused_gpc_box.py	archive/investigations/time_pallas_fused_gpc_box.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/time_production_driver_512.py	archive/investigations/time_production_driver_512.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/tk_lambda_poly_fit.py	archive/investigations/tk_lambda_poly_fit.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/tk_poly_meshres_compare_plot.py	archive/investigations/tk_poly_meshres_compare_plot.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/tk_poly_meshres_run.py	archive/investigations/tk_poly_meshres_run.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/truncated_pass_scan_tiling.py	archive/investigations/truncated_pass_scan_tiling.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/two_chunk_causality_test.py	archive/investigations/two_chunk_causality_test.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/unroll8_precision_vs_bug_check.py	archive/investigations/unroll8_precision_vs_bug_check.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/validate_halfband_cascade.py	archive/investigations/validate_halfband_cascade.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/validate_higher_order_mass_assignment.py	archive/investigations/validate_higher_order_mass_assignment.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/validate_telescoped_production.py	archive/investigations/validate_telescoped_production.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/verify_and_bench_batched_production.py	archive/investigations/verify_and_bench_batched_production.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/verify_chunk_momentum_periodic_limit.py	archive/investigations/verify_chunk_momentum_periodic_limit.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/verify_chunked_ghost_density.py	archive/investigations/verify_chunked_ghost_density.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/verify_chunked_ghost_density_scan.py	archive/investigations/verify_chunked_ghost_density_scan.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/verify_general_inflow.py	archive/investigations/verify_general_inflow.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/verify_kernelsplit_chunked.py	archive/investigations/verify_kernelsplit_chunked.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/verify_precomputed_ghost_tag.py	archive/investigations/verify_precomputed_ghost_tag.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/verify_prextracted_checkpointed.py	archive/investigations/verify_prextracted_checkpointed.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/verify_run_kernelsplit_matched_chunked.py	archive/investigations/verify_run_kernelsplit_matched_chunked.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/verify_run_no_split_chunked.py	archive/investigations/verify_run_no_split_chunked.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/verify_scan_loop.py	archive/investigations/verify_scan_loop.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/verify_vmap_batched_chunks.py	archive/investigations/verify_vmap_batched_chunks.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/verify_wraparound_physics.py	archive/investigations/verify_wraparound_physics.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/weighted_refit_test.py	archive/investigations/weighted_refit_test.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/zinit_ablation.py	archive/investigations/zinit_ablation.py	pass2: last edit >1 month or undated, unused by recent code
+investigations/j5_finish.sh	archive/investigations/launchers/j5_finish.sh	Aug/early-Sep launcher of archived scripts
+investigations/j5_worker.sh	archive/investigations/launchers/j5_worker.sh	Aug/early-Sep launcher of archived scripts
+investigations/j6_worker.sh	archive/investigations/launchers/j6_worker.sh	Aug/early-Sep launcher of archived scripts
+investigations/j7_finish.sh	archive/investigations/launchers/j7_finish.sh	Aug/early-Sep launcher of archived scripts
+investigations/j7_worker.sh	archive/investigations/launchers/j7_worker.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_ab256.sh	archive/investigations/launchers/run_ab256.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_all_lightcone_chunks.sh	archive/investigations/launchers/run_all_lightcone_chunks.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_all_lightcone_chunks_buffered.sh	archive/investigations/launchers/run_all_lightcone_chunks_buffered.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_all_lightcone_density_slices.sh	archive/investigations/launchers/run_all_lightcone_density_slices.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_bandlimited.sh	archive/investigations/launchers/run_bandlimited.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_cfl_check.sh	archive/investigations/launchers/run_cfl_check.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_comp_mask_forward.sh	archive/investigations/launchers/run_comp_mask_forward.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_debug_extract.sh	archive/investigations/launchers/run_debug_extract.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_debug_ic.sh	archive/investigations/launchers/run_debug_ic.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_debug_jax_native.sh	archive/investigations/launchers/run_debug_jax_native.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_granular.sh	archive/investigations/launchers/run_granular.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_j5.sh	archive/investigations/launchers/run_j5.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_jvp_exact.sh	archive/investigations/launchers/run_jvp_exact.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_jvp_scan.sh	archive/investigations/launchers/run_jvp_scan.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_jvp_test.sh	archive/investigations/launchers/run_jvp_test.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_kband_v2.sh	archive/investigations/launchers/run_kband_v2.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_kband_v3.sh	archive/investigations/launchers/run_kband_v3.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_kband_v4.sh	archive/investigations/launchers/run_kband_v4.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_kresolved.sh	archive/investigations/launchers/run_kresolved.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_kresolved_cmp.sh	archive/investigations/launchers/run_kresolved_cmp.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_lcore500.sh	archive/investigations/launchers/run_lcore500.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_multichunk_forward.sh	archive/investigations/launchers/run_multichunk_forward.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_multichunk_grad.sh	archive/investigations/launchers/run_multichunk_grad.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_multichunk_grad_all.sh	archive/investigations/launchers/run_multichunk_grad_all.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_reshape_isolated.sh	archive/investigations/launchers/run_reshape_isolated.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_seed_aggregate.sh	archive/investigations/launchers/run_seed_aggregate.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_seed_scan.sh	archive/investigations/launchers/run_seed_scan.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_test_mono_alone.sh	archive/investigations/launchers/run_test_mono_alone.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_test_one_chunk_mem.sh	archive/investigations/launchers/run_test_one_chunk_mem.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_toy.sh	archive/investigations/launchers/run_toy.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_toy_real.sh	archive/investigations/launchers/run_toy_real.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_verify_checkpointed.sh	archive/investigations/launchers/run_verify_checkpointed.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_verify_ckpt_cmp.sh	archive/investigations/launchers/run_verify_ckpt_cmp.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_verify_ckpt_mono.sh	archive/investigations/launchers/run_verify_ckpt_mono.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_verify_ckpt_multichunk.sh	archive/investigations/launchers/run_verify_ckpt_multichunk.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_verify_edge_chunk.sh	archive/investigations/launchers/run_verify_edge_chunk.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_verify_multichunk.sh	archive/investigations/launchers/run_verify_multichunk.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_verify_repeatability.sh	archive/investigations/launchers/run_verify_repeatability.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_verify_wrap_physics.sh	archive/investigations/launchers/run_verify_wrap_physics.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_vjp_checkpointed.sh	archive/investigations/launchers/run_vjp_checkpointed.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_vjp_complementary.sh	archive/investigations/launchers/run_vjp_complementary.sh	Aug/early-Sep launcher of archived scripts
+investigations/run_vjp_test.sh	archive/investigations/launchers/run_vjp_test.sh	Aug/early-Sep launcher of archived scripts
+investigations/heft_hmc_open.py.bak_nofar	archive/stale_copies/heft_hmc_open.py.bak_nofar	stray backup
+investigations/.ipynb_checkpoints	archive/stale_copies/investigations_ipynb_checkpoints	notebook checkpoint
+run_gpc_volume.py	archive/root_scripts/run_gpc_volume.py	Aug root-level run/plot script; superseded drivers or historical result
+run_gpc_volume_v2.py	archive/root_scripts/run_gpc_volume_v2.py	Aug root-level run/plot script; superseded drivers or historical result
+run_gpc_volume_v3.py	archive/root_scripts/run_gpc_volume_v3.py	Aug root-level run/plot script; superseded drivers or historical result
+run_gpc_volume_v4.py	archive/root_scripts/run_gpc_volume_v4.py	Aug root-level run/plot script; superseded drivers or historical result
+plot_gpc_slice.py	archive/root_scripts/plot_gpc_slice.py	Aug root-level run/plot script; superseded drivers or historical result
+plot_gpc_slice_v2.py	archive/root_scripts/plot_gpc_slice_v2.py	Aug root-level run/plot script; superseded drivers or historical result
+plot_gpc_slice_v3.py	archive/root_scripts/plot_gpc_slice_v3.py	Aug root-level run/plot script; superseded drivers or historical result
+plot_gpc_slice_v4.py	archive/root_scripts/plot_gpc_slice_v4.py	Aug root-level run/plot script; superseded drivers or historical result
+plot_closure_check.py	archive/root_scripts/plot_closure_check.py	Aug root-level run/plot script; superseded drivers or historical result
+plot_multiscale_comparison.py	archive/root_scripts/plot_multiscale_comparison.py	Aug root-level run/plot script; superseded drivers or historical result
+plot_multiscale_slices.py	archive/root_scripts/plot_multiscale_slices.py	Aug root-level run/plot script; superseded drivers or historical result
+smoke_test.py	archive/root_scripts/smoke_test.py	Aug root-level run/plot script; superseded drivers or historical result
+slurm/gate.sbatch	archive/slurm/sherlock/gate.sbatch	Sherlock-only (does not run on Perlmutter)
+slurm/activate.sh	archive/slurm/sherlock/activate.sh	Sherlock-only (does not run on Perlmutter)
+slurm/setup_env.sbatch	archive/slurm/sherlock/setup_env.sbatch	Sherlock-only (does not run on Perlmutter)
+slurm/setup_env.sh	archive/slurm/sherlock/setup_env.sh	Sherlock-only (does not run on Perlmutter)
+slurm/gpc_volume_hires.sbatch	archive/slurm/sherlock/gpc_volume_hires.sbatch	Sherlock-only (does not run on Perlmutter)
+slurm/multi_chunk_meanfix_test.sbatch	archive/slurm/sherlock/multi_chunk_meanfix_test.sbatch	Sherlock-only (does not run on Perlmutter)
+slurm/multi_chunk_resolution_scan.sbatch	archive/slurm/sherlock/multi_chunk_resolution_scan.sbatch	Sherlock-only (does not run on Perlmutter)
+slurm/plot_multi_chunk_resolution_scan.sbatch	archive/slurm/sherlock/plot_multi_chunk_resolution_scan.sbatch	Sherlock-only (does not run on Perlmutter)
+slurm/chunk_infer_512.sbatch	archive/slurm/chunk_infer_512.sbatch	drives linear-mock (37.8x) harness
+slurm/nonlinear_band_k06.sbatch	archive/slurm/nonlinear_band_k06.sbatch	drives linear-mock (37.8x) harness
+slurm/lc_map_anneal.sbatch	archive/slurm/lc_map_anneal.sbatch	superseded by lightcone_map_sharded / lc_map_chunk_* + lc_chain.sh, or one-off gate already passed
+slurm/lc_map_4x4x1_4node.sbatch	archive/slurm/lc_map_4x4x1_4node.sbatch	superseded by lightcone_map_sharded / lc_map_chunk_* + lc_chain.sh, or one-off gate already passed
+slurm/lc_map_sharded_1node.sbatch	archive/slurm/lc_map_sharded_1node.sbatch	superseded by lightcone_map_sharded / lc_map_chunk_* + lc_chain.sh, or one-off gate already passed
+slurm/lc_map_sharded_4node.sbatch	archive/slurm/lc_map_sharded_4node.sbatch	superseded by lightcone_map_sharded / lc_map_chunk_* + lc_chain.sh, or one-off gate already passed
+slurm/lc_hmc_smoke_debug.sbatch	archive/slurm/lc_hmc_smoke_debug.sbatch	superseded by lightcone_map_sharded / lc_map_chunk_* + lc_chain.sh, or one-off gate already passed
+slurm/lightcone_hmc_mosaic.sbatch	archive/slurm/lightcone_hmc_mosaic.sbatch	superseded by lightcone_map_sharded / lc_map_chunk_* + lc_chain.sh, or one-off gate already passed
+slurm/lc_shard_debug.sbatch	archive/slurm/lc_shard_debug.sbatch	superseded by lightcone_map_sharded / lc_map_chunk_* + lc_chain.sh, or one-off gate already passed
+slurm/lc_dist_debug.sbatch	archive/slurm/lc_dist_debug.sbatch	superseded by lightcone_map_sharded / lc_map_chunk_* + lc_chain.sh, or one-off gate already passed
+slurm/lc_dev_multinode_test.sbatch	archive/slurm/lc_dev_multinode_test.sbatch	superseded by lightcone_map_sharded / lc_map_chunk_* + lc_chain.sh, or one-off gate already passed
+#CLAUDE.md#	archive/stale_copies/CLAUDE.md.emacs_autosave_2026-09-03	emacs autosave, older subset of CLAUDE.md
+.ipynb_checkpoints	archive/stale_copies/root_ipynb_checkpoints	stale doc copies
+hyppm/.ipynb_checkpoints	archive/stale_copies/hyppm_ipynb_checkpoints	stale module copies
+gate_e4_no_split.json	archive/stale_copies/gate_e4_no_split.json	duplicate of results/gate_e4_no_split.json
+gate_e5_buffer_width.json	archive/stale_copies/gate_e5_buffer_width.json	duplicate of results/gate_e5_buffer_width.json
+investigations/b1_multinoise_posts.npy	/pscratch/sd/c/cjacobus/hyppm_runs/investigations_stray_outputs/b1_multinoise_posts.npy	run output in source dir
+investigations/b1_multinoise_sds.npy	/pscratch/sd/c/cjacobus/hyppm_runs/investigations_stray_outputs/b1_multinoise_sds.npy	run output in source dir
+investigations/joint_b_s0.npy	/pscratch/sd/c/cjacobus/hyppm_runs/investigations_stray_outputs/joint_b_s0.npy	run output in source dir
+investigations/joint_b_t0_s0.npy	/pscratch/sd/c/cjacobus/hyppm_runs/investigations_stray_outputs/joint_b_t0_s0.npy	run output in source dir
+investigations/joint_bsd_s0.npy	/pscratch/sd/c/cjacobus/hyppm_runs/investigations_stray_outputs/joint_bsd_s0.npy	run output in source dir
+investigations/joint_bsd_t0_s0.npy	/pscratch/sd/c/cjacobus/hyppm_runs/investigations_stray_outputs/joint_bsd_t0_s0.npy	run output in source dir
+investigations/joint_c_s0.npy	/pscratch/sd/c/cjacobus/hyppm_runs/investigations_stray_outputs/joint_c_s0.npy	run output in source dir
+investigations/joint_c_t0_s0.npy	/pscratch/sd/c/cjacobus/hyppm_runs/investigations_stray_outputs/joint_c_t0_s0.npy	run output in source dir
+investigations/joint_summary_t0_s0.json	/pscratch/sd/c/cjacobus/hyppm_runs/investigations_stray_outputs/joint_summary_t0_s0.json	run output in source dir
+investigations/prior_c_pg2.npy	/pscratch/sd/c/cjacobus/hyppm_runs/investigations_stray_outputs/prior_c_pg2.npy	run output in source dir
+investigations/prior_shell_pg2.npy	/pscratch/sd/c/cjacobus/hyppm_runs/investigations_stray_outputs/prior_shell_pg2.npy	run output in source dir
+investigations/prior_u_pg2.npy	/pscratch/sd/c/cjacobus/hyppm_runs/investigations_stray_outputs/prior_u_pg2.npy	run output in source dir
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             ntation/archive/MOVING_MESH.md	closed line: plan+results merged
+MOVING_MESH_RESULTS.md	documentation/archive/MOVING_MESH.md	closed line: plan+results merged
+TESSELLATION_AND_FUSION.md	documentation/archive/TESSELLATION.md	closed line: plan+results merged
+TESSELATION_RESULTS.md	documentation/archive/TESSELLATION.md	closed line: plan+results merged
+SHORT_RANGE_LAGRANGIAN_STENCIL.md	documentation/archive/STENCIL_PM.md	closed line: plan+results merged
+STENCIL_RESULTS.md	documentation/archive/STENCIL_PM.md	closed line: plan+results merged
+DIFFERENTIABLE_HALO_COLLAPSE.md	documentation/archive/HALO_COLLAPSE.md	closed line: plan+results merged
+HALO_RESULTS.md	documentation/archive/HALO_COLLAPSE.md	closed line: plan+results merged
+LOCAL_PRIOR_IMPLEMENTATION.md	documentation/archive/LOCAL_PRIOR.md	dormant line: three docs merged
+LOCAL_PRIOR_PHASE0_CLOSURE.md	documentation/archive/LOCAL_PRIOR.md	dormant line: three docs merged
+NEXT_STEPS_2LPT_AND_SAMPLER.md	documentation/archive/LOCAL_PRIOR.md	dormant line: three docs merged
+HEFT_FORWARD_MODEL.md	documentation/archive/HEFT.md	parked line: plan+results merged
+HEFT_RESULTS.md	documentation/archive/HEFT.md	parked line: plan+results merged
+NEXT_STEPS_JOINT_SAMPLING.md	documentation/archive/PHASE_SIDE_PLANS.md	executed plans merged
+LEFTFIELD_QUESTIONS.md	documentation/archive/PHASE_SIDE_PLANS.md	executed plans merged
+DESIGN.md	documentation/archive/DESIGN.md	closed/historical
+ATLAS_WIENER_WARMSTART.md	documentation/archive/ATLAS_WIENER_WARMSTART.md	closed/historical
+DESIGN_ladder_and_painting.md	documentation/archive/DESIGN_ladder_and_painting.md	closed/historical
+investigations/NOTES_512_pk_comparison_RESUME.md	documentation/archive/notes/LIGHTCONE_512_SESSION_NOTES.md	session notes merged
+investigations/NOTES_fused_jit_attempt.md	documentation/archive/notes/LIGHTCONE_512_SESSION_NOTES.md	session notes merged
+investigations/NOTES_ghost_decoupling_512.md	documentation/archive/notes/LIGHTCONE_512_SESSION_NOTES.md	session notes merged
+CLEANUP_PLAN.md	documentation/archive/CLEANUP_PLAN_2026-10-01.md	executed plan
+archive/investigations/chunk_infer_parallel.py	investigations/chunk_infer_parallel.py	RESTORED: builds the dL_true truth cache required by REPRODUCE_RSD_CHUNK_ANNEAL.md (and CI_DIV=spectral)
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                .py is now an alias shim)
+investigations/fisher_mass_matrix_lib.py	hyppm/inference/fisher_mass_matrix_lib.py	PROMOTED into hyppm (investigations/fisher_mass_matrix_lib.py is now an alias shim)
+investigations/heft_bias_profile.py	hyppm/inference/heft_bias_profile.py	PROMOTED into hyppm (investigations/heft_bias_profile.py is now an alias shim)
+investigations/heft_common.py	hyppm/inference/heft_common.py	PROMOTED into hyppm (investigations/heft_common.py is now an alias shim)
+investigations/heft_diff_forward.py	hyppm/inference/heft_diff_forward.py	PROMOTED into hyppm (investigations/heft_diff_forward.py is now an alias shim)
+investigations/heft_operators_jax.py	hyppm/inference/heft_operators_jax.py	PROMOTED into hyppm (investigations/heft_operators_jax.py is now an alias shim)
+investigations/heft_p3_1_bias_vs_phase.py	hyppm/inference/heft_p3_1_bias_vs_phase.py	PROMOTED into hyppm (investigations/heft_p3_1_bias_vs_phase.py is now an alias shim)
+investigations/heft_p3_1_map.py	hyppm/inference/heft_p3_1_map.py	PROMOTED into hyppm (investigations/heft_p3_1_map.py is now an alias shim)
+investigations/heft_p3_1_map_improve.py	hyppm/inference/heft_p3_1_map_improve.py	PROMOTED into hyppm (investigations/heft_p3_1_map_improve.py is now an alias shim)
+investigations/heft_p3_1_wf_warmstart.py	hyppm/inference/heft_p3_1_wf_warmstart.py	PROMOTED into hyppm (investigations/heft_p3_1_wf_warmstart.py is now an alias shim)
+investigations/heft_prior.py	hyppm/inference/heft_prior.py	PROMOTED into hyppm (investigations/heft_prior.py is now an alias shim)
+investigations/heft_rsd_forward.py	hyppm/inference/heft_rsd_forward.py	PROMOTED into hyppm (investigations/heft_rsd_forward.py is now an alias shim)
+investigations/ladder_schedule.py	hyppm/inference/ladder_schedule.py	PROMOTED into hyppm (investigations/ladder_schedule.py is now an alias shim)
+investigations/ms_blur.py	hyppm/inference/ms_blur.py	PROMOTED into hyppm (investigations/ms_blur.py is now an alias shim)
+investigations/ms_msl_analysis.py	hyppm/inference/ms_msl_analysis.py	PROMOTED into hyppm (investigations/ms_msl_analysis.py is now an alias shim)
+investigations/ms_msl_hmc.py	hyppm/inference/ms_msl_hmc.py	PROMOTED into hyppm (investigations/ms_msl_hmc.py is now an alias shim)
+investigations/sampler_premise_forward.py	hyppm/inference/sampler_premise_forward.py	PROMOTED into hyppm (investigations/sampler_premise_forward.py is now an alias shim)
+investigations/sampler_premise_posterior.py	hyppm/inference/sampler_premise_posterior.py	PROMOTED into hyppm (investigations/sampler_premise_posterior.py is now an alias shim)
+investigations/smooth_step_schedule.py	hyppm/inference/smooth_step_schedule.py	PROMOTED into hyppm (investigations/smooth_step_schedule.py is now an alias shim)
+investigations/wiener_filter_warmstart.py	hyppm/inference/wiener_filter_warmstart.py	PROMOTED into hyppm (investigations/wiener_filter_warmstart.py is now an alias shim)
+investigations/fftfree_ic_chunked.py	hyppm/ic/fftfree_ic_chunked.py	PROMOTED into hyppm (investigations/fftfree_ic_chunked.py is now an alias shim)
+investigations/local_2lpt.py	hyppm/ic/local_2lpt.py	PROMOTED into hyppm (investigations/local_2lpt.py is now an alias shim)
+investigations/run_no_split_jitted.py	hyppm/run_no_split_jitted.py	PROMOTED into hyppm (investigations/run_no_split_jitted.py is now an alias shim)
+investigations/run_no_split_smooth.py	hyppm/run_no_split_smooth.py	PROMOTED into hyppm (investigations/run_no_split_smooth.py is now an alias shim)
+investigations/balance_cmaps.py	hyppm/balance_cmaps.py	PROMOTED into hyppm (investigations/balance_cmaps.py is now an alias shim)
