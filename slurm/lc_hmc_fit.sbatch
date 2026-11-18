@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH --job-name=hyppm-lc-hmcfit
 #SBATCH -A nyx_g
-#SBATCH -C gpu
+#SBATCH -C gpu&hbm80g
 #SBATCH -q regular
 #SBATCH -N 1
 #SBATCH -G 4
@@ -17,7 +17,7 @@
 set -uo pipefail
 export PATH=/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/bin:$PATH
 export JAX_ENABLE_X64=1 XLA_PYTHON_CLIENT_PREALLOCATE=false XLA_PYTHON_CLIENT_ALLOCATOR=platform
-export CH_WADAPT=15 CH_KERNEL=gauss LH_NP=16 LH_IC=fftfree LH_NCH=2 LH_FISHER=fd
+export CH_WADAPT=15 CH_KERNEL=gauss LH_IC=fftfree LH_NCH=2 LH_FISHER=fd
 cd /global/u1/c/cjacobus/LocalPM/investigations
 echo "=== $(date) lightcone HMC fit, 1x1x0.5 Gpc/h ==="
 #        run  C   B  N_ITER L  EPS0  N_SCALE TAG

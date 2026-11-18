@@ -30,6 +30,7 @@ CROSS-CHECKED against `wiener_filter_warmstart.solve_wiener_filter` in the const
 constant-N limit where the two must agree -- so the reuse of the validated ATLAS machinery is
 verified, not merely asserted.
 """
+from hyppm._optional import optional as _optional  # DISCO-DJ is optional: legacy paths only (hyppm/_optional.py)
 import sys
 import time
 
@@ -38,7 +39,7 @@ import jax
 jax.config.update("jax_enable_x64", True)
 import jax.numpy as jnp
 
-from discodj.core.grids import get_fourier_grid
+get_fourier_grid = _optional('discodj.core.grids', 'get_fourier_grid')
 
 from hyppm.inference import heft_common as hc
 from hyppm.inference.heft_diff_forward import RES, BOXSIZE, build_q_grid, make_forward, make_loglik

@@ -1,0 +1,3 @@
+# SAMPLING_RESULTS 9.62: the field chains with PGD + virial width from one potential, ln alpha sampled. Coefficient prior centred on the 7.57 c TRAIN-box fit of HEFT + PGD + virialised (ph3001 is a test box), widths as 7.56 h; alpha_v 1, f_s 0.7 from the same fit.
+source abacus_heft_chain_env.sh; R=/pscratch/sd/c/cjacobus/hyppm_runs
+export OM_PARAM=partial OM_FISHER=$R/omega_fisher_per256_heft_abacus_g3.npy OM_FOG_KERNEL=virial OM_PGD=1 OM_PGD_ALPHA=0.1 OM_VIR_ALPHA=1.0 OM_VIR_FS=0.7 OM_C=0.8422,1.3529,0.4332,-0.0834,0.3386 OM_BM_MU=0.8422,1.3529,0.4332,-0.0834,0.3386 OM_BM_SD=5,0.4,0.2,0.2,1.0 C3_CAMB=$R/cosmo3_pk_sat/camb_table.npz C3_PGD_PRIOR=-2.302585,0.5

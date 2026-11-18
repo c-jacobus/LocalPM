@@ -1,0 +1,5 @@
+#!/bin/bash
+# SAMPLING_RESULTS 9.54: emulator-error term cross-fitted: measured on one half of the N_eff 256 closure mocks, scored on the other
+cd /global/u1/c/cjacobus/LocalPM/investigations; export PATH=/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/bin:$PATH; source abacus_heft_chain_env.sh; R=/pscratch/sd/c/cjacobus/hyppm_runs/cosmo_prior; F=/pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_pk_sat_fog6
+export OM_FS=0 OM_TAG=c3p OM_SEED=0 C3P_OUT=$F C3P_FOG6=1 OM_C3P_N=28000 C3P_FREE=1 C3P_NS=40000 JAX_PLATFORMS=cpu OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 XLA_FLAGS=--xla_cpu_multi_thread_eigen=false C3P_SUFFIX=_cl4X OM_SBI_KCUT=0.3 C3P_START_PRIOR=1 C3P_EMU=$F/emu_local2_d3.npz C3P_K2=1 C3P_PRIOR=$R/prior2_frozen_k0.3.json C3P_NEFF=256
+for i in $(seq 0 23); do h=h1; [ $i -ge 12 ] && h=h0; C3P_MODERR=../results/cosmo_prior_moderr_emu${h}_k0.3.json C3P_BASEBOX=$R/sbc4boxes/sb$i.npz nohup python cosmo3_pk.py infer sb$i > ../results/cosmo-prior-cl4X-sb$i.out 2>&1 & done; wait; date

@@ -49,6 +49,7 @@ gate survives decimation at all.
 Conventions: float64 asserted at import (v3 sec 3 item 3 / S0.10); `sigma_l` is held fixed in
 Mpc/h across resolution changes, never in units of `dx` (v3 sec 14); invariants never eigenvalues.
 """
+from hyppm.settings import ENV  # the engine's settings layer (explicit Config settings -> environment -> default)
 import dataclasses
 from functools import partial
 
@@ -280,14 +281,14 @@ def barrier_config(S_values, kind=None):
     with zero fitted parameters.
     """
     import os as _os
-    kind = (kind or _os.environ.get("HS_BARRIER", "smt")).lower()
+    kind = (kind or ENV.get("HS_BARRIER", "smt")).lower()
     S = onp.asarray(S_values, dtype=float)
     if kind == "smt":
         return barrier_smt(S)
     if kind == "sc":
         return onp.full(S.shape, DELTA_C, dtype=float)
     if kind == "cal":
-        a, b, g = (float(x) for x in _os.environ["HS_CAL_ABG"].split(","))
+        a, b, g = (float(x) for x in ENV["HS_CAL_ABG"].split(","))
         nu2 = DELTA_C ** 2 / S
         return onp.sqrt(a) * DELTA_C * (1.0 + b * (a * nu2) ** (-g))
     raise ValueError(f"unknown HS_BARRIER={kind!r}")
@@ -534,6 +535,74 @@ def hessian_invariants(field, dx):
     return J1, J2, J3
 
 
+# HS_PEAK_VJP=1 (default since 2026-10-19; 0 = plain autodiff): peak_weight(mode="hessian") through a hand-written VJP that keeps only delta_l as
+# the residual and recomputes the Hessian in the backward -- the autodiff backward held ~19 mask/intermediate buffers
+# per level (the binding peak of the S3 chunk backward at C = 512; GRAVITY_SPLIT_RESULTS "Collapse tracer (S3) ...").
+_PEAK_VJP = ENV.get("HS_PEAK_VJP", "1") == "1"
+
+
+def _hess6(field, dx):
+    """(H00, H11, H22, H01, H02, H12) exactly as hessian_invariants builds them (linear in field)."""
+    d = [(jnp.roll(field, -1, axis=i) - 2.0 * field + jnp.roll(field, 1, axis=i)) / dx ** 2 for i in range(3)]
+    o = [_central_diff(_central_diff(field, dx, i), dx, j) for i, j in ((0, 1), (0, 2), (1, 2))]
+    return tuple(d) + tuple(o)
+
+
+def _invariants6(H):
+    h00, h11, h22, h01, h02, h12 = H
+    J1 = h00 + h11 + h22
+    trH2 = h00 ** 2 + h11 ** 2 + h22 ** 2 + 2.0 * (h01 ** 2 + h02 ** 2 + h12 ** 2)
+    J2 = 0.5 * (J1 ** 2 - trH2)
+    J3 = (h00 * (h11 * h22 - h12 ** 2) - h01 * (h01 * h22 - h12 * h02) + h02 * (h01 * h12 - h11 * h02))
+    return J1, J2, J3
+
+
+def _gates(J, sharp):
+    out = []
+    for x, sg in zip(J, (-1.0, 1.0, -1.0)):
+        r = jnp.sqrt(jnp.mean(x ** 2)) + 1e-300
+        out.append((x, sg, r, jax.scipy.special.ndtr(sg * x / (sharp * r))))
+    return out
+
+
+@partial(jax.custom_vjp, nondiff_argnums=(1, 2))
+def _peak_weight_hessian_lean(delta_l, dx, sharp):
+    g = _gates(_invariants6(_hess6(delta_l, dx)), sharp)
+    return g[0][3] * g[1][3] * g[2][3]
+
+
+def _pwl_fwd(delta_l, dx, sharp):
+    return _peak_weight_hessian_lean(delta_l, dx, sharp), delta_l
+
+
+def _pwl_bwd(dx, sharp, delta_l, wbar):
+    H = _hess6(delta_l, dx)
+    J = _invariants6(H)
+    G = _gates(J, sharp)
+    g1, g2, g3 = (t[3] for t in G)
+    a = (wbar * g2 * g3, wbar * g1 * g3, wbar * g1 * g2)
+    n = delta_l.size
+    gJ = []
+    for (x, sg, r, _), a_i in zip(G, a):
+        u = sg * x / (sharp * r)
+        t = a_i * jnp.exp(-0.5 * u * u) * (0.3989422804014327 * sg / (sharp * r))     # a_i phi(u) du/dx (direct)
+        gJ.append(t - x * (jnp.sum(t * x) / (n * r * (r - 1e-300))))                 # the rms = sqrt(mean x^2) term
+    gJ1, gJ2, gJ3 = gJ
+    h00, h11, h22, h01, h02, h12 = H
+    J1 = J[0]
+    gH = (gJ1 + gJ2 * (J1 - h00) + gJ3 * (h11 * h22 - h12 ** 2),
+          gJ1 + gJ2 * (J1 - h11) + gJ3 * (h00 * h22 - h02 ** 2),
+          gJ1 + gJ2 * (J1 - h22) + gJ3 * (h00 * h11 - h01 ** 2),
+          -2.0 * gJ2 * h01 + 2.0 * gJ3 * (h02 * h12 - h01 * h22),
+          -2.0 * gJ2 * h02 + 2.0 * gJ3 * (h01 * h12 - h11 * h02),
+          -2.0 * gJ2 * h12 + 2.0 * gJ3 * (h01 * h02 - h00 * h12))
+    tr = jax.linear_transpose(lambda f: _hess6(f, dx), delta_l)
+    return (tr(gH)[0],)
+
+
+_peak_weight_hessian_lean.defvjp(_pwl_fwd, _pwl_bwd)
+
+
 def peak_weight(delta_l, dx, mode="hessian", sharp=1.0):
     """A smooth, invariant-based PEAKNESS weight in `[0, 1]` for the level-`l` smoothed field.
 
@@ -576,6 +645,8 @@ def peak_weight(delta_l, dx, mode="hessian", sharp=1.0):
     nothing else -- so the mechanism is not merely a reweighting of information the basis already
     had.
     """
+    if mode == "hessian" and _PEAK_VJP:
+        return _peak_weight_hessian_lean(delta_l, float(dx), float(sharp))
     J1, J2, J3 = hessian_invariants(delta_l, dx)
     def gate(x, sign):
         rms = jnp.sqrt(jnp.mean(x ** 2)) + 1e-300

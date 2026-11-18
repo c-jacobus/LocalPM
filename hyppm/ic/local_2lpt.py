@@ -23,15 +23,17 @@ tracing DiscoDJ's own object machinery -- confirmed by direct test that building
 chain INSIDE a jax.grad/jax.jit trace fails, `bullfrog_schedule`'s own `onp.asarray` call chokes on
 a tracer leaking in through DiscoDJ's own pytree-reconstruction path).
 """
+from hyppm._optional import optional as _optional  # DISCO-DJ is optional: legacy paths only (hyppm/_optional.py)
+from hyppm.settings import ENV  # the engine's settings layer (explicit Config settings -> environment -> default)
 import functools
 import os
 import numpy as onp
 import jax
 import jax.numpy as jnp
 
-from discodj.core.grids import get_fourier_grid
-from discodj.core.kernels import inv_laplace_kernel, gradient_kernel
-from discodj.core.utils import pad, conv2_fourier
+get_fourier_grid = _optional('discodj.core.grids', 'get_fourier_grid')
+inv_laplace_kernel, gradient_kernel = _optional('discodj.core.kernels', 'inv_laplace_kernel', 'gradient_kernel')
+pad, conv2_fourier = _optional('discodj.core.utils', 'pad', 'conv2_fourier')
 from hyppm.operators import apply_laplacian
 
 # DISCO-DJ's own S2/mu2 term list (nlpt_3d_jax.py fmu2_sym): term1=d/dx_k(psi_1_i),
@@ -164,7 +166,7 @@ def fft_2lpt_psi1(delta_ini, boxsize):
 # a `jax.live_arrays()` dump) and only BUYS anything at a resolution where XLA's autotuner fails
 # to build the k-grid on device. Below that threshold the original recompute path is both the
 # validated one and the cheaper one, so the cache is opt-in by size, not the default.
-_KERNEL_CACHE_MIN_RES = int(os.environ.get("L2LPT_KERNEL_CACHE_MIN_RES", 768))
+_KERNEL_CACHE_MIN_RES = int(ENV.get("L2LPT_KERNEL_CACHE_MIN_RES", 768))
 
 
 @functools.lru_cache(maxsize=4)

@@ -19,7 +19,10 @@ to 1/k^2) and the fit absorbs the chain's coherent error.
 """
 from __future__ import annotations
 
+from hyppm.settings import ENV  # the engine's settings layer (explicit Config settings -> environment -> default)
 from functools import partial
+
+import os as _os
 
 import numpy as onp
 import jax
@@ -145,3 +148,83 @@ def force_periodic_potential(rho, sd):
 
 force_periodic_potential.defvjp(lambda rho, sd: (_pot_forward(rho, sd), None),
                                 lambda sd, _r, g: (_pot_adjoint(g, sd),))
+
+
+# ----------------------------------------------------------------------------- open (non-periodic) potential form
+# The open tile (chunk_hmc_mosaic.make_chunk, G > 0; 2026-10-22, GRAVITY_SPLIT_RESULTS "Is the chunk a periodic sub-box?"):
+# the same Gaussian-sum kernel and derivative taps, applied with ZERO padding beyond the mesh (rho = 0 there: the mean
+# density with no fluctuation) instead of the periodic wrap. On the mesh the padded Gaussian passes are a symmetric
+# operator and the padded derivative an antisymmetric one, so the adjoint keeps _pot_adjoint's form, -S (sum_a D_a g_a),
+# with the same zero padding (dot-product test: tests in investigations/lptbc_open_tile_smoke.py).
+def _deriv_open(u, taps, axis):
+    J = (len(taps) - 1) // 2
+    pad = [(0, 0)] * 3
+    pad[axis] = (J, J)
+    return sc.conv1d_valid(jnp.pad(u, pad), taps, axis)
+
+
+def _pot_forward_open(rho, sd):
+    spec, dtaps = sd
+    u = sc.synthesize_fine(jnp.pad(rho, spec.halo), spec, spec.halo, fields=("delta",))["delta"]      # K_S rho, open
+    return jnp.stack([_deriv_open(u, dtaps, a) for a in range(3)])
+
+
+def _pot_adjoint_open(g, sd):
+    spec, dtaps = sd
+    div = sum(_deriv_open(g[a], dtaps, a) for a in range(3))
+    return -sc.synthesize_fine(jnp.pad(div, spec.halo), spec, spec.halo, fields=("delta",))["delta"]
+
+
+@partial(jax.custom_vjp, nondiff_argnums=(1,))
+def force_open_potential(rho, sd):
+    """F_S (3, n, n, n) on an OPEN mesh (zero beyond it); VJP by the explicit adjoint, no tape."""
+    return _pot_forward_open(rho, sd)
+
+
+force_open_potential.defvjp(lambda rho, sd: (_pot_forward_open(rho, sd), None),
+                            lambda sd, _r, g: (_pot_adjoint_open(g, sd),))
+
+
+# ----------------------------------------------------------------------------- multilevel open form (2026-10-23)
+# PM_CONVOLUTION_DESIGN.md Phase 2: the same fitted kernel, with every Gaussian at least 2 s_ratio_lo cells wide moved off the
+# fine mesh onto the coarser levels of hyppm.gravity.split.multilevel_conv (open, zero-padded, quintic transfers); the narrow
+# ones keep their fitted band-limited stencils on the fine mesh. One derivative of the summed potential, as before. Plain
+# autodiff for now (every piece linear; the explicit adjoint is -S_total (sum_a D_a g_a), as _pot_adjoint_open).
+def make_open_multilevel(sd, n, s_ratio_lo=2.5):
+    from . import multilevel_conv as MLC
+    spec, dtaps = sd
+    h = spec.h
+    sig = onp.asarray(spec.sigmas, float)
+    cd = onp.asarray(spec.c_delta, float)
+    wide = (sig >= 2 * s_ratio_lo * h) & (cd != 0.0)
+    keep = (~wide) & (cd != 0.0)
+    ix = onp.nonzero(keep)[0]
+    narrow = sc.FineSpec(h, tuple(spec.sigmas[i] for i in ix), tuple(spec.c_delta[i] for i in ix), tuple(0.0 for _ in ix),
+                         tuple(spec.g_taps[i] for i in ix), tuple(() for _ in ix))
+    mlc = None
+    if wide.any():
+        mlc, info = MLC.make(n, h, sig[wide], cd[wide], s_ratio_lo=s_ratio_lo)
+    else:
+        info = dict(levels=1, per_level=[0])
+    info = dict(info, fine_sigmas_h=[float(s / h) for s in sig[keep]], moved_sigmas_h=[float(s / h) for s in sig[wide]],
+                fine_taps=int(sum(len(spec.g_taps[i]) for i in ix)), fine_halo=int(narrow.halo))
+
+    # HYPPM_SR_PALLAS=1: the fine-level Gaussian sum by the hand-written kernels (pallas_conv; 2026-10-24); 0 = sepconv's XLA passes
+    _gs = list(zip(narrow.g_taps, narrow.c_delta))
+
+    def potential(rho):
+        if ENV.get("HYPPM_SR_PALLAS", "0") == "1":
+            from . import pallas_conv as PC
+            u = PC.potential(jnp.pad(rho, narrow.halo), narrow.halo, _gs)
+        else:
+            u = sc.synthesize_fine(jnp.pad(rho, narrow.halo), narrow, narrow.halo, fields=("delta",))["delta"]
+        if mlc is not None:
+            u = u - mlc(rho)                                    # mlc returns -sum_j w_j N_j (*) rho
+        return u
+
+    def force(rho):
+        u = potential(rho)
+        return jnp.stack([_deriv_open(u, dtaps, a) for a in range(3)])
+    info["potential"] = potential                               # u = K_S rho; force component a = _deriv_open(u, dtaps, a)
+    info["deriv"] = lambda u, a: _deriv_open(u, dtaps, a)
+    return force, info

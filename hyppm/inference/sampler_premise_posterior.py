@@ -12,13 +12,14 @@ Multiplicity weight for the rfft half-spectrum: 2 for every mode except kz=0 and
 kx,ky in {0,Nyq} are not specially handled -- negligible for a sampler-mixing experiment, verified
 not to matter via the E[log_prior]~=-0.5*d.o.f. sanity check below).
 """
+from hyppm._optional import optional as _optional  # DISCO-DJ is optional: legacy paths only (hyppm/_optional.py)
 import numpy as onp
 import jax
 jax.config.update("jax_enable_x64", True)
 import jax.numpy as jnp
 
-from discodj import DiscoDJ
-from discodj.core.grids import get_fourier_grid
+DiscoDJ = _optional('discodj', 'DiscoDJ')
+get_fourier_grid = _optional('discodj.core.grids', 'get_fourier_grid')
 
 from hyppm.inference import sampler_premise_forward as spf
 from hyppm.inference.sampler_premise_forward import get_forward

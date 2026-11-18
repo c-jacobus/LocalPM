@@ -37,10 +37,11 @@ optimization of the range-based force split's long-range channel, which itself s
 function by range (G_long + G_short = G identically for any density) rather than the density by
 perturbative order -- see `kernelsplit.py` for that split's own still-valid module docstring.
 """
+from hyppm._optional import optional as _optional  # DISCO-DJ is optional: legacy paths only (hyppm/_optional.py)
 import jax.numpy as jnp
 
-from discodj.core.scatter_and_gather import gather
-from discodj.core.grids import get_fourier_grid
+gather = _optional('discodj.core.scatter_and_gather', 'gather')
+get_fourier_grid = _optional('discodj.core.grids', 'get_fourier_grid')
 
 from ..kernelsplit import lambda_disc, D1_symbol
 

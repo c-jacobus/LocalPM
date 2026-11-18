@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH --job-name=hyppm-lc-desi2n
 #SBATCH -A nyx_g
-#SBATCH -C gpu
+#SBATCH -C gpu&hbm80g
 #SBATCH -q regular
 #SBATCH -N 2
 #SBATCH --ntasks-per-node=1
@@ -16,11 +16,11 @@
 set -uo pipefail
 export PATH=/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/bin:$PATH
 export JAX_ENABLE_X64=1 XLA_PYTHON_CLIENT_PREALLOCATE=false XLA_PYTHON_CLIENT_ALLOCATOR=platform
-export CH_KERNEL=gauss LH_NP=16 LH_DIST=1 LH_NCH=8 LH_NZ=1 LH_RECOMPUTE=1 LH_NCAL=${LH_NCAL:-3}
+export CH_KERNEL=gauss LH_DIST=1 LH_NCH=8 LH_NZ=1 LH_RECOMPUTE=1 LH_NCAL=${LH_NCAL:-3}
 export LA_RAMP=0.6 LA_MHIST=4 LA_ITERS=${LA_ITERS:-100}
 export LH_NBAR_MAP=/pscratch/sd/c/cjacobus/desi_dr1_nbar_slab2x2x025.npy
 cd /global/u1/c/cjacobus/LocalPM/investigations
 TAG=${TAG:-lcmap_desi_slab_2n}
 echo "=== $(date) chunk of $TAG on 2 nodes ==="
-srun -N 2 --ntasks-per-node=1 --gpus-per-node=4 python lightcone_map_sharded.py 128 32 $TAG
+srun -N 2 --ntasks-per-node=1 --gpus-per-node=4 python lightcone_map_sharded.py 128 auto:32 $TAG
 echo "=== $(date) exit $? ==="

@@ -16,8 +16,11 @@ OBSZ of z -- the same grid as make_desi_nbar.py):
   <out>_meta.json
 
     JaxCosmo python:  python make_desi_bgs_data.py NCH NZ C /pscratch/sd/c/cjacobus/desi_bgs_slab2x2x025
+    BGS_ANY, 2 x 2 x 1 Gpc/h (4 x 4 x 2 chunks of C = 256):
+      MDB_CONFIG=.../configs/desi_dr1_bgsany_r1000_rsd.yaml python make_desi_bgs_data.py 4 2 256 /pscratch/sd/c/cjacobus/desi_bgsany_2x2x1
 """
 import json
+import os
 import sys
 import time
 
@@ -28,7 +31,9 @@ from cg_wiener import config as cfgmod  # noqa: E402
 from cg_wiener import fields  # noqa: E402
 from cg_wiener.grid import GridSpec  # noqa: E402
 
-CONFIG = "/global/homes/c/cjacobus/ATLAS/cg_wiener/configs/desi_dr1_3tracer_v2.yaml"
+# MDB_CONFIG (2026-10-15): the ATLAS config whose "BGS" tracer spec defines the sample -- default the v2 production
+# config (BGS_BRIGHT-21.5); the BGS_ANY R <= 1 Gpc/h sample is configs/desi_dr1_bgsany_r1000_rsd.yaml (BGS_ANY, z < 0.3661)
+CONFIG = os.environ.get("MDB_CONFIG", "/global/homes/c/cjacobus/ATLAS/cg_wiener/configs/desi_dr1_3tracer_v2.yaml")
 DX = 1000.0 / 512
 
 

@@ -16,11 +16,12 @@ that directly rather than taking it on trust.
 Known risk the design flags: CIC/TSC is piecewise polynomial, not smooth, so GH convergence is
 NOT spectral. `n_q` must be chosen by measurement (Gate G1.2), not by the default.
 """
+from hyppm._optional import optional as _optional  # DISCO-DJ is optional: legacy paths only (hyppm/_optional.py)
 import numpy as onp
 import jax
 import jax.numpy as jnp
 
-from discodj.core.scatter_and_gather import scatter
+scatter = _optional('discodj.core.scatter_and_gather', 'scatter')
 
 
 def gauss_hermite(n_q):
@@ -52,12 +53,16 @@ def deposit_los_dispersion(pos, weight, los_hat, sigma_x, res, boxsize, n_q=7, w
     return mesh
 
 
-def deposit_plain(pos, weight, res, boxsize, worder=3, mesh=None):
-    """No dispersion -- the `sigma_v -> 0` limit, and the reference arm for Gate G1."""
+def deposit_plain(pos, weight, res, boxsize, worder=3, mesh=None, chunk_size=None, dtype=None):
+    """No dispersion -- the `sigma_v -> 0` limit, and the reference arm for Gate G1. `chunk_size` (default None = all
+    particles at once, as before) bounds the scatter's (and its adjoint's) working memory: TSC touches 27 cells.
+    dtype (2026-10-27): None = float64 (unchanged); jnp.float32 for a float32 forward (omega_hmc_open OM_F32)."""
     n = pos.shape[0]
+    dt = jnp.float64 if dtype is None else dtype
     if mesh is None:
-        mesh = jnp.zeros((res,) * 3, dtype=jnp.float64)
-    return scatter(mesh, pos, n, res, boxsize, dtype_num=64, worder=worder, weight=weight)
+        mesh = jnp.zeros((res,) * 3, dtype=dt)
+    return scatter(mesh, pos, n, res, boxsize, dtype_num=32 if dt == jnp.float32 else 64, worder=worder, weight=weight,
+                   chunk_size=chunk_size)
 
 
 def fourier_damp_reference(mesh, sigma_x, boxsize, axis=2):

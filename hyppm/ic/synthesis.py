@@ -83,9 +83,26 @@ def coarse_part(eps, cspec_d, cspec_p, filt="coif3", levels=2, n_cycles=16, dtap
     return onp.asarray(dc), onp.asarray(psic)
 
 
+def bao_part(eps, bao, filt="coif3", dtaps=None):
+    """the BAO level's contribution on the fine grid (baolevel.py): (delta_b, Psi_b). bao = dict(d=, p=, levels=, rank=)."""
+    from . import baolevel as bl
+    n, L = eps.shape[0], int(bao["levels"])
+    eb = jax.jit(lambda e: rs.restrict(e, filt, L))(eps) if L else eps
+    kd = jax.jit(lambda e: bl.apply(e, bao["d"], bao.get("rank", 12)))(eb)
+    kp = jax.jit(lambda e: bl.apply(e, bao["p"], bao.get("rank", 12)))(eb)
+    P = jax.jit(lambda c: rs.prolong_dual(c, filt, L, (n,) * 3)) if L else (lambda c: c)
+    phib = P(kp)
+    return onp.asarray(P(kd)), onp.asarray(jnp.stack([periodic_deriv(phib, dtaps, a) for a in range(3)]))
+
+
 def synthesize_two_level(eps, fine_spec, cspec_d, cspec_p, nc=2, shift=0, filt="coif3",
-                         levels=2, n_cycles=16, kernel_rank=None, ir=None, pk=None):
+                         levels=2, n_cycles=16, kernel_rank=None, ir=None, pk=None, bao=None):
     dtaps = deriv_taps(fine_spec.h, 0.5 * onp.pi / fine_spec.h)
     fd, fp = fine_chunked(eps, fine_spec, nc, shift)
     dc, pc = coarse_part(eps, cspec_d, cspec_p, filt, levels, n_cycles, dtaps, kernel_rank, ir, pk)
-    return fd + dc, fp + pc, dict(fine_delta=fd, fine_psi=fp, coarse_delta=dc, coarse_psi=pc)
+    parts = dict(fine_delta=fd, fine_psi=fp, coarse_delta=dc, coarse_psi=pc)
+    if bao is not None:                                 # the third level (2026-11-16): the oscillation at 7.8125 Mpc/h
+        bd, bp = bao_part(eps, bao, filt, dtaps)
+        parts.update(bao_delta=bd, bao_psi=bp)
+        return fd + dc + bd, fp + pc + bp, parts
+    return fd + dc, fp + pc, parts

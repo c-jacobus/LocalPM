@@ -15,6 +15,7 @@ already does for its OWN per-step schedule values -- `alpha_n`/`beta_n`/etc. are
 Python floats via `float(schedule[...][n])` -- this duplicate just moves that extraction in front
 of a `jax.jit`-wrapped loop instead of leaving the loop itself eager).
 """
+from hyppm._optional import optional as _optional  # DISCO-DJ is optional: legacy paths only (hyppm/_optional.py)
 import functools
 
 import numpy as onp
@@ -22,7 +23,7 @@ import jax
 jax.config.update("jax_enable_x64", True)
 import jax.numpy as jnp
 
-from discodj.core.scatter_and_gather import scatter
+scatter = _optional('discodj.core.scatter_and_gather', 'scatter')
 from hyppm import driver, kernelsplit, hyperbolic
 
 # CAUTION, a real bug caught in this session's own first attempt: `jax.jit` wrapping a freshly

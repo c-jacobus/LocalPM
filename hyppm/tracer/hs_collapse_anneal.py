@@ -34,6 +34,8 @@ cosmology-derived floor), the directional-derivative gradient check, and mock st
 Usage: python hs_collapse_anneal.py <total_iters> [n_bar] [n_s_final] [n_stops] [mode] [check_only]
        mode in {tslavedfull, fixed}
 """
+from hyppm._optional import optional as _optional  # DISCO-DJ is optional: legacy paths only (hyppm/_optional.py)
+from hyppm.settings import ENV  # the engine's settings layer (explicit Config settings -> environment -> default)
 import json
 import os
 import sys
@@ -45,7 +47,7 @@ import jax
 jax.config.update("jax_enable_x64", True)
 import jax.numpy as jnp
 
-from discodj.core.grids import get_fourier_grid
+get_fourier_grid = _optional('discodj.core.grids', 'get_fourier_grid')
 
 from hyppm.inference import heft_common as hc
 from hyppm.tracer import halo_surrogate as hs
@@ -64,8 +66,8 @@ from hyppm.inference.ladder_schedule import kmax_for_ngrid
 
 OUT = Path("/pscratch/sd/c/cjacobus/hyppm_runs/hs_collapse_anneal")
 RES_DIR = Path(__file__).resolve().parents[2] / "results"
-BOX = float(os.environ.get("SMOOTH_BOXSIZE", "250.0"))
-RES = int(os.environ.get("SMOOTH_RES", "128"))
+BOX = float(ENV.get("SMOOTH_BOXSIZE", "250.0"))
+RES = int(ENV.get("SMOOTH_RES", "128"))
 RAMP_FRAC = 0.60
 STRIDE = 4
 LEVELS = tuple(range(4, 14))
@@ -92,9 +94,9 @@ def load_collapse_config():
     # HS_BARRIER_OVERRIDE=1 is the explicit, deliberate way to paint with another barrier.
     global BARRIER_KIND
     kind = str(g["meta"]["barrier"]).lower()
-    env = os.environ.get("HS_BARRIER", "").lower()
+    env = ENV.get("HS_BARRIER", "").lower()
     if env and env != kind:
-        if os.environ.get("HS_BARRIER_OVERRIDE") != "1":
+        if ENV.get("HS_BARRIER_OVERRIDE") != "1":
             raise ValueError(f"HS_BARRIER={env!r} conflicts with the barrier the tracer's "
                              f"coefficients were fitted with ({kind!r}); set "
                              f"HS_BARRIER_OVERRIDE=1 to paint with {env!r} deliberately")
@@ -106,6 +108,60 @@ def load_collapse_config():
     gamma = float(g["meta"]["gamma_head"])
     sig_add = {int(k): float(v) for k, v in g["meta"]["sigma_add"].items()}
     sig_los = {l: gamma * sig_add[l] for l in LEVELS}
+    return B, tau, masses, bvec, sig_los, gamma
+
+
+# ---- the collapse ladder at ANY grid spacing (2026-11-16, user: "rederive its ladder at this spacing, make general to handle any grid
+# size, resolution"). The ladder's scales are PHYSICAL (sigma_l = 0.863 x 1.1696^(l + 2) Mpc/h, masses M_l, barriers B_l, FoG widths: all
+# functions of the cosmology), but three things were tied to dx = 1000 / 512, where the level table and the coefficients were made:
+#   1. WHICH levels the grid resolves: the core set 4 .. 13 starts at sigma_4 = 1.131 cells of that grid. At another spacing the same
+#      criterion (sigma_l >= KAPPA_RES dx) gives the set: 9 .. 13 at 1000 / 256, 13 alone at 1000 / 128, 4 .. 13 at any finer grid (levels
+#      below 4 have no coefficients).
+#   2. The per-level NORMALISATION: a level computed on a grid decimated n times deposits its weight / 8^n (halo_surrogate.prolong), and n
+#      depends on sigma_l / dx. The physical (spacing-independent) weight is C_l x 8^n x w, so C_l(dx) = C_l(ref) x 8^(n(dx) - n_ref):
+#      levels 9 .. 13 sit on a once-decimated grid at the reference and on the native grid at twice the spacing -- a factor 8 (measured:
+#      8.1 on the top hat, tracer_tier_transfer.py).
+#   3. The UNRESOLVED variance in the gate width tau_l^2 = sigma_B^2 + S_unres,l(dx): recomputed for the grid's Nyquist cube.
+DX_REF = 1000.0 / 512
+REF_LEVELS = tuple(range(4, 14))
+KAPPA_RES = hs.SIGMA_START * hs.SIGMA_RATIO ** (REF_LEVELS[0] - hs.L_MIN) / DX_REF          # 1.131 cells
+_NDEC_REF = None
+_CFG_CACHE = {}
+
+
+def level_sigma(l):
+    return hs.SIGMA_START * hs.SIGMA_RATIO ** (l - hs.L_MIN)
+
+
+def resolved_levels(dx):
+    """the collapse levels a grid of spacing dx resolves, among those with coefficients (REF_LEVELS). At DX_REF: all of them."""
+    return tuple(l for l in REF_LEVELS if level_sigma(l) >= KAPPA_RES * dx * (1.0 - 1e-9))
+
+
+def collapse_config(dx, lad):
+    """load_collapse_config() for a model at spacing dx whose ladder is `lad` (hs.build_ladder(dx, L)): the coefficients C_l rescaled to
+    the ladder's own decimation counts and the gate widths with the grid's own unresolved variance. At DX_REF with the reference
+    decimations it returns load_collapse_config() unchanged (bit-identical)."""
+    global _NDEC_REF
+    B, tau, masses, bvec, sig_los, gamma = load_collapse_config()
+    if _NDEC_REF is None:
+        _NDEC_REF = {lv.index: lv.n_dec for lv in hs.build_ladder(DX_REF, 512).levels}
+    nd = {lv.index: lv.n_dec for lv in lad.levels}
+    same_dx = abs(dx - DX_REF) < 1e-9
+    if same_dx and all(nd[l] == _NDEC_REF[l] for l in REF_LEVELS):
+        return B, tau, masses, bvec, sig_los, gamma
+    bvec = dict(bvec)
+    for l in REF_LEVELS:
+        bvec[f"C{l}"] = bvec[f"C{l}"] * 8.0 ** (nd[l] - _NDEC_REF[l])
+    if not same_dx:
+        key = round(dx, 9)
+        if key not in _CFG_CACHE:
+            from hyppm.ic import gauss_fit as _gf
+            pk = _gf.load_pk()
+            pooled = float(json.load(open(RES_DIR / "HS_C1_S1_res512_model_exact.json"))["C1"]["sigma_B"])
+            _CFG_CACHE[key] = {l: float(onp.sqrt(pooled ** 2 + hs.unresolved_variance(level_sigma(l), pk, onp.pi / dx)))
+                               for l in resolved_levels(dx)}
+        tau = {**tau, **_CFG_CACHE[key]}
     return B, tau, masses, bvec, sig_los, gamma
 
 
@@ -164,26 +220,26 @@ def main():
     n_stops = int(sys.argv[4]) if len(sys.argv) > 4 else 25
     mode = sys.argv[5] if len(sys.argv) > 5 else "tslavedfull"
     check_only = len(sys.argv) > 6 and sys.argv[6] == "check"
-    _kpin = float(os.environ.get("HS_KPIN", "0"))
-    _ratio = float(os.environ.get("HS_KPIN_RATIO", "0"))
-    _rs = os.environ.get("HS_FREEZE_RESAMPLE", "") == "stop"
-    out = Path(f"{OUT}_{mode}" + ("" if os.environ.get("HS_PARAM", "x") == "x"
-                                   else f"_{os.environ['HS_PARAM']}"
+    _kpin = float(ENV.get("HS_KPIN", "0"))
+    _ratio = float(ENV.get("HS_KPIN_RATIO", "0"))
+    _rs = ENV.get("HS_FREEZE_RESAMPLE", "") == "stop"
+    out = Path(f"{OUT}_{mode}" + ("" if ENV.get("HS_PARAM", "x") == "x"
+                                   else f"_{ENV['HS_PARAM']}"
                                    + (f"slide{_ratio:g}" if _ratio > 0 else
                                       (f"k{_kpin:g}" if _kpin > 0 else ""))
                                    + ("rs" if _rs else "")
-                                   + (f"{float(os.environ.get('HS_DAMP_RATIO', '1')):g}"
-                                      if os.environ.get("HS_PARAM") == "damp" else "")
-                                   + ("z" if os.environ.get("HS_DAMP_ZERO_START") == "1" else "")
-                                   + ("rn" if os.environ.get("HS_DAMP_RENORM") == "1" else "")
-                                   + (f"wf{float(os.environ.get('HS_PCN_RHO', '0')):g}"
-                                      if os.environ.get("HS_WF") == "1" else "")
-                                   + (f"M{os.environ['HS_NDRAW']}" if int(os.environ.get("HS_NDRAW", "1")) > 1 else "")
-                                   + (f"cap{float(os.environ['HS_KPIN_CAP']):g}" if os.environ.get("HS_KPIN_CAP") else "")
-                                   + ("or" if os.environ.get("HS_ORACLE") == "1" else ""))
-               + (f"_kf{float(os.environ['HS_KFINAL']):g}" if os.environ.get("HS_KFINAL") else ""))
-    if os.environ.get("SMOOTH_SUFFIX"):
-        out = Path(f"{out}_{os.environ['SMOOTH_SUFFIX']}")
+                                   + (f"{float(ENV.get('HS_DAMP_RATIO', '1')):g}"
+                                      if ENV.get("HS_PARAM") == "damp" else "")
+                                   + ("z" if ENV.get("HS_DAMP_ZERO_START") == "1" else "")
+                                   + ("rn" if ENV.get("HS_DAMP_RENORM") == "1" else "")
+                                   + (f"wf{float(ENV.get('HS_PCN_RHO', '0')):g}"
+                                      if ENV.get("HS_WF") == "1" else "")
+                                   + (f"M{ENV['HS_NDRAW']}" if int(ENV.get("HS_NDRAW", "1")) > 1 else "")
+                                   + (f"cap{float(ENV['HS_KPIN_CAP']):g}" if ENV.get("HS_KPIN_CAP") else "")
+                                   + ("or" if ENV.get("HS_ORACLE") == "1" else ""))
+               + (f"_kf{float(ENV['HS_KFINAL']):g}" if ENV.get("HS_KFINAL") else ""))
+    if ENV.get("SMOOTH_SUFFIX"):
+        out = Path(f"{out}_{ENV['SMOOTH_SUFFIX']}")
     out.mkdir(parents=True, exist_ok=True)
 
     dx = BOX / RES
@@ -206,8 +262,8 @@ def main():
     # HS_KPIN = k_pin > 0 : HYBRID. Amplitudes free (Gaussian prior, as "x") at |k| <= k_pin,
     #            pinned at |k| > k_pin. The prior term is left in the objective unchanged: on a
     #            pinned mode |x_k|^2 = weight_k is a constant, so it only acts on the free modes.
-    PARAM = os.environ.get("HS_PARAM", "x")
-    KPIN = float(os.environ.get("HS_KPIN", "0"))
+    PARAM = ENV.get("HS_PARAM", "x")
+    KPIN = float(ENV.get("HS_KPIN", "0"))
     _, _w_prior, _ = build_p_lin_grid(RES, BOX, hc.QUIJOTE_COSMO_KWARGS)
     SQRT_W = jnp.sqrt(jnp.asarray(_w_prior, dtype=jnp.float64))
     _kv0 = get_fourier_grid((RES,) * 3, boxsize=BOX, sparse_k_vecs=True, full=False,
@@ -216,8 +272,8 @@ def main():
     #   k_pin(it) = c * k_max(it), so a mode is held until the anneal's band reaches it and only
     #   then released to the optimiser. HS_FREEZE_RESAMPLE=stop: the held modes are REDRAWN from
     #   the prior at every schedule stop (sampled, not frozen) -- see the loop.
-    KPIN_RATIO = float(os.environ.get("HS_KPIN_RATIO", "0"))
-    RESAMPLE = os.environ.get("HS_FREEZE_RESAMPLE", "") == "stop"
+    KPIN_RATIO = float(ENV.get("HS_KPIN_RATIO", "0"))
+    RESAMPLE = ENV.get("HS_FREEZE_RESAMPLE", "") == "stop"
     assert PARAM != "freeze" or KPIN > 0 or KPIN_RATIO > 0, \
         "HS_PARAM=freeze needs HS_KPIN > 0 or HS_KPIN_RATIO > 0"
     assert not (KPIN > 0 and KPIN_RATIO > 0), "HS_KPIN and HS_KPIN_RATIO are exclusive"
@@ -232,7 +288,7 @@ def main():
     #            on amplitudes only, so nothing in the objective resists it. Below k_pin: as "x".
     # HS_FREEZE_SEED: which prior draw the frozen modes come from (default 7 == the start draw, so
     # the start point is unchanged; any other seed tests how much the answer depends on the draw)
-    FREEZE_SEED = int(os.environ.get("HS_FREEZE_SEED", "7"))
+    FREEZE_SEED = int(ENV.get("HS_FREEZE_SEED", "7"))
     X_FROZEN = s2x(draw(onp.random.default_rng(FREEZE_SEED))).at[0, 0, 0].set(0.0)
     # the freeze state is mutable (sliding pin, resampled draw); phys reads it at call time and
     # the loop changes it only at a schedule stop, where the objective is rebuilt anyway
@@ -241,15 +297,15 @@ def main():
     # HS_KPIN_CAP (sec 58): the freeze scale stops at this k while the likelihood band keeps
     # opening -- the data above k_pin then constrain the fitted modes through mode coupling,
     # averaged over draws of what they cannot constrain.
-    KPIN_CAP = float(os.environ.get("HS_KPIN_CAP", "inf"))
+    KPIN_CAP = float(ENV.get("HS_KPIN_CAP", "inf"))
     # HS_NDRAW = M (sec 58): the objective is the AVERAGE over M independent draws of the held
     # modes (Monte Carlo marginalisation inside each gradient, not along the trajectory); the M
     # draws are fixed within a stop and all redrawn at each stop. Per-draw gradients are
     # accumulated sequentially, so memory does not grow with M.
-    NDRAW = int(os.environ.get("HS_NDRAW", "1"))
+    NDRAW = int(ENV.get("HS_NDRAW", "1"))
     # HS_ORACLE=1 (sec 58): start at the TRUTH and release every mode at its TRUE value (not a
     # draw): does the schedule erode the truth down to the Fisher ceiling, or below it?
-    ORACLE = os.environ.get("HS_ORACLE") == "1"
+    ORACLE = ENV.get("HS_ORACLE") == "1"
 
     def pin_at(km):
         return jnp.asarray(KMAG0 > KPIN_RATIO * min(km, KPIN_CAP)) if KPIN_RATIO > 0 else PIN
@@ -264,7 +320,7 @@ def main():
     #   variance (one preconditioned step sends them to 0) and each mode's prior variance grows
     #   from 0 to its full value as k_max passes it -- the field only ever contains features the
     #   current likelihood can constrain, and nothing random is injected (sec 56).
-    DAMP_RATIO = float(os.environ.get("HS_DAMP_RATIO", "1"))
+    DAMP_RATIO = float(ENV.get("HS_DAMP_RATIO", "1"))
     DMP = {"D": jnp.ones_like(jnp.asarray(KMAG0))}
 
     def damp_at(km):
@@ -277,7 +333,7 @@ def main():
     # relative variance (the Hessian peak weight is scale-invariant already). r_l is a pure
     # function of P(k), D(k) and the cascade's analytic response. The mock and the gates keep the
     # TRUE barrier; only the model being fitted is renormalised, rebuilt at every stop.
-    DAMP_RENORM = os.environ.get("HS_DAMP_RENORM") == "1"
+    DAMP_RENORM = ENV.get("HS_DAMP_RENORM") == "1"
     _lad = hs.build_ladder(BOX / RES, RES)
     _kvb = onp.broadcast_arrays(*_kv0)
     _wH0 = onp.asarray(hermitian_weight((RES, RES, RES // 2 + 1)))
@@ -310,7 +366,7 @@ def main():
         xx = jnp.where(PIN, SQRT_W * z / jnp.sqrt(jnp.abs(z) ** 2 + 1e-30), z)
         return xx.at[0, 0, 0].set(0.0)
 
-    TRUTH_SEED = int(os.environ.get("HS_TRUTH_SEED", "0"))
+    TRUTH_SEED = int(ENV.get("HS_TRUTH_SEED", "0"))
     x_true = s2x(draw(onp.random.default_rng(TRUTH_SEED))).at[0, 0, 0].set(0.0)
     s_true = x2s(x_true)
 
@@ -334,10 +390,10 @@ def main():
     # loss BY CONSTRUCTION, and no amount of chi^2 can see a wrong tracer. On real galaxies the
     # collapse ladder is an approximation, so what matters is how the answer degrades when it is
     # wrong. The FIT still uses the nominal fwd/TRUE_BIAS; only the data-generating one moves.
-    mis_B = float(os.environ.get("HS_MIS_B", "0"))        # barrier height, fractional shift
-    mis_tau = float(os.environ.get("HS_MIS_TAU", "0"))    # gate width
-    mis_fog = float(os.environ.get("HS_MIS_FOG", "0"))    # FoG (velocity dispersion) width
-    mis_tilt = float(os.environ.get("HS_MIS_TILT", "0"))  # bias vector, tilted across levels
+    mis_B = float(ENV.get("HS_MIS_B", "0"))        # barrier height, fractional shift
+    mis_tau = float(ENV.get("HS_MIS_TAU", "0"))    # gate width
+    mis_fog = float(ENV.get("HS_MIS_FOG", "0"))    # FoG (velocity dispersion) width
+    mis_tilt = float(ENV.get("HS_MIS_TILT", "0"))  # bias vector, tilted across levels
     fwd_data, bias_data = fwd, TRUE_BIAS
     if any((mis_B, mis_tau, mis_fog, mis_tilt)):
         B_d = {l: v * (1.0 + mis_B) for l, v in B.items()}
@@ -374,7 +430,7 @@ def main():
     norm_ll = 1.0 / (RES ** 3 * noise_var)
     k_corner = onp.pi * RES / BOX
     # HS_KFINAL: where tslavedfull's phase-2 band opening ENDS (reference: the axis Nyquist)
-    K_FINAL = float(os.environ.get("HS_KFINAL", k_corner))
+    K_FINAL = float(ENV.get("HS_KFINAL", k_corner))
     N_BAND_STOPS = 24
 
     def sched_of_iter(it):
@@ -554,7 +610,7 @@ def main():
         Wa = jnp.asarray(smoothstep_taper(kmag, km, taper_w))
         return jnp.fft.irfftn(field_hat * Wa, s=(RES, RES, RES))
     x = s2x(draw(onp.random.default_rng(7))).at[0, 0, 0].set(0.0)
-    RESUME = os.environ.get("HS_RESUME", "")
+    RESUME = ENV.get("HS_RESUME", "")
     if RESUME:
         # CONTINUE an earlier run from its final iterate. The L-BFGS history is not saved, so it
         # restarts empty -- which costs a few iterations of curvature, never an uphill step.
@@ -569,8 +625,8 @@ def main():
     # With HS_FREEZE_RESAMPLE=stop the noise is refreshed at every stop by a variance-preserving
     # (pCN) step xi <- rho xi + sqrt(1 - rho^2) xi' (HS_PCN_RHO = rho; 0 = fresh noise each stop
     # around the fixed WF mean) instead of redrawing the whole mode from the prior.
-    WF = os.environ.get("HS_WF") == "1"
-    PCN_RHO = float(os.environ.get("HS_PCN_RHO", "0"))
+    WF = ENV.get("HS_WF") == "1"
+    PCN_RHO = float(ENV.get("HS_PCN_RHO", "0"))
     if WF:
         from hyppm.inference.heft_p3_1_wf_warmstart import calibrate_response, shell_to_grid
         t_wf = time.time()
@@ -599,7 +655,7 @@ def main():
               f"with pCN rho = {PCN_RHO:g}", flush=True)
         x = x_wf
         FZ["x"] = wf_held()
-        if os.environ.get("HS_MASS") == "atwf":
+        if ENV.get("HS_MASS") == "atwf":
             # the SAME Hutchinson shell Fisher of the final objective, measured at the Wiener start
             # instead of at the truth: the honest version of the default preconditioner
             _m_truth = mass
@@ -610,7 +666,7 @@ def main():
             print("    [mass] HS_MASS=atwf: shell-mean 1+F, at truth -> at WF start "
                   + " ".join(f"{float(jnp.mean(_m_truth[m])):.3g}->{float(jnp.mean(mass[m])):.3g}"
                              for m in _sh if m.any()), flush=True)
-        if os.environ.get("HS_MASS") == "wf":
+        if ENV.get("HS_MASS") == "wf":
             # sec 60: the preconditioner above was measured AT THE TRUTH -- harmless to the optimum
             # but a truth leak no production loop can have. The Wiener filter's own posterior
             # precision, 1/g = 1 + T^2 S/N (calibrated on independent draws), is the honest one and
@@ -696,7 +752,7 @@ def main():
             fwd, _r = renorm_fwd(km_cur)
             print(f"    damp renorm: barrier scale r_l at k_max={km_cur:.4f}: "
                   + " ".join(f"{l}:{_r[l]:.3f}" for l in (4, 8, 13)), flush=True)
-        if os.environ.get("HS_DAMP_ZERO_START") == "1":
+        if ENV.get("HS_DAMP_ZERO_START") == "1":
             # "grow from zero": modes the initial damping hides (D = 0) start at ZERO instead of at
             # the prior draw, so the optimiser never spends steps collapsing ~1e6 invisible draw
             # modes (their prior gradient would otherwise dominate the loss and the L-BFGS pairs)
@@ -804,8 +860,8 @@ def main():
          "truth_seed": TRUTH_SEED, "resumed_from": RESUME, "param": PARAM, "k_pin": KPIN, "freeze_seed": FREEZE_SEED, "k_pin_ratio": KPIN_RATIO,
          "freeze_resample": RESAMPLE, "n_resample": n_resample, "k_final": K_FINAL,
          "damp_ratio": DAMP_RATIO if PARAM == "damp" else None,
-         "damp_zero_start": os.environ.get("HS_DAMP_ZERO_START") == "1",
-         "damp_renorm": os.environ.get("HS_DAMP_RENORM") == "1",
+         "damp_zero_start": ENV.get("HS_DAMP_ZERO_START") == "1",
+         "damp_renorm": ENV.get("HS_DAMP_RENORM") == "1",
          "wf_start": WF, "pcn_rho": PCN_RHO if WF else None,
          "n_draw": NDRAW, "k_pin_cap": None if KPIN_CAP == float("inf") else KPIN_CAP, "oracle": ORACLE,
          "var_d": var_d, "noise_frac": noise_var / var_d, "R_L": 2.0 * dx, "lam": 0.0,

@@ -5,6 +5,7 @@ gradient null at k_Nyq -- see `diagnose_fisher_axis_vs_diagonal.py`) was confirm
 later random-init chain script doesn't have to duplicate ~150 lines or re-derive the same
 Fourier-diagonal mass-matrix leapfrog bookkeeping.
 """
+from hyppm._optional import optional as _optional  # DISCO-DJ is optional: legacy paths only (hyppm/_optional.py)
 import time
 from pathlib import Path
 
@@ -12,7 +13,7 @@ import numpy as onp
 import jax
 import jax.numpy as jnp
 
-from discodj.core.grids import get_fourier_grid
+get_fourier_grid = _optional('discodj.core.grids', 'get_fourier_grid')
 
 
 def diagonal_mode(k_val, x_idx, res):

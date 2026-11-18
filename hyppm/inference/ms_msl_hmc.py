@@ -46,6 +46,7 @@ likelihood currently compares -- sqrt(W_eff) of the multiscale mixture, 1 for th
 times a fixed k = 0.6 display taper (the sec 58 HMC movies' band), so the multiscale movie's early
 frames show the coarse fields its likelihood sees.
 """
+from hyppm._optional import optional as _optional  # DISCO-DJ is optional: legacy paths only (hyppm/_optional.py)
 import json
 import os
 import sys
@@ -56,7 +57,7 @@ import numpy as onp
 import jax
 jax.config.update("jax_enable_x64", True)
 import jax.numpy as jnp
-from discodj.core.grids import get_fourier_grid
+get_fourier_grid = _optional('discodj.core.grids', 'get_fourier_grid')
 
 from hyppm.inference import heft_common as hc
 from hyppm.inference.heft_prior import build_whitening_heft, build_p_lin_grid

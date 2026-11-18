@@ -29,10 +29,11 @@ IMPLEMENTATION NOTE. `DiscoStepper.all_a_and_internal` hard-codes
 overrides that one property. Everything else -- the BullFrog `(alpha, beta, ddrift1, ddrift2)`
 weights -- is then computed by DISCO-DJ's own unmodified code from those nodes.
 """
+from hyppm._optional import optional as _optional  # DISCO-DJ is optional: legacy paths only (hyppm/_optional.py)
 import numpy as onp
 import jax.numpy as jnp
 
-from discodj.nbody.steppers.dkd_pi_integrator import DKDPiIntegrator
+DKDPiIntegrator = _optional('discodj.nbody.steppers.dkd_pi_integrator', 'DKDPiIntegrator')
 from hyppm import driver, hyperbolic
 
 

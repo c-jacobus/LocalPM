@@ -52,6 +52,7 @@ stage ERASES high-k content, `r[worst] -> -0.211`).
 Usage: python3 heft_p3_1_map_improve.py gate
        python3 heft_p3_1_map_improve.py <budget|ladder|both> [n_iters] [noise_frac] [taper_width]
 """
+from hyppm._optional import optional as _optional  # DISCO-DJ is optional: legacy paths only (hyppm/_optional.py)
 import json
 import os
 import sys
@@ -63,7 +64,7 @@ import jax
 jax.config.update("jax_enable_x64", True)
 import jax.numpy as jnp
 
-from discodj.core.grids import get_fourier_grid
+get_fourier_grid = _optional('discodj.core.grids', 'get_fourier_grid')
 
 from hyppm.inference import heft_common as hc
 from hyppm.inference.heft_diff_forward import RES, BOXSIZE, make_forward, make_loglik, build_q_grid

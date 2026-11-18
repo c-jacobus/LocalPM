@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH --job-name=hyppm-hmc-mosaic
 #SBATCH -A nyx_g
-#SBATCH -C gpu
+#SBATCH -C gpu&hbm80g
 #SBATCH -q regular
 #SBATCH -N 1
 #SBATCH -G 4

@@ -1,5 +1,6 @@
 """Accumulating gate ledger `results/ic_gates.json` (FFT_FREE_IC_LPT.md sec 8). One entry per gate
 run, keyed by gate name; re-running a gate replaces its entry. Written atomically."""
+from hyppm.settings import ENV  # the engine's settings layer (explicit Config settings -> environment -> default)
 import json
 import os
 import subprocess
@@ -23,6 +24,7 @@ def record(gate, entry):
     if os.path.exists(path):
         with open(path) as f:
             data = json.load(f)
+    gate = gate + ENV.get("IC_LEDGER_SUFFIX", "")     # e.g. _cascade: a re-run of a gate on a variant keeps the original entry
     entry = dict(entry, gate=gate, time=time.strftime("%Y-%m-%d %H:%M:%S"), code=_git_rev())
     data[gate] = entry
     tmp = path + ".tmp"

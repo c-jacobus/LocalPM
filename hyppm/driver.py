@@ -10,21 +10,22 @@ Every function here that takes a `cosmo` argument requires
 `cosmo.compute_timetables(...)` (equivalently DiscoDJ's `with_timetables()`)
 to have already been called -- growth/time lookups raise KeyError otherwise.
 """
+from hyppm._optional import optional as _optional  # DISCO-DJ is optional: legacy paths only (hyppm/_optional.py)
 import numpy as onp
 import jax
 import jax.numpy as jnp
 
-from discodj.nbody.steppers.dkd_pi_integrator import DKDPiIntegrator
-from discodj.core.kernels import inv_laplace_kernel
-from discodj.core.grids import get_fourier_grid
-from discodj.core.scatter_and_gather import scatter
+DKDPiIntegrator = _optional('discodj.nbody.steppers.dkd_pi_integrator', 'DKDPiIntegrator')
+inv_laplace_kernel = _optional('discodj.core.kernels', 'inv_laplace_kernel')
+get_fourier_grid = _optional('discodj.core.grids', 'get_fourier_grid')
+scatter = _optional('discodj.core.scatter_and_gather', 'scatter')
 
 from . import hyperbolic
 from .forcesplit import growth_D, growth_E, a_of_D, psi_2lpt, total_acceleration, residual_density
 from .operators import apply_laplacian
 
 __all__ = [
-    "HUBBLE_DISTANCE", "bullfrog_schedule", "conformal_time_increments", "subcycle_counts",
+    "HUBBLE_DISTANCE", "bullfrog_schedule", "bullfrog_schedule_segments", "conformal_time_increments", "subcycle_counts",
     "initial_state", "fft_poisson_solve", "field_subcycle",
     "bullfrog_kick_forward", "bullfrog_kick_inverse", "run", "run_kernelsplit",
     "run_kernelsplit_screened", "run_kernelsplit_matched", "run_kernelsplit_telescoped",
@@ -43,12 +44,28 @@ def bullfrog_schedule(cosmo, a_ini, a_end, n_steps, dtype_num=64):
     :return: dict with "alpha", "beta", "ddrift1", "ddrift2" (n_steps,) each,
         and "all_a", "all_D" (n_steps + 1,) step-boundary grids (numpy).
     """
+    if type(cosmo).__module__.startswith("diffpm"):          # the DiffPM cosmology object: DiffPM's own coefficients (diffpm/bullfrog.py)
+        from diffpm import bullfrog as _dbf
+        return _dbf.schedule(cosmo, a_ini, a_end, n_steps)
     time_dict = {"time_var": "D", "a_ini": a_ini, "a_end": a_end, "n_steps": n_steps}
     stepper = DKDPiIntegrator(cosmo=cosmo, time_dict=time_dict, integrator_name="bullfrog",
                              use_diffrax=False, dtype_num=dtype_num)
     args = stepper.get_integrator_args()
     all_a, all_D = stepper.all_a_and_internal
     return {**args, "all_a": onp.asarray(all_a), "all_D": onp.asarray(all_D)}
+
+
+def bullfrog_schedule_segments(cosmo, segments, dtype_num=64):
+    """A piecewise-uniform-in-D BullFrog schedule: segments = [(a_0, a_1, k_1), (a_1, a_2, k_2), ...], each an ordinary
+    `bullfrog_schedule` (DISCO-DJ's weights UNMODIFIED), concatenated. Exact because every step's weights depend only on
+    its own boundaries (alpha, beta, the D-midpoint drift split); one segment IS `bullfrog_schedule`. (2026-10-15: an
+    explicit-node route through DISCO-DJ's array time_var was rejected -- it splits drifts at the midpoint in step index,
+    not in D, and returns the step index as all_D.)"""
+    parts = [bullfrog_schedule(cosmo, a0, a1, k, dtype_num) for a0, a1, k in segments]
+    out = {key: onp.concatenate([onp.asarray(p_[key]) for p_ in parts]) for key in ("alpha", "beta", "ddrift1", "ddrift2")}
+    for key in ("all_a", "all_D"):
+        out[key] = onp.concatenate([onp.asarray(parts[0][key])] + [onp.asarray(p_[key])[1:] for p_ in parts[1:]])
+    return out
 
 
 def conformal_time_increments(cosmo, a_nodes, n_sub=4096):

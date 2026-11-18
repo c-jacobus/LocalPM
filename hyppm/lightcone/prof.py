@@ -3,12 +3,13 @@
 mark(name, *arrays) blocks on the arrays and charges the wall time since the previous mark to `name`,
 so a sequence of marks partitions the elapsed time into named sections.
 """
+from hyppm.settings import ENV  # the engine's settings layer (explicit Config settings -> environment -> default)
 import collections
 import os
 import time
 
-ON = os.environ.get("LH_PROF", "0") == "1"
-MEM = os.environ.get("LH_PROFMEM", "0") == "1"
+ON = ENV.get("LH_PROF", "0") == "1"
+MEM = ENV.get("LH_PROFMEM", "0") == "1"
 acc = collections.defaultdict(float)
 live = {}                       # section -> max over devices of bytes in use at its end (GiB)
 peak = {}                       # section -> running max over devices of the allocator peak at its end (GiB)

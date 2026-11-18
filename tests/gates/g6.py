@@ -38,24 +38,39 @@ TAG = ("" if DTYPE == jnp.float64 else "_f32") + (f"_tucker{KRANK}" if KRANK els
     + (f"_ncyc{NCYC}" if NCYC != 16 else "")
 
 
+BAO = None
+
+
 def main():
+    global BAO
     pk = gf.load_pk()
-    fd, fp = gf.fits_from_ledger(0.25, key="G1_profile")
-    spec = sc.make_spec(fd, fp)
-    h = spec.h
-    kb = 0.65 * onp.pi / h
     t0 = time.time()
-    cd = ml.fit_coarse("delta", fd, fp, pk, rmax=RMAX, dr=DR, k_max=onp.pi / (4 * h), screen_min=SCREEN,
-                       poles_per_decade=PPD, corner_weight=CW)
-    cp = ml.fit_coarse("phi", fd, fp, pk, rmax=RMAX, dr=DR, k_max=onp.pi / (4 * h), screen_min=SCREEN,
-                       poles_per_decade=PPD, corner_weight=CW)
+    if os.environ.get("G6_FITS", "ledger") == "build":
+        # 2026-11-16: the fits the PRODUCTION model uses under HYPPM_PHYSICS=diffpm (hyppm/ic/fits_build.py: broadband fine level +
+        # coarse level fitted to the true spectrum), at G6_DX (default 1000 / 512); the reference below uses gf.load_pk() = that spectrum
+        from hyppm.ic import fits_build as FB
+        from hyppm import physics as _ph
+        F_ = FB.cached(float(os.environ.get("G6_DX", 1000.0 / 512)), os.environ.get("G6_TAG", _ph.spectrum_tag(float(os.environ.get("G6_DX", 1000.0 / 512)))), gf.load_pk)
+        spec, cd, cp = F_["spec"], F_["cd"], F_["cp"]
+        BAO = F_.get("bao")                              # the three-level fits (tag ..._bao3): the BAO level's kernels
+        h = spec.h
+        kb = 0.65 * onp.pi / h
+    else:
+        fd, fp = gf.fits_from_ledger(0.25, key="G1_profile")
+        spec = sc.make_spec(fd, fp)
+        h = spec.h
+        kb = 0.65 * onp.pi / h
+        cd = ml.fit_coarse("delta", fd, fp, pk, rmax=RMAX, dr=DR, k_max=onp.pi / (4 * h), screen_min=SCREEN,
+                           poles_per_decade=PPD, corner_weight=CW)
+        cp = ml.fit_coarse("phi", fd, fp, pk, rmax=RMAX, dr=DR, k_max=onp.pi / (4 * h), screen_min=SCREEN,
+                           poles_per_decade=PPD, corner_weight=CW)
     print(f"coarse fits: delta {cd.fit_err:.1e}/{cd.fit_err_all_dirs:.1e}, phi {cp.fit_err:.1e}/"
           f"{cp.fit_err_all_dirs:.1e} (dir-avg / all dirs), {len(cd.poles)} poles, kernel "
           f"{cd.kernel.shape} ({time.time() - t0:.0f}s)", flush=True)
     eps = jax.random.normal(jax.random.PRNGKey(7), (RES,) * 3, jnp.float64).astype(DTYPE)
     t0 = time.time()
     d, p, parts = sy.synthesize_two_level(eps, spec, cd, cp, nc=NC, n_cycles=NCYC,
-                                          kernel_rank=KRANK)
+                                          kernel_rank=KRANK, bao=BAO)
     d, p = onp.asarray(d, dtype=onp.float64), onp.asarray(p, dtype=onp.float64)
     print(f"two-level synthesis {time.time() - t0:.0f}s (incl. compiles)", flush=True)
     rd, rp = tl.global_reference(onp.asarray(eps, dtype=onp.float64), h, pk)
@@ -77,7 +92,7 @@ def main():
     print("G6", worst, "PASS" if g6_pass else "FAIL", flush=True)
     # G7: shifted decomposition
     d2, p2, _ = sy.synthesize_two_level(eps, spec, cd, cp, nc=NC, shift=RES // NC // 2, n_cycles=NCYC,
-                                     kernel_rank=KRANK)
+                                     kernel_rank=KRANK, bao=BAO)
     g7 = dict(delta_rms_rel=float(onp.sqrt(onp.mean((d - d2) ** 2) / onp.mean(rd ** 2))),
               psi_rms_rel=float(onp.sqrt(onp.mean((p - p2) ** 2) / onp.mean(rp ** 2))),
               delta_diff_power_over_P=shell_stats(d - d2, rd, h, edges=edges)["P_ratio"],

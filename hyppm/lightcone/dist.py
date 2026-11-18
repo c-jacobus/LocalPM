@@ -7,11 +7,12 @@ IC coarse grids, gradients) are completed by `allreduce`, a psum over ALL GPUs o
 interconnect) through a global pmap, in 256 MB pieces. No MPI dependency (mpi4py does not build in this
 environment). With LH_DIST unset this module is inert: RANK 0, NPROC 1, allreduce = identity.
 """
+from hyppm.settings import ENV  # the engine's settings layer (explicit Config settings -> environment -> default)
 import os
 
 import numpy as onp
 
-DIST = os.environ.get("LH_DIST", "0") == "1"
+DIST = ENV.get("LH_DIST", "0") == "1"
 RANK, NPROC = 0, 1
 _psum = None
 
@@ -23,10 +24,15 @@ def init():
     if DIST:
         # one process per NODE with all its GPUs: JAX's Slurm auto-detection otherwise assumes one process per
         # GPU and gives each process only device SLURM_LOCALID (the first 2-node test saw 1 local device)
-        ids = list(range(int(os.environ.get("LH_LOCAL_GPUS", 4))))
-        if os.environ.get("LH_COORD"):
+        ids = list(range(int(ENV.get("LH_LOCAL_GPUS", 4))))
+        if ENV.get("LH_GPU_PER_PROC", "0") == "1":
+            # 2026-11-14 (BlockFrame, one process per GPU): every process SEES all the node's GPUs and binds its own by Slurm local rank.
+            # Restricting visibility instead (srun --gpus-per-task=1) breaks NCCL's intra-node transport: "Cuda failure 101 invalid
+            # device ordinal" at the first ppermute (gate job 61329194).
+            ids = [int(ENV["SLURM_LOCALID"])]
+        if ENV.get("LH_COORD"):
             # explicit (a multi-process test on ONE node, outside srun's auto-detection)
-            jax.distributed.initialize(os.environ["LH_COORD"], int(os.environ["LH_NPROC"]), int(os.environ["LH_PID"]),
+            jax.distributed.initialize(ENV["LH_COORD"], int(ENV["LH_NPROC"]), int(ENV["LH_PID"]),
                                        local_device_ids=ids)
         else:
             jax.distributed.initialize(local_device_ids=ids)

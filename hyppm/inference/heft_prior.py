@@ -19,13 +19,14 @@ N(0,1) per stored (re, im) entry (im=0 at the weight=1 boundary), map through
 also fixes a real confound flagged in PHASE_RESULTS.md's own P1.3 section: that diagnostic's own
 test field was a plain N(0, 0.05^2) per-voxel draw, NOT actually a P_lin(k)-consistent sample.
 """
+from hyppm._optional import optional as _optional  # DISCO-DJ is optional: legacy paths only (hyppm/_optional.py)
 import numpy as onp
 import jax
 jax.config.update("jax_enable_x64", True)
 import jax.numpy as jnp
 
-from discodj import DiscoDJ
-from discodj.core.grids import get_fourier_grid
+DiscoDJ = _optional('discodj', 'DiscoDJ')
+get_fourier_grid = _optional('discodj.core.grids', 'get_fourier_grid')
 
 
 def build_p_lin_grid(res, boxsize, cosmo_kwargs):

@@ -309,6 +309,105 @@ def apply_coarse(eps_lo, spec: CoarseSpec, n_cycles=8, batched=True, kernel_rank
     return out + dc_term
 
 
+def apply_coarse_shared(eps_lo, specs, n_cycles=8, kernel_rank=None):
+    """apply_coarse(eps_lo, spec) for several specs that share their poles, Laplacian and h_lo (cd and cp of the
+    FFT-free IC): the per-pole multigrid solves are done ONCE and combined with each spec's residues. Forward: what
+    XLA's CSE already did; adjoint: the cotangents are combined before ONE set of transposed solves instead of one per
+    spec (2026-10-20: 40 -> 20 transposed solves in the IC's coarse-1 adjoint). Batched only."""
+    s0 = specs[0]
+    for s_ in specs[1:]:
+        assert (onp.array_equal(onp.asarray(s_.poles), onp.asarray(s0.poles)) and s_.h_lo == s0.h_lo
+                and onp.array_equal(onp.asarray(s_.lap_taps), onp.asarray(s0.lap_taps))), "specs must share poles"
+    m0 = jnp.mean(eps_lo)
+    x = eps_lo - m0
+    b = jnp.asarray(s0.poles, x.dtype)
+    sols = jax.vmap(lambda bj: mg_apply(x, bj, s0.h_lo, s0.lap_taps, n_cycles))(b)
+    outs = []
+    for spec in specs:
+        if kernel_rank:
+            key = (id(spec), kernel_rank)
+            if key not in _TUCKER_CACHE:
+                _TUCKER_CACHE[key] = tucker_factors(spec.kernel, kernel_rank)
+            n0 = x.shape[0]
+            out = (conv_kernel_tucker_slabbed(x, _TUCKER_CACHE[key], 64) if (n0 >= 512 and n0 % 64 == 0)
+                   else conv_kernel_tucker(x, _TUCKER_CACHE[key]))
+        else:
+            out = conv_kernel_periodic(x, spec.kernel)
+        a = jnp.asarray(spec.residues, x.dtype)
+        dc_term = jnp.asarray(getattr(spec, "dc", 0.0), x.dtype) * m0
+        outs.append(out + jnp.tensordot(a, sols, axes=1, precision=jax.lax.Precision.HIGHEST) + dc_term)
+    return tuple(outs)
+
+
+def make_coarse_split(specs, n_cycles, kernel_rank, devices):
+    """apply_coarse for specs sharing their poles (as apply_coarse_shared), with the per-pole multigrid solves SPLIT
+    over `devices` (one pmap: each device solves len(poles) / len(devices) poles and combines them with every spec's
+    residues; the kernel convolution and the mean term run on devices[0]). The coarse grid is small and the solves
+    are linear in their number, so 4 GPUs take ~1/4 of the time. Only the summation order differs from apply_coarse.
+    -> (fwd(x) -> tuple per spec, bwd(x, cts) -> d<cts, fwd(x)>/dx), both with x and the results on devices[0]."""
+    s0 = specs[0]
+    for s_ in specs[1:]:
+        assert (onp.array_equal(onp.asarray(s_.poles), onp.asarray(s0.poles)) and s_.h_lo == s0.h_lo
+                and onp.array_equal(onp.asarray(s_.lap_taps), onp.asarray(s0.lap_taps))), "specs must share poles"
+    nd, P = len(devices), len(s0.poles)
+    per = -(-P // nd)
+    poles = onp.zeros(nd * per)
+    res = onp.zeros((len(specs), nd * per))
+    poles[:P] = onp.asarray(s0.poles)
+    poles[P:] = poles[0]                                   # padding: a valid pole with residue 0 (adds exactly 0)
+    for i, sp in enumerate(specs):
+        res[i, :P] = onp.asarray(sp.residues)
+    Bp = poles.reshape(nd, per)
+    Ap = onp.moveaxis(res.reshape(len(specs), nd, per), 1, 0)          # (nd, nspec, per)
+    d0 = devices[0]
+
+    def part(x, b, a):
+        xc = x - jnp.mean(x)
+        sols = jax.vmap(lambda bj: mg_apply(xc, bj, s0.h_lo, s0.lap_taps, n_cycles))(b.astype(x.dtype))
+        return jnp.stack([jnp.tensordot(a[i].astype(x.dtype), sols, axes=1, precision=jax.lax.Precision.HIGHEST)
+                          for i in range(len(specs))])
+
+    def local(x):
+        m0 = jnp.mean(x)
+        xc = x - m0
+        outs = []
+        for spec in specs:
+            if kernel_rank:
+                key = (id(spec), kernel_rank)
+                if key not in _TUCKER_CACHE:
+                    _TUCKER_CACHE[key] = tucker_factors(spec.kernel, kernel_rank)
+                n0 = x.shape[0]
+                out = (conv_kernel_tucker_slabbed(xc, _TUCKER_CACHE[key], 64) if (n0 >= 512 and n0 % 64 == 0)
+                       else conv_kernel_tucker(xc, _TUCKER_CACHE[key]))
+            else:
+                out = conv_kernel_periodic(xc, spec.kernel)
+            outs.append(out + jnp.asarray(getattr(spec, "dc", 0.0), x.dtype) * m0)
+        return jnp.stack(outs)
+
+    pm_f = jax.pmap(part, devices=devices, axis_name="cs")
+    pm_b = jax.pmap(lambda x, b, a, ct: jax.vjp(lambda y: part(y, b, a), x)[1](ct)[0], devices=devices, axis_name="cs")
+    rep_ = lambda a: jax.device_put_replicated(a, devices)          # an input committed to devices[0] cannot be broadcast
+    loc_f = jax.jit(local)
+    loc_b = jax.jit(lambda x, ct: jax.vjp(local, x)[1](ct)[0])
+    sum0 = jax.jit(lambda base, *ps: base + sum(ps))
+    Bj, Aj = (jax.device_put(v, jax.sharding.PmapSharding.default(v.shape, 0, devices)) for v in (jnp.asarray(Bp), jnp.asarray(Ap)))
+
+    def gather0(a):                                        # per-shard copies to devices[0] (no host staging)
+        sh_ = sorted(a.addressable_shards, key=lambda s_: s_.index[0] if isinstance(s_.index[0], int) else (s_.index[0].start or 0))
+        return [jax.device_put(s_.data, d0).reshape(a.shape[1:]) for s_ in sh_]
+
+    def fwd(x):
+        x = jax.device_put(x, d0)
+        tot = sum0(loc_f(x), *gather0(pm_f(rep_(x), Bj, Aj)))
+        return tuple(tot[i] for i in range(len(specs)))
+
+    def bwd(x, cts):
+        x = jax.device_put(x, d0)
+        ct = jax.device_put(jnp.stack([jax.device_put(c, d0) for c in cts]), d0)
+        return sum0(loc_b(x, ct), *gather0(pm_b(rep_(x), Bj, Aj, rep_(ct))))
+    return fwd, bwd
+
+
 def coarse_symbol_grid(spec: CoarseSpec, n):
     """TEST-ONLY: the applied operator's exact symbol on the rfft lattice of a periodic n^3 coarse
     grid (kernel wrapped into the box and FFT'd; pole part from the wide Laplacian's symbol).

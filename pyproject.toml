@@ -30,5 +30,13 @@ investigations = [
     "pytest",
 ]
 
-[tool.setuptools]
-packages = ["hyppm"]
+# (2026-11-17) `diffpm` (the standalone model's cosmology / BullFrog / spectrum / Config / Model front end; no DISCO-DJ) is installed
+# next to `hyppm`, with its packaged spectrum tables. DISCO-DJ is OPTIONAL since the same date: the production model does not use it
+# and the legacy modules import it through hyppm/_optional.py (tests/diffpm/smoke_no_discodj.py with NODJ_BLOCK=1 is the gate).
+# Reinstall after pulling this change:  pip install -e . --no-deps --no-build-isolation
+[tool.setuptools.packages.find]
+include = ["hyppm*", "diffpm*"]
+
+[tool.setuptools.package-data]
+diffpm = ["data/*.npz"]
+hyppm = ["ic/*.npy"]

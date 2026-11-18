@@ -1,0 +1,7478 @@
+# SAMPLING_RESULTS -- joint (Omega_m, phases) field-level sampling: status, pitfalls, next steps
+
+Written 2026-10-15 as a hand-off for a collaborator or another agent. It condenses the execution log in
+`REALISTIC_HALO_MODEL.md` secs 7.27-7.37 (the full record with every number; read the section cited for anything you act
+on). Code: `investigations/omega_hmc_open.py` (harness) and `hyppm/inference/joint_shear.py` (the general shear library;
+its docstring holds the method and upgrade path).
+
+---
+
+## 1. Status at a glance
+
+* **Goal.** Sample Omega_m (at fixed sigma_8) JOINTLY with the initial-condition phases from a galaxy field, with no step
+  that holds the parameter fixed during sampling, and get a calibrated posterior from a TRUTH-FREE start.
+* **What works (validated):**
+  - an unbiased, smooth sampling target: the **level-2 Gaussian-pyramid projection** of the footprint residual
+    (`OM_LIK_GPYR=2`, k ~ 0.4) -- score identity holds, the linear toy reproduces its exact marginal (Haar version), smooth
+    energy-error scaling;
+  - a correct sampler: HMC in **sheared coordinates** s = s' + C (Omega_m - Omega_ref), C solved by CG with an exact
+    Gauss-Newton product, **frozen before Omega_m is released**; wall reflection; interweaving;
+  - a truth-free warm-up: masked-PCG Wiener constrained realisation at a prior-draw Omega_m, Omega_m held until the phases'
+    U plateaus (~30-50 trajectories), then release.
+* **What does not (yet):** CONVERGENCE of the Omega_m marginal. The posterior along the (Omega_m, phases) valley is one
+  broad ridge (~0.29-0.45 for mock seed 0) that the chains cross only slowly: integrated autocorrelation 10-28 trajectories,
+  ESS ~7-21 per chain per ~200 trajectories, R-hat 1.7-2.1 across 8 chains (7.37). Means are not yet trustworthy.
+* **Sampler correctness is NOT the open issue:** every recent run passes the score identity (sec 4.1). The open issue is
+  mixing along the ridge, and whether the ridge's upper end (pressed against the old prior wall at 0.45) is box-dependent.
+* **Diagnosis (2026-10-15, sec 9):** the theta stiffness (Schur 0.7-2e4, conditional width 0.008 at fixed s') is the
+  partial prior term itself -- `2 a_k^2 (dlnS_k/dOm)^2` summed over modes centred by a BOX-AVERAGED `a_k`, three quarters of
+  them outside the data-constrained region -- reproduced on a CPU to 10-15% including its 2.7x trend with Omega_m. The
+  slow mixing is those over-massed modes relaxing; there is no second basin. Next sampler: whitened phases + the
+  likelihood shear (sec 9.3), gated by the ladder in sec 9.4; the recipe in sec 3 and the ranking in sec 7 Q2 are
+  superseded by it.
+* **Review and E (2026-10-15 evening, secs 9.8-9.9):** the slow modes were MEASURED (`omega_band_acf.py`): the
+  prior-dominated directions at k < 0.3 in every region, over-massed by 1 + F_avg(k), tau > 480 trajectories at k < 0.2;
+  the regional mass `OM_MASS=regional` (s = G z, no inversion) brings them to tau 4-28 (V6 pass). 9.7's "tau 4-49" was the
+  fast component; its chains remembered their starts; the Fisher yardstick for the marginal is ~0.027. The post-release
+  jump is the state-correlated shear, not the step. A MAP start is contradicted by the record (9.9); an evidence start is
+  fine but buys burn-in, not mixing.
+* **Latest (2026-10-15 21:20): sec 9.10.** The arms at their end: Omega_m's single-chain tau is 23-31 in every arm
+  (slice moves: no gain; regional mass: outside modes thawed, chains moved up to 0.34 / 0.38, ~2x cost per trajectory,
+  step capped at ~0.03 by a still-unlocated stiff direction). The measured window runs but keeps that ceiling.
+* **Audit (2026-10-24): sec 9.20.** The high drift is a reparametrisation defect: a linear shear solved at the chain's own state
+  carries a Stein ramp of -(1/2) sum dlnP/dOm F/(1+F) (measured -7.5e3 vs Schur 9e3 on the S3 box: +0.74 conditional shift, always up
+  at fixed sigma_8), and Omega_m reads high at any state with cold constrained modes. Fix: state-independent partial (mixed) coordinates
+  on the periodic box + a Stein equilibrium gate + TI in those coordinates; expected marginal ~0.31-0.32 +- 0.0105.
+* **Speed (2026-10-25): sec 9.22.** `OM_FORWARD=split` (opt-in) runs the joint sampler on the PRODUCTION split-gravity BullFrog
+  N-body (2LPT a = 0.1, 12 steps) on the periodic box with every Omega_m dependence an on-device spline: S3 gradient incl. dU/dOm
+  6.1 s (12 s at a fresh Omega_m) -> 1.36 s, HEFT 0.58 s; trajectories 100-500 s -> 25-30 s (S3), ~10 s (HEFT).
+
+---
+
+## 2. The problem
+
+**Geometry / model** (fixed throughout 7.27-7.37): open 128^3 super-box (250 Mpc/h, dx 1.95 Mpc/h) around a 64^3 footprint
+(125 Mpc/h); FFT 2LPT ICs; `chunked.run_chunk` with ghosts + inflow and the cosmology passed as data
+(`cosmo_scalars=`, one compiled program for all Omega_m); HEFT + FoG tracer with coefficients HELD; RSD; Gaussian
+likelihood on the footprint, N^-1 = n_bar dx^3, n_bar 3e-4. Self-consistent mock (generated by the same forward),
+truth Omega_m 0.3175, mock seed `OM_SEED=0`.
+
+**Cosmology.** Omega_m varies at fixed sigma_8, h, n_s and **Omega_b = 0.049** (so Omega_c = Omega_m - 0.049 > 0 is
+required: Omega_m < ~0.055 cannot be built). Omega_m-dependent "packs" (prior filter sqrt(P/dx^3), BullFrog step
+tables, RSD factor) are built by DISCO-DJ (Eisenstein-Hu) on a 5e-4 lattice and LINEARLY INTERPOLATED (a nearest-node pack
+makes U piecewise constant and breaks HMC). Interpolation error: <= 0.003 in U, <= 0.1 in dU/dOm (7.31 test 4). Packs build
+cleanly from 0.06 to 0.99 (checked 2026-10-15). The pack cache is LRU-bounded (`OM_PACK_CACHE`, default 300 nodes, ~17 MB
+each, part on the GPU).
+
+**Parametrisation** (`OM_PARAM=partial`): partially non-centred per k, delta_L(k) = S_fid^a S(Om)^(1-a) u,
+a_k = F_k/(1+F_k) from the likelihood's shell Fisher (`OM_FISHER`), prior 1/2|R^a u|^2 - sum a_k log R_k (the second term is
+the Jacobian). Conditional width of Omega_m at fixed phases: whitened 0.0006, centred 0.0003, partial 0.0018 (full-res
+target, 7.27) -- each pure coordinate pins Omega_m through a different set of modes.
+
+**Shear** (7.29): sample (s', theta) with s = s' + C (theta - theta_ref); block-triangular, unit Jacobian, so the posterior
+is EXACTLY unchanged for ANY C. C = -H_ss^-1 H_s,theta with H_ss the Gauss-Newton Hessian J^T N^-1 J (+ prior), solved by
+CG (`cg_shear_at`); J v by a central difference of the forward, J^T by the adjoint (dot-test asymmetry 1e-6..1e-5). C's
+PRIOR part is dropped (`OM_SHEAR_PRIOR=none`): C = the phase change that keeps the predicted galaxy field fixed.
+
+---
+
+## 3. The current recipe (copy this)
+
+From `investigations/omega_wide_node.sh` (and `omega_gpyr2_node.sh` for a start from scratch):
+
+```
+OM_PARAM=partial OM_TRACER=heft OM_FISHER=$R/omega_fisher_128_pool2.npy OM_LIK_GPYR=2 OM_SHEAR_PRIOR=none
+OM_START=shear OM_SHEAR_STATE=<chain dir>/shear_state.npz          # from `shearval` with OM_SV_START=wfcr_pcg OM_SV_C=cg OM_SV_N0=0
+OM_REFLECT=1 OM_HOLD_AUTO=1 OM_HOLD_MIN=30 OM_HOLD_MAX=120 OM_HOLD_WIN=15 OM_ADAPT_AFTER=60
+OM_MTH_SET=0.03 OM_MTH_SET_ADAPT=30                                 # theta mass 1/0.03^2 (sec 5, pitfall 11)
+OM_SHEAR_REFRESH=0 OM_EPS0=0.003 OM_EPS_MAX=0.05 OM_NLEAP=30 OM_INTERWEAVE=1 OM_IW_FROM=0
+OM_SNAP_EVERY=25 OM_END_TIME=<epoch s>  OM_LO / OM_HI (prior box)
+```
+
+Workflow per chain: (1) `python omega_hmc_open.py shearval` (masked-PCG Wiener CR at the chain's prior-draw Omega_m, CG
+shear there) -> `shear_state.npz`; (2) `python omega_hmc_open.py run` (resumable from `state.npz`). Omega_m prior draws per
+chain index (U(0.22, 0.43), seed 9000+c): 0:0.2708 1:0.3516 2:0.4144 3:0.3972 4:0.3674 5:0.2559 6:0.2975 7:0.3855.
+Two chains per A100 at ~70 s per trajectory (L ~30); one per GPU ~35-45 s.
+
+---
+
+## 4. How to tell whether a run is right
+
+1. **Score identity (the correctness test; use it on every run).** In equilibrium the posterior mean of dU/dOm at fixed
+   physical phases is 0, whatever coordinates the sampler used. `ISO_TAGS=<tags> ISO_SKIP_INTERP=1 ISO_OUT=<name>.json
+   python investigations/omega_iso_target.py` (GPU; same env as the run) decomposes it (quadratic prior / Jacobian /
+   likelihood) per snapshot. Average ONLY snapshots after `adapt_until` (the held / warm-up ones carry the conditional pull,
+   e.g. -54 vs +10 in 7.37). It MUST score the same likelihood the chain sampled -- it once silently used the full
+   cell-level likelihood (+3.4e3, invalid; 7.36). Reference values: refresh bias +624 +- 174 and +754 +- 124 (broken);
+   healthy runs -28 +- 26, +2 +- 29, +10 +- 20.
+2. **The linear toy against its exact marginal** (`OM_TOY=1`, 32^3; `investigations/omega_toy_exact.py`, dense Gaussian
+   evidence, supports `OM_LIK_POOL`). Any new move or target must reproduce the exact marginal to ~1 MC sigma first. It
+   caught the refresh bias at -5.7 sigma.
+3. **Health of states** (`investigations/omega_power_diag.py`): footprint-windowed delta_L power vs the prior at the
+   state's own Omega_m (A_own ~ 1), chi^2 per cell vs the truth's, galaxy P ratio and r.
+4. **Convergence:** R-hat across >= 4 chains from different starts (both sides of the truth), integrated autocorrelation,
+   ESS. Histories: `python investigations/omega_chain_histories.py OUT 'LABEL:FREE_TAG:TRUTH_TAG' ...` (CPU).
+5. **Absolute checks** (CLAUDE.md READ FIRST): sigma_8 ratio and evolved-field skewness of the mock (`omega_hmc_open.py
+   validate` prints them: 128^3 sigma_8 ratio 0.97-0.99, galaxy skew +15-17).
+
+---
+
+## 5. Pitfalls -- each one cost at least one run
+
+1. **A finite-difference Hessian of the gradient is not symmetric here** (CIC kinks make the gradient piecewise smooth):
+   u.Hv vs v.Hu differ 8-38%, CG diverges. Use the Gauss-Newton product (J v by FD of the FORWARD, J^T by adjoint). 7.27.
+2. **A k-diagonal approximation of H_ss spreads C over the whole super-box** and drags ~2e6 unobserved modes; Omega_m froze
+   (m' = 1e9). C must come from a footprint-aware CG solve. 7.27.
+3. **FD gradient checks need h ~ 1e-5** at 128^3 (CIC is piecewise linear); h = 1e-2 reported a fake 6% "adjoint bug". 7.27.
+4. **Never jointly optimise theta with the phases.** Joint L-BFGS walked Omega_m from the truth to the prior edge (the
+   Jacobian term is monotone in Omega_m; the joint mode is not the marginal). Sample theta from the first trajectory. 7.29.
+5. **Never compute C or a mass at a zero-centred phase MAP**: single-cell spikes, non-differentiable states, CG meets
+   negative curvature. Compute at typical states. 7.29.
+6. **Drop C's prior part.** With it, C contains "rescale the field's amplitude" and theta saw a 4e4-8e4 tilt; every chain
+   slid to a wall. 7.30.
+7. **Re-solving C from the current state during sampling breaks invariance** (adaptive-MCMC pitfall): toy -5.7 MC sigma,
+   128^3 score +624. Refresh is allowed only while Omega_m is HELD; C is frozen at release (`OM_SHEAR_REFRESH_UNTIL`). 7.31-7.32.
+8. **Reflect at the prior walls, never reject**: rejection at the wall collapses the dual-averaged step and freezes the
+   chain. `OM_REFLECT=1`. 7.30.
+9. **The cell-level likelihood (to k_Nyq ~ 1.6) is a bad target**: ~96% of Omega_m's apparent local information came from
+   k > 0.4 (no phase information, CIC kinks); energy errors that do not shrink with the step; realisation-dependent pulls to
+   either edge. 7.32-7.33.
+10. **A taper used as a likelihood WEIGHT is per-mode tempering and biases Omega_m** (truth start 0.225 +- 0.020, 4.6 sigma
+    low, with the score identity satisfied -- the target itself was wrong). Band-limit by PROJECTION (Haar pool or Gaussian
+    pyramid with (A A^T)^-1), at power 1. Production's taper is fine for the phase MAP at fixed cosmology, not for
+    parameters. 7.33.
+11. **A theta mass taken from the chain's own Omega_m spread is circular** -- a chain that moves little measures a small
+    variance and keeps its small step (no change in 5 of 6 chains). Set it (`OM_MTH_SET`). The local Schur complement
+    (~8e3-2e4) also understates the marginal width. With sigma = 0.03, acceptance 0.63-0.76 at the eps cap 0.05. 7.37.
+12. **Fixed-s' basin hops do not work**: |Delta| 0.03-0.15 at fixed sheared phases costs dU 14 (|Delta| < 0.06) to
+    ~130 (> 0.1): the conditional width along the FROZEN (linear) C is ~0.008. 16 of ~4,400 accepted. 7.37. **Sec 9.1:
+    that 0.008 is the partial prior's own Omega_m curvature, not a curved ridge; no C of the likelihood can remove it.**
+13. **Exact-level replica exchange is infeasible**: swap log ratios -1.8e3 .. -8.6e3 between neighbouring pyramid levels;
+    ~200 tempered bridge rungs would be needed. 7.35.
+14. **Wiener-start pitfalls** (7.28): the window-absorbed per-shell CR over-powers large scales (use the masked-PCG CR
+    `wfcr_pcg`); a white model residual or a removed footprint mean each break it; the multiscale warm-up inflates k < 0.07
+    power 2-4x on this footprint (do not use it here; hold Omega_m on the exact target instead).
+15. **Truth-start chains are not a reference for the posterior width** unless the sampler mixes: the unsheared truth-start
+    chains (0.318 +- 0.010, 7.27) and the small-step level-2 chains (0.3206 +- 0.0128, 7.36) were both LOCKED near their
+    start. With a larger theta step the same target spans 0.29-0.45 (7.37).
+16. **Operational:** GPU scatter is non-deterministic, so "matched" chains diverge after a few trajectories; $PSCRATCH is
+    40 T and was full on 2026-10-14 (the node died and left truncated `state.npz` / `shear_C_current.npy`; check
+    `lfs quota -h -u $USER /pscratch`; state saves are now atomic, `shear_C_current.npy` is NOT yet); kill by PID, never
+    `pkill -f`; strip `SLURM_*` before sbatch from a jupyter node; a `cp` onto an existing file on a full disk truncates it.
+
+---
+
+## 6. Results so far (Omega_m; truth 0.3175, mock seed 0)
+
+| sec | target / sampler | truth start | truth-free | verdict |
+|---|---|---|---|---|
+| 7.27 | cell level, unsheared | 0.318 +- 0.010 (R-hat 1.3-1.9) | -- | locked by the phases (pitfall 15) |
+| 7.30 | cell level, shear with refresh + prior part | 0.40 +- 0.03, to the wall | 0.447 (wall) | sampler bias (pitfalls 6, 7) |
+| 7.31 | cell level, C frozen | 0.330 +- 0.012 (R-hat 1.5) | wall | correct; truth-free phases unrelaxed |
+| 7.33 | k_cap 0.4 taper as weight | 0.225 +- 0.020 | 0.271 +- 0.045 | target biased (pitfall 10) |
+| 7.34 | Haar pool l = 2 | 0.319 +- 0.029 | 0.406 +- 0.035 (R-hat 2.1) | target unbiased; two regions |
+| 7.36 | Gaussian pyramid l = 2, theta sigma ~0.01 | 0.3206 +- 0.0128 | 0.322 (from 0.27); 0.41-0.43 (from >= 0.35) | two regions, slow |
+| 7.37 | same, theta sigma 0.03, 8 chains | -- | ridge 0.29-0.45, pooled ~0.38-0.39, R-hat 1.7-2.1 | regions CONNECTED; not converged |
+
+Other measured facts that constrain interpretation:
+* **Gaussian evidence of the calibrated linear model** (mode `evidence`, 7.32): calibrated at |k| < 0.10 across 4 mock
+  seeds (mean 0.332, scatter 0.048, quoted widths 0.05-0.07); including smaller scales makes it overconfident in a random
+  direction per seed. So a marginal width of ~0.05 for this footprint is plausible.
+* **What pulls Omega_m up** (7.35, `omega_pull_levels.py`): at fixed phases the finest details (k > 0.4, removed by the
+  level-2 target); ALONG THE VALLEY, the prior quadratic + Jacobian term (-511 +- 85 near the wall) while the likelihood
+  pulls back down at every level -- a prior-volume effect of a weakly constraining posterior, not a sampler artefact.
+* **Mock seed 1** truth start (Haar l = 2): 0.277 +- 0.015 -- one realisation; SBC over seeds has not been done.
+* **Wall:** with OM_HI = 0.45 every high chain touched 0.448-0.449 (7.37), so the old marginals are prior-box dependent.
+
+---
+
+## 7. Open questions and ideas, ranked
+
+**Q1. Where is the Omega_m marginal's mass once the wall is removed?** Being answered by the running `g2_wide` chains.
+
+**Q2. How to get a converged marginal without mixing along the ridge.** *Superseded on 2026-10-15 by sec 9: the ridge is
+slow because of the coordinates (9.1), and 9.3 A fixes that; items 1-3 below remain valid as the marginal's cross-check and
+fallback (9.5), item 2 only if V3 of 9.4 still shows a residual quadratic.* Ranked (as of 2026-10-14):
+
+1. **Thermodynamic integration over Omega_m (recommended first).** d log p(Omega_m | d)/dOmega_m = -E[dU/dOm | Omega_m],
+   the conditional mean of the same score `omega_iso_target.py` computes. Run conditional chains at a grid of ~15-20
+   Omega_m values (Omega_m held = the existing hold phase, which plateaus in 30-40 trajectories; start each from a
+   neighbouring grid point's relaxed state), average the score over ~40-60 post-plateau trajectories per point, integrate
+   (trapezoid / spline) -> log p(Omega_m) up to a constant. Exact up to per-point MC error and grid error, both measurable;
+   embarrassingly parallel (~14 points per 4-GPU node-allocation); no Omega_m mixing needed. VALIDATE FIRST on the linear toy
+   against `omega_toy_exact.py`. Pitfall to avoid: equilibrate each conditional chain (the hold-phase pull of -54..+90
+   is exactly the conditional score you want, but only once the phases have relaxed AT that Omega_m).
+2. **A curved shear s = s' + g(Omega_m).** Any Omega_m-only translation of the phases has unit Jacobian, so a NONLINEAR
+   g is still exact. Build g by integrating CG-solved C(Omega_m) at the TI grid points (piecewise linear between them).
+   Fixes pitfall 12's cause: leapfrog and hops would then follow the curved ridge. Must be built BEFORE release and then
+   frozen (pitfall 7).
+3. **Independence (global) moves once 1 and 2 exist:** propose Omega_m' from the TI marginal, shift phases by
+   g(Omega_m') - g(Omega_m), Metropolis with the proposal ratio. This is basin hopping done right.
+4. **Better local dynamics:** a larger leapfrog step is already at the eps cap 0.05 with acceptance ~0.7; raising
+   `OM_EPS_MAX` or L is cheap to test; an Omega_m-only partial momentum refresh / more interweaving sweeps gave ~2x per
+   trajectory but the same ESS per cost before (7.27).
+5. **Not recommended:** exact-level replica exchange (pitfall 13); tempering the target (pitfall 10); fixed-s' hops
+   (pitfall 12); simply running longer (~10x the compute for a converged marginal at the current ESS).
+
+**Q3. Calibration over realisations.** Once a marginal can be computed (TI makes this cheap), repeat over mock seeds 0-3+ and
+check the truth's rank (simulation-based calibration). Seed 1's 0.277 is one draw.
+
+**Q4. Scope.** Everything is on a 250 Mpc/h box with the HEFT + FoG coefficients held. Real data needs the bias / FoG
+parameters in theta too (`joint_shear.py` is written for a general theta) and the production geometry.
+
+---
+
+## 8. Files
+
+| what | where |
+|---|---|
+| harness (modes validate / run / profile / shearval / evidence / pt) | `investigations/omega_hmc_open.py` |
+| shear library | `hyppm/inference/joint_shear.py` |
+| score identity / interpolation test | `investigations/omega_iso_target.py` |
+| per-level pull decomposition | `investigations/omega_pull_levels.py` |
+| derivative cleanliness | `investigations/omega_deriv_clean.py` |
+| prior stiffness per k vs the mass (sec 9.1; CPU only) | `investigations/omega_prior_stiffness.py` -> `results/omega_prior_stiffness.json` |
+| which phase modes are slow (9.8 item 1; CPU only): per-band, per-region ACF of s' from snapshots, Omega_m ACF and block means | `investigations/omega_band_acf.py` -> `results/omega_band_acf_<tag><chain>.json` (wh_w0, wh_rm0, wh_rm2, wh_sl2); the parallel session's `omega_mode_mixing.py` (rho1, r2_om per log-k bin) |
+| Fisher-expected marginal width (9.8 item 7; CPU only) | `investigations/omega_fisher_width.py FISHER.npy` (env OM_RES/OM_BOX/OM_NC) |
+| where the likelihood acts (9.8 item 3): per-cell GN information density vs distance from the footprint | `investigations/omega_sensitivity_map.py` -> `results/omega_sensitivity_map.json` (window for `OM_MASS_WMAP`) |
+| mixing arms (9.8 items 2-3) | `investigations/omega_whiten_arms.sh` (wh_sl: `OM_OMSLICE`; wh_ep: step cap 0.1, L 60), `omega_whiten_rm.sh` (wh_rm: `OM_MASS=regional`) |
+| state health | `investigations/omega_power_diag.py` |
+| toy exact marginal | `investigations/omega_toy_exact.py` |
+| plots / summaries | `investigations/omega_chain_histories.py`, `omega_prodlik_summary.py`, `omega_start_compare.py`, `omega_shear_compare.py` |
+| launchers | `investigations/omega_{pool,gpyr,gpyr2,hop,wide}_node.sh`, `omega_hop_resume{,2}.sh` |
+| Fisher files | `$PSCRATCH/hyppm_runs/omega_fisher_128{,_k04,_pool1,_pool2}.npy`, `omega_fisher_256.npy`, `omega_fisher_toy32{,_pool1}.npy` |
+| chain states (per tag / chain) | `$PSCRATCH/hyppm_runs/omega_hmc_<tag>/chain<k>/{state.npz, shear_state.npz, shear_C_current.npy, snap_*.npz}` |
+| logs / JSON / figures | `results/omega-hmc-<tag>-chain<k>-node*.out`, `results/omega_*.json`, `results/omega_*.png` |
+| full record | `documentation/REALISTIC_HALO_MODEL.md` secs 7.27-7.37 |
+
+Key tags: `g2_t` / `g2_w` (7.36), `g2_hop` / `g2_nohop` (7.37), `g2_wide` (running), `pc_*` (Haar, 7.34), `pl_*` (taper,
+7.33), `iso_*`, `p128fix_w` (7.31).
+
+`state.npz` holds `s` (sheared phases), `om`, `hist` (JSON list per trajectory: om, U, eps, acc, phase, iw moves, hops),
+`eps`, `Mk`, `m_w` (theta mass), `da` (JSON: dual-averaging state plus `hold_until`, `relax_done`, `theta_ref`,
+`adapt_until`, `mth_set`, `wide_from`).
+
+---
+
+## 9. Diagnosis (2026-10-15) and the sampler to build next
+
+Written after reading 7.27-7.37, the harness and the chain states, plus one new CPU-only measurement
+(`investigations/omega_prior_stiffness.py` -> `results/omega_prior_stiffness.json`). It supersedes the ranking in sec 7 Q2.
+State of the running `g2_wide` chains at 10:10 PDT: 14-18 trajectories past the restart per chain, one excursion to
+0.457 (chain 4); nothing to conclude from them yet.
+
+### 9.1 The theta stiffness is the partial prior itself, not a curved valley
+
+In the partial parametrisation every real degree of freedom contributes `0.5 R_k^(2 a_k) |u_k|^2 - a_k log R_k` to U, with
+`R_k = S_fid(k) / S(k; Om)`. Write `L_k = ln R_k`. At equilibrium (`R^(2a) |u|^2 = 1` per real dof) the expected second
+derivative in Omega_m is **`2 a_k^2 (dL_k/dOm)^2`** (the `L''` terms cancel). Summed over the super-box's 2.1e6 real dof
+with the pool-2 `a_k` and the fixed-sigma_8 packs (`d ln P / dOm = -2.7 / -0.4 / +0.6 / +1.2 / +1.9` at
+`k = 0.05 / 0.1 / 0.2 / 0.3 / 0.5`, Om = 0.3175):
+
+| k range | real dof | mean a_k | mean F_pool2 | prior curvature | share | omega T of a prior-dominated mode | tau (trajectories) |
+|---|---|---|---|---|---|---|---|
+| 0.07-0.20 | 2010 | 0.99 | 170-590 | 385 | 3% | 0.06-0.10 | 190-650 |
+| 0.20-0.30 | 5020 | 0.91 | 21 | 2763 | 22% | 0.29 | 24 |
+| 0.30-0.40 | 9756 | 0.50 | 2.5 | 3713 | 30% | 0.72 | 4 |
+| 0.40-0.50 | 16108 | 0.35 | 0.6 | 3424 | 28% | 1.07 | 2 |
+| 0.50-0.70 | 57460 | 0.07 | 0.1 | 1639 | 13% | 1.29 | 1 |
+| **total** | | | | **12350** (sigma 0.0090) | | | |
+
+(`omega T`: a prior-dominated mode has curvature ~1 but mass `1 + F_avg(k)`; `T = L eps = 1.35`; `tau ~ 2 / (omega T)^2`.)
+
+Against the Schur complements measured at release (the "local profile curvature" that set `m_theta` until 7.37):
+
+| Omega_m of the state | predicted prior curvature | measured Schur (`[cg]` lines in the g2 logs; `omega_shearval_g2_t.json`) |
+|---|---|---|
+| 0.256-0.271 | 1.9e4 | 2.06e4, 2.11e4, 1.84e4 |
+| 0.3175 | 1.24e4 | 1.34e4 (`d2U_sheared` 1.36e4) |
+| 0.397-0.414 | 7.3e3 | 7.4e3, 8.1e3, 8.8e3 |
+
+The prior term is 85-95% of the measured Schur and reproduces its factor 2.7 between the low and high chains. The
+likelihood's own profile curvature is the remainder, ~1e3 (sigma ~0.03), consistent with the `|k| < 0.10` evidence width
+(sec 6). Consequences, each matching a measured symptom:
+
+* **87% of the term comes from k = 0.2-0.5, where a_k = 0.35-0.9 from the BOX-AVERAGED Fisher.** The footprint plus the
+  ~15 Mpc/h the galaxy field responds to is ~(155/250)^3 ~ 1/4 of the super-box, so ~3/4 of those modes are
+  prior-dominated (local F ~ 0), should be fully non-centred (a = 0) and contribute NOTHING to the marginal: their prior
+  integrates to 1 at every Omega_m. Centring them makes theta's conditional 0.009 wide while the marginal is ~0.05 wide.
+* **The frozen likelihood-only C cannot remove it.** C keeps the predicted galaxy field fixed; these modes do not enter it.
+  Pitfall 12's quadratic dU at fixed s' (sigma 0.008-0.009) IS this term -- "the ridge curves" is not the cause. The prior
+  part "full" (7.30) failed for a definite reason: the Gauss-Newton cross term of the prior at a SAMPLE is `-2 a L' u`,
+  twice the exact non-centring drift `-a L' u`, and a translation cannot represent what is really a rescaling.
+* **The modes carrying it are over-massed.** At k = 0.2-0.3 (22% of the term) `omega T = 0.29`, i.e. ~24 trajectories to
+  decorrelate; at k < 0.2 hundreds to thousands. Omega_m has to wait for them: the measured 10-70 trajectory
+  autocorrelation is their relaxation time, and the hand-set theta step (sigma 0.03, 7.37) could not shorten it.
+* **"Two regions" (7.36) and the "ridge" (7.37) are one random walk** with a 0.009 step across a broad, unimodal marginal.
+  The 7.35 "prior-volume pull along the valley" lives in the same sector and should vanish with the fix (a testable
+  prediction: rerun `omega_pull_levels.py` on the new chains; the `prior quad+jac` column along the valley must be ~0).
+
+**Standing rule.** Before choosing centred / non-centred coordinates or a mass under a window, compute the prior's own
+theta curvature and the mode relaxation times per k from the packs and the Fisher file (`omega_prior_stiffness.py`, one
+minute on a CPU) and compare with the measured Schur. A Schur that matches the prior term is not profile information.
+
+### 9.2 Mistakes of 7.27-7.37, ranked by cost
+
+1. **Sampling the cell-level likelihood first** (7.27-7.32, ~4 node-days): CIC kinks to k_Nyq, 96% of the apparent
+   Omega_m information from k > 0.4, step collapse, wall pinning, realisation-dependent pulls. The production band was
+   documented before the first chain.
+2. **Adapting the kernel during sampling, twice** (C refresh: 7.30-7.31; again between release and freeze in 7.32).
+3. **Tempering by weight** (7.33): the taper as a likelihood weight biased Omega_m 4.6 sigma low.
+4. **Coordinates from a box-averaged Fisher** (7.27 onward): sec 9.1. Every later experiment worked around it.
+5. **Theta masses derived from artefacts of 4**: the Schur (= the prior term), the chain's own variance (circular). The
+   hand-set sigma 0.03 works because it happens to sit near the likelihood's profile width.
+6. **A k-diagonal, one-probe mass under a window**, although sandwich and regional masses with exact momentum draws and
+   unobserved-block updates exist for this geometry (`investigations/heft_hmc_open.py`, `make_mass_ops`,
+   PHASE_RESULTS 31-32). The "reinventing instead of reading the record" pattern of CLAUDE.md, again.
+7. **Running experiments a one-line estimate had already decided**: the fixed-s' hop (sigma_c 0.009 -> jumps of 0.03-0.15
+   are 3-16 sigma, acceptance e^-5..e^-130); exact-level replica exchange (MULTISCALE_RESULTS Route B: a global scale
+   ladder is intractable). And the table in 9.1 itself, which would have cost one minute before the first g2 launch.
+8. **Weak validation.** The score identity's power is ~one marginal width: a shift delta moves the mean score by
+   `K_marg delta` with `K_marg ~ 400-1000` against a test error of 20-30. It catches gross sampler bugs and nothing
+   subtler. One mock seed; no SBC; locked truth-start chains used as a reference; the toy is linear and 32^3, so it
+   cannot see kink or mass-lag effects.
+9. **Avoidable cost**: dU/dOm by central difference (2 extra forwards per leapfrog step); interweaving (~17% wall, no
+   ESS gain, 7.27); a forward per trajectory for movie frames.
+
+### 9.3 The improved sampler: whitened phases + likelihood shear, autodiff dU/dOm, optional sandwich mass
+
+Every item keeps the posterior exactly unchanged (coordinate, mass and gradient-evaluation choices only).
+
+**A. Coordinates: `OM_PARAM=whitened`, `OM_SHEAR_PRIOR=none`.** delta_L = S(Om) s, prior `0.5 |s|^2`, no Jacobian, no
+`a_k`, no Fisher file in the target. The prior is then Omega_m-independent, so (i) the prior-dominated modes are
+non-centred EXACTLY and carry zero theta stiffness, and (ii) dropping C's prior part is exact rather than a compromise
+(`H_s,theta` has no prior part). The data-constrained modes are centred to linear order by the existing likelihood
+Gauss-Newton shear `C = -H_ss^-1 H_s,theta^lik` (`cg_shear_at`): moving Omega_m at fixed s' rescales every mode's delta_L
+through S(Om) and C undoes that inside the footprint through the galaxy field. The rescaling part of that compensation is
+nearly straight (`exp(-L' d)` vs `1 - L' d` differs by 0.4% over d = 0.1), so the curved shear of sec 7 Q2.2 is only
+needed if V3 below still shows a residual quadratic. Everything is already in the code: `make_model` (the `else` branch of
+U), `eff_sqrt_var`, `wfcr_pcg` (`refilter` ratio = 1), `cg_shear_at` (`Kt = 1`, `dprior = 0`). What to change:
+* `omega_iso_target.py` hardcodes the partial prior (`a = F/(1+F)` from `OM_FISHER` in `parts()`): set `a = 0` when
+  `OH.PARAM == "whitened"` (quadratic `0.5|s|^2`, Jacobian 0, galaxy at `S(Om)`), or the score test is invalid (the 7.36
+  lesson: it must score the likelihood AND prior the chain sampled). `omega_power_diag.py` goes through `PO.fe(om)` and
+  only needs the chain's own `OM_PARAM` in its environment.
+* `OM_SV_MTH` (floor 1e4 on `m_theta`) must come down: the likelihood Schur will be ~1e3. Use `m_theta = max(Schur_lik,
+  300)` (`OM_SV_MTH=300`), i.e. sigma <= 0.058; or keep `OM_MTH_SET=0.03` and compare in V3.
+* Expected numbers: `d2U_sheared` (theta curvature at fixed s') 1e3-2e3 instead of 1.36e4; tau_Om a few trajectories
+  instead of 10-70; the phases' own ESS outside the footprint unchanged (still slow, now irrelevant to Omega_m); `A_own`
+  outside the footprint ~1 at every state by construction (delta_L_out = S(Om) u_out tracks the current Om).
+
+**B. The shear solve.** The operator `H_ss = I + n J^T P J` is the same as before (prior Hessian = I at the truth in both
+coordinates); only the right-hand side grows, because `dg/dOm` at fixed s now includes the rescaling response of every
+data-constrained mode. The Schur complement is therefore a SMALLER fraction of `H_tt` (~1e3 of ~1e5-1e6 instead of 1.3e4
+of 2e4) and the CG must be tighter: `OM_SV_CG_TOL=1e-4 OM_SV_CG_ITERS=600` (the present 3e-3 in 200 iterations is not
+enough). Judge the solve by three things, never by the Schur alone: the Schur must be positive and stable (< 20% change)
+when `max_iter` is doubled; `d2U_sheared` from `shearval`'s finite-difference scan must agree with it (that scan is
+independent of the CG arithmetic); `check_gradients` must stay at the 1e-5 level. If the CG is slow, the sandwich
+preconditioner of E is the fix (it is the right approximate inverse of `H_ss` inside the footprint).
+
+**C. Theta mass and step.** With A, `m_theta` ~ the likelihood Schur ~1e3 (sigma ~0.03) by measurement, not by hand. Keep
+`OM_EPS_MAX=0.05` and `OM_NLEAP=30` for the first run; then test `OM_NLEAP=60`: with the valley straightened the
+remaining slow directions are the k < 0.2 inside modes (`omega T ~ 3.8`, already over-integrated) and nothing else, so
+longer trajectories should buy nothing and the test is cheap.
+
+**D. dU/dOm by autodiff through pack TABLES** (removes two forwards per leapfrog step, ~1.5-2x per trajectory, and the
+lattice finite-difference noise; prerequisite for any blackjax sampler, sec 9.6). The pack is piecewise linear in Omega_m
+on the `OM_LAT` lattice and `S(k; Om)` is isotropic, so U can be made a traced function of Om:
+* tables, built once on the host with `build_pack` at every lattice node of the prior box and cached as `.npy`:
+  `S_tab[i, j] = sqrt(P(k_j; Om_i) / dx^3)` on a 2000-point log-spaced |k| table (30 MB for 1900 nodes), `vfac_tab[i]`,
+  and `tab_<name>[i, n]` for every entry of `cosmo_step_scalars` (per-step floats; `D_ini / E_ini / dEdD_ini` scalars);
+* in the trace: `x = om / LAT; i0 = floor(x); t = x - i0` (`jnp.floor`, `jnp.take`), row `= (1 - t) tab[i0] + t tab[i0 + 1]`,
+  `sqrt_var = jnp.interp(|k|, k_tab, S_row)` reshaped to the rfft grid, k = 0 set to 0; `run_chunk(..., cosmo_scalars=)`
+  consumes the step arrays through `.astype(dtype)` and plain arithmetic (`chunked.py` lines 240-320), so they are
+  differentiable as they stand;
+* `jax.value_and_grad(U, argnums=(0, 1))` returns `(dU/ds, dU/dOm)` from ONE backward pass; `Sheared.grad` adds `<C, dU/ds>`
+  as now (pass `grad_theta` to `JointPosterior`).
+  Validation: the autodiff dU/dOm against the central difference at `h = 1e-4` INSIDE one lattice cell (relative 1e-5 or
+  better; the interpolant is linear there) and against the current `h = 1e-3` difference (<= 1e-3: the lattice kink);
+  `omega_iso_target.py` test 4 already has the interpolated-vs-exact-pack comparison to rerun with the tables.
+
+**E. Sandwich mass (optional for Omega_m; needed for the phases' own ESS and as the CG preconditioner).** Port
+`make_mass_ops` from `investigations/heft_hmc_open.py` (the `sandwich` branch): `M = I + W T W` with `T = sqrt(F_in(k))`,
+`F_in = F_avg / f_W`, `W` the footprint-plus-buffer mask smoothed over ~10 Mpc/h, `f_W = mean(W^2)`. Momentum draws are
+EXACT and cheap, `p = z1 + W T z2`; `M^-1 p` by PCG with the preconditioner `W (1 + F_in)^-1 W + (1 - W)` at a FIXED
+iteration count (`jax.lax.fori_loop`, so it jits). Two measured traps: an inexact velocity solve breaks energy conservation
+quadratically in the residual (PHASE_RESULTS 31: 50 iterations gave dH -20..-157 at RES=128, 150 fixed it; in the
+super-box lightcone the same operator converged in ~5), so run `validate_mass_ops` (symmetry, residual vs iteration count,
+`2K/(N-1) = 1 +- sqrt(2/N)` for a draw) and pick the count with residual <= 1e-6 before the first trajectory; and the
+kinetic energy needs its own solve (`HW_CG_K`), twice per trajectory. Cost: tens of FFT pairs per leapfrog step against a
+0.5 s forward -- negligible. Outside modes then decorrelate in ~1 trajectory at every k.
+
+**F. Housekeeping.** `OM_INTERWEAVE=0` (7.27: no ESS per cost; in whitened coordinates the "centred" sub-move is what the
+shear already does). `OM_FRAME_EVERY=10`. One chain per GPU (two per GPU gives 70 s per trajectory against 35-45 s, the
+same ESS per GPU-hour, and halves the per-chain length that R-hat and tau need). Keep `OM_REFLECT=1`, `OM_HOLD_AUTO=1`,
+the final shear at release, C frozen, `OM_SHEAR_REFRESH=0`.
+
+**Recipe (replaces sec 3 once V1-V3 pass):**
+
+```
+OM_PARAM=whitened OM_TRACER=heft OM_FISHER=$R/omega_fisher_128_pool2.npy   # the Fisher file is now ONLY the k-diagonal mass
+OM_LIK_GPYR=2 OM_SHEAR_PRIOR=none OM_LO=0.1 OM_HI=0.7
+shearval: OM_SV_START=wfcr_pcg OM_SV_C=cg OM_SV_N0=0 OM_SV_CG_TOL=1e-4 OM_SV_CG_ITERS=600 OM_SV_MTH=300
+run:      OM_START=shear OM_REFLECT=1 OM_HOLD_AUTO=1 OM_HOLD_MIN=30 OM_HOLD_MAX=120 OM_HOLD_WIN=15 OM_ADAPT_AFTER=40
+          OM_SV_MTH=300 (no OM_MTH_SET) OM_SHEAR_REFRESH=0 OM_EPS0=0.003 OM_EPS_MAX=0.05 OM_NLEAP=30
+          OM_INTERWEAVE=0 OM_FRAME_EVERY=10 OM_SNAP_EVERY=10 OM_END_TIME=<epoch s>
+```
+
+### 9.4 Validation ladder (each step gates the next; numbers are pass criteria)
+
+| step | what | GPU time | pass if |
+|---|---|---|---|
+| V1 | `shearval` in whitened coordinates at the TRUTH (`OM_SV_START=truth OM_SV_N0=0`), CG as in B | ~15 min, 1 GPU | `d2U_sheared` <= 2e3 (partial: 1.36e4); `d2U_unsheared` >> `d2U_sheared` (the whitened pinning the shear removes; 7.27 measured sigma 0.0006 on the cell-level target, the level-2 value is unmeasured); Schur > 0, stable under doubling `max_iter`, within 30% of `d2U_sheared`; gradient checks <= 1e-4 |
+| V1b | the same at the two prior-draw starts of chains 0 and 2 (0.2708, 0.4144), Wiener CR | ~30 min | Schur 0.5-2e3 at BOTH, i.e. no longer tracking the prior term's 2.7x trend of 9.1 |
+| V2 | the TOY (`OM_TOY=1 OM_RES=32 OM_BOX=62.5 OM_NC=16 OM_BUF=4 OM_LIK_POOL=1`), 4 chains, full protocol, vs `omega_toy_exact.py exact` (0.3377 +- 0.0701 for pool 1) | ~2 h, 1 GPU | mean within 2 MC sigma, 10/25/50/75/90% quantiles within MC error; tau_Om <= 3 (7.34 toy under partial: ESS 59 from 4 chains); score identity (whitened `parts`) 0 within error |
+| V3 | 128^3, truth start, 1 chain, 150 post-release trajectories | ~3 h | acceptance 0.6-0.9 at eps <= 0.05; tau_Om <= 5 (`omega_chain_histories.py`) AND (added 9.8) 100-trajectory block means within 0.02 of the truth over >= 400 trajectories, `omega_band_acf.py` tau <= 30 in every band and region (the within-chain tau alone passed a chain that left the truth by 0.05 and stayed); U at the truth's level (1.0500-1.0515e6); sheared-score identity (9.8 item 4) 0 +- error; posterior sd 0.02-0.035 (the Fisher yardstick, 9.8 item 7) with the truth inside; `omega_pull_levels.py` prior column along the valley ~0 |
+| V4 | 4 truth-free chains from the prior draws 0.2708 / 0.3516 / 0.4144 / 0.3972, 1 per GPU, 150 post-release trajectories | ~4 h, 1 node | R-hat < 1.05 on Omega_m; the four means within 1 sigma of each other and of V3; total ESS >= 100 |
+| V5 | D (autodiff dU/dOm): the derivative checks of D, then V3 repeated | ~4 h | derivative checks pass; V3's posterior reproduced; trajectory time down 1.5-2x |
+| V6 | E (regional mass `OM_MASS=regional`, no inversion -- 9.8 item 3), then V3 repeated | ~4 h | G symmetric (logged); dH median unchanged; outside-footprint lag-10 autocorrelation of the k < 0.2 modes < 0.5 (was 0.85-0.92). **MEASURED 2026-10-15 (9.8 item 3): PASS** -- far region 0.0, buffer 0.13-0.29, footprint 0.15-0.43; dH median 0.23-0.30 |
+
+Do not launch V4 if V3's tau is above 10: that means the shear did not straighten the valley (check B: CG accuracy, the
+Schur-vs-`d2U_sheared` agreement) before spending the node. Do not run any of these on a node with production arms.
+
+### 9.5 The marginal and its calibration
+
+* **Primary: plain chains after V4.** 4 chains x 300 post-release trajectories at tau ~3 give ESS ~400: the mean to
+  0.05 sigma and the 5-95% quantiles to a few per cent of sigma. Report mean, sd, quantiles and the prior box.
+* **Cross-check and fallback: umbrella windows + MBAR** (the engineered form of sec 7 Q2.1's thermodynamic integration;
+  it uses overlap instead of integrating a derivative, so the error does not accumulate across the grid). Add a restraint
+  `0.5 kappa (Om - Om_w)^2` to U and `kappa (Om - Om_w)` to dU/dOm (one env var, `OM_UMB=<Om_w>,<kappa>`; it is a function
+  of Om only, so the sheared coordinates and the unit Jacobian are untouched). Windows `Om_w = 0.15 .. 0.60` every 0.025,
+  `kappa = 1/0.025^2 = 1600`, each: the hold phase, the final shear at `Om_w`, 100 sampling trajectories (~1.5 h per
+  window on one GPU; 19 windows ~ 7 h on a node). MBAR needs only the Omega_m samples: with `b_j(Om) = 0.5 kappa_j
+  (Om - Om_j)^2`, solve `f_i = -log sum_n exp(-b_i(Om_n)) / sum_j N_j exp(f_j - b_j(Om_n))` to self-consistency (20
+  lines of numpy; `pymbar` is not in the environment), then the unbiased marginal is the histogram of all `Om_n` with
+  weights `w_n = 1 / sum_j N_j exp(f_j - b_j(Om_n))`. Pass: neighbouring windows overlap (the restrained sd ~0.02 against
+  the 0.025 spacing); the MBAR marginal agrees with the plain chains within their MC error.
+* **TI with the existing code, if nothing may be edited**: hold Omega_m throughout (`OM_HOLD_AUTO=0 OM_HOLD_UNTIL=100000
+  OM_INTERWEAVE=0 OM_SNAP_EVERY=5`) at each grid point, score the snapshots with `omega_iso_target.py` (whitened `parts`,
+  skip the first 40), integrate `-E[dU/dOm | Om]` by the trapezoid rule. Error budget: the per-snapshot score scatters
+  +-100-250, so ESS 20 per point gives +-25-50 per point and ~4 nats accumulated over 16 steps of 0.025 -- usable for
+  the core of the marginal (+-0.1 around the peak), not for the tails. ESS ~100 per point for +-1 nat end to end.
+* **Calibration (sec 7 Q3): SBC over mocks.** Seeds 0-9 (`OM_SEED`), one V4-style chain each (ESS >= 100), the rank of
+  the true 0.3175 among the thinned posterior samples; pass if the 10 ranks are consistent with uniform (KS p > 0.05 is
+  weak with 10 draws, so also check the 68% / 95% interval coverage: 5-9 of 10 and 9-10 of 10). Seed 1's 0.277 +- 0.015
+  under the Haar target (7.34) is one draw of this test, taken before the sampler mixed.
+* **Prior box.** `U[0.055, 1.0]` is right for finding where the mass is; for a quoted result use a physically motivated
+  box (e.g. 0.1-0.7) and report the dependence of the mean and the 95% interval on it. The level-2 target is the exact
+  likelihood of the level-2 data: report the result as a posterior given data to k ~ 0.4, not as the full posterior.
+
+### 9.6 Annealing, MCLMC / MAMS, and what to borrow from other fields
+
+**Annealing the likelihood.** The record agrees with the literature. Tempering the TARGET is a different posterior and
+biases amplitude-like parameters (7.33, pitfall 10; the "cold posterior" effect). Tempering as a BRIDGE -- parallel
+tempering, SMC samplers, annealed importance sampling, continuously tempered HMC (Graham & Storkey 2017,
+proceedings.mlr.press/r15/graham17a.html) -- is exact only with the true target as the cold rung, and the data-volume gap
+between exact pyramid levels prices that bridge at ~200 replicas (7.35, pitfall 13). Tempering is a burn-in and
+multimodality tool; the remaining problem here is a unimodal, badly parametrised valley, so the tool is coordinates, not
+temperature. Keep the multiscale warm-up for the phases where it is validated (MULTISCALE_RESULTS 8); do not use it on
+the masked footprint (7.28).
+
+**MCLMC and MAMS.** Microcanonical Langevin Monte Carlo (Bayer, Seljak & Modi 2023, arXiv:2307.09504) runs
+energy-conserving dynamics with partial velocity refreshment and no Metropolis step; it reports > 10x the efficiency of
+HMC for initial conditions sampled jointly with sigma_8 and Omega_m. The Simon-Onfroy, Lanusse & de Mattia benchmark
+(arXiv:2504.20130, JaxPM, HMC / NUTS / MAMS / MCLMC) confirms unadjusted MCLMC beats the adjusted samplers by over an
+order of magnitude with mild dimension scaling. MAMS (Robnik, Cohn-Gordon & Seljak 2025, arXiv:2503.01707, NeurIPS 2025)
+adds a Metropolis step, is asymptotically unbiased and reaches up to 7x NUTS. Three caveats for this problem: (1) the
+benchmark itself stresses preconditioning of the latents -- no sampler fixes a mis-parametrised valley, and the gain of
+9.3 A is in the coordinates, not the integrator; (2) those papers use a fully observed periodic box with the cosmology
+entering through P(k), the regime in which the outside-mode problem of 9.1 does not exist; (3) unadjusted MCLMC controls
+its bias through the energy-error variance, which the CIC kinks make non-Gaussian (7.35's slope-2.6 scaling at level 2
+is the best case); MAMS keeps exactness. `blackjax 1.5` in the environment ships `mclmc`, `adjusted_mclmc` and their
+tuners (`adjusted_mclmc_find_L_and_step_size`); they need a traced log-density, i.e. 9.3 D first. Plan: after V3, run
+`adjusted_mclmc` on the toy in the preconditioned whitened coordinates (state `z = sqrt(1 + F) rfft(s')`, Om) and compare
+gradient evaluations per effective Omega_m sample with the HMC; expect a few x, not the order of magnitude of A. If
+"LMCMC" meant Langevin MCMC (MALA), that is HMC with one leapfrog step and is strictly worse on this valley. For
+comparison, LEFTfield pairs HMC on the modes with a slice sampler on the scalar parameters (arXiv:2407.01524) and a recent
+perturbative study uses a dense mass block for the cosmological and bias parameters with a diagonal block for the modes
+(arXiv:2509.09673); both are the centred scheme that 7.27 found slow here.
+
+**Transplants worth making.**
+* *Position-aware non-centring, the DILI construction* (Cui, Law & Marzouk 2016, dimension-independent
+  likelihood-informed MCMC): split the parameter space into the likelihood-informed subspace of the prior-preconditioned
+  Gauss-Newton Hessian (randomised SVD with the existing GN products) and its complement; Newton / HMC proposals in the
+  subspace, pCN in the complement, which preserves the prior exactly at any Omega_m and therefore never pins theta.
+  9.3 A is the cheap version; the regional mass plus block updates of `heft_hmc_open.py` is the two-block version.
+* *Free-energy methods along a reaction coordinate* (Omega_m is one): umbrella sampling with WHAM / MBAR (9.5), the
+  blue-moon mean-force integration (= the TI of sec 7 Q2.1, with the same requirement of equilibrated constrained
+  samples), well-tempered metadynamics (an adaptive one-dimensional bias; legitimate only with diminishing adaptation and
+  a frozen bias plus reweighting at the end -- the lesson of pitfall 7), replica exchange between Omega_m-restrained
+  windows (swap acceptance set by the window overlap, tunable, unlike the fixed 8e3-nat level gaps).
+* *Lattice field theory*: Fourier acceleration is the k-diagonal mass; trivialising maps and flow-based sampling are
+  learned shears (the curved g(Om) of sec 7 Q2.2 is the hand-built one-parameter case); domain-decomposition HMC applies
+  to the chunked lightcone, not to Omega_m.
+* *Statistics*: partial non-centring is per mode in Papaspiliopoulos, Roberts & Skold 2007 -- the lesson of 9.1 is that
+  the centring weight must follow the LOCAL information, not the box average; the Rao-Blackwellised marginal is the TI;
+  ASIS interweaving (Yu & Meng 2011) is in and should go (9.3 F).
+
+The same box-averaged k-diagonal mass is used by the production lightcone HMC. With the DESI slab's footprint fraction
+0.54 the mismatch is ~2x and benign; a sphere in a slab is in the small-box regime of 9.1, and the unobserved-block
+updates of PHASE_RESULTS 31-32 are the remedy there.
+
+### 9.7 (2026-10-15) First run of the fix: whitened coordinates + likelihood shear (A, B, C, F; not D, E)
+
+**Implemented.** `OM_PARAM=whitened` (already in the harness); `omega_iso_target.py` scores the whitened prior (`a = 0`
+when `OH.PARAM == "whitened"`; asserts partial / whitened) and takes `ISO_CHAINS`; the shear at release uses
+`OM_SV_CG_TOL` / `OM_SV_CG_ITERS` (it used 1e-3 / 200 before). Launchers `investigations/omega_whiten_v1.sh` (V1, V1b, V2),
+`omega_whiten_v34.sh` (V3, V4). Settings as the 9.3 recipe: prior U[0.1, 0.7], theta mass = the measured Schur (floor
+300), interweaving off, CG 1e-4 / 600. The `g2_wide` chains (partial, U[0.055, 1.0]) were stopped after ~70 trajectories
+(Om ranges 0.27-0.53 across 8 chains). Not built at the time: D (autodiff dU/dOm) and E; E was built the same evening as
+`OM_MASS=regional` (9.8 item 3).
+
+**V1 / V1b -- PASS** (`results/omega_shearval_wh_{t,w}.json`):
+
+| state | Schur | d2U/dOm2 at fixed s' | at fixed s | gradient checks dU/ds' / dU/dtheta | dot-test asym |
+|---|---|---|---|---|---|
+| truth (CG 600) | 917 | 697 (sigma 0.038) | 9.4e4 (sigma 0.0033) | 1e-4 / 1e-4 | 2e-7 |
+| Wiener CR 0.2708 / 0.3516 / 0.4144 / 0.3972 | 1404 / 399 / 753 / 693 | noisy (FD sign flips at unrelaxed states) | 3.9e4 / 7.8e4 / 6.6e4 / 6.7e3 | 5e-4..2e-3 / 0.2-12% (*) | 4e-6..8e-6 |
+| at release (relaxed, 4 chains + truth) | 469-1140 | | | | |
+
+The partial coordinates' Schur tracked the prior term (2.1e4 / 1.3e4 / 7.4e3 low -> high); the whitened one does not.
+*Correction (9.8):* "sigma 0.038" is not a conditional width. At a release state the sheared U(Om) at fixed s' is a RAMP
+(slope -576 against curvature 680-840 at the truth; the same slope-to-curvature ratio, 0.70, in the toy), the signature of
+a shear computed from the state it is applied to (9.8 item 4). The curvature is the GN Schur; the slope is not a score.
+(*) at the UNRELAXED Wiener states the two chain-rule terms (~8e3 each) nearly cancel, so the lattice FD error of
+dU/dOm|_s shows at 0.5%; at the relaxed truth 1e-4. The CG 1200 run at the truth was not finished (residual 5e-4 at 600).
+
+**V2 (toy) -- PASS** (4 chains, ~95 samples each, `wh_toy`): Om 0.3281 +- 0.0669 vs the exact pooled marginal
+0.3377 +- 0.0701 (-1.8 MC sigma at ESS ~160); quantiles 10/25/50/75/90% 0.232 / 0.273 / 0.331 / 0.382 / 0.421 vs
+0.234 / 0.279 / 0.342 / 0.398 / 0.428; R-hat 1.00; tau 1.4-4.5 (partial: ESS 59 from 4 chains of similar length).
+
+**V3 / V4 at 128^3 -- mixed.** (Post-release + 20; ~27 s per trajectory single, ~70 s paired on GPU 0;
+`results/omega_whitened_histories.png` -- its y axis stops at 0.45, the chains went to ~0.6.)
+
+| chain | start | n | Om mean / sd | range | tau | acc | mean abs(dOm) per trajectory |
+|---|---|---|---|---|---|---|---|
+| truth (wh_t 0) | 0.3175 | 148 | 0.267 / 0.024 | 0.211-0.328 | 4.1 | 0.69 | 0.013 |
+| wh_w 0 | 0.2708 | 424 | 0.267 / 0.029 | 0.196-0.362 | 21 | 0.67 | 0.011 |
+| wh_w 1 | 0.3516 | 155 | 0.320 / 0.029 | 0.254-0.387 | 16 | 0.76 | 0.013 |
+| wh_w 2 | 0.4144 | 390 | 0.331 / 0.063 | 0.223-0.526 | 49 | 0.83 | 0.016 |
+| wh_w 3 | 0.3972 | 195 | 0.408 / 0.039 | 0.335-0.500 | 9.5 | 0.65 | 0.015 |
+
+Pooled truth-free 0.317 +- 0.060 (truth 0.3175), R-hat 2.22 -- NOT converged.
+*Correction (9.8):* the tau column is the FAST component only. Per-chain standard errors from it are 0.004-0.009, so
+chain 0 (0.267) and chain 3 (0.408) disagree by 13 sigma; chain means sit next to their starts (0.271 -> 0.267, 0.397 ->
+0.408); chain 0's 100-trajectory block means are 0.287 / 0.244 / 0.266 / 0.266. The k < 0.2 phase field drifts
+monotonically across all 480 trajectories (9.8 item 1), so the true tau is unresolved and above 480. "0.317 +- 0.060" is
+the spread of stuck chains, not a width: the Fisher-expected marginal is ~0.027 wide (9.8 item 7) and the within-chain
+sds 0.024-0.039 agree with it. What changed vs the partial coordinates:
+the high chains now come DOWN (chain 2 0.45 -> 0.22 -> 0.37; chain 1 0.35 -> 0.32), chains cross each other's ranges,
+nothing is held at a wall, and the truth-start chain's tau is 4. What did not: Omega_m still moves only ~0.013 per
+trajectory (7.37: 0.011-0.019), so the 0.06-wide marginal takes tens of trajectories per crossing (tau 10-49 in the long
+chains). Right after release every chain jumped to Om ~0.61-0.63 in its first trajectory and came back within a few; harmless
+but wasteful. *Correction (9.8):* not the step -- eps was 0.050 before and after release and the jump was ACCEPTED at
+dH +0.13 (wh_t it 30). It is the chain rolling down the ramp of the previous correction (9.8 item 4).
+
+**Score identity** (`results/omega_iso_target_wh.json`, snapshots every 10, from release + 40): truth start +65 +- 92;
+truth-free -77 +- 32 / -223 +- 91 / -255 +- 59 / +27 +- 34 (chains 0-3, batch-means errors); pooled -116 +- 26. Per-snapshot
+sd 150-390 (the whitened conditional score is larger: fixed-s curvature ~9e4). The identity holds only in equilibrium;
+chains 1-2, the most negative, are the ones still descending from high Omega_m (transit), so this reads as
+non-convergence rather than bias -- but it is not a pass, and it must be re-tested on converged chains.
+
+**Verdict.** The 9.1 diagnosis is confirmed where it predicts something measurable: the Schur is now the likelihood's
+(~1e3, independent of the start's Omega_m), the toy passes, and the high-Omega_m "region" dissolves -- truth-free chains
+from 0.41 come down through the truth. The mixing speed in Omega_m, however, is still limited by something else: the
+per-trajectory Omega_m displacement did not change. Next suspect, per 9.1's mode table: the k < 0.2 phase modes inside
+the footprint (omega T ~ 0.06-0.1 with the box-averaged mass 1 + F, hundreds of trajectories) and the prior-dominated
+modes next to the footprint, both now coupled to Omega_m through the shear -- i.e. E (the sandwich mass) is not optional.
+Then D for 1.5-2x per trajectory. Do not quote a marginal from these chains. *Measured the same evening (9.8 item 1):*
+the slow modes are the prior-dominated directions at k < 0.3 in EVERY region (not only inside), tau above 480 at k < 0.2
+and 26-30 at k = 0.2-0.3, exactly tau ~ 2 (1 + F_avg) / T^2; Omega_m's fast tau is the 0.2-0.3 band's. E built and
+measured: 9.8 item 3.
+
+### 9.8 (2026-10-15, evening) Review of 9.7 with measurements: the slow modes found; E built and measured
+
+Everything here was measured on CPU from the 9.7 chains' snapshots and logs (`omega_band_acf.py`, `omega_fisher_width.py`,
+the shearval JSONs) and from the arms the parallel session launched at 15:39-20:18 (`omega_whiten_arms.sh`,
+`omega_whiten_rm.sh`); nothing was run on a GPU by the reviewer. Node state at 20:21: the jupyter allocation on nid200268
+(ends 21:31) had all four GPUs on wh_sl (chains 0, 2; diag mass + Omega_m slice updates), wh_rm (chains 0, 2; regional
+mass) and wh_rmtest (chain 0; regional mass from the measured window); 4 idle GPU nodes, 0 pending in urgent_gpu.
+
+**What 9.7 established:** the Schur is the likelihood's (917 at the truth, 400-1400 at four prior-draw states; 9.1's
+prediction), the toy passes, high starts come down through the truth. **What it misread, three ways** (each corrected in
+place above): (i) "tau 4-49" is the fast component; per-chain standard errors 0.004-0.009 put chain 0 (0.267) and chain 3
+(0.408) 13 sigma apart, chain means sit next to their starts (0.271 -> 0.267, 0.352 -> 0.320, 0.414 -> 0.331, 0.397 ->
+0.408, truth 0.3175 -> 0.267), and chain 0's 100-trajectory block means are 0.287 / 0.244 / 0.266 / 0.266; (ii) "pooled
+0.317 +- 0.060" is the spread of stuck chains, not a width -- the Fisher yardstick (item 7) is 0.027 and the within-chain
+sds 0.024-0.039 agree with it; (iii) the post-release jump to 0.61 is not the restarted step (eps 0.050 before and after,
+accepted at dH +0.13) but the state-correlated shear (item 4).
+
+**Item 1 -- which modes are slow (measured, `results/omega_band_acf_wh_w0.json`).** Chain 0 of wh_w, 49 snapshots over
+480 trajectories, ACF of the sampled field s' per k band, in the footprint / the 16-cell buffer / the rest:
+
+| k band | ACF lag 10 | lag 50 | lag 300 | tau (trajectories) | predicted 2 (1 + F_avg) / T^2, T = 1.5 |
+|---|---|---|---|---|---|
+| 0.03-0.075 | 0.89-0.92 | 0.50-0.62 | -0.6 to -0.7 | unresolved, > 480 (monotone drift) | 7900 |
+| 0.075-0.125 | 0.85-0.90 | 0.48-0.55 | -0.55 to -0.6 | unresolved | 520 |
+| 0.125-0.2 | 0.81-0.88 | 0.35-0.47 | -0.4 to -0.5 | unresolved, >= 100 | 150 |
+| 0.2-0.3 | 0.46-0.54 | 0.06 | -0.1 | 26-30 | 19 |
+| 0.3-0.4 | 0.09-0.11 | 0 | | 3 | 2 |
+| >= 0.4 | 0 | | | 1 | 1 |
+| Omega_m (log, every trajectory) | 0.53 | -0.06 | | 20-30 fast; block means drift | |
+
+All three regions agree band by band: the slow directions are the prior-dominated ones, whose plane-wave projections
+dominate every region's variance at k < 0.3 (the constrained modes' posterior variance is 1/(1 + F), invisible next to
+them). The mechanism is the one 9.1 predicted: curvature ~1 against the box-averaged mass 1 + F_avg(k), tau ~ 2 (1 +
+F_avg) / T^2. Omega_m's fast autocorrelation is the 0.2-0.3 band's to two digits (0.53 / 0.33 / -0.06 vs 0.46-0.54 /
+0.28-0.32 / 0.06 at lags 10 / 20 / 50), and its block-mean drift is the k < 0.2 bands'. The in-footprint low-k field
+barely moves in absolute terms (per-cell variance 1e-5) and is 100% slow. Consequences: at T = 1.5 the k < 0.1 modes need
+~10^4 trajectories; longer trajectories help as 1/T^2 (L = 120: 20 -> 1, 150 -> 9, 520 -> 33) but the mass is the fix.
+
+**Item 2 -- cheap arms (parallel session; `omega_whiten_arms.sh`).** wh_sl = Omega_m slice updates at fixed s' (3 per
+trajectory, an exact Gibbs step) on the diag mass, L 30: NO gain -- chains continued from wh_w 0 / 2 for 620 trajectories
+stay at 0.258 +- 0.027 / 0.317 +- 0.033 (block means 0.23-0.27 / 0.29-0.35), mean |dOm| per trajectory 0.010 / 0.015,
+Omega_m ACF(10) 0.58 / 0.59, bands as in item 1 (k < 0.2 tau 104-150; `omega_band_acf_wh_sl2.json`). The conditional of
+Omega_m given s' is not the bottleneck; the slow phases are. wh_ep = step cap 0.1, L 60 (20 trajectories, then its GPUs
+went to wh_rm): the step wandered 0.012-0.072 under re-adaptation; inconclusive.
+
+**Item 3 -- E, built as the REGIONAL mass without inversion (`OM_MASS=regional`; parallel session).** Instead of the
+sandwich M = I + B F B with PCG (9.3 E), s' = G z with G = B K B + (1 - W), B = sqrt(W), K = (1 + F_in)^-1/2 a k-filter,
+F_in = (Mk - 1) / mean(W), W the footprint grown by `OM_MASS_BUF` cells and smoothed over `OM_MASS_SMOOTH` (or the
+measured information density, `OM_MASS_WMAP` from `omega_sensitivity_map.py`). G is symmetric positive definite, so HMC
+in z with unit mass is exact HMC on s' with mass G^-2: inside W the mass is 1 + F_in, outside it is 1. Implementation
+checked (harness lines ~1076-1110 and the leapfrog): momenta q ~ N(0, I), K = |q|^2 / 2, force G grad U, s' += eps G q,
+G applied twice per step (90 ms each at 128^3), G symmetry 2.4e-16 logged at start, dual averaging restarted for
+`OM_MASS_ADAPT` = 30 trajectories on a continued chain. No CG, no residual to validate. Runs: wh_rm chains 0 and 2
+continued from wh_w at trajectories 511 / 479 with buffer 12, smoothing 5, L 60 (jitter 0.8-1.2), step cap 0.1.
+
+Measured after the switch (`results/omega_band_acf_wh_rm{0,2}.json`, 26 snapshots each, 250 trajectories):
+
+| k band | footprint ACF lag 10 / tau | buffer | far | diag mass (item 1) |
+|---|---|---|---|---|
+| 0.03-0.075 | 0.15-0.21 / 4-10 | 0.26-0.29 / 14-15 | 0.13-0.14 / 6-8 | 0.9 / > 480 |
+| 0.075-0.125 | 0.20-0.21 / 10-11 | 0.09-0.13 / 4-6 | -0.02 / 1 | 0.85-0.9 / > 480 |
+| 0.125-0.2 | 0.41-0.43 / 26-28 | 0.19-0.20 / 10 | -0.01 / 1 | 0.81-0.88 / > 100 |
+| 0.2-0.3 | 0.44-0.47 / 20-22 | 0.21-0.22 / 8-9 | -0.03 / 1 | 0.46-0.54 / 26-30 |
+| 0.3-0.4 | 0.06-0.09 / 2-3 | 0 / 1 | 0 / 1 | 0.1 / 3 |
+
+**V6 PASS**: the far region decorrelates within one snapshot at every k, the buffer within 4-15 trajectories, and no band
+drifts across the window (no negative long-lag ACF). The slowest remaining directions are INSIDE the footprint at
+k = 0.125-0.3 (tau 20-28): with the flat window F_in = (Mk - 1) / 0.325 is 3.1 F_avg, while the measured information
+density (`omega_sensitivity_map.json`: 69% of the GN information inside the footprint, cumulative 0.82 at 4 cells out,
+0.92 at 12, 0.95 at 16, 0.98 at 24) puts ~5.5 F_avg in the footprint core, i.e. the core is under-massed ~1.8x and the
+buffer over-massed ~2x; wh_rmtest (launched 20:18, `OM_MASS_WMAP`) is the test. Chain numbers: acceptance 0.87 at eps
+0.026-0.029 (L 60, T ~1.7), |dH| median 0.23-0.30, 48 s per trajectory (24 under the diag mass at L 30: the G applies
+cost +22%, the rest is L), mean |dOm| per trajectory 0.0167 (0.0105-0.0159 before), Omega_m ACF(10) 0.44-0.47, fast tau
+15-20. Omega_m itself: both chains moved UP within 100 trajectories of the switch and now sit at 0.348 +- 0.032 (chain 0,
+quarters 0.329 / 0.344 / 0.366 / 0.352) and 0.373 +- 0.038 (chain 2, quarters 0.364 / 0.365 / 0.353 / 0.411, last
+trajectories 0.44-0.49), against 0.266 / 0.297 at the end of wh_w. Read: the thawed modes carried the conditional mean
+away from the start-memory values; where they settle is not yet known (ESS ~15 per chain). 0.35-0.37 is 1-2 Fisher
+sigmas above the truth and inside the seed-0 |k| < 0.1 evidence (0.336 +- 0.066); chain 2's last quarter at 0.41 is the
+open question of 7.32 again (does the full posterior lean high once small scales count?). Decide it with (a) the WMAP
+window, (b) >= 1000 trajectories per chain, (c) the sheared-score identity of item 4, (d) a second mock seed -- in that
+order. Do not quote a marginal yet.
+
+**Item 4 -- the sheared score, and the ramp at release.** The score identity in `omega_iso_target.py` is evaluated at
+fixed s, whose Omega_m curvature is 9.4e4 (sigma 0.0033): per-snapshot sd 150-390, and 100 snapshots resolve a bias of
+~0.1, one marginal width. At fixed s' the same identity holds (unit Jacobian, C constant) with per-sample sd ~sqrt(Schur)
+~30, and the sheared theta force is ALREADY computed at the end of every trajectory. To build: log the accepted state's
+theta force each trajectory; its mean over samples is the test (error ~30 sqrt(2 tau / n); a bias delta shows as
+~K_marg delta ~1400 delta). Separately, the shearval scans show that a shear computed from the state it is then applied
+to is not score-free: at the relaxed truth the sheared U(Om) is a ramp of slope -576 against curvature 680-840 (toy: -47
+against 68; slope-to-curvature 0.69 and 0.70). Derivation: with c_k = -(L_k/2) s_k F_k/(1 + F_k) built from the state,
+E[C^T dU/ds] over the conditional is -(1/2) sum_dof (dlnP_k/dOm) F_k/(1 + F_k) (a constant C gives 0); with the
+footprint-local F to k ~0.4 that is ~-1200, measured C^T dU/ds = -919 at the truth (-576 total, dU/dOm|_s = +343). It is
+the kick that sent every chain to Om ~0.6 in its first post-release trajectory, it is the sign and size of the 7.31
+refresh drift (each refresh re-injects it), and it is harmless once C is frozen. Use it as a gate: the sheared slope at
+release must equal -(1/2) sum L F/(1 + F) within a factor ~1.5, or the shear is wrong.
+
+**Item 5 -- CG convergence.** Between 600 and 1200 iterations at the truth the Schur moved 917 -> 902 (-1.6%) while the
+three lowest k bins of C's power moved +10%, -13%, -32%. The Schur is quadratic in C's error; the dynamics is linear in
+it. Judge C by its own k-binned change between two iteration counts, not by the Schur. Chain 3's release CG stalled at
+residual 1.2e-2 (others 4e-4 to 1e-3), and it is the chain that never came below 0.335: rerun that shear (1500
+iterations, or the regional-mass preconditioner).
+
+**Item 6 -- the toy test is weak.** The toy's exact marginal (0.3377 +- 0.0701, 10/90% 0.234 / 0.428) is within 3% of
+its prior box U[0.2, 0.45] (0.325 +- 0.072, 0.225 / 0.425): the footprint (31 Mpc/h, 9 galaxies at n_bar 3e-4) has
+F < 0.3 on every mode. A sampler that ignores the data passes V2; the 9.7 chains (0.3281 +- 0.0669, 0.232 / 0.421) are in
+fact closer to the box than to the exact marginal. Raise n_bar or the footprint until sigma_toy <= 0.025 (a third of the
+box) before using V2 as a gate.
+
+**Item 7 -- the marginal's yardstick.** The linear-model Fisher at fixed sigma_8, K = sum_dof (1/2) (F/(1 + F))^2
+(dlnP/dOm)^2 (`omega_fisher_width.py`): with the pool-2 table, box-averaged F on every mode 12353 (sigma 0.009),
+footprint-local F = F_avg / 0.125 on 1/8 of the modes 5571 (0.013); restricted to k <= 0.4, where the level-2 target's
+information ends, the local bracket gives 1382 (sigma 0.027) and predicts the GN Schur at 875 against the measured 917.
+So sigma_marg ~0.027 for this target and box, consistent with the within-chain sds 0.024-0.039 of every whitened chain;
+the 0.012-0.013-wide truth-start chains of 7.31 and 7.36 were stuck. Quote chain widths against this number.
+
+**Item 8 -- protocol.** (a) The per-chain table carries start, mean, within sd, fast tau, sem, and 100-trajectory block
+means; the primary convergence statistic is the between-chain spread against the sem, and start memory is the symptom
+to watch. (b) The hold's "CONVERGED" criterion watches U (sd ~900 nats); the slow modes are worth a few nats, so it
+cannot see them -- it declared convergence at trajectory 29-37 while the k < 0.2 field has tau > 480. Under the regional
+mass it is adequate; under the diag mass it was cosmetic. (c) V3 strengthened (9.4). (d) The 9.7 figure's y axis stops
+at 0.45; the chains went to 0.6. (e) D (autodiff dU/dOm) stays worth 1.5-2x; the theta gradient check fails by 4.5%
+independent of h at the unrelaxed Wiener states (lattice interpolation of the packs), which costs acceptance, not
+correctness.
+
+### 9.9 (2026-10-15) Truth-free starts: a MAP start is contradicted by the record; an evidence start buys burn-in only
+
+Asked: run a MAP (anneal or joint) first and start the chains there "to explore the correct basin". The premise first:
+nothing in 7.27-9.8 shows a second basin. 7.37's "two regions" connected into one ridge; 9.7's chain 2 came down from
+0.41 through the truth to 0.22 and back; 9.8 item 1 shows the between-chain spread is slow modes, not multimodality.
+A start cannot change those modes' tau.
+
+**Omega_m: a truth-free start exists and is calibrated.** The Gaussian evidence of the calibrated linear model at
+|k| < 0.1 (`evidence` mode; 7.32): mean 0.332, scatter 0.048 across four mock seeds, quoted widths 0.05-0.07; beyond
+k ~0.15 it is overconfident in a random direction (to either prior edge). 7.32 ran exactly the proposal: arm A (evidence
+quantile starts, no hold) went to the wall within 40 trajectories; arm C (evidence starts + hold) relaxed and still
+disagreed. For seed 0 the 9.7 prior-draw starts 0.27 / 0.35 / 0.40 / 0.41 already lie inside the evidence's 10-90% range
+(0.25-0.42), so V4 was effectively an evidence-start run and remembered its starts for hundreds of trajectories.
+
+**The joint MAP in Omega_m is edge-seeking and overconfident, and the record shows it three times.** The marginal is the
+profile plus (1/2) ln det H_ss(Om); the determinant's slope is ~+1000 nats per unit Omega_m (item 4's sum with the
+opposite sign), so the profile's minimum lies far above the marginal's. 7.35's pull decomposition ("along the valley the
+upward push is the prior volume term"), the chains that climbed to the upper wall whenever the shear was refreshed
+(7.31; a refreshed shear samples the profile, item 4), and the draw-centred MAP burn-in `OM_MAP_ITERS`, which holds
+Omega_m fixed because "the first launch sent Omega_m to 0.22 in one step". The truth-free profile runs
+(`results/omega_profile_profwf2k_*.json`: phases re-optimised 2000 L-BFGS iterations from the Wiener CR at 0.2708 /
+0.345 / 0.4144) ended 3.3e3 / 2.7e4 / 7.0e3 nats above the truth-start one -- not monotone in Omega_m; the profile's
+shape is optimiser convergence, not cosmology.
+
+**A phase MAP starts the slow modes in the worst place.** The bottleneck (item 1) is the prior-dominated directions at
+k < 0.3. A zero-centred MAP puts them at zero, to be regrown with tau > 480 under the diag mass; PHASE_RESULTS 32.4
+records the MAP polish of a zero-outside start (negative likelihood Fisher, NaN trajectories). The draw-centred MAP
+(LIGHTCONE_MAP_RUNBOOK 1.5) keeps those modes at the draw and so reduces to the Wiener constrained-realisation start the
+HMC defaults already mandate; its annealed form (tblur) was tried as a burn-in here and inflated the k < 0.07 power 2-3x
+(the note above `OM_MAP_ITERS`). A tempered-likelihood MAP (7.33) lands at 0.225 -- further from the truth than a prior
+draw.
+
+**What a good start buys, and costs.** The slow modes' conditional depends on Omega_m weakly (a few per cent in power
+over 0.02), so a constrained realisation built within ~0.03 of the truth puts them near equilibrium -- the reason every
+truth-start chain in the record looks calibrated. An evidence start reproduces that without the truth, and shortens the
+burn-in. It does not buy mixing, and it blinds R-hat: chains started together cannot disagree, and a non-mixing sampler
+then reports its start. With the regional mass (item 3) the start stops mattering within ~50 trajectories; without it, a
+good start hides the problem.
+
+**Recipe, if wanted (all existing code; ~10 changed lines in `omega_whiten_v34.sh`):**
+1. `OM_SEED=<seed> OM_EV_KMAX=0.1 python omega_hmc_open.py evidence` (~95 s; `results/omega_evidence_p128[_seed<n>].json`).
+2. Dispersed starts, not the argmax: the `q I N` function of `omega_warmstart_node.sh` returns the (I + 0.5)/N quantile
+   of the |k| < 0.1 evidence; use four quantiles so R-hat keeps meaning.
+3. `OM_SV_START=wfcr_pcg OM_SV_OM=$(q $c 4) OM_SV_CG_TOL=1e-4 OM_SV_CG_ITERS=1200 ... python omega_hmc_open.py shearval`
+   per chain, then `run` with the hold and `OM_MASS=regional` exactly as `omega_whiten_rm.sh`.
+4. Record each chain's start Omega_m next to its mean (item 8a).
+The yardsticks that say whether a chain is in the right place WITHOUT the truth are item 7's width, item 4's sheared-score
+identity, and SBC over seeds (9.5) -- none needs a better start.
+
+### 9.10 (2026-10-15 21:20) The arms at their end, and the measured-window smoke test
+
+Addendum to 9.8 (whose analysis stands) with the arms' FINAL numbers at the 21:16 stop (`investigations/omega_arm_compare.py`:
+Sokal tau of Omega_m from each arm's adaptation end, wall seconds per trajectory from the log, s per ESS = tau x that):
+
+| arm | chain | samples | Om mean / sd | tau (trajectories) | s per trajectory | s per ESS |
+|---|---|---|---|---|---|---|
+| wh_w (9.7, diag mass, L 30) | 0 / 2 | 404 / 371 | 0.266 / 0.028, 0.323 / 0.054 | 17 / 44 | 24 / 25.5 | 412 / 1130 |
+| wh_sl (+ 3 Omega_m slice updates at fixed s') | 0 / 2 | 743 / 715 | 0.262 / 0.028, 0.315 / 0.032 | 27 / 28 | 27 / 28 | 727 / 797 |
+| wh_rm (regional mass, flat 12-cell window, L 60) | 0 / 2 | 330 / 326 | 0.344 / 0.031, 0.380 / 0.041 | 23 / 31 | 49 / 50 | 1149 / 1523 |
+
+* Omega_m's single-chain tau is not shorter in any arm, and per wall second the regional arm is ~2x the cost (L 60 and two
+  G applications per step). Earlier in the evening, at ~70-130 samples, the same estimator gave tau 4-9: short-chain
+  estimates were 3-5x optimistic. Judge tau only at n >~ 300, and primarily by between-chain spread vs sem (9.8 item 8a).
+* The two regional chains both moved UP and stayed (0.344, 0.380; chain 2's last ~50 trajectories 0.41-0.49), as 9.8 item 3
+  reports; chain 0 never returned to its 0.26 start value. Under the diag mass the slice chains kept their starts' values
+  (0.262, 0.315). Whether the regional chains are settling or still in transit needs >= 1000 trajectories (9.8 item 3).
+* A coarser diagnostic than 9.8 item 1 (`investigations/omega_mode_mixing.py`; region "inside" = footprint + 8 cells,
+  log-k bins; `results/omega_mode_mixing_arms.json`, `omega_mode_mixing_rm_final.json`): outside the window, lag-10
+  autocorrelation at k >= 0.067 fell from 0.7-0.88 (diag) to 0.00-0.09 (regional); inside at k 0.07-0.2 it stays
+  0.47-0.67 in every arm, and the inside band power co-moves with Omega_m (correlation +0.34..0.54, r2 0.07-0.18 vs null
+  0.03). 9.8's per-region ACF (footprint core vs buffer, plane-wave projections) reads 0.15-0.43 there; the difference is
+  the region and windowing definitions, and both put the slowest remaining directions inside, at k ~0.1-0.3.
+* **Step ceiling under the regional mass.** The step adapts to 0.006-0.03; single trajectories blow up at 0.05-0.1 (dH
+  4e2-1.3e4) where the diag mass ran at 0.05. Measured-window smoke test (`OM_MASS_WMAP` from `omega_sensitivity_map.py`,
+  mean(W) 0.138, F_in at k = 0.1 ~2,700; chain 0, 11 trajectories, L 40; `results/omega-hmc-wh_rmtest-wmap.out`): runs,
+  same ceiling (stable <= 0.03; dH 1.8e3-2.5e3 at 0.05-0.1). So the window is not the cause; some direction is stiffer
+  under G than under the diag mass. Locate it (power iteration on the G-preconditioned Gauss-Newton Hessian) before
+  spending node time on long regional runs: at a step of ~0.03 the regional mass needs L ~50-60 for T ~1.5.
+* Not run: the measured-window chains at length. All runs stopped 21:16 (allocation end 21:31).
+
+### 9.11 (2026-10-15 night) Volume test on a fully observed PERIODIC box: sizing, smoke, and the submitted series
+
+**User decision:** larger volume per GPU, a periodic box, one chain per GPU across 2 nodes, a series of 4-hour jobs.
+**Geometry:** `OM_NC = OM_RES` (the footprint is the whole box), ghosts wrapped periodically (`build_ghost_idx` takes
+indices mod RES), BUF 16, dx 1.953 Mpc/h fixed (`OM_BOX = RES x 250/128`). The prior is the periodic FFT prior; the
+forward is one open chunk whose 16-cell buffer is filled from the periodic wrap -- near-periodic gravity, not an exact
+periodic PM. The mock comes from the same forward, so this is not a bias. Every mode is observed: no window and no
+outside region, so the k-diagonal mass 1 + F is the right local one (no regional mass). Whitened coordinates, likelihood
+CG shear, level-2 pyramid, prior U[0.1, 0.7].
+
+**Validate at four sizes** (one A100-40GB each; `results/omega_hmc_validate_per{128,160,192,224}.json`; level-2 Fisher
+written to `$PSCRATCH/hyppm_runs/omega_fisher_per<RES>_g2.npy`, F at k = 0.05 / 0.1 / 0.2 / 0.4 ~1.2e3-3e3 / 220-330 /
+12-27 / 0.2-1.2):
+
+| RES (box Mpc/h) | sigma_8 ratio | galaxy skew / max | peak GPU GB (validate / + shear and trajectories) | s per (U, grads) |
+|---|---|---|---|---|
+| 128 (250) | 0.986 | +18.2 / 432 | 9.7 / 19.2 | 4.4 |
+| 160 (312.5) | 0.983 | +19.8 / 482 | 17.2 / -- | 8.0 |
+| 192 (375) | 1.000 | +20.0 / 649 | 27.5 / >= 28.1 (killed in CG) | 13.9 |
+| 224 (437.5) | 1.005 | +20.5 / 696 | 36.1 / 38.8 (in CG) | 22.6 |
+
+224 is at the edge of 40 GB, so 192 is the target, with 160 as the fallback. The conditional sigma(Om | s) at the truth
+falls with volume (0.0012 / 0.0008 / 0.0005 / 0.0003), so the shear is essential. dU/dOm by FD needs h <= 1e-3 at 192+.
+**128 smoke (full path):** CG shear residual 5.2e-3 at 100 iterations (Schur 1.56e4, H_tt 1.1e6); dU/ds' check 4e-4; three
+held trajectories with U falling from the Wiener start, 2x the validate memory.
+
+**Submitted (2026-10-15 22:40):** `slurm/omega_periodic_smoke.sbatch` (job 59841488: 192 and 160, the full path with
+memory tracked; writes the largest passing RES to `$PSCRATCH/hyppm_runs/omega_periodic_res.txt`), then six chained jobs of
+`slurm/omega_periodic_2node.sbatch` (59841491 / 95 / 99 / 501 / 504 / 506, afterok): 2 nodes, 8 chains via
+`slurm/omega_periodic_chain.sh` (chain = SLURM_PROCID, prior-draw starts 0.2708 / 0.3516 / 0.4144 / 0.3972 / 0.3674 /
+0.2559 / 0.2975 / 0.3855; the first job solves each chain's shear, later jobs resume). Tag `per<RES>`; logs
+`results/omega-hmc-per<RES>-chain<k>.out`. Expected ~5 min per trajectory at 192 (L 20): ~45 trajectories per job, the
+hold plus release take the first ~1.5 jobs.
+
+### 9.12 (2026-10-19) The periodic 192^3 chains, and what limits their step
+
+**State of the 9.11 series.** Smoke 59841488 passed at 192 (27.7 GB, 3 trajectories) and 160 (17.3 GB); the series ran
+jobs 59841491 / 95 (3 h 54 min each, no errors) and jobs 3-6 are HELD (`scontrol hold`; release with `scontrol release
+59841499 59841501 59841504 59841506`). After ~108 trajectories every chain is still in the Omega_m hold: U still falling
+(chain 0: 3.83e6 -> 3.69e6, ~1e3 per trajectory late on), dual-averaged step 0.002-0.007 (the open 128^3 box ran at
+0.05), ~2 min per trajectory. The hold would release at OM_HOLD_MAX = 120 onto unrelaxed phases.
+
+**Diagnosis** (this node; scripts `investigations/omega_stiff_direction.py` (power iteration for the top eigenvalue of
+the mass-preconditioned Hessian, Gauss-Newton `gn` or a central difference of the full gradient `fd`; optional local
+mass), `omega_dh_scan.py` (|dH| vs fixed step, same momentum, L 20), `omega_u_jitter.py`, `omega_sensitivity_map.py`;
+results `results/omega_stiff_*.json`, `omega_dhscan_*.json`, `omega_sensitivity_map_*.json`):
+
+1. **U is exact and smooth**: identical over 6 evaluations (sd <= 5e-10 of 3.7e6), linear along a line to 4 digits, the
+   gradient reproducible to 1e-13. The dH is integration error, not evaluation noise.
+2. **The limit is a localized stiff direction at the likelihood's band edge.** lambda_max (gn / fd) and the implied
+   linear bound 2/sqrt(lambda): open 128^3 (64^3 footprint, relaxed) 33 / 32 -> 0.35; periodic 128^3 (Wiener start)
+   663 / 266 -> 0.08-0.12; periodic 192^3 (107 trajectories) 2,727 / 3,658 -> 0.033-0.038. The eigenvector sits at
+   k ~ 0.3-0.4 (65-70% of its power), localized (participation ratio 6e-5 at 192^3, ~450 effective cells of 7.1M), not
+   at the wrapped box faces (0.2-5% within 4 cells). The dH scans blow up as eps * sqrt(lambda_max) -> 1-2
+   (192^3: |dH| ~0.05-0.8 already at eps 0.001-0.002, ~1 at 0.004-0.016, 36 at 0.032), the same at snapshots 0, 50 and
+   100 (a property of the configuration, not of where the chain went). Chain states are healthy (whitened kurtosis
+   +0.002, max |s| ~5, power at the prior level above k 0.4).
+3. **Part of it is a volume effect in the smooth curvature.** The per-cell Gauss-Newton information density w(x) is
+   heavy-tailed and its extreme grows much faster than the volume: max/mean 26 (open 64^3 footprint), 45 (periodic
+   128^3), 482 (periodic 192^3); p99.99 82 / 315 / 1,512; max 126 / 437 / 5,286. lambda_max follows max w. A
+   k-diagonal mass averages over the box and cannot follow a local extreme, so the step falls as the observed volume
+   grows (and as the phases relax into collapsed structures).
+4. **A local mass halves the smooth part only.** G = B K B, B = ((1 + mean w) / (1 + w(x)))^1/2 (`OM_STIFF_WLOCAL`):
+   gn lambda 2,727 -> 1,371 (1,190 with w smoothed over 3 cells), but its new top direction is the box's fundamental
+   mode (B averages below 1 on large scales: B must be normalised to keep the low-k mass), and fd lambda stays at
+   3,609 with its eigenvector at k 0.4-1.0. The beyond-Gauss-Newton term (residual x the forward's second derivative,
+   dominated by CIC kinks) is what binds, and no mass removes it.
+5. **The level-3 pyramid (k <~ 0.2) relaxes it 4-8x** (same state, same level-2 Fisher mass): lambda gn 484 / fd 999 ->
+   bound 0.063-0.091; |dH| 0.01 at eps 0.008, 0.65 at 0.016, 1.6 at 0.032 (level 2: -2.0 / 1.3 / 36).
+
+**Options.** (a) Level-3 target at 192^3: ~4-8x the step at once, at the cost of the k 0.2-0.4 information (the 7.32
+evidence was calibrated only at k < 0.1-0.2 anyway); refit the mass to the level-3 Fisher. (b) Keep level 2 and attack the
+kink term: a C^1 deposit (TSC) in the likelihood's painting, then the normalised local mass for the smooth tail; needs code
+and the gradient / dot-test gates. (c) Probe volume by an ensemble of 128^3 periodic boxes (step ~0.05) rather than one
+large box. Not decided; the series stays held.
+
+### 9.13 (2026-10-19) TSC instead of CIC: the kink attacked directly, validated periodic and aperiodic
+
+**Code.** `hyppm.chunked.run_chunk(worder=)` (default 2 = CIC, bit-identical; 3 = TSC for the local deposits, the 2LPT ghost
+deposit and the force gather -- one order for deposit and gather, so momentum conservation holds). `hyppm.paint.deposit_plain`
+takes `chunk_size` (default None = as before). Harness: `OM_WORDER_NB`, `OM_WORDER_PAINT` (2 / 3) and `OM_PAINT_CHUNK`,
+`OM_GHOST_CHUNK` (particles per scatter pass; TSC touches 27 cells and needs them at 192^3: unchunked it asked for 32-55
+GB). Gate `tests/test_w_run_chunk_tsc.py` -> `results/gate_w_run_chunk_tsc.json` (CPU, 32^3): PASS -- periodic-limit
+|mean A| / rms A 1.8e-6 (CIC 5.1e-6), a genuine open chunk 1.1e-3 (a real tidal pull), default == explicit CIC bit for
+bit, adjoint vs FD of a scalar of the evolved positions 1.1e-7 / 4.0e-9 / 2.8e-8 at h = 1e-3 / 1e-4 / 1e-5 (CIC 1.7e-3 /
+9.8e-4 / 5.9e-4: the kinks), TSC-vs-CIC final positions 0.10 cell rms. Scripts `investigations/omega_tsc_arms.sh`,
+`omega_tsc_open256.sh`; results `results/omega-tsc-*.out`, `omega_stiff_*_nb*.json`.
+
+**Periodic 128^3 (Wiener-start state), arms NB / PAINT:** absolute checks pass in every arm (sigma_8 ratio 0.986, skew
++14.4..+20.2); dU/ds adjoint vs FD at h 1e-4 / 1e-5: CIC/CIC 2.2e-3 / 4.3e-5, TSC/TSC 1.4e-7 / 1.7e-8. gn lambda_max:
+CIC N-body 663 (either painting), TSC N-body 142-149: **the stiff localized curvature comes from CIC in the N-body**,
+not from the painting. (fd at TSC/TSC converged to a negative eigenvalue, -422; the power iteration now shifts and
+returns the largest positive one.) The dH scans there are relaxation-dominated (non-equilibrium state) and uninformative.
+
+**Periodic 192^3 (the 9.12 state):** TSC/TSC gradient check 8.3e-6 / 1.5e-7 (CIC 1.7e-2 / 1.1e-3); lambda gn 595
+(CIC 2,727), fd 1,249 (CIC 3,658): bound 0.057-0.082 (CIC 0.033-0.038); no blow-up up to eps 0.064 (CIC +36 at 0.032;
+the TSC scan's dH is negative throughout -- the CIC-relaxed state relaxing under the TSC mock); the per-cell information
+density's tail shrinks 5x (max / mean 118 vs 482, p99.99 302 vs 1,512, max 575 vs 5,286). 21 s per gradient (CIC 14 s).
+**Smoke of the full chain path** (shearval CG 30 iterations: gradient checks 4.6e-7 / 2.4e-4; then 7 held trajectories):
+peak 27.4 GB, accepted steps 0.012-0.023 (CIC chains 0.002-0.007), rejections at ~0.05.
+
+**Aperiodic.** Open 128^3 super-box / 64^3 footprint (relaxed state): TSC gradient check 2.6e-7 / 4.9e-8 (CIC 3.2e-4 /
+1.2e-4); lambda gn / fd 28 / 29 (CIC 33 / 32); dH scan slope ~3 throughout, 1.39 at eps 0.05 (CIC 1.25) -- this geometry
+was never kink-limited. Open 256^3 super-box / 128^3 footprint (the 7.27 geometry, a relaxed chain state): absolute checks
+pass (sigma_8 1.002, skew +17.8 / +19.3); TSC gradient check 6.9e-7 / 3.1e-8 (CIC 2.3e-6 / 1.4e-4); lambda gn / fd
+91 / 82 (CIC 45 / 44): bound ~0.21-0.30 either way. TSC works with open boundaries; at these footprints the open geometry
+is far from the stiffness the periodic full-box hit.
+
+**Still open.** (1) Even with TSC the periodic lambda_gn grows with volume (~145 at 128^3 -> 595 at 192^3) and the
+information tail remains heavy: TSC lowers the scale, a normalised LOCAL mass (9.12 item 4) is the second half of the fix
+for large boxes. (2) The periodic full box is much stiffer than the open box at the same observed volume (128^3 footprint:
+periodic ~150-660, open 45-90) -- not explained yet (state relaxedness? the wrapped-ghost copies?). (3) TSC N-body accuracy vs
+the exact-force reference is not re-measured here (the lightcone default is CIC since 7.40/GRAVITY_SPLIT "CIC vs TSC"); for
+self-consistent mocks it does not matter, for real data it must be checked.
+
+**Submitted (2026-10-19 23:00):** the TSC series, tag `per192t` -- six chained 2-node jobs 60026989-60026994 (afterok),
+8 chains, 192^3 periodic, TSC N-body + painting, chunked deposits, mass from `omega_fisher_per192_nb3p3_g2.npy`, step cap
+0.1, CG 100 (`--export` OM_EXTRA / OM_FISHER_FILE / OM_EPS_MAX_RUN into `slurm/omega_periodic_2node.sbatch`). The CIC series
+jobs 59841499-506 stay HELD.
+
+### 9.14 (2026-10-23) The S3 collapse tracer on a small periodic box: submitted
+
+User: "return to running parameter inference with the S3 tracer ... a similar chain on a small periodic box fitting the phases
+and Omega_m". Configuration = 9.11 (128^3 periodic, 250 Mpc/h, dx 1.953, fully observed; whitened phases, likelihood CG shear
+frozen before release, level-2 pyramid, prior U[0.1, 0.7], reflection, auto hold) + 9.13 (TSC N-body and painting) with
+`OM_TRACER=s3` (the harness's ladder: 3 mass hats x central / satellite + O_1, satellite-rich coefficients from
+`abacus_fog_forward_ph3001.json`: centrals 0.83 / 0.03 / 0.31, satellites 0.03 / 1.22 / 1.50, O_1 0.22) and the EXACT LOS FoG
+kernel. **Harness fix:** `omega_hmc_open.py` carried the same 3-node Gauss-Hermite triple-imaging FoG as the mosaic
+(REALISTIC_HALO_MODEL 7.49); `OM_FOG_KERNEL=exact` (default `gh`, byte-identical) convolves each level's satellite deposit
+(HEFT: the f_s part) along the LOS axis with the cell-integrated Gaussian (`paint._los_gauss_kernel`, reach 3 sigma <= BUF).
+Partial validation on a shared node (`results/omega-hmc-validate-per128s3x.out`): sigma_8 ratio 0.986, galaxy skew +12.65,
+max 332; dU/ds vs FD 3.1e-8 / 3.2e-8 (h 1e-4 / 1e-5); then OOM (another session's job on the same GPUs). Launcher
+`slurm/omega_periodic_s3_1node.sbatch` (validate + S3 Fisher, then 4 chains; CG 400; --kill-on-bad-exit=0), series 60177843 ->
+44 -> 45, tag `per128s3x`. Not fixed from 9.12: the post-release kick, refusing a negative Schur.
+
+### 9.15 (2026-10-23) Omega_m from the galaxy POWER SPECTRUM ALONE, same forward and mock: 0.36 +- 0.02, calibrated
+
+User: "see if there is any difference if we use power-spectrum-based SBI alone ... Omega_m enters in the IC and evolution,
+everything else fixed". `investigations/omega_pk_sbi.py`: simulations through the harness's own `galaxy()` (the 9.14 S3
+forward, TSC, exact FoG, 128^3 periodic) at 25 Omega_m nodes (0.10-0.70) x 128 random-phase seeds = 3200 (each with fresh
+noise of the mock's variance; ~3 s per simulation per A100-40, 35 min on 4 GPUs); summary the redshift-space P0, P2 (LOS axis
+2) of d / mean(d) - 1 in 15 k_f bins to k = 0.377; the mock = `Posterior().data` (the chains' data). Absolute checks per
+worker: sigma(delta) 6.9 -> 6.2, skew +23.5 -> +17.9 over Omega_m 0.10 -> 0.175.
+
+* **v1 (Gaussian synthetic likelihood, cubic mean, ONE pooled covariance, 32 seeds) FAILS calibration**: 68% coverage
+  0.50 / 0.33 (P0 / P0+P2), 95% 0.66 / 0.65 on 92 held-out simulations; its 0.416 +- 0.053 / 0.380 +- 0.028 are not usable.
+  Diagnosed: the summaries' sd changes ~3-10x over the prior (2.8x the pooled at Omega_m 0.1, 0.2-0.4x at 0.7), the cubic mean
+  misfits by up to 9 sem, the residuals are heavy-tailed (excess kurtosis 4-14 per bin, skew to +1.9: a few massive collapsed
+  objects dominate S3's power in a 250 Mpc/h box). `figures/omega_pk_sbi_per128s3x.png (data: results/omega_pk_sbi_per128s3x.json)`.
+* **v2 (`analyze2`, 128 seeds, 8 held out per node):** A = Omega_m-DEPENDENT Gaussian on (log P0, P2), per-node mean and OAS-
+  shrunk Hartlap-corrected covariance, linearly interpolated, log det included; B = MOPED score at the fiducial node + per-node
+  KDE (no Gaussianity). On 168 held-out simulations: 68% coverage 0.69-0.75, 95% 0.93-1.00 (all four variants); posterior-
+  mean bias over 104 held-out sims with Omega_m 0.2-0.5: **+0.003 +- 0.002** (P0 and P0+P2 alike, flat in Omega_m); the rank
+  histograms are over-populated at 0.1-0.3 by ~2x in two bins (a shape effect at this bias level).
+
+| summary / likelihood | Omega_m (mock; truth 0.3175) | 68% |
+|---|---|---|
+| P0, A (Gaussian, Omega_m-dependent) | 0.3605 +- 0.0222 | 0.338-0.382 |
+| P0, B (MOPED + KDE) | 0.3596 +- 0.0213 | 0.338-0.381 |
+| P0+P2, A | 0.3638 +- 0.0201 | 0.344-0.384 |
+| P0+P2, B | 0.3636 +- 0.0188 | 0.345-0.384 |
+
+  **Reading:** a calibrated P(k)-only width of ~0.02 for this box (k <= 0.38; the quadrupole adds little: 0.022 -> 0.019-0.020).
+  This mock sits ~2 sigma high (+0.043) -- the method's own bias is +0.003, so it is this realisation's (phases + noise)
+  fluctuation in P(k). The field-level chains fit the SAME data with the phases, which removes that sample variance: the
+  comparison is whether they come out narrower than 0.02 and closer to 0.3175. (Dropping the log-det term in A moves
+  P0+P2 to 0.351 and biases held-out sims by -0.008: the Omega_m-dependence of the covariance carries information.)
+  `figures/omega_pk_sbi_v2_per128s3x.png (data: results/omega_pk_sbi_v2_per128s3x.json)`; simulations `$PSCRATCH/hyppm_runs/omega_pk_sbi_per128s3x/`.
+
+### 9.16 (2026-10-23) Omega_m from the power spectrum with the phases FIXED at the truth, by HMC through the full forward: 0.310 +- 0.013
+
+User: "use a fiducial cosmology and run HMC using our full forward model comparing only the power spectrum ... keep phases fixed at
+IC truth". `omega_hmc_open.py` `OM_LIK_PK=1` (+ modes `pkfid`, `pkval`, `pkchain`): OM_PARAM=whitened with s held at the truth's
+white noise (delta_L = S(Om) s_true: Omega_m moves the linear spectrum at fixed sigma_8 and the dynamics); the 9.14 S3 forward
+(TSC, exact FoG, 128^3 periodic); likelihood = the data's P0, P2 (15 bins to k 0.377, LOS axis 2) minus the mean noise power
+against the forward's noise-free P0, P2, with the NOISE-ONLY covariance of each bin (per independent mode 2 P_g N + N^2, exact
+Legendre moments) at the FIDUCIAL cosmology (`pkfid`: 16 noise-free draws at Om 0.3175: P0g/N 35.5 -> 1.86 over the bins).
+With the phases held the noise is the only randomness, so this IS p(P_d | Om).
+
+* **Checks** (`pkval`): chi^2 at the truth 31.4 for 30 numbers; dU/du vs FD 1.1e-10. **One fix the calibration forced:**
+  normalising the data by its OWN sample mean put the noise's k = 0 fluctuation (+-1.2% of the mean at n_bar 3e-4, dx 1.95) into
+  every bin coherently (+-2.4%), which a per-mode covariance cannot represent: over 8 noise realisations at the true phases the
+  conditional minima scattered with sd 0.0164 vs a claimed sigma 0.0053 (3x overconfident; mean 0.3119 +- 0.0058, unbiased).
+  Now the data are normalised by the MODEL's mean and N = 1 / (n_bar gbar_model^2): over 16 realisations
+  (`investigations/omega_pkfix_noise_bias.py`, `results/omega_pkfix_noise_bias_*.json`) the minima average 0.3226 +- 0.0037
+  and scatter with sd 0.0146 vs a mean conditional sigma 0.0132 (ratio 1.11): calibrated and unbiased. (The SBI of 9.15 is not
+  affected: its simulations carry the same normalisation noise as the mock.)
+* **Result** (the mock's own noise, 4 chains, 150 trajectories of L 5, step adapted over the first 30): exact grid posterior
+  **0.3097 +- 0.0129** (mode 0.3025; skewed); chains pooled 0.3082 +- 0.0103 (480 samples, per-chain means 0.3094 / 0.3096 /
+  0.3099 / 0.3036, R-hat 1.04; chain sds 0.006-0.012 -- short chains under-disperse; the grid is the reference). ~31 s per
+  trajectory (2 forwards per gradient by central difference); 77 min.
+* **Reading, against 9.15 (same mock, phases marginalised by simulation: 0.36 +- 0.02):** with the true phases known the power
+  spectrum gives the truth to 0.6 sigma; marginalising the phases it sat ~2 sigma high. So the 9.15 offset is this mock's PHASE
+  realisation (cosmic variance), not the noise or the method; cosmic variance contributes ~sqrt(0.020^2 - 0.013^2) ~ 0.015 to the
+  P(k)-only width at this box. This brackets what the field-level chains (9.14) can achieve: between 0.013 (phases known) and
+  0.02 (phases unknown, P(k) only); they should land near the truth only to the extent they constrain the phases from the data.
+  Logs `results/omega-pkfix-*.out`; chains `$PSCRATCH/hyppm_runs/omega_hmc_pkfix_per128s3x/chain*/pkchain_*.npz`.
+
+* **HEFT + FoG, same experiment** (2026-10-23 evening; mock = the harness's default HEFT, c = (1, 1, 0.3, -0.2, -2), f_s 0.3,
+  sigma 4, exact FoG kernel; fiducial `omega_pkfid_per128heftx.npz`, P0g/N 44 -> 2.2): chi^2 at the truth 31.5 / 30; dU/du vs FD
+  2.7e-9; noise calibration over 16 realisations: minima 0.3192 +- 0.0036, scatter sd 0.0144 vs claimed 0.0120 (ratio 1.20 --
+  possibly ~20% optimistic). Exact grid posterior **0.3075 +- 0.0114**; 4 chains x 220 trajectories (60 adapted): pooled 0.3055 +-
+  0.0100 (640 samples), chain means 0.3043-0.3063, R-hat 1.001 (chain 3 with rejection runs at its late step 1.8; the others mix).
+  Truth within 0.9 sigma. Figures `figures/omega_pkfix_chains.png` (S3), `figures/omega_pkfix_chains_heft.png` (HEFT). Longer S3
+  chains (600 trajectories, 100 adapted, saved every 25): job 60183584, `slurm/omega_pkfix_chains_1node.sbatch s3|heft`.
+
+### 9.17 (2026-10-24 night) The S3 joint (phases + Omega_m) chains: setup and release on the interactive node
+
+The 9.14 configuration (tag `per128s3x`), run interactively for the last ~2 h of an allocation (queued series 60177843 -> 44 -> 45
+put on HOLD to avoid two writers; release it to resume from the saved states). **Validate** (`results/omega_hmc_validate_per128s3x.json`):
+sigma_8 ratio 0.986, S3 skew +12.65 / max 332; dU/ds vs FD 3e-8 / 1e-8; dU/dOm converged for h <= 1e-3; **at the TRUE phases the
+field likelihood pins Omega_m to 0.3209 +- 0.0014** (vs +-0.013 from P(k) at fixed phases, 9.16: the phases carry ~10x the
+information); the S3 level-2 Fisher F = 962 / 169 / 18.6 / 0.54 at k = 0.05 / 0.1 / 0.2 / 0.4 (`omega_fisher_per128_s3x_g2.npy`);
+9.4 s per (U, grads). **Setup** (CG 100, prior-draw starts 0.2708 / 0.3516 / 0.4144 / 0.3972, Wiener CR): ~23 min; CG residuals
+5.7e-4 / 1.6e-3 / 2.5e-3 / 1.5e-3 and Schur 1.21e4 / 9.46e3 / 7.51e3 / 7.77e3 -- all converged and POSITIVE (the 192^3 HEFT series'
+failure modes absent). **Run** ~110 s per trajectory: chains 0 and 3 passed the hold and released at trajectories 47 / 46 (shear
+re-solved at release: CG 2.3e-4 / 4.9e-4, Schur 1.15e4 / 6.78e3), chain 2 converged at 52 (release 53), chain 1 still holding at 54
+when the allocation ended. **The post-release jump is still there** (9.12): chain 0 0.2708 -> 0.3436 and chain 3 0.3972 -> 0.4354 ->
+0.4675 (dH -13) within one or two trajectories of release. No posterior yet; the held series continues from these states.
+
+### 9.18 (2026-10-24) Reassessment: the posterior's geometry, truth-free safeguards, and a failed Laplace profile
+
+**The geometry (all on the 9.14 S3 128^3 mock).** Field likelihood, phases held at the truth (`pkchain` with the field target,
+exact grid): **Omega_m = 0.3189 +- 0.0014** (forecast a priori by the Gauss-Newton curvature at the truth, 1/sqrt(H_tt) =
+1/sqrt(5.25e5) = 0.00138); the phase-marginalised forecast is the Schur complement, 1/sqrt(9.08e3) = **0.0105** (7.5e3-1.2e4 at the
+production chains' starts). P(k) at fixed true phases 0.310 +- 0.013 (9.16); P(k) SBI with the phases marginalised 0.364 +- 0.019
+(9.15). Conditional / marginal width 0.0014 / 0.0105: a phase-Omega_m correlation of ~0.99 -- Omega_m moves only along a thin,
+curved ridge. Gibbs (alternating s | Om and Om | s) therefore mixes in ~(0.0105 / 0.0014)^2 ~ 50-100 sweeps per independent Omega_m
+draw, each sweep a full phase update: not viable unless collapsed (phases integrated out).
+
+**The 9.17 joint chains** (prior-draw starts, linear shear frozen at release): kicked to 0.57-0.67 within 1-2 trajectories of release,
+then relaxing back slowly (last logged: 0.37 / 0.50-0.52 / 0.58 / 0.45; chain 2 at ~0.003 per trajectory); chain 2's phase power fell
+to 0.9973 (2.8 sigma) while its U went 2800 below the true phases'. Read: the release kick takes the chains far outside the frozen
+linear shear's validity (|dOm| >> a few Schur sigma), and they relax back on the slow phase-Omega_m ridge. Stopped 12:04.
+
+**Truth-free safeguards built** (`omega_hmc_open.py`, opt-in; `slurm/omega_periodic_chain.sh` passes the SBI start through):
+`OM_START_SBI=<omega_pk_sbi_v2 json>[:key]` (starting Omega_m drawn from the calibrated P(k) SBI posterior, default
+P0+P2/B_moped_kde 0.364 +- 0.019; chains 0-3 -> 0.331 / 0.364 / 0.375 / 0.382), gates `OM_GATE_SBI` (stop outside SBI mean +- 4 sd =
+0.288-0.439; NOT 2.6 sd: the field posterior is more informative and may sit in the P(k) posterior's tail -- here 0.319 vs 0.364),
+`OM_GATE_SHEAR_NSIG` (4 Schur sigma from theta_ref: +-0.042), `OM_GATE_POW_NSIG` (|s|^2/N within 1 +- 3 sqrt(2/N) = +-0.0029; it would
+NOT alone have caught chain 2's 2.8 sigma), `OM_GATE_ACTION=stop|warn` (stop writes gate_stop.json, state kept). Not yet run.
+
+**Laplace profile: built, run, ABANDONED** (`omega_hmc_open.py laplace`: per Omega_m the mode of p(s | Om, d) by Fisher-preconditioned
+L-BFGS from the Wiener CR, log det(I + F) by the shell Fisher at the mode along a common probe). Four points (0.28-0.34, 150
+iterations each, not converged): the MODE has |s|^2/N = 0.0035 (every unconstrained mode at zero: U 1.12e6 -> 2.1e4, ~1e6 below the
+typical set), so the answer rests on a log det of ~7.5e4; neighbouring points differ by 700-2300 in the Laplace log p where the true
+marginal changes by ~2 over +-0.02. Laplace would need U and log det to ~1e-5 relative in 2M dimensions -- not achievable with
+unconverged modes and a shell approximation. `results/omega_laplace_laplace_per128s3x_w*.json`.
+
+**Next (proposed): thermodynamic integration of the marginal SCORE with the shear as control variate.** d/dOm log p(Om | d) =
+-E_{s | Om, d}[dU/dOm]; sampling s at FIXED Omega_m is the hold phase (mixes); the raw dU/dOm has sd ~sqrt(H_tt) ~ 725 per sample, but
+along the shear, dU/dOm + C . grad_s U (the Omega_m gradient in sheared coordinates), the added term has zero expectation (Stein) and
+the residual sd is ~sqrt(Schur) ~ 95: ~20-30 conditional samples per node measure the score to ~10%; integrate over 5-7 nodes.
+No mode, no log det, no Omega_m moves through the ridge.
+
+### 9.19 (2026-10-24) The release kick is a sampler defect (truth-start control); fixed-phase field chains validated; TI started
+
+* **Truth-start joint control** (tag `per128s3x_truth`: the 9.14 sampler started at the TRUE phases and Omega_m, shear solved there:
+  CG 5.6e-4, Schur 9.08e3): held 30 trajectories at 0.3175, then on release **0.3175 -> 0.3516 -> 0.6906** in two trajectories (the
+  prior edge). The upward drift is NOT the starts and not slow mixing: releasing Omega_m with the frozen linear shear throws even
+  the exact answer out of the posterior. The SBI start does not cure it; the 9.18 gates would have stopped it at the first step.
+  Stopped 13:37. **Joint HMC with a frozen linear shear is not usable on this posterior** (ridge correlation ~0.99).
+* **Fixed-phase field-likelihood chains** (`pkchain` with the field target, phases at the truth; 3 chains x 150 trajectories, L 5):
+  0.3188 +- 0.0014 / 0.3189 +- 0.0013 / 0.3188 +- 0.0016 vs the exact grid 0.3189 +- 0.0014. The 1-D sampler is right; what fails is
+  the joint move along the ridge.
+* **Thermodynamic integration** (`omega_hmc_open.py tiscore`, analysis `investigations/omega_ti_analyze.py`): 4 nodes at fixed
+  Omega_m = 0.2708 / 0.3516 / 0.3972 / 0.4144, phases by HMC (L 12, ~47 s per trajectory) from RELAXED truth-free hold-phase snapshots
+  of the 9.17 chains; a = dU/dOm at fixed s, b = C . grad_s U with ONE C (chain 1's shear, solved at 0.3516) for all nodes. Interim
+  (29 samples, 3 nodes): mu 0.403 / 0.366 / 0.385 and sigma 0.0097 / 0.0128 / 0.0113 for raw / beta = 1 / fitted beta = 0.61 -- the
+  estimators must agree in expectation, so the batch-means errors (2 batches) are not yet meaningful; sd(a + b) 220-490, not the
+  ~95 forecast (a C from 0.3516 at every node). Final at the allocation's end.
+
+* **TI final** (16:06, ~190-210 trajectories per node; `results/omega_ti_ti_per128s3x.json`, `figures/omega_ti_ti_per128s3x.png`):
+  burn 20 / 40 -> mu 0.379 / 0.373 (raw a), 0.365 / 0.362 (beta = 1), 0.370 / 0.366 (fitted beta 0.74); sigma 0.0105-0.0116 (the
+  Schur forecast's width); Gaussian-fit chi^2 10-17 for 2 dof. **Not a posterior**: the three estimators must agree in expectation and
+  differ by ~0.01 (> 3 quoted sigma), i.e. E[b] != 0 at fixed C -- the non-equilibrium (cold constrained-mode) signature 9.20 sec 3
+  identifies (and node 0.3516 reuses chain 1's C on chain 1's own phases). The widths are right; the centre is biased high by the
+  start states' constrained-mode deficit. See 9.20 for the mechanism and 9.21 for the fix in flight.
+
+### 9.20 (2026-10-24) Audit of 7.27-9.19: why the joint chains drift HIGH, measured; literature; the fix
+
+Read of the whole record (REALISTIC_HALO_MODEL 7.27-7.39, secs 1-9.19 here, PHASE_RESULTS J1-J7, archive/PHASE_SIDE_PLANS) plus
+three CPU-only measurements (`investigations/omega_shear_ramp_check.py` -> `results/omega_shear_ramp_check_per128s3x.txt`; the
+truth-start shearval scan `results/omega_shearval_per128s3x_truth.json`; the running TI's `tiscore_*.npz` at ~80 trajectories).
+Nothing was run on a GPU (all four were busy with the TI).
+
+**1. The same S3 periodic 128^3 mock, five answers.**
+
+| estimate | Omega_m (truth 0.3175) | what it conditions on |
+|---|---|---|
+| field likelihood, phases fixed at the truth (9.18-9.19) | 0.3189 +- 0.0014 | the true phases |
+| P(k), phases fixed at the truth (9.16) | 0.310 +- 0.013 | the true phases |
+| P(k) SBI, phases marginalised by simulation (9.15) | 0.364 +- 0.019 | nothing |
+| **linear CV-limited marginal of this mock (new)** | **0.318 (IC power only) / 0.309 (+ the mock's noise) +- 0.0105** | nothing (linear Gaussian evidence, F/(1+F) weights of the S3 level-2 Fisher) |
+| joint HMC, truth start, linear shear solved at release (9.19) | 0.3175 -> 0.35 -> 0.69 (wall) in 2 trajectories | -- |
+| TI raw score, 4 nodes, ~70 trajectories each (running) | zero crossing ~0.39-0.40 | -- |
+
+The realised white-noise power of seed 0 is normal in every band (|s|^2 = 0.959 / 0.959 / 1.009 / 0.999 / 1.007 at k 0-0.1 / 0.1-0.2 /
+0.2-0.3 / 0.3-0.4 / 0.4-0.6, each within 1.3 sigma of 1). So the CV-limited linear marginal sits on the truth, and the SBI's +0.046 is
+non-Gaussian sample variance of the S3 power (heavy-tailed, few massive objects, 9.15), which a field-level posterior that knows the
+phases should remove. **Expected field-level marginal: ~0.31-0.32, width <= 0.0105. Anything centred at 0.36-0.40 is wrong.**
+The fixed-phase numbers are conditionals, not the reference for the marginal's width.
+
+**2. The mechanism: Omega_m is a thermometer of the data-constrained phase amplitude.** In whitened coordinates delta_L = S(Om) s; the
+ridge is "delta_L held", d delta_L / dOm = (1/2) dlnP/dOm delta_L, i.e. PROPORTIONAL TO THE STATE. Every Gauss-Newton shear
+C = -H_ss^-1 H_s,theta is therefore ~ -a l s (a = F/(1+F), l = dlnS/dOm): the generator of a RESCALING of the current field. Applied as
+a TRANSLATION from the frozen state it was solved at, it rescales that state's fluctuations as if they were the mean, and the volume
+term a true rescaling carries (its Jacobian) is missing. By Stein, E[C . grad U] at the solve state is E[div C] = -(1/2) sum_dof
+dlnP/dOm F/(1+F), not 0. Measured and predicted on this mock:
+
+| quantity | predicted (linear, k-diagonal) | measured |
+|---|---|---|
+| sheared slope dU/dOm at fixed s', C solved at the truth | -6.4e3 (k <= 0.4) .. -1.4e4 (all k) | **-7.50e3** (scan; FD check -7.49e3) |
+| curvature at fixed s' (Schur) | K = 9.1e3 | 9.1e3 (GN), 1.0e4 (scan) |
+| conditional minimum of Om at fixed s' | truth + 0.7..1.6 | **truth + 0.74** |
+| first released trajectory (eps 0.0156, L 19, T 0.30, m_theta 8.9e3) | f/m = 0.76 -> dOm = 0.034 | 0.3175 -> 0.3516 (**0.034**) |
+| unsheared U(Om) at fixed s (whitened) | curvature 6.3e5 | 5.3e5, minimum at the truth |
+
+The HEFT open box shows the same ratio (9.8 item 4: slope -576 vs curvature 680-840; toy -47 vs 68): slope / curvature ~ 1 / <a dlnP/dOm>
+is O(1) in Omega_m units INDEPENDENT of volume, so the kick in marginal sigmas grows as sqrt(V). Its sign is the sign of dlnP/dOm at
+fixed sigma_8 where 0 < a < 1 (k ~ 0.2-0.5: +0.5..+1.9), so it is ALWAYS UP. 9.8 item 4 derived the term and called it "harmless once C
+is frozen"; that is true for the invariant measure, false in practice: a +0.74 conditional shift (70 marginal sigma) throws the chain to
+the prior wall, outside the linear shear's validity, from where it relaxes at ~0.003 per trajectory (9.18).
+
+The general form: at any state whose constrained-mode fluctuations have variance v / (1 + F) instead of 1 / (1 + F), the Omega_m score is
+biased by ~(1/2) sum dlnP/dOm a (1 - v): COLD (shrunk, mean-ward) states read HIGH, HOT / noise-inflated targets read LOW. The release
+kick is v -> 0. The record, re-read through this:
+
+| record | what happened to the constrained-mode amplitude | Omega_m |
+|---|---|---|
+| 7.28 Wiener-start chains | under-relaxed CR / unconverged phases | drift high (0.33-0.43) |
+| 7.30-7.32 C refreshed during sampling / warm-up | the ramp re-injected at every refresh | climb to the 0.45 wall; stops when C freezes |
+| 7.33 taper as likelihood weight | noise inflated (tempering, v > 1 equivalent) | LOW, 0.225 (4.6 sigma) |
+| 7.34-7.37 truth-free releases (C solved at release) | kick at release | 0.41-0.45 "high region" |
+| 9.7, 9.17, 9.19 (whitened, C at release) | kick at release | jumps to 0.57-0.69 |
+| 7.39 / 9.10 | slow sector named "Omega_m x amplitude of the constrained band" | -- |
+| PHASE_RESULTS J4-J7 (bias coefficients, RES 64) | data-derived starts lack constrained-mode fluctuation | same-sign bias of the field-dominated b's from every start |
+
+**3. The running TI is not yet a posterior.** Raw score -E[dU/dOm|_s] at 0.2708 / 0.3516 / 0.3972 / 0.4144: +902 / +523 / -25 / -273
+(+-~150) against +422 / -309 / -723 / -879 for N(0.3175, 0.0105): the SLOPE matches K (-8.2e3 vs -9.1e3), the centre is offset by a
+near-constant +650 +- 80 -- what a ~5-9% cold constrained-mode fluctuation gives. Two estimators flag non-equilibrium independently:
+b = C . grad U with a FIXED C must average 0 at equilibrium and reads +30..+350 at every node, and the blocks at 0.2708 and 0.4144 drift
+toward the truth-centred values. Node 0.3516 also reuses chain 1's C on chain 1's own phases (the residual self-correlation of sec 2).
+Do not quote 0.39.
+
+**4. Literature (read, not recalled).**
+* LEFTfield (Kostic, Nguyen, Schmidt & Reinecke 2023, arXiv:2212.07875; same sampler in Nguyen et al. 2024, PRL 133 221006,
+  arXiv:2403.03220): whitened s, HMC on s, univariate slice sampling of alpha = sigma_8 scaling and biases at FIXED s (block Gibbs); joint
+  HMC rejected because parameter and mode gradients differ in norm. Calibrated, but alpha's correlation length is **807 samples
+  (bias-marginalised) to 1110-1200** -- they pay the ridge in chain length (10^4-10^5 samples), they do not remove it.
+* BORG / ALTAIR (Ramanah, Lavaux, Jasche & Wandelt 2019, arXiv:1808.07496): slice sampling of (Om, w0) conditional on the field, with
+  the prior P(k) ANCHORED at a fiducial cosmology ("conditional independence of the cosmological power spectrum") -- i.e. they remove
+  the P(k)-Omega_m coupling that is our ridge and use only the expansion (AP) information; a parameter rotation for burn-in.
+* Leclercq 2025 lectures (arXiv:2509.13435, sec 5): BORG-style Gibbs "cannot take diagonal steps ... inefficient when the field and
+  parameters have a degenerate distribution"; whiten s and the parameters.
+* Bayer, Seljak & Modi 2023 (arXiv:2307.09504): Om and sigma_8 jointly with whitened modes on a fully observed box, linear-theory
+  preconditioning; MCLMC 10-100x HMC, but the cosmological ESS per gradient is still ~1e-4..1e-3 -- an integrator gain, not a geometry fix.
+* Millea, Anderes & Wandelt 2020 (arXiv:2002.00965): the "mixed" reparametrisation phi' = G(A_phi) phi, G = [(C_phi(A) + 2 N_phi) /
+  C_phi(A)]^(1/2) -- parameter-dependent, Fourier-diagonal, STATE-INDEPENDENT, Jacobian -log det G(A) a function of the parameter only;
+  large Gibbs moves in A_phi. This is partial non-centring with a Wiener-type weight, i.e. our OM_PARAM=partial, and it is the
+  multiplicative, state-independent version of what our linear shear tries to do by translation.
+* Millea & Seljak 2022 (MUSE, arXiv:2112.09354): the marginal score from latent MAPs at fixed theta, de-biased by the same procedure on
+  simulations at theta (no log det, no sampling of the ridge); asymptotically unbiased, near-optimal, verified against HMC.
+* Papaspiliopoulos, Roberts & Skold 2007: per-component partial non-centring, weight = data fraction of each component.
+
+**5. The fix, in order.**
+* **A. Replace the translation shear by the state-independent rescaling (mixed / partially non-centred coordinates) on the periodic box.**
+  delta_L = S_fid^a S(Om)^(1-a) u, a = F/(1+F) from the level-2 Fisher, prior 1/2 |R^a u|^2 - sum a log R (OM_PARAM=partial, already
+  built). On a FULLY OBSERVED box the box-averaged F is the local F, so 9.1's objection (open box, 3/4 of modes unobserved) does not
+  apply. Predicted on this mock (`omega_shear_ramp_check.py`): conditional curvature at fixed u 1.7e4 (prior 9.1e3 + likelihood 7.9e3,
+  sigma 0.0077) against the marginal 0.0105 (whitened at fixed s: 6.3e5, sigma 0.0013), and NO ramp (the map does not depend on the
+  state). Any residual translation shear (RSD f(Om), growth -- the non-rescaling directions) must be solved at a state independent of
+  the chain it is used in (another chain's state or an ensemble mean), with the rescaling component projected out. Windowed geometries:
+  a position-dependent weight through the regional operator, G(Om) = B R(Om)^a B + (1 - W); its log det depends on Om only, so
+  tabulate it once on the Om lattice.
+  **Gate before any chain (one GPU, ~15 min, `shearval` with OM_PARAM=partial at the truth):** |dU/dOm| at fixed u <= 3 sqrt(K) ~ 300
+  (now -7.5e3), curvature 1-2e4, gradient checks <= 1e-4. Then a truth-start chain must stay within +-0.03 with sd ~0.01 for 100
+  trajectories, and truth-free chains from the SBI starts must reach it.
+* **B. A truth-free equilibrium gate on the phases, before release and before any TI score is used.** Stein / configurational
+  temperature per k band: sum_band Re(s_k^* (grad U)_k) / N_dof = 1 within 3 sqrt(2 / N_dof) in bands 0.15-0.5 (the cold-state
+  signature this audit predicts; grad U is already computed every trajectory), and E[C_probe . grad U] = 0 for a FIXED probe direction
+  solved at a different chain's state. The hold's U-plateau rule cannot see a few-per-cent cold amplitude (9.8 item 8b).
+* **C. The marginal by TI in the partial coordinates**, score dU/dOm at fixed u (sd ~sqrt(1.7e4) ~ 130 per sample, no Stein term),
+  nodes 0.26-0.40 including below the truth, each gated by B; joint chains (A) as the cross-check. In the current whitened TI, take C
+  from an independent state at every node and treat the raw estimator as valid only after B passes.
+* **D. MUSE as an independent cross-check**: per theta, the latent MAP in partial coordinates on the data and on ~50-100 simulations at
+  that theta (the level-2 target is smooth enough for L-BFGS); the profile-vs-marginal offset that killed the Laplace estimate (9.18)
+  cancels between data and simulations. The simulation suite of 9.15 is the starting point.
+* **Not recommended:** further variants of the linear translation shear (refresh, freeze, prior part: all tried, 7.29-9.19), tempered
+  targets (7.33), MAP or WF-mean starts (they are cold by construction, sec 2), replica exchange over levels (7.35).
+
+**Caveats.** The predictions are linear-model, isotropic-F numbers; RSD and the S3 collapse make the rescaling direction inexact, so
+gate A's measured slope, not the formula, decides. The HEFT open-box regional-mass climb to 0.34-0.38 (9.8 item 3, 9.10) was not a
+release kick (C unchanged) and may be partly real (that box's marginal is broader). The bias / FoG coefficients of sec 7 Q4 multiply
+fields and are amplitude-like: expect the same disease and the same remedy.
+
+
+## Why a lightcone HMC trajectory took so long, and what was cut (2026-10-24)
+
+User: "try making the full sampling loop faster, see why this takes so long currently". `lightcone_map_sharded.py` LA_MODE=hmc
+now logs a per-trajectory budget (`[hmc-time]`: leapfrog gradients, leapfrog arithmetic, before the leapfrog, diagnostics, snapshot,
+state save, and with LH_PROF=1 the model's own sections). Test: 2 x 2 x 1 of C = 256 + 24 (1 x 1 x 0.5 Gpc/h, 4 chunks, one GPU),
+open tile + lptbc + convf, HEFT channels with profiled coefficients, mock, L = 8, setup and level Fishers cached
+(`/pscratch/sd/c/cjacobus/hyppm_runs/convf_smoke/hmc_prof_*.log`).
+
+| configuration | s / gradient | s / trajectory (L = 8) | what changed |
+|---|---|---|---|
+| the 2026-10-23 smoke (CPU driver, IC windows regenerated `LH_IC_PARK=0`, pre-CIC-source code) | ~28 | ~250 | -- |
+| CPU driver, `LH_IC_PARK=0` | 25.6 | 218 | the 2026-10-23 speed-ups (CIC source, block gathers) |
+| CPU driver, IC windows parked (default) | 22.7 | 195 | |
+| **driver on GPU 0** (`LA_DRIVER_DEV=gpu`) | 18.5 | 150 | likelihood FFTs / Gram matrix / leapfrog on the GPU |
+| + outputs accumulated on GPU 0 (`LH_PLC_DEV=1`) and kept there (`LH_OUT_GPU`, set by the driver) + halo framing / cotangent window cuts / IC-adjoint result on the GPU | 15.4 | 125 | no host round trip of any global field |
+| + full device mode (`LH_DEVCACHE=auto` -> full at this size; the launchers force lite) | **14.9** | **121** | no IC-window regeneration in the backward |
+
+**Why it was slow -- found by the budget, not guessed:**
+1. **The driver's arithmetic ran on the CPU.** `lightcone_map_sharded.py` set `jax_default_device` to the CPU (a 40 GB-era choice:
+   "GPU 0 must keep ~20 GiB free for its chunk's adjoint"), so every likelihood term -- 5 channel FFTs, the 20 Gram-matrix reductions
+   over 34M complex modes of the profiled HEFT coefficients, the residual, the leapfrog's mass-weighted velocity (an rf / irf pair),
+   the diagnostics -- ran on the CPU backend, and each FFT was a host -> GPU -> host round trip of a 268 MB field: ~5 s of a 22.7 s
+   gradient, 6 s of diagnostics per trajectory.
+2. **Every global field crossed the host twice per call even in the device modes**: the forward's outputs (5 channels + matter)
+   to the host and back, the noise and the cotangent framed by `SlabFrame.pre/post` in NumPy (the driver uses a SlabFrame even for one
+   process, so `SHARD` is True), the cotangent's window cuts on the CPU backend, the IC adjoint's gradient to the host: ~2.5 s per
+   gradient.
+3. **Lite device mode regenerates the IC windows in the backward** (0.6 s per gradient at this size).
+After these, the gradient costs what the model costs (the forward + gradient benchmark at this layout: 5.2 + 8.8 s); the trajectory
+is the gradients plus 1-2 s. The chain is unchanged (U agrees to 0.1 in 3.4e7, dH to the eps = 0.01 noise level; the realisation
+health checks identical).
+
+**Status:** `LA_DRIVER_DEV=gpu` (one process; with it `LH_OUT_GPU=1` is set automatically) and `LH_PLC_DEV=1` are OPT-IN pending the
+production-layout check (job 60225074: 4 x 4 x 2 of C = 256 on one node, CPU vs GPU driver, GPU 0 holds the global fields of a
+2 x 2 x 1 Gpc/h plane, 2 GiB each). Multi-process runs keep the CPU driver (the distributed FFT path). What remains per gradient is
+the model: the chunk N-body backward 5.3 s and forward 4.1 s (4 chunks), the IC pass-2 adjoint 2.15 s and forward 0.7 s, the
+long-range source 1.35 s.
+
+### 9.21 (2026-10-24) The 9.20 fix submitted on the periodic 128^3 box (2 nodes, 8 chains); what a 2 Gpc chunk-wise run still needs
+
+**Asked (user):** a chain of 4-hour jobs on 2 GPU nodes running the 9.20 changes on a PERIODIC 2 Gpc/h box, chunk-wise.
+**Not possible yet, and why.** No chunk-wise forward can take Omega_m as an input. The production mosaics
+(`chunk_hmc_mosaic`, `lightcone_hmc_mosaic` + `snapshot_overrides`) close over one cosmology at build time: the BullFrog
+constants (`CONSTS`, `allD`), the growth / RSD tables (`Dt`, `aDpt`), the initial state (`driver.initial_state(cosmo, ...)`),
+the long-range source epochs (`src` / `SRCJ`), the FoG epoch factors, and the ICs (FFT-free stencils fitted to ONE P(k);
+the FFT path is a single-device 2LPT that does not fit at 1024^3). The only Omega_m-as-data forward is `omega_hmc_open.py`
+(`run_chunk(cosmo_scalars=)`), ~25x less efficient per cell than the production chunk: a 1024^3 box on 8 GPUs would cost ~10 min
+per (U, gradients), i.e. hours per trajectory. Two further measured risks: the periodic box's localized stiffness grows with
+volume (9.12-9.13: lambda_gn 145 -> 595 from 128^3 to 192^3 even with TSC), and the fix had not been run anywhere.
+
+**Submitted instead (the prerequisite run, same method):** `slurm/omega_periodic_partial_2node.sbatch` x 5, afterany:
+jobs 60225960 -> 61 -> 62 -> 63 -> 65 (2 nodes, 4 h each). `slurm/omega_periodic_partial_chain.sh`: 8 chains, one per GPU --
+S3 (tag `per128s3p`, Fisher `omega_fisher_per128_s3x_g2.npy`) and HEFT + FoG (tag `per128hp`, `omega_fisher_per128_nb3p3_g2.npy`),
+chains 0-2 truth-free (masked-PCG Wiener CR at a prior draw of Omega_m on [0.22, 0.43]), chain 3 the truth-start control (9.19's
+went to 0.69). Periodic 128^3 / 250 Mpc/h, level-2 pyramid, TSC N-body + painting, exact FoG, `OM_PARAM=partial` (a = F/(1+F)),
+NO shear, mass 1 + F from the Fisher file, prior U[0.1, 0.7] reflecting, auto hold (30-120), L 20, step cap 0.1, snapshots every
+10. Logs `results/omega-hmc-{per128s3p,per128hp}-chain<k>.out`; states `$PSCRATCH/hyppm_runs/omega_hmc_<tag>/chain<k>/`.
+
+**New harness options (`omega_hmc_open.py run`; all opt-in, defaults unchanged):** `OM_MASS_FISHER=1` (mass 1 + F from
+`OM_FISHER`); `OM_RELEASE_GATE=1` (non-shear release: m_theta re-measured by FD at the relaxed state, the slope dU/dOm at fixed
+coordinates logged as `[run] RELEASE ...` and gated at `OM_RELEASE_GATE_NSIG` (5) sqrt(curvature) -> `gate_stop.json`);
+`OM_STEIN=1` (per trajectory, `[stein]` lines and `hist[...]["stein"]`: sum_band Re(u_k^* dU/du_k) / n_dof for k 0-0.1 / 0.1-0.2 /
+0.2-0.3 / 0.3-0.4 / 0.4-0.6 / > 0.6, equilibrium 1; noisy per trajectory in constrained bands -- average over trajectories); a
+gate-stopped chain no longer resumes in the next job. CPU smoke on the 32^3 toy (periodic, partial, Wiener start): mass from the
+file, release slope +1.83 / +1.20 sqrt(curv) (pass), Stein logged, resume OK; a forced gate (NSIG 0.01) stopped at release and the
+next start refused to resume. Not GPU-tested before submission (the node's GPUs were in use); the first job is the test.
+
+**What to check first (health):** each chain's `[run] RELEASE` line (slope / sqrt(curv) within +-5; the 9.19 shear gave ~-75);
+the truth-start controls staying within ~+-0.03 of 0.3175 after release; truth-free chains converging on them; Stein band
+means ~1 after release; Omega_m sd ~0.008-0.011 (9.20's 0.0077 conditional / 0.0105 marginal for S3).
+
+**The 2 Gpc build, if wanted (in order):** (1) Omega_m as data in `chunk_hmc_mosaic.make_chunk` / `make_global` (step constants,
+growth tables, initial state, source epochs, RSD / FoG factors as ARRAYS of one traced cosmology; `chunked.cosmo_step_scalars`
+is the template) + a gate that the table path reproduces the closed-over one bit for bit at the fiducial; (2) sharded FFT 2LPT
+ICs with P(k; Om) over 2 nodes (`shard.py` slab -> pencil FFTs) with their VJP; (3) the partial whitening and its Om-only
+log-det on the sharded spectrum; (4) the level-2 likelihood chunk-local (Haar l = 2 blocks align with chunks; the Gaussian
+pyramid needs a halo); (5) the driver: hold, release gate, Stein, resumable multi-node state; (6) a 512^3 (1 Gpc, 1 node) smoke and
+a stiffness / step test before 1024^3.
+
+### 9.22 (2026-10-25) Why the joint sampler was slow, and the production forward merged in (`OM_FORWARD=split`)
+
+**Asked (user):** "Can we run a field-level chain here on this node to test? What causes the sampling to be so slow? Can we fix
+this and merge with the newer faster code?" Then: "document these changes and check that we are using the current best forward
+defaults."
+
+**Measured cost of the old path** (periodic 128^3 / 250 Mpc/h, S3, TSC/TSC, level-2 pyramid, partial coordinates; one A100 40 GB,
+`investigations/omega_hmc_open.py` components timed directly). Per leapfrog step:
+* field gradient `value_and_grad(U)` **4.4 s** (forward 0.84 s): `run_chunk`'s open-chunk hyperbolic-relaxation forward --
+  Option A, 285 field substeps per BullFrog step + a 1000-substep open-BC warm start, 8 steps from 1LPT at z = 127 -- on a
+  160^3 local mesh (the 128^3 box plus a 16-cell WRAPPED buffer: 1.95x the particles and cells of the periodic box itself);
+* dU/dOm by central difference: **+1.7 s** (2 more forwards) -> 6.1 s;
+* a fresh Omega_m: the packs are built on the HOST per OM_LAT = 5e-4 node (DiscoDJ timetables + EH + schedule, **~2 s per node**,
+  3 values x up to 2 nodes per gradient, LRU-evicted at OM_PACK_CACHE = 16) -> **12 s** measured; after release a trajectory went
+  from ~110 s to ~500 s (9.19's log: 509 s for L 17). The likelihood itself (level-2 projection CG) costs 0.02 s.
+Against the production chunk (12.3 s gradient for a C = 512 chunk, 64x the cells of this box) the old path was ~25x less efficient
+per cell (9.21's figure): the gravity solver, not the sampler, was the cost.
+
+**The change (opt-in; default `OM_FORWARD=chunk` unchanged).** `OM_FORWARD=split` (requires OM_NC = OM_RES, the fully observed
+periodic box):
+1. **The production N-body** (`make_split_nbody`): chunk_hmc_mosaic.make_chunk's periodic (G = 0) BullFrog step, force = the split
+   gravity (`long_range_force_periodic` multigrid long range, F 4, alpha 1.8, order 5, n_v 2, n_dc 2, + `force_periodic_potential`
+   Gaussian-sum short range at the same split scale), OM_WORDER_NB mass assignment, from **2LPT at a = 0.1 with 12 steps uniform
+   in D** (`driver.bullfrog_schedule`; OM_A_INI / OM_NP). No FFT in the dynamics; the ICs are the periodic FFT 2LPT
+   (make_global's `ics`: psi_1 = i k d / k^2, psi_2 = grad(-S2 / k^2)). `jax.checkpoint` per step under `lax.scan`, float64.
+2. **Omega_m as data, differentiable** (`split_table`): ln P(k) on the grid's distinct |k|, the step constants (ddrift1, ddrift2,
+   alpha, beta), the 2LPT initial-state factors (D, E, dE/dD at a_ini) and the RSD factor dD/da(1) tabulated every OM_TAB_H = 0.005
+   on [OM_LO - 0.01, OM_HI + 0.01] (125 nodes, 119 s once, cached as
+   `$PSCRATCH/hyppm_runs/omega_split_table_r128_b250_np12_a0.1_0.0900_0.7100_h0.005.npz`) and evaluated as a CUBIC SPLINE on device.
+   `Posterior.U / grad` then take Omega_m itself: (U, dU/ds, dU/dOm) from one backward pass, no central difference, no host work.
+   Spline error at interval midpoints vs a direct build: P 8.8e-9, step constants 2.0e-5, 2LPT factors 1.5e-9, RSD 1.9e-10. The
+   2e-5 is the noise of DiscoDJ's own tables, not interpolation (h = 0.01 gave 5e-5, not 16x worse); gated at 1e-4.
+3. **The tracer painted on the periodic box** (GL, GB, EXT in make_model: RES^3 mesh, no extract, no buffer; the exact LOS FoG is
+   the periodic roll it always was). Tracer code otherwise unchanged (HEFT and S3).
+4. **The CLAUDE.md absolute check at startup** (asserted): sigma_8(delta_L) 0.8218 vs band-limited 0.8331 (0.986, this seed's
+   realisation, same as 9.13); evolved z = 0 CIC matter sigma 3.07, skew +24.5, max 412, 0.85% of cells above delta = 10.
+
+**Gains (same node, same box, same likelihood):**
+
+| per leapfrog step | old (`chunk`) | `split` |
+|---|---|---|
+| S3: forward | 0.84 s | 0.16 s |
+| S3: (U, dU/ds, dU/dOm) | 6.1 s; 12 s at a fresh Omega_m | **1.36 s** |
+| HEFT: (U, dU/ds, dU/dOm) | ~5 s+ (same structure) | **0.58 s** |
+| S3 trajectory, L ~ 20, Omega_m held / free | ~110 s / ~500 s | **25-30 s / ~28 s** |
+| HEFT trajectory | -- | ~10 s |
+
+Gradient checks (float64, at the truth): dU/dOm autodiff vs FD 4.4e-5 (S3, h 3e-4) / 1.6e-4 (HEFT); dU/ds . v 3.3e-8 / 3.5e-9 (h
+1e-5). Of the 1.36 s, the N-body (TSC, f64) is ~0.47 s; most of the rest is the S3 tracer's 10-level painting and its adjoint.
+Peak GPU 6.6 GB (S3) / 3.8 GB (HEFT). Omega_m profile at the TRUE phases (these coordinates): S3 min 0.3197, sigma 0.0037; HEFT
+min 0.3173, sigma 0.0035 (truth 0.3175).
+
+**Forward defaults checked against the production code (lightcone_hmc_mosaic / chunk_hmc_mosaic, 2026-10-25):**
+* MATCHES: 2LPT start a = 0.1, 12 BullFrog steps uniform in D (LH_NP = 12, CH_A_INI); `split` is what LH_FORCE=auto resolves to on
+  a periodic box (convf is the open tile only); split scale 1.8 x 4 dx, F 4, Lagrange order 5, n_v 2, n_dc 2 (identical calls);
+  the 1x force mesh at dx = 1.95 (MF = 2 and a = 0.05 are for the open tile / dx <= 1 only); exact LOS FoG (OM_FOG_KERNEL=exact, the
+  LH_FOG_KERNEL=exact rule); HEFT + FoG as the default tracer (S3 run alongside).
+* DELIBERATE DIFFERENCES: (a) the long range is sourced by the EVOLVED deposit every step, not production's precomputed 2LPT-lattice
+  density -- the measured fix for the 2LPT source's P deficit (CLAUDE.md conventions: evolved source -0.5/-1.2/-2.8% vs
+  -1.8/-2.9/-4.5% at dx 0.98; at dx 1.95 the 2LPT source costs only k < 0.2), affordable on one 128^3 box; (b) TSC, not
+  production's CIC, in the N-body and painting (OM_WORDER_NB / OM_WORDER_PAINT = 3): sec 9.13 measured CIC's gradient kinks
+  (adjoint vs FD 2e-3 vs 1e-7) and 4.5x the localized curvature (gn lambda 663 vs 145) on this box -- **re-measure on the split
+  forward before switching**; (c) float64 (U ~ 1e6 and dH to 1e-2 need it; production is float32); (d) FFT 2LPT ICs (the periodic
+  reference the FFT-free IC is matched to, 3e-4).
+* Not carried over: the Fisher files for the partial weights and the mass (`omega_fisher_per128_{s3x,nb3p3}_g2.npy`) were measured
+  on the OLD forward. Adequate as a preconditioner / partial weight; re-measure for the split forward before production.
+
+**Test chains on this node** (jupyter 60276062, nid002297, 4 x A100 40 GB; same settings as `slurm/omega_periodic_partial_chain.sh`;
+logs `results/omega-hmc-<tag>-chain<k>.out`): `jt128s3p` chain 3 (OLD forward, S3, truth start: the GPU test of the queued
+config), `jt128s3split` chain 3 (truth) and chain 0 (WF-CR at Omega_m 0.2708), `jt128hsplit` chain 3 (HEFT, truth). The mock is
+generated by the forward in use, so split and chunk results are not comparable number for number.
+* RELEASE gate (all pass, gate 5): S3 truth -0.93, HEFT truth +0.44, S3 truth-free -2.57 sqrt(curv) (the 9.19 state-built shear:
+  ~ -75). Re-measured m_theta 7.6e4 / 8.8e4 / 9.7e4 (conditional sigma 0.0032-0.0036).
+* First ~10-20 free trajectories: S3 truth control 0.323-0.334, HEFT truth control 0.328-0.334 (truth 0.3175; the 9.20 forecast
+  marginal sigma ~0.0105) -- not the 9.19 jump to 0.69 in two trajectories, but both have moved UP by ~1 sigma: **not yet a
+  verdict**; read the Stein bands and the long-run means before any claim.
+
+**Queued 2-node series (60225960 -> 61 -> 62 -> 63 -> 65)** still runs the OLD forward (unchanged launcher). Switching it is one
+`OM_FORWARD=split` in `slurm/omega_periodic_partial_chain.sh` with new tags; not done pending the test chains.
+
+### 9.23 (2026-10-27) The 9.20 fix runs clean: no runaway, every start converges to Omega_m ~ 0.34-0.36 (truth 0.3175)
+
+**Runs.** On-node test chains of 9.22 (jupyter 60276062, ~4.8 h each: split forward S3 truth / WF-CR at 0.2708, HEFT truth; old
+forward S3 truth) and the first two jobs of the 2-node series (60225960, 60225961; old forward, 8 chains, ~7.7 h; jobs 62/63/65
+still queued). Diagnosis `investigations/omega_chain_diag.py` (new, CPU: Omega_m trace / tau / halves, per-band Stein with
+batch-means errors, the state's physical delta_L power per band vs the prior at its own Omega_m and vs the truth, r(k) vs the truth,
+from the snapshots) -> `results/omega_chain_diag_922.json`.
+
+| chain (forward, start) | post-release traj | Omega_m mean +- sd | tau (traj) | halves | last 10 |
+|---|---|---|---|---|---|
+| S3 split, truth | 588 | 0.3346 +- 0.0127 | 57 | 0.342 / 0.327 | 0.335 |
+| S3 split, WF-CR 0.271 | 581 | 0.3418 +- 0.0192 | 45 | 0.338 / 0.346 | 0.354 |
+| HEFT split, truth | 1334 | 0.3477 +- 0.0153 | 88 | 0.340 / 0.356 | 0.348 |
+| S3 old, truth (node) | 110 | 0.3394 +- 0.0101 | 15 | 0.334 / 0.345 | 0.352 |
+| S3 old 2-node: 0.271 / 0.352 / 0.414 / truth | 191-220 | 0.340 / 0.380 / 0.394 / 0.345 | 17-26 | 0.327->0.353 / 0.385->0.376 / 0.401->0.386 / 0.339->0.351 | 0.355 / 0.362 / 0.381 / 0.337 |
+| HEFT old 2-node: 0.271 / 0.352 / 0.414 / truth | 285-323 | 0.348 / 0.366 / 0.421 / 0.340 | 27-39 | 0.335->0.361 / 0.375->0.358 / 0.430->0.411 / 0.338->0.342 | 0.348 / 0.348 / 0.386 / 0.335 |
+
+* **The 9.19 pathology is gone.** Every release passes the gate (slope / sqrt(curv) -4.8 .. +0.6; the state-built shear gave
+  ~-75), no chain runs away (9.19: 0.3175 -> 0.69 in two trajectories), and the chains BRACKET: starts at 0.27 rise, starts at 0.41
+  fall, truth starts move up ~1-2 sigma and stop. A one-sided ramp would carry every start up; this is a stationary distribution.
+* **Equilibrium:** Stein band means 1.00 +- 0.01 at k > 0.2 and 0.9-1.06 at 0.1-0.2 in every chain; k < 0.1 is noisy (0.5-1.8,
+  errors 0.1-0.4; the per-trajectory statistic is dominated by (1 + F) mu (u - mu)) and still off in the chains started far away.
+* **Where the chains sit: ~0.34-0.35 (the truth starts, the best-mixed), 2 sigma above the truth** (single-chain sd 0.010-0.015,
+  close to 9.20's 0.0105 marginal forecast). The thermometer of 9.20 now reads the right way round: the state's k < 0.1 power vs the
+  prior AT ITS OWN Omega_m is 1.04-1.05 in the truth-start chains, and Omega_m correlates +0.5 .. +0.97 with it across snapshots.
+  The k < 0.1 modes are data-fixed (r 0.96-0.98), the truth's realised power there is 0.968 / 0.949 of the prior (k < 0.1 / 0.1-0.2),
+  and at fixed sigma_8 P(k < 0.1) falls with Omega_m (dlnP/dOm -2.7 at k 0.05): the prior term pulls Omega_m up until the prior
+  matches the realised low-k amplitude. That is legitimate posterior physics -- the same cosmic-variance pull that put the P(k) SBI
+  at 0.364 +- 0.019 on this mock (9.15-9.16). The open question is its SIZE: 9.20's linear CV forecast with these realised band
+  powers gave 0.318 (IC power only) / 0.309 (+ noise) +- 0.0105, i.e. +0.025 (~2.5 sigma) less than the chains.
+* **Mixing:** tau(Omega_m) 45-90 trajectories on the split chains, ESS 10-15 per chain per ~5 h: S3 ~25 min, HEFT ~18 min per
+  independent Omega_m sample. Enough to see the location, not to quote a +-0.002 mean.
+* **Verdict:** sampler healthy; the residual ~+0.025 is either this realisation's posterior (one mock, a 2-sigma posterior offset
+  happens ~5% of the time, and the P(k)-only inference is high on the same mock) or a remaining model-level bias. **The decisive test
+  is other mock seeds** (OM_SEED): a bias reappears with the same sign on every seed, cosmic variance scatters around the truth.
+  With OM_FORWARD=split one HEFT seed (truth + WF-CR chain) costs one GPU for ~4 h.
+
+### 9.24 (2026-10-27) The multi-seed bias test (running)
+
+**Asked (user):** "run the multi-seed test now, and switch existing jobs to the faster model on different seeds."
+**Code:** `OM_NOISE_SEED` (omega_hmc_open.py; default 12345 = every earlier mock) so each mock seed also gets its own noise;
+`omega_chain_diag.py` takes `TAG:CHAIN:FISHER:SEED`. Every mock below: phases OM_SEED, noise 12345 + OM_SEED, split forward, the
+9.20 / 9.22 settings (partial coordinates, no shear, level-2 pyramid, TSC/TSC, exact FoG, U[0.1, 0.7], release gate, Stein).
+* **Interactive node** (jupyter 60385171, 4 x A100 80 GB, END 15:38): HEFT seeds 1-4, one GPU per seed, two processes per GPU --
+  chain 3 truth start, chain 0 WF-CR at a prior draw (0.2708); tags `msh_s<seed>`. Startup absolute checks: sigma_8 ratio
+  1.005 / 0.990 / 0.997 / 1.012, evolved skew +28.0 / +28.7 / +25.4 / +29.0 (seeds 1-4); ~23 s per trajectory (two per GPU).
+* **2-node series, switched** (`slurm/omega_periodic_partial_chain.sh` rewritten; queued jobs 60225962 -> 63 -> 65 pick it up, the
+  old-forward seed-0 chains per128s3p / per128hp end at 9.23's state): seeds 5-8, truth starts, HEFT (`msh_s<seed>`, PROCID 0-3)
+  and S3 (`mss3_s<seed>`, PROCID 4-7) on the same seeds -- 8 mocks-x-tracers, ~12 h each over the three jobs.
+**Reading:** a model-level bias puts every seed's posterior mean on the same side of 0.3175; cosmic variance scatters them with
+sd ~ the marginal sigma (~0.0105-0.015). Compare each seed's location with its own realised low-k power (the 9.23 thermometer).
+
+**Node result (seeds 1-4, HEFT, ended 15:38; Omega_m after release, ESS-weighted per seed):** seed 1 0.3265 (one chain: the WF-CR
+chain was GATE-STOPPED at release, slope -11.3 sqrt(curv), curvature 3.1e5 = 2-4x the others: an unrelaxed start -- the gate working),
+seed 2 0.3166 (chains 0.311 / 0.320), seed 3 0.3336 (0.326 / 0.340), seed 4 0.3295 (0.328 / 0.333); single-chain sd 0.010-0.020,
+tau 34-98 trajectories, ESS 7-36 per chain; Stein 1.00 at k > 0.2, 0.97-1.03 at 0.1-0.2, 0.5-1.2 at k < 0.1 (noisy). **Offsets
++0.009 / -0.001 / +0.016 / +0.012: mean +0.009 +- 0.004 over seeds 1-4** (seed 0: +0.02-0.03) -- a small positive bias (~0.7 marginal
+sigma, ~2.5 sigma significance), NOT tracking the realised k < 0.1 power (seed 2: 0.853 of prior, unbiased; seed 4: 1.114, +0.012).
+Seeds 5-8 (HEFT + S3, 2-node series, still queued) decide it.
+
+**Figure `figures/omega_multiseed_924.png`** (`investigations/plot_omega_multiseed.py results/omega_chain_diag_924.json ...`; HEFT
+seeds 0-4, posteriors pooled per seed after dropping the first 100 post-release trajectories): 0.3487 / 0.3269 / 0.3157 / 0.3341 /
+0.3330, offsets +0.031 / +0.009 / -0.002 / +0.017 / +0.016, **mean +0.014 +- 0.006 over five seeds** (seed-to-seed sd 0.012 ~ the
+posterior width). Band diagnostic (truth-start chains): (1) r(k) with the true delta_L is the SAME on every seed -- 0.97 / 0.83 /
+0.47 / 0.17 / 0.03 / 0.00 at k < 0.1 / 0.1-0.2 / ... / > 0.6; (2) the state's power against the prior at its own Omega_m is 1.00
+at k > 0.2 and at k < 0.2 follows the TRUTH's realised power (the data fix it) -- no cold or hot constrained modes; (3) state /
+truth power rises with k in proportion to each seed's Omega_m offset (seed 0: 1.08 at k > 0.6; seed 2: 0.98): the prior at the
+state's Omega_m, a consequence of the offset, not its cause; (4) the offset does NOT track the realised k < 0.1 power. Traces wander
+on ~200-500-trajectory scales (seed 0 drifts 0.33 -> 0.38 -> 0.34, seed 1 0.33 -> 0.36 -> 0.32), so tau = 35-100 understates the
+seed-mean errors. **Next check that separates sampler from model:** the same sampler with the likelihood OFF must return a flat
+Omega_m on [0.1, 0.7] and phases at the prior (any tilt = a Jacobian / reflection / sampler defect); then seeds 5-8 (queued).
+
+**The production-layout check (job 60225074, 2026-10-25; 4 x 4 x 2 of C = 256 + 24 = 2 x 2 x 1 Gpc/h, one node, lite, mock, HEFT channels with
+profiled coefficients; `results/hmc-driver-dev-4x4x2-60225074*.log`):**
+* **CPU driver (the current default): 107-116 s per gradient, 940-1110 s per trajectory (L = 8)** -- against ~39 s for the model's
+  forward + gradient at this layout (job 60189108: 18.0 + 20.7 s). Per trajectory the host round trips dominate: the output placement
+  (`f.plc_xfer` 116-153 s + `f.plc` 20), the fold (70-78), the IC windows regenerated by lite (53), the halo framing (`f.unfold` +
+  `b.unfold` 47), the leapfrog arithmetic on the CPU (22-24) and the diagnostics (37-42). The model itself is ~40% of the trajectory.
+* **GPU driver: out of memory** at the first likelihood evaluation (`U_only`: moving the 5-channel output stack, 5 x 2 GiB, to GPU 0,
+  which also holds the driver's global arrays and its share of the chunks). As built, `LA_DRIVER_DEV=gpu` fits the 2 x 2 x 1 of C = 256
+  test but not the production plane with profiled channels. What it needs there (not built): the channels one at a time (move, FFT,
+  Gram accumulate, drop), the combined field for the residual, and an audit of the driver's resident global arrays.
+* Same job pair, the model alone (job 60189108, `bench_lc_chunk512_full`, HEFT combined): 4 x 4 x 2 of C = 256 convf 18.0 / 20.7 s vs
+  split 18.5 / 27.7 s; the same volume as 2 x 2 x 1 of C = 512 (one chunk per GPU) 8.8 / 14.8 s -- 1.6x cheaper again.
+
+### 9.26 (2026-10-27) Speeding up the joint sampler: float32 forward (-36% per trajectory); what limits mixing, measured
+
+**Asked (user):** "figure out how to speed up joint sampling." Two levers: the cost of a leapfrog step, and the number of steps per
+independent Omega_m sample (tau 35-100 trajectories, 9.23-9.24). Settings throughout: the 9.24 chain settings (periodic 128^3 / 250 Mpc/h,
+OM_FORWARD=split, partial coordinates, level-2 pyramid, TSC/TSC, exact FoG, HEFT), one A100-80GB.
+
+**1. Float32 forward (`OM_F32=1`, opt-in).** The split forward's N-body and tracer painting in float32 (the constants of lpt2 / the
+Omega_m spline cast on entry; `hyppm.paint.deposit_plain(dtype=)` added, default unchanged), the galaxy field cast back to float64 before
+the residual -- U, its reductions, the prior and the leapfrog stay float64 (the lightcone HMC's arrangement). The 9.22 note "float64:
+U ~ 1e6 and dH to 1e-2 need it" tested, not assumed (`investigations/omega_f32_check.py`, `results/omega_f32_check.json`; seed 1):
+
+| | float64 | float32 |
+|---|---|---|
+| U / (U, dU/ds, dU/dOm) | 0.150 / 0.536 s | **0.094 / 0.356 s** |
+| galaxy field vs float64 | -- | P +1e-4 flat (the mean, 1.3e-4), 1 - r 7e-9 / 3e-7 / 8e-6 at k < 0.1 / 0.2-0.4 / 0.8-1.6 |
+| dU/ds vs float64 | -- | P <= 4e-4, 1 - r <= 2e-6 |
+| FD check dU/ds . v (h 1e-4 / 1e-5) | 6e-9 / 8e-11 | 9e-5 / 7e-4 (U evaluation noise ~0.01) |
+| FD check dU/dOm (h 1e-3 / 3e-4) | 6e-6 / 7e-7 | 3e-4 / 2e-3 |
+| 60-trajectory chain (truth start, hold + release): s / trajectory, median abs(dH), mean acceptance | 11.0 s, 0.25, 0.68 | **7.0 s, 0.22, 0.69** |
+
+The float32 U carries ~0.01 of evaluation noise against a typical dH of ~0.2-0.3: no effect on acceptance. **-36% per trajectory.** Not
+defaulted: the queued 2-node series (60225962/63/65) resumes saved chains, and a run regenerates its mock with its own forward, so a
+precision switch mid-series would change the data under a resumed chain. Use `OM_F32=1` for new tags.
+
+**2. The Fisher behind the partial coordinates is not the problem.** Re-measured on the split forward (`validate`, seed 0, whitened,
+`OM_FISHER_OUT=omega_fisher_per128_split_heft_g2.npy`): F = 6449 / 1305 / 228 / 25 / 3.5 / 0.31 at k = 0.03 / 0.05 / 0.1 / 0.2 / 0.3 /
+0.4 vs the old-forward file 6102 / 1174 / 213 / 22 / 3.1 / 0.30 (+4..+13%): the weights a = F/(1+F) move < 1% where F >> 1.
+
+**3. What limits mixing (`investigations/omega_dense_mass_probe.py`, `results/omega_dense_mass_probe.json`, seed 0 truth, partial
+coordinates).** m = d2U/dOm2 at fixed u = 8.0e4 (sigma(Om | u) 0.0035) -- 4.7x the curvature 9.20 predicted for these coordinates
+(1.7e4, sigma 0.0077) -- against a marginal sd 0.010-0.015 in the chains: the step in Omega_m per trajectory is set by the conditional,
+the chain must random-walk 3-4x that, hence tau 35-100. The cross-curvature h = d(dU/du)/dOm sits at k = 0.2-0.4 (72% of h^T D^-1 h below
+k = 0.4, only 4% below 0.1), i.e. NOT the large-scale amplitude the rescaling removes but the non-rescaling dependences (RSD f(Omega_m),
+growth, the dynamics) that 9.20's caveat names. With the chain's diagonal mass D = 1 + F, h^T D^-1 h / m = 14 (> 1): D badly
+underestimates the curvature along h, so a dense mass block built from D (a rank-1 coupling) is NOT a consistent preconditioner; a
+correct one needs u = H_ss^-1 h (a CG solve, `cg_shear_at`'s system) -- which is the linear translation shear 9.20 retired (a
+state-proportional ridge followed by a fixed direction; the release kick). Not built.
+
+**Where that leaves the speed-up.** Per-step: float32 (-36%) is in hand; the remaining per-step levers are small (the tracer painting is
+the S3 cost, 9.22). Per-sample: the ridge is a coordinate problem in the non-rescaling directions. Options, none tried here:
+(a) extend the partial map with the RSD/growth dependence (delta_L held, plus an Omega_m-dependent compensation of f(Omega_m) and D(z) in
+the forward, state-independent like the rescaling); (b) longer trajectories (eps L ~ 0.6 now; the phase modes at k 0.2-0.4 that carry the
+coupling have F ~ 1-25, periods O(1) in these units) -- cheap to test, needs ~hours of chain to read tau; (c) Omega_m-only slice moves at
+fixed u (OM_OMSLICE, already in the harness) only step the conditional (0.0035), so they cannot beat the ridge either.
+
+**Scaling the split joint forward to a periodic 512^3 / 1 Gpc/h box (2026-10-27, user: "any way in particular we could speed up joint
+sampling chains at the periodic 512^3 size?"; `investigations/omega_scale_probe.py`, `results/omega_scale_probe_r*.json`; HEFT + exact FoG,
+TSC/TSC, level-2, whitened coordinates, one A100-80GB, platform allocator):**
+
+| box | float64: joint gradient / compiled temp | float32 (`OM_F32=1`) |
+|---|---|---|
+| 128^3 / 250 Mpc/h (9.26) | 0.54 s / -- | 0.36 s |
+| 256^3 / 500 Mpc/h | 3.28 s / 17.4 GiB | 1.95 s / 9.1 GiB |
+| 512^3 / 1 Gpc/h | (~140 GiB extrapolated: does not fit) | **temp 68.9 GiB + args 2.0 + out 1.0: fails to allocate on 80 GB by a few GiB** |
+
+Absolute checks at 512^3: sigma_8 0.8346 vs band-limited 0.8340; evolved skew +27.2, max 923. The split N-body checkpoints every step's
+(x, pi) under `lax.scan` (~12 GiB at 512^3 in float32); the production lightcone chunk's REVERSIBLE adjoint (`make_lc_chunk.back_lc`:
+the step inverted, nothing stored) is how a C = 512 chunk with painting fits in 68.7 GiB -- the change that should bring 512^3 onto one
+GPU (estimated ~12-15 s per gradient from the 256^3 float32 figure and the 128 -> 256 scaling, 6x per 8x cells).
+
+**The reversible N-body adjoint in the joint sampler (`OM_REVERSIBLE=1`, opt-in; 2026-10-27).** `make_split_nbody.nbody_rev`, a custom
+VJP with the production lightcone chunk's scheme (`make_lc_chunk.back_lc`): the forward stores only its inputs and the final state; the
+backward scans the steps in reverse, reconstructing each state by inverting the step and taking one acceleration VJP; it returns the
+cotangents of the Omega_m-dependent step constants (d1, d2, alpha, beta) and 2LPT factors (D, E, dE/dD), so dU/dOm still flows through
+the spline. Gate at 128^3 (`investigations/omega_rev_check.py`, seed 1, a state 0.3 sigma off the truth, partial coordinates):
+
+| | checkpointed vs reversible | finite differences (reversible) |
+|---|---|---|
+| float64 | U identical; dU/ds max rel 3.0e-14, dU/dOm 2.8e-15; grad 0.62 -> 0.53 s | dU/ds 3.2e-9 / 5.1e-11, dU/dOm 7.1e-6 / 7.6e-7 (= checkpointed) |
+| float32 | dU/ds max rel 5.5e-6, dU/dOm 2.7e-6; 0.35 -> 0.33 s | dU/ds 1.4e-4 / 5.9e-4, dU/dOm 1.9e-4 / 1.5e-3 (= checkpointed) |
+
+The 512^3 smoke (float32 + reversible) passed the absolute check (sigma_8 0.8339 vs 0.8340, evolved skew +27.2) and was killed by the
+interactive node's 57 GB HOST cap (58 GB RSS) before the gradient finished; rerun on a batch node: job 60422275
+(`slurm/omega_512_smoke.sbatch`: gradient + finite differences, validate -> 512^3 Fisher, a 6-trajectory truth-start chain).
+
+### 9.25 (2026-10-27 night) Prior-only test passes; nine seeds show no significant Omega_m bias
+
+**Prior-only (`OM_PRIOR_ONLY=1`, new: U = the partial coordinates' Gaussian + log-det, likelihood off; exact answer Omega_m flat on
+[0.1, 0.7]).** Interactive node (jupyter 60413092), GPU 0, until 22:30.
+* Unit mass (`OM_MASS_FISHER=0`: the probe reads F ~ 0, mass ~ 1), chain `prioronly_h_m1` 1, 14,895 trajectories after release:
+  **mean 0.377 +- 0.044 (flat 0.400), sd 0.184 (flat 0.173)**, range 0.102-0.698, quarter means 0.27 / 0.39 / 0.27 / 0.57 (full
+  traversals), histogram / flat 1.33 1.49 1.29 0.91 0.88 1.03 0.71 0.42 0.74 1.02 1.22 0.94 (ESS 17), Stein 1.000 in every band.
+  No tilt and no edge pile-up at the precision reached (~+-0.04 on the mean): the coordinates' Jacobian, the reflection and the
+  integrator are consistent with the exact answer.
+* Fisher mass (1 + F ~ 1000 at low k, the production setting), chains 3 / 0 / 2 from 0.318 / 0.271 / 0.414, ~35,600 trajectories:
+  tau 2,000-4,600, ESS 8-18, means 0.359 / 0.343 / 0.286, sds still widening (0.06 -> 0.11 over the run) -- incomplete diffusion out
+  of the starts, not a tilt: with the likelihood off the heavy-mass low-k modes barely move and the conditional sigma(Om | u) ~ 0.013
+  sets a random-walk step. **Lesson: Omega_m's mixing is ridge-limited (~(range / sigma_cond)^2 trajectories under the prior); a
+  prior-only test needs the target's own (unit) mass.**
+
+**Seeds** (all split forward, truth starts unless noted; first 100 post-release trajectories dropped; HEFT seeds 5-8 and S3 5-8 from
+the 2-node job 60225962, ~1,120 / ~410 trajectories; seeds 2-4 add the resumed WF-CR chains, ~2,400 trajectories, tau 175-217):
+
+| tracer | seed: Omega_m - 0.3175 | mean offset | seed-to-seed sd | mean posterior sd |
+|---|---|---|---|---|
+| HEFT | 0: +0.031, 1: +0.009, 2: -0.004, 3: +0.014, 4: +0.014, 5: -0.003, 6: -0.003, 7: -0.003, 8: +0.004 | **+0.007 +- 0.004** (9 seeds) | 0.012 | 0.013 |
+| S3 | 0: +0.024, 5: -0.004, 6: -0.012, 7: -0.005, 8: -0.005 | **-0.000 +- 0.006** (5 seeds) | 0.014 | 0.013 |
+
+**Reading.** The four new seeds sit at or just below the truth for both tracers, so 9.24's +0.014 over five seeds was small-sample:
+over nine HEFT seeds the mean offset is +0.007 +- 0.004 (1.7 sigma), over five S3 seeds 0.000 +- 0.006. The seed-to-seed scatter
+(0.012-0.014) equals the posterior width (0.013): **the joint posterior is calibrated at this precision** -- the frequentist spread
+of its means across mocks matches its own claimed uncertainty. Seed 0 (+0.031 HEFT, +0.024 S3) is a ~2-sigma realisation for both
+tracers. Remaining limits: ESS 8-33 per seed and slow wandering (tau 45-220 trajectories) -- a bias below ~0.005 is not excluded.
+Jobs 60225963 / 65 continue seeds 5-8 (more ESS).
+
+**2026-10-28 (user: "continue the S3 chains on this node, use all the time available and the full capacity of all 4 GPUs").**
+Jupyter 60427512 (4 x A100 80 GB, END 05:07), 8 S3 processes, two per GPU (~45-50 s per trajectory each, ~1.2x the one-per-GPU
+throughput; GPUs 100%): resumed `jt128s3split` 3 / 0 (seed 0), `mss3_s5..8` 3 (truth starts); NEW `mss3_s5` 0 and `mss3_s6` 0 (WF-CR
+starts at 0.2708). To keep every chain single-writer, the 2-node series' S3 tasks (PROCID 4-7) now run NEW S3 mocks, seeds 1-4
+(`mss3_s1..4`, truth starts) -- S3 then covers seeds 0-8 like HEFT. `OM_F32` / `OM_REVERSIBLE` (another session's opt-in speed-ups)
+left OFF so the resumed chains keep their target.
+
+**Result of the S3 night run (2026-10-28, ended 05:07; ~370 more trajectories per chain, all releases passed, no gate stops):**
+S3 per seed (chains pooled, first 100 post-release dropped): seed 0 0.3483 (+0.031), 5 0.3256 (+0.008), 6 0.3123 (-0.005),
+7 0.3160 (-0.002), 8 0.3176 (+0.000): **mean offset +0.007 +- 0.007 (5 seeds), seed sd 0.014 = mean posterior sd 0.015, z rms 1.00**
+(HEFT, unchanged: +0.007 +- 0.004 over 9 seeds, z rms 0.90). Calibrated; no significant bias in either tracer. Caveat: the NEW truth-free
+chains (WF-CR at 0.2708) of seeds 5 / 6 are short (207 / 232 samples) and still converging -- 0.349 (rising) / 0.330 (falling) vs their
+truth-start chains 0.319 / 0.307 -- and on HEFT seeds 2-4 the truth-free chains also sat +0.004..+0.007 above the truth starts: the
+truth-start chains may retain a little memory of the truth (tau 45-80), which would make the offsets above slight UNDER-estimates.
+Truth-start-only S3 offsets: +0.026 / +0.002 / -0.010 / -0.002 / +0.001.
+
+### 9.26 (2026-10-28) Truth-free chains only: HEFT ~ +0.007, S3 reads HIGH (+0.012..+0.035) -- the 9.25 calibration does not survive
+
+**Decision (user, 2026-10-28):** "We will use truth-free only from now on." Posteriors, seed tests and calibration claims use only
+chains started from the WF-CR realisation at a prior-drawn Omega_m; the truth-start chains of 9.22-9.25 are no longer evidence.
+Figure `figures/omega_truthfree_926.png` (`investigations/plot_omega_truthfree.py`; numbers `results/omega_truthfree_926.json`;
+burn-in = first max(100, 30%) post-release trajectories):
+
+| tracer, seed (chain, start 0.2708) | post-release / kept | Omega_m | offset | tau | ESS | halves |
+|---|---|---|---|---|---|---|
+| HEFT 2 (msh_s2 c0) | 2487 / 1741 | 0.3122 +- 0.0134 | -0.005 | 88 | 20 | 0.317 / 0.307 |
+| HEFT 3 (msh_s3 c0) | 2521 / 1765 | 0.3299 +- 0.0138 | +0.012 | 88 | 20 | 0.336 / 0.324 |
+| HEFT 4 (msh_s4 c0) | 2493 / 1746 | 0.3306 +- 0.0127 | +0.013 | 111 | 16 | 0.335 / 0.326 |
+| S3 0 (jt128s3split c0) | 953 / 668 | 0.3529 +- 0.0102 | +0.035 | 58 | 11 | 0.348 / 0.358 |
+| S3 5 (mss3_s5 c0) | 307 / 207 | 0.3493 +- 0.0133 | +0.032 | 22 | 9 | 0.339 / 0.360 |
+| S3 6 (mss3_s6 c0) | 332 / 232 | 0.3297 +- 0.0187 | +0.012 | 32 | 7 | 0.343 / 0.317 |
+
+**Reading.** HEFT (3 seeds): mean offset +0.007, the same as 9.25's nine-seed value. **S3 (3 seeds): +0.026, every seed high**, and on
+seeds 0 and 5 the truth-free chain sits 0.010 / 0.030 ABOVE the truth-start chain of the same mock (0.343 / 0.319): two chains of one
+posterior that disagree by 1-2 posterior sd (an R-hat failure at this length). Either the truth-start chains kept memory of the truth
+(9.25's S3 calibration, z rms 1.00, would then be an artefact of the start) or the truth-free chains have not converged (seeds 5 / 6
+are only ~300 trajectories, seed 5 still rising, seed 6 falling). Both readings say the same thing for practice: **the S3 result is
+not established; the joint chains' Omega_m mixing (tau 50-110, wandering on 500-trajectory scales) is too slow for one chain per mock.**
+Also: every chain-0 start draws the SAME Omega_m (0.2708: `default_rng(9000 + CHAIN)`), so all truth-free chains so far approached from
+below. **Launcher change:** the 2-node series (60225963 / 65) now runs truth-free only -- HEFT seeds 5-8 and S3 seeds 5-8, chain 0
+(start 0.2708) for seeds 5-6 (S3 5-6 resume the node's chains), chain 2 (start 0.4144, from ABOVE) for seeds 7-8.
+
+**Truth-free S3 run, both sides (2026-10-28, user: "run the truth free chains here on this node").** Jupyter 60459114 (nid001668,
+4 x A100 40 GB, END 14:50), 8 S3 chains, two per GPU (~20 GB per GPU): seeds 0 / 5 / 6 -- chain 0 resumed (from 0.2708; at 0.335 /
+0.359 / 0.311) + chain 2 NEW from ABOVE (WF-CR at 0.4144); seeds 7 / 8 chain 0 NEW (0.2708). The 2-node series' S3 tasks moved to
+chains nobody else writes: seed 7 c2, seed 8 c2, seed 1 c0 + c2 (new S3 mock); its HEFT tasks unchanged (seeds 5-6 c0, 7-8 c2).
+Convergence criterion for each seed: the from-below and from-above chains agree within their batch errors (R-hat), then pool.
+
+### 9.27 (2026-10-28) The truth-free chains moved to 1-node jobs (the 2-node series cancelled)
+
+**Asked (user):** "set up and queue a family of 1-node 4-hour jobs to continue these chains, we have been waiting too long for the
+queued jobs." The 2-node series' remaining jobs 60225963 / 60225965 (pending on priority since 2026-10-27) were CANCELLED and their
+chains taken over below. New launchers: `slurm/omega_truthfree_1node.sbatch SET` (1 node, 4 h, one chain per GPU -- ~28 s per S3
+trajectory vs ~48 s at two per GPU) and `slurm/omega_truthfree_task.sh` (SPEC = tracer:tag:chain:seed per local rank). Four
+resumable series, three jobs each (afterany); every chain belongs to exactly one SET:
+
+| SET | chains | jobs |
+|---|---|---|
+| A | S3 seed 0 c0 / c2, seed 5 c0 / c2 (both sides) | 60470417 -> 18 -> 19 (begin 14:55, after the node run ends 14:50) |
+| B | S3 seed 6 c0 / c2, seed 7 c0, seed 8 c0 | 60470420 -> 24 -> 27 (begin 14:55) |
+| C | HEFT seed 5 c0, 6 c0, 7 c2, 8 c2 (the 2-node HEFT tasks) | 60470429 -> 31 -> 34 |
+| D | S3 seed 7 c2, 8 c2, seed 1 c0 / c2 (the 2-node S3 tasks) | 60470436 -> 38 -> 40 |
+
+Logs `results/omega-truthfree-hyppm-omega-tf<SET>-<job>.out` (job) and `results/omega-hmc-<tag>-chain<k>.out` (chains). After these,
+S3 has both-sides chains on seeds 0, 1, 5, 6, 7, 8 and HEFT truth-free chains on 2-8. `slurm/omega_periodic_partial_*` is superseded.
+
+### 9.28 (2026-10-28) Analytic marginalisation of the HEFT bias coefficients (`OM_BIAS_MARG=1`): built, gated, chains running
+
+**Asked (user):** "look into analytically marginalizing over the bias params in a HEFT context" (Elsner+ 2019 arXiv:1906.07143 eq. 2.11;
+Nguyen+ 2024 arXiv:2403.03220 eq. A8), then "implement it and run the gates here. try HEFT first before we move on to S3".
+**Record read first:** PHASE_RESULTS A.1 / J1-J3 (`archive/investigations/heft_p3_1_marginalize_b.py`) built the same Gaussian
+marginal for the RES=128 HEFT MAP track and showed field-sampling + b-marginalisation removes the Neyman-Scott bias of profiling.
+The lightcone driver PROFILES its coefficients (`profile_c`, c >= 0): a profile lacks the 0.5 ln det A term, which depends on the
+phases and Omega_m. The joint chains of 9.17-9.27 all HELD c at the truth (`OM_C`): the optimistic, known-bias case.
+
+**Why it is exact here.** g = sum_i c_i G_i, G_i = (1 - FS) dep(O_i) + FS FoG(dep(O_i)) (operators 1, delta, delta^2, s^2,
+lap delta; deposit and FoG linear), noise fixed at 1 / (n_bar dx^3) -- so ALL FIVE coefficients marginalise (Elsner keeps b_1 because
+his variance depends on it). Level-2 pyramid likelihood: A_ij = n dx^3 G_i^T P G_j, B_i = n dx^3 G_i^T P d, C = n dx^3 d^T P d (one
+batched coarse CG for the 5 channels + data), prior N(mu, diag sd^2) (default mu 1,1,0,0,0, sd 5,5,1,1,5 -- Nguyen's A9 widths in
+our Lagrangian basis), -ln L = 0.5 (C + mu^T S^-1 mu - B'^T A'^-1 B') + 0.5 ln det(I + S A) via Cholesky; autodiff carries dU/ds and
+dU/dOm through ln det and the solve. FS, SIG held. Code: `omega_hmc_open.py` (galaxy_ch, bias_normal, bias_marg_nll, BIAS_POST).
+
+**Gates** (`investigations/omega_bias_marg_gates.py` -> `results/gate_omega_bias_marg_heft_s0.json`, seed 0, HEFT, ALL PASS):
+J0 sum c_i G_i = galaxy() to 5.7e-15; J1a jitted marginal = numpy (slogdet/solve) to 1.6e-14; J1b the Gaussian identity -ln L_marg =
+min_c[chi2/2 + prior] + 0.5 ln det(I + S A) with chi2 through the ORIGINAL held-coefficient code, 4.9e-13; J1c tight prior at the
+truth -> the held chi2/2, falling 81x / 115x per decade of sd once sd^2 tr A << 1 (tr A ~ 1.75e5); J1d flat prior -> Elsner 2.11
+(+0.5 ln det S) at exactly O(1/sd^2) (2.2e-2 -> 2.2e-8 over sd 10 -> 1e4) and the posterior mean -> the profile; G dU/ds . v 1.8e-9,
+dU/dOm 1.2e-4 (FD h 3e-4); J2 at the true phases c = 1.054 +- 0.044 / 1.006 +- 0.022 / 0.283 +- 0.012 / -0.195 +- 0.033 /
+-2.04 +- 0.17 vs 1 / 1 / 0.3 / -0.2 / -2 (worst 1.45 sigma), correlations up to -0.79 (c_1 - c_s2), -0.68 (c_delta - c_delta2).
+Cost: (U, dU/ds, dU/dOm) 0.92 s (held 0.58 s): 1.6x.
+**Omega_m at the TRUE phases:** held 0.3176 +- 0.0035, marginalised 0.3146 +- 0.0037 -- the fixed-phase Omega_m information does NOT come
+from knowing the bias; the c posterior drifts smoothly with Omega_m (c_1 1.090 / 1.054 / 1.023, c_lap -2.27 / -2.04 / -1.82 at
+0.2875 / 0.3175 / 0.3475): a mild degeneracy.
+**Chains (truth-free, jupyter 60471773, END 21:05):** `mshbm_s2` / `mshbm_s3` chains 0 (from 0.2708) and 2 (from 0.4144), one per GPU,
+~20 s per trajectory; compare with the held-c truth-free seeds 2 / 3 (0.312 / 0.330, 9.26).
+
+### 9.29 (2026-10-28) With all five coefficients free the truth-free chains run to Omega_m 0.45-0.55; c_1 = 1 made the project default
+
+**The bias-marginalised chains (9.28) went HIGH.** `mshbm_s2` / `mshbm_s3`, chains 0 (from 0.2708) and 2 (from 0.4144), ~550
+trajectories each: Omega_m 0.45 / 0.49 (seed 2) and 0.48 / 0.55 (seed 3) and still apart (held-c truth-free on the same mocks: 0.312 /
+0.330). Releases passed (-4.1 .. -2.2 sqrt(curv)), Stein 1.00 at k > 0.1, U at the held chains' level. Band diagnostic
+(`omega_chain_diag.py`): the state's linear field is RESHAPED -- k < 0.2 power 0.62-0.84 of the truth's (r 0.96 -> 0.88-0.90 at k < 0.1,
+0.83 -> 0.70 at 0.1-0.2), k > 0.2 1.08-1.6x the truth's (prior-dominated modes following P(k; Omega_m) at fixed sigma_8). Decomposition
+at chain states vs the truth (seed 2): 0.5 ln det(I + S A) 23.66-23.73 everywhere (NOT a prior-volume effect); chi2/2 +30..+43 of
+16,473; the coefficient posterior at the chain states is c = (-2.82, 1.12-1.21, 0.87-0.98, 0.87-1.01, +5.3) against the truth
+(1, 1, 0.3, -0.2, -2): a free constant trades against the UN-CENTRED delta^2 / s^2 operators, the linear bias rises to keep b delta,
+the Laplacian flips sign, and Omega_m moves along the (Omega_m, phase amplitude, c) direction the 250 Mpc/h box does not break. The
+fixed-TRUE-phase test of 9.28 could not see it (the phases cannot shrink there).
+
+**Fixed-phase test of holding c_1 = 1** (user: "keep c1 constant = 1, will this have any impact? try quickly at fixed phases"; new
+`OM_BM_FIX`, the held channels moved to the data side; U(Omega_m) on 0.25-0.55 at FROZEN coordinates, seed 2):
+
+| state | all 5 free: min | c_1 = 1: min | free c at the min (c_1 = 1) |
+|---|---|---|---|
+| true phases | 0.3186 | 0.3184 | 1.035, 0.289, -0.201, -2.03 |
+| held-c chain state (Om 0.319) | 0.3168 | 0.3168 | 0.993, 0.298, -0.211, -2.39 |
+| marg chain c0 state (Om 0.454) | 0.4573 | **0.4245** | 0.896, 0.894, -1.162, 8.90 |
+| marg chain c2 state (Om 0.498) | 0.4983 | **0.4596** | 1.038, 0.789, -0.997, 9.00 |
+
+Holding c_1 pulls the drifted states' conditional minima down by 0.03-0.04 and leaves the physical states untouched, but the other
+coefficients then go further out (c_s2 -> -1, c_lap -> +9): it closes the constant direction, not the whole degeneracy. Untested: a
+chain run with c_1 held from the start (it explores differently from states the free-c_1 chain reached).
+
+**Project default (user: "make the first term = 1 the global project default"):** the HEFT constant-operator coefficient is HELD at 1
+wherever HEFT coefficients are marginalised or profiled:
+* `omega_hmc_open.py`: `OM_BM_FIX` default "0" (set `OM_BM_FIX=` to marginalise all five). Gates re-run on the default
+  (`results/gate_omega_bias_marg_heft_s0_c1held.json`, ALL PASS: J0 4.9e-15, J1a 1.0e-14, J1b 3.6e-13, J1d O(1/sd^2), G 1.4e-9 / 2.8e-4,
+  J2 worst 1.88 sigma (c_s2)). J1c's rule corrected for both files: the 1e-5 decade is floored by float64 cancellation (terms ~1e10 ->
+  1e-5); pass = the 1e-3 -> 1e-4 decade falls 70-130x and |diff(1e-5)| < 1e-4.
+* `lightcone_map_sharded.py` `profile_c`: for LH_TRACER=heft, channel 0 (channels mode) or channels 0 and 5 (split mode, central +
+  satellite at their c0 split) held at c0, the rest profiled conditionally (r_f - Q_fh c_h); `LA_HEFT_FIX_C1=0` restores the old
+  behaviour. Checked standalone: the held solve equals the full solve with prior sd 1e-7 on c_1 to 1.1e-14 (signed and c >= 0 paths).
+  This CHANGES resumed HEFT lightcone runs that profiled c_1 (none queued); pin with LA_HEFT_FIX_C1=0 to keep one.
+* The running `mshbm_s*` chains were started with all five free; resuming them now needs `OM_BM_FIX=` (empty) to keep their target.
+**Chains with c_1 held from the start** (user: "try running here now with c1 held"): `mshb1_s2` chains 0 (from 0.2708) and 2 (from
+0.4144), seed 2, OM_BIAS_MARG=1 OM_BM_FIX=0, two on GPU 1 of jupyter 60471773 (END 21:05: ~1.3 h, ~100-130 trajectories each -- enough
+to compare the first post-release drift with the free-c_1 chains, which reached 0.35 / 0.46 within ~100 trajectories of release).
+
+### 9.30 (2026-10-28 night) c_1 held slows but does not stop the drift; the all-free chains converge HIGH; prior-width test started
+
+**End of the 9.28-9.29 node runs (jupyter 60471773, ended 21:05).** Free c (all five, wide prior), seed 2: chains 0 and 2 now AGREE
+from opposite sides at **0.516 / 0.517 +- 0.007** (last 100 trajectories of ~1000); seed 3: 0.543 / 0.569, still apart. c_1 held
+(`mshb1_s2`): chain 0 GATE-STOPPED at release (slope -5.35 sqrt(curv), gate 5); chain 2 released at -4.97 and climbed 0.415 -> 0.452
+in 124 trajectories (free c_1, same chain and span: 0.415 -> 0.473) -- slower, same direction. Every bias-marginalised release
+slope is strongly NEGATIVE (-2.2 .. -5.35, pushing Omega_m up); the held-c releases scattered about zero.
+**Reading:** with HEFT coefficients near-free, raising Omega_m at fixed sigma_8 adds small-scale power that c_lap / c_delta2 / c_s2
+absorb at almost no cost while the constrained large-scale phases shrink -- the marginal posterior moves along that direction to
+~0.52 (seed 2), the projection / prior-volume behaviour EFT full-shape fits show with wide bias priors. Two mocks, both +0.2:
+systematic, not cosmic variance. Not yet separated: whether the sampled target is right (it should be -- the J-gates pass and the
+coordinates are exact -- but no prior-only test with OM_BIAS_MARG has been run).
+
+**Prior-width test (running, jupyter 60479929, nid001120, END 03:11; one chain per GPU, c_1 held):**
+`mshb1_s2` c2 resumed (wide prior, seed 2); `mshb1_s3` c2 new (wide prior, seed 3, from 0.4144); `mshbp_s2` c0 / c2 new with a
+PHYSICAL prior centred on the calibrated coefficients, `OM_BM_MU=1,1,0.3,-0.2,-2 OM_BM_SD=5,0.2,0.1,0.1,0.5` (5-10x the data's
+posterior sd at the truth for c_delta / c_delta2 / c_s2 / c_lap: wide enough for the data to lead, narrow enough to exclude the
+c_s2 ~ -1, c_lap ~ +9 region). If Omega_m returns to ~0.31-0.33 under it, the drift is a prior-volume effect and the analysis needs
+calibration-informed coefficient priors (as LEFTfield's are).
+
+### 9.31 (2026-10-29) P(k)-only Omega_m with the HEFT coefficients FREE (phases at the truth): the bias erases the Omega_m information
+
+**Asked (user):** "stop, try the P(k) only chains (eg non field level), as these should be faster without phase constraint. see how
+this was run before." The node chains of 9.30 were stopped by PID. Method = 9.16 `pkchain` exactly (phases held at the truth,
+delta_L = S(Om) s_true; P0 + P2 in 15 bins to k 0.4, LOS axis 2; data normalised by the MODEL's mean; noise-only covariance at the
+fiducial from 16 noise-free draws, P0g/N 44 -> 2.2 as in 9.16), on the split forward, with (Omega_m, c_delta, c_delta2, c_s2, c_lap)
+sampled and c_1 = 1 held. `investigations/omega_pk_bias.py`: `build` (GPU, 90 s per mock: the 5 channels' cross-multipoles on 111
+Omega_m nodes 0.15-0.70 -- P_g is a quadratic form in c) and `sample` (numpy: held-c exact grid + 4 adaptive-Metropolis chains of
+60k steps from 0.20 / 0.27 / 0.41 / 0.55, ~35 s). Files `$PSCRATCH/hyppm_runs/omega_pkb_heft_s<seed>.npz`,
+`results/omega_pkb_heft_s<seed>_{wide,phys}.json`. Priors: wide = 9.28's (c mean 1,0,0,0 sd 5,1,1,5); phys = 9.30's (centred on
+the calibrated c, sd 0.2,0.1,0.1,0.5).
+
+| mock | c HELD at the truth | c FREE, wide prior | c FREE, physical prior | c_delta (phys; truth 1) |
+|---|---|---|---|---|
+| 0 | 0.3075 +- 0.0107 (= 9.16) | 0.488 +- 0.144 | 0.348 +- 0.029 | 0.67 +- 0.12 |
+| 1 | 0.3051 +- 0.0063 | 0.496 +- 0.138 | 0.324 +- 0.018 | 0.55 +- 0.11 |
+| 2 | 0.3319 +- 0.0159 | 0.470 +- 0.154 | 0.402 +- 0.059 | 0.69 +- 0.13 |
+| 3 | 0.3218 +- 0.0117 | 0.486 +- 0.150 | 0.337 +- 0.031 | 0.76 +- 0.12 |
+
+R-hat 1.000-1.001 for every free run. **Reading.** (1) Held c: unbiased (mean offset -0.001 over 4 mocks), the 9.16 result
+reproduced to the digit on the new forward. (2) Free c, wide prior: Omega_m is UNCONSTRAINED -- the posterior is the U[0.1, 0.7]
+prior tilted up (mean 0.47-0.50, sd 0.14-0.15 vs the prior's 0.40 / 0.17), with c_delta ~ -8 (P(k) is even in c, the sign is free)
+and c_delta2 ~ 1.9: at fixed phases the power spectrum cannot separate the shape change of Omega_m at fixed sigma_8 from free
+scale-dependent bias (c_lap k^2, c_delta2, c_s2). (3) Physical prior: Omega_m constrained again (0.018-0.059) but every mock HIGH
+(mean offset +0.035 +- 0.017) with c_delta pulled to 0.55-0.76 -- the residual degeneracy (lower linear bias, higher Omega_m) and its
+projection onto Omega_m. **So the 9.28-9.30 field-level drift is the same physics, not a sampler defect:** once the coefficients are
+free, the Omega_m information left at this volume / n_bar / k_max is small and its marginal is pulled toward high Omega_m; the
+field level keeps more of it (0.52 +- local 0.007 at seed 2 vs P(k)'s 0.47 +- 0.15) but in the same direction.
+
+### 9.32 (2026-10-29) Field level vs phase-marginalised P(k), both with the HEFT coefficients marginalised -- same mocks
+
+**Asked (user):** "run phase-marginalized on larger volume", then "use time remaining on this node to run such tests and establish if
+the field-level and P(k)-only heft-marginalized methods yield different posteriors". `investigations/omega_pk_sbi_bias.py`: 9.15's
+likelihood A (per-Omega_m-node mean + OAS-shrunk Hartlap-corrected covariance of y = (log P0, P2), log det, log L splined between 23
+nodes 0.15-0.70) with the phases marginalised BY SIMULATION (128 seeds per node, fresh noise each), and the coefficients FREE:
+every simulation stores the cross-multipoles of its 5 HEFT channels + its noise field, so the summary of any c is exact (c_1 = 1
+held; (Omega_m, c_delta, c_delta2, c_s2, c_lap) by adaptive Metropolis, 4 chains from 0.22 / 0.30 / 0.41 / 0.55). Bins 2 k_f to
+k 0.4. Mocks k = 0-4 at Omega_m 0.3175 with phases seed k and noise 12345 + k = EXACTLY the field-level chains' data for seed k
+(checked: noise-free galaxy means 1.4839 / 1.4871 / 1.4865 for k = 0 / 2 / 3 equal the field runs' startup prints).
+
+**128^3 / 250 Mpc/h** (2,944 forwards, ~3 min on 4 GPUs; 7 bins per multipole, Hartlap 0.88):
+
+| mock | c HELD | c FREE, physical prior | c FREE, wide prior (artefact, see below) |
+|---|---|---|---|
+| 0 | 0.341 +- 0.037 | 0.339 +- 0.039 | 0.314 +- 0.011 |
+| 1 | 0.262 +- 0.034 | 0.255 +- 0.025 | 0.328 +- 0.008 |
+| 2 | 0.286 +- 0.029 | 0.283 +- 0.029 | 0.332 +- 0.022 |
+| 3 | 0.356 +- 0.021 | 0.356 +- 0.021 | 0.326 +- 0.012 |
+| 4 | 0.299 +- 0.029 | 0.297 +- 0.027 | 0.326 +- 0.021 |
+| mean of 5 | 0.309 | 0.306 | 0.325 |
+
+R-hat <= 1.007 except mock 1 physical (1.056). Physical prior: the coefficients are prior-dominated (c_delta 0.79-0.84 +- 0.21, the rest
+within 0.1 sigma of their prior means) and Omega_m equals the held-c result mock by mock -- the phase-marginalised P(k) has no
+Omega_m information to lose to the bias at this volume beyond what the prior already fixes. **Wide prior: NOT a usable posterior** --
+narrower than with c held (impossible for a correct likelihood: freeing parameters cannot tighten it) and centred at c_delta ~ -6,
+c_delta2 ~ 1.6: the Gaussian synthetic likelihood with a c-dependent covariance is outside its validity where the summaries are
+dominated by delta^2 (its log det rewards low-variance corners). Do not compare it.
+**Neither P(k) analysis shows the field level's drift to ~0.5** (9.29-9.30). The matched field-level comparison (seed 2, c_1 held,
+physical prior, `mshbp_s2` c0 / c2) is running; the 500 Mpc/h P(k) grid (256^3, 2,944 forwards) is building.
+
+**500 Mpc/h, 256^3** (2,944 forwards, ~40 min on 4 GPUs; 15 bins per multipole, Hartlap 0.76; mocks = phases seed k, noise
+12345 + k at this box -- NOT the 250 Mpc/h field-level data):
+
+| mock | c HELD | c FREE, physical prior | c_delta (phys; truth 1) | c FREE, wide prior (artefact) |
+|---|---|---|---|---|
+| 0 | 0.313 +- 0.008 | 0.315 +- 0.008 | 0.61 +- 0.22 | 0.317 +- 0.001 |
+| 1 | 0.328 +- 0.009 | 0.327 +- 0.009 | 0.57 +- 0.22 | 0.316 +- 0.001 |
+| 2 | 0.309 +- 0.011 | 0.312 +- 0.010 | 0.62 +- 0.21 | 0.319 +- 0.001 |
+| 3 | 0.303 +- 0.007 | 0.304 +- 0.007 | 0.53 +- 0.22 | 0.318 +- 0.002 |
+| 4 | 0.318 +- 0.015 | 0.315 +- 0.013 | 0.66 +- 0.22 | 0.319 +- 0.003 |
+| mean of 5 | 0.314 | 0.3145 | | |
+
+R-hat <= 1.007. **At 8x the volume the phase-marginalised P(k) with the coefficients marginalised (physical prior) is unbiased and as
+tight as with them held (0.007-0.013, ~3x tighter than at 250 Mpc/h)**; the coefficients absorb a shift (c_delta ~ 0.6, c_delta2 ~ 0.4)
+without moving Omega_m. Wide prior: the same synthetic-likelihood artefact as at 128^3 (sd 0.001, c_delta ~ -8). Results
+`results/omega_pksbib_heft_r{128_b250,256_b500}_m<k>_{wide,phys}.json`; simulations `$PSCRATCH/hyppm_runs/omega_pksbib_heft_r*/`.
+
+**Field-level side (same node, ended 03:11; c_1 held, bias marginalised, 250 Mpc/h, seeds 2 / 3 = the P(k) mocks 2 / 3):**
+* Physical prior (`mshbp_s2`): BOTH chains GATE-STOPPED at release -- from 0.2708 slope -5.69 sqrt(curv), from 0.4144 **-7.98**: at
+  relaxed phases the bias-marginalised field likelihood pushes Omega_m UP even from 0.41 (held-c releases scatter about 0). No samples.
+* Wide prior (`mshb1_s2` c2, `mshb1_s3` c2): last 100 trajectories 0.494 +- 0.006 (seed 2, plateaued; tau 107) and 0.531 +- 0.007
+  (seed 3, still rising; tau 92); Stein 1.0-1.07 at k > 0.1.
+
+**Comparison, same data (seed 2 / 3, truth 0.3175):**
+
+| | seed 2 | seed 3 |
+|---|---|---|
+| P(k), phases marginalised, c held | 0.286 +- 0.029 | 0.356 +- 0.021 |
+| P(k), phases marginalised, c free (physical) | 0.283 +- 0.029 | 0.356 +- 0.021 |
+| field level, c held (truth-free, 9.26) | 0.312 +- 0.013 | 0.330 +- 0.014 |
+| field level, c free (wide, c_1 held) | 0.494 | 0.531 (rising) |
+| field level, c free (physical) | gate-stopped, release slope -5.7 / -8.0 sqrt(curv) (pushes up) | -- |
+
+**Verdict: they DIFFER.** Marginalising the coefficients leaves the phase-marginalised P(k) posterior where it was (both boxes, every
+mock), but drives the field-level posterior ~+0.2 high on both mocks tested -- and the physical prior does not stop it (the release
+slopes point up from both sides). The field likelihood is a superset of the P(k) information, so a correct field-level posterior
+should be at least as well centred; a consistent +0.2 shift on two mocks that P(k) gets right is a FIELD-LEVEL-SPECIFIC problem with
+the bias-marginalised target or its sampling, not the projection effect 9.30 proposed (P(k) with the same prior shows none).
+Candidates to test next: (1) whether the drifted states really have higher marginal density than truth-like states (a path in u
+between the truth-phase state and a drifted state, U_marg along it at fixed Omega_m; or thermodynamic integration); (2) the same
+field-level run with the release gate in warn mode (OM_GATE_ACTION / higher NSIG) to obtain the physical-prior posterior; (3) a
+field-level SBC-style check (several mocks, physical prior); (4) the level-2 pyramid projector P inside A = G^T P G with P ~ the
+coarse-grained likelihood: the fine-scale channels (delta^2, s^2, lap) are partly projected out, so c_delta2 / c_s2 / c_lap may be
+constrained by the PRIOR rather than the data in ways P(k) to k 0.4 does not suffer.
+
+### 9.33-9.34 (2026-10-29) The preference test (marginal score by the Fisher identity) and the pyramid likelihood
+
+**Asked (user):** "run the preference test here, then investigate the pyramid likelihood." A point comparison of U between the truth's
+phases and a drifted state is meaningless in ~2M dimensions (typical-set volume), so the test is the Omega_m MARGINAL SCORE:
+d/dOm ln p(Om | d) = -E_{u | Om, d}[dU/dOm at fixed u], exact in the (Omega_m-independent) partial coordinates. New mode
+`omega_hmc_open.py tiscore2` (split forward; Omega_m held at OM_TI_OM; u by HMC from the truth-free WF-CR start; autodiff dU/dOm per
+trajectory; `investigations/omega_ti2_analyze.py`). Running (jupyter 60501627, nid008461, 4 x A100 80 GB, END 15:33), seed 2:
+bias-marginalised wide prior (c_1 held) at 0.3175 / 0.49; physical prior at 0.3175 / 0.40; held-c CONTROL at 0.3175 / 0.40;
+level-1 likelihood (OM_LIK_GPYR=1), wide prior, at 0.3175 / 0.49.
+
+**Pyramid, fixed-coordinate profiles** (bias marginalised, c_1 held, wide prior; U(Omega_m) minimum and curvature width;
+`results/omega_pyr_profile_s2.json`):
+
+| state (seed 2) | level 0 (no projection) | level 1 | level 2 (the chains' target) |
+|---|---|---|---|
+| true phases | 0.3184 (sigma 0.0010) | 0.3178 (0.0017) | 0.3184 (0.0038) |
+| held-c truth-free chain state (Om 0.319) | 0.248 (0.0026) | 0.284 (0.0027) | 0.317 (0.0036) |
+| free-c marginalised chain state (0.524) | 0.369 (0.0033) | 0.408 (0.0035) | 0.493 (0.0053) |
+| c_1-held marginalised chain state (0.487) | 0.355 (0.0031) | 0.403 (0.0034) | 0.495 (0.0056) |
+
+Level 2 throws away most of the field's information: at the true phases the conditional Omega_m width is 0.0010 / 0.0017 / 0.0038
+at levels 0 / 1 / 2, and U(min) at level 0 is ~9e4 worse at every chain state than at the truth (~6e2-3e3 at level 2). But
+re-scoring states SAMPLED under level 2 at a finer level is confounded -- their fine scales are prior draws -- so even the healthy
+held-c state moves (to 0.248 at level 0). The attribution needs the level-1 SCORE run above (phases sampled under level 1).
+
+**Score results, interim (2026-10-29 12:20; last 100 trajectories, errors from tau; negative = the marginal rises toward higher Omega_m):**
+
+| run (seed 2) | node 1 | node 2 | trend per 100 traj | score zero |
+|---|---|---|---|---|
+| held c (CONTROL), lev 2 | 0.3175: -165 +- 33 | 0.40: +367 +- 20 | +77 / +87 | 0.343 (still moving down toward the held chains' 0.312) |
+| physical prior, lev 2 | 0.3175: -486 +- 121 | 0.40: -226 +- 92 | +864 / +611 | NOT equilibrated |
+| wide prior (c_1 held), lev 2 | 0.3175: -1348 +- 49 | 0.49: -282 +- 30 | +244 / +32 | 0.54 |
+| wide prior (c_1 held), lev 1 | 0.3175: -4591 +- 272 | 0.49: -1782 +- 65 | +1791 / +214 | ~0.60 |
+
+**Hypothesis:** the high-Omega_m mode is a REAL feature of the bias-marginalised posterior when the higher-order coefficients are
+nearly free -- a degeneracy ridge (Omega_m up at fixed sigma_8, constrained large-scale phases down, c_delta up, c_delta2 / c_s2 / c_lap
+absorbing the small-scale change; its far end set by how far the coefficients can follow) -- and NOT a sampler defect (the held-c
+control behaves correctly) nor the pyramid (level 1 pulls HARDER: finer data give the free coefficients more to absorb, not less).
+**Evidence:** (1) control correct (score falls from 0.40, approaches 0 at 0.3175; equilibration of u at fixed Omega_m takes > 300
+trajectories); (2) wide prior equilibrated (U flat, small trends) with the zero at 0.54 = the free chains' 0.49-0.53; (3) level 1
+same sign, stronger; (4) the RELEASE GATE measures a relaxation transient (the control reads -3337 / -1855 in its first 50
+trajectories; the gate fires after 30-120), so 9.32's -5.7 / -8.0 gate stops of the physical-prior chains are NOT evidence of a pull;
+(5) the physical-prior scores retrace the control's relaxation ~150 trajectories behind (0.40: -2608 -> -31, control -2247 -> +400).
+**Revision of 9.32:** "a field-level-specific problem" is withdrawn as unsupported -- the only VALID wide-prior P(k) posterior (fixed
+true phases, 9.31) also leans high (0.49 +- 0.15); the phase-marginalised wide-prior P(k) was a synthetic-likelihood artefact and never
+tested the ridge. The apples-to-apples comparison is the PHYSICAL prior (P(k) unbiased; field level pending above).
+
+### 9.35 (2026-10-29) The 1-node series ran ONE chain per job (GPU-binding bug); fixed and resubmitted; truth-free held-c status
+
+**Bug.** `slurm/omega_truthfree_1node.sbatch` used the 2-node launcher's `srun --ntasks=4 --gpus-per-node=4`; on ONE node Slurm turned
+it into gpu:per_task:4, failed ("Not enough gres to bind 4 per task"), bound every task to the first device, and tasks 1-3 died at
+start with CUDA_ERROR_NO_DEVICE (the task script then set CUDA_VISIBLE_DEVICES=$SLURM_LOCALID). Jobs C 60470429 and D 60470436 (4 h
+each, TIMEOUT) ran only `msh_s5` c0 (gate-stopped at release, -5.13 sqrt(curv), after a 43-trajectory hold) and `mss3_s7` c2;
+the running A 60470417 / B 60470420 run only `jt128s3split` c0 / `mss3_s6` c0. (The 2-node jobs never showed the warning.)
+**Fix.** One srun task starts the four chains itself, each pinned with CUDA_VISIBLE_DEVICES=i; hold lengthened to 200-400
+trajectories (OM_HOLD_MIN / MAX / WIN 200 / 400 / 50) because 9.33's score test shows the phases need > 300 trajectories to equilibrate
+at fixed Omega_m and a short hold makes the release gate read the relaxation transient. The eight pending successors were cancelled;
+resubmitted (3 x 4 h each): A 60507834 -> 37 -> 38 and B 60507839 -> 40 -> 41 (afterany on the running A / B, so no chain has two
+writers), C 60507842 -> 49 -> 54 (HEFT seed 5 now from ABOVE, chain 2, since c0 is gate-stopped; 6 c0; 7 / 8 c2), D 60507855 -> 56 -> 57.
+
+**Truth-free, held-c status** (split forward; burn-in max(100, 30%) of post-release; truth 0.3175):
+
+| tracer | seed | from below (0.27) | from above (0.41) | pooled | offset |
+|---|---|---|---|---|---|
+| HEFT | 2 | 0.312 +- 0.013 (2487) | -- | 0.312 | -0.005 |
+| HEFT | 3 | 0.330 +- 0.014 (2521) | -- | 0.330 | +0.012 |
+| HEFT | 4 | 0.331 +- 0.013 (2493) | -- | 0.331 | +0.013 |
+| HEFT | 5 | gate-stopped | (queued) | -- | -- |
+| S3 | 0 | 0.353 +- 0.012 (1387) | 0.369 +- 0.007 (244) | 0.355 | +0.038 |
+| S3 | 5 | 0.345 +- 0.014 (626) | 0.341 +- 0.007 (246) | 0.344 | +0.027 |
+| S3 | 6 | 0.312 +- 0.012 (706) | 0.350 +- 0.010 (250) | 0.321 | +0.003 (chains disagree) |
+| S3 | 7 | 0.320 +- 0.009 (269) | 0.310 +- 0.014 (513) | 0.313 | -0.004 |
+| S3 | 8 | 0.335 +- 0.007 (263) | (queued) | 0.335 | +0.017 |
+
+HEFT: +0.007 +- 0.006 (3 seeds, one chain each). S3: +0.016 +- 0.008 (5 seeds); both-sides agreement on seeds 5 and 7, not yet on 0
+(1.3 sigma apart) and 6 (2.6 sigma apart). The S3 high tendency of 9.26 persists at ~2 sigma; ESS 7-33 per chain.
+
+**Score results, settled control + physical prior (2026-10-29 ~13:00; 326-502 trajectories; last 100):**
+
+| run (seed 2) | 0.3175 | higher node | score zero |
+|---|---|---|---|
+| held c (control) | -62 +- 29 | 0.40: +452 +- 28 | **0.327** (held truth-free chain: 0.312) |
+| physical prior | +6 +- 51 | 0.40: +108 +- 22 | **0.312** |
+| wide prior | -732 +- 65 (trend +399 / 100 traj: NOT settled) | 0.49: -202 +- 37 | 0.556 (moving down) |
+| wide prior, level 1 | FROZEN (acceptance 0 for the last 125 trajectories: the level-2 Fisher mass is wrong at level 1) | 0.49: -1656 +- 68 | invalid |
+
+**Result.** The prediction holds: with PHYSICAL coefficient priors the field-level bias-marginalised Omega_m posterior sits at the truth
+(score zero 0.312, the control's 0.327; the smaller slope, +108 vs +452 at 0.40, is the wider marginal from freeing c) -- the same answer
+as the phase-marginalised P(k) under the same prior (9.32: seed 2 0.283 +- 0.029). **Field level and P(k) AGREE once the coefficient
+prior is physical**; the field-level drift to ~0.5 needs nearly free higher-order coefficients (wide prior), where the valid P(k)
+posterior (fixed true phases, 9.31) is also pulled high (0.49 +- 0.15). Withdrawn from the interim: "the wide prior is equilibrated"
+(its 0.3175 score halved over the last 100 trajectories) and "level 1 pulls harder" (that run froze; the pyramid question is OPEN --
+a level-1 run needs a level-1 Fisher mass). Practical consequence: bias-marginalised joint inference needs calibration-informed
+coefficient priors (as LEFTfield's), or the higher-order coefficients carry Omega_m along the amplitude-bias ridge.
+
+**Score results, final read on the node (2026-10-29 14:45; last 100 trajectories):** control (600 traj) 0.3175: +3 +- 30, 0.40:
++491 +- 34 -> zero **0.317**; physical prior (483) 0.3175: +40 +- 25, 0.40: +92 +- 46 -> no upward pull, a broad marginal centred at or
+below ~0.32 (the linear zero 0.25 rests on a slope too small to trust; P(k) same mock 0.283 +- 0.029); wide prior (483) 0.3175: -380 +- 30
+(stable over the last 100), 0.49: -112 +- 27 -> a weak but real upward pull, zero ~0.56: a very broad high-leaning marginal. The level-1
+runs are invalid (frozen). Conclusion unchanged: physical prior -> field level = P(k) at the truth; nearly free higher-order
+coefficients -> the Omega_m - amplitude - bias ridge.
+
+### 9.36 (2026-10-29) S3 bias marginalisation: built, gated, submitted with a physical prior (HEFT experiment stopped)
+
+**Asked (user):** "now run the S3 bias marginalization with physical priors, stop the HEFT experiment." HEFT score runs stopped by PID
+(the held-c control had finished at 600 trajectories). **Code** (`omega_hmc_open.py`): S3 channels `s3_channels` -- per collapse level the
+peak weight w_j deposited once at the redshift-space positions; G_h = dep(sum_j Bh[h, j] w_j) (central hats h = 0-2), G_3+h = sum_j
+Bh[h, j] FoG_j(dep(w_j)) (satellite hats, per-level LOS width), G_6 = dep(1) (O_1 matter); sum_i c3_i G_i = tracer_s3. The marginal
+generalised to K channels (BM_K = 7 for S3); S3 defaults: prior mean = the calibrated c3, sd 1, NOTHING held (the c_1 = 1 rule is HEFT's
+constant operator; S3's O_1 deposits the matter field). `omega_bias_marg_gates.py` generalised (tracer's own coefficients).
+**Gates, S3 seed 0** (`results/gate_omega_bias_marg_s3_s0.json`, ALL PASS): J0 3.6e-15; J1a 1.2e-14; J1b 1.1e-13; J1c 89x in the
+asymptotic decade (the 1e-5 decade at the float64 floor, |diff| 1.7e-7); J1d O(1/sd^2) to 4.4e-10; G dU/ds 6.6e-9, dU/dOm 2.0e-5; J2
+c3 posterior at the true phases (truth 0.828 / 0.026 / 0.308 / 0.028 / 1.217 / 1.499 / 0.222): 0.724 +- 0.047 / 0.060 +- 0.049 / 0.381 +-
+0.083 / 0.132 +- 0.057 / 1.154 +- 0.067 / 1.365 +- 0.123 / 0.265 +- 0.020 (worst 2.2 sigma); central-satellite of the same hat
+anti-correlated -0.96 / -0.92 / -0.87 (only the FoG separates them). Cost 1.39 s per (U, dU/ds, dU/dOm) vs held 1.36 s.
+**Physical prior:** centred on c3, sd 0.25, 0.25, 0.4, 0.3, 0.35, 0.6, 0.1 (~5x the data's posterior sd at the true phases; HEFT's was
+5-10x). **Submitted:** job 60514659 (`slurm/omega_s3_biasmarg_1node.sbatch`, 6 h, one srun task starting four processes), S3 seed 5
+(held-c truth-free 0.344 from both sides): GPU 0 / 1 the Omega_m score (tiscore2) at 0.3175 / 0.40; GPU 2 / 3 truth-free chains
+`ms3bp_s5` c0 / c2 (from 0.2708 / 0.4144, hold 200-400). Logs `results/omega-ti2-ti2p3_s5-*.out`, `results/omega-hmc-ms3bp_s5-chain*.out`.
+Smoke-tested on the interactive node (both commands start, absolute check passes).
+
+### 9.37 (2026-10-29) S3 P(k)-only (phases marginalised by simulation), coefficients marginalised with the physical prior: unbiased
+
+`omega_pk_sbi_bias.py` generalised to S3 (`OM_TRACER=s3`: 7 channels + noise, all 7 coefficients free, physical prior = the field-level
+one of 9.36); 128^3 / 250 Mpc/h, 2,944 forwards (~0.25 s each, ~4 min on 4 GPUs shared), 8 mocks (mock k = the field-level data for
+seed k). Omega_m (truth 0.3175):
+
+| mock | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | mean |
+|---|---|---|---|---|---|---|---|---|---|
+| c HELD | 0.343 +- 0.029 | 0.315 +- 0.032 | 0.285 +- 0.026 | 0.354 +- 0.022 | 0.311 +- 0.023 | 0.324 +- 0.036 | 0.308 +- 0.020 | 0.293 +- 0.014 | 0.317 |
+| c FREE (physical) | 0.343 +- 0.029 | 0.311 +- 0.035 | 0.285 +- 0.027 | 0.351 +- 0.025 | 0.306 +- 0.021 | 0.325 +- 0.030 | 0.311 +- 0.021 | 0.292 +- 0.014 | 0.315 |
+
+R-hat <= 1.007. Unbiased, and marginalising the coefficients changes nothing: their posteriors equal the prior (sd 0.24 / 0.25 / 0.40 /
+0.28 / 0.35 / 0.60 / 0.10 vs prior 0.25 / 0.25 / 0.4 / 0.3 / 0.35 / 0.6 / 0.1) -- S3's power spectrum barely constrains its 7 coefficients.
+
+### 9.38 (2026-10-29) S3 bias-marginalised joint chains on a 256^3 / 500 Mpc/h periodic box (running)
+
+**Asked (user):** "try the marginalized inference chains on a single 256^3 box with marginalized phases, run a few chains in parallel on
+the full node to get multiple trajectories to compare convergence." The 128^3 S3 score / chain runs (9.36) on the node were stopped
+(~20 trajectories in) and resubmitted as batch job 60517659. **Setup:** S3, OM_BIAS_MARG=1, physical prior (9.36), mock seed 5 at this
+box, split forward; Fisher (partial coordinates + mass) mapped from the 128^3 shell Fisher by |k| (`omega_fisher_per256_s3x_g2_from128.npy`:
+at fixed dx the per-mode whitened Fisher depends on |k| only; below the 128^3 box's lowest k the edge value). Cost: 11.4 s per (U, dU/du,
+dU/dOm), 44 GB peak -> one chain per GPU; L 10 (~115 s per trajectory); hold 30-60 (the budget) with the release gate logging only
+(NSIG 1e9: a short hold reads the relaxation transient, 9.33). Four truth-free chains `ms3bp256_s5` 0-3 from 0.2708 / 0.3516 / 0.4144 /
+0.3972 on jupyter 60516895 (END 21:43, ~160 trajectories each); continued by 60517822 -> 23 -> 24 (6 h each, begin 21:50,
+`slurm/omega_s3bm256_1node.sbatch`). Logs `results/omega-hmc-ms3bp256_s5-chain*.out`.
+
+### 9.39-9.40 (2026-10-29/30) Longer-hold design; a P(k)-derived S3 coefficient prior is not physical at this volume; S3 marginalised runs
+
+**9.38 outcome (256^3 S3, 4 chains, hold 30-60):** after ~95 post-release trajectories all four drifted UP in lockstep (+0.03 each, from
+0.271 / 0.352 / 0.414 / 0.397 to 0.300 / 0.385 / 0.442 / 0.427), keeping their spacing; Stein k < 0.1 band 3.0-3.5 (all others 0.95-1.02);
+release slopes -18 .. -21 sqrt(curv). Not convergence: the large-scale phases were released unequilibrated (the 9.33 relaxation transient).
+The queued continuation (60517822-24) was cancelled. **Built (9.39):** `OM_HOLD_STEIN_TOL` -- the hold also requires the k < 0.1 Stein band
+averaged over the last OM_HOLD_WIN trajectories within 1 +- tol (default off); `tiscore2` resumes from its last snapshot (record cut back
+to it; tested: 2 + 2 trajectories -> one record 0-3).
+
+**P(k) as the source of a physical S3 prior (9.40; user: "Use P(k) to find a physical prior on the terms").** Phase-marginalised P(k)
+SBI (9.37 machinery), mock 5, WIDE prior (sd 1 about the calibrated c3), 24k-step chains: Omega_m 0.306 +- 0.042 (R-hat 1.001); c =
+0.20 / -1.85 / -0.60 / 0.18 / 0.28 / 0.82 / 2.04, sd 0.61-0.91 (calibrated 0.83 / 0.03 / 0.31 / 0.03 / 1.22 / 1.50 / 0.22). Eigen-directions
+of the covariance: sd 0.45, 0.56, then 0.80-0.99 -- P(k) constrains ~two combinations, weakly, and puts the best one (O_1 + sat_h0 + cen_h0)
+at -1.58 vs the calibration's -0.17 (~3 sigma; an O_1 of ~2). Combined with the calibration prior it returns 9.37's prior-dominated
+posterior. **So at 250 Mpc/h the PHYSICAL information on the S3 coefficients comes from the calibration (the Abacus fits behind c3),
+not from this mock's P(k)**; a P(k)-derived prior would be broad and centred on unphysical values (the wide-prior regime that drifted for
+HEFT). Not used.
+**Running instead (jupyter 60532307, nid200357, END 03:25; batch duplicate 60517659 cancelled):** S3 seed 5, OM_BIAS_MARG=1, the 9.36
+calibration prior: `tiscore2` at 0.3175 / 0.40 (tag ti2p3_s5, resumed) and truth-free chains `ms3bph_s5` c0 / c2 with hold >= 200 AND the
+Stein gate (OM_HOLD_STEIN_TOL 0.3, window 50, max 600), release gate logging only.
+
+### 9.41 (2026-10-30) Status consolidation: truth-free offsets with more chains, S3 physical-prior result, corrections to the record
+
+Numbers `results/omega_summary_numbers.json` (`investigations/omega_summary_collect.py`), figures `figures/omega_summary_{fix,truthfree,score,ridge,compare,relax}.png`
+(`investigations/plot_sampling_summary.py`). **Corrections to earlier sections:**
+* **Cost (9.22):** "~500 s per old-forward trajectory after release, up to ~15-18x" came from one 9.19 log. The later old-forward chains ran 107 s (S3)
+  and 77 s (HEFT) after release (split: 27-28 s and 12 s): the real gain is ~4-6x per trajectory, 4.5x per gradient at fixed Omega_m.
+* **Calibration (9.25):** "no significant bias, calibrated" rested on truth-start chains. Truth-free chains, burn-in max(100, 30%): HEFT 7 seeds
+  (one chain each) mean offset **+0.012 +- 0.004**, seed sd 0.010; S3 6 seeds (both sides on each) **+0.011 +- 0.005**, seed sd 0.013. The tracers share mock seeds, so
+  they are not independent. Chains' SECOND HALVES: HEFT +0.006 +- 0.004 (all 7 chains fall between halves: residual relaxation), S3 +0.010 +- 0.005. Both-side agreement is
+  now good on S3: 0.349 / 0.349, 0.322 / 0.332, 0.331 / 0.332, 0.310 / 0.321, 0.315 / 0.316, 0.328 / 0.339. A small positive offset (~1 posterior sd) is NOT excluded.
+**S3 bias-marginalised, physical prior, seed 5 (128^3):** score after 717 trajectories (a plateau of ~-1300 until ~250, then a fall to ~0 by ~350): 0.3175 -154 +- 30, 0.40 +67 +- 22
+-> linear zero ~0.375 (~+-0.012); chains from 0.27 / 0.41 (released at 283 / 217, both overshot: max 0.411 / 0.541) last-100 0.367 +- 0.011 / 0.411 +- 0.008 and still closing.
+Held-coefficient chains on this mock: 0.331; P(k) with the same prior: 0.325 +- 0.030. So on this one mock S3 with the physical prior reads ~+0.04 above held. Unsettled, one mock.
+**HEFT physical prior (one mock, score only):** 0.3175 +61 +- 24, 0.40 +99 +- 45: no upward pull. No chains have run: "field level = P(k) under a physical prior" rests on this single score test.
+**Wide prior:** seed 2 free-c chains agree at 0.516 / 0.517 from both sides; seed 3 0.543 / 0.569; score 0.3175 -374 +- 33, 0.49 -96 +- 24 (zero ~0.55).
+**Series A-D (fixed launcher) ran:** new chains HEFT 5-8, S3 1, 7 c2, 8 c2 in the table above.
+
+**Plots of the 500 Mpc/h HEFT P(k) physical-prior inference (2026-10-30):** `figures/omega_pk_heft500_{chains,posteriors,corner_m0..4}.png` (`investigations/plot_omega_pk_heft500.py`; chains
+`$PSCRATCH/hyppm_runs/omega_pksbib_heft_r256_b500/infer_chains_m<k>_phys.npz`; the rerun reproduces 9.32's numbers to every printed digit). Four chains merge after adaptation on every mock. **Two caveats:** (1) the Omega_m
+nodes are 0.025 apart, wider than the posterior sd (0.007-0.013), and each node's mean and covariance come from 128 seeds: the held-c curve's second bump on mock 4 and the shape details are not resolved and may
+be node noise, so the widths here are approximate; a finer grid near 0.25-0.40 is needed for shapes. (2) c_delta comes out 0.53-0.66 on ALL five mocks (prior and truth 1 +- 0.2), c_delta2 0.36-0.45 (0.3): a common shift, larger than at
+250 Mpc/h (0.79-0.84). Unverified suspect: the c-dependent log det of the Gaussian synthetic likelihood, the term behind the wide-prior artefact. Omega_m barely correlates with it (r +0.09 on mock 0) and matches the held-c result.
+
+**Field-level posteriors, all truth-free (2026-10-30):** `figures/omega_field_posteriors_{held,marg}.png` (`investigations/plot_omega_field_posteriors.py`; same burn-in as 9.41; P(k) curves are Gaussians from the mean and sd, on the same mock where one exists). Held bias: HEFT seeds 2-8, S3 seeds 0, 1, 5, 6, 7, 8. Marginalised: HEFT seeds 2 and 3 wide prior only; S3 seed 5 physical prior, not converged. These curves are not all stationary: the wide-prior chains were still climbing inside the kept window (seed 2 all-free: 0.487 / 0.499 over the kept 70%, 0.516 / 0.517 over the last 100), so their multi-peaked shapes are drift, and the single-chain HEFT shapes (8-27 independent samples) are not resolved. HEFT with the physical prior has NO field-level chains (both gate-stopped): only the score test of 9.33.
+
+### 9.42 (2026-10-30) Held-coefficient S3 chains on 256^3 / 500 Mpc/h with a P(k) prior draw and a phase anneal: too short for an Omega_m result
+
+**Asked (user):** "run held S3 chains at the field level, use a larger box and use posterior from P(k) to set an initial prior on Omega_M, anneal the phases first before starting the chains." **Setup:** tag `ms3h256_s5`, mock seed 5 (noise 12350), partial coordinates, split forward, `OM_F32=1 OM_REVERSIBLE=1`,
+Fisher `omega_fisher_per256_s3x_g2_from128.npy` (mapped by |k|, not measured), L 10. Starts: Omega_m drawn from this mock's P(k) posterior N(0.3135, 0.0070) (`OM_START_OM`, used for the START only: **not added to the target**, whose prior stays flat, so the data are not used twice), WF-CR phases at that Omega_m. New `phase_anneal` / `OM_ANNEAL=4:30,3:30` (30 trajectories each at pyramid
+levels 4 and 3, Omega_m fixed), then a hold at the target's level 2 (auto, 60-120, window 25), release gate logging only. Four chains from 0.3014 / 0.3136 / 0.3177 / 0.3202; **chain 3 was stopped ~6 min in to free its GPU for 9.43**, so three chains. Interactive job 60556678, 40 GB A100s, ~19 GB each, ~80 s per trajectory. Stopped by `OM_END_TIME` 15:14; `state.npz` saved, resumable. Logs `results/omega-hmc-ms3h256_s5-chain*.out`.
+
+**The anneal did not inflate low k**, the 9.33-era worry. State power / prior after level 3, k bands < 0.07 / 0.07-0.1 / 0.1-0.2 / 0.2-0.4 / > 0.4: 0.89 0.98 0.92 1.02 1.00; 0.96 0.97 0.92 1.02 1.00; 0.99 0.94 0.93 1.01 1.00 (start: 1.00-1.08 at the lowest band). A 7-8% deficit at 0.1-0.2 appeared at level 3. It took 85 min, a third of the session.
+No control without the anneal ran, so whether it shortened burn-in is **not measured**.
+
+**The hold ran to its cap (117-120 of 120) and the phases are not in equilibrium at release.** Chain 0 / 1 / 2, mean over the window:
+
+| trajectories | U (chain 0) | Stein k < 0.1, chains 0 / 1 / 2 | Stein 0.1-0.2, chain 0 |
+|---|---|---|---|
+| 0-30 | 8,587,149 | 6.05 / 5.56 / 7.04 | 1.36 |
+| 30-60 | 8,546,910 | 3.33 / 3.69 / 3.04 | 1.05 |
+| 60-90 | 8,536,508 | 3.25 / 3.31 / 2.88 | 1.01 |
+| 90-release | 8,534,526 | 2.75 / 3.43 / 2.52 | 1.01 |
+
+Equilibrium is 1. Above k = 0.1 the bands are at 0.98-1.01 by trajectory 60; below it the ratio stays ~3 (window means over 30 trajectories, though this band is noisy per trajectory). U at the last trajectories 8.532-8.534e6 is still falling and above U(truth) 8,517,785. Acceptance ~0.70, step 0.03. A k < 0.1 band out of equilibrium is the same signature as "phases need > 300 trajectories at fixed Omega_m" (9.33).
+
+**Release:** d2U/dOm2 at fixed coordinates 7.0-7.5e5, **sigma(Om | u) = 0.0012** (128^3 / 250 Mpc/h: 8.0e4, 0.0035: ~9x the curvature, as the volume scales), slope / sqrt(curv) -5.1 / -6.2 / -6.0, all pulling Omega_m up, consistent with the unrelaxed state (gate logging only). **After release (20 / 15 / 16 trajectories):** 0.3014 -> 0.3035, 0.3136 -> 0.3159, 0.3177 -> 0.3188.
+
+**Reading. No posterior here: 15-20 trajectories at sigma_cond 0.0012 cannot cover a marginal of order 0.007 (P(k): 0.0070), which needs ~(0.007 / 0.0012)^2 ~ 35 trajectories per decorrelation at best, and all three chains are still drifting with the same sign out of an unrelaxed state. These numbers must NOT be quoted as Omega_m.** The chains started close together on purpose, so their agreement says nothing about convergence either. The next run needs a longer hold (> 300, per 9.33 and the k < 0.1 Stein) before release, then several hundred post-release trajectories: at ~80 s, ~15-20 h per chain.
+
+**Continued in batch (user, 2026-10-30): `slurm/omega_s3h256_1node.sbatch`, jobs 60573087 -> 60573088 -> 60573089 (6 h each, ~270 trajectories per job at the interactive rate).** Chains 0-2 resume `state.npz`, past release: they were NOT given the longer hold recommended above, so their first post-release stretch is burn-in and must be discarded by the k < 0.1 Stein. Chain 3 starts fresh (no state): anneal + hold 60-120, ~3.5 h behind.
+
+### 9.43 (2026-10-30) S3 P(k) on a realistic mock: AbacusSummit HOD boxes, not a self-mock
+
+**Asked (user):** "use 1 GPU to run a P(k) based constraint using S3 to constrain Omega using a realistic abacus mock, not a self-mock." Chain 3 of `ms3h256_s5` (9.42) was stopped to free GPU 3.
+**Data:** AbacusSummit `small_c000`, 500 Mpc/h, z = 0.2, CompaSO + Zheng+07 HOD at n_bar 3e-4 (`abacus_tracer_validation.py`), redshift space, CIC, targets `sat` (f_sat 0.28) and `bgs` (f_sat 0.07). Truth Omega_m 0.31522. **Model:** S3 channels on the split forward at 256^3
+(CIC N-body and painting, 2LPT a = 0.1, 12 steps) to a = 1/1.2, with `OM_COSMO=abacus_c000 OM_A_END` (table cached under its own name; sigma_8, h, n_s, Omega_b held at c000's). **Sims:** 17 nodes 0.19-0.39 x 128 seeds = 2176 forwards, 1.3 s each on one A100.
+Summary (log P0, P2) in 2 k_f bins to k_max, per-node OAS + Hartlap covariance as 9.32. Environment `investigations/abacus_s3_pk_env.sh`; modes `abacal`, `sims`, `mocks`, `infer` of `omega_pk_sbi_bias.py`; tables `results/omega_pk_abacus_s3_table.txt`; figure `figures/omega_pk_abacus_s3.png`.
+
+**Calibration (`abacal`).** Abacus's own ICs through THIS forward on 5 train boxes (3000, 3002, 3004, 3007, 3011): S3 coefficients refit at k <= 0.4 and the residual power P_e(k, |mu|) measured; the sims' noise channel is coloured by P_e. Seven boxes never enter a fit (3001, 3003, 3005, 3009, 3012, 3013, 3014).
+Coefficients (`sat`) 0.848 0.006 0.355 0.034 1.213 1.647 0.268 (the Zel'dovich harness's: 0.828 0.026 0.309 0.028 1.217 1.499 0.222). P_e / P_shot: 0.55-0.69 (`sat`), 0.45-0.55 (`bgs`), flat in mu.
+**Gate at the true ICs, held-out boxes, P_data / (P_model + P_e):** `sat` within 1.6% in every band (r 0.98 / 0.94 / 0.90 / 0.86 at k 0.02-0.1 / 0.1-0.2 / 0.2-0.3 / 0.3-0.4). `bgs` TILTS, 0.95-0.98 at k < 0.1 to 1.01-1.02 at 0.3-0.4.
+
+**Three traps found on the way.**
+1. **sigma_8 of Abacus's ICs through our growth reads 1.0191 +- 0.0019 x the cosmology's** (9 boxes; 12 boxes give ~1.018). DiscoDJ's D has no radiation; an ODE gives no-radiation / radiation = 1.0165 from z = 99 (with smooth ncdm 1.029). Left in, the coefficients absorb it and the sims at sigma_8 = 0.8079 come out low. Divided out
+   (`OM_ABA_AMP`, 1.0191: the 12-box value would differ by 0.14%). **The Abacus tracer calibrations of REALISTIC_HALO_MODEL carry this offset** (their coefficients absorb it; not re-derived here).
+2. **Own-mean normalisation fails on real data.** A coefficient vector fit to delta_T has c . m = 1.157 (`sat`), 1.31 (`bgs`), not 1: the 9.32 form P(c) / (c . m)^2 would cut the model's power by 25-40%. `OM_SBI_ABS=1` uses the absolute field. It had been invisible on self-mocks, whose data share the normalisation.
+3. **Half of the self-mocks' constraining power is the model's mean.** c . m rises 8% across the grid at fixed c, and P / (c . m)^2 turns that into dlnP0/dOm ~ -1. Forecast from the same sims: sigma(Om) 0.0069 own-mean (= the ~0.007 of 9.37), 0.0134 absolute. `OM_SBI_REL=1` restores the dependence at the calibrated amplitude.
+   That is an assumption about the tracer's number density at fixed coefficients, not clustering, and c000 alone cannot test it. **The 9.37 width is therefore not a clustering constraint.**
+
+**Results (`sat`; error on a mean = box scatter / sqrt(n)).** Held coefficients, all 12 boxes:
+
+| normalisation, k_max | Omega_m | posterior sd | box scatter | rms z | chi^2 at the fiducial node |
+|---|---|---|---|---|---|
+| absolute, 0.4 | 0.3060 +- 0.0074 | 0.0172 | 0.0258 | 1.78 | 43.4 / 30 |
+| absolute, 0.3 | 0.3049 +- 0.0054 | 0.0175 | 0.0187 | 1.08 | 28.8 / 24 |
+| absolute, 0.2 | 0.3063 +- 0.0055 | 0.0189 | 0.0190 | 1.14 | 19.6 / 16 |
+| own-mean, 0.4 | 0.3162 +- 0.0042 | 0.0082 | 0.0144 | 2.59 | 44.3 / 30 |
+| own-mean, 0.3 | 0.3256 +- 0.0029 | 0.0064 | 0.0099 | 2.34 | 29.8 / 24 |
+| own-mean, 0.2 | 0.3194 +- 0.0041 | 0.0099 | 0.0141 | 1.53 | 19.9 / 16 |
+
+Held-out 7 only, absolute: 0.2981 +- 0.0110 (0.4), 0.3009 +- 0.0083 (0.3). **Coefficients free, physical prior (absolute; noise coefficient a ~ N(1, 0.15) sampled), 7 held-out boxes, against self-mocks through the same likelihood (8, k_max 0.4):**
+
+| HOD | k_max | held | free | free posterior sd | self-mocks free / held |
+|---|---|---|---|---|---|
+| sat | 0.4 | 0.2981 +- 0.0110 | **0.2853 +- 0.0072** | 0.0224 | 0.3278 +- 0.0092 / 0.3122 +- 0.0067 |
+| sat | 0.3 | 0.3009 +- 0.0083 | **0.2893 +- 0.0065** | 0.0221 | not run |
+| bgs | 0.4 | 0.3113 +- 0.0063 | **0.2924 +- 0.0070** | 0.0207 | 0.3158 +- 0.0062 / 0.3153 +- 0.0069 |
+| bgs | 0.3 | 0.3069 +- 0.0065 | **0.2909 +- 0.0089** | 0.0186 | not run |
+
+Abacus minus self-mocks, free, k_max 0.4: **sat -0.043 +- 0.012, bgs -0.023 +- 0.009.** The HODs share the boxes' phases (box-by-box correlation of Omega_m 0.58-0.87), so they are NOT independent evidence. Own-mean and absolute free-c answers agreed on the 4 boxes run both ways.
+
+**Reading.** (1) The forward + refit S3 reproduce Abacus's P(k) to ~1% at the true ICs, and with coefficients held the absolute likelihood is calibrated at k <= 0.3 (scatter = width), low by 1.9 sigma. (2) **With the coefficients free the offset is real on these boxes, -0.023 to -0.030 against truth, and is not a method artefact on `sat` (the control reads high) nor explained by k > 0.3.**
+The cause is NOT established; the sat coefficients move differently from the mocks' (satellite hat 3: 1.93 vs 1.72; a 1.06 vs 0.98). A ~1% shape mismatch is comparable to the statistical error per bin at high k, which free coefficients can trade against Omega_m. (3) Chi^2 at k_max 0.4 is high (43-50 / 30), and box scatter exceeds the width there: the Gaussian-noise sims' covariance underestimates the data's at 0.3-0.4 (non-Gaussian 1-halo, HOD draws).
+
+**Caveats.** Coefficients are calibrated at the TRUE cosmology on Abacus's true ICs: optimistic; the held rows are a best case. The sims' residual noise is Gaussian. FoG widths are at the fiducial Omega_m's E(z) (< 1% over the grid). Per-box widths are noisy, from 0.003 to 0.03 for similar boxes, and some free chains are bimodal (`sat` ph3012 R-hat 6.4; `bgs` ph3003 4.4, ph3005 3.9, k_max 0.4; all boxes converged at k_max 0.3, R-hat <= 1.02; the self-mocks, k_max 0.4 only, reach 1.4): I SUSPECT node-to-node noise in the 128-seed covariance's log det, not checked. Means over boxes are more robust than any one box; `bgs` ph3003 at k_max 0.3 (0.239 +- 0.008) sits at the low tail. S3's coefficient prior widths are the Quijote-era ones of 9.36.
+
+### 9.44 (2026-10-30) HEFT + FoG on the Abacus HOD boxes: calibrated, then Omega_m at the TRUE fixed phases
+
+**Asked (user):** "try using HEFT on abacus on this node. calibrate the HEFT parameters to the abacus mock first and start by running at true fixed phases." Same data and forward as 9.43 (split, CIC, 256^3, 500 Mpc/h, a = 1/1.2, c000), jupyter 60575660, 80 GB A100s. `investigations/abacus_heft_fixed.py`, launcher `abacus_heft_fixed_run.sh`,
+output `results/abacus_heft_fixed_a<AMP>.json` (logs `abacus-heft-fixed-a*-{build,fit}.out`), figure `figures/abacus_heft_fixed.png`. Whitened phases (delta_L = S(Om) s with s from Abacus's own ICs; 9.16's "fixed phases"). The operators now use D(a_end) (`galaxy_ch`, only with `OM_A_END`). Abacus IC amplitude divided by 1.0177 (the 12-box excess, 9.43).
+Coefficients fit on 5 train boxes at k <= 0.2 at the true Omega_m (the record's rule, REALISTIC_HALO_MODEL 7.43-7.45), results on 7 held-out boxes; ± = box scatter / sqrt(7).
+
+**Correction made on the way.** The first fit held the RAW c_1 = 1 on uncentred operators with no mean constraint: c_delta 0.36, P_d / (P_m + P_e) 0.94 at k < 0.1. Wrong convention. The record's c_1 = 1 is a field of MEAN 1 (c_1' = c . m), i.e. centred operators with the matter channel's weight 1: **g = G_1 + sum x_i (G_i - m_i G_1), `mean1`**. Those first numbers are withdrawn.
+**Project consequence to check:** the joint chains' `OM_BM_FIX` holds raw channel 0 on uncentred operators against a mock made in the same form; on real data the form above is what the calibration means.
+
+**Calibration (mean1), x = (c_delta, c_d2, c_s2, c_lap):** `sat` (1.248, 0.478, -0.102, -2.00), f_s 0.20, sigma_1 10 (HOD f_sat 0.28; profile flat over 8-10); `bgs` (0.881, 0.089, -0.041, -2.75), f_s 0.05, sigma_1 unconstrained at this f_s (HOD f_sat 0.07). P_e / P_shot 0.64-0.67, 0.57-0.63. Unconstrained five-coefficient fit: c . m = 1.27 / 1.31.
+**Gate at the true ICs, held-out, P_d / (P_m + P_e) and r, k 0.02-0.1 / 0.1-0.2 / 0.2-0.3 / 0.3-0.4:** `sat` 0.988 1.003 1.003 1.004, r 0.976 0.938 0.886 0.841; `bgs` 0.996 0.989 1.003 1.032, r 0.967 0.922 0.867 0.825. Better in power than S3's 9.43 refit on `sat`, which is calibrated to k 0.4; S3's r is higher above k 0.2 (0.90, 0.86). Field chi^2 at the truth / dof 0.99-1.02 on both.
+
+**Omega_m at fixed true phases, mean1 (truth 0.31522), mean of 7 boxes ± error on it; [mean posterior sd]:**
+
+| HOD, k_max | field, held | field, marginalised | P(k), held | P(k), free |
+|---|---|---|---|---|
+| sat 0.1 | 0.3196 ± 0.0008 [0.0026] | 0.3190 ± 0.0014 [0.0043] | 0.3199 ± 0.0010 [0.0032] | 0.3208 ± 0.0038 [0.0097] |
+| sat 0.2 | 0.3175 ± 0.0009 [0.0012] | 0.3176 ± 0.0007 [0.0014] | 0.3173 ± 0.0015 [0.0025] | 0.3200 ± 0.0032 [0.0094] |
+| sat 0.3 | 0.3173 ± 0.0003 [0.0007] | 0.3180 ± 0.0003 [0.0007] | 0.3157 ± 0.0018 [0.0022] | 0.3163 ± 0.0031 [0.0088] |
+| sat 0.4 | 0.3167 ± 0.0003 [0.0004] | 0.3175 ± 0.0002 [0.0004] | 0.3142 ± 0.0020 [0.0021] | 0.3102 ± 0.0059 [0.0086] |
+| bgs 0.1 | 0.3176 ± 0.0009 [0.0032] | 0.3170 ± 0.0019 [0.0051] | 0.3163 ± 0.0010 [0.0039] | 0.3116 ± 0.0052 [0.0097] |
+| bgs 0.2 | 0.3197 ± 0.0006 [0.0015] | 0.3191 ± 0.0009 [0.0017] | 0.3194 ± 0.0014 [0.0033] | 0.3114 ± 0.0040 [0.0088] |
+| bgs 0.3 | 0.3186 ± 0.0003 [0.0008] | 0.3195 ± 0.0003 [0.0008] | 0.3174 ± 0.0013 [0.0030] | 0.3097 ± 0.0033 [0.0078] |
+| bgs 0.4 | 0.3174 ± 0.0002 [0.0005] | 0.3189 ± 0.0001 [0.0005] | 0.3112 ± 0.0014 [0.0028] | 0.3053 ± 0.0026 [0.0070] |
+
+**Reading.** (1) At the true phases the field likelihood recovers Omega_m to 0.5-1.4% on a mock HEFT did not generate: +0.0015 to +0.0045 at every k_max. That is significant against its own width above k 0.1 (rms z 2-3 at 0.2, 3-8 at 0.3-0.4): a real systematic of ~0.003 (1%), and the posterior sd below ~0.002 is not usable. (2) P(k) with free coefficients is consistent with truth at k_max <= 0.3 on `sat` and low by 0.004-0.006 on `bgs` (0.7-1.7 sigma of the mean), with rms z ~1: calibrated. Above k 0.3 it runs low on both (0.3102, 0.3053), the HEFT breakdown of 7.43. Stay at k <= 0.2-0.3.
+(3) `fixedc` (c frozen at the truth's) agrees with `mean1` for the field (≤ 0.0005) and widens P(k) held by ~1.5x; here the mean's Omega_m dependence moves P(k) held by ≤ 0.002 (P(k) free: up to 0.0085 at k_max 0.4 on `sat`, ≤ 0.005 at 0.3). (4) `free` (five coefficients, no mean constraint) reads HIGH in P(k) held (0.321-0.333, rms z 2-4): the mean-1 form is the better calibration on real data. (5) IC amplitude 1.0165 / 1.0177 / 1.0191: Omega_m moves ≤ ±0.0005 (field), ≤ 0.0002 (P(k) held), ≤ 0.0006 (P(k) free, chain noise included); c_delta ±0.25%, c_s2 ±3%.
+**Scope.** Oracle: true phases and coefficients calibrated at the true cosmology, on Abacus's own ICs, so this tests the forward + HEFT, not an inference. It does NOT compare with 9.43's phase-marginalised S3 numbers. FoG (f_s, sigma_1) stayed held at the k 0.2 fit throughout. The P(k) covariance is noise-only, the fixed-phase form of 9.31.
+
+### 9.45 (2026-10-30) HEFT field-level chains on Abacus, coefficients marginalised under a physical prior: not converged
+
+**Asked (user):** "run HEFT chains here on abacus with physically constrained marginalized posteriors." Data: `sat` HOD (9.44), held-out boxes ph3001, ph3003 (`OM_DATA_FILE`, `abacus_heft_fixed.py prep`). `OM_BM_MEAN1=1` (new, opt-in): the marginal on the mean-1 form of 9.44, g = G_0 + sum x_i (G_i - m_i G_0), means traced. Prior centred on the train-box calibration x0 = (1.248, 0.478, -0.102, -2.00), sd (0.2, 0.1, 0.1, 0.5). FoG held f_s 0.20, sigma_1 10.
+Level-3 pyramid (k <~ 0.2; 7.43: HEFT not valid above ~0.2-0.3). `OM_NBAR` 4.63e-4 = the measured residual at k <= 0.2 (0.646 of Poisson). Flat Omega_m on [0.1, 0.7]. CIC / CIC as the calibration. Partial coordinates, mass 1 + F from a Fisher measured for this target at ph3001's true phases (`omega_fisher_per256_heft_abacus_g3.npy`: F 143 / 46 / 3.6 at k 0.05 / 0.1 / 0.2; coordinates and mass only). WF-CR starts at 0.27 and 0.36, anneal `4:20`, hold 150-300 (window 50), L 10. Environment `investigations/abacus_heft_chain_env.sh`; tags `ahb_ph3001`, `ahb_ph3003`, chains 0 / 1, one per GPU, jupyter 60575660, 2.67 s per gradient, ~27 s per trajectory, 26 GB. `state.npz` saved, resumable. Logs `results/omega-hmc-ahb_ph*-chain*.out`.
+
+**Gates (`abacus_heft_chain_gate.py`, `results/abacus-heft-chain-gate.out`; `validate`, `results/omega_hmc_validate_ahb_val.json`):** mean-1 quadratic vs the direct residual 5e-8; marginal vs its definition 2e-8; level-3 chi^2 / dof at the true phases 0.990; x | data, true phases (1.262, 0.481, -0.150, -1.32) +- (0.008, 0.008, 0.021, 0.19); dU/ds FD vs adjoint 9e-5 (h 1e-5); dU/dOm FD series settling at -1369 vs adjoint -1373 (0.3%, the CIC floor); U(Om) at the true phases: minimum 0.319, conditional sigma 0.0009. A bug caught here: `galaxy()` lacked the end-epoch growth `galaxy_ch` had (mean 1.20 vs 1.005); fixed before any chain ran. It affected no earlier result (S3 and 9.44 use the channel path).
+
+| chain | start | released | trajectories after release | post-release means, six equal stretches | last 100, mean +- sd | last value | Stein k < 0.1, last 100 | step | U, last 50 |
+|---|---|---|---|---|---|---|---|---|---|
+| ph3001 c0 | 0.27 | 155 | 509 | .289 .311 .318 .320 .314 .310 | 0.3100 +- 0.0027 | 0.3116 | 0.76 | 0.032 | 8,400,648 |
+| ph3001 c1 | 0.36 | 300 (cap) | 354 | .362 .368 .376 .381 .387 .391 | 0.3895 +- 0.0021 | 0.3929 | **6.37** | **0.0063** | **8,419,971** |
+| ph3003 c0 | 0.27 | 158 | 507 | .279 .295 .295 .293 .286 .286 | 0.2852 +- 0.0039 | 0.2867 | 0.66 | 0.027 | 8,399,926 |
+| ph3003 c1 | 0.36 | 282 | 370 | .364 .362 .374 .364 .361 .349 | 0.3534 +- 0.0063 | 0.3455 | 0.70 | 0.025 | 8,403,830 |
+
+Truth 0.31522. Conditional sigma(Om | u) at release 0.0025-0.0040.
+
+**Reading. No posterior: the two chains on each box have not met, so these numbers must NOT be quoted as Omega_m.**
+(1) **The upward drift after release was relaxation:** the healthy chains peak and turn back. The runaway of the wide-prior marginal runs (9.29) does not appear; under this prior nothing has left [0.28, 0.39]. (2) **ph3003: 0.285 vs 0.353, separated by ~0.06**, U within ~4000 of each other (not comparable as probabilities, since U includes the coordinates' prior + Jacobian), closing slowly (0.2867 and 0.3455 at the end). Slow mixing along a broad marginal is the leading reading, not two modes: the high chain is moving down. Its marginal is then wider than the ~0.02 of the P(k) posteriors, or the chains have further to fall. (3) **ph3001 chain 1 is unusable:** its step never recovered (0.002-0.006 from the first trajectory), U 20,000 above the others, Stein at k < 0.1 still 6.4, released at the hold's cap with slope -16.8 sigma, Omega_m still climbing. The cause is NOT established; its partner at the same start on ph3003 broke free between trajectories 40 and 80. (4) ph3001 chain 0 reads ~0.31 from one side only, so its proximity to the truth means nothing yet.
+(5) **Open:** Stein at k < 0.1 reads 0.66-0.76 on the three healthy chains, low rather than 1 (noisy, correlated, but the same sign on all three). Bands above k = 0.1 are 0.97-1.00. Not understood; check before trusting a long run, since 9.20 made this the equilibrium gate. (6) The prior's centre comes from a calibration at the true cosmology, which favours recovering the truth; a converged answer would still need that caveat.
+**Next, if continued:** the score test (`tiscore2`) at fixed Omega_m nodes reaches an answer faster than waiting for the chains to cross a ~0.06 gap; or resume (~130 trajectories per hour, per chain).
+
+### 9.46 (2026-10-30/31) Sampling in (omega_m, ln 10^10 A_s, h): built, gated, first chains; not converged
+
+**Asked (user):** "step up to try sampling in the vector space of [little omega_m, log(A_s), h] ... I believe the earlier stubbornness is due in part to trying to nudge Omega_m at fixed sigma_8." `investigations/cosmo3.py` (modes `gate`, `probe`, `run`), on top of `omega_hmc_open`'s model, HEFT, the 9.45 likelihood (mean-1 marginal, physical prior, level 3, measured noise, FoG held). n_s and omega_b held, sigma_8 and Omega_m derived. P(k) = (8 pi^2 / 25) A_s k H0^-4 (k h / 0.05)^(n_s - 1) T_EH^2 (g / Omega_m)^2 on device (DiscoDJ's `eisenstein_hu`); the dynamics depend on Omega_m alone and keep the 1-D spline. Joint HMC, dense theta mass (curvature at fixed u, measured at 25, 50, 100, 150, scaled eigenvalue floor 3; first tried at 100, which held the soft direction ~10x too heavy, restarted). Flat prior: omega_m 0.08-0.25, ln 10^10 A_s 1.5-4.5, h 0.5-0.9, Omega_m 0.1-0.7 (rejected, not reflected). Jupyter 60599417, 40 GB A100s, ~36 s per trajectory (27 s on the 80 GB nodes of 9.45).
+Flat in theta = flat in (Omega_m, ln sigma_8) at fixed h with a weight h^2 (the Jacobian), so the change of variable itself adds no Omega_m tilt.
+
+**Gates (`results/cosmo3-gate.out`):** spectrum vs DiscoDJ's table at its own nodes 8e-15 (the 5-7e-4 against `evaluate_linear_ps` is that table's interpolation, the new form is the exact one); U at the fiducial 0.14 of 8.3e6 from the 1-D harness; sigma_8 back to 5 figures; adjoint vs FD 4e-4 to 9e-4 at the smallest step. 10^10 A_s = 19.77 at c000 (CLASS 20.83): this model's, D has no radiation.
+
+**Geometry at fixed u (`cosmo3 probe`, `results/cosmo3_probe.json`).** sigma(Om | u) on the slice vs with all three free: truth 0.00347 -> 0.00567 (1.63x), ph3003 chain at 0.287 0.00401 -> 0.00466 (1.16x), chain at 0.346 0.00414 -> 0.00546 (1.32x). Softest direction: h, omega_m and A_s together at nearly constant Omega_m. Coupling to the phases, h^T D^-1 h / H: h 270-618, Omega_m 65-222, ln sigma_8 15-68.
+
+**Chains (truth omega_m 0.1430, ln A 2.984, h 0.6736, Omega_m 0.3152, sigma_8 0.8079). Means over six equal stretches of the free trajectories; last 100 mean +- sd:**
+
+| chain | free traj. | Omega_m | Omega_m, last 100 | sigma_8, last 100 | omega_m, last 100 | ln A, last 100 | h, last 100 | Stein k < 0.1 |
+|---|---|---|---|---|---|---|---|---|
+| ph3003 c0 (continues 9.45 at 0.2867) | 512 | .285 .286 .275 .259 .265 .258 | 0.2585 +- 0.0034 | 0.7883 +- 0.0033 | 0.0975 | 3.627 | 0.614 | 0.81 |
+| ph3003 c1 (continues 9.45 at 0.3455) | 514 | .343 .332 .313 .291 .283 .289 | 0.2892 +- 0.0029 | 0.7812 +- 0.0022 | 0.1264 | 3.123 | 0.661 | 0.63 |
+| self-mock 5 c0, WF-CR 0.27 | 310 | .276 .293 .305 .318 .325 .327 | 0.3261 +- 0.0034 | 0.8319 +- 0.0042 | 0.1457 | 3.018 | 0.668 | 1.14 |
+| self-mock 5 c1, WF-CR 0.36 | 235 | .357 .367 .385 .401 .414 .423 | 0.4159 +- 0.0072 | 0.8380 +- 0.0019 | 0.1847 | 2.705 | 0.666 | 1.06 |
+
+**Reading. No posterior: on neither target have the two chains met, and three of the four are still moving.** (1) **sigma_8 is what the data hold.** On each target the chains agree in sigma_8 (0.781-0.788 on ph3003, 0.832-0.838 on the mock) while omega_m and ln A wander over 0.10-0.18 and 2.7-3.6. **This supports the user's reading of the geometry: the free direction is Omega_m along constant sigma_8, not a move the fixed-sigma_8 slice was blocking.** It also says fixing sigma_8 was removing the one parameter the data measure well. (2) **Mixing in Omega_m is not visibly better than 9.45:** ~0.02-0.03 per 200 trajectories both ways, and the Omega_m gap on ph3003 went 0.059 -> 0.031 over 500 trajectories, including a stretch where omega_m and ln A crossed and separated again (0.1218 / 3.221 vs 0.1234 / 3.219 at ~200). (3) **The self-mock is the warning: the known truth is not being approached from above.** Its high chain rises away from 0.3152 to 0.42 and its low chain has passed the truth; the rise was slowing at the end (last value 0.4215). Relaxation or a real pull cannot be told apart yet; 9.45's high-start chain rose and came back. sigma_8 reads +0.024..+0.030 above the cosmology's on the mock, -0.020..-0.027 on ph3003. U on the mock, last 100: 8,404,567 / 8,406,799 vs U(truth) 8,403,179, so neither mock chain has reached the truth's level. (4) **ph3003 chain 0 is heading for the box:** omega_m 0.097 (edge 0.08), ln A 3.63. (5) **Stein at k < 0.1 reads ~1 on the mock, 0.63-0.81 on Abacus:** the deficit of 9.45 belongs to the real data, not to the sampler.
+**Prior-only (unit mass, 22,000 trajectories, ~1 s each): inconclusive, not passed.** tau 730-2360, so ESS ~9-30. Coverage is widening (h fills 0.5-0.9, ln A 1.6-4.1) and no defect is visible beyond poor mixing, and the histograms against the exact prior (Monte Carlo of the box): Omega_m observed 2242 5277 4953 4302 2443 1583 860 342 vs expected 2254 4217 4914 3870 2654 1858 1312 918 (the close one); h 3562 3195 3087 2799 2783 2666 2021 1889 vs 1939 2597 2917 2907 2917 2912 2901 2907; omega_m 4822 3851 4074 3847 2269 1799 911 429 vs 2907 2915 2907 2913 2883 2690 2486 2298; ln A 1820 3141 3117 3527 4112 4458 1827 0 vs ~2750 flat. Low-omega_m / low-h excess, and the top ln A bin unvisited, are the size ESS ~10 allows but not excluded as a tilt. **No 3-D posterior should be quoted until this passes.**
+**Continuation:** self-mock chains 0, 1, new chains 2, 3 (WF-CR at 0.30, 0.34) and the prior-only chain: `slurm/cosmo3_mock_1node.sbatch`, jobs 60606543 -> 60606544 (6 h each, the first after this allocation). ph3003 state saved, not resubmitted. Logs `results/cosmo3-*-chain*.out`, states `$PSCRATCH/hyppm_runs/cosmo3_<tag>/chain<k>/`.
+
+### 9.47 (2026-10-31) (omega_m, ln A_s, h) from P(k) alone, phases marginalised by simulation, HEFT on Abacus
+
+**Asked (user):** "try inference in the P(k)-only sense here on this node for the 3-term vector, marginalizing over phases." `investigations/cosmo3_pk.py`, `sat` HOD, the 9.44 calibration (mean-1 field, FoG f_s 0.20, sigma_1 10, noise coloured by P_e(k)). **Design: one sim per theta and per phase seed** (12,000 scrambled-Sobol points over Omega_m 0.15-0.50, sigma_8 0.68-0.95, h 0.55-0.85; 1.06 s each, 53 min on 4 80 GB A100s, jupyter 60622170), not nodes x seeds. The mean channel cross-multipoles and means are a degree-4 polynomial emulator (35 terms), so P_l(phi, x, a) stays an exact quadratic form in c~. Summary (log P0, P2), 2 k_f bins. Covariance: residuals of ~1500 sims near the box's centre at the sampled (x, a), constant in phi. Flat in (omega_m, ln A_s, h) = density h^2 in the sampled (Omega_m, ln sigma_8, h), truncated at the box. Adaptive Metropolis, 4 chains, 30,000 steps; R-hat <= 1.00 on every target. Coefficients held at the calibration, or free under the physical prior of 9.45 with the noise coefficient a ~ N(1, 0.15). Tables `results/cosmo3_pk_table.txt`, per target `results/cosmo3_pk_<target>_<held|free>_k<kmax>.json`; figure `figures/cosmo3_pk.png`.
+**Emulator test (random 10% held out, `results/cosmo3-pk-fit.out`):** mean sim - emulator within ~2 sigma in each Omega_m and sigma_8 region; level 0.1-0.6% in P0, against a per-bin scatter of 1-17% per sim. A TRAP first: `ids % 10` held out a stride of the Sobol sequence, which covers only sigma_8 > 0.80. Never hold out a stride of a low-discrepancy sequence.
+
+| target, coefficients, k_max | Omega_m | sigma_8 | h | omega_m | ln 10^10 A_s |
+|---|---|---|---|---|---|
+| Abacus, free, 0.3 | 0.3152 +- 0.0081 [0.048] | **0.8738 +- 0.0042** [0.028] | 0.706 +- 0.012 [0.072] | 0.1545 +- 0.0040 [0.019] | 3.03 +- 0.04 [0.22] |
+| Abacus, free, 0.2 | 0.3013 +- 0.0079 [0.047] | **0.8475 +- 0.0104** [0.046] | 0.721 +- 0.017 [0.069] | 0.1538 +- 0.0039 [0.018] | 2.96 +- 0.06 [0.25] |
+| Abacus, held, 0.2 | 0.3125 +- 0.0092 [0.047] | 0.8172 +- 0.0021 [0.016] | 0.715 +- 0.017 [0.068] | 0.1563 +- 0.0041 [0.015] | 2.86 +- 0.05 [0.19] |
+| Abacus, held, 0.3 | **0.4108 +- 0.0071** [0.032] | **0.8368 +- 0.0029** [0.011] | **0.594 +- 0.007** [0.030] | 0.1442 +- 0.0033 [0.009] | 3.12 +- 0.04 [0.11] |
+| self-mocks, free, 0.3 | 0.2987 +- 0.0088 [0.043] | 0.8133 +- 0.0074 [0.027] | 0.712 +- 0.011 [0.070] | 0.1490 +- 0.0040 [0.018] | 2.93 +- 0.05 [0.23] |
+| self-mocks, free, 0.2 | 0.2857 +- 0.0087 [0.044] | 0.7845 +- 0.0109 [0.039] | 0.721 +- 0.009 [0.071] | 0.1459 +- 0.0034 [0.017] | 2.88 +- 0.04 [0.24] |
+| self-mocks, held, 0.2 | 0.2844 +- 0.0088 [0.042] | 0.8015 +- 0.0074 [0.014] | 0.723 +- 0.011 [0.069] | 0.1459 +- 0.0034 [0.014] | 2.92 +- 0.04 [0.19] |
+| self-mocks, held, 0.3 | 0.3118 +- 0.0111 [0.030] | 0.8092 +- 0.0056 [0.011] | 0.687 +- 0.019 [0.047] | 0.1449 +- 0.0034 [0.012] | 2.97 +- 0.06 [0.15] |
+
+Truth 0.31522, 0.8079, 0.6736, 0.14303, 2.984. Means over 7 Abacus boxes / 8 mocks ± error on that mean; [mean posterior sd].
+
+**Reading.** (1) **h is close to prior-dominated at this volume:** posterior sd 0.07 against the box's 0.087, corr(Omega_m, h) -0.75 to -0.88. Posterior means therefore sit toward the box's centre (h 0.70), and Omega_m with them, so the low Omega_m and high h means of the mocks are NOT a sampler bias: rms z is ~1 and the scatter is below the width. "+-" on a mean compares poorly with truth when the posterior is prior-pulled; the fair comparison is Abacus against the self-mocks at the same settings. (2) **On that comparison, with coefficients free: Omega_m, omega_m and h agree (Omega_m +0.017 +- 0.012, omega_m +0.006 +- 0.006, h -0.006 +- 0.016 at k_max 0.3). sigma_8 does not: +0.060 +- 0.009 at k_max 0.3, +0.063 +- 0.015 at k_max 0.2.** So the 1-D result that free coefficients read Omega_m low (9.43, S3) does not appear here. With sigma_8 free, the mismatch lands in the amplitude, about +8% in sigma_8. Tracer differs from 9.43, so this does not establish that S3's offset moves the same way. (3) Held coefficients at k_max 0.3 fail: Omega_m 0.41, h 0.59. The calibration is at k <= 0.2 and a ~1% shape error dominates over the small stat errors there. At k_max 0.2 held reads Omega_m 0.313 and sigma_8 0.817, +0.016 +- 0.008 against mocks. (4) sigma_8 with coefficients held is overconfident on the mocks (scatter / width ~1.5; 8 mocks), which the constant covariance may explain; not tested.
+**Scope.** Coefficient prior centred on a calibration at the true cosmology; n_s, omega_b and FoG held; Gaussian noise; covariance constant in phi; one HOD. The box truncates the prior (posterior within 2% of an edge <= 6% of samples except h, Abacus held at 0.3, 21%).
+
+Corner plots of (omega_m, ln 10^10 A_s, h): `figures/cosmo3_pk_corner_{free_k0.3,free_k0.2,held_k0.2}.png` (`investigations/plot_cosmo3_corner.py`). PRD-style version with the pooled posteriors only (2026-10-31): `figures/cosmo3_pk_corner_free_k0.3_prd.{png,pdf}` from `investigations/plot_cosmo3_corner_prd.py` on `hyppm/plotting/corner.py` (documentation/FIGURE_STYLE.md). The omega_m - ln A_s ridge is the constant-sigma_8 direction; the sigma_8 excess of Abacus over the mocks appears as that ridge displaced upward at fixed omega_m; h runs into both edges of its box.
+
+### 9.48 (2026-10-31) 27 Gpc^3 of real-HOD Abacus boxes: the self-mock recovers the truth, Abacus fails, and most of that is Eisenstein-Hu vs the true linear spectrum
+
+**Asked (user):** "run the same on a larger volume using abacus. focus of free coeffs using real HOD"; then "look within ATLAS for use of CLASS or CAMB". **Volume:** the 2 Gpc/h base boxes need 1024^3 at dx 1.95, ~64x a forward's memory, so instead N independent `small_c000` periodic boxes (834 have z = 0.2): same HOD recipe, real CompaSO galaxies per box (`cosmo3_pk.py box`, reproduces the cached summaries to 1e-9), theta and coefficients shared, mean of (log P0, P2), covariance / N. N = 8 / 27 / 64 / 216 = 1 / 3.4 / 8 / 27 Gpc^3, excluding the calibration boxes. **No modes below this box's k_f and no super-sample variance:** not the same as one 3 Gpc/h box. Tables `results/cosmo3_pk_table.txt` (9.47), `results/cosmo3_pk_camb_table.txt`.
+
+**Eisenstein-Hu is the wrong spectrum for Abacus, at 3.6%.** Self-mocks at 27 Gpc^3 recovered the truth (Omega_m 0.3154 +- 0.0034, chi^2 24 / 24), Abacus did not (0.2982 +- 0.0032, sigma_8 0.834, chi^2 168 / 24 at k <= 0.3). Real-box covariance matches the sims (sd ratio 0.88-1.10), so the mismatch is in the mean, with structure at low k. Abacus's own IC power on the stack's boxes against the forward's EH (`investigations/abacus_ic_power.py`, `results/abacus-camb-vs-ic.out`):
+
+| k | 0.025 | 0.047 | 0.071 | 0.096 | 0.121 | 0.146 | 0.171 | 0.196 | 0.271 | 0.346 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| IC / EH, rel. % | +0.87 | +1.76 | -0.25 | **-3.56** | -0.17 | -1.54 | -1.26 | +0.21 | +0.98 | +1.10 |
+| CAMB / EH, rel. % | +3.07 | +0.52 | -0.26 | **-3.52** | -0.12 | -1.30 | -1.16 | +0.18 | +0.82 | +1.10 |
+| error, % | 1.07 | 0.55 | 0.37 | 0.26 | 0.20 | 0.17 | 0.14 | 0.12 | 0.09 | 0.06 |
+
+**chi^2 of the IC power: EH 914, CAMB 24.4 / 15 on the stack; 42.6 / 38 in k_f shells on 594 other boxes.** CAMB (total matter, c000, the `JaxCosmo` env's install, ATLAS's usage; pip was blocked and not needed) gives sigma_8 0.80777 vs Abacus's 0.8079, and the IC amplitude through our no-radiation D reads **1.0164: the ODE's radiation prediction of 9.43 (1.0165), not a fit**. The sigma_8 excess of 9.43 is thus fully explained. **Every use of DiscoDJ's "Eisenstein-Hu" against Abacus or Quijote truth carries this: `omega_hmc_open`, `cosmo3`, the WF-CR spectrum. It is invisible on self-mocks, whose data share it.**
+
+**The fix (opt-in `C3P_CAMB`, `investigations/camb_vs_ic.py`):** ln P(k; omega_m, h) on a 13 x 9 table (table vs direct CAMB 5e-5 - 3e-4), A_s now CAMB's physical one (ln 10^10 A_s = 3.0364 at c000), calibration at IC amplitude 1.0165 (9.44's sensitivity run), 12,000 new sims (`cosmo3_pk_sat_camb`), emulator re-tested. An empirical correction tried first (spline to IC power on 594 outside boxes: chi^2 933 -> 107) was stopped once CAMB was available.
+
+**Results, coefficients free, k_max 0.2, N = 216 (27 Gpc^3), truth Omega_m 0.31522, sigma_8 0.8079, h 0.6736, omega_m 0.14303, ln A 3.0364:**
+
+| target, forward | Omega_m | sigma_8 | h | omega_m | ln 10^10 A_s | chi^2 / 16 | chi^2 at the true theta |
+|---|---|---|---|---|---|---|---|
+| self-mocks, CAMB | 0.3174 +- 0.0034 | 0.8010 +- 0.0112 | 0.6655 +- 0.0058 | 0.1406 +- 0.0023 | 3.049 +- 0.036 | 13 | 15 |
+| Abacus, CAMB | **0.3277 +- 0.0038** | 0.8407 +- 0.0125 | 0.6595 +- 0.0057 | **0.1425 +- 0.0022** | 3.129 +- 0.035 | 29 | 47 |
+| Abacus, EH | 0.3009 +- 0.0034 | 0.8397 +- 0.0122 | 0.6750 +- 0.0058 | 0.1371 +- 0.0021 | (EH's) | 54 | 104 |
+
+k_max 0.3, Abacus CAMB: Omega_m 0.3247 +- 0.0034, sigma_8 0.8363 +- 0.0058, h 0.6536 +- 0.0052, omega_m 0.1387 +- 0.0019, **chi^2 161 / 24** (EH 168), noise coefficient a 0.73, c_lap -4.5 against a prior of -2.0 +- 0.5. k_max 0.4: chi^2 307 / 30. Self-mocks at all three k_max: chi^2 ~dof, all five parameters within 1.4 sigma of the truth at N = 216.
+
+**Reading.** (1) **The pipeline is unbiased at 27 Gpc^3** on self-mocks. (2) **CAMB removes the low-k failure:** at k <= 0.2 chi^2 54 -> 29, omega_m goes from -2.8 to -0.2 sigma, and the residuals at the true theta at k > 0.05 are <= 0.9%. (3) **Above k ~ 0.2 the misfit is the galaxy model, not the spectrum:** chi^2 barely moves at k_max 0.3, and it is absorbed by unphysical a and c_lap: 7.43's HEFT limit. **Use k_max 0.2.** (4) **Remaining at k_max 0.2: Omega_m +0.012 (+3.3 sigma), sigma_8 +0.033 (+2.6 sigma), h -0.014 (-2.5 sigma), ln A +2.7 sigma; Delta chi^2 19 between truth and best fit.** Note the sign of Omega_m flipped with the spectrum: -0.014 EH, +0.012 CAMB. The errors have reached what the model can support, ~0.1% in P(k) per bin, so these are likely systematics, not established to have one cause. Candidates, untested: FoG held at values fit at true ICs (sigma_8 and bias through P2), the forward's own small-scale deficit (no-radiation D is exact here only in amplitude), the coefficient prior's centre. c_delta falls to 1.15 from 1.245 as sigma_8 rises: b sigma_8 is held. (5) Only `sat`; no self-consistent prior on FoG; coefficient prior centred on a calibration at the true cosmology. Corners: `figures/cosmo3_pk_stack216_{theta,phys}_k{0.2,0.3}.{png,pdf}` (`investigations/plot_cosmo3_stack_corner.py`).
+
+Single boxes on the CAMB forward (7 held-out, coefficients free, k_max 0.2): Omega_m mean 0.3155 +- 0.0081 [per-box sd 0.049], sigma_8 0.8509 +- 0.0099 [0.045], h 0.712 +- 0.016 [0.071], omega_m 0.1571 +- 0.0040 [0.020], ln A 2.995 +- 0.064 [0.25]; `results/cosmo3_pk_camb_<box>_free_k{0.2,0.3}.json`. Overlaid, pooled, on `figures/cosmo3_pk_stack216_small_{theta,phys}_k{0.2,0.3}.{png,pdf}`. From 1 to 216 boxes (sqrt(N) = 14.7) the widths shrink 13x in Omega_m, 12x in h (a single box's is prior-truncated), 9x in omega_m, 7x in ln A, but only **3.6x in sigma_8**: sigma_8 stops improving at ~0.012 because the amplitude is degenerate with the coefficients, and the physical prior (c_delta +- 0.2) then sets it. At k_max 0.3 it reaches 0.0058.
+
+### 9.49 (2026-10-31) Why the deposit biases the posterior: the quadrupole at the true ICs, and the FoG kernel fit to the wrong thing
+
+**Asked (user):** "use continuous 1 Gpc boxes from now on, not mixing different boxes disjointly. How can we improve the galaxy deposition here to match abacus better at these scales? Why is this biasing our posterior?" `investigations/abacus_trueic_modes.py` (true-IC channels + real-HOD field, 125 boxes, 8 min on 4 GPUs, `$PSCRATCH/hyppm_runs/abacus_trueic_modes/`), `cosmo3_deposit_tests.py`, `cosmo3_bias_budget.py`; `results/cosmo3-deposit-tests.out`, `cosmo3_deposit_tests.json`. At the true ICs the phases cancel and the field against the data is the deterministic error. Fit on 65 boxes (train + half the stack), scored on the other 60. Linear response of the 27 Gpc^3 CAMB posterior: Delta p = (J^T N C^-1 J + S^-1)^-1 J^T N C^-1 delta, p = (Omega_m, ln sigma_8, h, x, a).
+Continuous boxes: `AbacusSummit_highbase_c000_ph100` is periodic 1 Gpc/h at c000 with z = 0.2 halos (one realisation); the base boxes' octants are contiguous, not periodic.
+
+**The transfer P_cross / P_model at the true ICs is flat below k 0.2 and tilted in mu above it** (|mu| bins 0-0.2 ... 0.8-1):
+
+| k | 0-0.2 | 0.2-0.4 | 0.4-0.6 | 0.6-0.8 | 0.8-1 |
+|---|---|---|---|---|---|
+| 0.05-0.10 | 0.991 | 0.994 | 0.994 | 0.998 | 1.000 |
+| 0.10-0.20 | 1.005 | 1.006 | 1.002 | 1.001 | 1.001 |
+| 0.20-0.30 | 1.030 | 1.018 | 1.002 | 0.984 | 0.970 |
+| 0.30-0.40 | 1.051 | 1.027 | 0.993 | 0.959 | 0.943 |
+| 0.40-0.50 | 1.078 | 1.037 | 0.983 | 0.948 | 0.947 |
+
+The model has too much power along the line of sight and too little across it: the LOS kernel is too weak. The P2 error, (data - model) / P0, by k bands of 3 bins from k 0.02: +0.7, +1.2, **-2.1, -7.0, -10.7 %** (+- 0.2-0.4). It is the deterministic cross term (-3.3, -8.7, -12.1 %), not noise: the residual's own l = 2 is small, +1.2-1.7 %, with the OPPOSITE sign, so an anisotropic noise term makes it WORSE. P0: -2.0 +- 0.2 % at k < 0.07 (the data below the model), +0.1 to +0.6 % above.
+
+**Why the kernel is wrong: it was fit to phases.** (f_s, sigma_1) = (0.20, 10) came from the field regression at k <= 0.2, where the noise dominates and FoG barely matters (9.44: nearly flat over sigma_1 8-10). Fit to the multipoles at k <= 0.3 instead: **f_s 0.30, sigma_1 7, and f_s is then the HOD's true f_sat, 0.28**. REALISTIC_HALO_MODEL 7.51's "kernel shape is invisible at the field level" is a statement about the field; the multipoles see it.
+
+**Why it biases the posterior (k_max 0.2, 27 Gpc^3). Predicted shift from the true-IC error, with its error from 60 boxes, against the chain:**
+
+| | Omega_m | ln sigma_8 | h |
+|---|---|---|---|
+| the chain's actual shift (9.48) | +0.0125 | +0.040 | -0.014 |
+| predicted, baseline kernel | +0.0074 +- 0.0024 | +0.050 +- 0.008 | -0.002 +- 0.005 |
+| predicted, FoG refit to multipoles | +0.0010 +- 0.0024 | +0.028 +- 0.008 | +0.000 +- 0.005 |
+| predicted, baseline + anisotropic noise | +0.0059 +- 0.0024 | +0.068 +- 0.008 | -0.002 +- 0.005 |
+| predicted, g (1 + c k_par^2), c = -0.6 fit to multipoles | +0.0100 +- 0.0024 | +0.021 +- 0.008 | -0.003 +- 0.005 |
+
+**Mechanism:** FoG is HELD in the sampled model, so the likelihood cannot fix the P2 deficit where it lives. It must use what is free. sigma_8 sets the velocities and is only weakly pinned, being degenerate with the coefficients, so it takes the pull: the last P2 bin (k 0.195) gave +0.050 of ln sigma_8 in the first, 7-box estimate (`results/cosmo3-bias-budget-k0.2.out`). This accounts for sigma_8 and for ~60% of Omega_m; **h's -0.014 is NOT explained** (2.4 sigma from the prediction). The budget is linear about the truth, and the chain of 9.48 used the baseline kernel.
+**Costs of the refit, shown so nothing is hidden:** P0 at k > 0.25 goes from +0.4 to +2.7, +4.4 % with c_lap not re-tuned. The k_par^2 counterterm (a first coarse grid wrongly returned 0) helps sigma_8 but not Omega_m and leaves P2 at -5.8 % at k 0.35-0.4: the refit Gaussian mixture beats it. These are predicted shifts, not chains; a run with the refit kernel on the CAMB forward has not been done.
+
+### 9.50 (2026-10-31) The small-box family with the FoG kernel fit to the multipoles: goodness of fit restored, sigma_8 offset untouched
+
+**Asked (user):** "try this now on a family of smaller boxes, within node time." The 500 Mpc/h stacks of 9.48 (an explicit exception to the continuous-box rule), CAMB forward, coefficients free, real HOD, self-mock control; only the kernel and what follows from it change. `investigations/abacus_fog_multipole_cal.py` -> `results/abacus_heft_fixed_afog.json`: (f_s, sigma_1) at P0, P2 k <= 0.3, x by the field regression at k <= 0.2, on the train boxes + every other box of the first 120 of the stack. **f_s = 0.28, exactly the HOD's f_sat, sigma_1 7.5** (phase fit 0.20, 10); x (1.232, 0.472, -0.102, -1.93). 10,000 new sims (`cosmo3_pk_sat_fog`), emulator test as before. **~60 of the 216 stacked boxes helped set the two kernel numbers: not fully independent.**
+
+**The family, Abacus, k_max 0.3:**
+
+| boxes | Gpc^3 | chi^2 / 24, phase kernel | chi^2 / 24, multipole kernel | Omega_m, multipole | sigma_8, multipole |
+|---|---|---|---|---|---|
+| 8 | 1 | 22 | 22 | 0.286 +- 0.030 | 0.845 +- 0.021 |
+| 27 | 3.4 | 42 | 22 | 0.320 +- 0.009 | 0.823 +- 0.013 |
+| 64 | 8 | 74 | 23 | 0.314 +- 0.006 | 0.827 +- 0.010 |
+| 216 | 27 | **161** | **31** | 0.3222 +- 0.0034 | 0.8367 +- 0.0060 |
+
+**At 27 Gpc^3** (`results/cosmo3_pk_fog_final.json`; truth Omega_m 0.31522, sigma_8 0.8079, h 0.6736, omega_m 0.14303, ln A 3.0364; in brackets sigma from truth):
+
+| | k_max | Omega_m | sigma_8 | h | omega_m | ln 10^10 A_s | a | c_lap |
+|---|---|---|---|---|---|---|---|---|
+| Abacus, multipole | 0.2 | 0.3234 +- 0.0036 (+2.3) | 0.8325 +- 0.0119 (+2.1) | 0.6635 +- 0.0058 (-1.7) | 0.1424 +- 0.0022 (-0.3) | 3.108 +- 0.035 (+2.1) | 1.10 | -1.78 |
+| Abacus, phase | 0.2 | 0.3277 +- 0.0038 (+3.3) | 0.8407 +- 0.0126 (+2.6) | 0.6595 +- 0.0057 (-2.5) | 0.1425 +- 0.0022 (-0.2) | 3.129 +- 0.035 (+2.7) | 1.02 | -2.36 |
+| self-mocks | 0.2 | 0.3180 +- 0.0035 (+0.8) | 0.8079 +- 0.0111 (0.0) | 0.6669 +- 0.0056 (-1.2) | 0.1415 +- 0.0023 (-0.7) | 3.055 +- 0.033 (+0.6) | 1.00 | -2.06 |
+| Abacus, multipole | 0.3 | 0.3222 +- 0.0034 (+2.0) | **0.8367 +- 0.0060 (+4.8)** | 0.6625 +- 0.0053 (-2.1) | 0.1414 +- 0.0019 (-0.9) | 3.130 +- 0.024 (+4.0) | 1.07 | -2.26 |
+| Abacus, phase | 0.3 | 0.3247 +- 0.0034 (+2.8) | 0.8363 +- 0.0059 (+4.9) | 0.6536 +- 0.0052 (-3.9) | 0.1387 +- 0.0019 (-2.2) | 3.165 +- 0.024 (+5.3) | 0.73 | -4.51 |
+| self-mocks | 0.3 | 0.3173 +- 0.0031 (+0.7) | 0.8049 +- 0.0063 (-0.5) | 0.6695 +- 0.0051 (-0.8) | 0.1422 +- 0.0020 (-0.4) | 3.038 +- 0.025 (+0.1) | 0.99 | -2.28 |
+
+Single boxes (7, k_max 0.3): Omega_m 0.3000 +- 0.0075 [per-box sd 0.044], sigma_8 0.8289 +- 0.0057 [0.029]. Chi^2 at the true theta at k_max 0.3: 244 -> 62.5.
+**A trap in this run:** in 5 of the stacks one chain (start h 0.80) settled at Omega_m 0.234, h 0.849 against the prior's edge, R-hat 13, and the JSONs report the mixed posterior: stackA216 k 0.2, stackM216 k 0.2 and 0.3, stackM8 k 0.2 and 0.3. It is ~110 in ln P below the main solution (chi^2 ~250 vs ~25; `results/cosmo3-pkfog-modes.out`), the emulator is good there, a local optimum. Dropped by that criterion, not by truth. The numbers above have it removed.
+
+**Reading.** (1) **The kernel is the misfit at k 0.2-0.3:** chi^2 161 -> 31 / 24, a 1.07 and c_lap -2.26 are physical again, so **HEFT is now usable to k_max 0.3 on this sample, against 7.43's limit** (chi^2 at k_max 0.4 not rerun). (2) **The linear prediction of 9.49 was right for sigma_8 at k_max 0.2 (+0.028 predicted, +0.030 found) and WRONG for Omega_m (+0.001 predicted, +0.008 found, 2.6 sigma of its error).** h moves 0.004 only. (3) **The cosmological offsets are reduced, not removed:** Omega_m +0.007-0.008 (2.0-2.3 sigma), h -0.010 to -0.011, and **sigma_8 +0.03, unchanged by the kernel: the largest remaining, +4.8 sigma at k_max 0.3**, with c_delta low to compensate (1.14 vs 1.23). The self-mocks have none of it, so it is a difference between the forward + tracer and Abacus, not a method bias. Delta chi^2 between the truth and the best fit is still 33 at k_max 0.3 (10.5 at 0.2).
+**Not established:** why sigma_8. It is driven by P2 (9.49), so a velocity amplitude deficit of the 1x-mesh forward against Abacus is the first thing to test (a free velocity scale on vfac, or the forward's velocity spectrum at the true ICs), then the forward's known P deficit at k 0.1-0.5 (CLAUDE.md); untested. Still only the `sat` HOD. Figures `figures/cosmo3_pk_fog_{phys,theta}_k{0.2,0.3}.{png,pdf}` (`investigations/plot_cosmo3_fog_corner.py`).
+
+### 9.51 (2026-10-31) The FoG kernel by sampling and conditioned on delta_L, marginalised in P(k): the data prefer it, and the sigma_8 tension falls from 4.8 to about 2 sigma
+
+**Asked (user):** "See the recent work on the FoG kernel as a conditional extension of the LPT basis ... when doing P(k)-only inference, should we be collapsing the FoG kernels by sampling galaxies from them?", then "run 1 and 2 now on this node". Node jupyter 60632823. Sampling: `investigations/fog_sampled.py`, u_i = sigma_i z_i, sigma_i = min(sigma_p exp(beta (p_L - 1.5)), 15), p_L = delta_L at z 0.2, R = 3 Mpc/h (7.53), a Bernoulli f_s of particles displaced; ONE displacement per particle shared by all channels, so P_l(c) stays an exact quadratic form. Forward-only: no gradient. Discrete galaxy draws are deliberately not used (Poisson noise where the residual is 0.65 of Poisson, nonlinear in c, signed weights).
+
+**Step 1, true ICs (`abacus_fog_scan.py`, `fog_kernel_eval.py`, `results/fog-kernel-{select,score}.out`, `fog-sampled-gate.out`).** Gate: f_s = 0 reproduces the deposited channels to 1e-14; mean transfer of the sampled mixture = K to 0.05%. **Trap: errors in the variables.** One displacement draw is 12% noise on the Laplacian channel at k 0.1-0.3, which attenuates a regressed c_lap (-1.93 -> -1.12). Subtract the noise covariance from the normal equations, measured from two draws. Then sampled = convolved: objective 31.26 vs 31.25. (My first explanation, a double-counted self term, was wrong.) The self term is 0.5% of P_shot at k 0.35. 175 kernels on 30 fit boxes, 3 + the convolved control on 60 held-out:
+
+| kernel | T(mu), k 0.3-0.4, \|mu\| 0-0.2 ... 0.8-1 | r, k 0.3-0.4 | P0 / P2 error at k 0.35 |
+|---|---|---|---|
+| mixture, convolved (0.28, 7.5) | 1.056 1.025 1.007 1.013 1.029 | 0.8426 | +3.8 / -3.2 % |
+| beta 1.75, sigma_p 2, f_s 1 | 1.045 1.049 1.036 1.034 1.061 | **0.8536** | +5.9 / -2.1 % |
+| beta 1, sigma_p 3, f_s 0.8 | 1.050 1.029 1.019 1.044 1.107 | 0.8501 | +5.9 / +1.8 % |
+
+7.53's r gain holds out of sample and the anisotropy flattens, but a held-coefficient objective ranks these below the mixture because of an isotropic P0 tilt the free coefficients absorb. **Do not rank kernels with coefficients held.**
+
+**Step 2, FoG free (`cosmo3_pk.py`, `C3P_FOG6=1`, `results/cosmo3_pk_fog6_table.txt`):** one sim per phi = (Omega_m, ln sigma_8, h, ln sigma_p, beta, f_s), box sigma_p 1.5-9, beta 0-2.2, f_s 0.2-1, 28,000 sims, CAMB, 210-term emulator; coefficients + noise free, 11 sampled parameters. 8 Gpc^3 and below as before; 27 Gpc^3, truth 0.3152, 0.8079, 0.6736, 0.1430. **The two Abacus FoG-free rows below mix two chain populations and their sigma_8 errors are NOT usable; see the correction after the emulator-free table:**
+
+| | k_max | Omega_m | sigma_8 | h | omega_m | sigma_p | beta | f_s | chi^2 |
+|---|---|---|---|---|---|---|---|---|---|
+| Abacus, FoG free | 0.2 | 0.3232 +- 0.0041 (+1.9) | 0.841 +- 0.037 (+0.9) | 0.6606 +- 0.0066 (-2.0) | 0.1410 +- 0.0026 (-0.8) | 3.3 +- 1.3 | 1.36 +- 0.61 | 0.59 +- 0.10 | 9 / 16 |
+| Abacus, FoG free | 0.3 | 0.3210 +- 0.0038 (+1.5) | 0.818 +- 0.037 (+0.3) | 0.6616 +- 0.0060 (-2.0) | 0.1405 +- 0.0022 (-1.1) | 4.2 +- 1.2 | 0.85 +- 0.47 | 0.60 +- 0.12 | 25 / 24 |
+| Abacus, FoG held (9.50) | 0.3 | 0.3222 +- 0.0034 | 0.8367 +- 0.0060 (+4.8) | 0.6625 +- 0.0053 | 0.1414 +- 0.0019 | | | | 31 / 24 |
+| self-mocks, FoG free | 0.2 | 0.3179 +- 0.0037 (+0.7) | 0.800 +- 0.021 (-0.4) | 0.6627 +- 0.0060 (-1.8) | 0.1396 +- 0.0024 (-1.4) | 3.9 +- 0.8 | 0.99 +- 0.32 | 0.66 +- 0.10 | 17 / 16 |
+| self-mocks, FoG free | 0.3 | 0.3180 +- 0.0034 (+0.8) | 0.802 +- 0.019 (-0.3) | 0.6659 +- 0.0057 (-1.4) | 0.1410 +- 0.0020 (-1.0) | 4.0 +- 0.5 | 1.08 +- 0.10 | 0.62 +- 0.09 | 26 / 24 |
+
+**The mocks recover beta 1.08 +- 0.10 where the truth is 0. That is an emulator failure at the design box's corner, plus a real degeneracy, so the kernel posteriors above must NOT be read as measurements.** Near (beta < 0.25, f_s < 0.45, sigma_p > 5) the emulator errs 0.15-0.3% in P0 and 0.2-0.5% in P2 / P0 (`results/cosmo3-fog6-kernelcheck.out`), negligible per box but ~2-3 sigma per bin at 27 Gpc^3: it gave the mocks chi^2 93 / 24 at their own truth. Near beta ~ 1 it is good to <= 0.1%. The global held-out test did not see this.
+
+**The emulator-free answer (864 fresh sims per kernel at the TRUE theta, seeds disjoint from the mocks; (x, a) profiled; covariance x 1.25; `cosmo3_fog6_kdirect_eval.py`, `results/cosmo3-fog6-kdirect.out`), chi^2:**
+
+| target, k_max (dof) | mixture | beta 0.5, sp 5, fs 0.5 | beta 1, sp 4, fs 0.62 | beta 1.36, sp 3.3, fs 0.59 | beta 1.75, sp 2, fs 0.98 |
+|---|---|---|---|---|---|
+| self-mocks (truth = mixture), 0.2 (16) | **5.0** | 10.5 | 5.9 | 9.8 | 17.5 |
+| self-mocks, 0.3 (24) | **12.3** | 56.7 | 14.9 | 51.5 | 43.8 |
+| self-mocks, 0.4 (30) | **17.7** | 140.9 | 76.7 | 204.0 | 142.0 |
+| Abacus, 0.2 (16) | 22.2 | 35.1 | **17.4** | 22.1 | 21.8 |
+| Abacus, 0.3 (24) | 49.6 | 71.4 | **26.2** | 83.2 | 72.1 |
+| Abacus, 0.4 (30) | 177.4 | 92.9 | **72.1** | 237.5 | 298.6 |
+
+**Correction: the Abacus sigma_8 posterior of that table is two modes that never mix.** Chain 0 sat at sigma_8 0.76 (beta 0.07, f_s 0.44, sigma_p 6.1, c_delta 1.34, a 1.19), the others at 0.84 (beta 1.13, f_s 0.65, sigma_p 3.4, c_delta 1.13, a 1.10); weights reflect the starts, truth lies in the dip, and "+- 0.037, +0.3 sigma" described neither. Found by looking at the corner, not from R-hat (1.08). Emulator-free, same protocol (`results/cosmo3-fog6-kdirect-modes.out`), chi^2 / 24 at k_max 0.3 (0.2: / 16; 0.4: / 30):
+
+| point | theta | kernel (sp, beta, fs) | Abacus 0.2 | **Abacus 0.3** | Abacus 0.4 | mocks 0.3 |
+|---|---|---|---|---|---|---|
+| main mode | Om 0.3216, s8 0.839, h 0.6626 | 3.44, 1.13, 0.65 | 17.1 | **23.0** | 62.9 | 23.9 |
+| same kernel, Om and h at truth | Om 0.3152, s8 0.839, h 0.6736 | 3.44, 1.13, 0.65 | 17.0 | **22.9** | 66.7 | 17.4 |
+| low mode | Om 0.3189, s8 0.760, h 0.6596 | 6.06, 0.07, 0.44 | 32.2 | **41.8** | 115.9 | 75.3 |
+| truth | truth | 4, 1, 0.62 | 17.4 | **26.2** | 72.1 | 14.9 |
+| truth, main mode's kernel | truth | 3.44, 1.13, 0.65 | 22.1 | **60.3** | 144.5 | 38.3 |
+| truth, best mixture | truth | 7.5, 0, 0.28 | 22.2 | **49.6** | 177.4 | **12.3** |
+
+Main mode only (chains 1-3, sigma_8 > 0.80; `results/cosmo3_pk_fog6_mainmode.json`), k_max 0.3: Omega_m 0.3217 +- 0.0036 (+1.8 sigma), sigma_8 0.8384 +- 0.0142 (+2.2), h 0.6623 +- 0.0062 (-1.8), omega_m 0.1411 +- 0.0021 (-0.9), sigma_p 3.5 +- 0.5, beta 1.12 +- 0.11, f_s 0.65 +- 0.08, c_delta 1.13, a 1.10. k_max 0.2: 0.3232 +- 0.0043 (+1.9), 0.858 +- 0.019 (+2.7), 0.6620 +- 0.0065 (-1.8), 0.1416 +- 0.0025 (-0.6), beta 1.64 +- 0.26. Self-mocks (unimodal, FoG free) k_max 0.3: 0.3180 +- 0.0034 (+0.8), 0.802 +- 0.019 (-0.3), 0.6659 +- 0.0057 (-1.4), 0.1410 +- 0.0020 (-1.0). The low mode is dropped by the chi^2 test below, on the data's fit, not by distance from the truth.
+
+**Reading.** (1) **Abacus prefers the density-conditioned kernel over the best mixture with no emulator: at the truth Delta chi^2 = 23 at k_max 0.3, 105 at 0.4. The control picks its own true mixture by the same statistic.** At k_max <= 0.3 (beta 1, sp 4, fs 0.62) is nearly degenerate with the mixture on the mocks (12.3 vs 14.9), so the preference is due to the size of the Abacus error, and at k_max 0.2 the data barely choose. (2) **The low mode is spurious:** Delta chi^2 19 on Abacus, 60 on mocks, at beta ~ 0 where the emulator is biased. (3) **sigma_8's tension falls from 4.8 to about 2 sigma, it does not vanish:** main mode 0.839 +- 0.014 (+2.2 sigma); the truth with a matched kernel is Delta chi^2 3.3 worse than the main mode (the kernel grid is not optimised, so that is an upper bound). The +- 0.006 of 9.50 was the assumed FoG, as the own-mean width of 9.43 was the assumed mean. (4) **sigma_8 and the kernel are strongly degenerate, by construction:** at fixed theta moving (sp, beta, fs) from (4, 1, 0.62) to (3.44, 1.13, 0.65) costs Delta chi^2 34, and raising sigma_8 to 0.839 pays it back, since the width depends on D delta_L. This is the risk named before the run: a kernel calibrated at one cosmology carries sigma_8 information of its own. c_delta (1.13 vs 1.20) keeps b sigma_8 fixed. (5) **Omega_m's and h's offsets are not detected:** moving them to the truth at sigma_8 0.839 changes chi^2 by -0.1. (6) The velocity-deficit hypothesis of 9.50 is not needed for a fit, not excluded. (7) Above k 0.3 the fit still fails: 63-72 / 30.
+**Caveats.** Only `sat`; the kernel family is on a coarse grid for the direct test, not optimised; the coefficient prior centred on a calibration at the true cosmology; Abacus is not fit jointly for kernel and theta in the direct test; the emulator near beta 0 is not good enough for 27 Gpc^3, and the Abacus posterior is trusted because it sits near beta ~ 1, where it is. Disjoint boxes, by the user's request for this step; h and omega_m on 1 Gpc^3 have not been tried; field-level use not attempted, and its risks are listed in the discussion: width depending on phases, reach > buffer, a kernel-set sigma_8 constraint. Figures `figures/cosmo3_pk_fog6_{phys,kernel}_k0.3.{png,pdf}` (`investigations/plot_cosmo3_fog6_corner.py`).
+
+
+### 9.52 (2026-11-01) A physical prior on the bias and kernel terms, calibrated on real HOD mocks from a wide cosmological prior
+
+User: "marginalizing over a physical prior on bias terms and kernel terms, calibrated on mocks from a wide cosmological prior". Measured on one node in one night; only the P(k) likelihood of 9.47-9.51 (`investigations/cosmo3_pk.py`), not the field.
+
+**Result, k_max 0.3, corrected emulator, truth Omega_m 0.3152, sigma_8 0.8079, h 0.6736.** Every target was left out of the calibration; none of it was tuned on them.
+
+| target | volume | Omega_m | sigma_8 | h | chi^2 / 20 |
+|---|---|---|---|---|---|
+| c000, 4 phases | 32 Gpc^3 | 0.3128 +- 0.0040 (-0.6) | 0.818 +- 0.014 (+0.7) | 0.667 +- 0.007 (-0.9) | 19.3 |
+| c000 ph0 | 8 | 0.3128 +- 0.0066 (-0.4) | 0.824 +- 0.019 (+0.8) | 0.673 +- 0.013 (0.0) | 10.4 |
+| c000 ph1 | 8 | 0.3106 +- 0.0068 (-0.7) | 0.832 +- 0.022 (+1.1) | 0.677 +- 0.011 (+0.3) | 18.9 |
+| c000 ph2 | 8 | 0.3087 +- 0.0062 (-1.0) | 0.807 +- 0.018 (0.0) | 0.675 +- 0.012 (+0.1) | 11.0 |
+| c000 ph3 | 8 | 0.3166 +- 0.0057 (+0.2) | 0.810 +- 0.015 (+0.1) | 0.654 +- 0.011 (-1.8) | 8.1 |
+| highbase c000 ph100, one continuous periodic box | 1 | 0.2968 +- 0.0127 (-1.4) | 0.826 +- 0.033 (+0.5) | 0.693 +- 0.026 (+0.7) | 13.7 |
+| c004 (true sigma_8 0.7500) | 8 | 0.3135 +- 0.0069 (-0.2) | 0.768 +- 0.016 (+1.1) | 0.677 +- 0.011 (+0.3) | 9.5 |
+| c113 (true 0.7921) | 8 | 0.3138 +- 0.0076 (-0.2) | 0.823 +- 0.020 (+1.5) | 0.687 +- 0.012 (+1.1) | 5.5 |
+| c112 (true 0.8241) | 8 | 0.3159 +- 0.0075 (+0.1) | 0.854 +- 0.019 (+1.6) | 0.681 +- 0.014 (+0.5) | 10.5 |
+
+The bimodality of 9.51 is gone and chi^2 is good everywhere; sigma_8 tracks the three off-c000 amplitudes but all three read about +0.02-0.03 high, on one shared phase (ph000, whose c000 box also reads +0.016). omega_m on the four phases: 0.1392 +- 0.0031 (-1.2 sigma); ln A_s 3.106 +- 0.029 (+2.4 sigma, derived, and the control mocks read -0.6 sigma on it, so this is the largest remaining pull). Figure `figures/cosmo_prior_corner_d3_k0.3.{png,pdf}`; JSON `results/cosmo3_pk_fog6_d3_*_free_k*.json`.
+
+**k_max 0.2 reads differently, and that is not closed.** c000 4 phases: Omega_m 0.3126 +- 0.0039 (-0.7), sigma_8 0.785 +- 0.017 (-1.3), h 0.659 +- 0.007 (-2.1), omega_m 0.1356 +- 0.0028 (-2.6). Every target is low in sigma_8 (c004 0.737, c113 0.773, c112 0.794, the 1 Gpc/h box 0.786, -0.9 to -1.7 sigma), by contrast with the +1 to +1.6 at k_max 0.3, and the closure below says this cut's posterior should be HIGH by 0.67 sigma, so the real discrepancy with truth is about 2 sigma. The prior's own `a` also moves with the cut: 1.15 at k_max 0.3, 0.82 at 0.2. The model is doing something k-dependent that the coefficient family absorbs. Do not average the two cuts.
+
+**Design.**
+* Calibration: 27 AbacusSummit base cosmologies at z = 0.2 (`cosmo_prior_box.py`), 2 Gpc/h, Omega_m 0.256-0.390, sigma_8 0.707-0.905, h 0.632-0.733, also varying n_s, omega_b, N_ur. Each has a real particle-satellite HOD at n_bar = 3e-4 with its own RSD factor and P0, P2. c000 is left out, so 26 enter the prior; c004, c112, c113 are never in it.
+* Per-cosmology sims (`cosmo_prior_sims.py`, 1000 each, its header CLASS spectrum times the cb -> total-matter ratio, random sampled kernels) and a fit of (ln sigma_p, beta, f_s, c_delta, c_d2, c_s2, c_lap, a) at that cosmology's known theta (`cosmo_prior_fit.py`, k >= 0.06).
+* Prior (`cosmo_prior.py`): eta | phi ~ N(mean + B (phi - phi0), Sigma), linear in phi = (Omega_m, ln sigma_8, h), Sigma the scatter of the fits about that plane, so fit noise is in it (conservative). At k_max 0.3 at c000: ln sigma_p 1.403, beta 0.892, f_s 0.656, c_delta 1.193, c_d2 0.525, c_s2 0.031, c_lap -2.13, a 1.152; scatter 0.125, 0.153, 0.094, 0.028, 0.091, 0.438, 2.54, 0.100. The tight one is c_delta, slope -1.53 in ln sigma_8: it is what ties the amplitude down.
+* **Leave-out:** the plane predicts the left-out c000 fit with pulls <= 1.2 sigma (k_max 0.3) and <= 0.4 sigma (0.2).
+
+**The closure test caught what the first results hid.** 48 mocks (24 at k_max 0.2) with phi uniform in a box inside the emulator's and eta drawn from the frozen prior at that phi, 64 sims each (`cosmo3_pk.py sbc`, `cosmo_prior_sbc.py`, `.sh`). With the 28000-sim emulator of 9.51 the truth sat below the Omega_m posterior by 0.47 sigma, above sigma_8 by 0.38 and h by 0.43; c_lap and a piled up at the top rank (rms z 3.1 and 2.1). The emulator's chi^2 AT each mock's truth, needing no chain, was 24.5 +- 1.0 / 20. That looks harmless at N_eff 64 but scales with volume, so at N_eff 256 it would be about 20 extra units; c000's h 0.656 +- 0.006 (-2.9 sigma) and omega_m 0.1357 +- 0.0032 (-2.3) with the uncorrected emulator were largely this (now -0.9 and -1.2). It also flatters: uncorrected, c004 read 0.747 +- 0.016 against 0.750, and the correction moved it to 0.768, so that agreement was partly errors cancelling.
+
+**Fix.** 6636 new sims concentrated where the prior lives (`cosmo3_pk.py local`, box Omega_m 0.26-0.38, sigma_8 0.70-0.92, h 0.61-0.74, ln sigma_p 1.0-1.85, beta 0.35-1.55, f_s 0.35-1.0), fitting a degree-3 additive correction to the channels and channel means (`cosmo_prior_emufix.py`; those terms are the first coefficients of the degree-4 features, so nothing downstream changes). Largest channel residual before it: 12 sigma. On the 48 closure mocks, which the fit never saw: chi^2 at truth 24.5 -> 20.8 (degree 2) -> 19.4 +- 0.8 (degree 3). `C3P_EMU` selects it. Any new use needs the same check; the local box is only valid where chains stay inside it (edge fraction <= 0.001 here is measured against the emulator's box, not the local one).
+
+**Closure with the corrected emulator** (`results/cosmo_prior_sbc_sbcd3_k{0.3,0.2}.json`; z = (truth - mean) / sd):
+
+| | Omega_m | sigma_8 | h | c_lap | a |
+|---|---|---|---|---|---|
+| k_max 0.3 (48), mean z +- 0.14 | -0.35 | +0.15 | +0.28 | +0.41 | +0.26 |
+| k_max 0.3, rms z | 1.17 | 1.10 | 1.36 | 1.54 | 1.40 |
+| k_max 0.2 (24), mean z +- 0.20 | -0.54 | -0.67 | +0.19 | +0.29 | +0.10 |
+| k_max 0.2, rms z | 0.97 | 1.23 | 0.93 | 1.04 | 0.94 |
+
+Better but NOT clean: Omega_m reads high by 0.35-0.54 sigma at both cuts (2.5 and 2.7 sigma significance), and at k_max 0.3 the widths on h are about 1.3x too small, with c_lap and a's top rank still piled (25 and 23 of 48). Multiply the k_max 0.3 errors by ~1.2-1.4 before quoting them. One mock in 48 had R-hat(Omega_m) 1.62 at 16000 steps. Thirteen control mocks at the c000 truth with fixed coefficients (the earlier form): Omega_m 0.3155, sigma_8 0.8034, h 0.6766, all within 0.4 sigma on mean z, rms z 0.82-0.86. At k_max 0.2 those mocks read sigma_8 0.7745, but their coefficients are the k_max 0.3 prior mean (a = 1.18, against 0.82 +- ~0.1 at this cut), so they are inconsistent with that prior and are not evidence of a pipeline bias; the closure mocks are the valid test.
+
+**Caveats.**
+* The HOD recipe is one fixed form across all cosmologies, on the `sat` sample only. So the prior is conditional on the form; a real galaxy sample with a different HOD is not tested and this is where the method would be expected to fail. A next step should vary the HOD in the calibration.
+* The emulator holds c000's n_s and omega_b, so targets are limited to c000, c004, c112, c113, all at nearly the same Omega_m (0.3152) and h: the blind tests test sigma_8 only. Omega_m and h off c000 are not tested.
+* Closure mocks come from our own forward: they test the sampler and emulator, not model adequacy. Adequacy rests on the chi^2 and the truth comparisons above.
+* The 2 Gpc/h and 1 Gpc/h targets use the 500 Mpc/h sims' covariance scaled by volume (N_eff), bins >= 0.06; no modes below that k_f in the model and no super-sample covariance. The 1 Gpc/h box is the continuous form the user asked for, at N_eff 8, but it is a single realisation (one 1.4 sigma Omega_m pull means little).
+* Chains: 30000 steps; c000-4 R-hat(Omega_m) 1.097, chain means 0.3103-0.3142, about 1 sigma of spread. Node time ran out before a longer rerun.
+* Prior mean and width at N = 26 are themselves uncertain, and the plane is linear in phi. Not used: field-level chains, which still use EH (9.48).
+
+**Traps.** (1) Running `cosmo_prior_box.py` with GPU sims killed six boxes silently (177 GB host each; check the count of outputs, not the log). (2) R-hat alone hid non-mixing modes earlier; inspect chain means. (3) A control mock with the wrong coefficients for its k cut produced a -2 sigma "bias" that was the mock's own inconsistency.
+
+
+### 9.53 (2026-11-01) Widening the calibrated prior: k^2 noise term + model-error covariance; closure now clean at k_max 0.3; three traps
+
+User: "how can we widen the posterior along these uncertain directions", then "run 1 and 2": (1) closure from emulator-generated mocks, longer chains, prior-scaling sensitivity; (2) model-error covariance and a k^2 noise term. P(k) likelihood only. Not run, by user choice: 8-D emulator, varied-HOD calibration, leave-one-cosmology-out, so the HOD and n_s / omega_b caveats of 9.52 stand.
+
+**Result, k_max 0.3: the 9-parameter prior + model-error covariance on the corrected emulator (`k2mf`, 30000 steps, prior-drawn starts).** Truth Omega_m 0.3152, h 0.6736; sigma_8 per target.
+
+| target | volume | Omega_m | sigma_8 | h | chi^2 / 20 |
+|---|---|---|---|---|---|
+| highbase c000 ph100, one continuous periodic box | 1 Gpc^3 | 0.2989 +- 0.0112 (-1.5) | 0.796 +- 0.027 (-0.4) | 0.676 +- 0.018 (+0.1) | 19.4 |
+| c000 ph0 | 8 | 0.3134 +- 0.0062 (-0.3) | 0.792 +- 0.021 (-0.8) | 0.667 +- 0.010 (-0.7) | 9.4 |
+| c000 ph1 | 8 | 0.3104 +- 0.0058 (-0.8) | 0.784 +- 0.021 (-1.1) | 0.665 +- 0.009 (-1.0) | 22.4 |
+| c000 ph2 | 8 | 0.3119 +- 0.0060 (-0.5) | 0.805 +- 0.029 (-0.1) | 0.679 +- 0.011 (+0.4) | 14.0 |
+| c000 ph3 | 8 | 0.3170 +- 0.0065 (+0.3) | 0.792 +- 0.024 (-0.7) | 0.660 +- 0.011 (-1.2) | 10.2 |
+| c004 (true sigma_8 0.7500) | 8 | 0.3135 +- 0.0067 (-0.3) | 0.757 +- 0.019 (+0.4) | 0.679 +- 0.010 (+0.6) | 5.4 |
+| c113 (true 0.7921) | 8 | 0.3110 +- 0.0063 (-0.7) | 0.796 +- 0.024 (+0.2) | 0.679 +- 0.011 (+0.5) | 6.0 |
+| c112 (true 0.8241) | 8 | 0.3135 +- 0.0067 (-0.3) | 0.820 +- 0.023 (-0.2) | 0.672 +- 0.011 (-0.1) | 7.6 |
+
+The k^2 term removes the +1.1 to +1.6 sigma high sigma_8 of 9.52 on c004, c113, c112. Three amplitudes now track at <= 0.4 sigma. The four c000 phases average Omega_m 0.3132, sigma_8 0.793, h 0.668, against mean posterior sd 0.0061, 0.024, 0.010 and scatter 0.0028, 0.008, 0.008: a -0.6 sigma low sigma_8 in common (they share a cosmology, so not four independent checks of the mean offset's cause). Figures `figures/cosmo_prior_overlay_{hb1g,c000p0}_k0.3.{png,pdf}` (8-parameter vs this form, same data; `plot_cosmo_prior_overlay.py`) and `figures/cosmo_prior_corner_k2mf_k0.3.{png,pdf}`; JSON `results/cosmo3_pk_fog6_k2mf_*`.
+
+"Widened" is not uniform: sigma_8 on the 8 Gpc^3 boxes goes 0.015-0.022 -> 0.019-0.029 while h and Omega_m stay about the same, but on the 1 Gpc/h box sigma_8 goes 0.033 -> 0.027 and Omega_m 0.0127 -> 0.0112. That is real: with the k^2 term the fits at known cosmology scatter less in c_delta (0.028 -> 0.021), so that part of the prior tightened. It is justified by closure, not by being wider.
+
+**Closure, final form (`clk2f`, `results/cosmo_prior_sbc_clk2f_k{0.3,0.2}.json`), truth and eta drawn from the frozen 9-parameter prior, 48 and 24 mocks of 64 sims each, no model-error term in mocks or likelihood; z = (truth - mean) / sd:**
+
+| | Omega_m | sigma_8 | h | a | e | beta |
+|---|---|---|---|---|---|---|
+| k_max 0.3, mean z +- 0.14 | +0.07 | -0.28 | -0.01 | -0.14 | +0.03 | +0.11 |
+| k_max 0.3, rms z | 0.88 | 1.02 | 0.79 | 0.98 | 1.04 | 1.08 |
+| k_max 0.2, mean z +- 0.20 | -0.29 | -0.66 | +0.25 | +0.27 | -0.04 | -0.04 |
+| k_max 0.2, rms z | 0.97 | 0.98 | 0.94 | 1.05 | 1.09 | 1.05 |
+
+At k_max 0.3 this is the first form that passes: the 0.35-0.5 sigma Omega_m bias of 9.52 is gone and no error inflation is needed. Median R-hat 1.010, max 1.256 (one mock). c_delta still +0.35 and sigma_8 -0.28 at about 2 sigma, so a small high read of sigma_8 may remain; k_max 0.2 reads high by 0.66 sigma (3 sigma significance).
+
+**Prior sensitivity on the 8-parameter form (`s2`, `s4`, prior covariance x2, x4; `results/cosmo3_pk_fog6_s{2,4}_*`).** Width at x1 / x2 / x4, 4-box stack, k_max 0.3: sigma_8 0.014 / 0.018 / 0.024; Omega_m 0.0040 / 0.0042 / 0.0047; h 0.007 / 0.008 / 0.008. c004: sigma_8 0.016 / 0.020 / 0.022. So **sigma_8 is substantially set by the prior (through c_delta) and Omega_m and h by the data.** This is the number to keep in mind for the fixed-HOD caveat: a prior from a different HOD form moves sigma_8 first. At k_max 0.2, loosening moves every target toward its truth (c000 stack -1.4 -> -0.6 sigma, c004 -1.0 -> +0.2, c113 -1.0 -> +0.1, c112 -1.7 -> -0.6), chi^2 8.7 -> 2.2 on the stack: the k_max 0.2 prior is in tension with the data. At k_max 0.3 loosening does little.
+
+**k_max 0.2 stays broken.** k2f: c000 stack 0.771 +- 0.014 (-2.6), h 0.658 +- 0.006 (-2.8); c004 -0.7, c113 -1.0, c112 -1.4; and closure says this cut should read HIGH, so the gap to truth is about 3 sigma. `a` is 0.31-0.40 against 0.68-0.79 at k_max 0.3, so the k^2 term does not reconcile the cuts. **Use k_max 0.3 for quoted numbers, not 0.2,** and note that a subset of the data doing worse is not understood: the prior is calibrated per cut, and the 0.2 one's tight amplitude terms are what the data disagree with.
+
+**Model-error covariance (`cosmo_prior_moderr.py`, `results/cosmo_prior_moderr_k*.json`).** M from best-fit residuals of the 26 boxes at their true cosmologies, minus the projected noise, keeping eigenmodes above 2 bootstrap sd; added to C / N_eff so it does not shrink with volume. k_max 0.3: one mode, eigenvalue 2.2 +- 0.55 in units of the data variance at N_eff 64, about 1.5 sigma, largest in P2 near k 0.12 (mean residual +0.93 +- 0.11 sigma; also at k 0.27), likely bin geometry between the 500 Mpc/h sims and the 2 Gpc/h boxes (untested). k_max 0.2: zero modes. Effect: negligible on one box, 8.8 extra chi^2 units at N_eff 256. **Probably an underestimate:** chi^2 at the best fit reads 5.9 where ~11 are expected, so the noise subtracted is too large by up to 2, and other eigenvalues read negative. Same hint in the likelihood's covariance (phase scatter ~half the posterior sd above); not chased.
+
+**The 4-box stack converges with 60000 steps and fails: Omega_m 0.3130 +- 0.0038 (-0.6), sigma_8 0.771 +- 0.018 (-2.1), h 0.658 +- 0.006 (-2.5), omega_m 0.1357 +- 0.0030 (-2.4), chi^2 17.5 / 20.** Prior-drawn starts (`k2mgp`) and starts on the boxes' posterior (`k2mgw`) agree to 0.0001 in Omega_m and 0.001 in sigma_8, R-hat 1.005, stationary across chain thirds. Its sigma_8 is below every one of its four boxes (0.784-0.805, mean 0.793), so the likely reading is that a single box is held near truth by the prior and more volume lets a data preference for low sigma_8 and h show; closure was only run at N_eff 64, so emulator or covariance error at N_eff 256 is not excluded, and M is probably low (above). **Treat the 9.53 errors as untested above 8 Gpc^3.** No model-error stack was run to 60000 steps (`k2fw`, 30000 steps, 0.800 +- 0.024, chain means 0.792-0.812, not stationary), so the effect of M itself is not established. Shorter runs, superseded, 30000 steps: prior-drawn starts (`k2mf`) sigma_8 0.781 +- 0.026, R-hat 1.19, chain means 0.774, 0.778, 0.771, 0.800; started on the boxes' own posterior (`k2mfw`) 0.773 +- 0.016, h 0.659 +- 0.006 (-2.5 sigma), R-hat 1.001 but acceptance 0.06, so that R-hat is chains not moving; no model error, `k2fw` 0.800 +- 0.024, chain means 0.795-0.812. 
+
+**k^2 term.** P0 += a^2 e (k / 0.2)^2 X_nn: isotropic, no new sims. Over boxes at known cosmology e = 0.27 +- 0.03 at k_max 0.3, a clear detection (the residual form of REALISTIC_HALO_MODEL 7.52). The anisotropic a01 term was not added.
+
+**Three traps, in the order they cost time.**
+1. **A polynomial emulator correction is only valid in its fit domain, and a new prior can walk out of it.** The 9-parameter prior moved beta from 0.89 to 1.36, near the first local box's 1.55. Mocks outside: chi^2 at truth 83 (max 349) vs 20 inside, on the corrected emulator, 25 vs 21 on the uncorrected one. Posteriors piled up near beta 1.3 whatever the truth (true 1.71 -> posterior 1.29), which dragged a and e. Fix: 5613 more sims over beta 1.3-2.15, refit on both sets (`cosmo3_pk.py local` with `C3P_LOCAL_SET=local2`, `cosmo_prior_emufix.py 3 2`, `$F/emu_local2_d3.npz`): chi^2 at truth 19.7 +- 1.4, 24.8 at beta > 1.55. **Check chi^2 at truth against the sampled kernel whenever the prior changes.**
+2. **I blamed the wrong thing first.** The first 9-parameter closure failed on a, e, beta, looking like a start-point effect (all chains began at a = 1, e = 0, invisible to R-hat). Prior-drawn starts (`C3P_START_PRIOR`) and twice the steps changed nothing on the single boxes. The starts matter for stacks only (at N_eff 256 the 30000-step chains from (1, 0) did not reach the ridge); on single boxes `k2` and `k2p` agree.
+3. **Posterior mean is not a point on a curved ridge.** Model error from residuals at the (a, e) mean read +16 sigma with chi^2 77-122, while the chain itself averaged 10-12. Use the best fit. The noise needs each fit's own leverage, not the average nT / N (too large by 3).
+
+**Earlier 8-parameter closure, for the record** (corrected emulator of 9.52): emulator-generated mocks with long chains (`emuL`) show no bias at either cut (k_max 0.3: Omega_m +0.04, sigma_8 +0.20, h +0.08 +- 0.14), while sims (`simL`) keep Omega_m -0.52, h +0.44: the bias was sim-vs-emulator mismatch even with chi^2 at truth 19.4 / 20. Long chains removed the c_lap and a rank pile-up (rms z 1.54 -> 0.99, 1.40 -> 1.06): that part of 9.52 was 16000 steps being too short. Rms z on Omega_m and h stayed 1.2-1.4 in `simL`, and sigma_8 1.71 in `emuL` from outliers; the 9-parameter closure above does not show this.
+
+**Caveats that remain.** One fixed HOD form on `sat` (and sigma_8 leans on it: see prior sensitivity). n_s and omega_b held. All targets have Omega_m = 0.3152, h = 0.6736. The 1 Gpc/h box reads Omega_m -1.5 sigma: a single realisation, and not significant, but it is the only continuous box in the user's preferred form. Closure tests sampler + emulator, not model adequacy. Not in the closure: the M term. The correction polynomial is valid in Omega_m 0.26-0.38, sigma_8 0.70-0.92, h 0.61-0.74, ln sigma_p 0.85-1.95, beta 0.35-2.15, f_s 0.3-1.0.
+
+
+### 9.54 (2026-11-01) What the model-error term does: nothing on one box, about 1 unit of log-posterior on the stack; the emulator is the limit at 32 Gpc^3
+
+User: "experiment with the model error term". P(k), k_max 0.3, 9-parameter prior of 9.53, `emu_local2_d3`, prior-drawn starts; stack 60000 steps, single boxes 30000. Mean-1 HEFT, c_1 held. JSON `results/cosmo3_pk_fog6_{mN,mO,mL,mS,m4,mE,pN4,pM4,pN16,pM16}_*`, `results/cosmo_prior_moderr_{,lam,sh,x4,emu,emuh0,emuh1}_k0.3.json`; scripts `cosmo_prior_mscan.sh`, `cosmo_prior_mprior.sh`, `cosmo_prior_cl4X.sh`.
+
+| form | c000 4-box stack (32 Gpc^3) Omega_m | sigma_8 | h | chi^2 / 20 | 1 Gpc/h box sigma_8 |
+|---|---|---|---|---|---|
+| no M (`mN`) | 0.3147 +- 0.0047 (-0.1) | 0.800 +- 0.027 (-0.3) | 0.667 +- 0.008 (-0.8) | 27.8 | 0.797 +- 0.027 |
+| M of 9.53 (`mO`) | 0.3130 +- 0.0038 (-0.6) | 0.771 +- 0.018 (-2.1) | 0.658 +- 0.006 (-2.5) | 17.5 | 0.796 +- 0.027 |
+| noise-corrected M (`mL`) | 0.3132 +- 0.0038 (-0.5) | 0.772 +- 0.019 (-1.9) | 0.659 +- 0.006 (-2.3) | 17.7 | 0.796 +- 0.026 |
+| mean residual as a shift + M (`mS`) | 0.3132 +- 0.0037 (-0.6) | 0.766 +- 0.015 (-2.7) | 0.657 +- 0.005 (-3.2) | 14.8 | 0.793 +- 0.024 |
+| 4 x noise-corrected M (`m4`) | 0.3135 +- 0.0039 (-0.4) | 0.771 +- 0.020 (-1.8) | 0.659 +- 0.007 (-2.3) | 12.5 | 0.801 +- 0.029 |
+| M + emulator term (`mE`) | 0.3125 +- 0.0039 (-0.7) | 0.782 +- 0.021 (-1.2) | 0.663 +- 0.007 (-1.4) | 15.7 | 0.798 +- 0.029 |
+
+Single boxes (c000 ph0, c004, c113, c112) move by at most 0.2 sigma among all forms: **M only matters at large volume**, as sized in 9.53. `mN` did not converge at 60000 steps (R-hat(Omega_m) 1.05, stationary chains at sigma_8 0.788-0.815).
+
+**The largest M mode is a shared offset, but it is weak in c000.** Subtracting the mean residual over the 26 boxes drops its eigenvalue from 3.09 to about 0.6 (data variance at N_eff 64). The projection of each box's whitened residual on that mean direction is 1.8 +- 0.71 (box scatter); c000 ph0 reads 0.61, 1.7 box-sd low. So the shift over-corrects c000, which is the likely reason `mS` is the worst of the forms. One box only: not tested on ph1-3, whose fits were not run.
+
+**The stack's sigma_8 is fragile.** Evaluating each likelihood on the other run's samples (`C3P_EVALCHAIN`): without M, mean -ln p = -2.75 on its own samples (sigma_8 0.800) and -2.14 on M's (0.771); with M, -3.93 and -5.09. So 0.77 and 0.80 differ by 0.6-1.2 in log-posterior and the no-M chains do not cross. Comparing mean -ln p is a rough measure, not an evidence, but it bounds how much weight the -2 sigma of `mO` can carry. Prior covariance x4 / x16: without M 0.795 / 0.809 (R-hat 1.45, 1.30: unconverged), with M 0.760 / 0.757 (R-hat 1.06, 1.16), h 0.655 / 0.650. **This retracts the reading in 9.53 that the prior alone is what keeps single boxes near the truth as a settled fact:** the data-only direction depends on M, and this test does not distinguish them.
+
+**Closure at 32 Gpc^3, new: 24 mocks of 256 sims each (`sbc4`, theta and eta drawn from the frozen prior), 40000 steps.** z = (truth - mean) / sd, mean +- 0.20:
+
+| likelihood | Omega_m | sigma_8 | h | rms z Omega_m, sigma_8, h | R-hat median, max |
+|---|---|---|---|---|---|
+| no M (`cl4N`) | -0.83 | +0.11 | +0.47 | 1.19, 1.01, 1.23 | 1.07, 1.34 |
+| M (`cl4M`) | -0.77 | +0.10 | +0.38 | 1.17, 1.02, 1.20 | 1.06, 1.43 |
+| M + emulator term, measured on the SAME mocks (`cl4E`) | -0.50 | 0.00 | +0.11 | 1.00, 0.76, 0.88 | 1.02, 1.18 |
+| M + emulator term, CROSS-FITTED across two halves (`cl4X`) | -0.75 | +0.02 | +0.30 | 1.19, 0.95, 1.04 | 1.05, 1.28 |
+
+* **sigma_8 is not biased low by the pipeline at this volume**, so the low stack reading is not an emulator artefact.
+* **Omega_m is biased high by about 0.75 sigma (0.0037), h low by 0.3-0.5 sigma.** This is what the emulator leaves: chi^2 at truth is 31.8 +- 3.6 / 20 at N_eff 256 (median 27.4; two mocks 58 and 103, 19.7 at N_eff 64 on the same emulator). Applied to the data: stack Omega_m is more like 0.309-0.310, about -1.5 sigma.
+* **An emulator-error covariance does not fix it.** The in-sample gain of `cl4E` was mostly circular: cross-fitted, Omega_m goes back to -0.75. The error is a coherent function of theta and needs more sims near the prior, not more covariance. 12 mocks per half is noisy, but that direction is what it shows.
+
+**So what to quote.** `mE`-style errors are at least not contradicted at 32 Gpc^3 for sigma_8 and h; Omega_m there needs the ~0.004 bias stated or a better emulator. 8 Gpc^3 and the 1 Gpc/h box stand as in 9.53. Still untested: HOD variation.
+
+
+### 9.55 (2026-11-01) The emulator's error at 32 Gpc^3 is fit noise; control variates help a little; the gap between model-error forms mostly closes
+
+User: "Go for 1 and 2": a split-half test of the P(k) emulator, then control variates. CPU only. `investigations/cosmo_prior_cv_modes.py`, `cosmo_prior_emu_cv.py`, log `results/cosmo-prior-emu-cv.out`, `results/cosmo_prior_emu_cv.json`; emulators `$F/emu_cv_d3.npz`, `emu_nocv_d3.npz`. "Emulator" = the polynomial in (Omega_m, ln sigma_8, h, ln sigma_p, beta, f_s) fit to the forward's channels, degree 4 on 28000 sims + degree-3 correction on 12249 local sims; closure measures its error against the forward, with no Abacus in it.
+
+**Split-half.** Both stages refit on two disjoint halves of the sims, compared at the 24 closure truths in units of C / 256. chi^2 of the difference: mean 100.8, median 54.3. Each half has twice the full fit's noise variance, so the full fit's noise is about 25 (median 14) chi^2 units over 20 bins at N_eff 256, 6 (3) at N_eff 64. The measured excess at truth is 11.8 (mean, 31.9 - 20) and 7.3 (median). **So noise accounts for all of it**: no room for a truncation term of comparable size, at this resolution. The mean is outlier-driven; the worst mocks sit at the correction's edge (mock 14: ln sigma_p 0.86, beta 1.73, a 0.19, chi^2 103; mock 10: 0.84, 1.90, chi^2 56); without the worst two the mean is 25.7. It also fits why a covariance did not help in 9.54: the noise is frozen into the coefficients as a smooth function of theta.
+
+**Control variates.** Each sim's channels regressed on the realised white-noise power of its seed in the same bins (rho0, rho2, rho4 of the bin, rho0 of its neighbours and of the two lowest bins, each times 1 and linear phi; E = 0 by construction, so the polynomial alone is the mean). Regenerated from the seeds, no forward run: 40249 sims, 8 min on 100 cores; refit 20 s. Galaxy x noise channels set to exactly zero. Residual sd with / without, matter channel, l = 0: 0.22, 0.40 at k 0.019, 0.044 (outside the likelihood), then 0.56, 0.69, 0.80, 0.86, 0.90 at k 0.069-0.17, 0.93-0.95 above. **The likelihood starts at k 0.06, and above about 0.15 the noise is shot noise and nonlinear modes, which the linear modes do not predict.** Noise 25 -> 19 chi^2 units. At truth: 31.9 -> 30.1 +- 3.6 / 20 at N_eff 256, 19.7 -> 19.2 at N_eff 64: within errors. Bigger gain than this needs the sim-level noise reduced at k 0.2-0.3, or more sims.
+
+**Effect on the posteriors, k_max 0.3.**
+
+| | Stack Omega_m | sigma_8 | h | omega_m | chi^2 / 20 | R-hat |
+|---|---|---|---|---|---|---|
+| no M, old emulator (`mN`) | 0.3147 +- 0.0047 | 0.800 +- 0.027 | 0.667 +- 0.008 | 0.1401 +- 0.0047 | 27.8 | 1.05 |
+| no M, CV (`cN`) | 0.3111 +- 0.0042 (-1.0) | 0.789 +- 0.017 (-1.2) | 0.667 +- 0.006 (-1.2) | 0.1382 +- 0.0033 (-1.5) | 25.2 | 1.05 |
+| M, old emulator (`mO`) | 0.3130 +- 0.0038 | 0.771 +- 0.018 | 0.658 +- 0.006 | 0.1357 +- 0.0030 | 17.5 | 1.005 |
+| M, CV (`cO`) | 0.3122 +- 0.0039 (-0.8) | 0.782 +- 0.015 (-1.6) | 0.663 +- 0.005 (-1.9) | 0.1374 +- 0.0029 (-1.9) | 19.1 | 1.009 |
+
+**The 0.029 gap in sigma_8 between no M and M falls to 0.007: much of it was emulator noise,** despite the chi^2 at truth hardly moving, which is the sensitivity 9.54 found. The stack reads about -1.2 to -1.6 sigma low in sigma_8, -1.2 to -1.9 in h, stationary chains. Other targets, no M / M: 1 Gpc/h box sigma_8 0.798 +- 0.026 / 0.800 +- 0.026, Omega_m 0.2990 +- 0.0113 / 0.2978 +- 0.0113; c004 0.760 / 0.759; c113 0.800 / 0.796; c112 0.825 / 0.813; c113 no-M R-hat 1.13.
+
+**Closure at 32 Gpc^3 on the CV emulator (`cl4C`, no M, 24 mocks, 40000 steps):** Omega_m -0.64, sigma_8 +0.07, h +0.29, all +- 0.20; rms z 1.11, 1.02, 1.22 (was -0.83, +0.11, +0.47 and 1.19, 1.01, 1.23). In the right direction, within errors. Median R-hat 1.10, max 1.53: these chains are still short, so part of this may be mixing. Not fixed.
+
+**What this means.** Emulator noise is the limit above 8 Gpc^3, and the remedy is more sims, in the likelihood's band. On noise alone the target is a few chi^2 units, about 5x the local sims near the prior, or the targeted design (about 5000 sims in a small box around a posterior, 25 min on 4 GPUs); for final errors, an ensemble of emulators drawn from the coefficient covariance. Not done: GPUs are held by the HMC chains.
+
+
+### 9.56 (2026-11-01) Targeted sims around the stack's posterior; free-phase HMC on (omega_m, ln A_s, h) from the true phases
+
+**Targeted sims** (user: "run the targeted sims once the HMC stops"). 3247 sims (18 min, 4 GPUs; `cosmo3_pk.py local`, `C3P_LOCAL_SET=local3`) in a box around the 4-box stack's posterior (`results/cosmo_prior_target_box.json`: Omega_m 0.297-0.326, sigma_8 0.730-0.845, h 0.645-0.685, ln sigma_p 0.88-1.76, beta 0.84-1.88, f_s 0.32-0.84; 2.8% of the first local box), a low-degree correction of `emu_cv_d3` with control variates (`cosmo_prior_emu_target.py`, `$F/emu_target_d{1,2}.npz`). Split-half noise at inner points, chi^2 units over 20 bins at N_eff 256: degree 1: 6.1; degree 2: 12.9 (was 19 for `emu_cv_d3` at the closure truths, not the same points).
+
+| k_max 0.3, 30000 steps from the stack's own posterior | Omega_m | sigma_8 | h | omega_m | chi^2 / 20 | R-hat |
+|---|---|---|---|---|---|---|
+| CV, no M (`cN`) | 0.3111 +- 0.0042 (-1.0) | 0.789 +- 0.017 (-1.2) | 0.667 +- 0.006 (-1.2) | 0.1382 +- 0.0033 (-1.5) | 25.2 | 1.05 |
+| CV, M (`cO`) | 0.3122 +- 0.0039 (-0.8) | 0.782 +- 0.015 (-1.6) | 0.663 +- 0.005 (-1.9) | 0.1374 +- 0.0029 (-1.9) | 19.1 | 1.01 |
+| **degree 1, no M (`t1N`)** | 0.3115 +- 0.0036 (-1.0) | 0.788 +- 0.013 (-1.5) | 0.665 +- 0.006 (-1.6) | 0.1377 +- 0.0030 (-1.8) | 22.9 | 1.05 |
+| **degree 1, M (`t1O`)** | 0.3125 +- 0.0033 (-0.8) | 0.787 +- 0.013 (-1.6) | 0.663 +- 0.006 (-1.9) | 0.1373 +- 0.0027 (-2.1) | 18.4 | 1.002 |
+| degree 2, no M (`t2N`) | 0.3091 +- 0.0030 (-2.0) | 0.785 +- 0.010 (-2.4) | 0.665 +- 0.005 (-1.8) | 0.1367 +- 0.0025 (-2.5) | 10.5 | 1.005 |
+| degree 2, M (`t2O`) | 0.3096 +- 0.0031 (-1.8) | 0.782 +- 0.009 (-2.7) | 0.663 +- 0.004 (-2.5) | 0.1363 +- 0.0023 (-2.9) | 8.0 | 1.006 |
+
+* **Use degree 1.** Degree 2 has twice the noise, chi^2 8-10 / 20 and error bars 30% smaller: the chain is fitting the correction's noise.
+* **With degree 1, M no longer matters:** sigma_8 0.788 vs 0.787, Omega_m 0.3115 vs 0.3125. The stack reads low by about 1.5 sigma in sigma_8, 1.6-1.9 in h, 1.8-2.1 in omega_m. sigma_8 0.782-0.789 across every emulator here, against the 0.77-0.80 spread of 9.54, so this offset is not emulator noise; whether it is real depends on closure, below.
+* Some of these chains accept only 0.06 (warm start, unshrunk proposal), so their widths are less secure than R-hat suggests.
+
+**Closure in the box is inconclusive.** 9 of 12 mocks of 256 sims finished (`sbc5`, truths in the inner 60% of the box, eta from the prior conditional on the kernel being inside, a selection that is not exact SBC); 20000 steps from prior draws, because the node was ending; R-hat(Omega_m) median 1.18-1.34, max 1.6-2.2. Mean z +- 0.33: Omega_m +0.15 / -0.21 / +0.02 (CV / d1 / d2), sigma_8 -0.66 / -0.70 / -0.98, h -0.32 / -0.12 / -0.27. Consistent with the Omega_m bias of 9.54-9.55 being reduced and suggestive of sigma_8 reading HIGH in closure, which would make the stack's low sigma_8 more significant, but these chains are not converged. **To finish: rerun `cl5d1` from warm starts, 60000 steps, CPU only; `sbc5boxes` is on scratch.**
+
+**Free-phase HMC on (omega_m, ln A_s, h), started at the true phases and fiducial theta** (user, 2026-11-01; a stationarity test, not a truth-free posterior, so outside the WF-CR rule, by explicit instruction). `investigations/cosmo3_true_start.sh`, `cosmo3.py run` with `C3_START_TRUE=1`, states `$PSCRATCH/hyppm_runs/cosmo3_{true3001,truemock5}/`, logs `results/cosmo3-{true3001,truemock5}-chain{0,1}.out`, resumable. HEFT, coefficients marginalised, c_1 held, level-3 likelihood, 500 Mpc/h 256^3, EH spectrum (not CAMB; 9.48). Abacus ph3001 `sat` with mixture f_s 0.30, sigma 7; control self-mock seed 5. About 420 trajectories, acceptance 0.75, 40 s each.
+
+| chain | Omega_m by sixths | sigma_8, last half | h, last half | Stein k < 0.1, last 100 |
+|---|---|---|---|---|
+| ph3001 c0 | .327 .315 .294 .284 .283 .276 | 0.807 +- 0.003 | 0.669 +- 0.008 | 0.81 |
+| ph3001 c1 | .322 .314 .310 .308 .316 .304 | 0.814 +- 0.004 | 0.647 +- 0.017 | 0.62 |
+| self-mock c0 | .322 .334 .326 .315 .308 .305 | 0.793 +- 0.003 | 0.631 +- 0.010 | 1.01 |
+| self-mock c1 | .316 .322 .319 .311 .307 .314 | 0.815 +- 0.004 | 0.671 +- 0.013 | 1.13 |
+
+Truth 0.3152, 0.8079, 0.6736. **No posterior.** (1) Starting at truth does not keep the chain there, on the control either: the self-mock reaches h 0.62, so the wander is sampler or geometry, not Abacus. (2) sigma_8 holds best (0.807-0.814 on Abacus, 0.793-0.815 on the mock); Omega_m and h move along the soft direction of 9.46, and the quoted +- are within a stretch, not posterior widths. (3) Abacus only: U climbs from 8.32M to about 8.40M, reaching the self-mock's flat value, so the true Abacus phases are atypical for this model by about 8e4 in U (cause not checked, high-k power suspected); Stein at k < 0.1 reads 0.62-0.81 against 1.01-1.13, the unexplained low value of 9.45, now seen from a true-phase start. (4) One ph3001 chain at Omega_m 0.276 against P(k)'s 0.31: not a result, but it does not look like a chain settling near the P(k) answer yet.
+
+
+### 9.57 (2026-11-02) Free-phase field chains from the true phases, extended: Abacus runs to low Omega_m, the control does not
+
+User: "continue sampling at true phases here ... at the field level". Same chains as 9.56, resumed (`cosmo3_true_start.sh`, tags true3001, truemock5), 1200-1250 trajectories, acceptance 0.8, about 25 s each. HEFT, coefficients marginalised, c_1 held, level-3 likelihood, 500 Mpc/h 256^3, EH spectrum. Stationarity test from a truth start, by explicit user request; not a truth-free posterior.
+
+Means over eight equal stretches; truth Omega_m 0.3152, omega_m 0.1430, sigma_8 0.8079, h 0.6736.
+
+| chain | Omega_m | omega_m | last third: Omega_m | sigma_8 | h | ln A | tau(Om) |
+|---|---|---|---|---|---|---|---|
+| ph3001 c0 | .319 .287 .272 .262 .256 .254 .241 .224 | .148 .131 .123 .122 .122 .123 .122 .123 | 0.237 +- 0.012 | 0.817 +- 0.004 | 0.720 +- 0.022 | 3.236 | ~225 |
+| ph3001 c1 | .317 .310 .303 .275 .259 .251 .246 .242 | .147 .140 .124 .123 .121 .114 .110 .112 | 0.245 +- 0.005 | 0.846 +- 0.006 | 0.674 +- 0.008 | 3.492 | ~240 |
+| self-mock c0 | .328 .318 .307 .319 .326 .333 .332 .327 | .137 .128 .119 .116 .119 .130 .125 .134 | 0.331 +- 0.006 | 0.790 +- 0.005 | 0.626 +- 0.015 | 3.126 | ~130 |
+| self-mock c1 | .319 .313 .310 .320 .335 .336 .329 .324 | .139 .142 .137 .139 .140 .134 .134 .137 | 0.328 +- 0.010 | 0.818 +- 0.004 | 0.643 +- 0.012 | 3.111 | ~90 |
+
+The +- are within a stretch, tau is measured on the second two-thirds of a non-stationary chain, and neither is a posterior width.
+
+**Reading.**
+1. **The Abacus chains leave the truth by a large margin and in the same direction, the control does not.** Both ph3001 chains fall from Omega_m 0.32 to about 0.24 (-0.07, -24%) in about 1000 trajectories and are still falling or settling, with omega_m 0.11-0.12 and ln A 3.2-3.5. Both self-mock chains stay at 0.31-0.34. This is not mixing: the start was the truth. It agrees with 9.46's ph3003 from a different start (0.259, 0.289) and with the two chains' low direction from truth-free starts.
+2. **CORRECTED in 9.58: the 0.31 quoted here is from far larger volumes; P(k) on this same 500 Mpc/h box is 0.333 +- 0.064, so the chains are not in tension with their own box's P(k).** Originally written: the P(k) likelihood on the same kind of data reads about 0.31 (9.53-9.56), so the field level adds something P(k) does not have. One candidate is known and measured: these chains use EH, which misses Abacus's true P(k) by -3.6% at k 0.096 and moved P(k) Omega_m by -0.026 in 9.48. Self-mocks share EH, so the control cannot see it. Not yet tested in the field; the field likelihood's other candidates are the forward's phases at fixed theta and the FoG mixture. **No attribution is made here.**
+3. **The two Abacus chains disagree in sigma_8 (0.817 vs 0.846) and h (0.720 vs 0.674),** and ph3001 c1 has climbed from 0.813 to 0.851 while c0 stays at 0.81-0.82; sigma_8 no longer looks well held on the longer run. So the statement of 9.46 and 9.56 that sigma_8 is what the data hold is weaker than written.
+4. **The control is not clean either.** Omega_m +0.013 to +0.016, h -0.03 to -0.05 late, with sigma_8 0.79 and 0.82 on the two chains. These are slow wanderings along the soft direction, on one mock; two chains do not establish a bias, but they do set the noise on any statement here.
+5. Stein at k < 0.1 over the last 200: ph3001 0.96, 0.82; self-mock 0.96, 0.96. **The Abacus-only low Stein of 9.56 mostly closed as the chains moved to low Omega_m,** which is what one would see if the low Omega_m region fits the large scales better under this model. U: ph3001 settles at 8.398-8.401M, self-mock 8.404-8.405M.
+
+**Next test, decisive and not yet run:** the same true-phase start with CAMB's spectrum in place of EH in `cosmo3.py`'s theta map (`camb_vs_ic.py` table, differentiable spline in (omega_m, h)), self-mock regenerated consistently. If Abacus then holds near 0.31, EH is the cause.
+
+
+### 9.58 (2026-11-02) The true-phase field chains against the P(k) posterior of the same box
+
+User: "make a corner plot of the above, comparing both to their corresponding P(k)-only counterparts." `figures/cosmo3_field_vs_pk_true_start.{png,pdf}`, `investigations/plot_cosmo3_field_vs_pk.py`. Field: second half of both chains of 9.57, merged. P(k): k_max 0.3, EH design `cosmo3_pk_sat`, free coefficients, N_eff 1. ph3001's chain is the existing `chains_3001_free_k0.3`. The self-mock's is new (`chains_fm5_fieldmock5_free_k0.3`, `results/cosmo3_pk_fm5_fieldmock5_free_k0.3.json`), from P0, P2 of the exact field the mock chains condition on (`cosmo3_field_mock_y.py`, `results/cosmo3_field_mock5_y.npz`; ABSOLUTE: field sigma 18.46, skew +1.04, P0 at k 0.069 49032 vs ph3001's 46968).
+
+| target | Omega_m | sigma_8 | h |
+|---|---|---|---|
+| Abacus ph3001, field | 0.247 +- 0.012 | 0.826 +- 0.016 | 0.693 +- 0.024 |
+| Abacus ph3001, P(k) | 0.333 +- 0.064 | 0.853 +- 0.032 | 0.700 +- 0.090 |
+| self-mock, field | 0.330 +- 0.008 | 0.804 +- 0.017 | 0.631 +- 0.018 |
+| self-mock, P(k) | 0.296 +- 0.037 | 0.811 +- 0.029 | 0.667 +- 0.062 |
+
+Field +- is the scatter of two unconverged chains, not a posterior width. **Each field chain lies inside its own box's P(k) posterior: ph3001 Omega_m -1.3 sigma, self-mock +0.9 sigma (in P(k)'s sigma).** So the 0.24 of 9.57 is not in tension with this box's P(k), and it is not evidence by itself against the field likelihood or for EH; a single 500 Mpc/h box allows it. What still needs an explanation is narrower: ph3001 field falls 7 sigma_field below truth while the self-mock stays within 1-2, and whether a box's field posterior should sit that far off is what the unconverged chains cannot yet say. A true field-vs-P(k) gain needs the chains converged, then a width ratio.
+
+Not exact counterparts: (1) ph3001's field chains use the mixture f_s 0.30, sigma 7 and the P(k) design 0.2, 10 (self-mock: both 0.2, 10; the only EH design); (2) the self-mock field's noise is white at N_bar, the design's noise channel is coloured, handled only through the free amplitude a; (3) the P(k) posterior here has a wider k range's information only to k 0.3, the field likelihood uses level 3 of the pyramid.
+
+
+
+### 9.60 (2026-11-02) What the batch jobs of 2026-10-30..11-02 demonstrated
+
+User: "review the recent batch jobs results." Means from chain logs and states as of 2026-11-02 10:09; last-200 or last-third stretches, not posterior widths. `omega_truthfree` series A-D done; `omega_s3h256` third job running (60573089); `cosmo3_mock` 60606543 -> 44 done; tracer designs 60669233 / 34 / 36 done (REALISTIC_HALO_MODEL 7.56 i).
+
+**(1) 1-D Omega_m + phases, 128^3 / 250 Mpc/h, held coefficients, self-mocks, truth 0.3175: converged, with the small offset unchanged.** Chains from below (0.27), above (0.41) and, on the older c3, truth meet to about 0.01-0.02 by the last 200. Per seed, S3: s0 0.351 / 0.338, s1 0.335 / 0.336, s5 0.323 / 0.325, s6 0.321 / 0.304, s7 0.305 / 0.314, s8 0.313 / 0.331: seed means 0.327, offset +0.010 +- 0.005 (6 seeds). HEFT last-200: s5 0.330, s6 0.323, s7 0.318, s8 0.321: +0.012 +- 0.003 (4 seeds, these chains only). Same as 9.41's +0.011 and +0.012: more trajectories have not removed it. Seeds shared between tracers.
+
+**(2) The same held S3 model at 256^3 / 500 Mpc/h (`ms3h256_s5`): not converged.** Four chains from P(k) draws 0.301-0.320, 430-640 free trajectories: all rising, sixths 0.309 -> 0.335, 0.320 -> 0.342, 0.321 -> 0.343, 0.325 -> 0.340; last 200 0.333-0.341. Above truth by 0.016-0.024 and still moving on one mock.
+
+**(3) (omega_m, ln A_s, h), HEFT marginalised, self-mock seed 5, truth-free (`cosmo3_mock5`): chains agree with each other and not with the truth.** 890-1810 free trajectories from 0.27, 0.36, 0.30, 0.34. Last third: Omega_m 0.415, 0.414, 0.422, 0.434; sigma_8 0.822, 0.821, 0.817, 0.817; h 0.626, 0.728, 0.650, 0.685; omega_m 0.162-0.219; ln A 2.40-2.87. Truth Omega_m 0.3152, omega_m 0.143, ln A 2.984 (this model's). **The two chains on this exact data started at truth (9.57) read 0.33 after 1200 trajectories. P(k) on this exact field reads 0.296 +- 0.037 (9.58): 0.42 is +3.4 sigma.** U: truth-free 8.405-8.411M, truth-start 8.402-8.405M. So on a mock with an exact forward the location depends on the start, and sigma_8 alone is agreed. **This weakens 9.57's use of the self-mock as a clean control: the chains started at truth may simply not have had time to leave, and the Abacus fall to 0.24 cannot be read against them as Abacus-specific until both have met from both sides.** A marginalisation effect is a candidate (9.41: S3 marginalised on this seed read 0.367 / 0.411 against held 0.331); not established.
+
+**(4) Prior-only (`cosmo3_prioronly`, 86,255 trajectories): not passed, and looks worse than 9.46.** Omega_m in bins of 0.075 from 0.1: first half 7791 11660 9515 6954 3628 2186 1051 342; second half 18531 11548 7023 3420 1793 663 143 7; expected, flat in theta, per half 4421 8277 9648 7574 5175 3650 2577 1807. Excess at low Omega_m in both, far from uniform in the second. tau ~1000-2000 keeps ESS small, so this is not proof of a defect, but **no 3-D field posterior should be quoted until this passes; it is the cheapest test in the program.**
+
+**(5) P(k) on the 216-box stack per tracer, full 12,000-sim designs, k_max 0.3 (27 Gpc^3, truth 0.3152, 0.8079, 0.6736).** Virial held: Omega_m 0.3240 +- 0.0033 (+2.7), sigma_8 0.8155 +- 0.0070 (+1.1), h 0.6682 +- 0.0057 (-0.9), chi^2 61/24. Virial, alpha and f_s free: 0.3236 +- 0.0034 (+2.5), 0.7684 +- 0.0153 (-2.6), 0.6602 +- 0.0052 (-2.6), chi^2 41/24, alpha 0.76, f_s 0.67. S3: 0.3212 +- 0.0043 (+1.4), 0.7857 +- 0.0231 (-1.0), 0.6650 +- 0.0084 (-1.0), chi^2 34.5/24, R-hat 1.08. **Omega_m is about +0.006-0.009 on every tracer; sigma_8 spans 0.77-0.82 with the tracer and kernel, tracking the kernel's freedom.** These use EH-free CAMB designs as in 7.56 i; freeing the kernel improves chi^2 by 20 and moves sigma_8 by 0.047.
+
+**Summary.** The method is demonstrated only where it has been run to convergence: 1-D, 250 Mpc/h, held. Each step up (volume; theta space; marginalised coefficients) has not converged or has not been shown calibrated on a self-mock.
+
+
+### 9.59 and 9.61 (2026-11-02) CAMB in the field sampler: the Abacus fall stays; the prior-only test: exact check passes, chain test underpowered
+
+**CAMB in `cosmo3.py` (9.59).** `C3_CAMB=<camb_vs_ic table>`: ln P(k; omega_m, h) as a tensor cubic spline in (omega_m, h), linear in ln k onto the grid's distinct |k|, on device and differentiable; sigma_8 from the table's own spline; ln A = CAMB's A_s; theta bounds inside the table. Gate `cosmo3_camb_gate.py`, `results/cosmo3-camb-gate.out`: ln P vs cosmo3_pk's scipy spline 7e-15; sigma_8 at the truth 0.80790, ln A 3.0366 (3.0364); dU/dtheta vs FD 2e-4 or better; P_CAMB / P_EH at the truth 0.972 at k 0.08-0.11, 1.016 at 0.02-0.05, 1.015 at 0.4-0.6. True phases rewhitened, `data_ph3001_sat_camb.npz`, amplitude 1.0165. **Flaw, found afterwards: the rewhitening used s = delta / S_CAMB, but in partial coordinates delta = S_fid^a S^(1-a) s, so with S_fid (EH) != S_CAMB the low-k start is off by up to 1.4% in amplitude near k 0.05-0.11. The target is exact; only the start is approximate. Chains not restarted.**
+
+Absolute check: the U climb of 9.56-9.57 is explained. Whitened power of the Abacus true phases under CAMB: 0.999 at k 1-1.61, 0.984 at 1.61-2, 0.959 at 2-2.5, 0.883 at 2.5-3, summing to the 1e5 shortfall in U: corner modes above the axis Nyquist (1.61) carry less power in the ICs than the prior. Below k 1 the bands read 0.97-1.03.
+
+Same-trajectory stretches, six equal parts of 538 trajectories, Abacus ph3001, mixture f_s 0.30, sigma 7, truth 0.3152, omega_m 0.1430, ln A 3.0364 (CAMB) / 2.984 (EH), h 0.6736:
+
+| chain | Omega_m | h | last sixth: sigma_8 | omega_m | ln A | Stein k < 0.1 |
+|---|---|---|---|---|---|---|
+| CAMB 0 | .322 .316 .292 .277 .278 .282 | .666 .663 .651 .627 .620 .609 | 0.831 | 0.105 | 3.66 | 0.78 |
+| CAMB 1 | .328 .328 .321 .300 .290 .279 | .651 .630 .618 .605 .608 .617 | 0.816 | 0.106 | 3.58 | 0.70 |
+| CAMB 2 | .318 .313 .298 .288 .276 .280 | .674 .654 .637 .629 .623 .615 | 0.801 | 0.106 | 3.56 | 0.80 |
+| CAMB 3 | .322 .312 .302 .286 .280 .275 | .664 .652 .630 .634 .643 .627 | 0.810 | 0.108 | 3.53 | 0.91 |
+| EH 0 | .327 .304 .288 .282 .271 .255 | .670 .693 .675 .668 .676 .687 | 0.811 | 0.120 | 3.27 | 0.84 |
+| EH 1 | .321 .311 .307 .315 .302 .280 | .673 .690 .678 .642 .638 .665 | 0.817 | 0.124 | 3.24 | 0.79 |
+
+**CAMB does not stop the fall:** Omega_m reaches 0.275-0.282, against EH's 0.255-0.280 at the same trajectory. It does change the path: h falls to 0.61-0.63 (EH about 0.67), omega_m 0.105-0.108 (EH 0.12), ln A higher. **So the EH error is not the main cause.** Since 9.60 showed truth-free self-mock chains also far from truth with an exact forward, this does not establish a data-model cause either. Unconverged: all still moving at 538, and within P(k)'s width for this box.
+
+**Prior-only test (9.61).** Corrections to the record: (a) the "failure" of 9.46 and 9.60 had no power: autocorrelation 8000-14600 trajectories, ESS 6-10 in 86,255. (b) A claim made while working, that phases and theta are uncoupled without a likelihood, is false in partial coordinates: U = 1/2 |u R^a|^2 - sum a log R depends on theta at fixed u (dU/domega_m ~ 3e4 away from the fiducial), which is what the test tests and why large theta steps fail.
+
+**Exact check, no chain (`cosmo3_prior_stein.py`, 128^3 / 250 Mpc/h, the 128 box's A_K).** Given theta, u = w R^-a with white w is an exact draw of u | theta, so a flat marginal requires E[dU/dtheta | theta] = 0 everywhere. 1024 draws at each of 12 points inside the box: EH rms z 1.06, largest |z| 2.11 of 36 (`results/cosmo3-prior-stein-eh-n1024.out`); CAMB rms z 1.00, largest 2.08 (`..-camb-n1024.out`). A first pass with 32 draws read rms 1.49: noise. Errors on the means about 15-60 per unit omega_m, 2 per unit ln A, 1-2.6 per unit h. **The flat prior in theta holds in these coordinates to those errors.** Components are correlated, so 36 is not 36 independent numbers. Not run at 256^3; the code path is the same, the A_K file differs.
+
+**Chain test: not passed, not failed.** Rule set in advance: ESS >= 500 per parameter, chi^2 and KS p > 0.01. 6 CPU chains per spectrum, 128^3, 50 leapfrogs, fixed step 0.03, measured theta mass (`cosmo3_prior_cpu.sh`, `cosmo3_prior_test.py`), 700-900 trajectories each, three hours: tau 57-309, ESS 14-79. Short-run tau of 25-45 was an underestimate from too few samples. Lowest p 0.013 (EH ln A) and 0.046 (CAMB omega_m), with ln A off in opposite directions for the two spectra (2.36, 3.31 against 3.00): no tilt is visible, and the test cannot see small ones. Reaching ESS 500 needs about 150,000 trajectories at tau 300: about 50 h at this rate, so not worth doing this way. The exact check is the better test; what the chain test adds is the integrator and the walls, and a smaller box would reach them far faster. `pt_eh`, `pt_camb` were abandoned test runs.
+
+### 9.63 (2026-11-02) Diagnosis of the P(k)-chain bias on the c000 stack: the quadrupole's k-shape, the emulator, and what each multipole knows
+
+Full record with tables: REALISTIC_HALO_MODEL.md 7.57 (g); the PGD + virialised forward's chain that motivated it, 7.57 (f). New switches in
+`cosmo3_pk.py`: `C3P_PULLS=<json>` (per-bin pulls of the data against the emulator at a fixed theta, (x, a[, e]) profiled under the chain's
+priors; `C3P_PULLS_PHI`, `C3P_PULLS_ALPHA`), `C3P_ONLY=P0|P2` (one multipole in the likelihood). Records
+`results/cosmo3_pk_pulls_*_k0.3.json`, `results/cosmo3_pk_{fog,vir}_{P0only,P2only}_stackA216_free_k0.3.json`,
+`results/cosmo3_pk_{fog,vir}_stackA216_free_k0.{1,15}.json`.
+
+1. **The sigma_8 bias exists only when P0 and P2 are combined.** k_max 0.3, Abacus 216-box stack: mixture P0 + P2 sigma_8 0.837 +- 0.006
+   (+4.8 sigma), P0 alone 0.815 +- 0.038 (+0.2, chi^2 10 / 12), P2 alone 0.805 +- 0.021 (-0.2); held virial +1.1 / +0.1 / +0.6 sigma.
+   The combination is the RSD beta measurement, and the model's quadrupole at the true cosmology is 0.3-0.7% of P0 too high at
+   k 0.1-0.25 for every tracer (mixture, virial, PGD + virialised, S3) and for no self-mock -- 10-20% of a quadrupole that crosses zero
+   at k ~0.155 on this satellite-rich sample. The sign of the resulting sigma_8 shift is set by the FoG kernel (held virial +1.1, kick
+   freed -2.6, 3-parameter kernel freed +0.3 +- 0.037, mixture +4.8 sigma): each chain's sigma_8 is a statement about its kernel's
+   k-shape. The forward's own galaxies (self-mock) are MORE negative in P2 / P0 above k 0.2 than Abacus's and less damped below 0.15.
+2. **It enters between k_max 0.1 and 0.15.** At 0.1 both tracers are unbiased in all three parameters (chi^2 6 / 8); at 0.15 the full
+   pattern is present (mixture Omega_m +2.0, sigma_8 +2.6, h -2.1 sigma). The bins at k 0.119 and 0.145 (second BAO peak) carry it:
+   the P2 pulls begin there, P0 wobbles there, and the emulator misfits the self-mocks there (+1.7..+1.9 at 0.145).
+3. **The emulator adds as much chi^2 at the truth as the model error**: chi^2 with (x, a) profiled 52 / 68 / 89 / 44 (mixture / virial /
+   PGD / S3) against the direct-simulation 39 / 38 / 26 of 7.56 e and the self-mocks' 25 / 21.
+4. Not the real-space matter deficit (PGD removes it, the chain worsens: 7.57 f), not the noise shape alone (k^2 term: virial unchanged;
+   but S3's sigma_8 moves 0.785 -> 0.845 under it, 7.57 f), not the pipeline (controls clean, 7.56 i). The common Omega_m +2..3 / h -2
+   sigma offset is separate and milder: P0 alone shows it at the controls' level, it runs along the omega_m degeneracy, and it enters
+   with the same two bins -- a BAO-region mismatch (damping or phase in the model's multipoles, or the emulator's smoothing) is the
+   candidate; masking those bins is the untested direct test.
+5. Candidate physics for the quadrupole shape, with sizes: the FoG kernel's k-dependence (largest; shared by every held kernel; 7.54
+   saw the mixture anisotropic from k 0.1 at the field level); Abacus's smooth-neutrino growth rate (header f_growth 0.6364 at z = 0.2
+   vs our LCDM 0.639: +0.4-0.5% in f, i.e. ~0.003-0.004 of P0 in the Kaiser quadrupole before damping -- half to all of the mixture's
+   mismatch, see 9.64); the forward's coherent LOS velocity (7.56 b slope 0.97, sign uncertain).
+
+
+
+### 9.64 (2026-11-02) Massive neutrinos: not the cause of the offsets
+
+User: "check if the neutrinos impact these measurements." (Numbered 9.64: another session took 9.63 the same day; the code comments in `cosmo3_pk.py` and `nu_effect_camb.py` say 9.63 and mean this section.) Abacus c000 has one 0.06 eV neutrino (omega_nu 0.000644) as a smooth, non-clustering background (header Omega_Smooth 0.00142, ZD_f_cluster 0.9955), so its z = 0.2 field is the CDM + baryon field. Our forward evolves all of Omega_m as clustering matter and normalises by sigma_8 of the total linear power (CAMB delta_tot). CAMB, `investigations/nu_effect_camb.py`, `results/nu_effect_camb.npz`:
+
+* P_cb / P_tot at z = 0.2: 1.0073 / 1.0079 / 1.0084 / 1.0088 / 1.0090 at k 0.05 / 0.07 / 0.1 / 0.2 / 0.3. A near-constant +0.85% in power over the likelihood's band, 0.15% tilt.
+* Growth rate: f_cb 0.6364, f_tot 0.6365, massless 0.6381: -0.27%.
+* sigma_8 at z = 0: cb 0.8112, tot 0.8078 (ratio 1.0042).
+* The total-matter shape suppression at equal A_s (-3.5% at k 0.1) is already in our CAMB table and the sigma_8 normalisation.
+
+**Direct test:** data converted to the model's convention, P -> P / (P_cb / P_tot)(k) for P0 and P2 (`C3P_Y_NU`), same chains otherwise:
+
+| run | Omega_m | sigma_8 | h | omega_m | chi^2 |
+|---|---|---|---|---|---|
+| PGD design, 216-box stack, k_max 0.3 | 0.3288 -> 0.3282 (-0.13 sd) | 0.8735 -> 0.8697 (-0.16) | -0.01 sd | -0.09 sd | 63.0 -> 58.0 / 24 |
+| same, k_max 0.2 | 0.3249 -> 0.3241 (-0.20) | -0.04 sd | -0.12 sd | -0.24 sd | 36.6 -> 34.7 / 16 |
+| calibrated prior, 1 Gpc/h box | 0.2978 -> 0.3011 (+0.29) | -0.05 sd | -0.09 sd | +0.15 sd | 18.7 -> 18.2 / 20 |
+| calibrated prior, c000 ph0 | 0.3132 -> 0.3163 (+0.46) | +0.09 sd | +0.24 sd | +0.52 sd | 7.6 -> 7.7 (R-hat 1.15) |
+| calibrated prior, 4-box stack | 0.3122 -> 0.3138 (+0.40) | 0.7825 -> 0.7859 (+0.22) | +0.23 sd | +0.41 sd | 19.1 -> 17.6 |
+
+**Reading:** every shift is at most 0.5 sd, of mixed sign, and comparable to the chain-to-chain noise of these runs; chi^2 improves by 2-5, so the convention is worth fixing, but it does not explain the +2-3 sigma stack offsets (chi^2 still 58 / 24) nor the field chains' Omega_m fall (a 0.85% amplitude cannot move Omega_m by 0.07). The calibrated prior was built on boxes that carry the same neutrino (most of the 26), so its coefficients partly absorb this already; correcting the data there double-counts somewhat. Not tested: neutrino effects on the nonlinear dynamics beyond the linear ratio, and the f difference in P2 (-0.27%, below every error here). Recommendation: carry P_cb (not P_tot) as the model's normalisation whenever Abacus is the target, as a matter of correctness; look elsewhere for the offsets (9.60's list: field-sampler convergence, emulator noise, galaxy stochasticity).
+
+### 9.64 (2026-11-02, evening) Acting on 9.63: the model-error covariance from an independent stack, the held FoG kernel, the growth-rate test
+
+User: "document this and implement the model-error covariance and FoG Kernel. Test the neutrino growth rate". Harness additions in
+`cosmo3_pk.py`: target `stackB<N>[_<i>]` (the sorted non-train Abacus boxes BEYOND stack A's 216: block i of N), `C3P_FOG_FIXED=
+ln_sigma_p,beta,f_s` (the 9.51 kernel HELD in a 3-D design; `fogf` branch in `slurm/cosmo3_pk_tracer_1node.sbatch` with `FOGF_VALS`),
+`C3P_VF_SCALE` (scales the RSD velocity factor), and the `C3P_PULLS` record now carries the covariance and the Jacobian of the profiled
+parameters. New scripts: `cosmo3_pk_moderr.py` (the 9.53 construction on sub-stacks), `cosmo3_pk_kdirect_eval.py` (emulator-free
+evaluation of kdirect kernels against any stack, with pulls). **Second stack built**: 232 more Abacus small boxes' HOD summaries
+(`cosmo3_pk.py box PH`, ph3292-3560, 24 absent on disk; 448 summaries in `cosmo3_pk_sat_fog6/boxes`, copied to every design dir), so
+443 non-train boxes: stack A = the first 216 (the chains' data, unchanged), the 227 beyond it are the outside set.
+
+**(a) Model-error covariance, the 9.53 way on independent data.** Eight sub-stacks of 27 outside boxes (stackB27_0..7) are each fit at
+the TRUE cosmology with (x, a) profiled (C3P_PULLS); S = mean_i (r_i r_i^T - Pi_i C_i Pi_i^T), whitened by stack A's noise C / 216,
+eigenmodes above 2 bootstrap sd kept; M is added to C / 216 (`results/cosmo3_pk_moderr_{tracer}_k{0.3,0.2}.json`; chains `_merr`).
+First a check that the covariance itself is right: the Abacus boxes' box-to-box scatter is 0.95-1.2 x the emulator's per-box sigma
+(ln P0 and P2, both stacks; 1.1-1.2 only above k 0.17), so the chains' statistical errors are not the issue. The common residual is:
+held virial, k_max 0.3: 4 significant modes (eigenvalues 98 / 44 / 20 / 18 in units of stack A's variance, bootstrap sd 17 / 21 / 10 /
+8), sqrt(diag M) 1.2-4.3 stack-A sigma per bin, i.e. the 9.63 pattern measured on boxes the chains never see (mean sub-stack P2
+residual -2.3 / -2.7 / -2.4 / -4.2 stack-A sigma at k 0.119-0.195); k_max 0.2: 2 modes. With M:
+
+| held virial + M | Omega_m | sigma_8 | h | before M (sigma_8) |
+|---|---|---|---|---|
+| k_max 0.3 | 0.3234 +- 0.0040 (+2.0) | 0.8032 +- 0.0072 (-0.6) | 0.6671 +- 0.0066 (-1.0) | 0.8155 (+1.1) |
+| k_max 0.2 | 0.3207 +- 0.0038 (+1.4) | 0.7960 +- 0.0117 (-1.0) | 0.6635 +- 0.0061 (-1.7) | 0.7990 (-0.6) |
+
+  sigma_8 is unbiased with M; the error barely grows because M's modes are the misfit directions, not the sigma_8 direction -- the
+  data's pull along the misfit is what M removes. Omega_m / h keep their 9.63 offsets (M does not see them: they live in the same
+  bins but M was built where the model is at the truth). The other tracers, same construction (their own M, 3-4 modes at k_max 0.3):
+
+| + M, k_max 0.3 | Omega_m | sigma_8 | h | sigma_8 without M |
+|---|---|---|---|---|
+| mixture (9.50) | 0.3211 +- 0.0036 (+1.6) | 0.8233 +- 0.0081 (+1.9) | 0.6614 +- 0.0055 (-2.2) | 0.8367 (+4.8) |
+| held virial | 0.3234 +- 0.0040 (+2.0) | 0.8032 +- 0.0072 (-0.6) | 0.6671 +- 0.0066 (-1.0) | 0.8155 (+1.1) |
+| S3 ladder | 0.3183 +- 0.0042 (+0.7) | 0.7987 +- 0.0177 (-0.5) | 0.6657 +- 0.0056 (-1.4) | 0.7857 (-1.0) |
+| PGD + virialised (alpha free) | 0.3266 +- 0.0042 (+2.7) | 0.8227 +- 0.0082 (+1.8) | 0.6651 +- 0.0073 (-1.2) | 0.8735 (+2.8) |
+| k_max 0.2: held virial | 0.3207 +- 0.0038 (+1.4) | 0.7960 +- 0.0117 (-1.0) | 0.6635 +- 0.0061 (-1.7) | 0.7990 (-0.6) |
+| k_max 0.2: S3 ladder | 0.3218 +- 0.0039 (+1.7) | 0.8033 +- 0.0181 (-0.3) | 0.6642 +- 0.0056 (-1.7) | 0.7853 (-1.3) |
+| k_max 0.2: PGD + virialised | 0.3273 +- 0.0041 (+2.9) | 0.8182 +- 0.0102 (+1.0) | 0.6582 +- 0.0073 (-2.1) | 0.8326 (+2.1) |
+
+  (mixture k_max 0.2 with M: one of four chains stuck at Omega_m 0.24 again, the other three at 0.322. The PGD M is one dominant
+  mode -- eigenvalue 239 against 42 for the next -- its alpha-direction misfit.) **M halves to removes the sigma_8 offsets without widening the posteriors much, and leaves Omega_m +0.7..+2.0 /
+  h -1.0..-2.2 sigma**: the sigma_8 bias was the quadrupole misfit that M now covers; the Omega_m / h offsets are not a misfit
+  direction M can see (the controls' own level, 7.56 i), i.e. an emulator / design item (9.54: Omega_m +0.75 sigma from the emulator
+  alone at 32 Gpc^3) plus whatever the BAO bins carry.
+
+**(b) The FoG kernel, calibrated on the OUTSIDE stack.** A 27-point grid of the 9.51 kernel (beta 0.75 / 1.0 / 1.25, sigma_p 3.2 /
+4.0 / 5.0, f_s 0.5 / 0.62 / 0.75), 72 direct sims each at the true cosmology (`C3P_FOG6=1 C3P_KD_POINTS`, 20 min on one GPU),
+evaluated with (x, a) profiled against stack B (the 216 outside boxes, never used by a chain) and, for the record, stack A
+(`results/cosmo3_pk_kdirect_eval_kgrid_{B,A}_k0.3.json`): best on B is (beta 0.75, sigma_p 5.0, f_s 0.5) at chi^2 24.9 / 24 (A: 20.8),
+then (1.0, 4.0, 0.62) 28.2 (A 22.6) and (1.25, 3.2, 0.75) 30.7 (A 23.7) -- a valley along (beta up, sigma_p down, f_s up) within the 72-sim
+noise (+-5), the 9.51 `b10` point (864 sims) 30.7 / 24.4. The chosen kernel's P2 residual on stack A at the truth is within +-0.012
+of P0 at every bin from 0.09 to 0.25 with no systematic sign (held virial: -0.013 / -0.023 at 0.119 / 0.145), its P0 pulls <= 0.7:
+it meets the 9.63 criterion at the noise level of 72 sims. Held design `C3P_FOG_FIXED=1.6094,0.75,0.5` (`cosmo3_pk_sat_fogf`): a
+2500-sim local run on the jupyter node (two workers, ~35 min) with its own stack-B M and the stack-A chains at k_max 0.3 / 0.2
+appended below; the 12,000-sim version queued as batch 60725703 (`TRACER=fogf FOGF_VALS=1.6094,0.75,0.5`).
+
+**Result of the held calibrated kernel (2500-sim design, 35 min on one GPU; emulator held-out log P0 error 0.2-1% per bin, the
+weakest emulator in this section; `results/cosmo3_pk_fogf{,_merr}_stackA216_free_k0.{3,2}.json`, its stack-B M in
+`results/cosmo3_pk_moderr_fogf_k0.{3,2}.json`, 2 modes each):**
+
+| held calibrated kernel (beta 0.75, sigma_p 5.0, f_s 0.5) | Omega_m | sigma_8 | h | a | chi^2 / dof |
+|---|---|---|---|---|---|
+| k_max 0.3 | 0.3267 +- 0.0036 (+3.2) | 0.8234 +- 0.0058 (+2.7) | 0.6630 +- 0.0056 (-1.9) | 1.17 | 36.8 / 24 |
+| k_max 0.3 + M | 0.3253 +- 0.0036 (+2.8) | 0.8154 +- 0.0062 (+1.2) | 0.6623 +- 0.0056 (-2.0) | 1.16 | 29.1 / 24 |
+| k_max 0.2 | 0.3261 +- 0.0036 (+3.0) | 0.8161 +- 0.0114 (+0.7) | 0.6540 +- 0.0059 (-3.3) | 1.17 | 21.5 / 16 |
+| k_max 0.2 + M | 0.3243 +- 0.0037 (+2.4) | 0.8127 +- 0.0119 (+0.4) | 0.6577 +- 0.0065 (-2.4) | 1.16 | 18.3 / 16 |
+
+  Read: (1) **the quadrupole item is fixed at the level this design can show**: chi^2 at the best fit drops to 37 / 24 (held virial
+  61, mixture 31 with its own larger emulator), the stack-B residual's P2 modes are smaller (mean sub-stack P2 residual |<= 2.2|
+  stack-A sigma against -2.3..-4.2 for the virial), and sigma_8 with M is +1.2 sigma at k_max 0.3 and +0.4 at 0.2 -- down from
+  +4.8 (mixture) and +2.7 (this kernel without M). (2) **Omega_m / h move the OTHER way**: +2.4..+3.2 / -1.9..-3.3 sigma, worse
+  than any other tracer, with a 2500-sim emulator whose held-out error at k < 0.1 is 0.6-1% -- 2-4 x the stacked data error there.
+  The 12k batch design (60725703) is the honest test of the Omega_m / h offsets for this kernel; until it runs, quote this kernel's
+  sigma_8 and not its Omega_m. (3) The noise amplitude stays at 1.16-1.17: the coloured noise P_e is still the mixture's residual
+  shape; each held kernel should carry its own (the 7.57 c / 9.63 item, not done).
+
+**Verdict of 9.64.** The three asks, each delivered and measured: the model-error covariance (independent stack, 9.53 construction)
+removes most of every tracer's sigma_8 bias and none of the Omega_m / h offset; the stack-B-calibrated 9.51 kernel removes the
+quadrupole misfit (chi^2 61 -> 37) and, with M, puts sigma_8 within 1.2 sigma; the neutrino growth rate is excluded as the cause
+(<= 0.002 of P0 in P2). What is left is the Omega_m-up / h-down offset along the omega_m degeneracy, present in every tracer at
++1..+3 / -1..-3 sigma, in the self-mock controls at +1 / -1.3 sigma, worst for the thinnest emulators, and entering with the BAO-region
+bins (9.63 item 2): an emulator / design item first (9.54-9.56; the 12k fogf design and a local design around the posterior are the
+next two measurements) and a BAO-damping / binning item second (mask the 0.119 / 0.145 bins, or marginalise the wiggles).
+
+**(c) The neutrino growth rate: NOT the quadrupole.** Abacus's header gives the cb growth rate f = 0.6364 at z = 0.2 (smooth ncdm,
+Omega_Smooth 0.00142, ZD_f_cluster 0.9955) against our LCDM 0.639. Direct simulations at the truth on identical phases with the RSD
+velocity factor scaled by 0.996 (`C3P_VF_SCALE`; the growth history itself is untouched, a <= 0.2% amplitude item):
+held virial chi^2 32.7 -> 34.9 / 24 (72 sims, `v06f09` vs `v06f09_f996`), the P2 residual unchanged to 0.001 of P0 at every bin (e.g.
+-0.023 -> -0.023 at k 0.145); the mixture pair is not phase-matched (864 vs 72 sims) and is not quoted. A 0.4% change in f moves
+P2 / P0 by <= 0.002 at k 0.1-0.25, a quarter of the smallest tracer's mismatch and a tenth of the virial's: the growth rate is not it.
+`results/cosmo3_pk_kdirect_eval_f996_A_k0.3.json`. (Trap, cost 20 minutes: kdirect's named kernels need `C3P_FOG6=1` to reach the
+9.51 / virial branches -- without it every point silently paints the default mixture; the first grid was discarded.)
+
+
+
+### 9.62 (2026-11-02) Field chains with PGD + virial width, ln alpha sampled under a physical prior: the Abacus fall is unchanged
+
+User: "a sampling chain vs self and vs abacus where we include PGD to fix the powerspectrum and marginalize over the parameter alpha with some physical prior." `omega_hmc_open.py` `OM_PGD=1` (with `OM_FOG_KERNEL=virial`): one displacement S = -alpha grad psi, psi = O_l O_s phi (k_l 0.35, k_s 1.6; periodic FFT form, as the virial kick here), then the LOS width from the SAME potential at x + S, sigma^2 = alpha_v^2 max(-psi, 0) / 3, alpha_v 1, kicked fraction 0.7 (REALISTIC_HALO_MODEL 7.57 b, c). alpha travels in the table (`tab["pgd_alpha"]`), so it is traced. `cosmo3.py` samples theta = (omega_m, ln A_s, h, ln alpha) with ln alpha ~ N(ln 0.1, 0.5) (`C3_PGD_PRIOR`). Env `investigations/cosmo3_pgd_env.sh`; coefficient prior centred on the 7.57 c TRAIN-box fit (HEFT + PGD + virialised: x 1.353, 0.433, -0.083, 0.339; widths 0.4, 0.2, 0.2, 1.0); CAMB; true-phase start with the partial-coordinate rewhitening done correctly (`cosmo3_pgd_prep.py`). Self-mock: CAMB + PGD at alpha 0.1, seed 5, its own frozen kick draws (chains use seed 0's). Logs `results/cosmo3-pgd{3001,mock5}-chain{0,1}.out`, states `$PSCRATCH/hyppm_runs/cosmo3_pgd{3001,mock5}/`.
+
+**Gates (`results/cosmo3-pgd-gate-{matter,grad}.out`, `cosmo3-pgd-prep.out`).** The forward's own displacement on ph3001's true phases, real space, P / P_untouched at k 0.2-0.8: 1.045 1.083 1.148 1.239 1.323 1.436 against 7.57's 1.044 1.082 1.147 1.237 1.321 1.437; |S| 0.591 Mpc/h (0.59). Absolute: self-mock sigma 18.26, P0 / Abacus 1.09 / 1.03 / 1.00 / 0.97 at k 0.05-0.4; Abacus true phases whitened by CAMB 0.97-1.04 per band. Gradients vs FD: omega_m, ln A, h 0.1-0.5%, the phases 0.15-0.2%, ln alpha 2.5% NOT shrinking with h (suspect: the sqrt of the well depth near zero; Metropolis uses U, so efficiency only). 3.7 s per gradient, 36.7 of 40 GB per GPU.
+
+**Chains, 507 trajectories each, acceptance 0.71-0.77, Omega_m in sixths:**
+
+| chain | Omega_m | h | alpha | last third: sigma_8 | omega_m | ln A | Stein k < 0.1 |
+|---|---|---|---|---|---|---|---|
+| ph3001 c0 | .322 .312 .293 .282 .252 .245 | .668 .650 .630 .632 .644 .648 | .099 .096 .096 .094 .099 .094 | 0.807 | 0.104 | 3.59 | 0.97 |
+| ph3001 c1 | .314 .301 .297 .290 .273 .262 | .682 .679 .660 .636 .641 .642 | .088 .087 .092 .092 .091 .083 | 0.800 | 0.110 | 3.47 | 1.01 |
+| self-mock c0 | .315 .308 .316 .333 .338 .341 | .665 .661 .645 .621 .617 .603 | .097 .100 .096 .090 .096 .115 | 0.799 | 0.126 | 3.26 | 0.92 |
+| self-mock c1 | .312 .322 .334 .334 .334 .332 | .699 .679 .642 .647 .643 .644 | .104 .104 .122 .144 .132 .150 | 0.810 | 0.138 | 3.12 | 1.02 |
+
+Same trajectories without PGD (9.57, 9.59): Abacus EH .256 / .285, CAMB .277-.282; EH self-mock .311-.313. Truth Omega_m 0.3152, sigma_8 0.8079, h 0.6736, alpha_mock 0.1.
+
+**Reading.** (1) **PGD does not change the Abacus fall:** Omega_m 0.245 / 0.262 at 507, like EH and CAMB without PGD; h 0.64 (between the two). So the forward's matter-power deficit, which PGD fixes in real space, is not what drives it, the same conclusion the P(k) chain reached independently (7.57 f: bias not removed, alpha driven to 0.03-0.045). (2) **alpha barely moves on Abacus** (0.083-0.099, the prior's 0.1 +- 0.05 at 1 sigma) and is not visibly degenerate with sigma_8 (corr(ln alpha, ln sigma_8) +0.29 / +0.23); on the self-mock it wanders up to 0.15 on one chain with true 0.1. The data constrain alpha weakly in these 500 trajectories; this is NOT the alpha-sigma_8 degeneracy 7.57 warned about, at this length. (3) **The self-mock is again off truth from a truth start:** Omega_m +0.02, h -0.03 to -0.07, as 9.57's EH mock (Omega_m about 0, h -0.06) and in the opposite Omega_m direction from Abacus. All unconverged.
+
+**What this rules out and what remains.** Ruled out as the main cause of the Abacus fall, each by a direct test: the EH spectrum (9.59), the forward's real-space power deficit (here). Open: the self-mock's own drift from truth (9.60: truth-free chains at 0.42), which says the sampler or the model's geometry has not been shown calibrated in this 3-D setup at all; the FoG kernel's quadrupole at k 0.1-0.25 (7.57 g's P(k) diagnosis). Next: the held-coefficient self-mock from both starts (9.60), before more Abacus chains.
+
+
+### 9.65 (2026-11-02) The PGD field chains (9.62) at their end, and the state of every truth-start field chain
+
+PGD + virialised forward, (omega_m, ln A_s, h, ln alpha) + phases, CAMB, 500 Mpc/h 256^3, HEFT marginalised, started at the true phases (`cosmo3_pgd_chains.sh`, tags pgd3001 / pgdmock5, resumable), about 510 trajectories, last third:
+ph3001 c0 Omega_m 0.248, sigma_8 0.807, h 0.646, omega_m 0.104, alpha 0.096; c1 0.267, 0.800, 0.642, 0.110, 0.087. Self-mock (PGD at alpha 0.1): c0 0.339, 0.798, 0.609, 0.126, 0.107; c1 0.333, 0.810, 0.643, 0.138, 0.141.
+**PGD does not stop the Abacus fall** (same direction and pace as EH 9.57 and CAMB 9.59); alpha stays at its prior on Abacus and wanders on the mock; the self-mock drifts to Omega_m +0.02 and h -0.03 to -0.06 from truth.
+
+**Every truth-start full-phase chain is HEFT.** No S3 chain has been run in (omega_m, ln A_s, h) from the true phases. The S3 field chains in the record are 1-D (Omega_m + phases, held coefficients): 128^3 / 250 Mpc/h self-mocks, converged from both sides with c3 runs started at truth (9.60 (1)), and 256^3 / 500 Mpc/h (`ms3h256_s5`, P(k)-draw starts 0.301-0.320, 850-1060 trajectories, last 200 0.342 / 0.342 / 0.347 / 0.351 against truth 0.3175: still rising, three jobs done, not resubmitted).
+
+### 9.65 (2026-11-02, late) Emulator or binning? What direct simulations already say, and the fixed-phase P(k) scan (built, to run)
+
+User: "How can we establish if this is a symptom of the emulator or binning in the sampler? Perhaps run P(k) only with fixed initial
+phases?"
+
+**What is already known, no emulator involved.** The 9.51 direct-simulation points (864 sims each, `cosmo3_pk_sat_fog6/kdirect`), re-scored
+with `cosmo3_pk_kdirect_eval.py A 0.3` ((x, a) profiled, k_max 0.3, 24 bins): the free-kernel chain's main mode -- theta (Omega_m 0.3216,
+sigma_8 0.839, h 0.6626) with its kernel (sigma_p 3.44, beta 1.13, f_s 0.65) -- fits the stack at chi^2 21.8; the TRUTH with that same
+kernel 43.5; the truth with the mixture 41.8; the low mode 38.2. So at a FIXED kernel the data prefer the shifted theta over the truth
+by Delta chi^2 = 22 with no emulator in the loop (9.51's own numbers: 23.0 vs 60.3). **The preference for the biased theta is in the
+model-versus-data comparison itself; the emulator reproduces it rather than creating it.** The emulator's own contribution is the extra
+13-30 chi^2 units at the truth (9.64) and the +0.75 sigma Omega_m of the controls (9.54): second order. "Binning" cannot bias by
+itself -- data and model are binned identically -- it can only act through the emulator's interpolation of binned BAO wiggles across
+theta (the 0.119 / 0.145 bins, 9.63) or through the covariance; a direct-simulation comparison at a different bin width (DKF 1 / 4,
+same sims rebinned) is the test of that, not run.
+
+**The fixed-phase P(k) scan (the user's proposal; built tonight, untested on a GPU: the node expired).** With each box's own whitened
+true phases (`abacus_heft_fixed_a1.0177/data_ph{PH}_sat_camb.npz`: `abacus_heft_fixed.py prep PH sat` then `cosmo3_camb_gate.py`'s
+re-whitening against the CAMB spectrum; exists for ph3001, ph3003 at 1x), the forward at theta reproduces the box's linear field at
+the truth, so the model-versus-data residual carries NO sample variance: only the galaxies' stochasticity and the model error. A few
+boxes then beat the 216-box stack on the clustering shape (the stochastic part is ~1/8 of the cosmic-variance part at k 0.1), there
+is no emulator (one forward per theta per box, ~1.3 s), and the binning is the chain's. `cosmo3_pk.py fixedscan` (`C3P_FS_BOXES`,
+`C3P_FS_POINTS="name:Om,s8,h;..."`, `C3P_FS_SUFFIX=_camb`, `C3P_FS_NREP` noise draws at the truth for the stochastic covariance) writes
+`fixedscan/ph{PH}.npz` per box; `cosmo3_pk_fixedscan_eval.py KCUT [held|profiled]` sums chi^2(theta) over boxes with a diagonal
+stochastic-only covariance. Plan: prep 9-15 boxes (CPU), scan 7 points along the Omega_m-h degeneracy at fixed omega_m plus the
+posterior modes of 9.63-9.64 and the truth, for the mixture, the held virial and the calibrated kernel (GPU, ~2 min per kernel). If
+chi^2(theta) at fixed phases is minimal at the truth: the emulator + sample-variance route is the culprit. If it is minimal at the
+shifted theta: the model (quadrupole / BAO damping) is, and the per-bin residuals name the bins. The full fixed-phase Metropolis chain
+(cosmo3.py `fixed`'s structure with this P(k) likelihood, ~12 s per step for 9 boxes) follows if the scan is informative.
+
+**Smoke test (last minutes of the node): the mode runs end to end** -- ph3001, mixture kernel, 3 points (truth; the free-kernel chain's
+mode Omega_m 0.3216 / sigma_8 0.839 / h 0.6626; Omega_m 0.305 at fixed omega_m) + 2 noise draws, 51 s on one GPU; `fixedscan/ph3001.npz`
+in the fog6 dir, log `results/cosmo3-pk-fixedscan-test.out`. With only 2 draws the stochastic covariance is meaningless (chi^2 ~1e4 per
+box; the eval also counts only the model's noise draws, not the data's own stochasticity, so every point is inflated alike), so only the
+ORDER is a first glance: Omega_m 0.305 (11488) < truth (15273) < the chain's high mode (33992) -- at fixed phases this box prefers a
+LOWER Omega_m than the truth, the opposite side from the random-phase chains and the same side as 9.43's fixed-phase 1-D Omega_m
+(0.285-0.305) and the field-level drift of 9.57. Not a result until: >= 9 boxes, NREP >= 16, coefficients profiled, the data's own
+stochastic variance added (the box's shot-noise term), and all three kernels. That is the first job of the next GPU session.
+
+**The profile, run (user: "Continue on this shared node, profile for both S3 and HEFT"; 2026-11-02 22:00-22:40, jupyter node).** Twelve boxes
+(3000-3005, 3007, 3009, 3011-3014) prepped (`abacus_heft_fixed.py prep` + the CAMB re-whitening, whose adjoint-FD check is now optional via
+`C3_GATE_FD=0`: 222 s -> ~60 s per box); 13 theta points -- the truth, the Omega_m-h line at fixed omega_m (0.295 / 0.305 / 0.325 / 0.335),
+the sigma_8 line (0.78 / 0.795 / 0.82 / 0.835), the posterior means of the fogf / virial / S3 chains and the mixture mode -- plus 16 noise
+draws at the truth per box; coefficients and noise amplitude profiled under the chains' priors per box and point; a diagonal covariance of
+twice the draws' variance (the data's own stochastic realisation is as large as the model's and independent of it; the model's draw is
+common to every point, so the profile is clean up to the covariance's SCALE, which sets the sigma counts below but not the ordering).
+`cosmo3_pk_fixedscan_eval.py`, records `results/cosmo3_pk_fixedscan_{fogf,s3,fog}_k0.{3,2}.json`, logs `cosmo3-pk-fixedscan-*.out`.
+Total chi^2 at the truth 308 / 288 bins (fogf, k_max 0.3): the model fits the phase-matched data at the 7% level with that scale.
+
+| fixed phases, Delta chi^2 to the truth, parabola minima | Omega_m (h at fixed omega_m) | sigma_8 | fogf chain / vir / S3 / mixture mode |
+|---|---|---|---|
+| calibrated HEFT kernel, k_max 0.3 | 0.3231 +- 0.0061 (+1.3 sigma; h 0.665) | 0.7874 +- 0.0057 (-3.6 sigma) | +23 / +6 / -12 / +71 |
+| calibrated HEFT kernel, k_max 0.2 | 0.3268 +- 0.0065 (+1.8 sigma; h 0.662) | 0.7940 +- 0.0065 (-2.2 sigma) | +11 / +1 / -3 / +45 |
+| S3 ladder, k_max 0.3 | 0.3009 +- 0.0060 (-2.4; h 0.689) | 0.8334 +- 0.0116 (+2.2) | +9 / +12 / +15 / -2 |
+| S3 ladder, k_max 0.2 | 0.3065 +- 0.0065 (-1.3; h 0.683) | 0.8231 +- 0.0139 (+1.1) | +7 / +8 / +7 / +1 |
+| mixture (9.50), k_max 0.3 | 0.3358 +- 0.0062 (+3.3; h 0.653) | 0.8460 +- 0.0050 (+7.7) | -46 / -30 / +83 / -58 |
+| mixture (9.50), k_max 0.2 | 0.3287 +- 0.0066 (+2.0; h 0.660) | 0.8338 +- 0.0090 (+2.9) | -12 / -11 / +19 / -6 |
+
+  Those profile the coefficients PER BOX (12 x 5 free parameters), which the stack chains do not. Re-profiled with ONE coefficient set shared
+  by the 12 boxes per theta point (`joint` mode of the evaluator; `_joint_` records), the apples-to-apples version of the chains' setup:
+
+| fixed phases, joint coefficients | Omega_m (h) | sigma_8 | the tracer's random-phase chain (Omega_m, sigma_8) |
+|---|---|---|---|
+| mixture, k_max 0.3 | 0.3322 +- 0.0061 (+2.8; h 0.656) | 0.8260 +- 0.0075 (+2.4) | 0.322 (+2.0), 0.837 (+4.8) |
+| mixture, k_max 0.2 | 0.3249 +- 0.0066 (+1.5; h 0.663) | 0.8168 +- 0.0117 (+0.8) | 0.322, 0.834 (+2.3) |
+| calibrated HEFT kernel, k_max 0.3 | 0.3253 +- 0.0060 (+1.7; h 0.663) | 0.7735 +- 0.0088 (-3.9) | 0.327 (+3.2), 0.823 (+2.7) |
+| calibrated HEFT kernel, k_max 0.2 | 0.3240 +- 0.0066 (+1.3; h 0.664) | 0.7628 +- 0.0119 (-3.8) | 0.326 (+3.0), 0.816 (+0.7) |
+| S3 ladder, k_max 0.3 | 0.3210 +- 0.0063 (+0.9; h 0.668) | 0.8026 +- 0.0126 (-0.4) | 0.321 (+1.4), 0.786 (-1.0) |
+| S3 ladder, k_max 0.2 | 0.3178 +- 0.0067 (+0.4; h 0.671) | 0.7972 +- 0.0164 (-0.6) | 0.323 (+2.2), 0.785 (-1.3) |
+
+  (sigma counts from Delta chi^2 = 1 of a parabola through five points with the diagonal 2 x draw-variance covariance: the SCALE of the
+  errors is approximate, the minima and the ordering are not.)
+
+**Reading -- the answer to "emulator or binning".**
+1. **The Omega_m-up / h-down offset is a property of the HEFT tracers' model against the data, not of the emulator.** At fixed phases,
+   with no emulator and no sample variance, both HEFT kernels prefer Omega_m 0.324-0.332 (+1.3..+2.8 sigma at the 12-box precision),
+   the same direction and size as their random-phase chains (0.322-0.327); the S3 ladder does not (+0.4..+0.9 sigma, the controls'
+   level), at fixed phases AND in its chain (+1.4..+2.2 sigma, i.e. its chain carries only the controls' pipeline-level offset). The
+   binning is the chains' own in this analysis, so "binning" as a separate suspect is not supported; a rebinned fixed-phase scan (DKF 1 /
+   4, re-run sims) would close that door explicitly and is not run.
+2. **The mixture's sigma_8 bias is model error, confirmed**: fixed phases put its sigma_8 at 0.826 (+2.4 sigma; 0.846 with per-box
+   coefficients) and favour its random-phase mode over the truth by Delta chi^2 3-58 -- the 9.63 quadrupole-shape item seen without
+   an emulator.
+3. **The calibrated kernel's random-phase sigma_8 (+2.7 sigma) is the EMULATOR's**: at fixed phases the same kernel prefers sigma_8
+   0.77 (-3.9 sigma), a 6% disagreement between the two analyses of one model; its 2500-sim 3-D emulator (held-out 0.6-1% at k < 0.1) is
+   the weakest in this section and the 12k batch design (60725703) is the fix. The S3 chain (12k emulator) agrees with its fixed-phase
+   profile within 1 sigma in both parameters.
+4. **So, per tracer**: mixture = model; calibrated kernel = emulator (sigma_8) + model (Omega_m); S3 = clean at fixed phases and
+   pipeline-level in the chain. The fixed-phase P(k) likelihood with joint coefficients is the cleaner instrument for the tracer-model
+   question at this volume (12 boxes ~ the 216-box stack in shape precision) and costs 2 min per theta grid; a fixed-phase Metropolis
+   chain in (omega_m, ln A_s, h) with it is the natural next step, and a rebinned run the explicit binning test.
+
+### 9.66 (2026-11-02/03, overnight) Fixed-phase Metropolis chains and the explicit binning test
+
+User: "run the fixed phase metropolis and explicit binning tests here, using all time remaining". Harness: `cosmo3_pk.py fixedchain`
+(adaptive random-walk Metropolis on theta = (omega_m, ln 10^10 A_s, h) at the true phases of `C3P_FS_BOXES`, the P(k) likelihood of
+9.65 with the coefficients and noise amplitude profiled JOINTLY across the boxes at every step, warm-started; diagonal stochastic
+covariance from the fixedscan noise draws; proposal from `C3P_FC_PROP`, adapted from step 100; `C3P_FC_END` wall-clock stop; state saved
+every 20 steps to `<design>/fixedscan/chain_<tag>_k<kcut>.npz`), `cosmo3_pk_fixedchain_report.py`, `C3P_DKF` (the bin width in k_f; the
+calibration record's P_e is re-interpolated from its own 2-k_f grid), `cosmo3_pk_fixedscan_plot.py`. Two chains on one shared GPU
+(calibrated HEFT kernel, S3 ladder; 12 boxes; 17-22 s per step), 23:00 -> 03:20; the rebinned scans (widths 1 and 4 k_f, same 13 points
+and 16 draws, `cosmo3_pk_sat_{fogf,s3}_dkf{1,4}`) ran behind them. Trap: the chains' first launch had a wall-clock end in the past
+(`date -d 03:25` is today's), caught after 90 s.
+
+**(a) The explicit binning test, calibrated HEFT kernel, fixed phases, joint coefficients** (parabola minima, 12 boxes; the sigma
+counts use the diagonal 2 x draw-variance covariance):
+
+| bin width | k_max | Omega_m minimum | sigma_8 minimum | chi^2 at the truth / bins |
+|---|---|---|---|---|
+| 1 k_f | 0.3 | 0.3241 +- 0.0054 (+1.6) | 0.7436 +- 0.0085 (-7.5) | 665 / 552 |
+| 2 k_f (the chains') | 0.3 | 0.3253 +- 0.0060 (+1.7) | 0.7735 +- 0.0088 (-3.9) | 358 / 288 |
+| 4 k_f | 0.3 | 0.3229 +- 0.0104 (+0.7) | 0.7897 +- 0.0093 (-2.0) | 169 / 144 |
+| 1 k_f | 0.2 | 0.3274 +- 0.0059 (+2.1) | 0.7010 +- 0.0112 (-9.6) | 415 / 368 |
+| 2 k_f | 0.2 | 0.3240 +- 0.0066 (+1.3) | 0.7628 +- 0.0119 (-3.8) | 216 / 192 |
+
+  Read: **the Omega_m-h offset does not depend on the binning** (0.323-0.327 at every width, +0.7..+2.1 sigma): it is the model's.
+  **The fixed-phase sigma_8 preference DOES**: monotonic in the bin width, 0.744 / 0.774 / 0.790 at widths 1 / 2 / 4 (k_max 0.3),
+  0.70 / 0.76 at 0.2. Finer bins resolve the BAO wiggles and the diagonal covariance treats them as independent, so a model-versus-data
+  residual with structure inside a 2-k_f bin (the wiggle amplitude or phase, 9.63 item 2) is weighted more and traded against sigma_8.
+  A sigma_8 that moves 3-5% with the bin width at fixed phases is not a sigma_8 measurement; it is the statement that the P(k) model's
+  residual below k 0.3 has BAO-scale structure. The chains' 2-k_f binning sits in the middle of this range.
+
+  **The S3 ladder is binning-stable in sigma_8** (k_max 0.3: 0.8095 / 0.8026 / 0.8024 at widths 1 / 2 / 4, all within 0.5 sigma of
+  the truth; Omega_m 0.324 / 0.321 / 0.310 +- 0.006-0.011, within 1.6 sigma), so the BAO-scale residual is the HEFT kernel's, not the
+  data's or the binning's. Figure `figures/cosmo3_pk_fixedscan_profiles.{png,pdf}` (`cosmo3_pk_fixedscan_plot.py`): Delta chi^2 along
+  both lines for every tracer and width.
+
+**(b) The fixed-phase Metropolis chains** (12 boxes, k_max 0.3, coefficients + noise amplitude profiled jointly at every step, 23:04 ->
+03:20 on one shared GPU: calibrated HEFT kernel 875 states at 16-20 s per step, acceptance 0.33; S3 ladder 722 states, 0.37; the thirds
+agree within their scatter; `cosmo3_pk_sat_{fogf,s3}/fixedscan/chain_{fogf,s3}_k0.3.npz`, `cosmo3_pk_fixedchain_report.py`, corner
+`figures/cosmo3_pk_corner_fixed_k0.3.{png,pdf}` against the stack chains):
+
+| k_max 0.3 | Omega_m | sigma_8 | h | omega_m | a |
+|---|---|---|---|---|---|
+| calibrated HEFT kernel, FIXED phases (12 boxes, direct forward) | 0.3177 +- 0.0064 (+0.4) | 0.7851 +- 0.0104 (-2.2) | 0.6814 +- 0.0115 (+0.7) | 0.1475 | 1.05 |
+| calibrated HEFT kernel, random phases (216-box stack, emulator) | 0.3267 +- 0.0036 (+3.2) | 0.8234 +- 0.0058 (+2.7) | 0.6629 +- 0.0056 (-1.9) | 0.1436 | 1.17 |
+| S3 ladder, FIXED phases | 0.3165 +- 0.0063 (+0.2) | 0.8177 +- 0.0139 (+0.7) | 0.6852 +- 0.0105 (+1.1) | 0.1486 | 0.49 |
+| S3 ladder, random phases | 0.3212 +- 0.0043 (+1.4) | 0.7857 +- 0.0230 (-1.0) | 0.6650 +- 0.0084 (-1.0) | 0.1420 | 0.58 |
+
+  (the fixed-phase widths are set by the diagonal 2 x draw-variance covariance and are approximate; the means are not.)
+
+**Reading, and the answer to the question of 9.65.**
+1. **At fixed phases, S3 is unbiased in all three parameters** (+0.2 / +0.7 / +1.1 sigma) and **the calibrated HEFT kernel is unbiased
+   in Omega_m and h** (+0.4 / +0.7) with sigma_8 low (-2.2 sigma, 0.785) -- the binning-dependent preference of (a), i.e. the kernel's
+   BAO-scale residual, not a cosmological statement.
+2. **The stack chains' common Omega_m-up / h-down pattern is NOT what the phase-matched data prefer.** With the full three-parameter
+   posterior sampled, both tracers at fixed phases put Omega_m at the truth and h slightly HIGH (0.681-0.685), with omega_m 3-4% high
+   (0.1475-0.1486 vs 0.1430) in both; the stack chains have h LOW (0.663-0.665) and omega_m at the truth. The fixed-omega_m profiles of
+   9.65 (a slice through this posterior) showed "Omega_m up" because the line's closest approach to a region of high omega_m is at
+   high Omega_m / low h; the chains resolve it. So the Omega_m-up / h-down offset shared by every random-phase chain comes from the
+   emulator + stack machinery (the 9.54 closure already measured +0.75 sigma in Omega_m from the emulator alone; the sample-variance
+   covariance and the global polynomial over a wide theta box are the suspects), and the model-versus-data preference that remains at
+   fixed phases is a 3-4% high omega_m, common to HEFT and S3 -- the shape of the galaxy P(k) (the BAO / turnover region, the two bins
+   at 0.119 / 0.145 of 9.63 again) rather than its amplitude, at the ~1.5 sigma level of 12 boxes.
+3. **Binning**: the model's residual has BAO-scale structure that only the HEFT kernels' sigma_8 responds to ((a): 0.744 / 0.774 /
+   0.790 at widths 1 / 2 / 4); S3's sigma_8 and every Omega_m are binning-stable. The chains' 2-k_f binning is not creating the
+   Omega_m / h pattern; it does set where within 0.74-0.79 a HEFT sigma_8 lands.
+
+**So, per question.** Emulator: yes, for the shared Omega_m / h pattern (not reproduced at fixed phases) and for the thin-design
+sigma_8 of the calibrated kernel. Binning: only through the HEFT kernels' sigma_8, via a BAO-scale residual. Model: the mixture's
+sigma_8 (9.65), the HEFT kernels' BAO-scale residual, and a 3-4% omega_m preference common to both tracers at fixed phases.
+**Next**: (i) the 12k calibrated-kernel design (60725703) and a local design around the posterior, to retire the emulator term;
+(ii) the fixed-phase chain with a full (non-diagonal, draw-plus-data) covariance and 20+ boxes, as the reference instrument for the
+tracer models; (iii) the omega_m item: the IC spectrum's shape against Abacus's CLASS P(k) at the 1% level around the BAO (9.48 tested
+chi^2 on the stack; the fixed-phase residual per bin, available in the fixedscan records, is the sharper test); (iv) the BAO-scale
+residual of the HEFT kernels: the model's wiggle damping at z = 0.2 against Abacus's (a fixed-phase P(k) residual plot, not drawn).
+
+
+### 9.67 (2026-11-02/03, overnight) S3 field chains with coloured model-error noise: the first local night, and why it does not read a posterior
+
+Setup (user: "Run truth start and truth free S3 chains ... No PGD, only the calibrated virial dispersion. Include the model-error covariance"):
+`cosmo3.py run` on (omega_m, ln A_s, h) + 256^3 phases, 500 Mpc/h periodic split forward at z = 0.2, S3 ladder (7 channels, bias-marginal,
+prior centred on the train-box S3 coefficients) with its own per-level satellite LOS widths (exact FoG kernel), CAMB table. Model error
+enters as coloured noise N(k) = rho(k)/n_bar, rho = the out-of-sample S3 residual P_err/P_shot averaged over test boxes 3003/3005/3009
+(`results/s3_noise_shape_sat.npz`, rho 0.58-0.70; `OM_NOISE_SHAPE`, which whitens data and channels by rho^-1/2). Data: Abacus ph3001
+(`data_ph3001_sat_camb_s3x.npz`) and an S3 self-mock drawn with the coloured noise (`data_mocks3_s5_camb.npz`). Env `cosmo3_s3_env.sh`, prep
+`cosmo3_s3_prep.py`. The gradient needs ~40 GB, so on the 40 GB jupyter node it runs under CUDA unified memory (`TF_FORCE_UNIFIED_MEMORY=1`,
+BFC, fraction 2.0): FD-checked (dU/dtheta 1e-7..8e-4, dU/du 7.7e-5, `results/cosmo3-s3-gate-grad.out`), 22 s per gradient, ~190 s per
+trajectory. Three such processes use ~200 of 251 GB host RAM; a fourth is killed by the OOM killer (twice), so the Abacus truth start and the
+self-mock truth start moved to an 80 GB batch node.
+
+Local result (three truth-free chains, ~60 trajectories each, node end):
+
+| chain | start Om | end Om | s8 | h | omega_m | U at end | U at the TRUE phases |
+|---|---|---|---|---|---|---|---|
+| Abacus, chain 0 | 0.27 | 0.290 | 0.824 | 0.643 | 0.1201 | 8,560,555 | 8,398,345 |
+| Abacus, chain 2 | 0.36 | 0.394 | 0.824 | 0.635 | 0.1589 | 8,564,386 | 8,398,345 |
+| self-mock, chain 0 | 0.27 | 0.306 | 0.826 | 0.631 | 0.1221 | 8,603,866 | ~8,518,600 |
+
+**Not a posterior.** Every truth-free chain still sits 85,000-160,000 above U at the true phases (typical-set width ~3,000) and U is still
+falling: the phases have not burned in. The cosmology moved only along h (down, on the self-mock too, where h = 0.6736 is the truth) with
+omega_m frozen at its start value (0.1225 -> 0.1201, 0.1633 -> 0.1589); Omega_m's rise is omega_m / h^2 with h falling. Stein band k < 0.07
+stays at 2-6. Cause, my configuration: `OM_ANNEAL=4:8` ran ONLY pyramid level 4, 8 trajectories, so the chain met the full (GPYR=2)
+likelihood at U = 8.81 M and spent its 60 trajectories descending. The established start is the coarse-to-fine ladder (7.35); the
+batch launchers now default to `ANNEAL=4:15,3:25`. The self-mock truth start (killed at trajectory 6 to free the GPU) held Om 0.318,
+U 8,523,130 (= its start to 5e-4 relative): the truth is a stationary region with this likelihood.
+
+Queued (resume by resubmitting the same DATA / CHAINS): `slurm/cosmo3_s3_field_1node.sbatch` (job 60749991, 12 h: Abacus truth start,
+self-mock truth start, self-mock truth-free from 0.36 chain 1, Abacus truth-free from 0.27 chain 1), and
+`slurm/cosmo3_s3_multistart_1node.sbatch` (4 h; 60749992: Abacus chains 3-6 from 0.24/0.30/0.33/0.40; 60749993: chains 7-10 from
+0.21/0.27/0.36/0.45). Judge them first on U against U(truth phases) and the Stein bands, and only then on theta.
+
+### 9.68 (2026-11-03) The emulator retired; the fixed-phase instrument sharpened (full covariance, per-multipole scatter, kernel sampled); what is left to absorb for S3 at the field level
+
+**Decision (user, 2026-11-03: "retire the emulator, continue with the Kernels").** The P(k) polynomial emulator over the theta box (9.47-9.64,
+`cosmo3_pk.py infer stackA216` on `cosmo3_pk_sat_*` designs) is retired for cosmology: 9.66 showed its chains' Omega_m-up / h-down pattern is
+not in the phase-matched data. Cosmology from P0 / P2 now uses the FIXED-PHASE direct-forward likelihood (`fixedscan` / `fixedchain`): each box's
+own whitened true phases, one forward per theta per box, coefficients and noise amplitude profiled jointly across boxes, no sample variance, no
+interpolation. Recorded in CLAUDE.md "Conventions". The two queued emulator designs (60717946 PGD 12k, 60725703 fogf 12k) are to be cancelled.
+
+**What the fixed-phase residuals at the truth say, per bin (12 boxes, joint-profiled coefficients, VF = 2 diagonal draw covariance;
+`scratchpad/fixed_residuals.py`).** "Pull" = (data - model) / sqrt(2 var_draw); "moderr/draw" = (var_box(pull) - 1): the model-error variance
+in units of the assumed stochastic variance.
+
+| tracer, k_max | chi2/bin | P0 mean pull | P0 rms pull | P2 mean pull | P2 rms pull | profiled a | moderr/draw beyond k 0.29 |
+|---|---|---|---|---|---|---|---|
+| S3 ladder, 0.3 | 0.69 | +0.00 | 0.80 | -0.18 | 0.87 | 0.56 | (0.295: +0.44 / +0.02) |
+| S3 ladder, 0.4 | 0.79 | -0.01 | 0.87 | -0.16 | 0.90 | 0.62 | P0 +0.5/+0.2/-0.1/-0.3, P2 0.0/+0.2/-0.4/+0.1 at 0.295-0.371 |
+| HEFT, 9.51 kernel held (fogf), 0.3 | 1.07 | +0.04 | 1.08 | -0.10 | 0.99 | 1.11 | (0.295: +1.75 / +0.36) |
+| HEFT, fogf, 0.4 | 1.17 | +0.05 | 1.11 | -0.11 | 1.04 | 1.12 | P0 +1.8/+0.7/+0.7/+0.05, P2 +0.4/+1.6/-0.05/+0.3 |
+| HEFT, mixture (fog), 0.3 | 0.99 | +0.04 | 1.05 | -0.05 | 0.93 | 0.69 | (0.295: +1.44 / +0.55) |
+
+* **S3 has no model error beyond the stochastic scatter at any bin to k = 0.37** (moderr/draw <= 0 at 27 of 30 bins, +0.2-0.5 at the rest,
+  P0 mean pull 0.00 +- 0.07); the only coherent signal is **P2 low by 0.16-0.18 sigma_draw per bin at every k** (-2.0 sigma summed over the
+  12 x 12 bins): the model's quadrupole is slightly too high, the same sign as 9.63's HEFT finding, an order of magnitude smaller.
+  **HEFT's model error starts at k ~ 0.3** (P0 moderr/draw +0.4..+1.8 at 0.245-0.346) and its P0 has the 9.66 wiggle (+0.5 at 0.145-0.17).
+* **The assumed covariance was off by a tracer-dependent factor.** VF = 2 (data scatter + model draw, both at a = 1) gives pull rms 0.80 / 0.87
+  for S3 and 1.08 / 0.99 for HEFT: the empirical factors are **S3 1.28 (P0) / 1.51 (P2), HEFT 2.33 / 1.96** -- i.e. 1 + a^2 with the profiled
+  a (S3 0.56, HEFT 1.11), as it should be when the model draw has power a^2 P_e. The S3 chain of 9.66 (VF 2) therefore OVERSTATES its errors
+  by ~1.2x (Omega_m +- 0.0063 -> ~0.005); its central values are unaffected. From now on `C3P_FS_VARFAC=v0,v2` is per multipole and set to
+  these empirical values.
+* **S3's profiled a = 0.49-0.62 vs the field-level rho = 0.58-0.70** (9.67) is not a contradiction of the noise model but a degeneracy of the
+  P(k) summary: the ladder's upper-level channels have nearly white P(k) at k < 0.4, so at the P(k) level a combination of them trades
+  against the noise amplitude (6 coefficients for 24 numbers). At the field level the phases of a white channel do not match the residual's,
+  so no such trade exists; the S3 P(k) chain's a is NOT a measurement of the stochastic power. (HEFT has no white-like operator: a 1.04-1.12,
+  consistent with its residual 0.65-0.7 of Poisson.)
+* **The 64-draw covariance (`C3P_FS_NREP=64`, `ph{PH}_rep64.npz`) is close to diagonal**: rms off-diagonal correlation 0.043, the largest
+  entries P0-P2 at the same k (+0.17 at k 0.02-0.04 -> -0.25 at 0.295), eigenvalues 0.65-1.38 (HEFT, 12 boxes). `C3P_FC_COV=full`
+  (Hartlap-corrected, (64 - 24 - 2)/63 = 0.60) is the default for the chains below; the 9.66 diagonal chains are not invalidated.
+
+**Instrument changes (`cosmo3_pk.py`):** `fixedscan` gained `C3P_FS_OUT` (file suffix) and a held PGD alpha for the PGD + virialised forward
+(`C3P_PGD=1 C3P_FS_PGD_ALPHA=0.1`); `fixedchain` gained the 6-D kernel-sampled chain (`C3P_FOG6=1` without `C3P_FOG_FIXED`: theta +
+(ln sigma_p, beta, f_s), flat in the 9.51 box, start = the stack-B calibration `C3P_FC_KSTART=1.6094,0.75,0.5`, proposal 0.05/0.08/0.04),
+`C3P_FC_COV=full`, `C3P_FC_REP=_rep64`, per-multipole `C3P_FS_VARFAC`. `cosmo3_pk_fixedscan_eval.py` ignores the `_rep` files.
+
+**Chains launched** (k_max 0.3, 12 boxes, full 64-draw covariance x the empirical factors): on the jupyter node `kfree` (HEFT, kernel
+SAMPLED; after 10 steps: a 0.99, sigma_p 4.9, beta 0.90, f_s 0.44, -ln p 140.5 -> 128.9) and `s3full` (S3, once its 64 draws exist);
+batch `slurm/cosmo3_pk_fixedchain_1node.sbatch` (60751789, 6 h): `kfree2` (second seed), `fogffull` (kernel HELD, same covariance: the
+control for the covariance change), `s3full2`, and `kfree` at k_max 0.2. The PGD + virialised forward's fixed-phase scan (held alpha 0.1,
+13 points) runs after the 64-draw files (`cosmo3-pk-fixedscan-pgdvir.out`, eval JSONs `cosmo3_pk_fixedscan_pgdvir_joint_k{0.3,0.2}.json`).
+Results: below, when they exist. (The mixture kernel's 64-draw run was stopped by PID after the S3 one to keep the PGD scan
+inside the node's time; the mixture is superseded by the calibrated kernel, and its covariance can be made in a batch job if ever needed.)
+
+**The PGD + virialised forward at fixed phases is UNBIASED** (`cosmo3_pk_sat_pgdL`, alpha held at 0.1, alpha_v 1, f_s 0.7, 13 points, joint
+coefficients, parabolic profiles through the five-point sigma_8 and Omega_m scans; h tied as in the design):
+
+| k_max | sigma_8 profile | Omega_m profile | chi2(truth)/bin (VF 2) | profiled a | P0 / P2 pull rms | P2 mean pull |
+|---|---|---|---|---|---|---|
+| 0.3 | **0.8074 +- 0.0070 (-0.1 sigma)** | **0.3135 +- 0.0061 (-0.3 sigma)** | 1.40 | 1.08 | 1.07 / 1.13 | **-0.35** (-1.0 at k 0.12-0.2) |
+| 0.2 | 0.8106 +- 0.0089 (+0.3 sigma) | 0.3147 +- 0.0065 (-0.1 sigma) | 1.13 | | | |
+
+The emulator chain on this same forward (7.57 f, `cosmo3_pk_sat_pgdL` 5k design) read sigma_8 +2-4 sigma high with alpha driven to 0.03-0.045:
+that was the emulator, as 9.65-9.66 concluded for the calibrated kernel. The forward's own fixed-phase defect is in the QUADRUPOLE: the model's
+P2 is too high by ~1 sigma_draw per bin at k 0.12-0.2 (-0.35 averaged over 12 bins, 3.5x S3's -0.1 and 2x the held 9.51 kernel's), i.e.
+the virialised width with alpha_v = 1 under-damps the galaxy quadrupole at the P(k) level even though the matter P2 (7.57 b) and the
+galaxy residual's quadrupole (7.57 c) looked right -- fixed phases with profiled coefficients is the sharper test. Empirical per-multipole
+factors for this forward: 2.29 / 2.55. In fit quality at the truth the order is S3 (0.69-0.79 per bin) < 9.51 held (1.07) < PGD + vir (1.21
+after profiling, 1.40 at the design coefficients) -- the P(k) chain's ranking of 9.64, now without an emulator in the way.
+
+**Kernel-sampled chain, first 130 steps** (`kfree`, acc 0.25, GPU shared): -ln p 140.5 -> 121.5 (38 units of chi2 absorbed by the kernel);
+the data at fixed phases pull the 9.51 kernel to beta 1.34 (stack-B calibration 0.75), f_s 0.35-0.38 (0.5), sigma_p 5.0-5.2 (5.0), noise
+amplitude a 0.80-0.84 (held-kernel chain 1.04); lnA 3.00-3.03 (truth 3.037, i.e. sigma_8 ~0.79-0.80 vs the held kernel's 0.785), Omega_m 0.32,
+h 0.677-0.681. Too early for a posterior: readings at the node's end below.
+
+#### How to absorb the model misspecification at the field level with S3 (the user's question)
+
+**What is left, measured.** Three things, none of them in the 9.67 chains' likelihood:
+
+1. **The residual is anisotropic.** From the 7.57 c out-of-sample products (`results/abacus_pgd_oos.json`, test boxes 3001/3003/3005/3009),
+   in the 7.54 form var_k = rho(k) P_shot (1 + a01 (k mu)^2): a01 = 1.5 P2_err / (k^2 P_err) per shell, pooled over k 0.1-0.42 by the box
+   scatter --
+
+   | model | sat: a01 | bgs: a01 |
+   |---|---|---|
+   | S3 ladder | **+0.55 +- 0.06** (0.81 / 0.87 / 0.50 at k 0.17 / 0.22 / 0.35) | +0.51 +- 0.06 |
+   | S3 + PGD + virialised | +0.35 +- 0.05 | +0.67 +- 0.07 |
+   | HEFT + mixture | +0.78 +- 0.08 | -0.08 +- 0.06 |
+   | HEFT + virial kick | +0.43 +- 0.09 | -0.50 +- 0.07 |
+   | HEFT + PGD + virialised | +0.17 +- 0.07 | -0.42 +- 0.08 |
+
+   S3's residual carries the sub-Poisson sample's positive a01 on BOTH targets (7.54 saw it only on sat for HEFT): +7% of the floor at
+   k 0.3, mu = 1, +12% at 0.4. The isotropic rho(k) of 9.67 averages it in (a01 k^2 / 3: 2-3% at k 0.3-0.4) and mis-weights the LOS
+   modes by that much. It is also the field-level counterpart of the P2 pull above: a stochastic term with the wrong mu-shape shows up as a
+   quadrupole offset in P(k).
+2. **The amplitude of rho is uncertain at the 5-10% level** (box scatter of P_err / P_shot 0.03-0.06 per shell; in-sample vs out-of-sample
+   coefficients move it by more), and at the field level the noise amplitude is not a nuisance one can profile for free: it sets the
+   data-vs-prior weight of every mode and enters the marginal likelihood through log det. Holding it at the OOS value is a choice.
+3. **Nothing correlated with the model at k <= 0.37 that 12 boxes can see** (P0 mean pull 0.00 +- 0.07 sigma_draw per bin, i.e. < 0.3% in
+   P0 at k 0.2). Correlated (transfer-like) error is the bias operators' job, not the noise's; the ladder's 7 marginalised coefficients
+   cover the k-independent part and the multiscale channels the k-dependence. A free T(k) nuisance would reopen prior arbitrage (CLAUDE.md)
+   and is not needed on this evidence.
+
+**Design: a two-hyperparameter stochastic model, marginalised by sampling, with the EXACT projected likelihood.**
+N(k, mu; a_N, a01) = a_N^2 rho(k) / n_bar x (1 + a01 (k mu)^2), LOS = z (`LOS = 2`), with (ln a_N, a01) appended to theta as
+`ln_alpha` is for PGD (`Theta3.pack` -> `tab`), priors ln a_N ~ N(0, 0.1^2) (the box scatter of rho) and a01 ~ N(0.55, 0.15^2) (the table
+above; a01 >= 0 for a sub-Poisson sample, and N >= 0 for all mu needs a01 >= -1/k_max^2). Two implementation points, both measured here:
+
+* **Put N inside the projected covariance, not in a pre-whitening.** The 9.67 code whitens data and channels by rho^-1/2 and then applies
+  the level-l pyramid likelihood, i.e. it is the likelihood of the hyperparameter-DEPENDENT summary A_l W d with a constant covariance -- fine
+  for a held rho, not a likelihood in (a_N, a01). The proper form for the fixed summary A_l d is
+  -ln L = 0.5 (A r)^T (A N A^T)^-1 (A r) + 0.5 ln det(A N A^T): the same CG as `bias_normal` with the operator v -> A (N . A^T v) (N applied
+  in Fourier space between A^T and A: two more 256^3 FFTs per CG iteration, ~+10% per gradient on the 22 s S3 gradient), differentiable
+  through jax's cg as now.
+* **The log-det through the projector's Fourier weights.** The pyramid operator is separable, so its orthogonal projector's Fourier diagonal
+  w3(k) = w(k_x) w(k_y) w(k_z) is exact from the 1-D factor (`scratchpad/gpyr_w1d_l2.npy`): level 2 at RES 256 / 500 Mpc/h has
+  w = 0.995 / 0.976 / 0.854 / 0.661 / 0.487 / 0.315 / 0.130 / 0.019 at k / k_N = 0.25 / 0.5 / 0.75 / 0.9 / 1 / 1.1 / 1.25 / 1.5
+  (k_N = 0.402), sum w3 = 64^3 exactly. ln det(A N A^T) = 64^3 ln a_N^2 + ln det(A rho (1 + a01 k_z^2) A^T): the a_N part is EXACT for any
+  projector; the a01 part is taken to first order as sum_k w3(k) ln(1 + a01 k_z^2) = 2822 / 4586 / 6279 (x 0.5) at a01 = 0.3 / 0.5 / 0.7,
+  slope 17,000-20,000 per unit a01, curvature ~1,600 -> **a field chain on one 500 Mpc/h box measures a01 to +- 0.03**, 2x better than the
+  four-box P(k, mu) fit, because every LOS mode to k 0.4 votes. (Level 0 is the identity: both terms exact; gate the level-2 approximation
+  against a level-0 run on a 64^3 box.)
+* **Gates before any chain:** (i) a_N = 1, a01 = 0 reproduces the 9.67 likelihood at level 0 bit-for-bit and at level 2 to the projector
+  approximation (quote the difference); (ii) dU/d(ln a_N), dU/da01 vs finite differences; (iii) on the S3 self-mock drawn WITH a01 = 0.55 the
+  chain recovers a01 and a_N (an absolute check: the mock's noise is a known number); (iv) the prior-only chain in the extended theta.
+* **Scale.** Level 2's band (w = 0.85 at k 0.3, 0.49 at 0.4) sits where S3's fixed-phase residual is still at the draw scatter (to 0.37);
+  it is too wide for HEFT, whose model error starts at 0.3 (prefer level 3, k_N 0.2, or `OM_LIK_KCAP` 0.3 for HEFT field chains).
+* **What this does NOT absorb**, stated so it is not oversold: the stochastic model takes up only the model-UNCORRELATED error. Non-Gaussian
+  residual structure (the residual's own bispectrum) and any correlated error below the 12-box P(k) sensitivity remain, and the only lever
+  on them is the band. A per-box P(k) pull table at the truth (the one above) is the standing check that they stay below the stochastic
+  scatter in the band used.
+
+**Status.** Design only, this session: `omega_hmc_open.py` / `cosmo3.py` are imported by the three queued S3 field jobs (60749991-3,
+held rho), which are the baseline the marginalised version is compared against; the edit is `OM_NOISE_FREE=1`, default off, to be built
+with the gates above before the next S3 field launch. On the lightcone the LOS is radial and the sharded likelihood has no global mu
+(7.54), so there only the isotropic average of a01 is representable -- the same caveat as 7.54 item 2.
+
+### 9.69 (2026-11-03) Review of the whole record: why the HEFT and S3 posteriors come out biased, by component, and what to change
+
+User: "Review the entire history of the sampling results with HEFT and S3 and offer a diagnosis of why these come out biased and what we
+can do to improve them. Cover the forward model, galaxy painting, sampler, likelihood." Read: secs 1-9.68 here, REALISTIC_HALO_MODEL 1-6,
+7.27, 7.40-7.57, P3M_VS_PGD, the harness (`omega_hmc_open.py` make_model / U / bias_marg_nll, `cosmo3.py` Theta3), the live logs (kfree
+fixed-phase chain running on the jupyter node; the S3 field jobs 60749991-3 and 60751789 pending). Nothing run.
+
+**1. What the record establishes, by instrument (truth-free unless stated).**
+
+| instrument | HEFT | S3 | status |
+|---|---|---|---|
+| 1-D Omega_m + phases, held c, 250 Mpc/h self-mocks (9.41, 9.60) | +0.012 +- 0.004 (7 seeds) | +0.011 +- 0.005 (6 seeds) | calibrated to ~1 posterior sd; a +0.01 offset at 2.5-3 sigma not excluded; second halves lower (+0.006 / +0.010); the TI score at fixed Omega_m on the same target reads ZERO at the truth (9.35 control: +3 +- 30), so the target is unbiased where tested and the +0.01 is chain-level |
+| same, c marginalised (9.29-9.35, 9.41) | wide prior -> 0.5; physical prior = P(k) (score zero 0.312) | physical prior ~+0.04 above held on one mock, unsettled | the Omega_m - amplitude - bias ridge at FIXED sigma_8 is real physics of the model, not a defect: P(k) at true phases with the wide prior is also unconstrained (9.31) |
+| 3-D (omega_m, ln A_s, h) field chains, 500 Mpc/h (9.46-9.62, 9.67) | self-mock truth-free -> 0.42, truth-start -> 0.33, P(k) on the same field 0.296 +- 0.037; Abacus from the truth -> 0.24-0.28 under EH, CAMB and PGD alike | first chains unburned (U 85-160k above the true phases') | NOT calibrated: the self-mock's two starts have not met, the prior-only chain test is underpowered (tau 1e3-1e4), and the exact prior check (9.61) covers 128^3 only |
+| 3-D field, phases FIXED at the truth, Abacus, full pyramid (7.56 h) | sigma_8 0.86 (+6%), h -0.06, both kernels | -- | a direct measurement of the forward's real-space deficit (-12 / -17% in P at k 0.3-0.5) absorbed by A_s |
+| P(k), emulator over theta, 216-box stack (9.47-9.64) | sigma_8 +1..+5 sigma by kernel; Omega_m +2..3 / h -2 common to every tracer | sigma_8 unbiased, Omega_m +1.4..2.2 | RETIRED (9.68): the Omega_m / h pattern is emulator + stack machinery (9.66) |
+| P(k), phases FIXED, 12 boxes, direct forward (9.65-9.66, 9.68) | Omega_m / h unbiased, sigma_8 -2.2 sigma (BAO-scale residual, binning-dependent) | unbiased in all three (+0.2 / +0.7 / +1.1) | the reference instrument for tracer-model questions; residual common to both: omega_m +3-4% |
+
+**2. Diagnosis by component.**
+
+*Forward model.* (a) At the production spacing the real-space matter is 5 / 12 / 17% low in power at k 0.2-0.25 / 0.3-0.4 / 0.4-0.5
+against Abacus with r 0.99 (7.56 a); in redshift space it carries +25-35% power and a quadrupole +0.3-0.7 too high from the missing
+orbital dispersion (7.56 b). Any likelihood that weights those modes hands the deficit to whatever amplitude is free: sigma_8 / A_s in the
+3-D chains (7.56 h: +6% at fixed phases), Omega_m through the k > 0.2 prior-dominated modes in the fixed-sigma_8 chains (9.29 band
+diagnostic), the HEFT coefficients where they are free (7.44: c_lap stood in for it). The self-mock is immune by construction, which is
+why every self-mock control is "clean" and every Abacus run is not. (b) Fixes exist and are measured: the 2x mesh + a = 0.05 start
+(real space within 4% to k 0.5, r 0.998) and the virial / PGD-consistent dispersion (closes the redshift-space quadrupole to +-0.03);
+PGD alone restores power without phases and makes the P(k) posterior worse (7.57 f). (c) The linear spectrum: EH is 3.6% off CAMB at
+k 0.1 for Abacus (9.48; fixed in P(k), opt-in in the field sampler); D has no radiation (IC amplitude 1.0165, handled by OM_ABA_AMP);
+neutrinos 0.85% in P_cb / P_tot (not the cause, 9.64). (d) Unexplained and shared by both tracers at fixed phases: omega_m 3-4% high,
+entering with the BAO-region bins 0.119 / 0.145 (9.63 item 2, 9.66) -- the IC spectrum's shape or the model's BAO damping at z = 0.2,
+the untested residual-per-bin plot.
+
+*Galaxy painting.* (a) HEFT with constant coefficients is valid to k ~0.2-0.25 on Abacus; above it the coefficients track the forward's
+decorrelation, not the galaxies (7.43-7.45). The level-2 pyramid (w = 0.85 at k 0.3, 0.49 at 0.4) reaches past that. (b) The FoG
+mixture's k-shape is wrong from k 0.1 (7.54 anisotropic residual; 9.49 P2 deficit): held, it moves sigma_8 by 3-4% through the P0 + P2
+combination (9.63) and the sign depends on the kernel (mixture +4.8, held virial +1.1, kick freed -2.6 sigma); it was calibrated on phases,
+to which the shape is invisible (7.51). The physics-shaped per-particle width (virial, or PGD + virialised with alpha_v = 1) is the first
+HEFT FoG with an isotropic residual to k 0.8 (7.57 c) and one sampled amplitude. (c) The stochastic term is sub-Poisson (0.58-0.70),
+anisotropic (a01 +0.5 on satellite-rich samples, 7.51 / 9.68) and tracer-specific in k-shape (7.57 f: S3's sigma_8 moves 0.785 -> 0.845
+when the k^2 shape is freed); the field chains hold it white (self-mocks) or at a held rho(k) (9.67), and its amplitude enters the marginal
+through log det so it cannot be profiled for free. (d) The coefficient priors are the information for the higher-order terms (9.37: S3's
+7 coefficients are prior-dominated in P(k); 9.29-9.35: HEFT without them runs along the ridge) and are centred on calibrations at the true
+cosmology on one HOD (9.52's 26-cosmology prior is the honest version; sigma_8 is set by it through c_delta). Convention trap: c_1 = 1
+held on uncentred operators in the mocks, mean-1 on real data (9.44). (e) S3 is the cleaner tracer where it has been tested cleanly
+(fixed-phase P(k): unbiased, binning-stable; lowest residual power on every target) but: its central and satellite hats of one level are
+separated only by the FoG (correlation -0.96, 9.36); its ladder resolves no host below 3.7e13 (BGS-like samples degenerate to matter, 7.48);
+the barrier is not shear-aware (REALISTIC_HALO_MODEL 3-4, layer 1 not built); its P2 is 0.16-0.18 sigma_draw per bin too high at every k
+(9.68); and no S3 field chain has yet burned in.
+
+*Sampler.* (a) The ridge: at fixed phases sigma(Om | u) is 0.0035 at 128^3 and 0.0012 at 256^3 against a marginal of 0.01, from the
+non-rescaling theta dependences (RSD f, growth, dynamics) at k 0.2-0.4 (9.26); tau 50-200 trajectories, ESS 10-30 per chain, so no chain
+can see a bias below ~1 sd and truth-start chains keep memory (9.26). (b) The low-k burn-in is the recurring failure: the k < 0.1 Stein
+band needs > 300 trajectories at fixed theta (9.33), the hold's U-plateau and the release gate cannot see a few-per-cent cold amplitude
+(9.8 item 8b, 9.20 B), and a cold constrained band reads Omega_m HIGH (9.20's thermometer: 7.28, 7.34-7.37, 9.17-9.19, 9.38, 9.42, 9.67
+all released onto unequilibrated phases and drifted up). This is the single mechanism consistent with the 1-D +0.01 being larger on
+truth-free than on truth-start chains, with the 3-D self-mock truth-free chains sitting at 0.42 with U ABOVE the truth-start chains', and
+with 9.67's Stein 2-6 at k < 0.07. Why those modes are slow on a periodic box with a matched mass is not understood (the 256^3 mass is
+mapped by |k| from a 128^3 probe, not measured). (c) The 3-D target has passed only the exact prior check at 128^3; the likelihood part
+has no score-identity test in 3-D and no SBC. (d) Multimodality (kernel - sigma_8, (Omega_m, h) at low k_max, the alpha modes of 7.57 f)
+was found only by looking at corners; R-hat missed it every time.
+
+*Likelihood.* (a) The band is set by the pyramid level, whose weights are soft and reach past the forward's validity; the production taper
+(`OM_LIK_KCAP`) is not applied inside the bias-marginal (7.56 h), so no band-limited fixed-phase test of the +6% has run. (b) Omega_m at
+FIXED sigma_8 (9.14-9.45) is a shape-only parameter and nearly degenerate with free scale-dependent bias; the 3-D parametrisation is the
+right one and the fixed-sigma_8 numbers should be read as that instrument's. (c) The phase-marginalised Gaussian synthetic likelihood with a
+c-dependent covariance is invalid for wide priors (9.32); the emulator added as much chi^2 at the truth as the model error (9.63); both
+retired. (d) The fixed-phase covariance was tracer-dependently wrong by 1 + a^2 (9.68, now empirical per multipole).
+
+**3. What to change, in order (each gated before the next).**
+
+1. **Calibrate the 3-D field sampler on self-mocks before any Abacus number.** (i) The exact prior Stein check at 256^3 with the S3 and
+   HEFT A_K files; a prior-only chain in a 64^3 box with unit mass (hours, not days). (ii) Replace waiting for ridge mixing by the
+   fixed-theta marginal-score instrument of 9.33 generalised to theta (tiscore2 at theta nodes; E[dU/dtheta | theta] over phase chains
+   gated by the per-band Stein), and MUSE (9.20 D) as the independent estimator; both avoid the ridge. (iii) SBC over >= 10 seeds with
+   that instrument. (iv) Measure the k < 0.1 curvature directly (9.12's power iteration on the low-k block) and set the mass from it;
+   hold until Stein k < 0.1 is 1 +- 0.1 (`OM_HOLD_STEIN_TOL`, 9.39) with the full coarse-to-fine anneal, never a single level.
+2. **Band-limit the field likelihood to the forward's validated range, inside the marginal**: the A N A^T form of 9.68 with the taper /
+   k_cap in N (k_cap 0.25 at 1x), then rerun 7.56 h at fixed phases: if sigma_8 returns to 0.81 the +6% is the forward's deficit and the
+   remedy is the 2x mesh (or the band), not any kernel. Any band wider than that on real data needs the 2x forward.
+3. **Galaxy model, HEFT**: the PGD + virialised / virial per-particle width with alpha sampled under a tight prior (the only HEFT FoG with
+   an isotropic residual), calibrated on P0 / P2 AND the low-k shells (7.54 item 2), never on phases; the two-hyperparameter stochastic
+   model (ln a_N, a01) sampled inside the projected covariance (9.68 design, gates listed there), tracer-specific rho(k); HEFT held to
+   k <= 0.25-0.3. **S3**: carry it as the primary tracer for cosmology (clean at fixed phases), but (a) reduce the cen / sat degeneracy
+   (tie the sat / cen ratio per hat, or a prior on it from the HOD), (b) the same stochastic model, (c) the shear-aware barrier and the
+   lower levels before any BGS-like sample, (d) a model-error term for its 7 channels before any chi^2 ranking.
+4. **Coefficient priors** from the 26-cosmology calibration (9.52) with HOD variation, never centred on the target's own truth; one
+   convention (mean-1) everywhere.
+5. **Order of evidence for any claim**: fixed-phase P(k) on >= 12 boxes (tracer model) -> fixed-phase field chain, band-limited (forward +
+   likelihood) -> self-mock free-phase SBC (sampler) -> Abacus free-phase. Quote nothing from a chain whose both-sides starts have not
+   met, whose Stein bands are off, or whose corner has not been looked at.
+6. **The common omega_m +3-4% at fixed phases** (both tracers): the per-bin fixed-phase residual at the truth around 0.1-0.15 against
+   Abacus's CLASS spectrum and the model's BAO damping -- the one item the tracer and sampler fixes above will not touch.
+
+### 9.70 (2026-11-03) The 9.69 list, items 1 and 2: built, smoke-tested on CPU, submitted -- and how to read each result
+
+User: "Document these suggestions and submit batch jobs for 1 and 2, documenting how to read their results." The suggestions are 9.69 sec 3
+(the ranked list). This section records what items 1 and 2 needed, the jobs, and the pass / fail rules fixed BEFORE the results exist.
+
+**Built (all opt-in, defaults byte-identical).**
+* `omega_hmc_open.py`: `OM_LIK_KMASK=<k_cap>` -- a HARD isotropic Fourier cut |k| <= k_cap on the whole periodic box, an orthogonal projection, i.e. the
+  EXACT likelihood of the band-limited data (no per-mode tempering: pitfall 10 is about the smoothstep used as a weight), and `bias_normal_tk`:
+  the Fourier-weighted (A, B, C) of the bias marginal for any Tk (the hard mask, or `OM_LIK_KCAP`'s production taper), so the band now applies
+  INSIDE the marginal (the 7.56 h gap). `bias_post` takes Tk; `SPLIT_FIXED` / `BIAS_NORMAL_TK` exposed. Gate (64^3 / 125 Mpc/h self-mock, CPU):
+  Tk = 1 reproduces the level-0 pyramid marginal to 2.2e-16 relative; k_cap 0.3 keeps 502 of 135,168 modes; the gradient in s is finite.
+* `cosmo3.py run`: `C3_HOLD >= 1e6` holds theta for EVER whatever the start branch (C3_START_TRUE / C3_WARM used to force hold = 0 -- found by the
+  smoke: the first "held" node moved); `C3_THETA_SHIFT=d_om,d_lnA,d_h` moves the start's theta to a NODE; `gt` = dU/dtheta is now recorded in every
+  hist entry (the marginal score's integrand); no theta mass is measured when held for ever. `cosmo3.py fixed`: `C3F_RESID=1` appends to the
+  JSON the residual's shell P0 / N and P2 / N (N = rho(k) / n_bar or 1 / n_bar) at the fiducial and at the posterior mean with the coefficients at
+  their posterior mean -- a model-error detector per k (P0 / N > 1 beyond the band = model error beyond the assumed stochastic power; P2 / N != 0 =
+  an anisotropic residual). Smoke on the 64^3 self-mock at k_cap 0.3: P0 / N 0.89-1.07, P2 / N within +-0.16 (a self-consistent mock: the residual IS
+  the noise).
+* `investigations/cosmo3_score_analyze.py`: the 9.33 marginal-score instrument generalised to theta: per node, burn-in by the k < 0.1 Stein gate
+  (50-trajectory running mean within 1 +- 0.15, after >= SA_BURN), the mean score with batch-means errors and tau, halves; nodes at distinct theta
+  -> the weighted fit score_i = -K (theta_i - theta_0) (K symmetric) -> theta_0, sigma_marg = sqrt(diag K^-1), z of the truth, chi^2 of the fit;
+  nodes at ONE theta on different mocks -> the mean score over mocks and its z (the score identity over data: 0 if the target and sampler are
+  right). Smoke (64^3, prior only, node omega_m +0.008): score +7.6 +- 6.0, +1.1 +- 0.6, +2.1 +- 0.5 after 1223 trajectories -- the prior's own
+  theta-marginal is flat at that precision, as it must be (the Jacobian check of 9.61 by another route).
+* `investigations/fisher_map_k.py`: the 9.38 |k|-mapping of a shell Fisher between grids at the same dx, as a script; made
+  `$R/omega_fisher_per64_{heft_abacus_g3,s3x_g2}_from256.npy` (F at k 0.05 / 0.1 / 0.2: HEFT 184 / 44 / 3.8, S3 1262 / 189 / 18).
+* Launchers: `slurm/cosmo3_calib_prior_1node.sbatch`, `slurm/cosmo3_score_1node.sbatch` (SET = A | B | S), `slurm/cosmo3_fixed_band_1node.sbatch`.
+
+**Submitted (2026-11-03 ~11:00 PST; all pending on priority; every chain resumes under its tag if the launcher is resubmitted):**
+
+| job | id | what | outputs |
+|---|---|---|---|
+| 1a + 1b | 60754801 (6 h) | GPU 0: the exact prior Stein check at 256^3 (`cosmo3_prior_stein.py`, 12 theta points x 1024 draws) for HEFT-EH (the mock5 map), HEFT-CAMB and S3-CAMB (the s3 field chains' map, A_K `per256_s3x_g2_from128`); then 4 prior-only chains on a 64^3 / 125 Mpc/h box (A_K mapped from 256^3, unit phase mass, measured theta mass, L 50, step cap 0.3): chains 0-1 EH, 2-3 CAMB; `cosmo3_prior_test.py` at the end | `results/cosmo3-prior-stein-{heft256-eh,heft256-camb,s3-256-camb}.out` + `cosmo3_prior_stein_*.json`; `results/cosmo3-prior64{,camb}-chain*.out`, `cosmo3-prior64{,camb}-test.out` |
+| 1c, SET A | 60754802 -> 60754803 | HEFT self-mock seed 5 (the 9.56-9.60 data: EH, 500 Mpc/h 256^3, coefficients marginalised, level-3 pyramid), theta HELD at the truth / omega_m +0.008 / ln A +0.1 / h +0.025, WF-CR start at the node's Omega_m + anneal 4:15,3:25, one node per GPU, ~27 s per trajectory | `results/cosmo3-score5_{t,omp,lnAp,hp}-chain0.out`, `results/cosmo3_score_setA.json` |
+| 1c, SET B | 60754804 -> 60754805 | the same at omega_m -0.008 / ln A -0.1 / h -0.025, and the truth again as chain 1 (an independent repeat of the truth node) | `results/cosmo3-score5_{omm,lnAm,hm}-chain0.out`, `cosmo3-score5_t-chain1.out`, `cosmo3_score_setB.json` |
+| 1c, SET S | 60754806 -> 60754807 | the truth node on four more self-mocks (seeds 6-9, noise 12351-12354) | `results/cosmo3-score_s{6,7,8,9}-chain0.out`, `cosmo3_score_setS.json` |
+| 2 | 60754808 (4 h) | the 7.56 h fixed-phase chains (Abacus ph3001 sat, true phases, EH data, 4000 Metropolis steps, `C3F_RESID`) band-limited by the hard mask at k_cap 0.15 / 0.20 / 0.25 and the level-3 reference, mixture (f_s 0.30, sigma 7) and virial (alpha 0.6, f_s 0.9) kernels; self-mock controls (mixture, seed 0) at 0.15 / 0.25 / level 3; 10 processes on 4 GPUs | `results/cosmo3-fixed-band-band_{ph3001,mock0}_{mix,vir}_{k015,k020,k025,lev3}.out`, `results/cosmo3_fixed_band_*.{npz,json}`, the summary table at the end of `results/cosmo3-fixband-60754808.out` |
+
+**How to read them (the rules, set now).**
+
+*1a, the exact prior check* (`tail -n 2` of each `cosmo3-prior-stein-*.out`): PASS = per-parameter rms z within ~0.8-1.3 and no |z| > 3.5 among the
+36 (12 points x 3 components; the 128^3 result of 9.61 was rms 1.00-1.06, largest 2.1). A FAIL at 256^3 where 128^3 passed points at the A_K file or
+a resolution-dependent term in the Jacobian, not at the sampler; a FAIL for S3 only points at its (mapped, never measured) A_K.
+
+*1b, the prior-only chains* (`cosmo3-prior64{,camb}-test.out`, VERDICT line): PASS = ESS >= 500 in each of omega_m, ln A, h, Omega_m AND chi^2 (8
+equal-probability bins against the exact box prior) and KS p > 0.01 for every parameter. "not enough samples yet" = resubmit the launcher (the
+chains resume; at 64^3 a trajectory is ~0.1 s, so one more job should suffice). FAIL with a visible tilt (a monotone run of bins) = the sampler's
+walls / integrator / Jacobian in theta are biased in a way the exact draw check (1a) cannot see; then no 3-D field posterior should be quoted until
+it is found. This test could never be reached at 128^3 (9.61: tau 1e3-1e4); the 64^3 box is what makes it decisive.
+
+*1c, the score nodes.* While running: each `[c3] it N H ...` line carries the held theta, U, acceptance and the six Stein bands; a node is
+equilibrated when the k < 0.1 band stays within 1 +- 0.15 over 50 trajectories and U is flat (expect > 300 trajectories: 9.33). Analysis: the
+job's tail runs `cosmo3_score_analyze.py` on its own set; for the fit over all seven nodes run
+`SA_TRUTH=0.14303,2.98432,0.6736 python cosmo3_score_analyze.py results/cosmo3_score_AB.json score5_t score5_omp score5_lnAp score5_hp score5_omm score5_lnAm score5_hm`
+(SET S: `... results/cosmo3_score_S.json score_s6 score_s7 score_s8 score_s9`). What it prints: per node the burn-in, the mean score +- its
+batch-means error, the per-sample sd and tau, the halves (must agree), the Stein bands; then `NODE FIT`: theta_0 (the marginal's mode in the
+Gaussian approximation) +- fit error, sigma_marg, Omega_m0, the truth's z, and chi^2 / dof of the linear fit; for SET S: `SEEDS TEST`: the mean score
+over mocks at the truth and its z per component. The decision table:
+1. **theta_0 within ~1.5 sigma_marg of the truth, the two truth-node chains (score5_t chain 0 and chain 1) agreeing within their errors, and the
+   SEEDS test |z| < 3 in every component** -> the target (partial coordinates + bias marginal + level 3) and the fixed-theta sampler are unbiased;
+   the 0.42 of the truth-free chains (9.60) was burn-in / mixing, as 9.69 reads it, and the score instrument IS the posterior estimator to use
+   (TI over nodes, or MUSE), with the Stein-gated hold as the standing rule. Compare theta_0 with the P(k) posterior of the same field
+   (9.58: Omega_m 0.296 +- 0.037, sigma_8 0.811 +- 0.029, h 0.667 +- 0.062) -- the field marginal should be narrower and consistent.
+2. **theta_0 far from the truth (|z| > 2.5) with SEEDS |z| > 3 in the same direction** -> a biased TARGET: the Jacobian of the partial map, the
+   marginal's log det, or the noise model; the exact-draw check (1a) then says whether it is the prior part (if 1a passes, it is the likelihood
+   part). Do not run more free-phase chains until this is resolved.
+3. **Nodes NOT EQUILIBRATED after ~1500 trajectories** (the Stein k < 0.1 band stays off 1, U still falling) -> the low-k burn-in problem of 9.69
+   itself; the next measurement is the low-k curvature against the mass (power iteration on the k < 0.1 block, 9.12's tool), not another chain.
+4. **chi^2 / dof of the fit >> 1 with equilibrated nodes** -> the score is not linear over +-0.008 / 0.1 / 0.025 (a non-Gaussian marginal): halve the
+   node spacing and rerun; the SEEDS test is unaffected by this.
+Power: at 256^3 the per-sample score sd is ~sqrt(7e5) ~ 850 in omega_m (9.42's curvature); with ~1000 post-burn trajectories at tau ~3 the node error is
+~45; a one-sigma_marg shift of the mode (sigma_marg ~ 0.006 in omega_m) moves the score by ~170, i.e. ~4 node-sigma, ~7 over the four seeds -- the
+seeds test resolves a bias of ~0.4 sigma_marg, far below what any chain-based test in this record could.
+
+*2, the band-limited fixed-phase chains* (the table at the end of the job log; per-chain `cosmo3_fixed_band_*.json`: `posterior_second_half`,
+`resid_pk`). Read in this order:
+1. **Regression**: `band_ph3001_{mix,vir}_lev3` must reproduce 7.56 h (mixture sigma_8 0.858 +- 0.004, h 0.60; virial 0.862 +- 0.002, h 0.62) -- the
+   patched harness on the old path.
+2. **Calibration**: the three `band_mock0_mix_*` controls must hold the truth (Omega_m 0.3152, sigma_8 0.8079, h 0.6736) within their own widths at
+   every band; a control off the truth at k_cap 0.15 by > 2 sigma means the band-limited marginal, not the forward, is at fault.
+3. **The question**: Abacus sigma_8 against k_cap per kernel. If it falls from 0.86 toward 0.81 as k_cap goes 0.25 -> 0.15 (and h rises back toward
+   0.67), the +6% is the 1x forward's small-scale deficit absorbed by A_s, and the remedy on real data is the band (k_cap ~0.2 at 1x) or the 2x
+   forward -- not any kernel. If it stays at 0.86 at k_cap 0.15, the excess lives in the large-scale model (bias convention, FoG k-shape, noise
+   amplitude) and 9.69's item 3 (the galaxy model) comes first. The two kernels should converge as the band shrinks (the FoG is a small-scale
+   object); a persistent kernel difference at 0.15 is itself a finding.
+4. **The residual** (`resid_pk` at `posterior_mean`): P0 / N ~ 1 inside the band on the controls by construction; on Abacus the first shell where
+   P0 / N exceeds ~1.1 marks where model error beyond the assumed noise (0.646 of Poisson, measured at k <= 0.2) begins -- 9.68 puts HEFT's at
+   k ~0.3; P2 / N away from 0 marks an anisotropic residual (7.54: the mixture from k 0.1, the virial kernel later). Widths grow as the band
+   shrinks; acceptance should settle at 0.2-0.4 after the proposal adapts (step 200).
+Scope: the hard mask is exact on the periodic box; for FREE-phase chains it is equally a projection (unlike the smoothstep weight), so
+`OM_LIK_KMASK` may be used as the band-limited target there too; on a windowed / open geometry it is not (leakage), and the 9.68 A N A^T form is needed.
+
+**Not submitted (depends on the above):** the SBC over >= 10 seeds with the score instrument (one node-job per 4 seeds once SET S reads cleanly),
+the low-k curvature probe (only if 3 above), and the free-phase S3 version of 1c (the S3 field chains 60749991-3 are still queued; their burn-in
+is the first thing to read, 9.67).
+
+**The same five-point profiles for every tracer at fixed phases** (user asked for S3 at its own widths, no PGD: that is the 9.65 scan,
+`cosmo3_pk_sat_s3`, the ladder's own calibrated per-level LOS widths, exact kernel; the table puts the three forwards on one footing --
+joint coefficients, parabola through the five sigma_8 and the five Omega_m points, VF 2 diagonal for all so the widths are comparable
+to each other but not yet corrected by the per-tracer factors above: S3's true widths are ~0.8x these, HEFT's ~1.08x):
+
+| forward | k_max | sigma_8 profile | Omega_m profile (h tied) | chi2(truth)/bin |
+|---|---|---|---|---|
+| S3 ladder, own widths, no PGD | 0.3 | 0.8026 +- 0.0126 (-0.4 sigma) | 0.3210 +- 0.0063 (+0.9) | 0.87 |
+| S3 ladder, own widths, no PGD | 0.2 | 0.7972 +- 0.0164 (-0.6) | 0.3178 +- 0.0067 (+0.4) | 0.78 |
+| HEFT, 9.51 kernel held | 0.3 | 0.7735 +- 0.0088 (-3.9) | 0.3253 +- 0.0060 (+1.7) | 1.24 |
+| HEFT, 9.51 kernel held | 0.2 | 0.7628 +- 0.0119 (-3.8) | 0.3240 +- 0.0066 (+1.3) | 1.12 |
+| HEFT, PGD + virialised | 0.3 | 0.8074 +- 0.0070 (-0.1) | 0.3135 +- 0.0061 (-0.3) | 1.40 |
+| HEFT, PGD + virialised | 0.2 | 0.8106 +- 0.0089 (+0.3) | 0.3147 +- 0.0065 (-0.1) | 1.13 |
+
+S3 and HEFT + PGD + virialised are both unbiased at both k_max; the held 9.51 kernel is 4 sigma low in sigma_8 at both, i.e. its offset is
+already present at k <= 0.2 (the BAO-scale residual of 9.66), not a k 0.2-0.3 effect. The one-at-a-time profile for S3 (0.803) and its
+9.66 chain mean (0.818 +- 0.014) agree within 1 sigma. S3's chi2/bin at the truth is the lowest of the three; its 9.66 chain's error bars
+shrink by ~1.2x once the per-multipole factors are used (the `s3full` chain, running).
+
+#### S3 with its "HOD parameters" marginalised (user question, 2026-11-03)
+
+What the S3 ladder's HOD-like parameters ARE, and which of them the fixed-phase numbers above already marginalise:
+
+| parameter of the surrogate | role (the HOD analogue) | status in the fixed-phase S3 numbers |
+|---|---|---|
+| 3 central hat coefficients over the mass ladder (levels 4-13, nodes at 4 / 8.5 / 13) | N_cen(M): the central occupation vs mass | **profiled jointly** (9.38 physical prior, sd 0.5) |
+| 3 satellite hat coefficients | N_sat(M): the satellite occupation vs mass | **profiled jointly** |
+| matter channel O_1 | the un-collapsed fraction | **profiled jointly** (the 7th coefficient) |
+| per-level satellite LOS widths sigma_los(l) = 1.39 .. 4.54 Mpc/h (levels 4..13), / gamma 0.552, x the epoch factor | the satellite velocity dispersion vs halo mass (the HOD's velocity bias) | **held** at the calibration (`load_collapse_config`, the sec 46 fit) |
+| barrier B = 1.686 (SC) and gate widths tau_l = 0.372 | the halo definition: which Lagrangian patches collapse at which level | held (the halo-finder calibration; HS_S0 / HS_C1 gates) |
+| ladder geometry sigma_l = 0.863 x 1.6^((l - 4)/3) | the mass grid | held |
+
+So the occupation IS marginalised (linearly, 7 numbers), as HEFT's bias coefficients are; what the S3 scan holds that the HEFT kernel-sampled
+chain frees is the velocity-width family. Its S3 analogue is now built and queued:
+
+* **`C3P_S3W=1` (cosmo3_pk.py) + `tab["s3_wf"]` (omega_hmc_open.py `s3_channels(wf)`):** width_l = calibrated_l x exp(w0 + w1 (l - 8.5) / 4.5),
+  (w0, w1) sampled with theta, flat in |w| <= 0.7 (widths within 1/4 .. 4x of the calibration at every level). The taps are the same binned,
+  deconvolved Gaussian as `fog_conv` (hyppm.paint._los_gauss_kernel) with the width TRACED and a static reach of `OM_S3W_MAX` (4) x the
+  calibrated 3 sigma. Without the key the code path is the old one.
+* **Gate (`cosmo3_pk_s3w_gate.py`, `results/cosmo3-pk-s3w-gate.out`, ph3001 true phases at the truth):** wf = 1 vs held: central and matter
+  channels 6e-15, satellite channels 1.9e-4 / 6.9e-4 / 1.4e-3 (the 3 sigma truncation of the held kernel vs the 12 sigma reach: the tail mass,
+  not a bug); wf = 1.5 / 0.7 change ONLY the satellite channels (26-27%), P2 of the widest hat -1.56e9 -> -3.32e9 at wf 1.5 and -> -3.7e8 at
+  0.7 (k 0.2-0.3): wider widths damp the quadrupole, as they must; a slope w1 = 0.5 moves the three hats by 29 / 9 / 22%. One evaluation
+  3.6 s (held 2.3 s; the extra rolls), 23.5 GB.
+* **Queued: `slurm/cosmo3_pk_fixedchain_s3w_1node.sbatch`** (4 chains, 6 h: k_max 0.3 x two seeds from w = 0, one from w0 = +0.4, and
+  k_max 0.2), full 64-draw covariance x (1.28, 1.51). Read them as the kernel-sampled HEFT chain: do the data at fixed phases keep the
+  calibrated widths (w ~ 0), and does sigma_8 move when they are free. If S3's quadrupole deficit (-0.16 sigma per bin, above) is a
+  width effect, w0 will come out positive and the P2 pulls will close.
+* Not sampled: the barrier and the gate widths (the halo definition). They are not HOD parameters but the surrogate's mass calibration,
+  and freeing them re-opens the degeneracy 7.40's monotone fit was built to close; keep them held and test them, if at all, by the
+  level-to-mass gates (HALO_SURROGATE_RESULTS sec 42.2), never inside a cosmology chain.
+
+**Does the fixed-phase profile move the S3 occupation from its calibration? Yes, by 1.4-1.8 prior sigma at k_max 0.3** (prior sd 0.5 on
+each hat; the chain's posterior sd is 0.03-0.13, so these are data-driven moves, not prior wander). The calibration is the train-box field
+fit (`abacus_fog_forward_ph3001.json` S3); the matter coefficient follows from the mean-1 constraint; channel means at the truth
+<G> = 0.686 / 0.204 / 0.020 for the low / mid / high mass hats (central and satellite alike: the same particle weights, the satellite one
+FoG-convolved).
+
+| | cen lo | cen mid | cen hi | sat lo | sat mid | sat hi | matter | noise a |
+|---|---|---|---|---|---|---|---|---|
+| calibration | 0.828 | 0.026 | 0.308 | 0.028 | 1.217 | 1.499 | 0.124 | 1 |
+| profile k_max 0.2 | 1.060 | 0.373 | 0.067 | -0.150 | 1.339 | 1.895 | -0.012 | 0.54 |
+| profile k_max 0.3 | **1.650** | -0.048 | **-0.473** | **-0.648** | 1.681 | **2.301** | -0.057 | 0.56 |
+| profile k_max 0.4 | 1.517 | -0.148 | -0.270 | -0.329 | 1.488 | 2.289 | -0.128 | 0.62 |
+| chain 9.66 mean +- sd | 1.673 +- 0.03 | -0.059 +- 0.09 | -0.402 +- 0.05 | -0.589 +- 0.03 | 1.563 +- 0.13 | 2.377 +- 0.07 | -0.089 | 0.49 +- 0.04 |
+| pull at k 0.3, (x - x0) / 0.5 | +1.64 | -0.15 | -1.56 | -1.35 | +0.93 | +1.60 | | |
+
+The structure of the move is the point: the per-node SUMS (central + satellite at each mass node) barely change -- low 0.855 -> 1.002, mid
+1.243 -> 1.633, high 1.807 -> 1.828 -- while the central / satellite SPLIT swings by +-0.8 (high node: 0.31 / 1.50 -> -0.47 / 2.30; low node:
+0.83 / 0.03 -> 1.65 / -0.65). Within a node the two channels are the same particles with and without the LOS smearing, so at k << 1/sigma
+they are degenerate and only the quadrupole and the high-k damping separate them: the split IS the P(k)-level handle on the velocity
+width at fixed widths. Two coefficients go negative, which no occupation can be; read as a kernel, "-0.47 x unsmeared + 2.30 x smeared at
+high mass" is a request for MORE LOS smearing of the massive-halo galaxies than the calibrated 4.5 Mpc/h Gaussian supplies, and the
+opposite at low mass. The noise amplitude 1 -> 0.56 is the same fit using the hats' white-like power (the white-channel degeneracy above).
+At k_max 0.2 the moves are 0.2-0.8 sigma; they are driven by the 0.2-0.3 bins. HEFT for comparison (9.51 kernel held): pulls -0.2 / -0.5 /
+-0.9 / -1.7, the counterterm doing the same job.
+
+Consequences. (1) The S3 cosmology at fixed phases is unbiased with occupation coefficients that are NOT the calibrated ones and partly
+unphysical; the cosmology is robust to that (k_max 0.2 and 0.3 agree) but the result should not be quoted as "S3 at its calibration".
+(2) The width-sampled chains just queued are the direct test, with a prediction: w0 > 0 and w1 > 0 (wider widths, more so at high mass) with
+the split returning toward the calibration; if the coefficients stay negative with the widths free, the kernel SHAPE (not its width) is what
+the data ask for. (3) The P(k) prior sd 0.5 per hat is too loose to hold the split; the field chains' prior (OM_BM_SD 0.25 / 0.25 / 0.4 /
+0.3 / 0.35 / 0.6 / 0.1) is 2x tighter on the central hats and would cost these moves 4-10 units of chi2 each -- the P(k) and field
+likelihoods are currently not using the same prior, which should be fixed before the two are compared on cosmology.
+
+#### Physical priors on all of these terms (user, 2026-11-03: "not negative, within the range allowed by the cosmological prior")
+
+**Built (P(k) level, `cosmo3_pk_fixedscan_eval.py` and `cosmo3_pk.py fixedchain`):** `C3P_POS=1` forbids a negative coefficient on every
+channel (the free ones through x = exp(y) with an L-BFGS-B polish on x >= 0, the mean-1-determined one by a wall); `C3P_PRIOR_SD` sets the
+per-coefficient Gaussian widths (S3: the field chains' 9.38 widths 0.25 / 0.25 / 0.4 / 0.3 / 0.35 / 0.6, "~5x the data's posterior sd at the
+true phases"); `C3P_PRIOR_COSMO=results/cosmo_prior2_k0.3.json` puts the 9.52 prior -- calibrated on 26 AbacusSummit base cosmologies,
+eta | phi ~ N(mean + B (phi - phi0), cov) over (ln sigma_p, beta, f_s, c_delta, c_d2, c_s2, c_lap) -- on the HEFT chain (the kernel rows only
+when the kernel is sampled; 'a' keeps N(1, 0.15) because the 9.52 noise model has the k^2 term 'e' that this likelihood does not, and 'e'
+is marginalised out). **"The range allowed by the cosmological prior" exists only for HEFT**: 9.52's calibration ran per-cosmology sims
+through the emulator; an S3 version needs S3 fits across the suite, which at fixed phases means the base boxes' IC phases at the tracer's
+dx = 1.95 (a 1024^3 forward per 2 Gpc/h box) -- not built; for S3 "physical" here means positivity + the 9.38 calibration widths.
+
+**S3 at the calibrated widths does NOT fit with physical coefficients.** Joint profile at the truth, 12 boxes (VF 2 diagonal, so chi2/bin
+compares with the 0.87 above):
+
+| prior | k_max | chi2/bin | cen lo | cen mid | cen hi | sat lo | sat mid | sat hi | matter | a |
+|---|---|---|---|---|---|---|---|---|---|---|
+| sd 0.5 (as run) | 0.3 | 0.87 | 1.650 | -0.048 | -0.473 | -0.648 | 1.681 | 2.301 | -0.057 | 0.56 |
+| 9.38 widths | 0.3 | 0.89 | 1.440 | 0.134 | -0.492 | -0.364 | 1.340 | 2.576 | -0.080 | 0.58 |
+| sd 0.5 + positive | 0.3 | **1.58** | 0.873 | 0.425 | 0.046 | 0.010 | 1.361 | 1.181 | 0.005 | 0.75 |
+| 9.38 widths + positive | 0.3 | **1.54** | 0.859 | 0.495 | 0.032 | 0.008 | 1.358 | 1.060 | 0.005 | 0.71 |
+| 9.38 widths + positive | 0.2 | 0.94 | 0.880 | 0.101 | 0.753 | 0.001 | 1.645 | 0.976 | 0.006 | 0.72 |
+| 9.38 widths + positive | 0.4 | 1.90 | 0.997 | 0.156 | 0.516 | 0.005 | 1.116 | 1.928 | 0.005 | 0.87 |
+
+Positivity costs 190-210 units of chi2 at k_max 0.3 (the polish confirms the Nelder-Mead optimum: 442.6 both ways); the low-mass satellite
+hat and the matter term pin at zero, and the cosmology profile is no longer readable: the five-point sigma_8 scan is jagged
+(Delta chi2 -84 / +48 / 0 / +146 / +324 at 0.78 / 0.795 / 0.808 / 0.82 / 0.835), i.e. the constrained optimum jumps between boundary
+corners from point to point. **The "clean S3" of 9.65-9.66 (sigma_8 0.80-0.82, chi2/bin 0.7-0.9) was bought with unphysical coefficients:
+a negative central at high mass against a 2.3x satellite, which is a kernel with a negative core, not an occupation.** With the kernels
+forced physical the model at its calibrated widths is a 1.5 chi2/bin fit at k <= 0.3 and 1.9 at 0.4; at k_max 0.2 it is fine (0.94).
+The data's request, read off the unconstrained fit, is more LOS smearing of the massive-halo galaxies than the calibrated 4.5 Mpc/h
+Gaussian gives and less at low mass -- exactly the freedom the width family (w0, w1) adds, so positivity and the sampled widths must go
+together.
+
+**Queued: `slurm/cosmo3_pk_fixedchain_phys_1node.sbatch` (60759338, 6 h)** -- S3 widths sampled + positive + 9.38 widths (two seeds),
+S3 widths HELD + positive (the control: what positivity alone does to a chain), HEFT kernel sampled under the 9.52 cosmology-suite prior.
+The unconstrained S3-width job (60758064) was cancelled as superseded. Caveat for the chains: with coefficients on the boundary the
+per-step profile is multi-modal; the warm start keeps a chain in one corner, so compare the two seeds' corners before reading them.
+
+**The HEFT kernel-sampled chain: a wide, degenerate kernel posterior, still drifting at 820 steps -- and a correction.** At step ~480
+the chain sat at beta 1.355 +- 0.10, equal to the 9.52 cosmology-suite prior's beta (1.355 +- 0.195), and I recorded that as agreement
+and quoted sigma_8 = 0.792 (-1.1 sigma) from ln A alone. Both statements were wrong. (i) sigma_8 must be read through the CAMB table at
+the chain's (omega_m, h) as `cosmo3_pk_fixedchain_report.py` does (9.66's numbers were): omega_m +4% and h +1.5% raise it. (ii) The kernel
+kept moving along its degeneracy (sigma_p down, beta and f_s up: sigma_i = sigma_p exp(beta (p_L - 1.5)) keeps the high-p_L width while the
+low-p_L one shrinks), -ln p 121 -> 118.7, i.e. not converged. Readings (`kfree`, 821 states, acceptance 0.33):
+
+| | post burn-in | last third | 9.52 prior at c000 | stack-B held (9.66 chain) |
+|---|---|---|---|---|
+| sigma_p | 3.1 +- 1.1 | 2.4 +- 0.7 | 3.67 (ln 1.30 +- 0.15) | 5.0 |
+| beta | 1.76 +- 0.27 | 1.91 +- 0.18 | 1.355 +- 0.195 | 0.75 |
+| f_s | 0.53 +- 0.13 | 0.60 +- 0.09 | 0.558 +- 0.085 | 0.5 |
+| sigma_8 | **0.833 +- 0.015 (+1.7)** | 0.836 +- 0.013 (+2.1) | | 0.785 +- 0.010 (-2.2) |
+| Omega_m | 0.3199 +- 0.0057 (+0.8) | 0.3202 +- 0.0055 (+0.9) | | 0.3177 +- 0.0064 (+0.4) |
+| h | 0.683 +- 0.010 (+1.0) | 0.680 +- 0.009 (+0.7) | | 0.681 +- 0.012 (+0.7) |
+| omega_m | 0.1492 | 0.1478 | | 0.1475 |
+
+So with a FLAT kernel prior the fixed-phase data do not pin the kernel (sigma_p 1.7-4.6 and beta 1.3-1.9 are all visited) and sigma_8
+swings from -2.2 sigma (held at stack-B) to +1.7 (free), through the truth: the kernel is the lever on sigma_8, and the data alone leave it
+loose. That is the case for the 9.52 cosmology-suite prior on the kernel (`kfreecp`, queued): it is the only thing that fixes the lever
+within a physically calibrated range. The stack-B value beta 0.75 remains the outlier (3 sigma from the suite prior).
+
+**S3 with the full covariance and the empirical factors** (`s3full`, 561 states, acceptance 0.36, calibrated widths held, no positivity --
+so a control, see above): Omega_m 0.3135 +- 0.0063 (-0.3), sigma_8 0.8277 +- 0.0116 (+1.7), h 0.688 +- 0.010 (+1.4), omega_m 0.1483,
+a 0.50. Against the 9.66 diagonal chain (0.3165 / 0.818 / 0.685) the covariance change moves the means by about half a sigma and does
+not shrink the widths as the 1.2x estimate said (the full covariance's off-diagonals give some of it back). Both tracers now read
+sigma_8 +1.7 sigma and h +1 to +1.4 sigma (omega_m +3-4%), the 9.66 pattern.
+
+**Field level.** The S3 field chains marginalise the 7 coefficients ANALYTICALLY (Gaussian, 9.38 widths): a Gaussian cannot forbid negative
+values, and the truncated-Gaussian marginal has no closed form. Positivity at the field level therefore means sampling the coefficients
+(7 numbers, their gradient a cheap linear solve) under the truncated prior instead of the analytic marginal -- a change to
+`omega_hmc_open.bias_marg_nll` / `cosmo3.py` on the same footing as the noise hyperparameters above (`OM_NOISE_FREE`): design, not built,
+for the same reason (the queued S3 field jobs import these files). Until then, the field chains' 9.38 widths make the high-mass central
+negative at 1.2 sigma from its centre (0.31 +- 0.4), so their marginal INCLUDES the unphysical corner found here.
+
+**Status figure, S3 vs HEFT at the field level (user, 2026-11-03: "corner plots showing the current status").** `investigations/plot_cosmo3_field_s3_vs_heft.py`
+-> `figures/cosmo3_field_s3_vs_heft_{mock5,ph3001}.{png,pdf}`, numbers `results/cosmo3_field_s3_vs_heft_status.json`: every free-phase 3-D field chain
+that exists for either tracer, in (Omega_m, sigma_8, h), house corner style (hues blue / green / orange / purple = the house SERIES order that passes the
+dataviz six checks). Unburned chains are drawn as they are and labelled so. What is on them (means +- sd of the kept part; U above the true phases' U
+over the last 50 trajectories; the HEFT Abacus chains' +79-97k is the 9.59 item -- the Abacus true phases are atypical under the prior by ~1e5 -- not burn-in):
+
+| data | chain set | kept | Omega_m | sigma_8 | h | U - U(true phases) |
+|---|---|---|---|---|---|---|
+| self-mock 5 | HEFT truth-free, 4 chains, last third of 5758 | 1922 | 0.419 +- 0.014 | 0.819 +- 0.005 | 0.671 +- 0.043 | +3.0k |
+| self-mock 5 | HEFT truth start, 2 chains, 2nd half of 2422 | 1212 | 0.330 +- 0.008 | 0.804 +- 0.017 (two modes: 0.790 / 0.818 per chain) | 0.631 +- 0.018 | +2.9k |
+| self-mock 5 (S3 mock) | S3 truth-free, 1 chain, 43 trajectories | 43 | 0.294 +- 0.010 | 0.820 | 0.645 | **+92k (unburned)** |
+| Abacus ph3001 | HEFT truth start EH, 2 chains, 2nd half of 2510 | 1256 | 0.247 +- 0.012 | 0.826 +- 0.016 | 0.693 +- 0.024 | +79k |
+| Abacus ph3001 | HEFT truth start CAMB, 4 chains, 2nd half of 2835 | 1419 | 0.277 +- 0.008 | 0.816 +- 0.010 | 0.617 +- 0.012 | +97k |
+| Abacus ph3001 | S3 truth start CAMB, 2 chains, 100 each | 200 | 0.339 +- 0.010 | 0.807 +- 0.003 | 0.592 +- 0.030 | **+28k (unburned)** |
+| Abacus ph3001 | S3 truth-free CAMB, 2 chains, 44 + 33 | 77 | 0.324 +- 0.047 | 0.818 | 0.653 | **+171k (unburned)** |
+
+Reading: the HEFT side is the 9.57-9.60 picture (the self-mock's truth-free and truth-start chains have not met, 0.42 vs 0.33; Abacus falls to
+0.25-0.28 under EH and CAMB alike); the S3 side has NO burned-in field chain yet -- the Abacus truth-start pair is the longest at 100 trajectories and
+still relaxing, the truth-free ones are at their start's U -- so nothing on the S3 contours is a posterior statement, and the comparison the figure
+can make today is "HEFT: uncalibrated chains; S3: not yet run to burn-in". The S3 truth-start self-mock chain (5 trajectories) is not drawn. The
+S3 field jobs 60749991-3 (queued) and the 9.70 calibration jobs are what will change this figure; rerun the script when they land.
+
+**Status figure, S3 vs HEFT at the P(k) level (user, 2026-11-03: "the same at the P(k) level").** `investigations/plot_cosmo3_pk_s3_vs_heft.py` ->
+`figures/cosmo3_pk_s3_vs_heft_{mockstack,fixed,stack}.{png,pdf}`, numbers `results/cosmo3_pk_s3_vs_heft_status.json`; P0, P2 of the 'sat' HOD at
+k <= 0.3, (Omega_m, sigma_8, h), truth 0.3152 / 0.8079 / 0.6736; the z column is (mean - truth) / sd. The three instruments, as they stand today:
+
+| figure | series | n | Omega_m (z) | sigma_8 (z) | h (z) |
+|---|---|---|---|---|---|
+| mockstack: self-mock controls, 216 mocks per tracer, emulator (truth known) | HEFT mixture (production kernel; chain 3 in the 9.50 spurious mode dropped) | 7200 | 0.3173 +- 0.0031 (+0.7) | 0.8049 +- 0.0063 (-0.5) | 0.6695 +- 0.0051 (-0.8) |
+| | HEFT virial kick held | 12000 | 0.3186 +- 0.0032 (+1.1) | 0.8058 +- 0.0054 (-0.4) | 0.6668 +- 0.0052 (-1.3) |
+| | S3 ladder, seed 0 | 12000 | 0.3195 +- 0.0033 (+1.3) | 0.7960 +- 0.0114 (-1.0) | 0.6672 +- 0.0054 (-1.2) |
+| | S3 ladder, seed 1 | 12000 | 0.3184 +- 0.0033 (+1.0) | 0.8243 +- 0.0178 (+0.9) | 0.6746 +- 0.0057 (+0.2) |
+| fixed: Abacus, phases FIXED at the truth, 12 boxes, direct forward (the 9.66-9.68 instrument) | HEFT calibrated kernel held, diagonal cov. | 875 | 0.3177 +- 0.0064 (+0.4) | 0.7851 +- 0.0104 (-2.2) | 0.6814 +- 0.0115 (+0.7) |
+| | HEFT kernel sampled, full cov. (running) | 601 | 0.3202 +- 0.0059 (+0.8) | 0.8310 +- 0.0162 (+1.4) | 0.6849 +- 0.0100 (+1.1) |
+| | S3 ladder, diagonal cov. | 722 | 0.3165 +- 0.0063 (+0.2) | 0.8177 +- 0.0139 (+0.7) | 0.6852 +- 0.0105 (+1.1) |
+| | S3 ladder, full cov. (running) | 421 | 0.3129 +- 0.0067 (-0.3) | 0.8275 +- 0.0132 (+1.5) | 0.6893 +- 0.0108 (+1.5) |
+| stack: Abacus, random phases, 216-box stack, emulator + M (RETIRED, 9.68) | HEFT mixture + M | 12000 | 0.3211 +- 0.0036 (+1.6) | 0.8233 +- 0.0081 (+1.9) | 0.6614 +- 0.0055 (-2.2) |
+| | HEFT calibrated kernel + M | 12000 | 0.3253 +- 0.0036 (+2.8) | 0.8154 +- 0.0062 (+1.2) | 0.6623 +- 0.0056 (-2.0) |
+| | S3 ladder + M | 12000 | 0.3183 +- 0.0042 (+0.7) | 0.7987 +- 0.0177 (-0.5) | 0.6656 +- 0.0056 (-1.4) |
+
+Reading, against the field-level figure above: at the P(k) level both tracers HAVE calibrated instruments and results. The self-mock controls hold the
+truth within ~1 sigma for both (the common Omega_m +1 / h -1 of the pipeline, 7.56 i); at fixed phases S3 is unbiased in all three and HEFT in
+Omega_m and h, with its sigma_8 kernel-dependent (held kernel -2.2, sampled kernel +1.4: the 9.66 BAO-scale residual); the retired stack chains
+carry the Omega_m-up / h-down pattern for HEFT that the fixed-phase data do not show. The fixed-phase widths are approximate (the diagonal
+2 x draw covariance of 9.65; the full-covariance chains are the 9.68 replacement and still running: kfree 601 states, s3full 421). So the
+S3-vs-HEFT comparison exists and reads "S3 clean, HEFT sigma_8 kernel-dependent" at the P(k) level, while at the field level neither tracer has
+a calibrated free-phase chain yet (the previous figure).
+
+**Local chains at the node's end (14:30).** `kfree` (HEFT, kernel flat-sampled), 1263 states, acc 0.31: Omega_m 0.3206 +- 0.0062 (+0.9),
+sigma_8 0.839 +- 0.014 (+2.2), h 0.681 +- 0.010 (+0.7), omega_m 0.1488; kernel (last third) sigma_p 2.6 +- 0.8, beta 1.88 +- 0.23,
+f_s 0.56 +- 0.10, thirds 2 / 3 now agree (sigma_8 0.837 / 0.842). `s3full` (S3, widths held, unconstrained coefficients), 858 states,
+acc 0.37: Omega_m 0.3137 +- 0.0060 (-0.2), sigma_8 0.828 +- 0.011 (+1.9), h 0.688 +- 0.011 (+1.3), omega_m 0.1485; thirds agree.
+With the per-multipole covariance both tracers read sigma_8 ~2 sigma HIGH at fixed phases and omega_m +4%; neither is a physical-prior
+result. The physical-prior chains (60759338) and the second-seed / control set (60751789) are pending in the queue.
+
+### 9.71 (2026-11-03) Truth-start field chains on Abacus ph3001, HEFT continued and S3 new: sigma_8 right, omega_m and A_s wrong in BOTH tracers
+
+Run: `investigations/cosmo3_truestart_heft_s3.sh` on a fresh 80 GB node (6 h). GPUs 2-3: the four HEFT truth-start chains of 9.59
+(`truecamb3001`: CAMB table, mixture f_s 0.30, sigma 7) resumed at trajectories 537-546 and run to 853-857, two per GPU (~65 s per
+trajectory). GPUs 0-1: two S3 truth-start chains (`s3true3001` chains 0-1, the 9.67 setup: ladder FoG widths, coloured model-error noise
+rho(k), CAMB; 80 GB, so no unified memory), 206-222 trajectories. Readout from the logs (block means pooled over chains):
+
+| | trajectories | Omega_m | sigma_8 | h | omega_m | ln A_s |
+|---|---|---|---|---|---|---|
+| truth | | 0.315 | 0.808 | 0.674 | 0.143 | 3.04 |
+| HEFT 400-600 | | 0.277 | 0.815 | 0.619 | 0.106 | 3.59 |
+| HEFT 800-857 | | 0.268 | 0.830 | 0.617 | 0.102 | 3.70 |
+| HEFT pooled >= 600 | 1023 | 0.273 +- 0.012 (R 1.9) | 0.824 +- 0.011 (R 2.0) | 0.612 +- 0.020 (R 2.0) | 0.102 +- 0.004 (R 1.7) | 3.68 +- 0.06 (R 1.35) |
+| S3 80-120 | | 0.342 | 0.809 | 0.559 | 0.107 | 3.59 |
+| S3 200-222 | | 0.351 | 0.803 | 0.542 | 0.103 | 3.65 |
+| S3 pooled >= 140 | 150 | 0.348 +- 0.006 (R 6.9) | 0.804 +- 0.002 | 0.543 +- 0.002 | 0.103 +- 0.002 (R 3.7) | 3.66 +- 0.03 |
+
+Reading:
+1. sigma_8 is right in both tracers (0.80-0.83 vs 0.808); the data hold it from the first trajectories on.
+2. Both tracers move to the SAME omega_m ~ 0.102-0.103 (true 0.143, -28%) and ln A_s ~ 3.66-3.68 (A_s x1.85), at fixed sigma_8. The
+   tracers share nothing but the forward, the CAMB spectrum and the phase prior, so the shift is there, not in the galaxy model; it is the
+   "forward deficit absorbed by A_s" item of 9.69. The self-mock truth start held its truth (9.57-9.58, and 9.67's 6 S3 trajectories):
+   the pull exists only against Abacus.
+3. Omega_m and h are where the tracers differ: HEFT 0.27 / 0.61, S3 0.35 / 0.54. **The S3 h is TRUNCATED by the CAMB table** (H grid
+   0.54-0.86, `cosmo3_pk_sat/camb_table.npz`): both S3 chains sit at h 0.542-0.544 for their last ~100 trajectories, with a `dH +inf`
+   rejection when a step left the table; S3's Omega_m (= omega_m / h^2) is therefore also bounded by it. Extend the table below h 0.54
+   (and check W >= 0.085 is not approached; omega_m 0.094 seen in HEFT chain 3) before any further S3 run.
+4. Not a posterior: truth starts (diagnostics only), HEFT omega_m / ln A_s still drifting at trajectory 850 (block means 0.106 -> 0.102,
+   3.59 -> 3.70), R-hat 1.35-2 on HEFT, S3 at a table edge with R-hat 3-7 in Omega_m.
+
+The queued truth-free S3 batch jobs (60749991-3, 9.67) run on the same table and will hit the same edge if they reach this region.
+
+### 9.72 (2026-11-03) Step back: fixed-phase, dark-matter-only, real-space inference on Abacus ph3001 and its self-mock -- the sampler and likelihood are right; the matter forward biases sigma_8 high by 0.9-1.9%, it does not make omega_m fall
+
+User: "ensure the forward and sampler are correct. Run a fixed-phase field-level and P(k) only non-RSD inference on abacus and self-mock
+using Dark Matter density field only." Harness `investigations/cosmo3_dm_fixed.py` (+ `cosmo3_dm_env.sh`, `cosmo3_dm_chains.sh`): theta =
+(omega_m, ln A_s, h), n_s / omega_b held, CAMB table (cosmo3.Theta3), the production periodic split forward (2LPT a = 0.1, 12 BullFrog
+steps, CIC) at z = 0.2 on 256^3 / 500 Mpc/h, real-space CIC matter density; delta_L(theta) = irfft(rfft(s) S_k(theta)) with s ph3001's
+own whitened phases (the same s as the galaxy data files). Data: Abacus's own z = 0.2 matter (subsample A, 1.548e8 particles, shot noise
+0.81 (Mpc/h)^3) on the same CIC deposit; self-mock = forward(true theta) + Gaussian noise of power N(k). N(k) = the shell power of
+(Abacus - forward(truth)) at fixed phases (calibrated at the truth: a diagnostic, not a truth-free noise model). Likelihoods, hard cut
+|k| <= k_max: field = exact Gaussian sum over rfft modes; P(k) = fixed-phase bandpowers (width 2 k_f) with mean P_m(theta) + N and variance
+(2 P_m N + N^2) / n_b at the truth. Adaptive random-walk Metropolis, 3000 steps from a 5-Laplace-sigma offset start, second half reported.
+
+Absolute checks (prep): sigma_8(delta_L, true theta) 0.8119 vs 0.8078 band-limited; evolved z = 0.2 matter Abacus sigma 3.25 / skew +27.5 /
+max 705, forward 2.73 / +23.0 / 558. Forward vs Abacus at true phases and true theta (shells): P_fwd / P_aba = 0.991 (k 0.019), 0.987
+(0.044), 0.984 (0.094), 0.964 (0.195), 0.940 (0.295), 0.904 (0.42), 0.871 (0.52); 1 - r = 3e-5 / 8e-5 / 2.9e-4 / 6.4e-4 / 1.5e-3 at
+0.02 / 0.09 / 0.2 / 0.3 / 0.42. Records `results/cosmo3_dm_prep_ph3001.json`, data `$R/cosmo3_dm/data_ph3001.npz`.
+
+| data, likelihood, k_max | omega_m | ln A_s | h | Omega_m | sigma_8 |
+|---|---|---|---|---|---|
+| truth | 0.14303 | 3.0366 | 0.6736 | 0.3152 | 0.8079 |
+| mock field 0.3 | 0.14304 +- 0.00008 (+0.2) | 3.0367 +- 0.0011 (+0.1) | 0.6733 +- 0.0004 (-0.7) | 0.3155 (+1.2) | 0.8079 (+0.0) |
+| mock P(k) 0.3 | 0.14287 +- 0.00024 (-0.6) | 3.0383 +- 0.0034 (+0.5) | 0.6731 +- 0.0012 (-0.4) | 0.3154 (+0.2) | 0.8078 (-0.8) |
+| Abacus field 0.1 | 0.14379 +- 0.00034 (+2.3) | 3.0459 +- 0.0040 (+2.3) | 0.6739 +- 0.0014 (+0.2) | 0.3166 (+1.8) | 0.8150 (+14.9) |
+| Abacus field 0.2 | 0.14517 (+18.6) | 3.0388 (+1.4) | 0.6763 (+4.8) | 0.3174 (+6.6) | 0.8187 (+67) |
+| Abacus field 0.3 | 0.14590 (+37) | 3.0387 (+1.9) | 0.6764 (+7.3) | 0.3189 (+15.8) | 0.8218 (+125) |
+| Abacus P(k) 0.1 | 0.14176 +- 0.00241 (-0.5) | 3.097 +- 0.058 (+1.0) | 0.654 +- 0.023 (-0.9) | 0.332 (+1.0) | 0.8210 (+1.9) |
+| Abacus P(k) 0.2 | 0.14568 (+9.8) | 3.0339 (-0.8) | 0.6765 (+2.4) | 0.3183 (+4.4) | 0.8189 (+45) |
+| Abacus P(k) 0.3 | 0.14821 (+21.6) | 3.0175 (-6.0) | 0.6790 (+4.8) | 0.3214 (+9.5) | 0.8234 (+94) |
+
+(pulls in units of each chain's own posterior sigma.) Reading:
+1. **Sampler, likelihoods, CAMB map and forward are mutually consistent**: both self-mock chains recover every parameter within 1.2 sigma
+   from a 5-sigma offset start; the Laplace widths at the truth match the chain widths; the field likelihood is ~3x tighter than P(k) at
+   the same phases.
+2. **The matter forward is low against Abacus at every k** (-0.9% in power at k = 0.02, -3.6% at 0.2, -6% at 0.3) while its phases are
+   near-perfect. Absorbed in theta, this reads sigma_8 +0.9% at k_max 0.1 (the large-scale amplitude offset alone: the k = 0.02 deficit;
+   radiation in Abacus's growth is a candidate, unverified) growing to +1.7-1.9% at k_max 0.3 (the nonlinear deficit), with omega_m
+   +0.5% -> +2-3.6% and Omega_m +0.4% -> +1.2-2%. Absolute shifts of percent; tens of sigma only because DM errors are tiny.
+3. **It does not explain the galaxy field chains**: the matter forward pushes omega_m UP by 0.5-3.6%; the HEFT / S3 free-phase chains
+   (9.71) went DOWN by 28% with ln A_s +0.6. The dynamics, the CAMB spectrum and the theta map are therefore not their cause; what those
+   chains add -- the tracer models, RSD / FoG, and joint phase sampling -- is.
+
+Figures (9.72): `figures/cosmo3_dm_corner_k{0.1,0.2,0.3}.{png,pdf}` (`investigations/plot_cosmo3_dm_corner.py`; second halves of the chains,
+(Omega_m, sigma_8, h)). The k_max 0.1 P(k) chain is wide along the Omega_m-sigma_8-h shape degeneracy (acceptance 0.18, lumpy marginal:
+under-sampled, 1500 kept steps); the field-level chain at the same k_max sits inside it.
+
+### 9.73 (2026-11-03) Would PGD or a transfer function fix the matter forward against Abacus? (`cosmo3_dm_fixed.py diag`)
+
+User, on 9.72's 15-125 sigma offsets: "This points to issues with the forward at these scales. Would using a transfer function or PGD help?"
+At ph3001's true phases and true theta, per shell, P_fwd / P_aba and 1 - r, and the fraction of the actual residual power P_err a PERFECT
+fixed T(k) = P_x / P_fwd would leave, P_aba (1 - r^2) / P_err (records `results/cosmo3_dm_diag_*.json`, logs `results/cosmo3-dm-diag-*.out`):
+
+| variant | k = 0.02 | 0.05 | 0.10 | 0.15 | 0.20 | 0.25 | 0.30 | 0.40 | 0.50 |
+|---|---|---|---|---|---|---|---|---|---|
+| production (NP 12, a 0.1): P_fwd/P_aba | 0.991 | 0.987 | 0.983 | 0.974 | 0.963 | 0.953 | 0.938 | 0.909 | 0.879 |
+| 1 - r | 2.5e-5 | 3.3e-5 | 9.5e-5 | 1.5e-4 | 3.2e-4 | 4.6e-4 | 6.7e-4 | 1.4e-3 | 2.5e-3 |
+| perfect T(k) leaves (of P_err) | 0.73 | 0.59 | 0.73 | 0.64 | 0.66 | 0.63 | 0.59 | 0.59 | 0.59 |
+| NP 24 | identical to 4 digits | | | | | | | | |
+| NP 24, a_ini 0.05 | 0.991 | 0.986 | 0.982 | 0.970 | 0.958 | 0.946 | 0.929 | 0.896 | 0.862 |
+| PGD (0.35, 1.6) alpha 0.03 | 0.992 | 0.987 | 0.986 | 0.980 | 0.978 | 0.981 | 0.985 | 0.995 | 1.009 |
+| PGD alpha 0.1 | 0.992 | 0.988 | 0.987 | 0.985 | 0.992 | 1.014 | 1.037 | 1.085 | 1.123 |
+| PGD band (0.1, 1.6) alpha 0.03 | 0.992 | 0.990 | 1.012 | 1.029 | 1.037 | 1.047 | 1.053 | 1.063 | 1.080 |
+
+(PGD 1 - r grows with alpha: 7.2e-4 / 1.5e-3 / 1.2e-2 at k 0.3 for alpha 0.03 / 0.1 / 0.2; band 0.1, alpha 0.1: 5.7e-3.)
+
+Reading:
+1. **The deficit has two parts.** A constant ~0.9% in power at k <= 0.05 that NOTHING in the dynamics moves (steps, start epoch, PGD) =
+   the linear amplitude / growth normalisation against Abacus (radiation in Abacus's background and IC normalisation are the candidates,
+   cf. the +1.9% IC sigma_8 record; unverified). This alone is 9.72's sigma_8 +15 sigma at k_max 0.1. Fix: one calibrated amplitude
+   (or the growth with radiation), not PGD, not a k-dependent T(k).
+   Plus a k-growing deficit (-1.7% at 0.1 to -6% at 0.3) that steps do not move (NP 24 identical; the 1x force mesh, as the
+   GRAVITY_SPLIT_RESULTS record says) and the earlier start worsens at 1x.
+2. **PGD does not fix it.** Its standard band (k_l 0.35) acts above k ~ 0.25: alpha 0.03 leaves -1.4 to -2.2% at 0.1-0.2 and the low-k
+   offset; alpha 0.1 overshoots +4-12% at 0.3-0.5. Lowering k_l to 0.1 reaches 0.1-0.2 but overshoots everywhere above (+3-5% at
+   alpha 0.03) and costs phases (1 - r x2-10). No single (band, alpha) flattens 0.02-0.3.
+3. **A perfect T(k) removes only 27-41% of the residual power at k <= 0.3**: the rest is decorrelation (1 - r), which no transfer function
+   touches. But the removable part is the coherent amplitude error, i.e. the part that biases theta; held (calibrated, not free) it should
+   remove most of the 9.72 bias, provided it is calibrated OUT OF SAMPLE (another c000 phase, e.g. ph3000) and its theta-dependence is
+   acceptable. A FREE T(k) is degenerate with A_s and the spectral shape (prior arbitrage, CLAUDE.md).
+4. The physical fix for the k-growing part is the 2x force mesh (documented -0.24 / -0.76 / -2.0% at 0.1-0.2 / 0.2-0.3 / 0.3-0.5 with
+   24 steps), which the periodic split forward used by cosmo3 does not offer yet.
+
+### 9.74 (2026-11-03) The constant deficit diagnosed and fixed (IC normalisation: neutrinos, not radiation, not growth); the 2x short-range force mesh in the periodic forward; a cosmology-dependent T(k) for P(k)
+
+User: "Look into the constant power deficit. Is this from issue with ICs? From growth? Diagnose and fix. Wire up the 2x force in this periodic
+version. Test cosmology-dependent Transfer function on P(k) only."
+
+**Diagnosis** (`investigations/abacus_growth_check.py`). Abacus c000's header: NO radiation; Omega_M 0.315192 includes a smooth,
+non-clustering neutrino component Omega_Smooth 0.00142 (clustering fraction f_c 0.99549, growth ~ a^0.99729 early); ICs at z = 99 =
+CLASS's z = 1 cb power x (D(99)/D(1))^2 in Abacus's own growth (ZD_Pk_sigma_ratio). Header Growth 0.0101254 (z = 99), 0.709126 (z = 0.2).
+An ODE with f_c reproduces the header to 1e-7 (D(0.2)/D(99) = 70.0344 both). DiscoDJ's growth = the same ODE with f_c = 1 to 1e-5.
+The data chain was delta_L = IC x D_ours(1)/D_ours(0.01) / 1.0177 (9.43's empirical "radiation" fudge). The exact divisor is 1.01193: the fudge
+normalised Abacus's CB ICs to the TOTAL-matter sigma_8 (0.8079) instead of their own (0.8124): 0.8124 / 0.8079 = 1.0057 = 1.0177 / 1.0119.
+Predicted linear P_fwd / P_aba = 0.988, measured 0.986-0.991 at k 0.02-0.05. **Not radiation (Abacus has none), not our growth: the IC
+normalisation, i.e. massive neutrinos (cb vs total).**
+
+**Fix.** (i) `camb_table_cb.py` -> `cosmo3_pk_sat/camb_table_cb.npz`: the same (omega_m, h) grid with lnP = CAMB's CB (`delta_nonu`) power
+at z = 0 and s8 = sigma_8 of the TOTAL matter (theta's derived sigma_8 and the truth's A_s keep their meaning). (ii) `cosmo3_dm_fixed.py
+phases`: s = IC x D_aba(a_end)/D_aba(0.01) x D_ours(1)/D_ours(a_end), whitened against S_cb(theta0) (factor 77.889 = D_ours(1)/D_ours(0.01)
+/ 1.011618: our linear growth then lands exactly on Abacus's linear cb field at z = 0.2). Files `$R/cosmo3_dm/s_ph{3000,3001,3002}_cb.npz`.
+Result at ph3001 (MF 1): P_fwd / P_aba 0.9911 -> **1.0007** at k 0.019, 0.987 -> 0.997 at 0.044, every shell +1%; 1 - r unchanged.
+**Every Abacus field chain since 9.43 (HEFT, S3, PGD; amplitude 1.0177, P_tot) carried this -1.1% power offset.**
+
+**2x force mesh** (`omega_hmc_open.py` `OM_MF`, the periodic split forward): the short-range force on a DX / MF mesh with the split scale
+fixed in Mpc/h (kernel at alpha 1.8 MF cells), the long range on the lattice mesh -- exactly chunk_hmc_mosaic.make_chunk's MF. MF = 1 is
+the old code path. P_fwd / P_aba at ph3001, cb normalisation (`results/cosmo3-dm-diag-cb-*.out`):
+
+| forward | 0.02 | 0.05 | 0.10 | 0.15 | 0.20 | 0.25 | 0.30 | 0.40 | 0.50 | 1 - r at 0.3 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| MF 1, NP 12, a 0.1 | 1.001 | 0.996 | 0.993 | 0.984 | 0.973 | 0.963 | 0.949 | 0.921 | 0.891 | 6.3e-4 |
+| **MF 2, NP 12, a 0.1** | 1.000 | 0.995 | 0.994 | 0.992 | 0.986 | 0.984 | 0.979 | 0.967 | 0.956 | 4.3e-4 |
+| MF 2, NP 24 | 1.001 | 0.995 | 0.994 | 0.992 | 0.987 | 0.985 | 0.980 | 0.969 | 0.958 | 4.2e-4 |
+| MF 3, NP 24 | 1.000 | 0.995 | 0.994 | 0.991 | 0.987 | 0.987 | 0.982 | 0.972 | 0.964 | 4.1e-4 |
+| MF 2, NP 24, a 0.05 | 1.000 | 0.996 | 0.996 | 0.995 | 0.990 | 0.990 | 0.987 | 0.977 | 0.969 | 5.4e-4 |
+| MF 2, NP 36, a 0.02 | 1.001 | 0.997 | 0.999 | 1.000 | 0.994 | 0.995 | 0.990 | 0.982 | 0.974 | 2.1e-3 |
+| MF 3, NP 48, a 0.02 | 1.000 | 0.996 | 0.994 | 0.990 | 0.986 | 0.986 | 0.981 | 0.969 | 0.959 | 8.0e-4 |
+| 512^3 particles, MF 1 (force dx 0.98), NP 24 | (vs production MF 2 on ph3000: <= 0.4% at every k <= 0.6) | | | | | | | | | |
+
+MF 2 halves the k-growing deficit and improves phases 30% at k 0.3; MF 3, more steps or 8x particles add little; earlier starts trade
+power for phases (as the GRAVITY_SPLIT record says at dx 1.95). 512^3 with MF 2 needs 133 GiB (does not fit). Cost: ~5 s per MF 2 forward
+at 256^3 with four jobs on the node.
+
+**Cosmology-dependent T(k), P(k) only.** T0^2(k) = mean over TRAIN phases ph3000 / ph3002 of P_aba / P_fwd (MF 2, cb): 1.0000 / 1.0021 /
+1.0054 / 1.0122 / 1.0213 at k 0.02 / 0.04 / 0.09 / 0.2 / 0.3, matching held-out ph3001's own ratio to <= 0.2% (it transfers across phases).
+No internal reference converges onto Abacus (above), so the theta-dependence is a PROXY: the forward's own resolution error d(k; theta) =
+ln P_MF2 / P_MF1 on ph3000 at a 7-point design (+-0.015 omega_m, +-0.15 ln A_s, +-0.04 h; `tref` mode), ln T^2(k; theta) = ln T0^2(k)
+d(k; theta) / d(k; theta0) (Taylor: gradient + diagonal curvature, `tk_c000_mf2_train_theta.npz`). Per design step ln T^2 changes by -13 to
+-20% (omega_m), -12 to -18% (ln A_s), -4% (h). Noise for the P(k) chains: the train boxes' decorrelation power P_aba (1 - r^2), out of sample.
+Chains on ph3001 (MF 2, k_max 0.3): no T / T0 / T(theta), and the field likelihood without T: results below.
+
+Chains on ph3001 (MF 2, cb normalisation, k_max 0.3, second halves of ~1200 steps, pulls (mean - truth) / sigma):
+
+| likelihood | omega_m | ln A_s | h | Omega_m | sigma_8 |
+|---|---|---|---|---|---|
+| 9.72 baseline (MF 1, old normalisation), P(k) | +21.6 | -6.0 | +4.8 | +9.5 | +94 |
+| 9.72 baseline, field | +37 | +1.9 | +7.3 | +15.8 | +125 |
+| P(k), no T | +10.7 | -3.6 | +2.3 | +4.2 | +42.0 |
+| P(k), T0 (2 train boxes) | -1.2 | +0.8 | -0.7 | +0.2 | -2.6 (0.80761 +- 0.00012) |
+| P(k), T(k; theta) (resolution-error proxy) | -1.3 | +0.9 | -0.7 | +0.2 | -2.4 |
+| field, no T | +22.3 | -2.1 | +5.9 | +6.2 | +68.7 |
+
+Normalisation + MF 2 halve the bias; a phase-transferred T0 puts P(k) within 1.3 sigma except sigma_8 (-2.5 sigma = -0.04%); the
+theta-dependent T changes nothing at these widths (T is only evaluated within ~0.1% of theta0). The field likelihood needs T on the field.
+
+### 9.75 (2026-11-03) The model-error covariance of the transfer function, from 18 held-out c000 boxes
+
+User: "at constant T how can we absorb the remaining error in sigma8? Is the model-error covariance properly implemented?" -- No: the P(k)
+likelihood's variance was the diagonal stochastic term (2 P N + N^2) / n_b with N = the decorrelation power, and T0 was treated as exact.
+Fixed-phase bandpowers are measured to 0.05%, so the box-to-box variation of T matters. 16 more c000 small boxes prepped
+(`cosmo3_dm_tcov_prep.sh`; 18 train boxes 3000, 3002-3005, 3007, 3009, 3011-3017, 3019-3022; ph3001 held out), `cosmo3_dm_tcov_build.py`
+-> `tk_c000_mf2_n18.npz` (T0 = mean ln(P_aba / P_fwd)) and `tcov_c000_mf2_n18.npz` (S = sample covariance of ln T over boxes). Likelihood
+(`DM_TCOV`): C = diag(T0^2 P_m) [ (1 - lam) S + lam diag S ] (1 + 1/18) diag(T0^2 P_m), lam 0.2, REPLACING the diagonal noise (the per-box
+scatter at fixed phases already contains the bandpower noise; adding both double-counts it); model mean T0^2 P_m(theta) (no + N: the
+ratio already carries it). Findings: per-box sd(ln T) 0.06-0.08% per band (0.18% in the lowest) ~ the diagonal model's per-band sigma --
+the variances were about right, the CORRELATIONS were missing (+0.3 to +0.5 between neighbours at k 0.17-0.25; correlation eigenvalues
+3.8 ... 0.04): a coherent, amplitude-like error. Held-out ph3001 at the truth: chi^2 23.6 / 11, of which ~9 is one band (k 0.044, +3.0
+sigma); the rest within -1.3 .. +1.6 sigma.
+Chains on ph3001 (P(k), MF 2, k_max 0.3; short: ~500-560 steps before the node ended, second halves of ~250 samples; pulls):
+
+| likelihood | omega_m | ln A_s | h | Omega_m | sigma_8 |
+|---|---|---|---|---|---|
+| T0 from 2 boxes, diagonal noise (above) | -1.2 | +0.8 | -0.7 | +0.2 | -2.6 |
+| T0 from 18 boxes, diagonal noise | -0.1 | -0.3 | +0.4 | -0.6 | -2.3 (0.80763 +- 0.00012) |
+| T0 from 18 boxes, full Cov(ln T) | -0.3 | -0.1 | +0.6 | -1.3 | **-1.3** (0.80776 +- 0.00012) |
+
+The better T0 moves omega_m / ln A_s / h onto the truth; the covariance (the correlated, amplitude-like part of T's error) is what takes
+sigma_8 from -2.3 to -1.3 sigma, with its width unchanged. Every parameter is now within 1.3 sigma. Caveats: short chains; 18 boxes for a
+12-band covariance (shrinkage 0.2); the held-out chi^2 at the truth 23.6 / 11 is driven by one band (k 0.044, +3.0 sigma) -- the low-k
+bands' scatter is the least well estimated. Next: T and its covariance on the FIELD likelihood (T applied to the model field, its
+covariance in the per-mode marginal), and the same treatment in the galaxy chains' model-error term.
+
+### 9.76 (2026-11-04) HEFT with a LOS dispersion read from the local potential instead of a FoG kernel: profiled at the P(k) and field level
+
+User: "experiment further with using HEFT with some virial boost as a function of the local potential rather than some FoG kernel. Use
+the time remaining on this node to profile potential methods and estimate impacts on HEFT inference at the P(k) and field level."
+
+**Setup (one 80 GB A100, 2026-11-03/04 night).** 9.74's corrected forward throughout: cb normalisation (`cosmo3_dm/data_ph{PH}_cbmf2.npz`
+phases, `camb_table_cb.npz`), `OM_MF=2`, 2LPT a = 0.1 + 12 steps, CIC, z = 0.2, redshift space along z; Abacus c000 sat HOD, 12 boxes
+(ph3000-3014 as in 9.65). `investigations/heft_virial_profile.py` runs ONE N-body per (box, theta) and keeps the HEFT operators at the
+Lagrangian particles, the RSD positions, the evolved potential's well depth D_R = Phi_R - Phi (grad^2 Phi = the forward's own CIC delta,
+Phi_R its Gaussian smoothing at R = 2 / 4 / 8 cells = 3.9 / 7.8 / 15.6 Mpc/h) read at every particle, the PGD band potential and
+delta_L(R = 3). Every variant moves particles along the LOS by u_i = sigma_i z_i (common random numbers per box), deposits the 5 operators,
+and stores per (k shell, mu bin) the cross sums of the 5 channels and the data. `heft_virial_analyse.py` builds from them:
+* **P(k)**: (ln P0, P2) in 2 k_f bins, model c^T Q c + a^2 P_e (mean-1 HEFT, (x, a) profiled jointly over the 12 boxes, prior sd 0.5 / 0.25
+  / 0.25 / 1.25 about the calibration, a ~ N(1, 0.3)), analytic Gaussian covariance per box held fixed, x one empirical factor (2.16 at
+  k_max 0.3, 1.73 at 0.2, from the production mixture's pulls; the same for every variant).
+* **Field**: the exact Gaussian likelihood of each box's Fourier modes on |k| <= k_max, HEFT coefficients marginalised ANALYTICALLY, noise
+  N(k) (iso: per shell; aniso: per shell x 8 mu bins) MEASURED on 5 train boxes at the truth for each variant and evaluated on 7 TEST boxes
+  (out of sample; -ln L includes the noise log-det so variants with different N compare).
+Depth at the particles (ph3000/3001): D_4 > 0 for 71% of particles, median 26, p90 108, p99 284-303 Mpc^2/h^2 (alpha 0.6 at p99 -> 6 Mpc/h).
+
+Families: `vir` sigma = alpha sqrt(D_R / 3) for a fraction f (7.56); `thr` sigma = alpha sqrt((D_4 - D0)_+ / 3) and `thr2` the same on D_2,
+all particles (only particles in wells deeper than D0 move: "the collapsed ones"); `pow` a power of D_4; `band` the PGD band-passed
+potential as the depth (no displacement); `pgdvir` 7.57 b (PGD alpha 0.1 + band width); baselines: no FoG, the production Gaussian mixture
+(sigma 6-12, f 0.2-0.3), the 9.51 delta_L-conditioned kernel at its stack-B / 9.52-suite-prior / free-chain values. 85 variants at the
+truth (first grid 64 + refinement 21), then 14 variants at 15 cosmologies (sigma_8 +-0.5 .. 3.5%, Omega_m +-1.6 .. 6% at fixed omega_m).
+Products: `results/heft_virial_{grid,theta}_k{0.3,0.2}.json`, `heft_virial_famprof_k*.json`, logs `heft-virial-*.out`;
+figure **`figures/heft_virial_profiles.{png,pdf}`**.
+
+**1. At the truth: a potential threshold matches or beats every FoG kernel at both levels** (k_max 0.3, deltas vs the production mixture
+sigma 10 / f 0.2; field on the 7 test boxes):
+
+| variant | P(k) chi2/bin (dchi2) | field d(-ln L) | P_err/P_shot k 0.1-0.2 / 0.2-0.3 | residual a01 |
+|---|---|---|---|---|
+| no FoG | 4.09 (+886) | +712 | 0.658 / 0.645 | +0.35 |
+| mixture sigma 10, f 0.2 (production) | 1.01 (0) | 0 | 0.654 / 0.642 | +0.43 |
+| mixture sigma 8, f 0.2 | 0.59 (-124) | -639 | 0.653 / 0.640 | +0.40 |
+| 9.51 kernel, stack-B (5.0, 0.75, 0.5) | 0.72 (-86) | -3681 | 0.644 / 0.630 | +0.49 |
+| 9.51 kernel, 9.52 suite prior (3.67, 1.355, 0.558) | 0.63 (-110) | -7566 | 0.637 / 0.618 | +0.16 |
+| 9.51 kernel, free-chain (2.6, 1.88, 0.56) | 0.59 (-124) | **-9440** | **0.634 / 0.612** | -0.02 |
+| **thr2: 0.8 sqrt((D_2 - 45)_+ / 3)** | 0.56 (-132) | **-8937** | 0.636 / 0.613 | -0.12 |
+| thr: 0.6 sqrt((D_4 - 90)_+ / 3) | 0.72 (-84) | -8322 | 0.638 / 0.615 | -0.12 |
+| thr: 0.75 sqrt((D_4 - 90)_+ / 3) | **0.54 (-136)** | -7786 | 0.637 / 0.617 | +0.04 |
+| thr: 0.6 sqrt((D_4 - 60)_+ / 3) | 0.55 (-135) | -7700 | 0.638 / 0.617 | +0.01 |
+| band: 0.8 sqrt(-psi_band / 3), all | 0.59 (-123) | -5908 | 0.642 / 0.623 | +0.16 |
+| pgdvir alpha_v 0.8 | 0.67 (-100) | -5888 | 0.642 / 0.623 | +0.09 |
+| vir: 0.6 sqrt(D_2 / 3), all | 0.58 (-124) | -5565 | 0.642 / 0.624 | +0.20 |
+| vir: 0.6 sqrt(D_4 / 3), f 0.7 (the 7.56 kick) | 0.60 (-121) | -4968 | 0.643 / 0.626 | +0.26 |
+
+* Every potential family beats the mixture at the field level by 5,000-9,000 in -ln L over 7 boxes (~200k modes), i.e. 2.5-4% less residual
+  power at k 0.2-0.3; the best (deep-well threshold) equals the best delta_L-conditioned kernel to within 500 and has ONE hyperparameter
+  pair with a physical reading (only particles in wells deeper than D0 ~ 45-90 Mpc^2 get sigma = alpha sqrt((D - D0)/3)).
+* **The threshold removes the residual's anisotropy** (a01 -0.12 .. +0.04 vs the mixture's +0.43): the "anisotropic stochastic term" of
+  7.54 / 9.68 was the kernel's mis-assignment of LOS dispersion, not stochasticity -- with the width tied to the well depth it is gone, so
+  the noise model can stay isotropic. (Measured check of the alternative: a free per-(k, mu)-cell noise taken from the 5 train boxes is
+  WORSE out of sample for every variant, +23 for the mixture to +69 for the thresholds in -ln L -- 120 noisy cell estimates cost more
+  than the anisotropy buys; a parametric a01 would be the fair test of the mixture and was not run.)
+* The no-threshold forms (sigma ~ sqrt(D) for everything, power laws) are worse and very hyperparameter-sensitive (alpha 0.8-1.0 of
+  `vir`/`pow` lose up to 10^5): dispersing particles in shallow wells hurts; the threshold is what makes the potential work.
+
+**2. Cosmology profiles at fixed phases (pulls = (minimum - truth) / sigma; * = minimum at the grid edge).** Hyperparameters held at
+their truth values per row; the family rows profile over the family's settings at each theta:
+
+| | P(k) sigma_8, k 0.3 | P(k) Omega_m, 0.3 | field sigma_8, 0.3 | field Omega_m, 0.3 | P(k) sigma_8, 0.2 | field sigma_8, 0.2 | field Omega_m, 0.2 |
+|---|---|---|---|---|---|---|---|
+| no FoG | +19.0* | +10.6* | +30.7 | +27.1* | +15.9* | +11.8 | +11.7* |
+| mixture, production | **-6.2*** | +2.1 | **+15.7** | +17.7 | -2.9* | +6.1 | +10.0 |
+| 9.51 stack-B | -6.3* | +2.1 | +2.3 | +8.0 | -2.8* | +2.0 | +7.2 |
+| 9.51 suite prior | -4.4* | +2.0 | +1.6 | +6.3 | -2.1* | +0.7 | +6.0 |
+| 9.51 free-chain | -1.6 | +1.5 | +8.0 | +7.4 | -0.4 | +3.0 | +6.0 |
+| thr2 D_2 > 45, 0.8 | +1.4 | -0.5 | -5.9 | +5.4 | +1.7 | -1.0 | +4.5 |
+| thr D_4 > 60, 0.6 | +0.5 | -0.2 | -5.0 | +5.5 | +1.2 | -0.6 | +4.7 |
+| thr D_4 > 90, 0.75 | -1.2 | +0.7 | -13.6 | +5.7 | 0.0 | -5.2 | +4.4 |
+| vir 0.6 sqrt(D_2 / 3), all | -0.9 | +0.4 | **-0.8** | +7.3 | +0.4 | +1.9 | +6.1 |
+| band 0.8, all | +0.4 | 0.0 | **-0.8** | +7.8 | +1.0 | +2.1 | +6.1 |
+| pgdvir 0.8 | -0.1 | +0.6 | -8.7 | +11.7 | +1.7* | -0.1 | +7.1 |
+| **family-profiled: threshold D_4 (3)** | -1.2 | +0.6 | +4.9 | +6.3 | 0.0 | -5.2 | +4.4 |
+| **family-profiled: all 8 potential** | -1.1 | +0.6 | -5.9 | +5.4 | -0.2 | -1.0 | +4.5 |
+
+sigma: P(k) sigma_8 0.006-0.010 (k 0.3), Omega_m 0.0065; field sigma_8 0.0004 (0.3) / 0.0009 (0.2), Omega_m 0.0006 / 0.0013.
+
+* **P(k): every potential-based width is unbiased** (|pull| <= 1.4 on both parameters at both cuts; the deep-threshold D_4 > 90 row is
+  -1.2 / 0.0) **where the production mixture is -6.2 sigma in sigma_8 and the 9.51 kernel at its calibrated values -4.4 to -6.3.** With
+  the hyperparameter profiled over the family the P(k) reading stays unbiased (-1.1 / +0.6). This is the P(k)-level answer: replace the
+  FoG kernel by a potential-based width and the sigma_8 offset of 9.63-9.68 goes away, without a model-error covariance.
+* **Field level: the kernel is a +16 sigma lever on sigma_8 (0.4% of sigma_8 per 0.0004)**; the band and the all-particle sqrt(D_2) width
+  read sigma_8 within 0.8 sigma at k 0.3 (+1.9 / +2.1 at 0.2), the mixture +15.7. But each width's field sigma_8 depends on its
+  hyperparameter at the 5-14 sigma level (thr D_4 > 90: alpha 0.6 -> 0.75 moves it from +4.9 to -13.6), so at the field level the
+  hyperparameter MUST be sampled with theta (it is degenerate with sigma_8: a deeper / wider LOS smear removes small-scale power exactly
+  as a lower amplitude does), and the profile over three settings is not fine enough to say where the marginal lands.
+* **Field Omega_m is +4.4 to +8 sigma (+1.3 to +1.9%: 0.319-0.321) for EVERY potential or 9.51 width at both cuts, +10-18 for the
+  mixture.** No kernel removes it. **It is NOT the matter transfer:** with 9.74-9.75's T0(k) (`tk_c000_mf2_n18.npz`) applied to the five
+  model channels (`HV_T=1`, `results/heft_virial_theta_k0.3_T.json`) every field Omega_m pull is unchanged to 0.1-0.2 sigma (e.g. vir
+  sqrt(D_2) +7.3, thr D_4 > 60 +5.4, mixture +17.8), while the sibling's REAL-SPACE dark-matter field chain with the same T reads Omega_m
+  0.3149-0.3151 on the truth (`results/cosmo3-dm-fieldT-abacus-k0.3-*.out`). So the offset enters in the galaxy / redshift-space layer;
+  the RSD amplitude f (which Omega_m sets at fixed omega_m) is the first suspect -- tested below.
+
+**3. The width's alpha is degenerate with sigma_8 -- held values bias in either direction; profiled, the field reads sigma_8 on the truth.**
+A finer pass (`theta2`, 13 more threshold settings: D0 45 / 60 / 90 / 130 x alpha 0.45 / 0.6 / 0.75 on D_4, D0 15 / 30 / 45 x alpha 0.6 /
+0.8 on D_2, all 15 cosmologies) shows the HELD-hyperparameter rows above are a choice, not a result: at D0 = 45, alpha 0.45 -> 0.75 moves
+the P(k) sigma_8 pull from +6.6 to -11.6 and the field pull from +10.3 to -36.6 (k 0.3). With alpha PROFILED continuously at every theta
+(quadratic in alpha per D0, minimum over D0; `results/heft_virial_alphaprof.json`):
+
+| deep-well width D_4, alpha profiled | P(k) sigma_8 | P(k) Omega_m | field sigma_8 | field Omega_m | optimum at the truth |
+|---|---|---|---|---|---|
+| k_max 0.3 | 0.7785 +- 0.0125 (-2.3, edge) | 0.3184 +- 0.0069 (+0.5) | **0.8080 +- 0.0004 (+0.3)** | 0.3189 +- 0.0006 (+5.7) | D0 90, alpha 0.64 |
+| k_max 0.2 | 0.7947 +- 0.0143 (-0.9) | 0.3167 +- 0.0064 (+0.2) | 0.8056 +- 0.0009 (-2.5) | 0.3205 +- 0.0013 (+4.2) | D0 90, alpha 0.70 |
+
+Profiling alpha widens the P(k) sigma_8 error 1.3-2x (0.006 -> 0.0125) and leaves it within 2.3 sigma; at the field level the width costs
+nothing in precision (0.0004) and puts sigma_8 on the truth at k 0.3. The hyperparameter must be SAMPLED in any chain.
+
+**4. The field Omega_m excess is in the HEFT galaxy layer, not in RSD and not in the matter transfer.** Three measured tests, all at the
+truth / fixed phases, all 12 boxes:
+* **T0(k) on the model** (`HV_T=1`, the 9.74-9.75 real-space matter transfer per shell): every field Omega_m pull unchanged to 0.1-0.2 sigma
+  (`results/heft_virial_theta_k{0.3,0.2}_T.json`). The same T puts the real-space MATTER field on the truth (sibling's
+  `cosmo3-dm-fieldT-abacus-k0.3-*.out`: Omega_m 0.3149-0.3151), so the smooth matter error is absorbed by the bias coefficients here.
+* **The RSD amplitude** (pass `vf`: the forward's velocity factor scaled by s = 0.97-1.03 at the true theta; `heft_virial_vf_k*.json`):
+  with the potential widths the field prefers s = 0.979-0.997 (+-0.002) at k 0.3 and 0.987-1.005 (+-0.004) at 0.2, i.e. f slightly LOW,
+  while a higher Omega_m would RAISE f: the RSD channel pushes the other way. (The mixture wants s = 1.042, no FoG s = 1.10: an over-damped
+  kernel buys back power with a larger Kaiser term -- the mechanism of its sigma_8 bias.) P(k) is consistent with s = 1 for every width.
+* **Real space** (pass `real`: the SAME Abacus galaxies -- same HOD draws, seed ph x 7 + 3, verified to reproduce T_sat to 1e-7 when
+  redshift-mapped -- deposited at their real-space positions, `heft_virial_realdata.py`; the model with no RSD and no width): field Omega_m
+  0.3193 +- 0.0006 (+7.1) at k 0.3 and 0.3192 +- 0.0012 (+3.2) at 0.2, sigma_8 +6.7 / +3.9; with T0 the same to 0.1 sigma; P(k)
+  unbiased (+0.1 / -0.7). **The +1.3% field Omega_m excess is present without RSD**, in the 4-coefficient HEFT description of the galaxies
+  at fixed phases (with omega_m held, Omega_m up = h down: a shape / scale change the bias operators trade against). Candidates, untested:
+  a missing operator (7.52's evolved-F s3 collapse indicator was worth 18% of the residual power on BGS-like targets), a k^4 term, or
+  operator construction at the wrong epoch / smoothing. This is the next diagnostic, and it is a real-space one: no FoG change can fix it.
+
+**Recommendation and caveats.**
+1. For HEFT on satellite-rich samples use the deep-well width sigma_i = alpha sqrt((D_R(x_i) - D0)_+ / 3) (R 2-4 cells, D0 ~ 45-90
+   Mpc^2/h^2, alpha 0.6-0.8) in place of the Gaussian mixture or the delta_L-conditioned kernel: equal or better fit at both levels, no
+   residual anisotropy, one physical reading, and with alpha profiled sigma_8 on the truth at the field level (+0.3) and within 2.3 sigma
+   in P(k). Sample (alpha, D0) with theta: alpha is a 5-35 sigma lever on sigma_8 when held.
+2. Hyperparameters here were chosen AT THE TRUTH on the same 12 boxes the P(k) profiles use (the field numbers are out of sample in the
+   noise, in-sample in the hyperparameter choice). Next: a fixed-phase chain sampling (alpha, D0) with theta (`fixedchain`-style, the
+   potential width as a new FoG branch of `cosmo3_pk.channels` / `omega_hmc_open.fog_kick`), and the same on 9.74's held-out ph3001 field.
+3. The field likelihood here is the plain Fourier one with the noise measured at the truth; it is the fixed-phase upper bound on the
+   information, not the HMC's pyramid likelihood, and its sigma_8 width (0.05%) makes every percent-level model error a many-sigma pull.
+4. Cost: the depth needs one extra deposit + 2 FFTs per forward (the state built here); the width itself is a per-particle LOS shift as the
+   mixture's. Differentiable as written (the depth is a smooth function of the positions; the threshold is a ReLU).
+
+### 9.77 (2026-11-04) The field-level likelihood with the corrections: T on the model field, its error marginalised (DM only, fixed phases)
+
+User: "now try the field-level likelihood with these corrections." Setup as 9.74-9.75 (cb normalisation, MF 2, ph3001 held out). Field
+transfer from the 18 train boxes (`cosmo3_dm_tfield_build.py` -> `tfield_c000_mf2_n18.npz`): per box and shell the least-squares field
+transfer T_b = P_x / P_fwd (= r sqrt(P_aba / P_fwd)); T = mean (1.0001 / 1.0021 / 1.0048 / 1.0088 at k 0.02 / 0.07 / 0.17 / 0.27); post-T
+noise N = mean |d - T m|^2 (only ~10% below the no-T residual: the residual is decorrelation); S_T = cov_b(T_b) (0.03-0.04% per shell).
+Likelihood `DM_LIK=fieldT` (`cosmo3_dm_fixed.py`): model T_j m_k(theta), per-mode noise N_j, and a shell-wise transfer error
+dT ~ N(0, C), C = [S_T(shrunk) - diag(1/A0)]_+ + S_T / n_train, integrated out analytically (Woodbury on the 11-12 shell amplitudes:
+U = 1/2 sum w|d - Tm|^2/N - 1/2 b' C (I + A C)^-1 b + 1/2 log det(I + C A), b_j, A_j the shell projections; `DM_TCOV_FIELD=0` = T only).
+Most of S_T is noise (1/A0 removes it: 7 of 11 eigenvalues clip), so the marginalised T error is 0.01-0.03% per shell. Control:
+`DM_DATA=mockT`, d = (T + dT) m0 + n with dT drawn from the true part of C and n from N (seeds 11, 22, 33). Metropolis, 1300-3600 steps.
+
+| chain | omega_m | ln A_s | h | Omega_m | sigma_8 |
+|---|---|---|---|---|---|
+| 9.75: field, no T, k 0.3 | +22.3 | -2.1 | +5.9 | +6.2 | +68.7 |
+| mock seed 11, k 0.3, T + cov | +1.1 | -0.5 | +0.8 | -0.4 | +1.5 |
+| mock seed 22 | +0.1 | +0.3 | -0.4 | +0.7 | +1.0 |
+| mock seed 33 | +1.3 | -1.3 | +1.2 | -0.8 | +0.0 |
+| **Abacus k 0.2, T + cov** | -0.0 | +0.5 | +0.3 | -0.5 | **+1.7** |
+| Abacus k 0.3, T only | +1.9 | -0.2 | +2.1 | -2.0 | +6.9 |
+| Abacus k 0.3, T + cov | +6.0 | -0.8 | +3.4 | -0.8 | +13.2 |
+
+Reading: (1) The marginalised field likelihood passes its controls: three mock seeds within 1.5 sigma on every parameter (mean sigma_8
+pull +0.8 +- 0.6, no significant bias). (2) **At k_max 0.2 the field-level DM inference on Abacus is now consistent with its mocks**
+(every parameter within 0.5 sigma, sigma_8 +1.7 sigma), down from 15-67 sigma (9.72). (3) At k_max 0.3 a model error remains that no
+transfer function absorbs: T alone leaves sigma_8 +6.9 sigma, and marginalising T's amplitude error RAISES it to +13 sigma -- with shell
+amplitudes free, theta is read from the phase / shape structure of the k 0.2-0.3 modes, which is exactly the forward's 1 - r error
+(decorrelation 2-6e-4 there; 90% of the post-T residual). Next for k > 0.2: a better forward (phases), or the decorrelation's
+theta-response in the error model; until then the DM field likelihood is trustworthy to k_max 0.2.
+
+### 9.78 (2026-11-04) A model-error term in the PARAMETER directions for the field likelihood's k > 0.2 error
+
+User: "Can we further absorb this using a further term indicating our uncertainty at higher k in these directions? Show these results as a
+corner plot." Template term d += sum_i beta_i dm/dtheta_i, beta ~ N(mu, Sigma): its templates are exactly the theta directions, so
+marginalising it is, to linear order (flat prior), a convolution of the theta posterior. Calibration: on each of the 18 train boxes the
+Newton shift from the truth of the SAME fieldT likelihood (T + marginalised T error, T calibrated LEAVE-ONE-OUT, `tfield_loo_<box>.npz`;
+`cosmo3_dm_laplace_boxes.sh`, `DM_LAPLACE_ONLY=1` -> `laplace_ph<box>_*.npz`) = the parameter offset that box's residual model error
+induces. `cosmo3_dm_param_moderr.py K` applies it to the held-out ph3001 chain two ways: "inflate" Sigma = E[beta beta'] (mean as
+uncertainty) and "debias" theta - mu with Sigma = cov (1 + 1/n). Figures `figures/cosmo3_dm_corner_fieldT_k{0.2,0.3}.{png,pdf}`, records
+`results/cosmo3_dm_param_moderr_k{K}.json`.
+
+Train-box shifts (stat-sigma units): k_max 0.3: mean omega_m +4.5, ln A_s +0.2, h +1.9; box-to-box sd 1.4 / 1.5 / 1.5 -- a SYSTEMATIC
+error shared by all boxes. k_max 0.2: mean +0.3 / +0.2 / +0.5, sd 0.9 / 1.0 / 1.1 -- consistent with noise (no model error left).
+
+| ph3001, field | omega_m | ln A_s | h | Omega_m | sigma_8 |
+|---|---|---|---|---|---|
+| k 0.3, T + T error | +6.0 | -0.8 | +3.4 | -0.8 | +13.2 (0.80946 +- 0.00012) |
+| k 0.3, + parameter error, mean as uncertainty | +1.2 | -0.4 | +1.2 | -0.4 | +1.0 (0.80944 +- 0.00146) |
+| k 0.3, debiased + scatter | +0.7 | -0.6 | +0.7 | -0.6 | +0.6 (0.80803 +- 0.00020) |
+| k 0.3, self-mock | +1.1 | -0.5 | +0.8 | -0.4 | +1.5 |
+| k 0.2, T + T error | -0.0 | +0.5 | +0.3 | -0.5 | +1.7 (0.80820 +- 0.00017) |
+| k 0.2, + parameter error, mean as uncertainty | -0.0 | +0.3 | +0.2 | -0.3 | +0.7 (0.80820 +- 0.00042) |
+| k 0.2, debiased + scatter | -0.3 | +0.2 | -0.1 | +0.0 | -0.2 (0.80786 +- 0.00024) |
+
+Reading: the k 0.2-0.3 field-level model error is a systematic, box-independent shift (omega_m and h up), with ~1.4 sigma of box-to-box
+scatter. Treated as uncertainty it absorbs the bias at the cost of 12x the sigma_8 width (0.00012 -> 0.00146, i.e. the k 0.3 run is then
+weaker than k 0.2); debiased with the 18-box mean, every parameter is within 0.7 sigma at only 1.7x the width (0.00020 vs 0.00017 at
+k_max 0.2). The debiased form is valid where the bias transfers -- calibrated at c000 only, so its theta-dependence is untested (as for
+T(theta), 9.74); the inflate form is the safe one. At k_max 0.2 no correction is needed beyond 9.77. Caveat: linear-order treatment of
+beta (the shift is 4-6 stat sigma; Laplace from FD at the truth).
+
+### 9.79 (2026-11-04) Per-band parameter-direction model-error terms: keep k < 0.2, admit higher k only as far as its error allows; 2x vs 1x
+
+User: "use terms in the pyramid likelihood to keep the constraint at k<0.2 while allowing any info from higher k ... let the terms match
+the level at which model error is present", then "would this work on the 1x resolution as well?". Per k band b (edges 0, 0.1, 0.15, ...,
+0.4): d += sum_i beta_{b,i} [T dm/dtheta_i restricted to band b] (templates by central FD at theta0), beta ~ N(0, Sigma), marginalised
+analytically together with the per-shell T error (`fieldT` + `DM_BANDCOV`). Calibration (`cosmo3_dm_fixed.py bandcal`, `cosmo3_dm_bandcal*.sh`,
+`cosmo3_dm_bandcov_build.py`): on each of 18 train boxes (T leave-one-out) beta_b = G_b^-1 g_b, the shift band b's post-T residual induces on
+its own; Sigma = E[beta beta'] - blockdiag(E[G_b^-1]) over boxes, the FULL cross-band matrix (clipped PSD). The first, block-diagonal version
+barely helped: the bands' errors are 0.65-0.97 correlated above k 0.2 at 2x and 0.8-1.0 everywhere at 1x (a shared systematic).
+Per-band model error / stat (omega_m): 2x 0.2 / 0.6 / 0.1 / 0.9 / 1.9 / 2.7 / 4.0 for bands 0-0.1 ... 0.35-0.4; 1x 0.3 / 1.6 / 4.0 / 5.2 /
+6.9 / 9.5 / 11.4 (at 1x the model error switches on by k 0.15).
+
+ph3001 field chains (pulls; 2x = MF 2 `_cbmf2`, 1x = MF 1 `_cb`; figures `figures/cosmo3_dm_corner_band_{mf2,mf1}.{png,pdf}`,
+`plot_cosmo3_dm_band_corner.py`; the 1x k 0.2 / 0.4 chains ran 35 min only):
+
+| forward, likelihood | Omega_m | sigma_8 | h |
+|---|---|---|---|
+| 2x k 0.2, T + T error | -0.5 | +1.7 (0.80820 +- 0.00017) | +0.3 |
+| 2x k 0.3, T + T error | -0.8 | +13.2 | +3.4 |
+| 2x k 0.3, + band terms | +0.3 | +4.2 (+- 0.00026) | +1.7 |
+| 2x k 0.4, + band terms | -0.6 | +6.3 | +3.5 |
+| 2x k 0.3 self-mock, band terms (200 steps) | +0.4 | +1.2 | +0.1 |
+| 1x k 0.2, T + T error | +1.2 | +4.5 | +1.2 |
+| 1x k 0.3, T + T error | +3.4 | +16.0 | +3.4 |
+| 1x k 0.3, + band terms | -0.1 | +2.5 (+- 0.00029) | +1.0 |
+| 1x k 0.4, + band terms | -1.3 | +2.4 | +1.2 |
+
+Reading: at 1x the band terms do what was asked -- the high-k bands are admitted only at their (large, coherent) error level, k_max 0.3 and
+0.4 both land within 1.3 sigma in Omega_m / h and 2.5 sigma in sigma_8 (from 16 sigma), with sigma_8 widths ~ the k 0.2 run's. At 2x they
+cut sigma_8 13 -> 4 sigma but do not absorb it, and k 0.4 is worse again: ph3001 is atypical at high k (its 0.25-0.3 band shifts omega_m
++5.1 stat sigma vs the train mean +1.5, sd ~1.5), so an error sized on 18 typical boxes is too small for it. The best 2x result is still
+k_max 0.2 without band terms. Open: more calibration boxes (the tails of the box-to-box error), and calibrating beta jointly with the
+per-shell T error as they enter the likelihood (bandcal uses the residual after T only).
+
+### 9.80 (2026-11-04) Debiased band terms (train-box mean subtracted, scatter marginalised) -- and why they must be calibrated JOINTLY with T
+
+User: "implement the debiasing from the train box and scatter, as before, in this context". `DM_BAND_DEBIAS=1` (`cosmo3_dm_fixed.py`): the
+data minus sum_b mu_b . t_b (mu = mean band shift over the 18 train boxes, along the band templates), marginalising only the scatter
+Sdeb = [cov(beta) - noise]_+ + cov / n (`mu`, `Sdeb` in the bandcov files). Control: `mockT` with the systematic INJECTED (mu + a draw of the
+scatter) that the debiasing must remove.
+
+**First version failed its leave-one-out test.** Calibrated as in 9.79 (beta_b = G_b^-1 g_b from the post-T residual alone), the debiasing
+was unbiased in band-shift space (LOO over train boxes: omega_m pulls mean 0.0, sd 0.7-0.9, chi^2/dof 0.96-1.11), but the FULL likelihood on
+four held-out train boxes (2x, k 0.3) still put the Newton step at omega_m +2.8 / +2.1 / +1.9 / +3.3 sigma (ph3000 / 3005 / 3013 / 3020).
+Cause: in the likelihood the band templates are marginalised TOGETHER with the per-shell T-error columns, which absorb their amplitude-like
+part, so the likelihood sees a different beta than the one calibrated. **Fix (joint calibration, `bandcal` -> `bandcalj{SUF}_k{K}_ph*.npz`,
+`cosmo3_dm_bandcalj.sh`, `cosmo3_dm_bandcov_joint_build.py` -> `bandcovj{SUF}_k{K}_n18.npz`):** per box and per k_max, beta = the band block of
+(G + blockdiag(C_T^-1, 0))^-1 g over [shell T columns B_j m0, band templates], exactly the likelihood's own estimator, with its noise
+covariance M G M. Joint mean shifts (omega_m, per band, noise-sd units): 2x k 0.3: -0.2 / +0.7 / +1.9 / +3.1 / +2.9; 1x k 0.3: +0.3 / +2.7 /
++5.6 / +6.9 / +6.7 (scatter / noise ~ 1.0-1.4). **Leave-one-out, full likelihood, 2x k 0.3, after the fix: omega_m +0.24 / -0.55 / +0.94 /
+-0.95 sigma (mean -0.08), ln A_s and h all within 0.95 sigma** -- the debiased likelihood is unbiased on held-out boxes.
+
+ph3001 Laplace at the truth (Newton step, own-sigma units; omega_m / ln A_s / h): 2x k 0.3: +1.03 / -0.57 / +1.02; 2x k 0.4: +2.02 / -1.77 /
++2.06; 1x k 0.3: -0.15 / +0.64 / -0.45; 1x k 0.4: +0.53 / +0.08 / +0.33; mocks (injected systematic): 1x +0.30 / +0.11 / +0.42, 2x +1.15 /
+-0.59 / +0.74. Chains (`DM_TAG=_bandjdeb`) and corner plots `figures/cosmo3_dm_corner_bandjdeb_{mf2,mf1}.{png,pdf}` below when done.
+
+Final ph3001 chains (debiased, jointly calibrated band terms; pulls omega_m / ln A_s / h / Omega_m / sigma_8):
+2x k 0.3: +0.9 / -0.5 / +1.0 / -0.9 / +1.5 (sigma_8 0.80815 +- 0.00016); 2x k 0.4: +1.5 / -1.2 / +1.6 / -1.4 / +1.6 (+- 0.00013);
+2x mock (injected systematic) k 0.3: +0.9 / -0.3 / +0.5 / -0.1 / +1.4; 1x k 0.3: -0.4 / +0.8 / -0.7 / +0.7 / +0.9 (+- 0.00019);
+1x k 0.4: +0.4 / +0.2 / +0.2 / +0.0 / +1.2 (+- 0.00022); 1x mock k 0.3: +0.1 / +0.2 / +0.3 / -0.3 / +1.0. Against the same k_max without
+band terms (+13 / +16 sigma in sigma_8 at 2x / 1x, k 0.3) the bias is removed at both resolutions; at 2x, k 0.4 is the tightest unbiased
+result (sigma_8 +- 0.00013 vs 0.00017 at k 0.2). Residual: every chain, mocks included, reads sigma_8 +0.9 .. +1.6 sigma -- a method-level
+offset (candidate: the band templates linearised at theta0), not Abacus. Figures `figures/cosmo3_dm_corner_bandjdeb_{mf2,mf1}.{png,pdf}`.
+
+### 9.81 (2026-11-04/05) The same pipeline on GALAXIES (HEFT and S3) at 1x, and the held-out ph3013 investigation
+
+User: "see if we can reproduce the same result on S3 and HEFT at 1x". `cosmo3_dm_fixed.py` galaxy mode (`OM_TRACER_GAL=heft|s3`,
+`cosmo3_gal_env.sh`): omega_hmc_open's own channel forward (redshift space; HEFT 5 operators, c_1 held at 1 in the mean-1 form, mixture FoG
+f_s 0.30 sigma 7; S3 7-channel ladder with its own LOS widths, TSC), cb-normalised phases (9.74), CAMB cb table, 1x mesh, Abacus sat HOD
+galaxy field; the bias coefficients marginalised analytically under each tracer's calibrated prior (they play T's role); per-shell noise
+from the 11 train boxes' post-fit residual (`galprep` -> `galnoise_{heft,s3}_n11.npz`: flat ~2000-2200 (Mpc/h)^3, ~0.6-0.65 of Poisson);
+band terms (0-0.1, 0.1-0.2, 0.2-0.3) jointly calibrated with the bias channels (`galcal` -> `bandcalj_{T}_{T}_k*_ph*`), debiased
+(`DM_BAND_DEBIAS`). Only 12 c000 boxes have the HOD catalogue (11 train + ph3001). Train-box mean omega_m band shift (noise sd): HEFT +1.0 /
++4.7 / +6.9, S3 -1.2 / -0.8 / +3.3; scatter / noise 1.3-2.0.
+
+Chains at ~2000-4300 steps (pulls omega_m / ln A_s / h / Omega_m / sigma_8): HEFT ph3001 k 0.3 no band: +6.4 / +2.2 / -3.4 / +10.6 / +15.7;
+debiased band k 0.3: -0.8 / +1.2 / -1.0 / +0.8 / +0.1 (sigma_8 0.8085 +- 0.0057); k 0.2: -1.5 / +0.1 / +0.1 / -1.2 / -1.7; HEFT ph3013 held out
+(LOO calibration): +0.4 / -0.8 / +0.8 / -0.8 / -0.9. S3 ph3001 k 0.3 no band: +2.0 / +0.8 / +2.2 / -1.8 / +6.8; debiased k 0.3: -0.3 / -0.0 /
+-0.3 / +0.2 / -0.7 (0.8054 +- 0.0037); k 0.2: +0.7 / -0.8 / +0.8 / -0.5 / +0.0; **S3 ph3013 held out: +2.9 / -3.9 / +3.6 / -3.6 / -0.2**.
+
+**Held-out investigation.** In band-shift space ph3013 is NOT an outlier (S3: chi^2 12.6 / 9 vs the other 10, p = 0.18; HEFT p ~ 0.9). The
+problem is the covariance: 10 boxes for 9 dimensions (Hartlap's (n-1)/(n-p-2) is undefined) -- across all held-out train boxes the LOO
+chi^2/dof is 1.45 (HEFT 1.43): the scatter is ~45% underestimated, worst along its small-eigenvalue directions; ph3013's mild 0.2-0.3 band
+offset (ln A_s -2.1, h +1.9 sigma) lies along one, which the debiased likelihood treats as near-certain -> 3-4 sigma in ln A_s / h. Shrinking
+toward the diagonal (`DM_BSHRINK`, cosmo3_dm_bandcov_joint_build.py) brings the LOO chi^2/dof to 0.66-0.84 (lam 0.3-1.0) and ph3013 to
+p = 0.72. Full-likelihood Laplace with lam 0.3: ph3005 +0.32 / +0.24 / +0.15 (still clean); ph3013 and ph3002 give a non-PD FD Hessian
+(no Newton step) -> a chain on ph3013 with lam 0.3 (`_banddebloo_sh0.3`) replaces the unshrunk one. The structural fix is more galaxy
+calibration boxes (HOD catalogues for more c000 phases).
+
+**9.81 final (chains to 03:24, figures `figures/cosmo3_gal_corner_{heft,s3}.{png,pdf}`, `plot_cosmo3_gal_band_corner.py`).** Pulls (Omega_m / sigma_8 / h):
+HEFT ph3001 k 0.3 no band +9.8 / +14.8 / -3.4; debiased k 0.3 +0.8 / -0.0 / -1.2 (sigma_8 0.8076 +- 0.0056); k 0.2 -1.1 / -1.6 / +0.1;
+HEFT ph3013 held out -0.5 / -0.8 / +0.5. S3 ph3001 no band -1.8 / +7.2 / +2.1; debiased k 0.3 +0.3 / -0.9 / -0.4 (0.8046 +- 0.0036);
+k 0.2 -0.4 / -0.1 / +0.7; **S3 ph3013 held out -3.6 / -0.1 / +3.5; with the shrunk (0.3) covariance -3.4 / +2.3 / +4.5 -- shrinkage did NOT
+fix it.** The covariance diagnosis above is therefore insufficient. Not a projection effect either: the lowest-U point of the ph3013 chains
+sits where their means do (omega_m / ln A_s / h +2.7 / -3.8 / +3.5 sigma, U 7.8-8.2 below U(truth), a real preference of the likelihood),
+whereas the clean chains' U(truth) - U_min is 0.7-2.0. Open: which k-shells drive ph3013's preference (per-shell Delta U between the truth
+and the offset point), whether its model error lies outside the band templates' theta-direction span, and more galaxy calibration boxes.
+
+### 9.82 (2026-11-05) The deep-well LOS width at the field level: redshift-space slices against the FoG kernels, and its runtime / memory
+
+User: "Experiment with this at the field level, show me this vs FoG kernel in redshift space slice. What impact does it have on the runtime/memory?"
+and "be sure to specify 1x mesh resolution". All numbers here at an EXPLICIT `OM_MF=1` (the 9.76 profiles used 9.74's OM_MF=2; a 2x
+version of the slices is kept as `figures/heft_virial_slices_mf2.*`). Forward: 256^3 / 500 Mpc/h periodic split, cb normalisation, 2LPT a = 0.1
++ 12 steps, z = 0.2, LOS = z. Hyperparameters as chosen at 2x in 9.76 (D0 90, alpha 0.6 on D_4); not re-tuned at 1x.
+
+**Slices** (`investigations/heft_virial_slices.py`, `plot_heft_virial_slices.py` -> **`figures/heft_virial_slices_mf1.{png,pdf}`**): ph3001 (a test
+box) at the true theta and phases, a 10 Mpc/h slab through its most massive real-space object, full box and an 80 Mpc/h zoom, LOS vertical.
+Each model's HEFT coefficients are its own field-level least-squares fit on this box (0 < k <= 0.3, mean-1 form). Rows: density
+(log10(1 + delta), 1.5 Mpc/h), zoom, data - model at R = 4 Mpc/h, and the rms LOS width each model gives the particles. Whole-box residual
+power / shot at 0.1 < k <= 0.3:
+
+| model | all mu | mu < 0.3 | mu > 0.7 | particles moved, rms width |
+|---|---|---|---|---|
+| HEFT, no FoG | 0.670 | 0.650 | 0.718 | 0 |
+| Gaussian mixture (production, 10 Mpc/h, 20%) | 0.651 | 0.623 | 0.683 | 20%, 10 Mpc/h, uniformly in space |
+| 9.51 kernel (9.52 suite prior) | **0.619** | 0.615 | 0.630 | 56%, 1.7 Mpc/h |
+| deep-well width 0.6 sqrt((D_4 - 90)_+ / 3) | 0.622 | 0.622 | **0.625** | ~10% (2x: 9.8%), 3.0 Mpc/h, only in deep wells |
+
+What the picture shows: the mixture smears a random 20% of particles by 10 Mpc/h EVERYWHERE, voids and filaments included, and still leaves the
+cluster's finger short; the deep-well width is zero outside the most massive structures and stretches exactly the cluster whose finger the data
+show (bottom row). The residual is dominated at R = 4 Mpc/h by the data's discreteness (37k galaxies) in every model, so the visible
+differences are confined to the cluster; quantitatively the deep-well width removes the LOS excess of the residual (mu > 0.7 vs mu < 0.3:
++0.003, mixture +0.060, no FoG +0.068) and matches the 9.51 kernel's total.
+
+**Runtime and memory** (`investigations/heft_virial_cost.py`, one arm per process, BFC allocator, `OM_MF=1`, `OM_REVERSIBLE=1`, float64; the
+field-level quantity of an HMC step: U(s) = 0.5 sum_{k <= 0.3} |d - sum c_i G_i(s)|^2 / N and its gradient w.r.t. the 256^3 phases;
+`results/heft_virial_cost_{arm}_mf1.json`):
+
+| arm | forward | value + gradient | peak GPU memory |
+|---|---|---|---|
+| no FoG | 0.532 s | 1.869 s | 9.88 GiB |
+| Gaussian mixture | 0.531 s | 1.865 s | 9.98 GiB |
+| deep-well width (depth computed in the forward) | 0.539 s (+1.3%) | 1.902 s (+1.8%) | **13.91 GiB (+3.9 GiB, +40%)** |
+| deep-well width, depth held fixed (no gradient through it) | 0.531 s | 1.865 s | 10.17 GiB |
+
+* Time: the depth is one CIC deposit, one rfft, two irffts and one CIC gather per forward -- under 2% of a forward or gradient at 1x. At 2x
+  (OM_MF=2, the same script before the fix below) all arms were 5.33 s / 16.5 s / 26.6 GiB to the digit: the depth is invisible there.
+* Memory: the extra 3.7-3.9 GiB at 1x is the BACKWARD pass through the depth (the deposit / FFT / gather residuals of 16.7M particles in
+  float64); with the depth held fixed the peak is the mixture's. The depth's gradient is NOT negligible: holding it fixed changes the rms of
+  dU/ds by 10% (1.006 vs 0.909), so a chain must differentiate through it.
+* Gradient correctness: the hard threshold sqrt(max(D - D0, 0)) gives NaN gradients (0 x inf below D0); the smooth form
+  sigma = alpha sqrt(5 softplus((D - D0)/5) / 3) (width 5 Mpc^2, < 0.1 Mpc/h below threshold) is finite and agrees with central differences
+  to 2.1-3.3e-3, the same level as the no-FoG baseline (4.4-5.9e-3: the CIC deposit's kinks). Use the smooth form in any sampler.
+* Scale: at the production C = 512 lightcone chunk the depth would come from the force solve's own potential (no extra deposit) and the
+  width is a per-particle LOS shift like the mixture's; the backward residuals scale with the particle count (~8x: ~30 GiB float64,
+  ~15 GiB float32) unless they are recomputed (checkpointed) -- an estimate, not measured.
+
+Not done: hyperparameters re-tuned at 1x; a field-level chain sampling (alpha, D0) with theta.
+
+### 9.83 (2026-11-05) Potential-boosted HEFT FoG at 1x with PGD in the loop: the depth from PGD's operator, its memory, and the best practice with its k reach
+
+User: "try at 1x using the new PGD in the loop, see if the depth can be better characterized or handled in memory using PGD-like implementation",
+then "use time remaining to establish experimentally the best practice for the potential-boosted HEFT FoG, and how far in k it is reliable".
+Everything at an explicit `OM_MF=1`, 9.74's cb normalisation, 2LPT a = 0.1 + 12 steps, z = 0.2, 12 Abacus c000 sat boxes at fixed true phases.
+
+**1. PGD in the loop, ported into the periodic forward** (`omega_hmc_open.make_split_nbody`, `OM_PGDL=f|xv`, `OM_PGDL_A`, `OM_PGDL_K` 6, `OM_PGDL_KL/KS`;
+P3M_VS_PGD sec 5's modes with the production FFT-free operator `hyppm/gravity/pgd.py` in its periodic form). The f mode (a band-passed extra
+force g S(x_mid) in the kick on steps > 6) is a kick, so the reversible adjoint carries it unchanged; xv has no reversible adjoint (asserted).
+Unset = the old path: the no-FoG model field reproduces the earlier 1x run to 3.5e-8 (its float32 storage). At 1x, g 0.6, matter on ph3001
+against Abacus (`results/heft_virial_probe_{base,f}_mf1.json`): P_fwd / P_Abacus 0.920 -> **0.981** at k 0.3-0.5, 0.847 -> **0.949** at 0.5-0.75,
+r unchanged or better (0.9986 -> 0.9988 at 0.3-0.5), ABSOLUTE evolved sigma 2.75 -> 2.93, skew 23.0 -> 23.2, max 555 -> 531 (Abacus subsample
+3.25 / +27.5 / 705): no core over-compression, as sec 5 found for the f mode. This is now the production default kind (CLAUDE.md, LH_PGD_KIND=loop).
+
+**2. The depth, characterised** (`investigations/heft_virial_probe.py`). D_R = Phi_R - Phi has the kernel (1 - e^{-k^2 R^2/2}) / k^2 -- EXACTLY the
+split force's short-range potential kernel -- so at R = the split scale (1.8 x 4 dx = 14.1 Mpc/h) the depth is the potential the force solve
+already builds, and PGD's band potential K delta (K = O_l O_s / k^2) is the scalar whose gradient in-loop PGD applies. Through the production
+Gaussian-sum operators (sepconv synthesis) both reproduce their FFT versions to 0.4% (split) / 0.9% (band) rms at the particles; correlation with
+D_4 at the particles 0.97 (split) / 0.93 (band), 0.92-0.97 within the deepest 10%. In-loop PGD deepens every depth by ~5% (p99 of D_4 256 -> 269).
+
+**3. Fit quality on the two 1x forwards** (truth, k <= 0.3, best setting per family; field d(-ln L) on 7 test boxes vs the plain-1x mixture;
+`results/heft_virial_grid_k0.3_mf1{,_pgdlf}.json`):
+
+| family | 1x | 1x + in-loop PGD |
+|---|---|---|
+| no FoG | +6,015 | -1,556 |
+| Gaussian mixture | 0 | -4,261 |
+| 9.51 kernel | -11,493 | **-14,157** |
+| threshold on D_2 | -12,368 | -13,357 |
+| threshold on PGD band potential (Gaussian-sum) | -10,895 | -12,763 |
+| threshold on D_4 | -11,946 | -12,275 |
+| threshold at the split scale (Gaussian-sum) | -10,044 | -11,190 |
+
+In-loop PGD improves every model; the band potential -- which in-loop PGD already computes -- is a competitive depth.
+
+**4. Memory and time** (`investigations/heft_virial_cost.py`, one arm per process, BFC, reversible adjoint, float64; `results/heft_virial_cost_*_mf1*.json`):
+
+| depth implementation | 1x: forward / value+grad / peak | 1x + in-loop PGD |
+|---|---|---|
+| no FoG, mixture (reference) | 0.53 s / 1.87 s / 9.9 GiB | 1.05 s / 3.58 s / 11.1 GiB |
+| D_4 by FFT, autodiff | 0.54 / 1.90 / 13.9 | 1.05 / 3.61 / 13.9 |
+| **D_4 by FFT, rematerialised (jax.checkpoint)** | 0.54 / 1.91 / **11.0** | 1.05 / 3.63 / **11.1 (= reference)** |
+| PGD band, Gaussian-sum, plain autodiff | 0.57 / 2.16 / **31.1** | 1.09 / 3.87 / 31.1 |
+| PGD band, Gaussian-sum, explicit symmetric adjoint | 0.57 / 1.97 / 14.2 | 1.09 / 3.68 / 14.2 |
+| PGD band, explicit adjoint + rematerialised | 0.57 / 2.01 / 12.0 | 1.09 / 3.72 / 12.0 |
+
+* The +3.9 GiB of 9.82 is the depth's deposit / gather tape; **rematerialising the depth removes it** (with in-loop PGD the peak returns to the
+  reference exactly) at +0.5-1.3% time. The Gaussian-sum operator must carry its EXPLICIT adjoint (the production PGD's construction: K symmetric,
+  VJP = K g): without it autodiff of the separable passes costs 31 GiB, and jax.checkpoint does not help (the recomputed passes still tape).
+* In-loop PGD itself costs 2x forward and 1.9x gradient at 1x here (6 band-force evaluations, each a Gaussian sum up to 6 / k_l = 17 Mpc/h);
+  +1.2 GiB. In the periodic box an FFT band force would be cheaper; on the lightcone the FFT-free operator is the sanctioned form.
+* Gradients: the smooth threshold agrees with central differences to 0.8-3e-3, at or below the no-FoG baseline's 4-6e-3 (CIC kinks).
+* Lightcone recommendation: compute the depth from PGD's own band potential (the scalar before the derivative taps of the operator in-loop PGD
+  already applies), with the explicit adjoint, rematerialised -- or, on a periodic box, the FFT D_4 rematerialised.
+
+**5. Best practice and its k reach** (in-loop PGD 1x forward; `heft_virial_analyse.py best`, `heft_virial_bestpractice_summary.py`;
+`results/heft_virial_best_k{0.15..0.4}_mf1_pgdlf{,_real}.json`, `results/heft_virial_bestpractice.json`, **`figures/heft_virial_bestpractice.{png,pdf}`**).
+Method: 15 cosmologies x 12 boxes x 53 width variants. Hyperparameters chosen by 2-FOLD cross-validation (noise from one box set, scored on the other;
+selection on the train-scored fold, reported on the held-out fold -- the CV pick equalled the held-out optimum in 34 of 36 family x k_max cases);
+alpha profiled continuously at every cosmology (quadratic per D0, minimum over D0). **A real-space control** -- the same Abacus galaxies at their
+real-space positions, the model with no RSD, same pipeline -- separates the HEFT galaxy layer's own offset from what the FoG treatment adds.
+
+Real space alone (no FoG involved) reads field sigma_8 +0.4 to +0.7% and Omega_m +1.1 to +1.7% at every k_max: the galaxy-layer offset of 9.76 point 4,
+reproduced at 1x with in-loop PGD. The PGD-band alpha grid was extended to 1.5 after its first CV pick sat at the grid edge (1.05); the pick is now
+interior (1.2 at k_max <= 0.3, 1.05 above). The 2-fold CV pick equals the held-out optimum in 40 of 42 family x k_max cases.
+
+**FoG-attributable field offset = redshift space - real space, % of truth (+- combined fixed-phase sd), alpha profiled:**
+
+| k_max | mixture s8 / Om | 9.51 kernel | thr D_4 | thr D_2 | thr PGD band | thr band, amplitude-normalised |
+|---|---|---|---|---|---|---|
+| 0.15 | -0.39 / **+2.99** | -0.60 / +1.47 | -1.22 / +0.85 | -1.46 / +1.12 | -1.70 / +0.98 | -1.43 / +0.94 |
+| 0.20 | -0.20 / **+3.15** | -0.41 / +1.24 | -1.07 / +0.48 | -1.35 / +0.70 | -1.40 / +0.70 | -1.42 / +0.56 |
+| 0.25 | -0.05 / **+3.18** | -0.22 / +1.00 | -0.82 / +0.18 | -1.08 / +0.32 | -1.12 / +0.34 | -1.21 / +0.12 |
+| 0.30 | -0.04 / **+3.25** | -0.25 / +0.93 | -0.76 / +0.17 | -1.01 / +0.21 | -1.04 / +0.22 | -1.13 / +0.02 |
+| 0.35 | +0.06 / **+2.93** | -0.19 / +0.53 | -0.64 / -0.07 | -0.87 / -0.11 | -0.90 / -0.12 | -0.93 / -0.23 |
+| 0.40 | +0.05 / **+2.78** | -0.22 / +0.32 | -0.62 / -0.17 | -0.85 / -0.27 | -0.88 / -0.29 | -0.88 / -0.37 |
+
+(sd: s8 0.34 -> 0.05%, Om 0.89 -> 0.18% from k_max 0.15 to 0.4.)
+
+**P(k), 12 boxes, alpha HELD at the CV pick (% of truth +- sd)** -- with alpha free over 0.6-1.5 the P(k) sigma_8 profile has no interior
+minimum at k_max 0.2-0.3 and reads -9.3 +- 1.6% at 0.35: in P(k) alone alpha is degenerate with sigma_8, so P(k) needs alpha fixed or under a
+prior from the field level:
+
+| k_max | mixture s8 / Om | 9.51 kernel | thr D_4 | thr D_2 | **thr PGD band** |
+|---|---|---|---|---|---|
+| 0.15 | +1.1 +- 2.8 / +0.6 | +1.6 +- 2.0 / +0.7 | +2.3 +- 1.8 / -0.4 | +0.9 +- 1.9 / 0.0 | +2.7 +- 1.8 / -0.3 |
+| 0.20 | -3.4 +- 1.7 / +3.0 | +0.5 +- 1.2 / +1.7 | +1.5 +- 1.2 / -0.3 | +0.1 +- 1.2 / +0.4 | +1.8 +- 1.2 / -0.4 |
+| 0.25 | -5.2 +- 1.4 / +4.1 | -0.6 +- 1.0 / +2.5 | +0.2 +- 0.9 / +0.3 | -1.2 +- 0.9 / +1.2 | **+0.5 +- 0.9 / 0.0** |
+| 0.30 | -6.3 +- 1.2 / +5.0 | -1.0 +- 0.8 / +3.5 | -0.3 +- 0.7 / +1.0 | +2.0 +- 0.8 / -1.5 | **+0.2 +- 0.8 / +0.5** |
+| 0.35 | -6.0 +- 1.1 / +5.2 | -0.8 +- 0.7 / +4.0 | +5.3 +- 0.6 / -6.8 | +1.9 +- 0.7 / -1.5 | +3.8 +- 0.7 / -3.6 |
+| 0.40 | -5.7 +- 1.0 / +5.0 | -0.6 +- 0.7 / +4.0 | +5.4 +- 0.6 / -7.6 | +1.9 +- 0.7 / -1.8 | +3.9 +- 0.6 / -4.0 |
+
+(Omega_m sd ~2% throughout.) The amplitude-normalised depth is WORSE in P(k) (-4.9 / -6.5% at 0.25 / 0.3 alpha profiled): the coupling of the
+width to the amplitude through the depth is physical and load-bearing -- keep the raw depth.
+
+**Residual power, redshift / real space** (figure panel 3, test boxes): every potential threshold and the 9.51 kernel sit at 0.985-1.008 of the
+real-space residual at every k to 0.37 -- the FoG is modelled down to the real-space floor -- while the mixture is 1.02-1.065 above it. Residual
+anisotropy a01: -0.17 .. +0.06 for the thresholds at every k_max (mixture +0.2 to +2.6).
+
+**Reading.**
+1. **Best practice (HEFT, satellite-rich sample, 1x mesh + in-loop PGD):** sigma_i = alpha sqrt(w softplus((psi_band(x_i) - D0) / w) / 3) with psi_band = K delta
+   PGD's own band potential (K = O_l O_s / k^2, k_l 0.35, k_s 1.6: the scalar whose gradient in-loop PGD applies), D0 = 30 (Mpc/h)^2, w = 0.05 D0,
+   alpha = 1.2 (2-fold CV) and SAMPLED with theta under a prior from the field level (P(k) alone cannot constrain it), the RAW depth (not
+   amplitude-normalised), computed with the operator's explicit adjoint and rematerialised (0 GiB over the reference). On a periodic box the same
+   threshold on the FFT D_4 (D0 90, alpha 0.75) is equivalent and cheaper.
+2. **k reach: k_max = 0.30.** Three measurements agree: (a) the CV-optimal alpha of EVERY threshold family shifts between k_max 0.30 and 0.35 (D_4 0.75
+   -> 0.6, D_2 0.9 -> 0.8, band 1.2 -> 1.05) -- the width that fits depends on the scale cut beyond 0.3, i.e. the model is no longer the same model;
+   (b) P(k) with alpha held: the band threshold is within 0.6 sigma at 0.25-0.30 and +3.8% (5.7 sigma) at 0.35; (c) field, FoG part: Omega_m within
+   1 sigma to 0.30. The production mixture is not reliable at any k_max >= 0.2 (P(k) sigma_8 -3.4% at 0.2; field Omega_m +3% everywhere).
+3. **What remains at k <= 0.3, stated plainly:** a FoG-attributable field sigma_8 offset of -1.0 to -1.4% present at EVERY k_max (it does not grow with
+   k: not a small-scale breakdown). It is a trade inside the field likelihood -- the mixture carries the same error as +3% in Omega_m with sigma_8
+   clean, the thresholds move it into sigma_8 with Omega_m clean, the 9.51 kernel splits it (-0.2% / +0.9%). At the fixed-phase field precision
+   (0.08% at k_max 0.3) none is unbiased; at a phase-marginalised one-box chain's (sigma_8 ~1-2%) the thresholds and the 9.51 kernel are, the
+   mixture is not. It is smaller than the galaxy layer's own offset (real space: sigma_8 +0.4-0.7%, Omega_m +1.1-1.7%), which must be fixed separately
+   (9.76 point 4) before any field number here is a cosmology result.
+
+### 9.84 (2026-11-05) Potential-boosted HEFT, 30 galaxy calibration boxes, and field level vs P0+P2 (fixed phases, 1x, k <= 0.3)
+
+User: "pick this up ... Try using the potential boosted HEFT instead of FoG kernel", "use 3 of 4 GPUs ... run chains at field and P(k) level".
+**Built:** `OM_VIR_D0` in omega_hmc_open's virial kick (sigma = alpha sqrt((D_R - D0)_+ / 3), 9.76 "thr"; 0 = unchanged); env
+`cosmo3_gal_env.sh heftthr` (D0 60, alpha 0.6, R 4 cells, all particles, frozen draws). At the truth it cuts the post-fit residual 4-6% at
+k 0.2-0.3 vs the FoG mixture. **19 more Abacus sat HOD boxes** (`abacus_hod_sat_only.py`, reproduces the existing painting to 5e-5;
+`cosmo3_dm/galdata_sat_ph*.npz`): 31 boxes, 30 train + ph3001. All three tracers recalibrated on the 30 (`cosmo3_gal_calib30.sh`,
+`cosmo3_gal_night.sh`): noise, joint debiased band terms (field), and a P0+P2 likelihood (`DM_LIKG=pk`, `galpk_prep`,
+`cosmo3_gal_pkcov_build.py`): coefficients Laplace-marginalised per theta, data minus the train boxes' mean post-fit residual, covariance =
+their scatter (shrunk 0.2, x (1 + 1/n)). Held-out ph3013 uses leave-one-out calibrations.
+
+Pulls (Omega_m / sigma_8 / h; widths in brackets), ~4.5 h of Metropolis, 2 of 12 chains lost to GPU OOM (4 per GPU):
+| | ph3001 field | ph3001 P0+P2 | ph3013 field (held out) | ph3013 P0+P2 (held out) |
+|---|---|---|---|---|
+| HEFT, potential width | -0.0 / -0.1 / -0.2 (0.0052, 0.0041, 0.0079) | +0.9 / +0.8 / -0.4 (0.020, 0.010, 0.026) | **-4.8 / +0.3 / +5.1** | +1.8 / **+4.2** / +0.1 |
+| HEFT, FoG mixture | +0.5 / +0.5 / -0.5 (0.0076, 0.0063, 0.0096) | +1.3 / -0.4 / -0.7 (0.019, 0.014, 0.025) | +0.9 / +1.2 / -0.6 (0.025, 0.011, 0.032) | (OOM) |
+| S3 | +0.0 / -1.2 / -0.3 (0.0061, 0.0044, 0.0105) | (OOM) | **-4.9 / +0.6 / +4.7** | +0.3 / -1.1 / +1.5 |
+
+Leave-one-out Laplace over the train boxes (field, debiased, own-sigma units, omega_m / ln A_s / h; partial run, cosmo3-gal-calib30.out):
+S3 19 boxes mean +0.86 / -0.48 / +0.65, sd 1.40 / 1.60 / 1.59 (ph3013 +4.6 / -4.8 / +4.7); HEFT-mixture 16 boxes mean +0.55 / -0.30 / +0.27,
+sd 1.56 / 2.17 / 2.20.
+
+Reading: (1) On ph3001 every tracer is unbiased at the field level, and the potential width gives the TIGHTEST HEFT (Omega_m / sigma_8 widths
+1.5x smaller than the FoG mixture at the same calibration); the field is 2.4-4x tighter than P0+P2 at the same phases. (2) **The field-level
+posterior is overconfident by ~1.5x (S3) to ~2x (HEFT mixture)**: held-out pulls have sd 1.4-2.2, not 1 -- the per-mode Gaussian noise
+model under-states the real (non-Gaussian, density-coupled) galaxy stochasticity. That is the general answer to the ph3013 question:
+inflated by the measured factor, its -4.8 / +5 sigma field offset (same Omega_m-h direction for S3 and potential-HEFT) is a ~3 sigma
+box, i.e. a tail among 31, not a pipeline failure; the FoG-mixture HEFT is unbiased there only because its calibrated band error is 4x
+wider. (3) P0+P2 reads ph3013 within 1.5 sigma for S3; the potential-HEFT P(k) sigma_8 +4.2 is the outlier of the P(k) set. Next: an
+honest field likelihood needs the overconfidence fixed in the model (a noise covariance with the measured density-modulated stochasticity,
+or the LOO sd as a calibrated inflation), and the two OOM'd P(k) chains rerun 2-3 per GPU.
+
+### 9.85 (2026-11-05) Calibrating the galaxy field likelihood on held-out boxes: unbiased, honest error bars (potential-HEFT default, S3)
+
+User: "adopt the potential-FoG instead of the kernel as default ... What do we need to do to get the left-out boxes unbiased?", then "apply
+the above, verify and document". **Default adopted:** HEFT's LOS dispersion is the potential width (CLAUDE.md convention, memory;
+`cosmo3_gal_env.sh heft` = potential, `heftmix` = old mixture; lightcone-mosaic port still open).
+
+**Method.** Leave-one-out Laplace on all 30 train boxes per tracer (`cosmo3_gal_loo_all.sh`; each box's band calibration excludes it): the
+Newton shift of the debiased field likelihood from the truth, s_b, and its FD Hessian H_b. Two candidate corrections, both CROSS-VALIDATED
+(each box corrected with the calibration of the OTHER train boxes; `cosmo3_gal_calibrate_posterior.py`, `results/cosmo3_gal_posterior_calib_*.json`):
+* scalar tempering U -> U / s^2 (+ mean shift) (`DM_TEMPER`, `DM_THETA_SHIFT` in cosmo3_dm_fixed.py): **insufficient** -- S3 cross-validated pull
+  sd stays 1.31-1.46 (13 of 60 beyond 2 sigma), because the box-to-box scatter lies along one Omega_m-h-ln A_s direction;
+* **matrix form (adopted):** posterior -> theta - delta + N(0, C_extra), delta = mean shift, C_extra = [cov(s) - <H^-1>]_+ + cov / n (the
+  9.78 convolution, now on the full field likelihood), applied to chains by `plot_cosmo3_gal_calibrated.py`.
+* **Laplace-validity cut** (independent of the pull): boxes with an FD Hessian of inverse condition number < 1e-4 are dropped -- for
+  potential-HEFT ph3011's Newton step was -10 sigma at cond 2.8e-5 (an extrapolation), and alone set C_extra 15x too large; S3 loses none.
+
+**Cross-validated coverage (omega_m / ln A_s / h):**
+| | uncorrected pulls mean / sd | calibrated pulls mean / sd | beyond 2 / 3 sigma |
+|---|---|---|---|
+| HEFT, potential width (28 boxes) | +0.13 -0.13 +0.11 / 1.19 1.18 1.13 | **+0.01 +0.01 -0.01 / 1.02 0.96 0.93** | 3 of 84 / 0 |
+| S3 (30 boxes) | +0.31 -0.20 +0.26 / 1.74 1.67 1.70 | **-0.02 +0.02 -0.02 / 0.98 0.98 0.97** | 7 of 90 / 3 (all ph3013) |
+sqrt diag C_extra: potential-HEFT 0.0015 / 0.022 / 0.0088; S3 0.0061 / 0.079 / 0.034. The potential-width HEFT is both less over-confident
+and needs 4x less extra width than S3.
+
+**On the 9.84 chains (pulls Omega_m / sigma_8 / h, widths):** potential-HEFT ph3001 field -0.0 / -0.1 / -0.2 (0.0052, 0.0041, 0.0079) ->
+calibrated +0.1 / -0.0 / -0.2 (0.0079, 0.0053, 0.0118), still 1.9-2.5x tighter than P0+P2 (0.020, 0.0099, 0.026). S3 ph3001 calibrated
++0.2 / -1.1 / -0.3 (0.020, 0.0079, 0.036). **ph3013** (held out): potential-HEFT -4.8 / +0.3 / +5.1 -> -3.5 / +0.3 / +3.7; S3 -4.9 / +0.6 / +4.7
+-> -2.2 / +0.2 / +2.0. With every other box inside 3 sigma after calibration (both tracers), ph3013 is a genuine outlier of the field
+likelihood along the Omega_m-h direction (sigma_8 is right; S3's P0+P2 reads it within 1.5 sigma) -- worth a look at that box's data.
+Figures `figures/cosmo3_gal_calibrated_{heftthr,s3}.{png,pdf}`; records `results/cosmo3_gal_calibrated.json`.
+Verification chains (potential-HEFT, held-out ph3005 / ph3020 / ph3031, leave-one-out calibrations) running: below.
+
+### 9.86 (2026-11-05) Does marginalising the in-loop PGD strength g absorb the field-level sigma_8 offset of 9.83? Partly, and not the Omega_m one
+
+User: "Can marginalizing over PGD alpha help absorb the sigma8 error?" (alpha here = in-loop PGD's g, LH_PGD_G / OM_PGDL_A). Setup as 9.83 (1x,
+explicit `OM_MF=1`, in-loop PGD f mode, 12 boxes, fixed phases, field on 7 held-out boxes with noise from 5 train boxes, the plain field likelihood
+WITHOUT 9.77-9.85's T / band debiasing / calibration), now at g = 0.3 / 0.6 / 0.9 / 1.2 (`heft_virial_gscan.sh`, tags `_mf1_pgdlf_g*`; the
+real-space control at each g), width alpha profiled continuously at each g, then g profiled by a quadratic over the four values at every
+theta (`heft_virial_gprof.py`, `results/heft_virial_gprof_k{0.2,0.3}.json`, logs `heft-virial-gprof-k*.out`). TOTAL offsets (redshift space,
+not minus real space), % of truth (pull vs the fixed-phase sd):
+
+| model, k_max 0.3 | field s8, g 0.6 -> g profiled | field Om, g 0.6 -> g profiled | g preferred at the truth (field) |
+|---|---|---|---|
+| threshold on PGD band potential (9.83 best practice) | -0.65 (-12.4) -> **-0.44 (-8.2)** | +1.46 (+7.2) -> +1.70 (+8.3) | 0.25 |
+| threshold on D_4 | -0.38 (-7.2) -> -0.29 (-5.4) | +1.42 -> +1.51 | 0.49 |
+| 9.51 kernel | +0.18 (+3.7) -> **-0.07 (-1.3)** | +2.19 -> +1.85 (+9.1) | 0.73 |
+| Gaussian mixture | +0.40 (+7.5) -> -0.11 (-2.0) | +4.52 -> +3.61 (+17.4) | 0.89 |
+| no FoG | +1.11 -> -0.38 | +6.10 -> +3.92 | 1.35 |
+| REAL space (no RSD, no width) | +0.43 (+7.4) -> +0.50 (+8.5) | +1.26 -> +0.92 (+5.1) | 1.5 (grid edge) |
+
+k_max 0.2 reads the same way (threshold-band s8 -0.80 -> -0.64%, 9.51 kernel +0.19 -> -0.08%, mixture +0.40 -> -0.02%; Omega_m unchanged within
+0.1-0.5%). P(k) with g profiled gains nothing and widens (threshold-band s8 -1.0 -> -3.4% at the grid edge at 0.3).
+
+**Reading.**
+1. **g absorbs about a third of the threshold width's sigma_8 offset (-0.65 -> -0.44% at k 0.3) and almost all of the 9.51 kernel's and the
+   mixture's** -- but it does so by trading against the FoG model: the data prefer LOW g with the potential width (0.25; its -ln L at the truth
+   rises by 740 / 1920 at g 0.9 / 1.2) and HIGH g with the mixture or no FoG (0.9-1.35). g and the LOS width are partly degenerate small-scale
+   knobs, and g picks up whatever amplitude error the width leaves.
+2. **It does not touch Omega_m** (+1.5 to +1.9% for the potential width and the 9.51 kernel whatever g; real space +0.9 to +1.3%), and in
+   real space it moves sigma_8 the wrong way (+0.43 -> +0.50%). The real-space galaxy-layer offset is therefore not a small-scale power deficit
+   that PGD could supply -- consistent with 9.76 point 4.
+3. So: **sample g (it is a legitimate nuisance, CLAUDE.md already makes it free), but do not rely on it to remove the field offsets.** The fix
+   that works is 9.77-9.85's: T on the field, the debiased band likelihood and the held-out-box calibration (9.85: cross-validated pulls
+   +0.01 / +0.01 / -0.01 with sd 0.93-1.02 for the potential-width HEFT). The test that remains is the same g marginalisation INSIDE that
+   calibrated likelihood, where its job would be to tighten, not to debias.
+**Verification chains** (potential-HEFT field, held-out boxes, leave-one-out band calibration; 9,400-16,400 steps at 21:23, pulls Omega_m /
+sigma_8 / h; `cosmo3_gal_verify_report.py`, `results/cosmo3_gal_verify.json`): ph3005 +0.0 / +1.1 / +0.7 -> calibrated +0.1 / +0.9 / +0.3;
+ph3020 -1.5 / -1.2 / +1.1 -> -0.9 / -1.0 / +0.6; ph3031 +1.2 / +0.8 / -0.6 -> +0.9 / +0.7 / -0.5 (calibrated widths 0.0075-0.0082 in Omega_m,
+0.0056-0.0063 in sigma_8). All within 1.1 sigma after calibration, as the cross-validated Laplace coverage predicts. Pitfall found: the galaxy
+field chain TAG carries no box number -- give each box its own DM_TAG (the verification launcher does).
+
+### 9.87 (2026-11-05) The in-loop PGD strength g marginalised inside the CALIBRATED field likelihood (9.84-9.85 method, potential-HEFT)
+
+User: "test marginalization in calibrated likelihood". **Setup.** 9.84-9.85's calibrated potential-HEFT field likelihood (debiased joint band
+terms, leave-one-out, cross-validated matrix calibration, Laplace-validity cut), REBUILT on the 1x in-loop-PGD forward (`OM_MF=1 OM_PGDL=f`): noise
+from 30 train boxes, band calibration on 31, leave-one-out band covariances, all at g = 0.6 (`cosmo3_gal_pgdg.sh`; files `*heftthrpg*`). Then
+per box the leave-one-out Laplace at g = 0.6 (full FD Hessian) and U + gradient at g = 0.3 / 0.9 with that box's g = 0.6 Hessian (`DM_H_FROM`,
+new in cosmo3_dm_fixed.py; `cosmo3_gal_pgdg3.sh`), calibration constants held fixed as g varies. g marginalised per box analytically from the
+4-D Gaussian (`cosmo3_gal_pgdg_calib.py`): g* = argmin U_min(g), c = its curvature, s' = d shift / d g; marginal Hessian H - H s' s'^T H /
+(c + s'^T H s'), shift s(g*). Then the same cross-validated calibration for three cases (`results/cosmo3_gal_pgdg_calib.json`; the no-PGD row
+reproduces 9.85 to every digit). Pulls in (omega_m, ln A_s, h):
+
+| | boxes | uncalibrated pulls mean / sd | CV-calibrated mean / sd | beyond 2 sigma | Laplace width | **calibrated width** | sqrt C_extra |
+|---|---|---|---|---|---|---|---|
+| no PGD (9.85) | 28 | +0.13 -0.13 +0.11 / 1.19 1.18 1.13 | +0.01 +0.01 -0.01 / 1.02 0.96 0.93 | 3 / 84 | 0.0020 0.0250 0.0098 | 0.0025 0.0338 0.0133 | 0.0015 0.0224 0.0088 |
+| in-loop PGD, g held 0.6 | 29 | +0.13 -0.05 +0.04 / 1.18 1.22 1.18 | +0.05 -0.04 +0.04 / 1.11 0.98 0.95 | 5 / 87 | 0.0017 0.0226 0.0092 | **0.0020 0.0312 0.0128** | 0.0010 0.0214 0.0088 |
+| in-loop PGD, g marginalised | 29 | **+0.91** -0.19 +0.28 / 1.20 1.16 1.10 | +0.05 -0.04 +0.04 / 1.07 0.96 0.92 | 6 / 87 | 0.0018 0.0226 0.0093 | **0.0021 0.0302 0.0124** | 0.0011 0.0197 0.0081 |
+
+Per-box preferred g: 0.454 mean, box-to-box sd 0.101 against a median Laplace sd of 0.042 (range 0.25-0.69).
+
+**Reading.**
+1. **Calibrated, g marginalisation is neutral-to-slightly-helpful and costs nothing.** Coverage stays honest (CV pull sd 0.92-1.07, means within
+   0.05). The calibrated widths change by +5% (omega_m) / -3% (ln A_s) / -3% (h) against g held, because the extra covariance the calibration
+   needs shrinks (sqrt C_extra 0.0214 -> 0.0197 in ln A_s, 0.0088 -> 0.0081 in h) by about as much as the marginalisation widens the Laplace
+   width. So g absorbs a few per cent of the box-to-box model error; it does not tighten the result materially.
+2. **Uncalibrated, marginalising g BIASES omega_m** (pull +0.13 -> +0.91): the data prefer g* = 0.45, not the 0.6 the calibration was built at,
+   and g correlates with omega_m. The calibration's mean shift removes it. Rule: if g is free, calibrate WITH g free (as here) -- never apply a
+   g-held calibration to a g-marginalised posterior.
+3. **The in-loop PGD forward itself is the gain:** against no PGD at the same calibration, calibrated widths are 20% / 8% / 4% tighter in
+   omega_m / ln A_s / h with the same coverage (C_extra in omega_m 0.0015 -> 0.0010).
+4. g* scatters box to box at 2.4x its statistical error: the in-loop PGD strength the galaxies want is a property of the box (its halo
+   population), which is why it must stay a free nuisance, not a calibrated constant. Its mean 0.45 suggests the g = 0.6 default is slightly
+   high for this sample at 1x; worth rebuilding the calibration at g = 0.45 if g is held.
+**Final** (chains to 23:04; 16,300-20,000 steps, second halves 8,151-10,001): ph3005 +0.1 / +1.1 / +0.7 -> **+0.2 / +1.0 / +0.3**; ph3020
+-1.6 / -1.2 / +1.1 -> **-1.0 / -1.0 / +0.6**; ph3031 +1.2 / +0.8 / -0.7 -> **+0.9 / +0.7 / -0.6** (calibrated sd 0.0074-0.0083 in Omega_m,
+0.0055-0.0064 in sigma_8, 0.0116-0.0119 in h). Verified: the calibrated potential-HEFT field posterior is unbiased on held-out boxes.
+Open: ph3013 (a genuine outlier of the field likelihood, data worth inspecting); the lightcone-mosaic port of the potential width; the
+density-modulated noise model that would make C_extra unnecessary.
+
+### 9.88 (2026-11-06) Simplifying the 9.84-9.85 calibration: the debiased band terms (stage 3) can go; free-phase SBC pilot
+
+**Question (user):** does the pipeline need all of its stages? The 9.85 chain was (1) potential-width HEFT forward, (2) T(k) + Cov(lnT) and the
+measured galaxy noise, (3) debiased per-band theta-direction model-error terms calibrated jointly on 28 boxes, (4) matrix parameter-space
+calibration theta -> theta - delta + N(0, C_extra), leave-one-out. Test: rerun (4) directly on the plain likelihood (no stage 3), Laplace on
+all 31 boxes (`DM_TAG=_plainloo`, files `laplace_ph{b}_heftthr_abacus_k0.3_heftthr30_plainloo.npz`), same validity cut (cond >= 1e-4).
+
+**Held-out (leave-one-out) pulls, HEFT potential width, 1x, k <= 0.3, fixed true phases:**
+
+| likelihood | raw pull mean (om, lnA, h) | raw sd | calibrated CV mean | calibrated CV sd | calibrated sigma (om, lnA, h) |
+|---|---|---|---|---|---|
+| plain (no band terms), n = 30 | +5.84 / -1.52 / +1.07 | 1.59 / 2.09 / 2.06 | +0.01 / -0.01 / +0.01 | 1.02 / 1.02 / 1.03 | 0.0016 / 0.025 / 0.0101 |
+| + debiased band terms, n = 28 | -- | -- | +0.01 / +0.01 / -0.01 | 1.02 / 0.96 / 0.93 | 0.0024 / 0.0336 / 0.0133 |
+
+The simplified pipeline is as well calibrated and 1.3-1.5x TIGHTER: stage 3 inflated the likelihood's own width in theta directions that
+the parameter-space step then has to add back anyway, and its 28-box joint fit is a second estimate of the same bias. Retire stage 3.
+
+**Step-by-step on ph3001** (figure `figures/cosmo3_gal_steps_ph3001.png`, `investigations/plot_cosmo3_gal_steps.py <box>`), pulls (mean - truth)/sigma:
+
+| step | Omega_m | sigma_8 | h |
+|---|---|---|---|
+| (1) FoG mixture, plain | +9.8 (+-0.0035) | +14.8 (+-0.0026) | -3.4 (+-0.0051) |
+| (2) potential width, plain | +2.7 (+-0.0028) | +9.1 (+-0.0022) | +1.4 (+-0.0046) |
+| (3) + debiased band terms | -0.0 (+-0.0052) | -0.1 (+-0.0041) | -0.2 (+-0.0079) |
+| (4) (3) + parameter calibration | +0.1 (+-0.0079) | -0.0 (+-0.0053) | -0.2 (+-0.0118) |
+| (5) SIMPLIFIED: (2) + parameter calibration | -0.0 (+-0.0072) | +0.4 (+-0.0041) | +0.1 (+-0.0102) |
+| (6) P0 + P2 only | +0.9 (+-0.0197) | +0.8 (+-0.0099) | -0.4 (+-0.0258) |
+
+Both (4) and (5) are leave-one-out (ph3001 excluded from the calibration set). The simplified field-level result is 2.4-2.7x tighter than P0+P2 on this box.
+The potential width (1 -> 2) removes most of the bias before any calibration; the remaining +9 sigma in sigma_8 is what (5) removes.
+
+**Free-phase SBC pilot (started 2026-11-06, no stage 3):** the real-data-like question is whether the calibration still holds when the phases
+are SAMPLED, truth-free (WF-CR start at Omega_m 0.27, anneal 4:15, 3:25, hold 20, `cosmo3.py run`). Launchers `investigations/cosmo3_sbc_env.sh`,
+`cosmo3_sbc_box.sh GPU BOX END`; data `sbc_data_ph{b}.npz` (galaxy field + cb phases) built for all 31 boxes. Pilot on ph3000 and ph3001,
+one A100 each, ~21 s/iteration. At iteration 138 (80 min) both chains still drift from the start toward the truth (ph3001 Omega_m
+0.271 -> 0.284, truth 0.315; omega_m 0.1225 -> 0.141, truth 0.1430), with the low-k Stein band at ~2 (not equilibrated): the truth-free burn-in
+is several hours per box. The fixed-phase C_extra does NOT carry over to a free-phase posterior (phases marginalised widen it); the SBC must
+derive its own shift and C_extra from free-phase chains on training boxes, so a full SBC is ~30 boxes x (burn-in + sampling) ~ 8 GPU-h each.
+
+### 9.89 (2026-11-06) The irreducible floor of the galaxy painting, and where the HEFT models stand against it (extra-channel calibration running)
+
+User: "what else can be done to improve the galaxy painting at k < 0.3 and 0.4? Are we near the limit of what we can represent without a halo
+model? Are we limited by the forward resolution?" **Measured floor** (`investigations/hod_floor.py`, `results/hod_floor_sat.json`): per test
+box (3001 / 3003 / 3005 / 3009) the realised sat HOD galaxies against their EXPECTATION given the true Abacus haloes (centrals <N_cen|M> at
+the halo, satellites <N_sat|M> spread over the halo's subsample particles, redshift space, CIC 256^3) -- the best ANY model of the expected
+galaxy field can do, a perfect halo model included; what remains is HOD sampling noise:
+
+| k band | floor P_err / P_shot (4 boxes) | best HEFT, 1x + in-loop PGD (9.83: threshold width / 9.51 kernel) | production mixture | model excess over floor |
+|---|---|---|---|---|
+| 0.1-0.2 | 0.465-0.481 | 0.634-0.637 | 0.655 | +0.16 (35%) |
+| 0.2-0.3 | 0.454-0.465 | 0.612-0.613 | 0.646 | +0.15 (33%) |
+| 0.3-0.4 | 0.445-0.447 | 0.591-0.595 | 0.627 | +0.15 (33%) |
+
+(The bin-free collapse channels of this section's running test remove ~4-5% more at k 0.2-0.4.) Reading: (1) the best models sit ~1.33x
+above the floor at EVERY k from 0.1 to 0.4 -- a scale-independent excess, i.e. a "which matter hosts galaxies" error (halo identification /
+occupation), not a small-scale dynamics or FoG error, which would grow with k (FoG is already at the real-space floor, 9.83). (2) The matter
+field is not the limit: forward vs Abacus r = 0.9996 / 0.9988 at k 0.2-0.3 / 0.3-0.5 (1x + in-loop PGD), worth < 0.01 P_shot of residual.
+(3) The particle resolution is: at 256^3 in 500 Mpc/h a particle is 6.5e11 Msun/h, so the sample's minimum-mass hosts (~10^12.5-13) have
+~5-15 particles; at 2x (512^3) ~60. 7.55 measured the 2x forward cutting the HEFT residual by 3-8% (more than any FoG kernel), and the P3M
+record finds 46% (1x) vs 82% (2x) of >= 1e13 haloes. (4) Remaining headroom to the floor: residual power -25%, i.e. at most ~13% narrower
+per-mode errors in the noise-dominated band; the floor itself (sub-Poisson 0.45-0.48, density-modulated) is irreducible for the MEAN model
+but its structure can enter the likelihood (heteroscedastic noise), which 9.84's overconfidence finding points to.
+
+**9.89 continued: the extra HEFT channels in the CURRENT calibrated pipeline -- settled at 1x.** User: "try the calibration of the cubic terms
+and test locally. Also try a bin-free collapse indicator option", "settle 1x". Built: `OM_HEFT_EXTRA` in `omega_hmc_open` (channels after the
+five, priors N(0, OM_HEFT_EXTRA_SD^2), held / mock coefficients 0; unset = old path) on `hyppm/tracer/heft_local.extra_operators`, all local
+stencils: cubic d3 = d_s^3, ds2 = d_s s^2, s3t = tr(s s s), gst = s_ij t_ij (t the traceless tidal tensor of psi2: the Gamma_3-type term); bin-free
+collapse coll = 7.52's 3-axis indicator of the evolved deformation A = I + d psi_ev/dq (lattice scale), ncol = sum_k sig(-lambda_k(sym A)/0.3)
+(closed-form 3x3 eigenvalues; batched cuSolver eigvalsh fails at 16.7M). Gate (`heft_extra_gate.py`, `results/heft_extra_gate_*.json`): first
+five channels unchanged to 3.9e-8, extras finite, closed-form eigenvalues = numpy to 3e-15; priors sd = 5 / (operator rms at the truth).
+Pipeline: 9.88's plain field likelihood (no band terms) + cross-validated parameter calibration, potential-width HEFT, 1x mesh, in-loop PGD f g 0.6,
+plain leave-one-out Laplace on all boxes (`cosmo3_gal_heftx_plain.sh`, `cosmo3_gal_heftx_calib.py`, `results/cosmo3_gal_heftx_calib_plain.json`).
+Host-memory cap of the shared jupyter job: 60 GB -> 2 Laplace workers (4 caused 20 silent OOM kills; the band-term attempt was abandoned).
+
+| model (1x) | resid / data k 0.1-0.2 / 0.2-0.3 / 0.3-0.4 | CV pull sd | **calibrated width (omega_m / ln A_s / h)** | sqrt C_extra |
+|---|---|---|---|---|
+| no PGD, 5 channels (9.88) | 0.276 / 0.381 / 0.457 | 1.02 1.02 1.03 | 0.0016 / 0.0254 / 0.0102 | 0.0012 0.0225 0.0091 |
+| in-loop PGD (g held 0.6), 5 channels | 0.271 / 0.373 / 0.451 | 1.04 1.03 1.02 | 0.0019 / 0.0270 / 0.0110 | 0.0016 0.0240 0.0098 |
+| + bin-free collapse (coll, ncol) | **0.262 / 0.355 / 0.434** | 1.04 1.02 1.02 | 0.0019 / **0.0231 / 0.0097** | 0.0016 0.0200 0.0085 |
+| + cubic (d3, ds2, s3t, gst) | 0.267 / 0.369 / 0.446 | 1.05 1.03 1.02 | 0.0020 / 0.0286 / 0.0116 | 0.0017 0.0257 0.0105 |
+
+(30 boxes each, CV means within +-0.01, 4-6 of 90 pulls beyond 2 sigma.) Reading:
+1. **Bin-free collapse indicators: keep.** -5% residual at k 0.2-0.4 and 14% / 12% tighter calibrated ln A_s / h than the same forward
+   without them (the model error the calibration adds back shrinks: C_extra 0.024 -> 0.020 in ln A_s), omega_m unchanged, coverage honest.
+   Their raw (uncalibrated) offset is LARGER (+3.8 / -3.1 / +2.3 vs +1.4 / -1.6 / +0.7): the collapsed fraction moves with theta, the
+   prior-arbitrage lever 7.52 warned of -- harmless after the cross-validated calibration, which must therefore always be applied with them.
+2. **Cubic terms: drop.** -1% residual, 5-6% WIDER after calibration: four more coefficients that trade against theta box to box.
+3. **In-loop PGD with g held at 0.6 is WORSE in the plain pipeline** than no PGD (omega_m 0.0019 vs 0.0016, +19%; ln A_s +6%; h +8%) although
+   it lowers the residual 2%: holding g where the boxes want 0.45 +- 0.10 (9.87) adds box-to-box model error (C_extra 0.0012 -> 0.0016 in
+   omega_m). This reverses 9.87's band-term-pipeline reading. The best 1x combination measured is therefore not settled between
+   "no PGD, 5 channels" (best omega_m) and "PGD + collapse" (best ln A_s, h); the untested arm is collapse WITHOUT PGD -- in the 2x batch.
+4. **2x mesh**: `slurm/cosmo3_gal_heftx_mf2.sbatch` (job 60928097, queued; OM_MF 2, 24 steps from a = 0.05, PGD on steps > 12): base, coll,
+   cub with in-loop PGD and base0, coll0 without; read with `HX_MESH=2 python cosmo3_gal_heftx_calib.py`.
+
+**9.89, last arm at 1x (partial, node end): bin-free collapse WITHOUT PGD**, 12 of 30 boxes (`cosmo3_gal_coll0_1x.sh`, files `*hxcoll0*`): residual
+/ data 0.268 / 0.366 / 0.442 (no-PGD base 0.276 / 0.381 / 0.457: -3 to -4%); calibrated width 0.0018 / 0.0229 / 0.0099 against the no-PGD base's
+0.0016 / 0.0254 / 0.0102 (30 boxes): ln A_s -10%, h -3%, omega_m +12% -- a 12-box calibration over-estimates C_extra (fewer boxes, larger
+cov / n term), so the omega_m row is not yet a measurement. **Settled at 1x:** the collapse channels tighten ln A_s by 10-14% with or without
+PGD; the cubic terms do not help; in-loop PGD at a held g costs omega_m. **Open:** omega_m with the collapse channels (needs the remaining 18
+boxes of this arm -- resume `cosmo3_gal_coll0_1x.sh`, it skips finished boxes) and everything at 2x (job 60928097).
+
+**SBC pilot result (both chains stopped at iteration ~645, 4.8 h, before the allocation ended):** not usable for SBC yet.
+omega_m and ln A_s converged to the truth on both boxes (last 45 iterations: omega_m 0.1439 / 0.1439 vs 0.1430, ln A_s 3.032 / 3.015 vs
+3.037; sigma_8 0.821 / 0.801 vs 0.808). The Omega_m-h direction at fixed omega_m did NOT mix: ph3001 sits at Omega_m 0.28 / h 0.72, ph3000
+at 0.33-0.34 / 0.65-0.66, and each wanders along that line by ~0.01 in Omega_m per 150 iterations, so window scatters (and the pulls
+built from them: ph3001 Omega_m -12 sigma, h +16 sigma; ph3000 +6 / -4 sigma) are autocorrelation artefacts, not posterior widths. The
+theta mass re-measurements say why: the smallest scaled eigenvalue is 0.3-4 (one was negative at -13 at start), i.e. at fixed phases the
+likelihood is nearly flat along that direction, below the mass floor C3_MASS_FLOOR=3, while the phases move it only slowly. Next: an
+update that moves theta along the near-flat eigenvector together with the phases (or a longer chain per box), before any 30-box SBC.
+
+### 9.95 (2026-11-06) MUSE for theta from phase MAPs (user: "we need something simple" instead of partial-coordinate joint HMC)
+
+**Method** (Millea & Seljak 2022; 9.20 D, 9.69): per theta, the phase MAP s_hat(theta, d) of U = 1/2 |s|^2 + the galaxy likelihood (omega_hmc_open's
+bias-marginalised U, potential-width HEFT, cb CAMB, 1x) in plain WHITENED phases, by L-BFGS (joint_shear.lbfgs, preconditioner 1/(1+F)), a fixed
+number of iterations from s = 0 for the data and every simulation alike; the score g = dU/dtheta at the MAP; simulations drawn at theta from the
+likelihood's own generative model (s ~ N(0,1), free coefficients from their prior, white noise 1/n_bar) with fixed seeds; theta <- theta -
+J^-1 (g_d - <g_sim>), J = Cov(g_sim). Any fixed procedure is unbiased (the estimating equation is zero in expectation at the truth); only the
+efficiency depends on how informative the MAP is. Script `investigations/cosmo3_muse.py` (`time`, `diag`, `run` = file-barrier workers that
+claim jobs dynamically), env `cosmo3_muse_env.sh`.
+
+**Step 1, cost.** One cold MAP at 256^3 / 500 Mpc/h on an A100-40GB: 4.2-4.7 s per L-BFGS iteration (6.4 for the first 25, compile);
+the score is stable to ~50 (vs a sim-to-sim scatter of order 10^3) by 150 iterations: 150-iteration MAPs, ~11 min each, 3.5 min setup per process.
+
+**Step 2, first attempt (level-3 pyramid, the 9.88 SBC target) -- uninformative, and why.** Round-0 scores over 13 simulations were 98-99.9%
+correlated and proportional to U at the MAP (g / U constant to 0.3%): MUSE sigma omega_m 0.040, ln A_s 0.65, h 0.19 -- worse than the P(k)
+posterior. The data MAP had the right phases (r 0.98 at k < 0.03) at 0.17-0.19 of the true AMPLITUDE at every k < 0.12, and a likelihood
+part of 793 against 16385 at the true phases (= the noise expectation, 1/2 x 32^3). U along a x s_hat rises monotonically (a = 2: 7111, 4: 35478),
+so the MAP is converged, not stuck. Cause (confirmed with the Fourier-cut likelihood, `OM_LIK_KMASK` 0.15-0.4, where the same shrink appears:
+slopes 0.31 / 0.25 / 0.18 / 0.13): the BIAS MARGINAL. Shrinking delta_L by ~3x saves thousands in the phase prior summed over the
+constrained modes; raising b_1 to compensate costs ~80 under its prior (sd 0.2). The plain MAP takes the trade, so the amplitude -- and with it
+nearly all theta information in the score -- goes into the bias coefficients. (A first reading, aliasing through the pyramid, was wrong.)
+
+**Fix, keeping MUSE exact:** hold the free coefficients at their prior means INSIDE the MAP and score (`OM_BM_SD=5,1e-4,...`) while data and
+simulations still draw them from the full prior (`MU_SIM_BSD=0.2,0.1,0.1,0.5`); the coefficient spread then enters J as score scatter. MAP
+slopes on the true phases after 50 iterations: k 0-0.05 / 0.05-0.1 / 0.1-0.15 / 0.15-0.2 = 0.79 / 0.74 / 0.63 / 0.46 at k_cut 0.2 (the data's
+own b_E against the held one predicts ~0.86), 0.66-0.73 at 0.3 and in the pyramid. Run: k_cut 0.2 (the 1x forward's validated range), 19
+simulations, start Omega_m 0.27 on the fixed-sigma_8 slice (truth-free), `MU_RUN=held_k0.2_d1000`.
+
+**Result of the held-coefficient run (5 rounds, node time ran out in round 5): MUSE did NOT converge, and the score carries little theta information.**
+theta after rounds 0-4: omega_m 0.1225 -> 0.1479 -> 0.1501 -> 0.1583 -> 0.1621 -> 0.1626 (truth 0.1430), ln A_s 3.284 -> 2.773 (3.037), h 0.674 ->
+0.732 (0.674); Omega_m 0.303, sigma_8 0.794 (0.808). The steps shrank, but that is NOT convergence: the MUSE residual z = g_d - <g_sim> stayed at
+~1 per-simulation sd (omega_m component 11085 -> 6424 against sqrt(J_00) = 6490). The Newton matrix J = Cov(g_sim) is ~10^3 x the actual slope dz/dtheta
+(regressed over the 5 rounds, same seeds), so J^-1 z crawls, and the J^-1 widths (0.004-0.013 in omega_m, fluctuating by round) are meaningless; with
+the regressed slope the sandwich H^-1 J H^-1 is ~1 in omega_m (path-collinear rounds, rough, but the order of magnitude is the point). Cause: with the
+coefficients held at their prior mean while the data / simulations draw them from the prior, the score's scatter is dominated by each realisation's
+coefficient mismatch (the residual power), not by theta.
+
+**Reading of the two attempts together.** The galaxy coefficients cannot be treated as latents inside a plain MAP (the MAP collapses the amplitude into
+them) nor held (their spread swamps the score). The MUSE-consistent formulation is to make them PARAMETERS: theta' = (omega_m, ln A_s, h, c_delta,
+c_delta2, c_s2, c_lap) with the Gaussian coefficient prior added to the MUSE objective, only the phases latent. At fixed theta' the MAP is the held one
+(no collapse), simulations are drawn at the current theta' (no coefficient scatter in J), and dU/dc is free from the same backward pass. Not built yet.
+Cost on this node: 4 GPUs x 3.6 h = 100 MAPs at ~9 min each; a 7-parameter version needs ~30 simulations per round.
+
+### 9.90 (2026-11-06) P(k) sampling from the LINEAR HEFT decomposition: emulate only the component spectra in theta, sample the coefficients exactly
+
+User: "Try doing P(k) sampling in terms of linear HEFT components, not emulating full field params at once. P(K) should be decomposable
+linearly by the HEFT bias terms". **Built:** the fixed-phase galaxy P0 / P2 is exactly P^l(k) = sum_ij v_i v_j P^l_ij(k; theta), v = (1, x),
+channel 0 = the held c_1 = 1 part, x = the 4 free HEFT coefficients. Only the component cross multipoles P^l_ij depend on theta, so only they
+are emulated: per box (its own fixed phases, so no sample variance in the emulator), per (i <= j, l, k-bin), a polynomial in theta. The
+coefficients are SAMPLED jointly with theta by HMC (exact in x: no Laplace step, nothing emulated in the bias directions). The retired emulator
+fitted channel products over (theta, FoG kernel) on random-phase stacks; here the nonlinear tracer parameters stay at the 9.84 potential-width
+values (`cosmo3_gal_env.sh heft`, 1x mesh, no PGD).
+* `cosmo3_dm_fixed.py pkdesign` (DM_DESIGN unit design, DM_CENTER, DM_TAG): the components at each theta point, 4.5 s per point.
+  Point 0 reproduces `galpk_prep` to 8e-17.
+* `cosmo3_gal_pkcomp.py` (PC_DESIGN=wide, PC_DEG, PC_N, PC_NWALK, PC_TAG): least-squares emulator, held-out validation, bounded MAP,
+  vmapped HMC (mass = Hessian at the MAP, hard wall at the design box), split R-hat, truth quantiles, and 9.85's cross-validated calibration.
+  Likelihood = 9.84's: d = P_data - mu, with mu / C the mean / scatter of the OTHER train boxes' post-fit residuals (leave-one-out per box,
+  shrink 0.2) and x ~ N(OM_BM_MU, OM_BM_SD). About 13 s per box on CPU.
+* Final design (`pkcomp_design_u_wide.npz`): 71 Sobol + axial points plus 10 held out. omega_m +-0.03, ln A_s +-0.5, h 0.55-0.85 (inside
+  the CAMB table, which is the cosmology prior); quartic emulator. Held-out error on the full galaxy model: rms 0.06-0.11 sd of the data
+  covariance, max 0.2-0.7 sd. A cubic is 3x worse there. The first, narrow design (+-4 sigma, cubic, 47 points) was accurate (rms 0.04 sd)
+  but truncated 22 of 31 posteriors (below).
+
+**Validation, ph3001:** 9.84's direct-forward chain (one forward per Metropolis step, x Laplace-marginalised, about 4.5 h) gave
+omega_m 0.1465 +- 0.0047, ln A_s 3.029 +- 0.061, h 0.663 +- 0.025, sigma_8 0.8157 +- 0.0099. The component sampler gives 0.1461 +- 0.0044,
+3.036 +- 0.057, 0.660 +- 0.024, 0.8161 +- 0.0097, in about 13 s. ph3013 reproduces its direct P(k) outlier (sigma_8 +4.3 direct, +4.4 here).
+
+**All 31 boxes (30 train, each with its own leave-one-out covariance; `results/cosmo3_gal_pkcomp_wide.json`):**
+| | omega_m | ln A_s | h | Omega_m | sigma_8 |
+|---|---|---|---|---|---|
+| mean offset from truth (+- error of the mean) | **+5.8% +- 0.8** | -2.2% +- 0.6 | +3.0% +- 1.4 | +1.1% +- 2.1 | **+1.3% +- 0.3** |
+| raw pulls mean / sd | +1.42 / 1.10 | -0.93 / 1.33 | +0.46 / 1.65 | +0.12 / 1.97 | +0.99 / 1.30 |
+| truth quantile median (0.5 if calibrated) | 0.08 | 0.79 | 0.48 | 0.30 | 0.19 |
+| mean posterior sd | 0.0056 | 0.064 | 0.027 | 0.019 | 0.0099 |
+| CV-calibrated width (9.85 matrix form) | 0.0068 | 0.100 | 0.054 | | |
+| field level, calibrated, same forward (9.88 / 9.89) | 0.0016 | 0.025 | 0.010 | | |
+CV-calibrated pulls: mean -0.05 / +0.03 / -0.04, sd 1.03 / 1.01 / 0.98, 6 of 90 beyond 2 sigma.
+
+Reading. (1) The decomposition works and makes P(k) inference per box nearly free (seconds instead of hours). That is what made 31-box coverage
+affordable; 9.84 managed two direct chains. (2) **P0 + P2 to k 0.3 is biased on this forward:** omega_m +5.8% (7 sigma over 30 boxes) and sigma_8
++1.3% (4 sigma), with the box-to-box scatter 1.1-2x the posterior width. After 9.85's calibration it is unbiased, but 4-5x wider than the
+calibrated field likelihood. (3) The P(k)-only posterior is long along omega_m-h-ln A_s. Six boxes (ph3011, 3016, 3020, 3022, 3023, 3025) reach
+the h edge of the CAMB table (h ~0.80-0.85), and ph3011 / ph3020 stay at R-hat 1.12 / 1.30 even with 12000 x 32 steps. Their posteriors are
+prior-bounded, which is a property of the data, not the emulator (it is accurate there). Quantiles are the honest coverage statistic for them,
+not Gaussian pulls. (4) Two traps along the way: a +-4 sigma design truncates P(k)-only posteriors (use the cosmology-prior box), and an
+unbounded MAP search can leave the box.
+**Open (running at wrap-up):** the same 31 boxes with wide coefficient priors (`OM_BM_SD=5,2,2,2,5`, `results/cosmo3_gal_pkcomp_wide_bwide.json`).
+It tests whether the tight priors (b_2 wants ~0.70 against 0.48 +- 0.1) cause the omega_m / sigma_8 bias. Note that mu / C were built with the
+tight priors, so a clean answer needs `galpk_prep` refitted with the same priors. Still to do: S3 in the same machinery, and k_max 0.4 (needs a
+k 0.4 design and its residuals).
+
+**9.90 addendum: realistic chains on held-out boxes, corner plots** (user: "Show this result as a corner plot, use on held-out boxes in realistic
+chain"). `PC_START=prior`: MAP from the best of 8 random starts in the prior box with x at its prior mean (it finds the same MAP as a
+truth start on every box), then 32 walkers x 12000 HMC steps from that MAP's Laplace spread. The residual covariance and the calibration
+(delta, C_extra from `results/cosmo3_gal_pkcomp_wide.json`) both exclude the target box. Trap: walkers started uniformly over the prior box do
+NOT burn in. The shared step size collapses to the curvature of the far walkers (b_nabla at -7 to -10), so they freeze in place (within-walker sd
+0.005 vs posterior 0.15 in u); it is not a second mode. Field level for the same boxes: the existing potential-HEFT chains with 9.85's
+calibration (ph3001: the plain pipeline, 9.88). `plot_cosmo3_gal_pkcomp_heldout.py` -> `figures/cosmo3_gal_pkcomp_heldout{,_ph*}.{png,pdf}`,
+`results/cosmo3_gal_pkcomp_heldout.json`.
+
+Pulls (Omega_m / sigma_8 / h) and widths:
+| box | P0+P2, raw | P0+P2, calibrated | field, calibrated |
+|---|---|---|---|
+| ph3001 | +1.0 / +0.8 / -0.4 (0.021, 0.010, 0.027) | +0.5 / -0.5 / -0.6 (0.048, 0.014, 0.054) | -0.0 / +0.4 / +0.1 (0.0072, 0.0041, 0.010) |
+| ph3005 | +1.3 / +1.7 / -0.1 | +0.6 / +0.3 / -0.4 | +0.2 / +1.0 / +0.3 |
+| ph3013 | +1.9 / **+4.5** / -0.1 | +0.9 / **+2.8** / -0.4 | **-3.5** / +0.3 / **+3.8** |
+| ph3020 (h prior edge, R-hat 1.31) | -2.7 / +1.6 / +3.2 | -1.7 / +0.5 / +1.9 | -1.0 / -1.0 / +0.6 |
+| ph3031 | +3.1 / +0.2 / -2.6 | +1.2 / -1.2 / -1.6 | +0.9 / +0.7 / -0.6 |
+Reading: calibration brings P0+P2 within 2 sigma on 4 of 5 boxes, but its Omega_m / h width (0.048 / 0.054) is 6-7x the calibrated field's and 2.3x the
+raw P(k) posterior. C_extra is dominated by the boxes whose posteriors run along the Omega_m-h degeneracy to the prior edge (ph3011, 3020, 3022,
+3025), where a Gaussian shift + C_extra is a poor description, so calibrated samples spill below h = 0.55. ph3013 is an outlier in both probes, in
+different directions: sigma_8 high in P(k), Omega_m-h in the field. That points to the box's own realisation and not to either likelihood (9.85).
+
+### 9.91 (2026-11-06, in progress) The field level WITHOUT known phases on the held-out boxes (realistic, truth-free chains)
+
+User: "work now on doing the same for the field level without known phases". Instrument = 9.88's SBC pipeline, unchanged: `cosmo3.py run` (joint
+HMC on phases + theta, WF-CR start at Omega_m 0.27, anneal 4:15,3:25, hold 20, potential-width HEFT, cb CAMB, 1x). Launcher
+`slurm/cosmo3_sbc_freephase_1node.sbatch` (BOXES = 4 boxes, one per GPU, 8 h, resumable under tag sbc_heftthr_ph{b}); jobs 60948421 (held-out
+3005 3013 3020 3031) and 60948422 (3001 and 3000 resumed from the 9.88 pilot, + training 3002 3003). Analysis `plot_cosmo3_free_heldout.py`
+(Stein-gated burn-in >= 250, batch-means ESS; corner per held-out box: free phases raw / with the fixed-phase calibration transferred / known
+phases calibrated / P0+P2 calibrated -> `figures/cosmo3_free_heldout{,_ph*}.png`, `results/cosmo3_free_heldout.json`).
+
+From the 9.88 pilot chains alone (645 trajectories, 4.8 h each), before the jobs start:
+* Burn-in from the truth-free start takes 250-450 trajectories (2-3 h); ph3001 has not passed the low-k Stein gate (band-0 running mean 1.2-1.5).
+* **theta mixes very slowly with the phases free:** ph3000, 168 post-burn-in trajectories, ESS 3 / 67 / 3 in Omega_m / sigma_8 / h. Its apparent
+  widths (0.0073 / 0.0034 / 0.0079, about the same as the known-phase calibrated ones) are therefore underestimates, not a measurement. 8 h
+  per box will not give a converged free-phase posterior unless the theta mixing improves (longer chains, several chains per box, or a theta
+  move that refreshes the phases along the theta direction, e.g. the 9.20 partial coordinates' amplitude-coupled step).
+* **The fixed-phase calibration does NOT transfer:** on ph3000 it moves sigma_8 from -2.5 to -6.5 sigma. The known-phase likelihood's large
+  sigma_8 bias (+9 sigma before calibration, 9.88) is absent from the free-phase chain, so its delta over-corrects. Free-phase chains need their
+  own calibration from free-phase training chains (9.88: ~30 boxes x ~8 GPU-h), or a likelihood whose bias does not depend on whether the phases
+  are known.
+
+**9.91 node run 2026-11-06/07 (user: "run 1 and 2 here").** (1) A second independent free-phase chain on ph3001 (`OM_CHAIN=1`, own WF-CR seed,
+`results/cosmo3-sbc-heftthr-ph3001-chain1.out`), sharing one A100 with (2). After 216 trajectories (4.3 h shared, ~65 s each) it is NOT burned in:
+low-k Stein band 12, eps 0.0046, theta at Omega_m 0.237 / sigma_8 0.871 / h 0.762. Chain 0 sat near 0.285 / 0.814 / 0.713 after 645. Two
+truth-free chains on the same box are far apart after a node's worth of time, i.e. burn-in, not the posterior, sets what a night run returns.
+(2) theta-mixing arms, warm-started from copies of the burned-in ph3000 state (trajectory 625), 60 min each in sequence, same GPU share; new switch
+`C3_TMASS_SCALE` in cosmo3.py (theta mass x scale, default 1 = unchanged). `cosmo3_mix_arms.sh`, `cosmo3_mix_analyze.py` -> `results/cosmo3_mix_arms.json`.
+theta mean squared jump distance per GPU-hour, in units of the known-phase calibrated widths (0.0016 / 0.025 / 0.010):
+| arm | s / traj | acc | omega_m | ln A_s | h | MSJD per traj (omega_m) |
+|---|---|---|---|---|---|---|
+| control (L 10, mass 1) | 63 | 0.74 | 5.9 | 7.8 | 0.67 | 0.10 |
+| L 30 | 212 | 0.68 | 9.4 | 10.9 | 1.1 | 0.56 |
+| theta mass x 0.1 | 69 | 0.76 | 21.8 | 28.7 | 5.6 | 0.41 |
+| **theta mass x 0.03** | 65 | 0.70 | **44.9** | **61.3** | **12.5** | 0.81 |
+A lighter theta mass is 7.6 / 7.9 / 19x faster per GPU-hour at the same cost and acceptance (0.70 vs 0.74). Longer trajectories only reach 1.6x
+because they cost 3x. The measured theta mass is the curvature at FIXED phases, which is far narrower than the phase-marginal width, so the
+default steps are tiny. Caveats: about 70 trajectories per arm (MSJD, not ESS), one box, and the trend has not saturated at 0.03. For the
+queued batch jobs (60948421 / 60948422, submitted without it) and any free-phase run: use `C3_TMASS_SCALE` <= 0.03, scanned further down.
+The sibling's MUSE-with-coefficients (9.96 below) is the alternative route for free-phase theta and recovers its self-mock.
+
+### 9.96 (2026-11-06/07) MUSE with the bias coefficients as parameters (marginalised in the MUSE sense): converges to the truth on the self-mock
+
+User (fresh node): "try this here. Try marginalizing over the biases as well, which would be preferred." Marginalising the coefficients INSIDE the
+latent MAP is what collapsed the amplitude (9.95); the MUSE way to marginalise a low-dimensional nuisance is to estimate it as a parameter
+under its prior and read the target's marginal from the joint covariance. `cosmo3_muse.py runc`: p = (omega_m, ln A_s, h, c_delta, c_delta2,
+c_s2, c_lap), prior N(BM_MU, BM_SD = 0.2, 0.1, 0.1, 0.5) on the coefficients (c_1 held at 1, mean-1 form), flat on theta; phases the only latents.
+Latent MAP at fixed p: U = 1/2 |s|^2 + 1/2 chi^2(c) from omega_hmc_open's own normal equations (BIAS_NORMAL_TK, hard Fourier cut k <= 0.2), 120
+L-BFGS iterations from 0; score dU/dp from the same backward pass; simulations drawn AT p (s, noise from fixed seeds = common random numbers).
+MUSE equation z = g_d - <g_sim> + P^-1 (p - mu) = 0; Newton with H = J + P^-1 at round 0, Broyden-updated from (dp, dz) afterwards; steps capped
+at 4 sigma(J) per component. 31 simulations per round, 8 workers (2 per A100-80GB), ~13 min per MAP per worker, ~45-50 min per round.
+Data: self-mock seed 1000 at the true theta with coefficients drawn from the prior (0.938, 0.406, -0.285, -2.326). Start: Omega_m 0.27 on the
+fixed-sigma_8 slice, coefficients at the prior mean (truth-free).
+
+| round | max |z| / sd(g_sim) | omega_m | ln A_s | h | Omega_m | sigma_8 | c_delta |
+|---|---|---|---|---|---|---|---|
+| start | -- | 0.1225 | 3.284 | 0.674 | 0.270 | 0.808 | 1.248 |
+| 0 | 22 | 0.1182 | 2.979 | 0.586 | 0.344 | 0.655 | 1.101 |
+| 1 | 17 | 0.1246 | 3.045 | 0.633 | 0.311 | 0.718 | 1.105 |
+| 2 | 3.9 | 0.1303 | 3.024 | 0.648 | 0.311 | 0.740 | 1.108 |
+| 3 | 2.1 | 0.1379 | 2.978 | 0.655 | 0.321 | 0.758 | 1.031 |
+| 4 | 2.0 | 0.1352 | 3.062 | 0.654 | 0.316 | 0.778 | 1.017 |
+| truth | | 0.1430 | 3.037 | 0.674 | 0.315 | 0.808 | 0.938 |
+
+After round 4, pulls (estimate - truth) / sigma with sigma from J^-1 / from the Broyden sandwich H^-1 (J + P^-1) H^-T: omega_m -0.65 / -1.05,
+ln A_s +0.11 / +0.19, h -0.72 / -0.70; coefficients +0.9 / +1.4 / +1.1 / +0.7 (J). Bias-marginal theta widths: omega_m 0.012 / 0.0074,
+ln A_s 0.22 / 0.13, h 0.027 / 0.029; omega_m - ln A_s correlation -0.95. The first step (H = J) went the wrong way in omega_m and overshot in h
+(J is not the MUSE Jacobian for this estimator); the Broyden update fixed it within two rounds. Caveats: one self-mock; z still oscillates at
+~1-2 sd (the rank-1 H has a negative c_lap diagonal), so the sandwich is rough -- a finite-difference H with common random numbers at the final p
+would settle the widths; the self-mock is drawn from the likelihood's own model, so this tests the estimator, not the forward against Abacus.
+**Round 5 (last before the allocation ended):** max |z| / sd 1.4 (omega_m component 0.16); p -> omega_m 0.1415, ln A_s 3.056, h 0.663 (Omega_m 0.322,
+sigma_8 0.806), c_delta 0.959 (drawn 0.938). Pulls (J sigma): omega_m -0.12, ln A_s +0.08, h -0.39; coefficients +0.2 / +1.0 / +1.4 / +0.7.
+The bias-marginal MUSE estimate recovers the self-mock's cosmology within half a sigma in every parameter from a truth-free start in 6 rounds
+(~5 h on one 4-GPU node). Next: H by common-random-number finite differences at the final p (honest widths); a second data seed; then Abacus
+boxes with the 9.88 parameter-space calibration.
+
+### 9.92 (2026-11-07) Does the lighter theta mass (9.91) carry over? Test on the P(k) sampler: no -- it slows a joint chain whose step size theta limits
+
+User: "Attempt the lighter mass on P(k) here to see if it impacts the convergence time or posterior distribution. If successful we will port over".
+The 9.90 P(k) sampler's production mass is the full joint Hessian (theta and the 4 HEFT coefficients x), so it has nothing to lighten. The faithful
+analogue of the free-phase chain (whose theta mass is the curvature at FIXED phases) is a BLOCK-DIAGONAL CONDITIONAL mass: theta block =
+d2U/dtheta2 at fixed x, x block = d2U/dx2 at fixed theta. Its theta block is stiffer than the marginal by 1.3-1.9 / 3.5-6 / 136-169 along theta's
+eigen-directions, the same structure as the free-phase case. Arms: full joint (reference), conditional with the theta block x 1 / 0.3 / 0.1 / 0.03 /
+0.01, and conditional with the theta block = the MARGINAL curvature (Schur complement; in a free-phase chain, the inverse of the chain's own theta
+covariance). Same HMC as 9.90 (32 walkers, 12 leapfrog, step dual-averaged to acceptance 0.8 over the first 1000 of 4000 iterations), started at
+3x the truth-free MAP's Laplace spread (redrawn inside the prior box). Walkers stuck in a secondary coefficient basin (mean U > 15 above the best,
+1-2 per arm from the 3x starts; U is quadratic in x) are excluded and counted. `investigations/cosmo3_gal_pkcomp_mass.py` -> `results/cosmo3_gal_pkcomp_mass.json`.
+
+Integrated autocorrelation time of omega_m (trajectories), 4 converging held-out boxes ph3001 / ph3005 / ph3013 / ph3031:
+| mass | tau(omega_m) | step size | R-hat < 1.01 by iteration |
+|---|---|---|---|
+| full joint (reference) | 5 / 12 / 4 / 10 | 0.42-0.47 | 425-750 |
+| conditional, theta x 1 | 12 / 21 / 19 / 18 | 0.48-0.53 | 2875-2925 or not in 4000 |
+| conditional, theta x 0.1 | 41 / 62 / 37 / 29 | 0.17-0.19 | not in 4000 |
+| conditional, theta x 0.01 | 62 / 88 / 65 / 57 | 0.05 | not in 4000 |
+| conditional, theta = marginal | 85 / 80 / 57 / 45 | 0.10-0.12 | not in 4000 |
+Posterior: where the walkers converge, means agree with the reference within ~0.1 reference-sd and widths within ~10% for every mass (the mass
+changes speed, not the target). The exception is the theta = marginal arm on ph3001 (sd 0.0083 vs 0.0045): unconverged. ph3020 (prior-bounded,
+9.90) is slow for every mass (tau 110-175); stuck walkers there grow from 3 (full) to 14 (theta x 0.01).
+
+Reading. **In the P(k) analogue a lighter theta mass makes convergence 3-6x slower, not faster.** The step size re-adapts, and theta is 3 of 7
+coordinates. A lighter theta mass makes theta the stiffest direction, so the step falls tenfold (0.48 -> 0.05) and the coefficients crawl. Even the
+correct marginal theta block does not help while the mass stays block-diagonal: the theta-x coupling still forces a small step. Only the JOINT mass is
+fast (R-hat by 425-750 iterations). In the free-phase chain (9.91) the step size is set by the 256^3 phase dimensions and frozen after adaptation,
+so theta never limits it, and the 8-19x gain there came at unchanged acceptance. **The P(k) test therefore does not validate porting
+`C3_TMASS_SCALE` as a general fix.** It shows the gain depends on theta not limiting the step size. Port only with that checked on the free-phase
+chain itself: acceptance and phase-band Stein unchanged, and ESS (not just MSJD) from arms longer than 9.91's ~70 trajectories. The P(k) result
+also points at the better long-term fix: a theta mass that carries the theta-phase coupling (the free-phase analogue of the joint mass), e.g. from
+the chain's own theta covariance in the partial coordinates, not a block scale.
+
+### 9.97 (2026-11-07) MUSE: faster MAPs (warm starts), the finite-difference H, honest widths for seed 1000, and a second data seed
+
+User: "continue with H and the second data seed. consider marginalizing with a physical prior and explore other methods of finding the MAP faster
+(eg anneal as before)."
+
+**Faster MAP (`cosmo3_muse.py mapstudy`, one simulation at the round-6 point, score error in units of the simulation scatter sd(g_sim)):**
+
+| scheme | 20 its | 40 its | 60 its | 100 its |
+|---|---|---|---|---|
+| A cold, preconditioner 1/(1+F_g3) (the 9.90 setting) | 18.6 | 2.7 | 0.39 | 0.05 |
+| B cold, F masked to the likelihood band k <= 0.2 | 43 | 6.9 | 1.3 | 0.15 |
+| C coarse-to-fine anneal, k <= 0.1 for 40 its then 0.2 | 281 | 224 | 1.5 | 0.14 |
+| D WARM from this seed's MAP at the previous round's p | 0.23 | 0.01 | 0.02 | -- |
+
+The anneal buys nothing here (the k <= 0.1 stage leaves the k <= 0.2 score as far off as a cold start); the masked preconditioner is worse; a cold
+MAP needs ~100 iterations, a WARM one ~10-30 (0.09 sd after 10, 0.02 after 30): 10-20x. Adopted: `MU_WARM_ITS=30`, MAPs saved per seed
+(`shat_{job}.npy`), the finite-difference jobs warm-started from their base simulation. Also: one process per A100-80GB is faster than two
+(2.45 s per iteration alone, 3.25 s effective with two).
+
+**On a "physical prior" for marginalising inside the MAP:** the collapse of 9.95 trades the phase prior (shrinking the amplitude to a saves
+~8000 (1 - a^2) over the ~17k constrained modes at k <= 0.2) against the coefficient prior; any prior with sd(c_delta) >~ 0.03 loses that trade,
+and the box-to-box spread of the coefficients the data carry is ~0.2. No honest prior is tight enough, so the coefficients stay MUSE parameters
+under their calibrated prior N(BM_MU, BM_SD) (the train-box-centred physical prior of 9.44), and the theta errors are marginal over them.
+
+**Finite-difference H (round 6 of seed 1000, 12 common-random-number seeds, one-sided, delta = (0.006, 0.1, 0.013, 0.045, 0.04, 0.035, 0.25)):**
+H_ij = -d/dp'_j <g_i(p, x(p'))>; asymmetry 1.2% of its largest element; diag(H) / diag(J) = 1.41 1.78 1.78 1.09 0.82 0.69 1.30 -- J is the right
+order but not the Jacobian. Covariance: the likelihood part H^-1 J H^-T combined with the coefficient prior.
+
+**Seed 1000, final (round 7: max |z| / sd(g_sim) 0.29 -- converged; the MUSE solution is the round-7 point):**
+omega_m 0.1500 +- 0.0090 (truth 0.1430, +0.78 sigma), ln A_s 2.929 +- 0.121 (3.037, -0.89), h 0.675 +- 0.037 (0.674, +0.04);
+Omega_m 0.329 (0.315), sigma_8 0.794 (0.808); bias-marginal theta correlations omega_m-lnA -0.49, omega_m-h +0.74, lnA-h -0.69.
+Coefficients (c_delta, c_delta2, c_s2, c_lap) pulls +0.55 / +1.23 / +1.70 / +0.84 (prior-dominated: the data barely move c_lap and c_s2).
+
+**Seed 2001** (drawn coefficients 1.357, 0.527, -0.116, -0.793 -- far from the prior mean in c_lap): its score against seed 1000's simulations
+is ~27 sd off, so the one-step linear correction is meaningless (it gave sigma_8 0.36); it runs its own MUSE (`MU_RUN=coef_k0.2_d2001`, start =
+seed 1000's final theta with the coefficients at the prior mean, H0 = the finite-difference H, warm starts copied from seed 1000's simulations).
+
+**Seed 2001 (own MUSE run, H0 = seed 1000's finite-difference H, Broyden after, trust region 1.5 sigma(J)):** round 0 z ~6 sd; rounds 1-2 overshoot
+(z -> +8, then <= 2.9); round 4 max |z| / sd 0.22 = converged at round 4's point: omega_m 0.1563 +- 0.0087 (truth 0.1430, +1.5 sigma), ln A_s
+3.015 +- 0.115 (3.037, -0.2), h 0.679 +- 0.031 (0.674, +0.2); Omega_m 0.339, sigma_8 0.855. c_lap pull -2.6 against its DRAWN value (-0.79,
+2.4 prior sd from the prior mean): the data barely constrain c_lap, so its estimate stays at the prior -- expected, not a failure.
+(A first attempt with a 4-sigma trust region jumped to sigma_8 1.35; the warm starts it left behind were replaced by seed 1000's before the restart.)
+
+**Seed 3001 and Abacus ph3001 (uncalibrated) with Broyden:** both oscillated -- seed 3001 reached max |z| ~2 (except c_lap 5.8) at round 2 and
+then jumped back to ~14 at round 3; Abacus swung +-15-30 sd over four rounds (cosmology near Omega_m 0.27-0.31, sigma_8 0.60-0.78, the c_delta2
+component never below -25 sd). Rank-1 Broyden updates from large, partly noisy steps corrupt H; the finite-difference H alone gave clean steps
+(seed 1000). Seed 3001 restarted from its round-2 point with H HELD at the finite-difference value (`MU_BROYDEN=0`).
+**Seed 3001 with H held fixed: still unstable.** From its round-2 point (max |z| / sd 2.4 except c_lap 5.8) the fixed-H Newton step went to
+sigma_8 0.61 (z -> -25 the next round). The driver is c_lap: prior-dominated, strongly coupled to ln A_s in H, so H^-1 turns a few-sd c_lap
+residual into a multi-sigma cosmology step; seed 1000 converged only because its c_lap residual was small throughout. Node time ran out
+(seed 3001 and Abacus unconverged).
+
+**Summary of 9.89-9.91 and what to change next.** MUSE with the coefficients as parameters works when it converges (seeds 1000 and 2001: theta
+pulls +0.8 / -0.9 / 0.0 and +1.5 / -0.2 / +0.2 with finite-difference-H widths sigma(omega_m) ~0.009, sigma(ln A_s) ~0.12, sigma(h) ~0.03-0.04);
+warm starts make a round ~12 min on one 4-GPU node. The iteration is the weak part. Next, in order: (1) HOLD c_lap at its prior mean in the MAP
+and the sims (it is prior-dominated, and its residual is what destabilises the step), or give it a tighter calibrated prior; (2) damped Newton
+with a line search on the MUSE residual |z|_{J^-1} instead of a per-component trust region, H from finite differences; (3) refresh the
+finite-difference H once near convergence (warm, ~20 min); (4) then seeds 3001+ and the Abacus boxes with the 9.88 calibration.
+
+### 9.93 (2026-11-07) How to run P(k)-only inference on Abacus with decomposed potential-width HEFT: HMC, a WIDE coefficient prior, LOO calibration
+
+User: "work out how best to run the inference using P(k) only on abacus with potential-width HEFT. Try MCLMC and HMC. Use decomposed HEFT terms.
+Experimentally confirm how best to do this on held-out boxes". `investigations/cosmo3_gal_pkinfer.py` (`samplers` / `coverage` modes; PI_SAMPLER,
+PI_PRIOR, PI_GRAD, PI_NCH, PI_SPREAD, PI_SAVE; resumable, compile cache cleared per box: the XLA CPU JIT otherwise fails with "Failed to materialize
+symbols" after ~4 boxes). Model = 9.90's decomposed components (quartic theta emulator per box, wide design), P0 + P2, k <= 0.3, leave-one-out
+residual mean / covariance. Common target for all samplers: theta's flat box via u = tanh(a) with its Jacobian (no hard walls), whitened by the
+Hessian at the truth-free multi-start MAP. blackjax 1.5. The residual debiasing is REFITTED under each coefficient prior from the exact truth point
+of the 9.90 narrow designs (reproduces `galpk_prep` to 7e-14 for the tight prior).
+
+**Samplers** (5 held-out boxes, 8 chains, 60k gradients per chain, starts at 1x and 3x the Laplace spread; `results/cosmo3_gal_pkinfer_samplers_s{1,3}.json`):
+| | ESS / 1000 grad (min over omega_m, ln A_s, h): ph3001 / 3005 / 3013 / 3020 / 3031 | max R-hat, 1x starts | max R-hat, 3x starts | wall / box |
+|---|---|---|---|---|
+| HMC (window-adapted dense mass, 12 leapfrog) | 25.6 / 1.9 / 2.5 / 0.05 / 14.3 | 1.001-1.004 (3020: 1.13) | 1.000-1.003 (3020: 1.04) | 25 s |
+| NUTS (window-adapted) | 12.5 / 2.0 / 0.03 / 0.0 / 7.8 | 3013: 1.21, 3020: 2.10 | 3020: 1.86 | 40-50 s |
+| MCLMC (McLachlan, L / step tuned) | 13.6 / 3.1 / 2.1 / 0.03 / 7.7 | 1.001-1.015 (3020: 1.22) | **3001: 1.27**, 3020: 1.06 | 45-52 s |
+Posteriors agree to <= 0.25 sd where converged; MCLMC is 1 sd off on ph3020 from 3x starts. A 20k-gradient pilot favoured MCLMC (HMC's 12k-gradient
+warm-up dominated); at 60k, HMC wins. **Use HMC.** MCLMC is not robust to dispersed starts here, NUTS mixes worse in the degenerate directions.
+
+**Coefficient prior** (all 30 train boxes, each leave-one-out, HMC; boxes with R-hat > 1.01 rerun at 240k gradients;
+`results/cosmo3_gal_pkinfer_coverage_hmc_{tight,wide}.json`):
+| | mean offset omega_m / ln A_s / h / Omega_m / sigma_8 | truth quantile median (omega_m, sigma_8) | raw pulls mean (omega_m, lnA, h) / sd | CV-calibrated pulls mean / sd | calibrated width (omega_m, lnA, h) | sigma_8 sd |
+|---|---|---|---|---|---|---|
+| tight (field-calibrated N(mu, 0.2/0.1/0.1/0.5)) | +5.8 / -2.3 / +3.1 / +1.0 / **+1.26%** | 0.09, 0.18 | +1.43 -0.94 +0.47 / 1.10 1.33 1.62 | -0.05 +0.03 -0.04 / 1.03 1.01 0.99 | 0.0068 / 0.100 / 0.054 | 0.010 |
+| **wide (sd 2/2/2/5)** | +1.6 / -0.9 / +1.9 / -1.0 / **+0.02%** | 0.47, 0.44 | +0.34 -0.27 +0.19 / 1.42 1.11 1.48 | +0.00 +0.09 -0.08 / 1.05 1.06 0.98 | 0.0091 / 0.077 / 0.044 | 0.018 |
+The tight prior on the bias coefficients is the source of most of 9.90's P(k) bias. It pins b_2 etc. near the field-level values, and the data then
+move theta instead. With wide coefficients the uncalibrated P(k) is close to unbiased (sigma_8 +0.02%, quantile medians ~0.45-0.55) and needs a much
+smaller calibration shift. The price: sigma_8 twice as wide (0.018 vs 0.010) and omega_m 1.3x wider after calibration, while ln A_s and h get
+tighter. Both priors pass cross-validated coverage after the 9.85 matrix calibration (pull sd 0.98-1.06, 5-6 of 90 beyond 2 sigma).
+
+**Held-out corners** (`plot_cosmo3_gal_pkinfer_heldout.py` -> `figures/cosmo3_gal_pkinfer_heldout{,_ph*}.png`, `results/cosmo3_gal_pkinfer_heldout.json`):
+wide-prior calibrated pulls (Omega_m / sigma_8 / h): ph3001 -0.4 / -0.7 / +0.3, ph3005 +0.5 / -0.4 / -0.5, ph3013 +1.2 / **+2.5** / -0.4, ph3020 -1.2 / +0.4 / +1.7,
+ph3031 +1.4 / -0.5 / -1.9. The known-phase field level is 5-7x tighter in Omega_m / sigma_8 on the same boxes. ph3013 stays the sigma_8 outlier in P(k) for both priors.
+
+**Recommended recipe** (P(k)-only, Abacus, potential-width HEFT): decomposed components (9.90 wide design, quartic) -> leave-one-out residual mean / covariance
+refitted under the SAME coefficient prior -> truth-free multi-start MAP -> HMC (blackjax window adaptation, dense mass, 12 leapfrog) in tanh-whitened
+coordinates, 8 chains x 60k gradients, extended to 240k when R-hat > 1.01 -> 9.85 matrix calibration from training boxes. Wide coefficient prior
+unless the coefficient prior is itself trusted for the target sample (the tight one buys a 2x narrower sigma_8 only through a +1.3% bias that the
+calibration has to remove). **Known failure:** the prior-edge boxes (ph3011, ph3020, ph3022 / ph3023; 9.90) stay at R-hat 1.02-1.14 even at 240k for
+every sampler. Their posteriors are long, curved Omega_m-h-ln A_s ridges ending on the CAMB-table edge. A reparameterisation along the ridge (e.g.
+sampling Omega_m h and sigma_8 instead of omega_m, ln A_s), or a wider cosmology table, is the next step.
+
+### 9.94 (2026-11-07) P(k)-only formulation choices: coordinates, bias decomposition, covariance -- and the simplest formulation that passes
+
+User: "compare sampling bases and coordinates, and the form of the bias decomposition and covariance", then "try other variants. Aim for the simplest
+possible formulation". New switches in `cosmo3_gal_pkinfer.py` (defaults = the 9.93 recipe): PI_COORD (tanh | u | ridge = (ln Gamma = ln(omega_m / h),
+ln sigma_8, h), with the Jacobian of the flat (omega_m, ln A_s, h) prior and a polynomial surrogate of ln(sigma_8 / sqrt(A_s)), max error 3e-4), PI_BIAS
+(x | w = all 14 component weights linear, marginalised analytically), PI_STOCH (free P0 constant / P0 k^2 / P2 k^2 terms, marginalised analytically
+= C + T S T'), PI_COV (shrink:lam | diag | gauss), PI_LIK (gauss | sh = Sellentin-Heavens), PI_CH (kept free channels; dropped ones held at 0, also in the
+residual refit), PI_ELL (02 | 0), PI_DEBIAS (1 | 0). Every variant: 30 leave-one-out boxes, HMC 8 x 60k gradients, wide coefficient prior. Table:
+`cosmo3_gal_pkinfer_variants.py` -> `results/cosmo3_gal_pkinfer_variants.json`.
+
+| variant | R-hat > 1.01 | median ESS | raw pull mean (omega_m, lnA, h) / sd | CV-calibrated sd | calibrated width (omega_m, lnA, h) | sigma_8 offset / sd | truth quantile median (omega_m, sigma_8) |
+|---|---|---|---|---|---|---|---|
+| baseline 9.93 (tanh, x, shrink 0.2) | 3 | 1523 | +0.34 -0.27 +0.19 / 1.42 1.11 1.48 | 1.05 1.06 0.98 | 0.0091 / 0.077 / 0.044 | +0.02% / 0.018 | 0.47, 0.44 |
+| coords: plain u | 4 | 3636 | same | same | 0.0093 / 0.081 / 0.046 | -0.01% / 0.019 | 0.46, 0.44 |
+| **coords: ln Gamma, ln sigma_8, h** | **1** | **9708** | same | same | 0.0093 / 0.078 / 0.045 | -0.01% / 0.019 | 0.46, 0.44 |
+| bias: all weights linear (analytic) | 1 | 6527 | +0.06 -0.42 +0.14 / 1.42 0.88 1.16 | 1.10 0.89 0.94 | 0.0109 / 0.115 / 0.045 | -2.08% / 0.026 | 0.47, 0.73 |
+| bias: + stochastic terms | 0 | 10269 | +0.68 -0.56 +0.47 / 1.47 1.24 1.32 | 1.09 1.05 1.13 | 0.0101 / 0.132 / 0.041 | -0.41% / 0.026 | 0.40, 0.60 |
+| cov: shrink 0 | 30 | 24 | +1.28 -0.55 +1.00 / 5.46 2.58 4.86 | 1.04 1.02 1.07 | 0.0109 / 0.091 / 0.052 | -0.19% / 0.012 | 0.49, 0.42 |
+| cov: shrink 0.5 | 7 | 1208 | +0.30 -0.22 +0.18 / 1.10 0.86 1.08 | 0.96 0.91 1.03 | 0.0094 / 0.086 / 0.036 | +0.14% / 0.020 | 0.39, 0.44 |
+| **cov: diagonal** | 8 | 1277 | +0.25 -0.18 +0.18 / **1.06 0.97 1.10** | 1.04 1.01 1.10 | 0.0092 / 0.093 / 0.036 | +0.13% / 0.022 | 0.43, 0.46 |
+| cov: Gaussian analytic | 2 | 1098 | pull sd 0.11-0.16 (8x too wide) | | 0.0163 / 0.196 / 0.078 | -3.08% / 0.057 | |
+| lik: Sellentin-Heavens | 16 | 454 | +0.25 -0.30 +0.29 / 0.87 0.65 0.85 | 0.80 0.70 0.91 | 0.0107 / 0.108 / 0.045 | -0.54% / 0.028 | 0.42, 0.55 |
+| ridge + diag (4 channels) | 1 | 13629 | +0.26 -0.17 +0.18 / 1.07 0.97 1.11 | 1.03 1.00 1.09 | 0.0095 / 0.094 / 0.037 | +0.10% / 0.022 | 0.43, 0.46 |
+| **... b1 only** | **1** | 5300 | **+0.28 -0.24 +0.14 / 1.11 1.10 1.07** | 0.99 1.02 1.02 | **0.0066 / 0.090 / 0.038** | **-0.03% / 0.0083** | **0.48, 0.51** |
+| ... b1, b2 | 1 | 3911 | +0.82 -0.67 +0.45 / 1.14 0.97 1.00 | 0.98 0.92 1.06 | 0.0108 / 0.112 / 0.042 | +0.69% / 0.013 | 0.28, 0.31 |
+| ... b1, b2, bs (no lap) | 2 | 6825 | +0.21 -0.69 -0.00 / 0.83 0.77 0.98 | 0.84 0.79 1.01 | 0.0110 / 0.118 / 0.041 | -3.20% / 0.017 | 0.43, 0.94 |
+| ... b1 + lap | 1 | 3680 | +0.42 -0.37 +0.25 / 0.85 0.87 0.99 | 0.89 0.93 1.00 | 0.0069 / 0.091 / 0.034 | -0.09% / 0.010 | 0.37, 0.60 |
+| ... P0 only | 20 | 241 | -0.09 -1.13 +0.10 / 0.99 0.97 1.30 | 1.00 0.83 0.98 | 0.0100 / 0.186 / 0.051 | -8.26% / 0.075 | 0.56, 0.91 |
+| ... no debiasing (4 channels) | 9 | 2508 | +0.56 +0.16 +1.14 / 1.35 1.09 2.35 | 1.00 1.07 1.29 | 0.0116 / 0.104 / 0.052 | +3.51% / 0.027 | 0.38, 0.11 |
+| b1 only, no debiasing | 0 | 12220 | **+135 / sd 14 in omega_m** | | | +8.15% / 0.008 | 0.00, 0.00 |
+| b1 only, shrink-0.2 cov | 5 | 2424 | +0.36 -0.32 +0.19 / 1.43 1.37 1.26 | 1.09 1.14 1.32 | 0.0070 / 0.092 / 0.034 | -0.07% / 0.0078 | 0.26, 0.48 |
+
+Readings.
+* **Coordinates:** sampling in (ln Gamma, ln sigma_8, h), aligned with what P(k) measures (shape, amplitude), mixes 6x better than (omega_m, ln A_s, h) with the
+  posterior unchanged, and fixes all but one of the prior-edge boxes that 9.93 could not converge. Plain u vs tanh makes no difference.
+* **Bias decomposition:** freeing all component weights (the usual analytic linear marginalisation) is too flexible (sigma_8 -2.1%, ln A_s 1.5x wider).
+  Free stochastic terms only widen ln A_s. More coefficients are not better: every subset between b1 and the full four is biased in sigma_8 (+0.7%,
+  -3.2%), because each partial set absorbs part of the signal the training-box debiasing already carries.
+* **Covariance:** the 29-box covariance must be regularised (unshrunk: pull sd 2.6-5.5, nothing converges). A DIAGONAL covariance gives honest raw
+  pulls (sd 0.97-1.10) with no calibration step. The Gaussian analytic diagonal is 8x too wide (it misses that the debiased residual is much smaller
+  than the sample-variance-like 2P^2/N). Sellentin-Heavens over-widens.
+* **The simplest formulation is also the best one:** **linear bias b1 only, training-box debiasing (the mean post-fit residual at the truth), diagonal
+  covariance, HMC in (ln Gamma, ln sigma_8, h).** It is unbiased without calibration (sigma_8 -0.03%, truth at the posterior median), honest
+  (raw pull sd 1.07-1.11, calibration adds only 0-15% width), and the TIGHTEST: sigma_8 sd 0.0083 vs 0.018-0.022 with four coefficients.
+  The debiasing is what makes this work: without it b1-only is off by 135 sigma in omega_m, and the four-coefficient model by 3.5% in sigma_8.
+* **Caveat (important):** the debiasing absorbs the nonlinear-bias + model-error signal of THIS HOD (c000 sat, z = 0.2) at the truth. It is a
+  simulation-calibrated template, valid when the training sims match the target tracer and are near the target cosmology. A different galaxy
+  sample needs its own training boxes, and a cosmology far from c000 would need the debiasing term's theta dependence (e.g. the residual at a
+  few theta nodes). Within that scope, held-out boxes behave: `plot_cosmo3_gal_pkinfer_simple.py` -> `figures/cosmo3_gal_pkinfer_simple{,_ph*}.png`
+  (raw b1-only pulls Omega_m / sigma_8 / h: ph3001 +0.8 / +0.3 / -0.9, ph3005 -1.3 / +1.0 / +1.2, ph3013 +1.1 / +1.3 / -1.2, ph3020 +1.2 / +1.0 / -0.8,
+  ph3031 +0.5 / -1.4 / -0.9; ph3013 is no longer a sigma_8 outlier and ph3020 no longer runs to the prior edge). Known-phase field level stays
+  2x tighter in sigma_8 and 2.5x in Omega_m.
+
+### 9.98 (2026-11-07/08) MUSE with fewer free bias terms (9.94's lesson) on an ENSEMBLE of boxes against shared simulations
+
+User: "see notes from other agent about bias term marginalization. Experiment here and submit a sequence of short jobs to try this in the next few
+days", then "use time remaining once finished to test and validate MUSE". 9.94 (P(k)): b1 only + training-box debiasing beats every larger
+coefficient set (each extra free coefficient absorbs signal the debiasing already carries; sigma_8 biased by +0.7 / -3.2%); 9.97 (MUSE, 7 free
+parameters): the prior-dominated c_lap destabilised the Newton steps. So: free (omega_m, ln A_s, h, c_delta) only, the other coefficients HELD at
+their prior mean in the MAP, the score and the simulations; the model error that holding them leaves is the training-box calibration's job
+(9.85 matrix form, leave-one-out), as in 9.94.
+
+**`cosmo3_muse.py rune`:** MUSE for an ENSEMBLE of data sets (Abacus boxes `aba<ph>`, self-mocks `mock<seed>`) against ONE shared simulation set at
+a common centre; per data set the one-step estimate p_b = p - H^-1 z_b; the centre moves to the median (or mean) of the p_b, capped at 2 sigma.
+For an ensemble that shares one tracer model (the Abacus boxes: one HOD) the p_b scatter by ~cosmic variance (~1 sigma) about the centre, where
+the linear step is accurate, so 31 boxes cost one simulation set per round, not 31. Finite-difference H over the free block at chosen rounds
+(warm from the base simulations), kept and reused. Report: `cosmo3_muse_ens_report.py RUN [ROUND]` (estimates, offsets from the centre, raw
+pulls, Abacus leave-one-out calibration -> results/cosmo3_muse_ens_{RUN}_r{R}.json). Batch launcher `slurm/cosmo3_muse_ensemble_1node.sbatch`
+(2 h, resumable, removes stale claim locks; chain with afterany; pass variables through the environment + `--export=ALL` -- `--export=VAR=a,b`
+splits a comma list into separate variables).
+
+**First node test (3 self-mocks, coefficients for the FREE one drawn from the prior = "held" mocks):** finite-difference H of the free block within
+1.6x of J (asymmetry 1%); b1-only widths sigma(omega_m) 0.0043-0.0048, sigma(ln A_s) 0.048-0.057, sigma(h) 0.026-0.028, sigma(c_delta) 0.044-0.050 --
+about half the 7-parameter widths. But with c_delta drawn from its prior (sd 0.2) the boxes' b1 differ by ~4 measurement sigma, and the shared-centre
+linear step failed for the farthest (mock1000: 12 sigma from the centre at round 1, ln A_s 2.59) and dragged the MEAN centre. Changed: "fixed"
+mocks (all coefficients at one value, like the one-HOD Abacus ensemble) and a MEDIAN centre. Node run `b1_k0.2_mockfix` (8 fixed mocks).
+
+**Queued (2026-11-07 23:55), three chains of three 2-h jobs each, truth-free start Omega_m 0.27, H at rounds 0 and 4, median centre:**
+`b1_k0.2_aba31` (all 31 Abacus boxes, theta + b1; jobs 60992601-3), `b12_k0.2_aba31` (theta + b1 + b2, the 9.94 comparison; 60992604-6),
+`b1_k0.2_mock16fix` (16 fixed self-mocks: the coverage validation of the estimator itself; 60992607-9).
+
+**Validation on 8 fixed self-mocks (node run `b1_k0.2_mockfix`, 2026-11-08), and an unexplained offset.** After 3 rounds (centre step < 0.4 sigma)
+the 8 estimates sat together at omega_m 0.151-0.155 (truth 0.1430), c_delta 1.12-1.21 (1.222): mean pulls +1.1 / -0.3 / +0.4 / -1.2 in units of the
+finite-difference-H sandwich sigma (0.009, 0.14, 0.050, 0.045), but a mock-to-mock scatter of only 0.17 / 0.34 / 0.27 / 0.74 of it. Diagnosis so far:
+* **The estimating equation at the truth** (one round centred exactly at the true p, `b1_k0.2_mockfix_attruth`): mean z / sd(g_sim) over the mocks
+  -0.84 / -0.55 / -0.28 / +0.28 (error of the mean 0.38-0.45, plus 0.18 from the 31-simulation mean): consistent with zero at <= 2 sigma per
+  component; mock-to-mock sd of z 1.07-1.28 (1 if data and simulations are identically distributed).
+* **The SIMULATIONS as data** (leave-one-out): the estimator scatter equals the sandwich sigma (omega_m 0.0106 vs 0.0103) with zero mean -- the
+  covariance is right. The MOCKS scatter 2.6x less and sit +0.0125 high in omega_m: in the eigenbasis of J they are displaced by +1.37 sd (scatter
+  0.64) along the second eigen-direction, ~4 sigma beyond the simulation mean's noise.
+* **Not the generation:** a mock and the simulation of the same seed at the same p are identical to 3e-11 (`MU_GENCHECK`).
+* **Not MAP convergence / history:** 280-iteration COLD MAPs of four mocks at the truth reproduce their warm-history scores (eigen-direction 2:
+  1.26 vs 1.30, 1.47 vs 1.50, 2.59 vs 2.74, 0.44 vs 0.56); warm vs cold-150 for simulations 1-3 agree within 0.2 whitened sd. (A cold 100-iteration
+  MAP can be badly unconverged -- seed 0 at the round-2 centre still moved 30-60 sd between 100 and 150 iterations -- so cold starts need a
+  convergence test; the warm-started ones in the runs were fine.)
+* **The simulations are skewed along that direction:** 5 of 31 (seeds 5, 8, 15, 20, 22) cluster at -1.6 to -2.1 sd, the rest at -0.9 to +1.8
+  (median +0.11, skew -0.6). If those five sit in a different MAP basin, the simulation MEAN is pulled and every data set looks offset. Being tested
+  (cold MAPs of seeds 5, 8, 15, 20 at the truth). The queued batch chains (first jobs 60992601 / 60992604 / 60992607) are HELD until this is settled.
+* **Result of that test: not a MAP basin.** 210-iteration cold MAPs of seeds 5, 8, 15, 20 at the truth reproduce their round scores along the
+  direction (-1.83 vs -1.80, -1.77 vs -1.73, -1.59 vs -1.60, -2.05 vs -1.98) and their U exactly. The skewed simulation distribution is real.
+  Standing reading: the 31-simulation mean is a poor estimate of E[g] along a skewed, low-variance direction of the score, and/or the 8 mocks
+  are a ~3.5-4 sigma joint fluctuation (Hotelling-type chi^2 ~20 on 4 dof with both means' errors). Both are tested by a larger, independent
+  simulation set and more mocks.
+**Resubmitted (2026-11-08 02:40; the held chains cancelled), three chains of four 2-h jobs, 63 simulations (seeds 0-62), cold MAPs floored at 250
+iterations (`MU_NITER_COLD_MIN`; a cold 100-iteration MAP can be unconverged):** `b1_k0.2_mock16fix_n63` (16 fixed mocks: the decisive
+validation; jobs 60997036-9), `b1_k0.2_aba31_n63` (31 Abacus boxes, theta + b1; 60997040-3), `b12_k0.2_aba31_n63` (theta + b1 + b2; 60997044-7).
+Read with `python investigations/cosmo3_muse_ens_report.py <run>`; for the mocks also compare the mean z at the final centre against the
+simulation-as-data scatter (as above). Accept MUSE for Abacus only if the 16 mocks' pulls have mean ~0 and sd ~1 in units of the sandwich sigma.
+
+### 9.99 (2026-11-08) The self-mock MUSE pull of 9.98: a fluctuation of the first 8 mocks, not the sampler (truth-started MAPs running)
+
+User: "establish on the self-mocks what the source of this pull is and if it belongs to the sampler ... Try a second set of truth-started MUSE runs
+for comparison, to see if the MAP is the issue". All at the TRUE centre, theta + b1 free, 31 simulations (seeds 0-30), fixed mocks; analysis
+`investigations/cosmo3_muse_mapsource.py` (-> results/cosmo3_muse_mapsource.json); `cosmo3_muse.py rune` gained `MU_START=truth` (latent
+optimisation started at the true phases; with 0 iterations = the score AT the true phases).
+
+* **Score at the TRUE phases (no MAP; 63 simulations, 16 mocks, `b1_k0.2_truthscore`):** the mocks' whitened mean score offset +0.38 / +0.44 / +0.60 /
+  +0.24 against an error of 0.28 (chi^2 9.6 / 4), sd 0.7-1.3; with the 31-simulation subset 0.17 / 0.44 / 0.45 / 0.00 (chi^2 4.4 / 4). Data and
+  likelihood are consistent: no mismatch exists before the MAP.
+* **The zero-started MAP with 16 mocks instead of 8** (8 new cold 250-iteration MAPs, mocks 1008-1015, `b1_k0.2_zeroext`): whitened mean score offset
+  0.11 / 0.45 / 0.43 / 0.42 (chi^2 6.0 / 4); MUSE estimates of the mocks in units of the simulations-as-data scatter (omega_m 0.0106, ln A_s 0.170,
+  h 0.057, c_delta 0.046): mean +0.40 / -0.07 / +0.02 / -0.37, sd 1.00 / 0.63 / 0.63 / 0.70. Split: mocks 1000-1007 +1.18 / -0.48 / +0.43 / -0.76
+  (sd 0.38-0.69), mocks 1008-1015 -0.37 / +0.34 / -0.39 / +0.01 (sd 0.48-0.81), each +-0.35. The 9.98 offset was the first eight mocks (a ~3.4 sigma
+  draw in omega_m, with an unusually small spread); all sixteen are consistent with zero (+0.40 +- 0.31 including the 31-simulation mean's noise).
+* Pending: truth-started MAPs of the same 31 simulations + 16 mocks (`b1_k0.2_truthmap`, 150 iterations): does the MAP depend on where it starts?
+  Then 16 more zero-start mocks (1016-1031, `b1_k0.2_zeroext2`) to bring the bias test to ~+-0.2 scatter units. Independently, the batch chain
+  `b1_k0.2_mock16fix_n63` (63 simulations, full MUSE iteration from a truth-free start).
+* **Truth-started MAPs (`b1_k0.2_truthmap`, all 31 simulations + 16 mocks, 150 iterations from the true phases): the MAP is not the issue.** Per field, the
+  MAP from the truth and the MAP from zero reach the same point: dU between -0.1 and 0.0 (median -0.01), whitened score difference rms 0.17 / 0.05 /
+  0.08 / 0.02 (the zero-started ones stop marginally short along the first direction, identically for data and simulations, so it cancels in MUSE).
+  MUSE estimates of the 16 mocks from truth-started MAPs: +0.36 / -0.02 / +0.02 / -0.46 scatter units (zero-started: +0.40 / -0.07 / +0.02 / -0.37),
+  sd 0.99 / 0.61 / 0.63 / 0.74.
+**Answer to the user's question: the pull does not belong to the sampler or the MAP.** The likelihood is consistent at the true phases, the MAP is unique
+(start-independent), and with 16 mocks the MUSE estimates are consistent with zero bias (largest |mean| 0.46 +- ~0.31 scatter units). The 9.98
+offset was the first eight mocks drawing ~3.4 sigma high in omega_m. Two genuine features remain worth knowing: (1) along the low-variance score
+directions the simulation distribution is skewed (5 of 31 in a cluster), so 31 simulations estimate <g_sim> less well than Gaussian counting
+suggests -- use >= 63 (the queued batch runs do); (2) the mocks' scatter is 0.6-0.75 of the simulations-as-data scatter in ln A_s, h, c_delta
+(16 mocks: the sd of an sd is ~0.18, so 0.6 is ~2 sigma low) -- watch it in the 63-simulation batch run before quoting MUSE widths as calibrated.
+* **32 mocks (16 more, 1016-1031, cold 250-iteration zero-start MAPs, `b1_k0.2_zeroext2`): the estimator is unbiased AND calibrated.** MUSE estimate
+  offsets in units of the simulations-as-data scatter (omega_m 0.0106, ln A_s 0.170, h 0.057, c_delta 0.046): mean -0.02 / +0.09 / -0.06 / -0.13
+  (error ~0.25), sd 1.21 / 0.96 / 0.86 / 1.01. The third set of 16 alone: -0.45 / +0.25 / -0.14 / +0.11, sd 1.06-1.27. The low scatter seen with 8 and 16
+  mocks was small-sample too. Self-mock validation of theta + b1 MUSE at the truth: PASSED (32 mocks, 31 simulations). Remaining before Abacus: the
+  full iteration from a truth-free start (batch `b1_k0.2_mock16fix_n63`) and 24 more simulations at the truth (`b1_k0.2_moresims`, running) to check
+  the 31-simulation mean.
+* **55 simulations (24 more, seeds 31-54, cold 200-iteration MAPs, `b1_k0.2_moresims`):** four of the new ones were UNCONVERGED (seeds 34, 35, 37, 49:
+  U 180-370 above the median, scores up to 7.7 sd off); continuing them 150 iterations dropped U by 100-270 (`b1_k0.2_moresims_fix`; 34 and 35 still
+  ~200 high). With them, 32 mocks against 55 simulations: offsets -0.07 / -0.05 / -0.11 / +0.17 (error 0.22), sd 1.10 / 1.09 / 1.02 / 0.47 -- theta
+  unbiased and calibrated with the larger set too; the c_delta scatter (0.098 vs 0.046) is inflated by the two still-slow simulations.
+  **Fix (in `rune`, applies to the queued batch jobs):** cold MAPs continue in blocks of 50 iterations until U drops by < `MU_UTOL` (0.5) per block,
+  up to `MU_NITER_MAX` (800). Before using any batch result, check for U outliers among the simulations (the n63 chains' round 0 ran with the
+  fixed 250-iteration floor; their later warm rounds keep converging them).
+
+**Summary 9.99.** The self-mock pull of 9.98 does not belong to the sampler: the likelihood is consistent at the true phases; the MAP is unique (truth-
+and zero-started agree to dU <= 0.1); with 32 mocks MUSE (theta + b1) is unbiased (|mean| <= 0.13 +- 0.25 sigma) and its widths are right (pull sd
+0.86-1.21). The things that DID matter: the first eight mocks were a ~3.4 sigma draw; cold MAPs can stall (fixed with the U-plateau test); the
+simulation score distribution is skewed along low-variance directions (use >= 63 simulations).
+
+### 9.100 (2026-11-08) One box, cached results: P(k) vs free-phase field HMC vs known-phase field vs MUSE (provisional)
+
+User: "Can we see this vs P(k) and HMC on a single box from cached data?" `investigations/plot_cosmo3_single_box_compare.py [BOX]` ->
+`figures/cosmo3_single_box_compare_ph3001.png`, `results/cosmo3_single_box_compare_ph3001.json`. Abacus ph3001, potential-width HEFT, 1x; pulls (mean - truth)/sd:
+
+| method | Omega_m | sigma_8 | h |
+|---|---|---|---|
+| P(k) only, 9.94 b1 recipe, raw | 0.328 +- 0.017 (+0.8) | 0.810 +- 0.008 (+0.3) | 0.654 +- 0.023 (-0.9) |
+| free-phase field HMC (cosmo3.py run), raw, 1220 trajectories after burn-in | 0.265 +- 0.010 (-5.1) | 0.819 +- 0.007 (+1.7) | 0.754 +- 0.020 (+4.0) |
+| known-phase field, calibrated (reference only) | 0.315 +- 0.007 (-0.0) | 0.810 +- 0.004 (+0.4) | 0.675 +- 0.010 (+0.1) |
+| MUSE theta + b1, round 2, LOO-calibrated (provisional) | 0.296 +- 0.022 (-0.9) | 0.839 +- 0.026 (+1.2) | 0.693 +- 0.020 (+1.0) |
+| MUSE theta + b1, round 2, raw (not plotted) | 0.266 (-3.7) | 1.083 (+14) | 0.848 (+9.4) |
+
+Reading. P(k) with the 9.94 recipe is the only real-data-like method that is clean on this box today. The free-phase HMC chain is 5 / 4 sigma off in
+Omega_m / h and its widths are not trustworthy (9.91: theta mixes very slowly with the phases free; the chain sits on the Omega_m-h ridge). MUSE on
+Abacus is NOT converged: at round 2 the ensemble centre still moves by the 2-sigma cap per round and this box's one-step estimate sits 18 sigma from
+the centre (the linear step is meaningless there), so its raw numbers are an artefact and the calibrated ones are only re-centred by the other boxes;
+it is shown to place the pipeline, not as a result. The self-mock validation (9.99) says MUSE is unbiased and calibrated once converged; the queued
+chain `b1_k0.2_aba31_n63` (two more jobs) is what will make the MUSE line real. The known-phase field line is the information ceiling (2.3x tighter in
+Omega_m than P(k)), not attainable with unknown phases.
+
+### 9.101 (2026-11-08) Finishing the Abacus MUSE chain (theta + b1) and the P(k) posterior as a prior on theta
+
+User: "continue muse work here, finishing this abacus chain. Also try using the P(k) posterior as a prior on the cosmology during MUSE sampling".
+Run `b1_k0.2_aba31_n63` (31 Abacus boxes, 63 simulations, theta + c_delta free, median centre), taken over from the batch chain on the node (jobs
+60997042-3 cancelled after round 3 was partly done; stale claims cleared).
+
+**The chain without a prior does not converge on Abacus.** Rounds 0-3 the centre moved by the 2-sigma cap every round (c_delta 1.25 -> 0.99) while the boxes'
+one-step estimates sat 13-18 sigma away; with a per-parameter cap (`MU_TRUST=2,2,2,8`: c_delta may move 8 sigma) round 3 took c_delta to 0.68. Round 4
+refreshed H by finite differences at that centre: its diagonal 1.2-2.5x J, but the MUSE width jumped ~5x (sigma omega_m 0.0043 -> 0.0207, ln A_s 0.040 ->
+0.287), the capped step reversed, and the no-prior estimates became unphysical (median omega_m 0.049, ln A_s 5.07, h 0.27, c_delta 0.33; round-5 centre
+would have been 0.115 / 3.70 / 0.556 / 0.325). The Abacus field is not drawn from the model; along the omega_m - h - A_s - b1 ridge the MUSE equation has no
+firm root within reach of a linear step.
+
+**P(k) posterior as a prior on theta** (`cosmo3_muse_pkprior.py RUN [ROUND] [INFLS]` offline from a round file, no new MAPs; online in `rune` with
+`MU_PK_PRIOR=results/cosmo3_gal_pkinfer_coverage_94_rd_b1.json MU_PK_INFL=k`): each box's 9.94 P(k)-only posterior (b1 recipe; mean = truth + shift_theta,
+cov_theta) enters as N(mu_b, k C_b), p_b = p - (H + P_c + P_b)^-1 (z_b + P_b (theta - mu_b)), Sigma_b = ((H^-1 J H^-T)^-1 + P_c + P_b)^-1. CAVEAT: P(k) is
+measured from the same galaxy field, so k = 1 double-counts its information. At round 4:
+
+| prior | raw pull mean (omega_m, lnA, h) / sd | MUSE sd | LOO-calibrated width | LOO pull mean / sd | median estimate (omega_m, lnA, h, c_delta) |
+|---|---|---|---|---|---|
+| none | -4.46 +7.24 -3.55 / 1.87 1.83 1.64 | 0.0207 0.287 0.109 | 0.039 0.53 0.18 | 0.0 / 1.05 | 0.049 5.07 0.27 0.33 |
+| P(k) x1 | -0.52 +0.70 +1.46 / 2.15 2.17 2.02 | 0.0050 0.073 0.029 | 0.011 0.16 0.070 | 0.0 / 1.02 | 0.138 3.11 0.70 0.90 |
+| P(k) x2 | -1.19 +1.64 +1.13 / 2.01 2.03 1.84 | 0.0069 0.099 0.039 | 0.014 0.19 0.081 | 0.0 / 1.03 | 0.132 3.25 0.71 0.86 |
+
+With the prior the estimates are physical (median theta within ~1 sigma of the truth, c_delta 0.90) and 3x less scattered, but at round 4 they are
+still one-step estimates from a bad centre, and the calibrated widths (0.011 in omega_m) are WIDER than P(k) alone (0.006-0.009, 9.94): at this point the
+field level adds nothing beyond the prior. Decision: make the prior part of the iteration -- round 5's centre reset to the prior-x1 median
+(0.1382, 3.1116, 0.7018, 0.9005) and the chain continued with `MU_PK_PRIOR`, `MU_PK_INFL=1` (the centre follows the prior-regularised estimates; the
+no-prior estimates are kept per box as `p_free_noprior`).
+**4D posterior record (user: "record the posterior in 4D along with b1").** `cosmo3_muse_pkprior.py` now also writes
+`results/cosmo3_muse_post4d_{RUN}_r{R}.{json,npz}`: per prior variant (none, P(k) x1, x2) and per box, the 4D (omega_m, ln A_s, h, c_delta) MUSE mean and
+covariance, the theta-calibrated version (leave-one-out shift + C_extra on the theta block; c_delta left uncalibrated, its truth being unknown for Abacus),
+and the derived (Omega_m, sigma_8, h, c_delta) mean / covariance by first-order propagation. npz keys `<variant>_{mean,cov,mean_cal,cov_cal}` (boxes x 4
+[x 4]). Round 4, ph3001, P(k) x1, calibrated: omega_m 0.1369 +- 0.0108, ln A_s 3.124 +- 0.153, h 0.633 +- 0.068, c_delta 0.911 +- 0.016;
+corr(c_delta, omega_m / ln A_s / h) +0.14 / -0.22 / +0.13. Recorded for every later round by the same call.
+**Round 5 (centre = the P(k)-x1-regularised median of round 4; the prior now inside the iteration): converged** -- next centre step 0.10 / 0.01 / 0.05 / -0.44
+sd. At this centre (H still from round 4):
+
+| prior | raw pull mean / sd (omega_m, lnA, h) | MUSE sd | LOO-calibrated width | LOO pull sd | ph3001 calibrated pulls | ph3001 4D calibrated mean (omega_m, lnA, h, c_delta) |
+|---|---|---|---|---|---|---|
+| none | +0.18 +2.65 -0.66 / 1.33 1.24 1.21 | 0.044 0.51 0.19 | 0.060 0.64 0.235 | 1.04-1.05 | +2.3 -2.5 +2.7 | 0.272 1.55 1.25 0.21 (unphysical) |
+| P(k) x1 | +0.48 +0.62 +1.47 / 2.36 2.40 2.20 | 0.0052 0.074 0.030 | 0.0135 0.180 0.080 | 1.02-1.03 | -0.35 +0.31 -0.38 | 0.1384 3.092 0.644 0.898 |
+| P(k) x2 | +0.22 +1.45 +1.24 / 2.26 2.33 2.07 | 0.0071 0.100 0.040 | 0.0178 0.229 0.097 | 1.03 | -0.10 0.00 -0.09 | 0.1413 3.037 0.665 0.849 |
+| (P(k) alone, 9.94 b1) | | | 0.0066 0.090 0.038 | 0.99-1.02 | | |
+
+Reading: the field-level MUSE score on Abacus carries little theta information on its own at this centre, and its box-to-box scatter is ~2.3x its
+statistical width (model error of the forward + HEFT against Abacus). Combined with the P(k) prior and calibrated, MUSE is unbiased and has honest coverage
+but is ~2x WIDER than P(k) alone -- the calibration's C_extra (from that over-dispersion) costs more than the field adds. Round 6 refreshes H by finite
+differences at the converged centre (the widths depend on it) before this is final.
+**Round 6 (fresh finite-difference H at the converged centre 0.1427 / 3.114 / 0.712 / c_delta 0.883; next step <= 0.37 sd): final for this chain.**
+H diag 1.2-2.3x J, asymmetry 1.6%.
+
+| prior | raw pull mean / sd (omega_m, lnA, h) | MUSE sd | LOO-calibrated width | LOO pull sd | ph3001 calibrated pulls |
+|---|---|---|---|---|---|
+| none | -0.55 +12.79 -1.74 / 1.19 1.08 0.92 | 0.0066 0.086 0.036 | 0.0080 0.095 0.037 | 0.90-1.04 | +1.65 -1.52 +2.04 |
+| P(k) x1 | -0.31 +1.46 +1.33 / 2.05 2.13 1.89 | 0.0039 0.055 0.023 | 0.0081 0.114 0.049 | 1.02-1.04 | -0.40 +0.34 -0.39 |
+| P(k) x2 | -0.87 +2.94 +1.14 / 1.83 1.93 1.66 | 0.0046 0.065 0.027 | 0.0085 0.120 0.048 | 1.01-1.04 | -0.14 0.00 -0.06 |
+| P(k) alone (9.94) | | | 0.0066 0.090 0.038 | 0.99-1.02 | |
+
+With the H measured where it is used, field-level MUSE alone has honest box-to-box scatter (raw pull sd 0.9-1.2) but a large COMMON offset: ln A_s
++12.8 sigma high with c_delta ~0.24 (prior mean 1.25) -- the amplitude-bias trade the Abacus field pushes the MUSE fixed point into. After the leave-one-out
+calibration (which removes the common offset), MUSE alone ~= P(k) alone in width (0.0080 vs 0.0066 in omega_m); adding the P(k) prior does not tighten it
+(the combined estimates are ~2x over-dispersed, which the calibration charges for). ph3001 in (Omega_m, sigma_8, h): MUSE calibrated 0.278 +- 0.027 / 0.823 +-
+0.029 / 0.751 +- 0.038 (-1.4 / +0.5 / +2.0), with the P(k) prior 0.329 +- 0.033 / 0.802 +- 0.009 / 0.654 +- 0.048 (+0.4 / -0.6 / -0.4); P(k) alone 0.328 +-
+0.017 / 0.810 +- 0.008 / 0.654 +- 0.023 (`figures/cosmo3_single_box_compare_ph3001.png`). 4D records: `results/cosmo3_muse_post4d_b1_k0.2_aba31_n63_r6.{json,npz}`.
+
+**Conclusion 9.101.** The P(k) prior is what makes the Abacus MUSE iteration converge (round 4 -> 5 -> 6: steps 2 sigma capped -> 0.4 -> <= 0.37 sd) and keeps
+the per-box estimates physical. With this forward model and theta + b1, field-level MUSE on Abacus is unbiased after calibration but brings no information
+beyond P(k): the model error between our forward + HEFT and Abacus (a common amplitude-bias offset plus box-dependent scatter) eats the gain that the
+self-mocks show is there (9.99). Improving that is a forward/tracer-model question (2x mesh, the other bias terms as calibrated templates), not a sampler one.
+
+### 9.102 (2026-11-08) Held-out boxes and the overnight job sequence
+
+User: "Submit a sequence of short jobs to continue this work over night, try other held-out boxes".
+
+**All five held-out boxes from cached results** (`plot_cosmo3_single_box_compare.py <box>`, montage `figures/cosmo3_single_box_compare_heldout.png`; MUSE =
+the round-6 4D records, leave-one-out calibrated). Pulls (Omega_m / sigma_8 / h):
+
+| box | P(k) only | free-phase HMC (raw) | MUSE calibrated | MUSE + P(k) prior calibrated |
+|---|---|---|---|---|
+| ph3001 | +0.8 / +0.3 / -0.9 | -5.1 / +1.7 / +4.0 | -1.4 / +0.5 / +2.0 | +0.4 / -0.6 / -0.4 |
+| ph3005 | -1.3 / +1.0 / +1.2 | -5.8 / +1.4 / +16.5 | -0.9 / -0.4 / +0.9 | -2.3 / +0.4 / +1.7 |
+| ph3013 | +1.1 / +1.3 / -1.2 | +4.6 / -1.2 / +2.2 | -0.3 / -0.8 / +0.5 | +0.9 / +0.1 / -0.9 |
+| ph3020 | +1.2 / +1.0 / -0.8 | -7.4 / -0.5 / +20.6 | +0.8 / +0.4 / -1.2 | +1.1 / -0.6 / -0.9 |
+| ph3031 | +0.5 / -1.4 / -0.9 | (not equilibrated) | +1.0 / +0.5 / -0.8 | +1.1 / -1.0 / -1.4 |
+
+MUSE (calibrated) is within ~1.4 sigma everywhere, but its Omega_m widths (0.027-0.041) are 1.5-2x the P(k) widths (0.015-0.028); with the P(k) prior sigma_8 matches
+P(k) (0.009-0.011) while Omega_m / h stay wider. The free-phase HMC chains are 4-20 sigma off (unconverged ridge, 9.91). Page: https://claude.ai/artifact/AYpotUNAmXRkeD8MLnjKs4
+
+**Two findings that set tonight's jobs.** (1) The full truth-free 16-mock MUSE iteration (`b1_k0.2_mock16fix_n63`, 63 simulations, 10 rounds) converged (steps <= 0.2 sd)
+with mocks 1000-1015 at omega_m +1.20 sigma (mean of 16, error ~0.25; sd 1.02), the same seeds that leaned high in the at-truth test (9.99) where mocks
+1016-1031 cancelled it; the quoted sigma also depends on the finite-difference H (12 seeds). (2) theta + b1 + b2 WITHOUT the P(k) prior diverged like theta + b1
+(centre ln A_s 3.67, every step capped); job 60997047 cancelled.
+
+**Queued overnight (2-h jobs, chained afterany):**
+* `mock32` (61021367-8, 61021370; after 60997039): continue `b1_k0.2_mock16fix_n63` with mocks 1000-1031, finite-difference H refreshed at round 10 with 24 seeds -- the
+  32-mock full-iteration validation and a less noisy H.
+* `b12pk` (61021371-2, 61021374, 61021385): new run `b12_k0.2_aba31_pk`, theta + b1 + b2 on the 31 Abacus boxes WITH the P(k) prior, started at the theta + b1 converged
+  centre (c_delta2 at its prior mean), H at rounds 0 and 3, warm starts from the theta + b1 run -- does b2 help once the iteration is anchored?
+* `b1fin` (61021386-7, begin 21:12): finish `b1_k0.2_aba31_n63` -- one more round and H refreshed with 24 seeds (round 9) for the final widths.
+`rune` now skips rounds that already finished (adding data sets on a restart no longer back-fills old rounds); the launcher takes `MU_HFD_M`.
+Morning read: `cosmo3_muse_ens_report.py <run>`, `cosmo3_muse_pkprior.py <run> <round> inf,1,2` (4D records), `plot_cosmo3_single_box_compare.py <box>`.
+
+### 9.103 (2026-11-09) Overnight results: the 32-mock MUSE validation passes; theta + b1 Abacus final; theta + b1 + b2 with the P(k) prior
+
+All 9 jobs ran (mock32 61021367-70, b12pk 61021371-74 + 61021385 queued, b1fin 61021386-7).
+
+* **Self-mock validation, full truth-free iteration, 32 mocks, 63 simulations, H from 24 seeds (`b1_k0.2_mock16fix_n63`, converged rounds 12-15, steps <= 0.1 sd):**
+  pulls mean +0.29 / -0.20 / +0.05 / +0.02 (error 0.18), sd 1.07 / 0.99 / 1.03 / 1.12 (omega_m / ln A_s / h / c_delta); mocks 1000-1015 +0.65 in omega_m, 1016-1031 -0.08.
+  MUSE theta + b1 is unbiased and its widths are calibrated, end to end from a truth-free start. Converged centre 0.1451 / 3.003 / 0.681 (truth 0.1430 / 3.037 / 0.674).
+* **theta + b1 on Abacus, final (`b1_k0.2_aba31_n63` round 13, H from 24 seeds at round 9, steps 0.00):** unchanged from round 6 -- calibrated width without the prior
+  0.0078 / 0.087 / 0.038 (P(k) alone 0.0066 / 0.090 / 0.038), with the P(k) prior x1 0.0078 / 0.108 / 0.046; LOO pull sd 0.86-1.04. 4D records `..._r13.{json,npz}`.
+* **theta + b1 + b2 on Abacus with the P(k) prior (`b12_k0.2_aba31_pk`, round 6, theta steps <= 0.02 sd):** b2 runs to the upper edge of its allowed range (prior mean + 6 sd =
+  1.078; the boxes' estimates want ~1.21 with the prior, ~0.61 without, against the prior N(0.478, 0.1)), so the chain's centre is clipped in b2. Calibrated (LOO) widths:
+
+| | calibrated width (omega_m, lnA, h) | LOO pull sd | raw pull mean |
+|---|---|---|---|
+| theta + b1 + b2, no prior | 0.0128 0.139 0.046 | 0.58 0.99 0.82 | -6.7 +8.5 -3.0 |
+| theta + b1 + b2, P(k) prior x1 | 0.0041 0.060 0.027 | 0.61 0.76 0.73 | -4.3 +2.7 -1.5 |
+| theta + b1, P(k) prior x1 | 0.0078 0.108 0.046 | 1.02-1.04 | |
+| P(k) alone (9.94) | 0.0066 0.090 0.038 | 0.99-1.02 | |
+
+  With b2 free and the P(k) prior, the calibrated widths are 1.4-1.6x TIGHTER than P(k) alone and the leave-one-out pulls are UNDER-dispersed (sd 0.6-0.8), so those widths
+  are conservative. Three caveats before taking it: the P(k) prior is from the same field (double counting -- its x2 version should be checked), b2 sits 7 prior sd off and
+  against the box edge (widen the edge or the b2 prior and rerun), and theta + b1 + b2 WITHOUT the prior is worse than P(k). ph3001 (P(k) x1, calibrated): omega_m 0.1458 +-
+  0.0035, ln A_s 3.021 +- 0.053, h 0.679 +- 0.023, b1 0.939, b2 1.229. 4D (5D) records `results/cosmo3_muse_post4d_b12_k0.2_aba31_pk_r6.{json,npz}`.
+
+### 9.104 (2026-11-09) 4D / 5D MUSE posteriors vs P(k) as corner plots; CORRECTION to 9.103; wider-b2 reruns queued
+
+User: "queue those reruns with the wider b2 prior and check P(k) prior inflation. Show me these results vs P(k) on the 4D and 5D posteriors as corner plot."
+
+**Corner plots** (`investigations/plot_cosmo3_muse_corner4d.py [BOX ...]` -> `figures/cosmo3_muse_corner{4d,5d}_ph{BOX}.png`, montages `..._heldout.png`): (Omega_m, sigma_8, h, c_delta
+[, c_delta2]) for P(k) only (theta panels only; `hyppm/plotting/corner.py` now skips a series' all-NaN columns), MUSE theta + b1 (no prior / P(k) x1) and theta + b1 + b2
+(no prior / P(k) x1), Gaussian draws from the recorded calibrated derived posteriors. Page: https://claude.ai/artifact/AYpotUNAmXRkeD8MLnjKs4
+
+**CORRECTION to 9.103.** "theta + b1 + b2 with the P(k) prior is 1.4-1.6x tighter than P(k)" compared calibrated widths in omega_m with P(k)'s calibrated width; in the derived
+parameters per box it is not: sd (Omega_m / sigma_8 / h), P(k) vs theta+b1+b2+P(k): ph3001 0.0169 / 0.0076 / 0.0234 vs 0.0161 / 0.0109 / 0.0226; ph3005 0.028 / 0.0088 / 0.053 vs
+0.020 / 0.011 / 0.033; ph3013 0.015 / 0.0079 / 0.021 vs 0.016 / 0.011 / 0.021; ph3020 0.026 / 0.0074 / 0.035 vs 0.023 / 0.011 / 0.028; ph3031 0.018 / 0.0079 / 0.025 vs 0.019 / 0.011 / 0.024.
+Equal in Omega_m and h, ~1.4x wider in sigma_8. No MUSE variant beats P(k) alone in (Omega_m, sigma_8, h) on these boxes. Calibrated pulls of theta+b1+b2+P(k) (Omega_m / sigma_8 / h):
+ph3001 +0.06 / +0.61 / +0.24, ph3005 -1.03 / +0.91 / +0.70, ph3013 +0.81 / +1.43 / -0.53, ph3020 +1.25 / +0.61 / -1.12, ph3031 +1.18 / 0.00 / -1.50; b1 ~0.90-0.94, b2 ~1.13-1.29.
+
+**Queued reruns** (`b12w_k0.2_aba31_pk1` 61040815/7/9 with the P(k) prior x1, `b12w_k0.2_aba31_pk2` 61040820/2/3 with x2): theta + b1 + b2, b2 prior widened 0.1 -> 0.3
+(`MU_BM_SD=5,0.2,0.3,0.1,0.5`; allowed range up to ~2.28), started at the b12pk centre with b2 = 1.2, finite-difference H at round 0. The launcher now re-applies `MU_BM_SD` after
+sourcing the environment (which otherwise resets OM_BM_SD); the first submission (61040788-93) lacked that and was cancelled, as were the converged b12pk jobs 61021374 / 61021385.
+
+### 9.105 (2026-11-09) Why MUSE "is no tighter than P(k)": the P(k) baseline knows the phases. Likelihood-definition tests in MUSE
+
+User: "experiment with the likelihood definition in MUSE context: Pyramid? How to coarse-grain? The MUSE should find a similar posterior width without P(k), as same
+info present, possible this is caused by likelihood?"
+
+**The P(k) information of the same self-mock model, honestly (`cosmo3_muse.py pkfisher`, `MU_RUN=pkfisher_truth`):** P0 / P2 bandpowers (width 2 k_f) of 64 simulations at the
+truth and at +-delta per free parameter with common random numbers (phases DRAWN, i.e. with sample variance), b1 free, the other coefficients held, Hartlap-corrected Fisher:
+
+| P(k) data | sigma omega_m | ln A_s | h | c_delta |
+|---|---|---|---|---|
+| P0+P2, k <= 0.15 | 0.0154 | 0.244 | 0.068 | 0.144 |
+| P0+P2, k <= 0.20 | 0.0129 | 0.186 | 0.065 | 0.094 |
+| P0+P2, k <= 0.25 | 0.0123 | 0.174 | 0.067 | 0.055 |
+| P0+P2, k <= 0.30 | 0.0124 | 0.168 | 0.066 | 0.046 |
+| P0 only, k <= 0.30 | 0.0134 | 0.243 | 0.076 | 0.191 |
+| (field-level MUSE, k <= 0.2, same mocks: 9.99 / 9.103) | 0.008-0.011 | 0.10-0.17 | 0.044-0.057 | 0.037-0.046 |
+
+**Field-level MUSE already beats honest P(k)** by 1.2-1.6x in omega_m / h and up to 1.8x in ln A_s on the self-mocks, at k <= 0.2 against P(k) to k <= 0.3 (P(k) saturates past
+k ~0.25 in a 500 Mpc/h box).
+
+**The 9.90-9.94 P(k) posterior is FIXED-PHASE:** its model is each box's component spectra evaluated on that box's OWN true phases (no sample variance; the covariance is only the
+train boxes' post-fit residual scatter). That is why it reads 0.0066 in omega_m on Abacus, half the honest 0.0124: it is an oracle that knows the initial conditions, not a
+P(k) analysis available to real data. Consequences: (1) "MUSE is no tighter than P(k)" (9.101-9.104) compared a phase-marginal method against a known-phase one; against
+honest P(k) the field level wins (Abacus MUSE theta + b1, no prior, calibrated: 0.0078 in omega_m vs 0.0124). (2) Using that P(k) posterior as a MUSE prior (9.101-9.104)
+injects knowledge of the true phases; it stabilised the Abacus iteration but is NOT usable for real data. A real-data P(k) prior must be the random-phase (sample-variance)
+posterior. (3) The 9.94 "simplest formulation" results stand as fixed-phase statements about the tracer model, not as a cosmology method.
+
+**Likelihood definitions in MUSE at the truth (self-mock model, theta + b1 free, 31 simulations, finite-difference H from 12 seeds per run; `cosmo3_muse.py rune` with
+`OM_LIK_KMASK` or `MU_LIK=pyr OM_LIK_GPYR=l`; table `cosmo3_muse_likcompare.py` -> results/cosmo3_muse_likcompare.json).** Width = the MUSE sandwich H^-1 J H^-T (+ the
+c_delta prior); it agrees with the simulations-as-data scatter of the one-step estimate to 3-5% in every converged case (the J-only width does NOT: it overstates sigma(omega_m)
+~2x -- always use the finite-difference H).
+
+| likelihood | sigma omega_m | ln A_s | h | c_delta | vs honest P(k) at the same reach |
+|---|---|---|---|---|---|
+| Fourier cut k <= 0.2 | 0.0068 | 0.095 | 0.042 | 0.040 | 1.9x / 2.0x / 1.5x tighter (P0+P2 k <= 0.2) |
+| Fourier cut k <= 0.3 | 0.0050 | 0.063 | 0.028 | 0.037 | 2.5x / 2.7x / 2.3x tighter (P0+P2 k <= 0.3) |
+| pyramid level 3 (32^3 real-space cells) | 0.0067 | 0.092 | 0.037 | 0.062 | ~= the k <= 0.2 cut (its effective resolution) |
+| pyramid level 2 (64^3) | 0.019 | 0.63 | 0.35 | 0.11 | INVALID: MAPs not converged (U still falling 300-450 per 33 its after 100 warm its) |
+
+Readings. (1) The likelihood definition is not what limits MUSE; its REACH in k is: k <= 0.2 -> 0.3 tightens every parameter by 1.35-1.5x, and the field level beats honest P(k)
+by ~2-2.7x at either reach. Real-space coarse-graining (pyramid) is equivalent to a Fourier cut at its resolution (level 3 ~ k 0.2) and offers nothing a sharp cut does not.
+(2) Finer likelihoods need fully converged MAPs; with warm starts from a coarser likelihood, 100 iterations are not enough at 64^3 -- the MAP-convergence test (U plateau)
+must be applied to warm starts too before going finer. (3) For Abacus the next step is k <= 0.3 (the forward model's validated reach is ~0.25-0.3 at 1x): on the self-mocks it
+is 1.4x tighter than k <= 0.2; on Abacus it will also carry more model error, which the leave-one-out calibration measures.
+**Fourier cut k <= 0.4** (warm from the k <= 0.3 MAPs, 100 its; MAP nearly converged: U drop 27 over the last 33 its vs 4 at k <= 0.3): sigma omega_m 0.0047, ln A_s 0.033,
+h 0.023, c_delta 0.027 (sims-as-data 0.0049 / 0.034 / 0.023 / 0.028). omega_m saturates (0.0068 -> 0.0050 -> 0.0047 for k 0.2 / 0.3 / 0.4); ln A_s keeps gaining (0.095 -> 0.063 ->
+0.033, the amplitude-bias degeneracy is broken by the small-scale nonlinear structure); h 0.042 -> 0.028 -> 0.023. On self-mocks; on Abacus the 1x forward's model error
+grows above k ~0.3, so k <= 0.3 is the natural next real-data step and 0.4 needs the 2x forward.
+
+### 9.106 (2026-11-09) Doeser multiscale anneal in the MUSE MAP step; P(k) alone vs field-level MUSE with unknown phases
+
+User: "add the Doeser mixture and test it on this node, specifically try as a method within the MUSE MAP step to anneal to proper phases faster. cancel the phase-matched jobs.
+Show me P(k)-alone vs MUSE with unknown phases." The phase-matched (fixed-phase P(k) prior) reruns b12w_* (61040815-23) were cancelled.
+
+**Our pyramid vs Doeser.** `OM_LIK_GPYR=l` (used by `MU_LIK=pyr`) is the exact likelihood of the level-l coarse-grained data alone (projector A^T (A A^T)^-1 A), not a product of
+levels. Doeser+24 eq. 12 is a weighted MIXTURE sum_l w_l chi^2_l (sum w = 1, sigma_l^2 = sigma^2 / 2^{3l}); averaged over pooling offsets it equals the full-resolution chi^2 with
+the k-taper sum_l w_l |W_l(k)|^2 <= 1 (MULTISCALE_RESULTS sec 3). In MUSE any fixed likelihood is unbiased (data and simulations share it, H recalibrates), so a mixture changes
+only the information and the MAP's behaviour.
+
+**Doeser anneal in the MAP (`cosmo3_muse.py`, `MU_DOESER_ITS=n`, `MU_DOESER_ROWS`, applied to cold starts; `MU_DOESER_WARM=1` for warm ones):** one L-BFGS stage of n iterations
+per Table-D1 row (coarsest-weighted first), each the target's own k weights times that row's taper, then the exact target likelihood. The score and U are always those of the
+target, so MUSE is unchanged except for where the MAP starts its last stage. Test: cold MAPs of simulations 0 and 1 at the truth, target the k <= 0.4 Fourier cut (where warm
+starts from k <= 0.3 had not quite converged, 9.105), plain 400 iterations vs 6 x 25 Doeser + 250 exact (`mapstudy`, `results/cosmo3_muse_mapstudy_k04_*`). U above the best
+reached and the score offset from it, whitened by the simulations' J:
+
+| total iterations | 150 | 200 | 250 | 300 | 400 |
+|---|---|---|---|---|---|
+| plain, seed 0: dU / max whitened dz | +129 / 2.7 | +37 / 0.44 | +11 / 0.18 | +5.1 / 0.33 | +2.4 / 0.54 |
+| Doeser, seed 0 | +70 / 4.7 | +13 / 0.57 | +3.5 / 0.30 | +1.2 / 0.03 | 0 / 0 |
+| plain, seed 1 | +103 / 0.41 | +29 / 0.36 | +11 / 0.27 | +5.2 / 0.82 | +1.9 / 0.68 |
+| Doeser, seed 1 | +75 / 3.9 | +14 / 2.3 | +2.5 / 0.44 | +0.8 / 0.48 | 0 / 0 |
+
+The anneal reaches a given U ~1.5x sooner once on the exact target and ends ~2 lower in U at the same total cost; the plain MAP at 400 iterations still differs in score by
+0.5-0.7 whitened sd (MUSE wants << 1), i.e. plain cold MAPs at k <= 0.4 need more than 400 iterations or the anneal. A modest, real gain for cold starts on fine likelihoods; warm
+starts (the MUSE rounds after the first) do not need it. Running: a full MUSE round at k <= 0.4 with Doeser-annealed cold MAPs (`lik_k04_doeser`, 6 x 20 + 200 exact, continued to
+a U plateau) to check the k <= 0.4 width of 9.105.
+
+**P(k) alone vs MUSE, both with unknown phases** (`plot_cosmo3_pk_vs_muse_forecast.py` -> `figures/cosmo3_pk_vs_muse_forecast.png`): self-mock model at the truth, theta + b1 free,
+P(k) = the 64-simulation P0+P2 Fisher (9.105), MUSE = the finite-difference sandwich covariance; Gaussians at the truth in (Omega_m, sigma_8, h, c_delta):
+
+| | sd Omega_m | sigma_8 | h | c_delta |
+|---|---|---|---|---|
+| P(k) alone, k <= 0.2 | 0.046 | 0.031 | 0.065 | 0.094 |
+| P(k) alone, k <= 0.3 | 0.047 | 0.018 | 0.066 | 0.046 |
+| MUSE field, k <= 0.2 | 0.031 | 0.020 | 0.042 | 0.040 |
+| MUSE field, k <= 0.3 | 0.022 | 0.019 | 0.028 | 0.037 |
+| MUSE field, k <= 0.4 | 0.019 | 0.014 | 0.023 | 0.027 |
+
+At equal reach the field level is ~2x tighter in Omega_m and h and better in b1; in sigma_8 P(k) to k 0.3 is close to the field to k 0.3 (0.018 vs 0.019).
+
+**The Doeser-annealed MUSE round at k <= 0.4 (`lik_k04_doeser`: cold MAPs, 6 x 20 Doeser + 200 exact, continued in blocks of 50 to a U plateau; FD jobs warm 30):**
+sandwich sd omega_m 0.0065, ln A_s 0.122, h 0.036, c_delta 0.038 (simulations-as-data 0.0067 / 0.126 / 0.037 / 0.040: self-consistent). The warm-chain k <= 0.4 round of
+9.105 (MAPs warm from k <= 0.3, 100 its, U still dropping 27 per 33 its) gave 0.0047 / 0.033 / 0.023 / 0.027, also self-consistent. Both are valid MUSE estimators (any fixed MAP
+procedure is unbiased) but they carry different information: the annealed, better-optimised MAPs (lower U) give a score whose response to theta is weaker relative to its
+scatter, worst in ln A_s (3.7x). Consequences: (1) the 9.105 k <= 0.4 widths are the efficiency of one particular MAP procedure, not a clean statement of the information to
+k = 0.4 (the k <= 0.2 / 0.3 rows used converged MAPs and stand); (2) the Doeser anneal speeds the OPTIMISATION (9.106 table above) but did not improve the MUSE estimator here;
+lower U is not a more informative score. Deciding test (not run, node time): continue the warm k <= 0.4 MAPs to the U plateau and remeasure J and H; if ln A_s moves to ~0.12 the
+converged answer is the annealed one and the earlier k <= 0.4 gain came from incomplete convergence.
+**Queued 2026-11-09 evening.** (1) k <= 0.4 convergence test `lik_k04_conv` (warm k <= 0.4 MAPs continued 300 its, fresh J and H at the truth): started on the node until 20:22,
+continued by job 61068127 (begin 20:35). (2) The honest real-data-like Abacus run at k <= 0.3: `b1_k0.3_aba31`, theta + b1, 31 boxes, 63 simulations, NO P(k) prior,
+truth-free start (Omega_m 0.27 on the fixed-sigma_8 slice, coefficients at the prior mean), warm starts from the k <= 0.2 Abacus MAPs, finite-difference H at rounds 0 and 3,
+median centre, trust 2 / 2 / 2 / 8 sd; jobs 61068128-31. Watch: whether it converges without the (oracle) prior that stabilised k <= 0.2, and the raw common offset vs k <= 0.2's
+(ln A_s +12.6 sigma) -- the calibration-dependence question.
+
+### 9.107 (2026-11-09 night) The finite-difference H is UNDER-RELAXED: every MUSE width so far is too small. Gradient-based H; TSC
+
+**The k <= 0.4 convergence test (9.106's deciding test) overturned the k <= 0.4 widths.** `lik_k04_conv` (warm k <= 0.4 MAPs +300 its, U down
+13-14, then fresh J and FD H at the truth): sandwich sd omega_m 0.0106, ln A_s 0.264, h 0.067, c_delta 0.081 (sims-as-data 0.0116 / 0.293 / 0.075 /
+0.090) vs 0.0047 / 0.033 / 0.023 / 0.027 with 100-its MAPs and 0.0065 / 0.122 / 0.036 / 0.038 annealed. The DIAGONAL of H barely moved (H/J ln A_s
+0.76-0.80 in all three, seed scatter 3-8 %); the widths are set by one near-degenerate whitened-H direction (smallest singular value 0.27 at
+k <= 0.3, 0.22 / 0.16 / 0.08 for the three k <= 0.4 rounds), and a bootstrap over the 12 FD seeds puts the converged round's sd(ln A_s) anywhere in
+0.135-0.47 (k <= 0.3: 0.053-0.080). Whitened H asymmetry 0.36-0.64. (Cold-annealed vs warm MAPs at the SAME iteration count land within 2 in U and
+0.06-0.35 J-sd in score: the MAP location is not the issue.)
+
+**The cause: the perturbed MAPs are not re-converged in 30 iterations.** `cosmo3_muse.py fdconv` (base + 4 perturbed simulations warm from the SAME
+converged base MAP, the same iterations, score at checkpoints, so the base's own continued convergence cancels; `cosmo3_muse_fdconv_report.py`):
+H_jj / J_jj at k <= 0.4 (seeds 0 / 1 agree):
+
+| iterations | 0 (frozen phases) | 10 | 30 (what MUSE used) | 50 | 120 | 180 | 350 |
+|---|---|---|---|---|---|---|---|
+| omega_m | 7.2 | 0.61 | 0.47 | 0.42 | 0.42 | 0.42 | 0.40 |
+| ln A_s | 28.8 | 1.22 | 0.75 | 0.60 | 0.54 | 0.53 | 0.51 |
+| h | 176 | 5.7 | 2.7 | 1.9 | 1.5 | 1.7 | 1.48 |
+| c_delta | 6.4 | 2.2 | 1.56 | 1.43 | 1.32 | 1.31 | 1.29 |
+
+The frozen-phase response is 7-180x the true one: the MUSE H is the small remainder of a large cancellation between the explicit theta response and
+the phases' re-optimisation, so a perturbed MAP that has relaxed 90 % still biases H up a lot. At 30 its the bias is +17 / +46 / +80 / +21 % (k <= 0.3
+seed 0: omega_m +6 %, ln A_s +30 %, h +60 %); H settles by ~120-180 its. An over-large H means too-SMALL widths: **every MUSE width in 9.98-9.106 used
+MU_FD_WARM_ITS 30 (or the same 30 warm its earlier) and is optimistic, by an amount set by the off-diagonals**, which two fdconv seeds cannot fix
+(`cosmo3_muse_fdconv_widths.py`: the k <= 0.4 sd(ln A_s) from those seeds' converged H is 0.11-0.31 depending on seeds and cut-off). A wrong H
+leaves the estimator consistent (it is only the Newton preconditioner) but makes the REPORTED covariance wrong. The 32-mock validation at k <= 0.2
+(9.103: pulls normalised by the reported sd have sd ~1) is the one independent check, and it passed -- so at k <= 0.2 the under-relaxation bias is
+small or compensated there; it grows with k_max (the k <= 0.3 / 0.4 seeds above). Not yet re-checked at k <= 0.2 with fdconv.
+
+**Gradient-based H (user: "experiment with non-finite difference gradients").** `cosmo3_muse.py himp`: implicit-function theorem at the converged
+MAP, all reverse mode (the forward's custom_vjp rules out JVPs): for each free i, v_i = A^-1 dg_i/ds by preconditioned CG on the latent Hessian, then
+H_i. = -VJP of the simulator with grad_x(g_i - v_i . dU/ds); the frozen-phase H (v = 0) alongside. The gather / scatter / short-range force have
+first-order hand VJPs only, so Hessian-vector products are central differences of exact gradients along one direction. Findings: (1) with CIC,
+eps = 1e-4 (relative to |s|) is in the kink regime (curvature along a random direction 0.026 vs 0.060 at eps 1e-3; CG hit negative curvature,
+residual x380); the forward is float64 and repeatable to 6e-11, so this is the CIC deposit's piecewise-linear gradient, not roundoff. eps 1e-3 to 3e-3
+is a plateau (1-2 %), symmetry 1e-4, nonlinearity from 1e-2. (2) At eps 3e-3 CG is stable but slow (relative residual 0.15 / 0.065 / 0.020 / 0.013
+at 30 / 75 / 200 / 300 its, ~5 s per iteration): 1.3 % residual gave the omega_m row the WRONG SIGN (-1.2e6 vs FD +6.0e5, frozen 8.3e6) -- the
+cancellation needs << 1 %. The CG rate is the same fact as the FD table: the latent system is stiff, 30 L-BFGS its do not solve it. On CIC the
+gradient-based H costs > 30 min per row; not yet usable.
+
+**TSC (user: "Can we use TSC or other deposit to alleviate?").** Already in the harness (`OM_WORDER_NB=3 OM_WORDER_PAINT=3`, 9.13: C^1, adjoint vs
+FD 1e-7 vs CIC 1e-3, the stiff local curvature from the CIC N-body, lambda_gn ~4x lower). Running: `lik_k03_tsc`, one MUSE round at the truth at
+k <= 0.3 under TSC (MAPs warm from the CIC ones, 200 its; FD 30 its as before), absolute checks pass (sigma_8 ratio 1.0055, evolved skew +23.9);
+~21 min per MAP (jobs 61075718, 61077340). Then fdconv and himp on the TSC MAPs: if TSC makes the latent system less stiff, both the FD and the CG
+converge faster. TSC N-body accuracy vs the exact force is NOT re-measured (9.13 item 3): self-mocks only until it is.
+
+**Running (2026-11-10 00:00): converged-FD rounds at the truth**, `lik_k04_fd150` / `lik_k03_fd150`: 24 FD seeds, MU_FD_WARM_ITS 150, base MAPs
+re-polished 20 its from the converged ones; jobs 61078465-68 + this node. These replace the k <= 0.2 / 0.3 / 0.4 width table of 9.106; the Abacus
+k <= 0.3 chain (`b1_k0.3_aba31`) also uses 30-its FD and will need its covariance redone the same way. Rule from here: **MU_FD_WARM_ITS >= 150 and
+check H against iterations (fdconv) before quoting a MUSE width.** The annealed k <= 0.3 round (`lik_k03_doeser`) is stopped at 17 / 32 MAPs (resumable).
+**k <= 0.3 seed 0 complete** (00:00): H_jj / J_jj at 30 -> 180 its: omega_m 0.73 -> 0.68, ln A_s 1.15 -> 0.89, h 1.69 -> 1.14, c_delta 1.04 -> 0.92;
+the largest whitened-H singular value 11.8 -> 3.3 (the "well-conditioned" k <= 0.3 H was largely the frozen-phase contamination). From this seed's H
+alone the sd go 0.0053 / 0.054 / 0.027 / 0.032 (30 its) -> 0.0086 / 0.098 / 0.031 / 0.027 (180 its); shifting the 12-seed H by it gives 0.011 / 0.22 /
+0.046 / 0.063. **WITHDRAWN pending lik_k03_fd150: 9.106's "field level ~2x tighter than P(k) at k <= 0.3" and `figures/cosmo3_pk_vs_muse_forecast.png`**
+(P(k) k <= 0.3: 0.0124 / 0.168 / 0.066 / 0.046 in omega_m / ln A_s / h / c_delta).
+**TSC fdconv, k <= 0.3 seed 0 (2026-11-10 01:00; `lik_k03_tsc/fdconv_t`, whitened by the CIC run's J):** H_jj / J_jj at 30 -> 180 its omega_m
+0.754 -> 0.725 (+4 %), ln A_s 1.13 -> 0.93 (+22 %), h 1.68 -> 1.28 (+31 %), c_delta 1.02 -> 0.93 (+10 %) (CIC same seed: +6 / +30 / +60 / +12 %);
+settled by ~50-80 its (CIC ~120-180); frozen-phase ratios the same (10 / 34 / 89 / 4.7). TSC halves the under-relaxation but costs ~6 s per
+iteration vs ~2.5 s for CIC at this size, so time to a converged H is about the same (80 x 6 s vs 150 x 2.5 s): TSC is not by itself the fix for the
+FD H; its converged H is within ~5-10 % of CIC's (a different model). The fix is the iteration count (>= 150 CIC / >= 80 TSC). Still open: whether TSC
+lets the gradient-based H (himp) CG converge usefully faster.
+
+### 9.108 (2026-11-10) Exact joint posterior instead of MUSE: HMC over (theta + b1, phases) in MAP-shifted coordinates, k <= 0.3 self-mock
+
+User (2026-11-10): "how can we sample an unbiased posterior directly ... prototype it on the k<=0.3 self-mock here. Forego the remaining
+MUSE-only work." Why not "MAP at fixed theta, then step theta": that samples the PROFILE likelihood max_s p(d, s | theta), missing the
+-1/2 log det A(theta) volume term of the marginal (Laplace) -- the Neyman-Scott bias MUSE corrects (measured on the nine data MAPs below:
+the profile U drops ~1300 over delta ln A_s = 0.1). The exact target is the joint posterior; the ridge is what makes it hard, and 9.107's
+fdconv table measured it: frozen-phase theta curvature is 7-180x the marginal one.
+
+**Method (`cosmo3_muse.py jmap / jcal / jhmc`, report `cosmo3_jhmc_report.py`).** Coordinates (y, r) with
+s = s0 + B (p - p0) + [G(theta)] r, unit-Jacobian shear (plus, optionally, a theta-only Jacobian for G), so the target is EXACT:
+* B = d s_hat / dp from central differences of converged DATA MAPs (150 its at p0 +- delta_j, nine MAPs): a deterministic function of
+  the data, not of the chain -- no Stein ramp (9.20 sec 2; 9.20's ban is on shears solved at the chain's own state). Map curvature
+  |s+ + s- - 2 s0| / |s+ - s-| = 0.13 / 0.13 / 0.25 / 0.21 (omega_m / ln A_s / h / c_delta): the MAP response is noticeably curved over 1 delta.
+* G(theta) (MU_J_G=1): the state-independent fluctuation rescaling G_k = (S_k(theta0) / S_k(theta))^a_k, a = 1 - 1/c_k, c = the
+  measured shell curvature; U += sum_k w_k a_k (ln S_k(theta) - ln S_k(theta0)) (9.20 fix A on top of the mean shift).
+* Masses MEASURED at the start state (`jcal`, runbook 1.3): phase mass = per-band Hessian Rayleigh quotients (gradient differences at
+  eps 3e-3, the CIC plateau): 1.3-1.9x the stored 1 + F at k 0.03-0.3 (e.g. 0.15-0.175: 14.6 vs 8.0; 0.275-0.3: 1.8 vs 1.0), equal above
+  0.35. Theta mass = each arm's own conditional Hessian at fixed r (central differences of the gradient).
+* Start: (theta_true, s_true) -- on a self-mock an EXACT joint-posterior draw. A Laplace-scale warm draw r ~ N(0, (1+F)^-1) is NOT
+  equilibrium (band temperature -4.7 .. -10 at k < 0.1, theta thrown out of the prior box on the first trajectory); for real data the start
+  must be a CR-type draw with the measured mass, then gated by the band temperature (9.20 gate B).
+
+**The ridge, measured (conditional / marginal precision, generalised eigenvalues against the converged-H MUSE covariance at k <= 0.3,
+one fdconv seed, +-30 %; 1 = ridge removed):**
+
+| coordinates | eigenvalues | worst conditional sd / marginal sd |
+|---|---|---|
+| plain whitened (s) | 5.5 / 38 / 58 / 272 | 0.06 |
+| MAP shift B | 2.3 / 8.8 / 17 / 27 | 0.19 |
+| MAP shift + G(theta) | 0.6 / 4.0 / 6.8 / 42 | 0.15 |
+
+The mean shift removes 10x of the worst curvature; the rescaling helps three directions, not the worst (stiffest eigenvector ~ omega_m + ln A_s
+together = the amplitude direction). What remains is not a k-diagonal rescaling (9.20's caveat: growth / RSD / nonlinear response).
+
+**First chains (stored 1 + F mass, identity theta mass in MUSE-sd units, L 16, ~90 trajectories each):** acceptance 0.41-0.84, band
+temperatures 1.00 +- 0.02 at k >= 0.1 in every arm, the -3 sigma offset starts (Omega_m 0.258) back near 0.30 within ~10 trajectories in both
+arms -- but NOT mixed: chains sit at Omega_m 0.29-0.325 and drift slowly along Omega_m-h; within-chain sd 0.004-0.007 vs a between-chain spread
+~0.015. The step size (~0.02) is set by the phase modes in both arms and 16 steps move theta ~0.3 marginal sd per trajectory, so that
+comparison tested trajectory length, not the ridge. Running (11:40): the three coordinate systems with measured masses, L 24 (four chains,
+truth starts, ~170 trajectories each before the node ends).
+**Chains with measured masses (L 24, truth starts, ~100 trajectories, 12:35):** step size and Omega_m range visited -- plain eps 0.012, Omega_m
+0.313-0.320 (sd 0.0022: stuck on the ridge where it started); MAP shift eps 0.020, 0.297-0.316 (sd 0.0043); shift + G two chains eps 0.017 /
+0.020, 0.303-0.325 / 0.294-0.315 (sd 0.0071 / 0.0050). Band temperatures 0.95-1.15 at k < 0.1, 1.00 +- 0.01 above, every arm. The shifted
+arms move theta 2-3x further per trajectory and all of them (plus the earlier shift chain) drift to Omega_m ~0.30-0.31 (truth 0.3152); whether
+that is the marginal posterior's centre cannot be told from 100 trajectories: tau estimates (4-10 trajectories) are lower bounds while the
+within-chain sd still grows. Throughput ~10-30 effective samples per hour per GPU (50 s per trajectory). G(theta) is not clearly better than
+the shift alone. **Status: exact sampler working and in equilibrium by the temperature gate; the ridge reduced (10x in the worst curvature),
+not removed; a converged posterior needs ~hundreds of trajectories per chain -- queued as resumable batch chains (`slurm/cosmo3_jhmc_1node.sbatch`,
+tags n_plain / n_shift / n_shiftg1 / n_shiftg2, fresh truth starts).** Remaining bottlenecks, in order: (1) the phase-mode step size (eps ~0.02
+with the measured shell mass; the k < 0.1 curvature is 1250x the prior, so the leapfrog is limited there); (2) the residual amplitude-direction
+ridge (conditional / marginal precision 27-42). Real data additionally need a CR-type start that passes the temperature gate (a Laplace
+draw does not) and theta0 = the MUSE estimate for B.
+**Queued (2026-11-10 13:05):** jobs 61105805-08 (chained, 2 h each, `slurm/cosmo3_jhmc_1node.sbatch`): chains n_plain / n_shift / n_shiftg1 /
+n_shiftg2 from fresh truth starts, resumable (state_<tag>.npz every 10 trajectories; resume recomputes U and the gradient of the resumed
+state -- a first version kept the start state's energy, caught by a two-part test: dH +2300 on every trajectory). Read with
+`python cosmo3_jhmc_report.py n_plain n_shift n_shiftg1 n_shiftg2 --burn 30`; judge on between-chain agreement of the three shifted
+chains (R-hat), the temperature gate, and the marginal vs the MUSE Gaussian -- not on tau from one chain.
+
+### 9.109 (2026-11-10) What limits the joint HMC's step: split (Gaussian-exact) integrator, (k, mu) mass, TSC, local mass
+
+User: "Build the multiple-time-step integrator and updated low-k mass on this node and test here", then "build the local mass and test it".
+All on the 9.108 k <= 0.3 self-mock at the truth state, 12 leapfrog steps per trajectory, fixed eps (no adaptation), `cosmo3_muse.py jhmc /
+jcal / jstiff` (new switches MU_J_INT=split, MU_J_CAL2, MU_J_FREEZE, MU_J_LOCAL).
+
+* **(k, mu) mass** (`jcal MU_J_CALMU=4` -> cal2.json): the redshift-space curvature rises with mu at k 0.05-0.1 (Kaiser: 164 -> 224 at
+  0.05-0.075, 79 -> 101 at 0.075-0.1) and falls with mu above 0.15 (FoG damping: 10.2 -> 8.5 at 0.175-0.2, 4.1 -> 3.3 at 0.225-0.25), <= 30 %.
+  A refinement, used from here (MU_J_CAL2=1); not the step limit.
+* **Split integrator** (MU_J_INT=split): H = [1/2 |r|^2 + K] solved exactly (per-mode rotation at omega = M^-1/2) + [U - 1/2 |r|^2] by kicks, so
+  the ~1.7e7 prior-only modes carry no integration error (motivation: leapfrog sd(dH) ~ sqrt(d / 32) eps^2 = 0.65 / 2.6 / 10 at eps 0.03 / 0.06 / 0.12
+  for d = 1.7e7, against the measured ~1 / 4-9 / 6-27). Exact (symplectic, reversible). dH at eps 0.03 / 0.06 / 0.12 / 0.24 with theta moving
+  (shift arm): +0.0..+1.7 / +4..+9 / +6..+27 / +120..+200 -- no better than leapfrog (+0.1..+1.6 at 0.03). With theta FROZEN at 0.06: leapfrog
+  +4.0..+13.5, split +0.3 / +2.5 / +0.8 / +9.4 / **+249**: the typical trajectory improves ~3x (the prior-mode part of the error is real) but a heavy
+  tail of rare large errors remains, and theta's coupling adds error on top.
+* **TSC instead of CIC** (theta frozen, leapfrog): eps 0.03 -0.5..+2.7, 0.06 +3.7..+10.3 (CIC +4.0..+13.5), 0.12 +85..+150 -- the CIC kinks are
+  NOT the limit here (unlike the periodic 192^3 boxes of 9.12-9.13).
+* **Stiff direction** (`jstiff`, power iteration on M^-1 A by gradient differences at a fixed absolute step 0.3): lambda_max = 52 with the (k, mu)
+  mass -> linear leapfrog bound eps < 0.28, far above where dH blows up (~0.06). Top direction localized (participation ratio 8.7e-5, ~1460 cells),
+  power at k 0.2-0.3 / 0.3-0.4 / 0.4-0.6 = 0.33 / 0.36 / 0.23 (9.12's band-edge direction, but 50x softer than the periodic 192^3 box).
+* **Local mass M = B K B** (B = sqrt(1 + w) normalised to mean(B^2) = 1, w = an 8-probe Hutchinson estimate of the per-cell likelihood curvature in
+  k 0.2-0.6, smoothed 2 cells): **worse** -- lambda_max 52 -> 1116 (bound 0.06). w does not locate the stiff direction (its top 0.1 % cells hold
+  0.1 % of the direction's weight; w max 1212 / p99.99 190 is probe noise) and B (0.62-21.6) over-weights noise cells while lightening the rest.
+  Rejected (`local_rejected.npz`); not needed while lambda_max (52) is far from binding.
+
+**Reading.** The step is limited by (a) the accumulated error of the many near-free modes (removed by the split integrator for typical
+trajectories), (b) a heavy tail of rare nonlinear events (dH ~250 at eps 0.06), and (c) the theta-phase coupling when theta moves -- not by a
+linear stiff direction, the deposit's kinks, or the mass. Running: split-integrator chain vs leapfrog chains, same arm, adaptive eps (efficiency
+per gradient, the measure that matters).
+**Efficiency, adaptive eps, theta moving (17:17):** split integrator chain h_split adapts to eps 0.010 (acceptance 0.75, median |dH| 0.31) vs
+leapfrog h_shift / h_shiftg1 / h_shiftg2 0.019 / 0.018 / 0.012 -- the split integrator HALVES the usable step once theta moves (the dual
+averaging answers to its heavy tail): not adopted; leapfrog + (k, mu) mass stays. **Pooled shifted chains (11 chains, 1480 post-burn
+samples, 60-210 each):** mean Omega_m 0.3057 / sigma_8 0.8090 / h 0.6887 / c_delta 1.2194; between-chain sd of the means 0.0092 / 0.0038 /
+0.0108 / 0.0101; **R-hat 1.51 / 1.44 / 1.53 / 1.84 -- NOT converged**; pulls of the pooled mean from the truth in units of sqrt(W + B):
+-0.78 / +0.21 / +1.06 / -0.23 (no sign of bias, but the width is not yet measured). The chains need ~10x more trajectories; the per-trajectory
+cost (24 gradients) is the lever, not the integrator.
+
+### 9.110 (2026-11-10) The joint-HMC energy errors identified: two causes, both fixed
+
+User: "Investigate these energy errors, this cause should be identified and understood. Should we use TSC anyway?" Tools: `jhmc MU_J_TRACE=1`
+(per-step synchronous energy budget prior / likelihood / kinetic, the gradient's second difference along the path, localisation of the worst
+step) and `jstiff MU_J_GCHECK=1` (directional FD of U vs g.v at h 1e-3..3, four direction families). k <= 0.3 self-mock, truth state.
+
+**1. A steady drift, not jumps.** Leapfrog, theta frozen, eps 0.06: H(l) - H0 grows ~monotonically over the 12 steps (e.g. 0, -0.56, 0.2, 2.7,
+4.1, 5.1, 6.2, 7.8, 8.8, 10.3, 12.2, 13.6); the gradient's second difference is flat (~70 per step, |g| ~4200; no spikes). It persists with the
+FoG width switched off (+6 / +14 / +5) and with TSC: it is the integration error of the ~1.7e7 near-unit-frequency phase modes (the trajectory,
+T = 0.72, is shorter than their half period, so each mode's error is still growing; mean ~ d eps^4 / 32 = 6.9 at eps 0.06, matching).
+**Fix: the split (Gaussian-exact) integrator of 9.109** (prior quadratic + kinetic solved exactly per mode).
+
+**2. A gradient inconsistency from the potential-width FoG's hard threshold.** sigma_i = alpha sqrt((D_i - D0)_+ / 3) with min(., cap) has a
+square-root cusp (infinite slope) at D0. Gradient check along the data band (k <= 0.3): FD 0.7-1.7 % BELOW g.v at every h down to 1e-3 (concave
+cusp crossings; white / k > 0.4 / velocity directions agree to 1e-6-1e-3). With OM_VIR_ALPHA = 0: 3e-5 at h 1e-3, converging. It also produced the
+split integrator's rare huge errors (+249 at eps 0.06). **Fix: `OM_VIR_SMOOTH=1.5`** in `omega_hmc_open.py` = the lightcone port's smooth
+threshold sigma = alpha sqrt(w softplus((D - D0) / w) / 3), w 1.5, and a smooth cap sigma / (1 + (sigma / cap)^4)^1/4 (below threshold
+negligible: 0.015 Mpc/h at D - D0 = -10). Gradient check with it: 2-4e-4 at h 1e-3-0.1 (the CIC kinks' level).
+
+**Result, eps 0.06, theta moving (shift arm), split integrator:**
+
+| configuration | dH over 5-6 trajectories |
+|---|---|
+| leapfrog + hard FoG (the 9.108 production chains) | +4 .. +13.5 |
+| split + hard FoG (theta frozen) | +0.3 / +2.5 / +249 / +0.8 / +9.4 |
+| split + no FoG | -0.2 / +1.2 / +0.8 / -0.7 / +0.5 |
+| **split + smooth FoG** | **+0.44 / -0.56 / +0.61 / +0.28 / +1.38 / -0.20** |
+
+i.e. ~3x the production leapfrog step at |dH| ~ 1 (eps 0.12 still fails on 2 of 5: +47 / +45). **TSC: not adopted** -- 2.7x the cost per
+gradient (66 vs 25 s per 12-gradient trajectory), no lower dH (theta frozen, eps 0.06: +3.7..+10.3 vs CIC +4.0..+13.5; 0.12: +85..+150), and
+its N-body accuracy vs the exact force is unmeasured; the CIC kinks are not this geometry's limit. **Local mass: rejected (9.109).**
+
+**Running (18:20):** chains s_shift1-3 (MAP shift) + s_plain, split integrator + smooth FoG + (k, mu) mass, eps adapted from 0.06, L 24, on
+this node to ~20:35, continued (resumed) by jobs 61125891-94 from 20:40 with the step pinned at 0.06 (MU_J_EPS_PIN; first 60 trajectories: s_shift1 / 3 adapted to 0.055 / 0.061 at acceptance 0.70 / 0.80, s_shift2 and s_plain overshot to 0.09 at 0.42 / 0.35; Omega_m moves 1.5-3x further per trajectory than the leapfrog + hard-FoG chains, the plain control still barely moves: the ridge needs the shift). The 9.108 chains (n_*, h_*, m_*: leapfrog + hard FoG) are a different
+model and are not pooled with these; the pending n_* jobs were cancelled. Note: the HEFT potential-FoG calibration (9.76 / 9.84: D0 60,
+alpha 0.6) was done with the hard threshold; w = 1.5 changes the model by a smoothing of the threshold only.
+
+### 9.111 (2026-11-10) The smooth FoG threshold in the periodic harness: ported to both kick paths and tested
+
+User: "port the softplus FoG to the harness and test it". `omega_hmc_open.py`: one helper `_vir_sigma(depth)` now serves BOTH paths that
+use a potential-depth LOS width -- `vir_kick` (OM_FOG_KERNEL=virial, depth = smoothed-minus-raw PM potential minus OM_VIR_D0) and `pgd_kick`
+(OM_PGD=1, depth = PGD's band potential at the displaced position) -- so hard and smooth cannot drift apart. `OM_VIR_SMOOTH` = w > 0:
+sigma = alpha sqrt(w softplus(depth / w) / 3), cap smooth (sigma0 / (1 + (sigma0 / cap)^4)^1/4); 0 (default, byte-identical) = the hard
+(depth)_+ and min(., cap). Test `investigations/test_vir_smooth.py` (field / compare) -> `results/vir_smooth_compare_{vir,pgd}_hard_vs_*.json`;
+seed-1000 self-mock phases at the truth, same everything else.
+
+| | vir path (the harness default) | PGD path |
+|---|---|---|
+| real-space rms difference / sd | 1.46e-2 | 1.43e-2 |
+| P0 smooth / hard | 1.0000 (k 0.02) -> 1.0010 (0.09) -> 1.0030 (k >= 0.22) | <= 1.0007 |
+| P2 smooth / hard (away from its zero crossing at k ~0.15-0.2) | 0.996-1.005 | 0.998-1.002 |
+| cross-correlation r | >= 0.99998 | >= 0.999996 |
+| gradient check along k <= 0.3, FD vs g.v at h 1e-3 / 1e-2 / 0.1 | hard 1.2e-2 / 1.2e-2 / 8e-3 -> smooth 1.9e-4 / 3.9e-4 / 2.1e-4 | hard 2.3e-3 / 5.0e-3 / 5.1e-3 -> smooth 4.2e-4 / 3.5e-4 / 8.6e-4 |
+
+The model change is small: +0.3 % in P0 at k >= 0.2 on the vir path, mostly the smooth cap (slightly below min(sigma, cap) for the most dispersed
+particles: less damping), i.e. ~0.03 sigma of the amplitude in this box; P2's large ratios near k 0.15-0.2 are ratios of near-zero numbers.
+The gradient becomes consistent to the CIC-kink level (a few e-4) on both paths. Not re-done: the HEFT potential-FoG calibration (9.76 / 9.84,
+D0 60 / alpha 0.6, hard threshold) -- at +0.3 % in P0 a refit would move alpha by much less than its sampled width, but any new P(k)-level
+calibration should be run with OM_VIR_SMOOTH set. **Recommendation: OM_VIR_SMOOTH=1.5 for every gradient-based sampler on this harness
+(HMC energy conservation, 9.110); the default stays 0 so existing runs and calibrations reproduce.**
+
+### 9.112 (2026-11-10) Verification of the 9.110 fix: reversibility and the HMC energy identity
+
+User: "How can we verify that it was fixed" -> run checks 1 and 2 on all 4 GPUs. Configuration: shift arm, split integrator, OM_VIR_SMOOTH 1.5,
+(k, mu) mass, L 12, the self-mock's exact truth draw as the start, FIXED eps (no adaptation). Tools: `jhmc MU_J_REVTEST=1`,
+`cosmo3_jhmc_identity.py` -> `results/cosmo3_jhmc_identity.json`.
+
+**Check 2, reversibility (eps 0.06, two repeats): PASS at roundoff.** 12 steps forward, momenta flipped, 12 back: return error / distance
+travelled 1.4e-14 (phases), 1.3-2.2e-14 (theta), 1.9-2.0e-14 (momenta), max |r2 - r0| 8e-14; the forward dH (+0.584 / +0.529) is undone to
+|H2 - H0| = 1.2e-7 on H ~8.4e6 (1.4e-14 relative). The map is exactly reversible and the gradient deterministic.
+
+**Check 1, E[exp(-dH)] = 1 (block-bootstrap errors; 90-110 trajectories each):**
+
+| eps | <exp(-dH)> | sd(dH) | mean dH vs sd^2/2 (Gaussian-dH consistency) | acceptance |
+|---|---|---|---|---|
+| 0.030 | 1.001 +- 0.014 | 0.19 | 0.017 vs 0.018 | 0.93 |
+| 0.061 (seed a) | 0.918 +- 0.067 | 0.68 | 0.30 vs 0.23 | 0.66 |
+| 0.061 (seed b) | 1.032 +- 0.054 | 0.56 | 0.12 vs 0.16 | 0.81 |
+| 0.091 | 0.729 +- 0.076 | 1.11 | 0.89 vs 0.62 | 0.51 |
+
+PASS at eps 0.03 and 0.06 (the two 0.06 seeds combined ~0.98 +- 0.04). At 0.09 it reads 3.6 bootstrap-sigma low, but at sd(dH) 1.1 the weights
+exp(-dH) are heavy-tailed (their variance e^{sd^2} - 1 ~ 2.4 gives a true error ~0.15-0.2 with the chain's correlation, which the block
+bootstrap underestimates) and mean dH exceeds sd^2/2 -- marginal / inconclusive, not used. sd(dH)/eps^2 = 212 / 151-185 / 134 falls with eps
+(sd ~ eps^1.6 rather than eps^2): part of the error is first order, consistent with the remaining CIC kinks (gradient check level 2-4e-4).
+**Verdict: the fix is verified at the working step (eps <= 0.06): exactly reversible, energy identity satisfied. The batch chains are pinned
+at eps 0.06 (MU_J_EPS_PIN).** Still to do for a verified POSTERIOR: chain convergence (R-hat of the shifted chains), agreement with the
+converged-H MUSE estimate, and coverage over several self-mocks.
+
+### 9.113 (2026-11-10/11) The joint-HMC posterior on the k <= 0.3 self-mock (first pooled estimate, not yet converged)
+
+User: "resume the chains and posterior estimation here, use full time." Configuration 9.110-9.112 (MAP shift, split integrator,
+OM_VIR_SMOOTH 1.5, (k, mu) mass, eps 0.06, L 24), each chain from the self-mock's truth state. Chains s_shift1-3 + s_plain (batch 61125891,
+continued by 61125893/94 when they start) and s_shift4-7 (interactive node, from 22:15). Launcher `slurm/cosmo3_jhmc_here.sh`; pooling
+`investigations/cosmo3_jhmc_posterior.py` (split-R-hat, Geyer ESS, pulls; MUSE = converged-H sandwich from ONE fdconv seed, +-30 %;
+P(k) = 64-sim P0+P2 Fisher at k <= 0.3) -> `results/cosmo3_jhmc_posterior_k03.json`, `figures/cosmo3_jhmc_posterior_k03.png`.
+
+**00:22, 7 chains x 130-180 trajectories after 20 burn (1060 samples):**
+
+| | Omega_m | sigma_8 | h | c_delta | omega_m | ln A_s |
+|---|---|---|---|---|---|---|
+| pooled mean | 0.2959 | 0.8110 | 0.7236 | 1.2063 | 0.1547 | 2.896 |
+| truth | 0.3152 | 0.8079 | 0.6736 | 1.2222 | 0.1430 | 3.037 |
+| pooled sd | 0.0152 | 0.0083 | 0.0231 | 0.0171 | 0.0062 | 0.075 |
+| MUSE forecast sd | 0.0194 | 0.0125 | 0.0309 | 0.0267 | 0.0086 | 0.098 |
+| P(k)-alone forecast sd | 0.0465 | 0.0176 | 0.0659 | 0.0459 | 0.0124 | 0.168 |
+| (mean - truth) / MUSE sd | -0.99 | +0.25 | +1.62 | -0.60 | +1.36 | -1.43 |
+| split-R-hat | 1.60 | 1.31 | 1.56 | 1.39 | 1.72 | 1.63 |
+| ESS | 10 | 10 | 20 | 8 | 11 | 12 |
+
+Every chain left the truth start for the SAME region (chain means h 0.705-0.735, omega_m 0.148-0.160, Omega_m 0.280-0.310), along the
+Omega_m-h / omega_m-A_s degeneracy -- the four chains started 2 h later reached it within ~60 trajectories. Read as: this data set's posterior
+sits ~1-1.6 MUSE sigma from the truth along one degenerate direction (one realisation; plausible), not yet a bias claim. The pooled sd has grown
+from ~50 % to 65-80 % of the MUSE forecast and is still rising (R-hat 1.3-1.7): widths are lower bounds. Health: acceptance 0.55-0.73 at eps 0.06,
+band temperatures 1.00 +- 0.01 for k >= 0.1. Cost: ~30 trajectories (~30 GPU-min) per independent sample. Still to do for a verified posterior:
+R-hat < 1.05 (~10x more trajectories), a converged-H MUSE estimate ON THIS DATA (not a forecast at the truth) as the cross-check, and coverage over
+several self-mocks (the truth's rank in the posterior is uniform only across realisations, not testable on one).
+**02:25 update (7 chains x 220-280 trajectories, 1780 samples):** pooled Omega_m 0.291 +- 0.018, sigma_8 0.810 +- 0.008, h 0.737 +- 0.036, c_delta
+1.206 +- 0.018, omega_m 0.1575 +- 0.0084, ln A_s 2.86 +- 0.10; R-hat sigma_8 / c_delta 1.19 / 1.20 (settling, both near the truth), h / omega_m / ln A_s
+1.80 / 1.86 / 1.82. **A long, flat ridge in (omega_m, h, A_s):** s_shift4's h by quarter 0.711 / 0.752 / 0.815 / 0.837 (omega_m 0.153 -> 0.179),
+s_shift3 0.717 -> 0.779, the others fluctuate in 0.70-0.76. Along the walk U stays flat (8.41742e6 -> 8.41684e6), acceptance 0.61-0.81, mean dH
+0.10-0.27, band temperatures 1.00 at k >= 0.1: the sampler is healthy and the states at h 0.84 have the same density as at 0.71 -- a genuine
+weakly-constrained direction, NOT a drift artefact. Consequences: (1) the posterior in h / omega_m / A_s is broader than the one-seed MUSE forecast
+(sd_h 0.031) and closer to P(k)-alone's (0.066) -- consistent with 9.107's finding that MUSE widths were narrow; (2) **the prior box edge h 0.8599
+(omega_m 0.2349, ln A_s 1.5-4.5) will truncate this ridge: the h / omega_m / A_s marginals depend on the box -- widen it or state it.** sigma_8 and
+c_delta are well constrained (sd 0.008 / 0.018, 66 % of the MUSE forecast). Continuations: set a (s_shift1-3 + s_plain) jobs 61125893 (running),
+61125894, 61141990; set b (s_shift4-7, `JHMC_SET=b`) jobs 61141985-89 from 02:50.
+
+### 9.114 (2026-11-11) MUSE and P(k) MEASURED from the same data as the joint HMC (not forecasts)
+
+User: "Do we have any non-forecast, actually measured from data MUSE marginals? And P(k) posteriors?" MUSE: yes -- every one-round run
+(lik_k02/03/04, 9.105) included the self-mock (seed 1000) as data and recorded a one-step estimate, but with the 30-its (biased) H; recomputed here
+with the converged H (score offset recovered exactly from the record; recorded sigma reproduced to 0). P(k): none existed; built now (`cosmo3_muse.py
+pkdata` = the data's P0 / P2 with the pkfisher estimator; Gaussian likelihood, 64-sim covariance + FD derivatives, one Gauss-Newton step from the
+truth). `investigations/cosmo3_data_estimates.py` -> `results/cosmo3_data_estimates.json`; figure `plot_cosmo3_jhmc_vs_measured.py` ->
+`figures/cosmo3_jhmc_vs_measured_k03.png`. Mean +- sd (pull from truth):
+
+| estimate | Omega_m | sigma_8 | h | c_delta |
+|---|---|---|---|---|
+| MUSE k <= 0.3, recorded H | 0.331 +- 0.024 (+0.7) | 0.850 +- 0.019 (+2.3) | 0.675 +- 0.028 (+0.1) | 1.139 +- 0.037 (-2.2) |
+| MUSE k <= 0.3, converged H (FD seeds per column 13/1/1/1) | 0.322 +- 0.019 (+0.4) | 0.827 +- 0.011 (+1.7) | 0.698 +- 0.031 (+0.8) | 1.171 +- 0.025 (-2.0) |
+| MUSE k <= 0.4, converged H (26/26/2/2) | 0.327 +- 0.026 (+0.4) | 0.818 +- 0.014 (+0.7) | 0.685 +- 0.038 (+0.3) | 1.200 +- 0.019 (-1.2) |
+| P(k) P0+P2 k <= 0.3 (smooth-FoG data; hard: < 0.1 sigma different) | 0.323 +- 0.046 (+0.2) | 0.815 +- 0.018 (+0.4) | 0.701 +- 0.066 (+0.4) | 1.217 +- 0.046 (-0.1) |
+| joint HMC k <= 0.3 (9.113, R-hat 1.1-1.7) | 0.287 +- 0.018 | 0.810 +- 0.009 | 0.750 +- 0.041 | 1.205 +- 0.019 |
+
+P(k) data chi^2 at the truth 14.0 / 22. MUSE and the HMC differ by ~1.5-2 sigma in the sigma_8-b1 amplitude direction (MUSE sigma_8 high / b1 low) and
+in Omega_m; candidate reasons, none yet tested: MUSE is ONE linear step from the truth with an H whose columns 2-4 rest on one FD seed; the HMC
+is unconverged and its h / Omega_m marginals are box-truncated. P(k) agrees with both within its (2-4x wider) errors.
+
+### 9.115 (2026-11-11/12) Score compression + simulation-based inference with unknown phases: calibrated posteriors at 64^3 and 128^3
+
+User: "Attempt A [the MUSE score as a compressed statistic inside simulation-based inference] on a box with much lower resolution (128^3), cheap
+forward ... What is the smallest and fastest we can verify on this node? Can we get MAPs faster with annealing the simulation quality?" Then:
+"run tests here and confirm". **All self-mocks: nothing here touches the Abacus misspecification.**
+
+**Method.** `investigations/cosmo3_sbi_score.py` (modes `gen` / `comp` / `both` / `band`; environment `cosmo3_sbi_env.sh`), fit
+`cosmo3_sbi_score_fit.py`, tests `cosmo3_sbi_score_tests.py`, corner `plot_cosmo3_sbi_score_corner.py`. Periodic 500 Mpc/h box, `OM_FORWARD=split`
+BullFrog from 2LPT at a = 0.1, CAMB cb table, HEFT (constant held at 1, b2 / s2 / lap held) + smooth potential FoG (`OM_VIR_SMOOTH=1.5`), white
+noise. (1) Draw theta = (omega_m, ln A_s, h, c_delta) uniformly in [0.115, 0.175] x [2.6, 3.5] x [0.56, 0.80] x [1.0, 1.45] (prior sd 0.0173 / 0.26
+/ 0.069 / 0.13; Omega_m 0.077, sigma_8 0.13), fresh phases and noise per simulation. (2) Compress each simulated field with a FIXED procedure at ONE
+fiducial point p0 (the truth): L-BFGS on the whitened phases from s = 0 for a fixed number of iterations (masked 1 / (1 + F) preconditioner,
+explicit fixed-coefficient chi^2 -- NOT the bias-marginal of `cosmo3_muse.py time`, which collapses in amplitude, 9.95), then the summary =
+the 4 scores dU / dtheta at that MAP + U + mean |s_hat|^2 (the last two are additions to the MUSE score; free by-products). (3) theta_hat =
+cross-fitted (5 folds) regression of theta on the summary (quadratic for the 6 field numbers, linear for band powers). (4) Posterior of every
+simulation taken as data: leave-one-out local-linear ABC (Beaumont) in theta_hat space, 15% nearest neighbours. Because each simulation's theta is
+a prior draw this IS simulation-based calibration: pulls and coverage over the whole prior box. The posterior is p(theta | summary), never the
+full-field posterior; it is exact for the summary whatever the MAP's convergence or the compressor's fidelity -- those cost width, not validity.
+Baseline from the SAME fields: P0 + P2 band powers (bins 2 k_f to the cut) through the same regression + ABC. Absolute check printed per worker
+(first simulation: sigma_8 of its theta, field sigma / skew / max, noise per cell).
+
+**Cost (A100).** Simulation 1-3 s. 128^3: 0.65 s per L-BFGS iteration alone (40-iteration MAP ~30 s; 1.3 s per iteration with 3 processes per GPU);
+64^3 on CPU ~30 s per gradient on one core. Smallest useful verification: 64^3, k <= 0.2, 1,200 simulations, 2-step compressor, 20 iterations.
+
+**Simulation-quality anneal: unnecessary -- compress on the cheap model outright.** 64^3: 12-step simulations compressed with a 2-step forward
+vs the matched 12-step one give raw scores 0.94-0.99 correlated and equal posterior widths at equal iterations (sigma_8 0.030 vs 0.028 at 20 its).
+
+**Results, posterior sd (median over data sets); all rows calibrated unless stated (pull mean within +-0.10, pull sd 0.94-1.14, 68% coverage
+0.64-0.71).**
+
+| set | summary | omega_m | ln A_s | h | b1 | Omega_m | sigma_8 |
+|---|---|---|---|---|---|---|---|
+| 64^3, k <= 0.2, 1,200 sims | P0 + P2 band powers | 0.0107 | 0.145 | 0.048 | 0.105 | 0.040 | 0.031 |
+| | field, 2-step compressor, 20 its | 0.0104 | 0.142 | 0.049 | 0.071 | 0.045 | 0.031 |
+| | field + band powers | 0.0100 | 0.128 | 0.045 | 0.051 | 0.039 | 0.022 |
+| | field, matched model, 40 its (535 sims) | 0.0102 | 0.135 | 0.044 | 0.049 | 0.039 | 0.020 |
+| 128^3, k <= 0.3, 1,020 sims, 40 its | P0 + P2 band powers | 0.0092 | 0.132 | 0.050 | 0.051 | 0.042 | 0.0210 |
+| | field, 6 numbers | 0.0087 | 0.143 | 0.049 | 0.048 | 0.038 | 0.0253 |
+| | field, band-resolved (18 numbers, linear) | 0.0083 | 0.123 | 0.048 | 0.040 | 0.037 | 0.0193 |
+| | field band-resolved + band powers | 0.0084 | 0.122 | 0.045 | 0.032 | 0.036 | 0.0152 |
+| 128^3, k <= 0.3, 526 sims continued (`g128_k03_c`) | P0 + P2 band powers | 0.0097 | 0.137 | 0.050 | 0.054 | 0.041 | 0.0212 |
+| | field, 40 its | 0.0091 | 0.150 | 0.050 | 0.051 | 0.039 | 0.0257 |
+| | field, 80 its (pull sd b1 / sigma_8 1.35 / 1.34: a few outliers, coverage normal) | 0.0088 | 0.130 | 0.047 | 0.033 | 0.036 | 0.0164 |
+| | field, 120 its | 0.0080 | 0.120 | 0.044 | 0.031 | 0.034 | 0.0146 |
+| | field (120 its) + band powers | 0.0082 | 0.118 | 0.045 | 0.026 | 0.035 | 0.0133 |
+
+**Findings.**
+1. **Unknown-phase posteriors that pass coverage over the whole prior box, in hours on one node** -- what the joint HMC (9.108-9.113, R-hat
+   1.1-1.9) and MUSE (9.107, widths too small) have not delivered.
+2. **The gain over P(k) is in sigma_8 - b1; omega_m / ln A_s / h gain 10-20%.** At 128^3 / 120 its the field summary alone is 1.45x tighter in
+   sigma_8 and 1.77x in b1 than band powers, 1.12-1.22x elsewhere. Error correlation of the field and band-power estimators (T1): 0.79 / 0.69 /
+   0.77 for omega_m / ln A_s / h but 0.25 for b1 (64^3: 0.80 / 0.82 / 0.76 / 0.52) -- the shape information is the power spectrum's, the
+   amplitude-bias split is new.
+3. **MAP convergence is the main lever and is NOT exhausted:** widths fall at every checkpoint 40 -> 80 -> 120 (sigma_8 0.0257 -> 0.0164 ->
+   0.0146; median U 26573 -> 26146 -> 26075, still dropping). At 40 its the 6-number summary is WORSE than band powers in sigma_8.
+4. **The 6-number bottleneck loses information:** score + chi^2 + MAP power in three k bands (mode `band`, three extra gradients at the saved
+   MAP) gives sigma_8 0.0193 vs 0.0253 at the same 40-its MAP. Not yet run on the better-converged MAPs.
+5. **Likelihood-direction form (theta_hat | theta Gaussian with constant covariance, importance sampling over the prior, T3 / T5) is not
+   usable as is for the field summary:** b1 pull sd 1.5, too wide near the fiducial and too narrow far from it; importance ESS min 1-7. It is
+   calibrated for band powers and field + band powers. Needs a theta-dependent covariance (or stay with ABC / a neural posterior).
+6. A sampler driven by the MAP-phase cosmology gradient cannot replace this (asked): it samples the PROFILE likelihood, which lacks the
+   -1/2 log det volume term -- the known MUSE bias / width problem.
+
+**Caveats.** FoG draws are shared between simulator and compressor (optimistic). Posteriors are partly limited by the prior box (h especially).
+One fiducial p0 for the whole box: the compression degrades away from it (T5). 526-1,200 simulations: ABC uses 80-180 neighbours, so
+single-data-set corner plots are lumpy. Five user joint-HMC chains (s_shift1-4, s_plain) stopped 19:01-19:13 on 2026-11-11 with no error; not
+touched by this work.
+
+**Figures / data.** `figures/cosmo3_sbi_score_corner_c64_np2_1156.png`, `figures/cosmo3_sbi_score_corner_g128_k03_c_510.png` (128^3, 120 its:
+truth Omega_m 0.289 / sigma_8 0.785 / h 0.699 / b1 1.235; band powers 0.295 +- 0.040 (+0.2) / 0.773 +- 0.021 (-0.5) / 0.678 +- 0.060 (-0.4) /
+1.244 +- 0.056 (+0.2); field 0.273 +- 0.030 (-0.5) / 0.776 +- 0.012 (-0.7) / 0.722 +- 0.040 (+0.6) / 1.246 +- 0.030 (+0.4); both 0.270 +- 0.029
+(-0.7) / 0.774 +- 0.010 (-1.1) / 0.733 +- 0.042 (+0.8) / 1.244 +- 0.026 (+0.4)). `results/cosmo3_sbi_score_fit_{c64_np2,g128_k03,g128_k03_c}.json`,
+`results/cosmo3_sbi_score_tests_{c64_np2,g128_k03}.json`. Runs under `$PSCRATCH/hyppm_runs/cosmo3_sbi_<RUN>/`: `sim64_np12`, `c64_np2`,
+`c64_np12`, `g128_k03` (1,035 sims + 40-its MAPs + band summaries), `g128_k03_c` (650 continued to 120 its; MAPs NOT saved).
+
+**Running (2026-11-12, `g128_k03_d`):** all 1,035 128^3 MAPs continued from the saved 40-its ones to 200 its (checkpoints 40 / 80 / 120 / 200,
+MAPs saved), then the band-resolved summary at the converged MAPs.
+
+### 9.116 (2026-11-12) Score compression + SBI on larger boxes: jobs queued (no results yet)
+
+User: "Queue a set of jobs to extend this to larger boxes". Same cell size as the 128^3 run (3.9 Mpc/h), k <= 0.3, same prior box and fiducial as
+9.115; `cosmo3_sbi_env.sh` now takes `RES=256` (1000 Mpc/h) and `RES=384` (1500 Mpc/h). Preconditioners = the shell average of the measured
+256^3 / 500 Mpc/h Fisher evaluated on each grid's |k| (`omega_fisher_per{256_b1000,384_b1500}_heft_abacus_g3_from256.npy`; the recipe reproduces the
+128^3 file to 1e-15). **A 256^3 compression does not share a GPU** (RESOURCE_EXHAUSTED on a 23.8 GiB request next to three 128^3 workers): one
+worker per device. Simulation at 256^3: 38 s (shared GPU); absolute check of the first one (sigma_8 1.018 draw): field sigma 7.58, skew +2.0, max 260.
+
+| job(s) | launcher | what |
+|---|---|---|
+| 61178240 (debug, 30 min) | `slurm/cosmo3_sbi_time_debug.sbatch` | fit + timing gate, one arm per GPU: 256^3 12 steps (exit code), 256^3 2 steps, 384^3 2 steps, 384^3 12 steps -> `results/cosmo3-sbi-time-61178240.out` |
+| 61178241-46 (6 x 6 h, afterok the gate) | `slurm/cosmo3_sbi_score_1node.sbatch`, `RES=256 RUN=g256_k03 J=0..5 NJ=6` | 1 Gpc/h: simulate + matched 12-step compression, checkpoints 40 / 80 / 120, MAPs saved, band-resolved summaries in each job's last 30 min; disjoint index classes, resumable (resubmit the same line) |
+| 61178247-48 (2 x 6 h, after the six) | same, `RUN=c256_np2 SRC=g256_k03 NPC=2 J=0..1 NJ=2` | the same simulations compressed with the 2-step forward (9.115's cross-fidelity result, so far only tested at 64^3 / 20 its) |
+
+Expected yield (extrapolating 0.65 s per iteration at 128^3 by 8, NOT measured): ~11 min per 120-iteration MAP, ~130 simulations per job, ~800
+total of N = 1200 prior draws. Read with `cosmo3_sbi_score_fit.py g256_k03`, `cosmo3_sbi_score_tests.py g256_k03 c256_np2` (argument order: the
+tests' T4 takes cheap then matched -- here pass `c256_np2 g256_k03`). 1500 Mpc/h is not queued: decide from the gate's 384^3 arms (12 steps
+probably does not fit one A100; 2 steps might).
+
+### 9.117 (2026-11-12) 128^3 MAPs continued to 200 iterations: the field summary is converged by ~120; band resolution no longer adds
+
+Run `g128_k03_d` (951 of the 1,035 128^3 / k <= 0.3 simulations of 9.115, MAPs continued from the saved 40-its ones, MAPs saved; 950 band
+summaries). Posterior sd, median over data sets, local-linear ABC leave-one-out; every row calibrated (pull mean within +-0.09, pull sd 0.94-1.13
+except sigma_8 1.27 at 120 its, 68% coverage 0.65-0.71, 95% 0.93-0.95):
+
+| summary | omega_m | ln A_s | h | b1 | Omega_m | sigma_8 |
+|---|---|---|---|---|---|---|
+| P0 + P2 band powers | 0.0092 | 0.132 | 0.050 | 0.053 | 0.042 | 0.0212 |
+| field 6 numbers, 40 its | 0.0087 | 0.143 | 0.049 | 0.048 | 0.037 | 0.0252 |
+| field, 80 its | 0.0084 | 0.127 | 0.045 | 0.033 | 0.035 | 0.0167 |
+| field, 120 its | 0.0079 | 0.115 | 0.043 | 0.032 | 0.034 | 0.0149 |
+| field, 200 its | 0.0078 | 0.114 | 0.043 | 0.030 | 0.034 | 0.0148 |
+| field (200 its) + band powers | 0.0079 | 0.111 | 0.042 | 0.026 | 0.033 | 0.0130 |
+| field band-resolved (18 numbers, linear), 200 its | 0.0079 | 0.115 | 0.043 | 0.036 | 0.034 | 0.0170 |
+| field band-resolved + band powers | 0.0082 | 0.116 | 0.043 | 0.031 | 0.034 | 0.0152 |
+
+1. **Converged: 120 -> 200 its changes nothing (sigma_8 0.0149 -> 0.0148).** 120 iterations is the production length at this cut. The 9.115
+   interim on 526 simulations (0.0146 at 120) agrees.
+2. **At the converged MAP the 6-number summary is sufficient:** the band-resolved (linear) version is no better in cosmology and worse in b1 /
+   sigma_8 (0.0170 vs 0.0148). Its gain in 9.115 was a symptom of the unconverged 40-its MAP, not extra information. Drop the band pass from
+   production unless a quadratic regression on it is shown to help.
+3. **Field vs P0 + P2 at 128^3, k <= 0.3, 500 Mpc/h (final): 1.43x in sigma_8, 1.75x in b1, 1.16-1.26x in omega_m / ln A_s / h / Omega_m;** with
+   band powers appended 1.63x / 2.06x.
+
+Corner: `figures/cosmo3_sbi_score_corner_g128_k03_d_532.png` (truth Omega_m 0.328 / sigma_8 0.843 / h 0.682 / b1 1.219; band powers 0.332 +- 0.052
+(+0.1) / 0.836 +- 0.022 (-0.3) / 0.695 +- 0.062 (+0.2) / 1.245 +- 0.050 (+0.5); field 0.354 +- 0.041 (+0.6) / 0.860 +- 0.015 (+1.1) / 0.670 +- 0.051
+(-0.2) / 1.208 +- 0.025 (-0.4); both 0.335 +- 0.040 (+0.2) / 0.843 +- 0.013 (-0.0) / 0.692 +- 0.050 (+0.2) / 1.231 +- 0.020 (+0.6)). Data:
+`results/cosmo3_sbi_score_{fit,tests}_g128_k03_d.json`.
+
+**Operations.** The interactive node died ~14:00 with scratch OST0009 unavailable. Afterwards `conda-envs/LagrangianCA/lib/python3.12/locale.py`
+existed only as `locale.py.bad_ost` (renamed 15:46, not by this session), so every `import` of the env failed; restored 16:35 by copying the
+intact renamed file back (the `.bad_ost` copy is kept). One MAP (`s_00702.npy`) was a 0-byte file from the crash and was deleted. Jobs
+61178241-48 (9.116) were held during the outage and released at 16:37.
+
+### 9.118 (2026-11-12) The SBI field posterior vs MUSE (MAP score + H^-1 J H^-T) on the same data and MAPs; more 128^3 simulations running
+
+User: "make a corner plot comparing the existing field-level posterior to the MUSE MAP with covariance". `investigations/plot_cosmo3_sbi_vs_muse.py`
+builds MUSE from the SBI run's own bank (`g128_k03_d`, 951 simulations, 200-its MAPs): every simulation's MAP score s(p0; data) is recorded at
+the fiducial p0 while the true theta vary, so m(theta) = E[s(p0) | theta] (quadratic fit on the 60% nearest p0) gives the paper's H = dm / dtheta at
+p0 and J = Cov[s - m] (nearest 30%); theta_MUSE = p0 + H^-1 (s_data - m(p0)), Sigma = H^-1 J H^-T, the data's own simulation left out. ONE step
+from p0 (the scores exist only at p0). Data = simulation 535 (0.07 box widths from p0; truth Omega_m 0.315 / sigma_8 0.800 / h 0.669 / b1 1.275).
+Figure `figures/cosmo3_sbi_vs_muse_g128_k03_d_535.png`, data `results/cosmo3_sbi_vs_muse_g128_k03_d.json`. Mean +- sd (pull):
+
+| estimate | Omega_m | sigma_8 | h | b1 |
+|---|---|---|---|---|
+| SBI, P0 + P2 band powers | 0.335 +- 0.040 (+0.5) | 0.809 +- 0.021 (+0.4) | 0.633 +- 0.059 (-0.6) | 1.247 +- 0.052 (-0.5) |
+| SBI, the 4 scores only | 0.327 +- 0.033 (+0.4) | 0.813 +- 0.013 (+1.0) | 0.659 +- 0.043 (-0.2) | 1.256 +- 0.026 (-0.8) |
+| SBI, scores + U + mean s^2 | 0.317 +- 0.031 (+0.1) | 0.804 +- 0.013 (+0.4) | 0.671 +- 0.042 (+0.1) | 1.266 +- 0.026 (-0.4) |
+| MUSE Gaussian, no prior | 0.352 +- 0.053 (+0.7) | 0.807 +- 0.015 (+0.5) | 0.618 +- 0.062 (-0.8) | 1.258 +- 0.029 (-0.6) |
+| MUSE x the flat prior box (82% of the Gaussian inside) | 0.335 +- 0.036 (+0.5) | 0.808 +- 0.015 (+0.5) | 0.638 +- 0.048 (-0.7) | 1.260 +- 0.028 (-0.6) |
+
+1. **MUSE with H and J measured from simulations agrees with the SBI posterior** once the same prior box is applied: widths within 10-15%
+   (MUSE the wider), same degeneracy directions (corr omega_m - ln A_s -0.95, ln A_s - h -0.92). The bare MUSE Gaussian is 1.5-1.7x wider in
+   Omega_m / h only because it runs out of the box along the omega_m - h ridge: the SBI h / Omega_m widths are prior-limited, sigma_8 / b1 are not.
+2. **MUSE pulls over data sets (omega_m, ln A_s, h, b1):** nearest 150 to p0 mean +0.01 / -0.16 / +0.27 / +0.40, sd 0.96 / 1.00 / 1.00 / 1.13;
+   next 150 mean up to +0.60, sd up to 1.42; whole box sd 1.3 / 1.3 / 1.3 / 2.7. So the covariance is right near the fiducial (unlike the
+   under-relaxed FD H of 9.107), there is a b1 offset of ~0.4 sigma even there, and one step from a fixed p0 fails away from it -- MUSE needs its
+   iteration; the SBI regression absorbs the same non-linearity and stays calibrated over the box.
+3. U and mean s^2 add little to the widths (sigma_8 0.0129 -> 0.0127 here) but centre the estimate.
+
+**More simulations (running, `g128_k03_e`):** new prior draws i >= 1064 simulated and compressed in one process by the SAME two-stage procedure as
+`g128_k03` -> `g128_k03_d` (`SB_RESTART=40`: 40 cold iterations, float32 round trip, fresh L-BFGS for 80 more; reproduces the stored record of
+simulation 0: U equal, scores to 1e-5), 16 workers on 4 GPUs, 4.7 simulations per minute, until 20:54. Pool with
+`cosmo3_sbi_score_fit.py "g128_k03_d+g128_k03_e@80"` (new pooled-run syntax in `load`).
+
+### 9.119 (2026-11-12 night) Pooled 128^3 set (2,086 simulations, 120-its MAPs) and what the existing data say about making this faster
+
+`g128_k03_e` added 1,135 simulations (16 workers, 4 GPUs, 4 h; 4.7 per minute) to the 951 of `g128_k03_d`; pooled at the 120-its checkpoint
+(`"g128_k03_d+g128_k03_e@80"`). Posterior sd, median over 2,086 data sets, every row calibrated (pull mean within +-0.09, pull sd 0.94-1.05,
+68% coverage 0.67-0.71, 95% 0.94-0.96):
+
+| summary | omega_m | ln A_s | h | b1 | Omega_m | sigma_8 |
+|---|---|---|---|---|---|---|
+| P0 + P2 band powers | 0.0088 | 0.128 | 0.051 | 0.050 | 0.043 | 0.0206 |
+| field, 120 its | 0.0079 | 0.116 | 0.044 | 0.031 | 0.035 | 0.0149 |
+| field + band powers | 0.0078 | 0.113 | 0.043 | 0.026 | 0.033 | 0.0131 |
+
+(band-power row = field sd x the printed ratios 1.12 / 1.11 / 1.16 / 1.60 / 1.23 / 1.38.) Same widths as at 951 simulations: the number of
+simulations buys smoothness and calibration, not width. Corner `figures/cosmo3_sbi_score_corner_g128_k03_d+g128_k03_e@80_2033.png` (312
+neighbours; truth Omega_m 0.310 / sigma_8 0.863 / h 0.688 / b1 1.232; band powers 0.317 +- 0.046 (+0.2) / 0.878 +- 0.021 (+0.7) / 0.685 +- 0.059
+(-0.0) / 1.197 +- 0.042 (-0.8); field 0.297 +- 0.035 (-0.4) / 0.870 +- 0.015 (+0.5) / 0.714 +- 0.047 (+0.6) / 1.210 +- 0.026 (-0.8); both 0.300 +-
+0.033 (-0.3) / 0.867 +- 0.013 (+0.3) / 0.710 +- 0.045 (+0.5) / 1.213 +- 0.021 (-0.9)). MUSE on the pooled bank
+(`figures/cosmo3_sbi_vs_muse_g128_k03_d+g128_k03_e@80_1381.png`): pulls of the nearest 150 to p0 mean -0.00 / -0.06 / +0.16 / +0.09, sd 1.00 /
+0.96 / 0.95 / 0.80 -- the b1 offset of 9.118 (+0.40) was the smaller bank's H; whole box still sd 1.3-2.3.
+
+**Measured on the existing sets (no new runs), for the speed question:**
+1. **Iterations vs band powers (951 sims).** field 40 its + band powers: sigma_8 0.0149, b1 0.030 = the field ALONE at 120-200 its; 80 its +
+   band powers 0.0135 / 0.026; 120 its + band powers 0.0130 / 0.025. A 3x shorter MAP costs 15% in sigma_8 once band powers are appended.
+2. **Learning curve (random subsets of the pooled set).** Widths are flat from N = 250 to 2,086 (sigma_8 0.0153 / 0.0148 / 0.0149 / 0.0147); what
+   fails at small N is calibration (N = 250: 68% coverage 0.61-0.64; N = 500: sigma_8 pull sd 1.55; N >= 1000 clean).
+3. **Conditional calibration.** Coverage is right on average over the box but not by region: data near the fiducial have pull sd 0.77-0.97
+   (quoted widths ~20% too wide in omega_m / ln A_s / h), far from it 1.06-1.17 (too narrow). The 15%-neighbour ABC averages the width over its
+   neighbourhood; 5% neighbours give 5-9% smaller widths at the same calibration.
+
+### 9.120 (2026-11-12 night) Faster score-compression SBI: cheap short MAPs measured, two-round targeting started, 512^3 attempted
+
+User: "Continue here using experimental shorter MAPs and suggested approach from above. try 512 boxes if able. submit batch jobs to pick up existing
+runs". Scripts (all in `investigations/`): `cosmo3_sbi_score.py` (new: `SB_PROP` proposal draws, `SB_RESTART`, `SB_I0`, per-process temp names),
+`cosmo3_sbi_fast_vs_matched.py`, `cosmo3_sbi_round2.py` (prep / fit), `cosmo3_sbi_round2_run.sh`; launchers `slurm/cosmo3_sbi_fast_1node.sbatch`,
+`slurm/cosmo3_sbi_round2_1node.sbatch`.
+
+**(a) The fast compressor, measured (run `x128_np2`: all 2,186 128^3 simulations of `g128_k03`, 2-step forward, cold 40-its MAP; 38 simulations
+per minute on 3 GPUs x 4 workers vs 4.7 for the matched 120-its MAP = 8x).** 2,086 common simulations, leave-one-out ABC, all rows calibrated
+(pull sd 0.95-1.07, 68% coverage 0.67-0.71) except the 10-its ones:
+
+| summary | omega_m | ln A_s | h | b1 | Omega_m | sigma_8 |
+|---|---|---|---|---|---|---|
+| P0 + P2 band powers | 0.0088 | 0.128 | 0.051 | 0.050 | 0.043 | 0.0206 |
+| fast field, 20 its | 0.0104 | 0.145 | 0.053 | 0.070 | 0.044 | 0.0374 |
+| fast field, 40 its | 0.0095 | 0.144 | 0.050 | 0.063 | 0.040 | 0.0345 |
+| fast field 20 its + band powers | 0.0089 | 0.125 | 0.049 | 0.039 | 0.040 | 0.0181 |
+| fast field 40 its + band powers | 0.0087 | 0.122 | 0.046 | 0.032 | 0.038 | 0.0166 |
+| matched field, 120 its | 0.0079 | 0.116 | 0.044 | 0.031 | 0.035 | 0.0149 |
+| matched field 120 its + band powers | 0.0078 | 0.113 | 0.043 | 0.026 | 0.033 | 0.0131 |
+
+1. **CORRECTION to 9.115 ("compress on the cheap model outright, no width cost"): that held at 64^3 / k <= 0.2 / 20 its only.** At 128^3 /
+   k <= 0.3 the 2-step compressor at 40 its is clearly worse than the matched one at 40 its (sigma_8 0.0345 vs 0.0252 alone; 0.0166 vs 0.0149 with
+   band powers) and, alone, worse than band powers.
+2. **With band powers appended the fast summary is useful:** sigma_8 0.0166 (band powers 0.0206, best 0.0131), b1 0.032 (0.050, 0.026) at 1/8 the
+   cost. Roughly half of the loss against the best is the 2-step forward, half the shorter MAP (matched 40 its + band powers: 0.0149, 9.119).
+3. Error correlation fast vs matched field estimators 0.79 / 0.77 / 0.86 / 0.42; adding the fast summary to matched + band powers gains nothing.
+
+**(b) Two-round targeting (`cosmo3_sbi_round2.py`), 8 observations = random bank simulations (sims 623, 314, 421, 462, 188, 404, 523, 547; truths
+anywhere in the prior box).** Round 1 = the fast bank + band powers (ABC, the observation left out). Round 2 = new simulations (12 steps) drawn
+around the round-1 posterior, compressed with the 2-step forward at a fiducial RE-CENTRED on the round-1 mean, the observation recompressed at
+the same fiducial; regression + local-linear ABC on the round-2 simulations only.
+- `r2a`: Gaussian proposal (round-1 mean, 1.5^2 x covariance, truncated to the box), 300 simulations per observation, checkpoints 20 / 40 / 80,
+  importance weights 1 / q. **Design flaw found on the first 80 simulations: the weights back to the flat prior are unbounded in the Gaussian's
+  tails (importance ESS 11-24 of 80).** Interim, 4 observations x 80 simulations (too few for a 28-term regression; not a result): round-2 pull rms
+  0.83 / 0.90 / 0.62 / 0.58 (Omega_m, sigma_8, h, b1) vs round 1 0.80 / 1.34 / 0.89 / 1.64, widths 0.9-1.4x round 1.
+- `r2b` (the correction): UNIFORM inside the 3-sigma ellipsoid of the round-1 posterior intersected with the box = the truncated flat prior, all
+  weights 1; 200 simulations per observation, checkpoints 40 / 80. Same 8 observations (`R2_OBS_FROM=r2a R2_RAD=3`).
+- `r2m`: the `r2a` simulations of observations 5 and 6 compressed with the MATCHED 12-step forward (40 / 80 its) -- separates what re-centring
+  buys from what the cheap forward costs (`R2_DATA_TAG=r2m` in the fit).
+Results: 9.121 (to be written when they finish).
+
+**(c) 512^3 / 2000 Mpc/h: NOT runnable in this harness as is.** Startup 1,062 s (one XLA module took 4 m 43 s to compile; absolute check sigma_8
+0.8075 vs 0.8072 expected), then the first simulation failed inside `sim_at` (GCH / SPLIT_FIXED) with `fft_thunk.cc:199 Failed to create cuFFT
+batched plan with scratch allocator` on an otherwise empty A100-80GB: a batched-FFT size limit, not ordinary exhaustion. Needs the forward's
+channel FFTs un-batched at this size. 384^3 / 1500 Mpc/h works with the 2-step compressor (9.116: 4.7 s per iteration).
+
+**(d) Queue (all resumable; index-partitioned jobs may overlap in time):** see 9.121 for the short-job chains that replaced the long jobs.
+
+### 9.121 (2026-11-12 night) Queue restructured into chains of short jobs (user: "queue continuations to pick up in sequence of short jobs")
+
+Every run is resumable and index-partitioned, so a chain link simply continues its partition; first links were shortened in place (they keep
+their queue age and their ORIGINAL script, including the now-pointless band pass of the matched launcher), follow-ups depend `afterany`.
+List also in `$PSCRATCH/hyppm_runs/cosmo3_sbi_x128_np2/queue_2026-11-12.txt`.
+
+| run | what | chain (time limits) |
+|---|---|---|
+| `g256_k03`, parts 0-5 | 1 Gpc/h, matched 12-step, 40 / 80 / 120 its | 61178241..46 (3 h) -> 61215865 / 68 / 70 / 73 / 75 / 81 (2 h, `BAND=0`) -> 61215866 / 69 / 72 / 74 / 80 / 86 (2 h) |
+| `c256_np2`, parts 0-1 | same simulations, 2-step, 40 / 80 / 120 its | 61178247, 61178248 (2 h, after the six first links) |
+| `x256_np2`, parts 0-1 | 1 Gpc/h fast bank (2-step, 10 / 20 / 40 its), N 1200 | 61213951 -> 61215887; 61213952 -> 61215888 (2 h + 1.5 h) |
+| `x384_np2`, parts 0-3 | 1.5 Gpc/h fast bank, N 1000 (simulations `g384_k03`) | 61213953..56 (2 h) -> 61215889..92 (2 h) |
+| `r2a` / `r2b` | round-2 pickup of the 8 observations (9.120 b) | 61215893 (r2a, not before 03:21) -> 61215894 (r2b) -> 61215895 (r2a) -> 61215896 (r2b), 1 h each |
+
+`slurm/cosmo3_sbi_score_1node.sbatch` gained `BAND=0` (no band-resolved pass; compress until 7 min before the end). `r2m` (matched round 2 for
+observations 5, 6) runs only on the interactive node. Read with: `cosmo3_sbi_score_fit.py <run>`, `cosmo3_sbi_fast_vs_matched.py x256_np2 g256_k03`,
+`cosmo3_sbi_round2.py fit x128_np2 r2a 8 "g128_k03_d+g128_k03_e@80"` (`r2b` likewise; `R2_DATA_TAG=r2m` for the matched variant).
+
+### 9.122 (2026-11-13 02:00) Round 2 with the Gaussian proposal (`r2a`), 8 observations x 300 simulations: tighter, NOT yet shown calibrated
+
+`cosmo3_sbi_round2.py fit x128_np2 r2a 8 "g128_k03_d+g128_k03_e@80"` -> `results/cosmo3_sbi_round2_r2a.json` (and `_r2m.json`). Round 2 = 2-step
+compressor, 80 its, field + band powers, re-centred fiducial. Over the 8 observations (Omega_m, sigma_8, h, b1):
+
+| | pull mean | pull rms | sd / round-1 sd (median) |
+|---|---|---|---|
+| round 1 (fast wide bank + band powers) | -0.36 / +0.51 / +0.35 / -0.73 | 0.84 / 1.25 / 0.78 / 1.37 | 1 |
+| round 2 | +0.20 / +0.55 / -0.16 / -0.67 | 0.46 / 1.29 / 0.66 / 1.73 | 0.68 / 0.79 / 0.71 / 0.85 |
+
+1. **Round 2 from the cheap pipeline reaches the widths of the wide MATCHED bank or better** (sigma_8 0.008-0.015 per observation vs 0.010-0.019;
+   Omega_m / h ~0.7x of either bank's): re-centring the fiducial and local regression recover what the cheap wide round loses.
+2. **Not validated:** sigma_8 / b1 pull rms 1.3 / 1.7 over 8 observations, carried by observation 1 (sim 314: sigma_8 +3.1, b1 -4.5 sigma in
+   round 2; -1.9 in b1 already in round 1, -1.5 in the wide matched bank). The importance weights of the Gaussian proposal leave ESS 6-45 of 300
+   (kernel x importance 11-64), so the quoted sd are themselves noisy and probably low. Eight observations cannot separate "one unlucky data
+   set" from over-confidence; `r2b` (uniform ellipsoid, weights 1) is the proper test, with more observations.
+3. **Matched round 2 (`r2m`, observations 5 and 6, 12-step compressor, 80 its) vs the 2-step one on the same simulations:** sigma_8 0.0113 /
+   0.0122 vs 0.0129 / 0.0122, b1 0.027 / 0.031 vs 0.031 / 0.031 -- inside a targeted round the cheap forward costs <= 12%, unlike over the wide box
+   (9.120 a).
+`r2b` started 01:59 on the interactive node (ends 03:10); the 1-h batch chain 61215893-96 finishes both tags.
+
+### 9.123 (2026-11-13 02:15) FIRST 1 Gpc/h RESULTS (256^3, k <= 0.3): the field summary gains MORE over P(k) than at 500 Mpc/h (interim, 616 sims)
+
+The batch jobs started around midnight: `g256_k03` (matched 12-step, 120 its) 616 of 1,200 compressed (all 1,200 simulated; parts 0, 1 done after
+2 h 38 min, parts 2-5 running), fast bank `x256_np2` 1,031, `x384_np2` 144. `cosmo3_sbi_fast_vs_matched.py x256_np2 g256_k03`, 616 common
+simulations, same prior box as at 500 Mpc/h, leave-one-out ABC:
+
+| summary | omega_m | ln A_s | h | b1 | Omega_m | sigma_8 | calibration |
+|---|---|---|---|---|---|---|---|
+| P0 + P2 band powers | 0.0055 | 0.085 | 0.030 | 0.042 | 0.0203 | 0.0147 | pull sd 0.98-1.02 |
+| matched field, 120 its | 0.0059 | 0.091 | 0.036 | 0.019 | 0.0240 | 0.0100 | 1.01-1.22 |
+| matched field + band powers | 0.0050 | 0.076 | 0.029 | 0.017 | 0.0199 | 0.0085 | 1.03-1.12 |
+| fast field (2-step, 40 its) + band powers | 0.0056 | 0.086 | 0.030 | 0.024 | 0.0199 | 0.0117 | 1.0 after removing 0.5% failures (below) |
+
+1. **sigma_8: 1.73x tighter than band powers with the matched field summary appended (1.47x alone), b1 2.5x** -- larger gains than at 500 Mpc/h
+   (1.57x / 1.9x, 9.119). omega_m / ln A_s / h: ~10% with band powers appended; the field summary ALONE is worse than band powers in h and Omega_m
+   here (0.036 vs 0.030): at this volume the shape information (BAO) is better carried by the band powers than by 4 scores at one fiducial.
+2. Against 500 Mpc/h (8x the volume): band-power sigma_8 0.0206 -> 0.0147 (1.40x, not 2.8x: prior-volume and degeneracy limited), field + band
+   powers 0.0131 -> 0.0085 (1.54x).
+3. **The fast compressor has rare catastrophic failures at 256^3:** 3 of 1,031 simulations (0.5%; all with U at 40 its 4.2-5.0e5 against a
+   median 2.1e5, i.e. the most unconverged MAPs) get theta_hat off by 3-25 box widths from the quadratic regression and pulls of 37-450 sigma.
+   Without them pull sd is 0.98-1.01 (MAD-based 0.97-1.02 with them). They are identifiable from the summary (U), so: flag the top ~1% in U or use
+   a robust / bounded regression before trusting a fast-bank posterior. The 128^3 fast bank has 0.2% beyond 4 sigma (max 9.7); the matched
+   256^3 run 1.1% (max 8.9, 617 sims: small-N regression tails).
+
+**Corner plots for 9.122-9.123 (2026-11-13 morning; `g256_k03` now 913 simulations, `x256_np2` complete at 1,200, `x384_np2` 420, `r2b` 140 per
+observation).** `plot_cosmo3_sbi_score_corner.py g256_k03` -> `figures/cosmo3_sbi_score_corner_g256_k03_901.png` (1 Gpc/h, simulation 901, truth
+Omega_m 0.2975 / sigma_8 0.7886 / h 0.6922 / b1 1.2085: band powers 0.303 +- 0.019 (+0.3) / 0.763 +- 0.013 (-1.9) / 0.700 +- 0.031 (+0.3) / 1.314 +-
+0.042 (+2.5); field 0.286 +- 0.019 (-0.6) / 0.785 +- 0.007 (-0.6) / 0.719 +- 0.029 (+0.9) / 1.216 +- 0.012 (+0.6); both 0.284 +- 0.017 (-0.8) / 0.783
++- 0.007 (-0.9) / 0.722 +- 0.025 (+1.2) / 1.218 +- 0.011 (+0.9)). New `plot_cosmo3_sbi_round2_corner.py BANK TAG K REF [DATA_TAG]` ->
+`figures/cosmo3_sbi_round2_corner_r2a_7.png` (a clean case), `..._r2a_1.png` (the 9.122 outlier: round 2 slides along the sigma_8 - b1
+degeneracy, +3.2 / -4.5 sigma), `..._r2b_7.png`. `r2b` interim at 140 simulations per observation (uniform ellipsoid, weights 1): pull rms
+0.76 / 1.26 / 0.64 / 1.30, sd 0.72 / 0.83 / 0.76 / 0.85 of round 1 -- the same picture as `r2a`, so the sigma_8 / b1 excess is not the
+importance weights.
+
+### 9.124 (2026-11-13) P0 + P2 with vs without known phases on the SAME box (128^3, 500 Mpc/h, k <= 0.3 self-mock)
+
+User: "Show a comparison of P(k) with and without known phases on same or comparable box". `investigations/cosmo3_sbi_pk_known_phases.py INDEX BANK`
+(GPU, 9 forwards). Unknown phases = the SBI band-power posterior of a bank simulation (9.119). Known phases = the fixed-phase likelihood of the
+SAME 22 band powers: model = band powers of forward(theta, the simulation's TRUE phases), covariance = noise-only scatter at those phases (400
+noise draws: 1.2-2.5% per P0 bin, no sample variance), one Gauss-Newton step from the truth with central differences (second / first difference
+<= 0.026), times the prior box. Checks: field regenerated from the index equals the stored one to 7e-6, band powers to 1e-15; sigma_8 0.8625,
+field sigma 7.17. Simulation 2146 (central; truth Omega_m 0.3096 / sigma_8 0.8625 / h 0.6875 / b1 1.2322), mean +- sd (pull):
+
+| posterior | Omega_m | sigma_8 | h | b1 |
+|---|---|---|---|---|
+| P0 + P2, unknown phases (SBI) | 0.317 +- 0.046 (+0.2) | 0.878 +- 0.021 (+0.7) | 0.685 +- 0.059 (-0.0) | 1.197 +- 0.042 (-0.8) |
+| P0 + P2, KNOWN phases | 0.318 +- 0.020 (+0.4) | 0.850 +- 0.008 (-1.6) | 0.663 +- 0.029 (-0.9) | 1.255 +- 0.020 (+1.1) |
+| field summary + band powers, unknown phases (SBI) | 0.300 +- 0.033 (-0.3) | 0.867 +- 0.013 (+0.3) | 0.710 +- 0.045 (+0.5) | 1.213 +- 0.021 (-0.9) |
+
+1. **Knowing the phases tightens P(k) by 2.3x in Omega_m, 2.8x in sigma_8, 2.0x in h and b1** (omega_m 0.0045, ln A_s 0.073 at known phases):
+   the sample variance of 22 band powers in a (500 Mpc/h)^3 box, removed. Consistent with 9.105's reading that the earlier "P(k)" baselines
+   were known-phase and therefore not a fair opponent for unknown-phase field methods.
+2. **The unknown-phase field summary recovers b1 fully (0.021 vs 0.020) and about half the sigma_8 gap (0.013 between 0.021 and 0.008);**
+   Omega_m and h stay 1.6x wider than known-phase P(k).
+3. Known-phase chi^2 of the data at the truth 34.6 / 22 (noise-only covariance from 400 draws, Hartlap-corrected; a second simulation 28.3 / 22):
+   slightly high, not pursued. A second, box-edge simulation (index 2033, b1 1.001) gives the same ratios before the prior box cuts it
+   (known-phase sd 0.0205 / 0.0082 / 0.042 / 0.014 vs SBI 0.049 / 0.022 / 0.052 / 0.037).
+Figure `figures/cosmo3_sbi_pk_known_vs_unknown_2146.png`; data `results/cosmo3_sbi_pk_known_vs_unknown_{2146,2033}.json`. Comparable real-data
+record: 9.90's held-out Abacus boxes (256^3, bias marginalised): raw fixed-phase P0 + P2 0.021 / 0.010 / 0.027 in Omega_m / sigma_8 / h -- the
+same widths as here.
+
+### 9.125 (2026-11-13) The same comparison for Abacus (ph3001), from existing chains
+
+User: "available for abacus?" Yes for ph3001 (500 Mpc/h, k <= 0.3), but the two halves come from DIFFERENT pipelines; no new sampling.
+`investigations/plot_cosmo3_abacus_pk_known_vs_unknown.py` -> `figures/cosmo3_abacus_pk_known_vs_unknown_ph3001.png`,
+`results/cosmo3_abacus_pk_known_vs_unknown_ph3001.json`. Mean +- sd (pull), truth Omega_m 0.3152 / sigma_8 0.8079 / h 0.6736:
+
+| posterior | Omega_m | sigma_8 | h |
+|---|---|---|---|
+| P0 + P2, unknown phases (9.58: emulator `cosmo3_pk_sat`, EH, FoG-mixture HEFT, free coefficients) | 0.334 +- 0.064 (+0.3) | 0.852 +- 0.032 (+1.4) | 0.699 +- 0.090 (+0.3) |
+| P0 + P2, KNOWN phases, raw (9.90: potential-width HEFT, CAMB cb, coefficient priors) | 0.335 +- 0.021 (+1.0) | 0.816 +- 0.010 (+0.8) | 0.662 +- 0.027 (-0.4) |
+| P0 + P2, KNOWN phases, leave-one-out calibrated | 0.341 +- 0.048 (+0.5) | 0.800 +- 0.014 (-0.5) | 0.641 +- 0.054 (-0.6) |
+
+Known / unknown width ratio (raw): 3.1x / 3.2x / 3.3x -- larger than the self-mock's 2.3x / 2.8x / 2.0x (9.124) because the unknown-phase
+chain also has FREE bias coefficients and a retired emulator (9.68), while the known-phase one has coefficient priors: not a clean
+like-for-like. The calibrated known-phase posterior (model error added from the other 30 boxes) is only 1.3-2.3x tighter than the
+unknown-phase one. **No unknown-phase P(k) posterior of an Abacus box exists on the CURRENT model (potential-width HEFT, CAMB cb); the clean
+version is the SBI band-power posterior with the Abacus field as the observation -- which also is the first step of applying 9.115-9.123 to
+Abacus, and will expose the model misspecification the self-mocks cannot.**
+
+### 9.126 (2026-11-13) The profile likelihood over the phases, shown explicitly: not usable for cosmology without the simulation correction
+
+User: "Can I see an example of the 'profile likelihood'? Is that enough to establish unbiased cosmology?" Self-mock 535 of `g128_k03` (128^3,
+500 Mpc/h, k <= 0.3; truth omega_m 0.1410 / ln A_s 3.0408 / h 0.6687 / b1 1.2754, 0.07 box widths from the fiducial). 28 phase MAPs: each of the
+4 parameters at 7 values across the prior box, the others at the fiducial, warm-started from the saved 200-its fiducial MAP + 60 L-BFGS its
+(`SB_P0`, `SB_WARM=g128_k03_d`, runs `cosmo3_sbi_prof/p_<j>_<m>`; U drifts <= 8-41 over the last 30 its against a range of thousands).
+`investigations/plot_cosmo3_sbi_profile.py 535 "g128_k03_d+g128_k03_e@80"` -> `figures/cosmo3_sbi_profile_535.png`, `results/cosmo3_sbi_profile_535.json`.
+
+| | omega_m | ln A_s | h | b1 |
+|---|---|---|---|---|
+| fall of U_min across the prior box (monotone; minimum at the upper edge in all four) | 8,181 | 10,747 | 2,134 | 5,768 |
+| MAP score at the fiducial, in sd of its scatter over data sets | -143 | -156 | -97 | -154 |
+| same, measured from the simulations' MEAN score at the truth | -0.8 | -0.6 | -0.7 | -1.3 |
+| where the data's score crosses the simulations' mean (pull from truth in SBI sd) | 0.1433 (+0.3) | 3.0444 (+0.0) | 0.6748 (+0.1) | 1.2608 (-0.6) |
+
+1. **The profile likelihood has no maximum inside the prior box.** It rises monotonically toward larger amplitude / omega_m / h / b1 by
+   thousands of log-likelihood units: a larger model amplitude needs smaller whitened phases to fit the same data, and the prior term |s|^2 / 2
+   rewards that over ~10^5 constrained modes. The marginal likelihood cancels this with the phase-volume term (-1/2 log det of the phase
+   Hessian), which the profile omits. From the bank (2,086 simulations): the mean MAP score AT THE TRUTH is 97-157 sd from zero (whitened
+   norm ~168 sigma).
+2. **The information is in the score's deviation from its simulation mean, not from zero:** this mock's score is within 0.6-1.3 sd of the
+   mean for data at the fiducial, and the 1-D crossings land within 0.6 SBI sd of the truth. That subtraction is MUSE's estimating equation,
+   and (implicitly) what the SBI regression learns.
+3. So: profile likelihood alone -> biased by ~100 sigma; profile + simulated mean score -> unbiased POINT estimate (MUSE); calibrated WIDTHS
+   still need J and H (or SBI coverage). Conditional 1-D scans only; the joint crossing is the MUSE fixed point (9.118-9.119).
+
+### 9.127 (2026-11-13) The MUSE estimate vs P0 + P2 alone, both with unknown phases (500 Mpc/h and 1 Gpc/h)
+
+User: "show me the MUSE estimate vs the P(k) only with unknown phases". `plot_cosmo3_sbi_vs_muse.py RUN -1 ITS0 pk` (new `pk` mode). MUSE = one
+step from the fiducial with H, J from the run's own bank (9.118); P(k) = the SBI band-power posterior of the same simulation; data = the
+simulation nearest the fiducial. Mean +- sd (pull):
+
+| box | estimate | Omega_m | sigma_8 | h | b1 |
+|---|---|---|---|---|---|
+| 500 Mpc/h (2,086 sims, pos 1381; truth 0.3118 / 0.7930 / 0.6729 / 1.2308) | P0 + P2 | 0.368 +- 0.042 (+1.4) | 0.791 +- 0.020 (-0.1) | 0.642 +- 0.052 (-0.6) | 1.259 +- 0.053 (+0.5) |
+| | MUSE, no prior | 0.302 +- 0.039 (-0.2) | 0.773 +- 0.023 (-0.9) | 0.717 +- 0.065 (+0.7) | 1.257 +- 0.038 (+0.7) |
+| | MUSE x prior box | 0.308 +- 0.034 (-0.1) | 0.778 +- 0.019 (-0.8) | 0.703 +- 0.051 (+0.6) | 1.254 +- 0.038 (+0.6) |
+| 1 Gpc/h (913 sims, pos 535; truth 0.3154 / 0.7997 / 0.6687 / 1.2754) | P0 + P2 | 0.301 +- 0.021 (-0.7) | 0.820 +- 0.014 (+1.5) | 0.715 +- 0.031 (+1.5) | 1.219 +- 0.041 (-1.4) |
+| | MUSE (all of it inside the box) | 0.324 +- 0.024 (+0.3) | 0.801 +- 0.014 (+0.1) | 0.667 +- 0.037 (-0.0) | 1.270 +- 0.025 (-0.2) |
+
+1. **One-step MUSE on the 4 scores is about as wide as P0 + P2 in the cosmological parameters and 1.4-1.6x tighter only in b1:** sigma_8
+   0.019 vs 0.020 (500 Mpc/h), 0.0139 vs 0.0138 (1 Gpc/h); Omega_m / h equal or up to 20% WIDER at 1 Gpc/h. The same finding as 9.101-9.106
+   ("MUSE no tighter than P(k)"), now with a covariance that is measured, not forecast.
+2. The SBI field posterior from the SAME MAPs is tighter than this MUSE (sigma_8 0.0149 / 0.0100 at 500 Mpc/h / 1 Gpc/h): the quadratic
+   regression and the two extra numbers (U, mean s^2) extract what the linearised 4-score estimate leaves, and the gain over P(k) appears only
+   when the two are combined (9.119, 9.123).
+3. MUSE calibration near the fiducial: 500 Mpc/h pull sd 0.80-1.00 (nearest 150); **1 Gpc/h 1.10-1.28 (too narrow)** with 913 simulations --
+   the tighter posterior makes one step from a fixed fiducial inadequate sooner. Whole box: 1.3-2.7.
+Figures `figures/cosmo3_sbi_pk_vs_muse_g128_k03_d+g128_k03_e@80_1381.png`, `figures/cosmo3_sbi_pk_vs_muse_g256_k03_535.png`.
+
+### 9.128 (2026-11-13) The joint HMC chains updated (to 590-660 trajectories) next to MUSE and P(k) on the same data
+
+User: "can we compare this also to a full joint HMC chain on the field? if such exists?" The only one is 9.108-9.113's (self-mock seed 1000,
+500 Mpc/h, 256^3, k <= 0.3); its continuation jobs ran through 2026-11-13 00:34 (61154411 / 17 died in 24 s during the scratch outage).
+`cosmo3_jhmc_posterior.py --burn 30 s_shift1..7 s_plain`, `plot_cosmo3_jhmc_vs_measured.py --burn 30` -> `figures/cosmo3_jhmc_vs_measured_k03.png`
+(regenerated). 8 chains x 590-660 trajectories, 4,980 pooled samples; mean +- sd (pull):
+
+| estimate (same data, phases unknown) | Omega_m | sigma_8 | h | b1 |
+|---|---|---|---|---|
+| joint HMC (R-hat 1.22 / 1.11 / 1.41 / 1.16, ESS 16 / 47 / 9 / 19) | 0.287 +- 0.016 (-1.7) | 0.810 +- 0.009 (+0.2) | 0.749 +- 0.036 (+2.1) | 1.205 +- 0.020 (-0.9) |
+| MUSE, converged H (9.114) | 0.322 +- 0.019 (+0.4) | 0.827 +- 0.011 (+1.7) | 0.698 +- 0.031 (+0.8) | 1.171 +- 0.025 (-2.0) |
+| P0 + P2 (9.114) | 0.323 +- 0.046 (+0.2) | 0.815 +- 0.018 (+0.4) | 0.701 +- 0.066 (+0.4) | 1.217 +- 0.046 (-0.1) |
+
+1. Twice the chain length of 9.113 changed nothing: pooled means and widths are the same (0.287 / 0.810 / 0.750 / 1.205 then), and the
+   chains still disagree along the omega_m - h - A_s ridge (per-chain h 0.719-0.790; R-hat omega_m 1.64, ln A_s 1.51). Not converged; the
+   Omega_m / h pulls (-1.7 / +2.1) are a mixing statement, not a bias measurement.
+2. **sigma_8 and b1 ARE settled across chains (R-hat 1.11 / 1.16) and give the full-field widths: 0.009 and 0.020** -- 2.0x and 2.3x tighter
+   than P(k) on the same data, and ~1.4x tighter than MUSE's.
+3. Against the SBI numbers (different mocks and a 128^3 grid, so indicative only): field summary + band powers sigma_8 0.013, b1 0.026 --
+   the SBI summary recovers about two thirds of what the full joint posterior holds in sigma_8 over P(k), most of it in b1.
+
+### 9.129 (2026-11-13) The score-compression SBI on ABACUS (31 c000 boxes): the white-noise simulator is rejected at once; noise-nuisance bank started
+
+User: "Use time remaining on the node to try the MAP SBI on abacus". `investigations/cosmo3_sbi_abacus.py prep | fit` (new), bank
+`g128_k03_d+g128_k03_e@80` (2,086 self-mocks, 128^3, 500 Mpc/h, k <= 0.3, 120-its MAPs).
+
+**Data.** The 31 boxes of `cosmo3_dm/sbc_data_ph*.npz` (256^3 galaxy fields, mean 1, + true cb phases) brought to the 128^3 model grid with
+`heft_res_cycle.py`'s recipe (exact Fourier truncation; 256 CIC window out, 128 one in) -> `cosmo3_sbi_aba128/sim_<ph>.npz`, true phases
+`strue_<ph>.npy`. Variant `aba128n`: + an independent Gaussian field of power (1 - W128^2) / N_BAR (the re-windowing also windows the data's shot
+noise; the simulator's noise is white). One matched 120-its MAP per box and variant (the bank's own recipe, `SB_RESTART=40`), MAPs saved.
+
+**Absolute / consistency check at the TRUE phases and true theta (mean over 31 boxes, k bands of 0.05 to 0.3), `results/cosmo3_sbi_abacus_prep_*.json`:**
+
+| | 0-0.05 | 0.05-0.1 | 0.1-0.15 | 0.15-0.2 | 0.2-0.25 | 0.25-0.3 |
+|---|---|---|---|---|---|---|
+| P_data / (P_model + 1/N_BAR), aba128 | 0.961 | 0.971 | 0.982 | 1.000 | 1.013 | 1.021 |
+| cross-correlation r(data, model) | 0.986 | 0.972 | 0.951 | 0.926 | 0.899 | 0.870 |
+| residual power x N_BAR, aba128 / aba128n | 1.02 / 1.03 | 1.03 / 1.05 | 1.01 / 1.05 | 0.99 / 1.07 | 0.96 / 1.09 | 0.92 / 1.10 |
+
+Field sigma 5.14 (aba128) / 7.33 (aba128n) vs the simulator's 7.04; chi^2 / 2 at the true phases 27,060 / 30,830 vs self-mocks 28,450-28,580. By
+these ratio-type checks the 128^3 simulator describes Abacus to 2-4% in power. **They are blind to what follows.**
+
+**Result with the white-noise bank: Abacus is far outside the simulator's distribution.** Abacus minus the simulator's mean summary at the truth,
+in simulator sd (mean over boxes; box-to-box sd 0.7-1.2, i.e. the boxes agree with each other): scores +14.6 / +13.2 / +3.1 / +41.3, **U -60**,
+mean s^2 -12 (aba128); +8.5 / +7.2 / +0.4 / +33.0, U -49, -6.6 (aba128n). chi^2 of the 6 numbers ~7,900 / ~5,700 per box. The field-summary
+"posteriors" are pure extrapolation (theta_hat outside the prior box for all 31 boxes) and are NOT results. Band powers: log P0 within ~1 sd
+(aba128), but P2 / P0 at k > 0.15 low by 1.6 -> 5.3 sd; chi^2 84 / 22; the P(k)-only SBI posterior is biased: sigma_8 0.910 (+5.0 sigma per box,
++28 sigma as a common offset over 31 boxes), b1 0.98 (-6.1 per box), Omega_m / h within 0.5 sigma.
+
+**Cause, measured (not guessed).** U at the MAP: Abacus 16,400-16,600 vs 26,400 +- 1,700 for bank simulations near the fiducial. Four control
+mocks compressed identically all give 24,700-26,600: a standard mock (26,537), true phases low-passed at k 0.3 (26,104), noise CIC-windowed
+(24,668), **Abacus ph3001's own phases through the simulator + white noise (26,632)** -- so it is neither the phases, nor mode coupling from
+k > 0.3, nor the noise window. Band-resolved chi^2 / 2 at the MAP (bands of 0.05): control 82 / 450 / 1160 / 2348 / 3826 / 6035; Abacus
+11-18 / 80 / 262 / 635 / 1305 / 2590 = **0.14-0.22 / 0.18 / 0.23 / 0.27 / 0.34 / 0.43 of the control**, identical across boxes; while the MAP
+phases correlate with the TRUE phases as well as the mock's or better (r per band 0.98 / 0.95 / 0.90 / 0.79 / 0.66 / 0.49 vs 0.985 / 0.963 /
+0.895 / 0.789 / 0.625 / 0.417). So the MAP is not overfitting: **the part of the Abacus field that phases cannot explain is 2.3-7x smaller
+than the white 1 / N_BAR = 2162 the simulator adds, most strongly at low k.** The "residual power = 1 / N_BAR at the true phases" that N_BAR was
+calibrated on (9.84) is mostly a deterministic model / phase mismatch that a small phase adjustment absorbs (the prior-arbitrage class), not
+stochasticity. A mock's white noise cannot be absorbed that way (its low-k phases are pinned by their imprint on smaller scales).
+This is exactly the misspecification the self-mock coverage tests (9.115-9.123) could not see, and the MAP summary exposes it in one compression.
+
+**Consequences.** (1) Every self-mock-calibrated statement of this week stands as a statement about the method; none transfers to Abacus
+until the simulator's stochastic term is right. (2) The same wrong noise level sits in the joint-HMC / MUSE likelihoods on Abacus (N_BAR held):
+a candidate for their sigma_8 - b1 offsets. (3) First repair, running: bank `g128n_k03` with the noise power a (1 + b (k / 0.3)^2) / N_BAR,
+a ~ U[0.05, 1.2], b ~ U[0, 4] drawn per simulation as unobserved nuisances (`SB_NOISE_NUIS`, `SB_SEED0=3000000`), same compressor; the SBI then
+marginalises over them, and the first gate is whether Abacus's summary falls INSIDE that bank's distribution.
+Figures (not results): `figures/cosmo3_sbi_abacus_aba128{,n}_ph3001.png`; data `results/cosmo3_sbi_abacus_fit_aba128{,n}.json`.
+
+### 9.130 (2026-11-13) Galaxy deposition, ours vs MujicLambda's (arXiv:2604.26823), on a matched forward against Abacus HOD galaxies
+
+User: "see arXiv:2604.26823 ... How does their galaxy deposition differ from ours?", then "use one GPU here to test our galaxy deposition vs
+theirs on matched forward vs abacus. show in real space, redshift space at field level and at T/r(k,mu)". The paper (Dong, Horowitz, Bayer,
+Lee; read: Secs. II.1-III.1 verbatim, the rest from a summary) is an OPTIMISER, not a sampler: projected L-BFGS for the ICs at fixed cosmology
+(z-score + clip + rank-order matching to a Gaussian in place of a prior penalty), Poisson likelihood per cell, JaxPM 256^3 / 1.95 Mpc/h, 2LPT to
+a = 0.1 + 18 steps, survey cone. Its galaxy model is Eulerian and local: lambda = Nbar (1 + delta_m)^alpha sigmoid(K (delta_m - delta_th)) on
+the evolved matter mesh, fiducial (0.7, 1.2, 3.0), no FoG.
+
+**Test** (`investigations/abacus_deposition_compare.py TRAIN TEST TARGET`, `plot_abacus_deposition_compare.py`; GPU 3, 7 min). Shared forward =
+the saved states of `abacus_evolved_ops.py build` (Abacus's own ICs at 256^3 / 500 Mpc/h, Zel'dovich + BullFrog PM to z = 0.2, LOS = z).
+Targets = CompaSO HOD galaxies of the same boxes (`sat`: n 3.0e-4, f_sat 0.28-0.29), built in real AND redshift space with the same draws (the
+redshift-space one equals the cached `T_sat` to 1e-7). Fit on ph3000, scored on ph3001. Ours: 5 Lagrangian operators deposited (CIC) at the
+particles, coefficients by least squares at k <= 0.4 per space; in redshift space also + a potential-width LOS dispersion A sqrt((D - D0)_+)
+from the forward's own potential (Gaussian R 7.8 Mpc/h; grid on train chose A 0.15, D0 0: rms 2.2 Mpc/h on 60% of particles). Theirs: (alpha,
+delta_th, K) by maximising THEIR Poisson likelihood of the galaxy counts on the train box, per space: real (1.30, 4.16, 0.85), redshift (0.96,
+7.18, 0.39) -- far from their fiducial, whose -ln L is worse by 22,700 / 16,000. Absolute checks: sigma_8(delta_L) 0.818 / 0.825 vs 0.808
+expected; evolved matter sigma 2.5, skew +27, max 500-560.
+
+mu-averaged on the TEST box at k = 0.12 / 0.20 / 0.32 / 0.52 (T = sqrt(P_model / P_Abacus), the target's shot noise included in P_Abacus):
+
+| space | model | T | r |
+|---|---|---|---|
+| real | ours: HEFT deposit | 0.976 / 0.956 / 0.907 / 0.842 | 0.958 / 0.928 / 0.899 / 0.867 |
+| real | theirs: Eulerian, fitted | 1.175 / 1.152 / 1.092 / 1.005 | 0.947 / 0.915 / 0.881 / 0.844 |
+| real | theirs: Eulerian, their fiducial | 0.674 / 0.579 / 0.470 / 0.357 | 0.923 / 0.863 / 0.806 / 0.745 |
+| redshift | ours: HEFT deposit | 0.923 / 0.921 / 0.885 / 0.786 | 0.959 / 0.915 / 0.842 / 0.735 |
+| redshift | ours: HEFT + potential width | 0.951 / 0.931 / 0.861 / 0.719 | 0.959 / 0.916 / 0.842 / 0.725 |
+| redshift | theirs: Eulerian, fitted | 0.965 / 0.948 / 0.892 / 0.761 | 0.957 / 0.912 / 0.837 / 0.728 |
+| redshift | theirs: Eulerian, their fiducial | 0.722 / 0.653 / 0.559 / 0.422 | 0.934 / 0.878 / 0.797 / 0.670 |
+
+1. **Real space: the Lagrangian deposit is better at every k and mu** (r +0.011 at k 0.12 to +0.023 at 0.52; error power 1 - r^2 lower by
+   ~20%), and its amplitude is right (T 0.96-0.98 at k <= 0.2) where the Poisson-fitted Eulerian model over-predicts the power by 33-38%
+   (T 1.15-1.18) -- their likelihood fits counts, not the two-point amplitude.
+2. **Redshift space: a tie.** r equal to 0.002-0.007 at all k; the Eulerian model on redshift-space matter has the better amplitude at
+   mu > 2/3 below k 0.3 (T 1.00-1.04 vs our 0.90-0.98). The potential-width dispersion fitted here changes r by < 0.01 and removes power at
+   mu > 2/3 above k 0.3 (T 0.72 vs 0.79 at 0.52): on this forward and target it is not a gain at the field level (the 9.76 / 9.83 gains were in
+   P0 / P2 on the production forward).
+3. **Their fiducial parameters do not describe this sample** (T 0.36-0.72): they were tuned on a different one; fitted per sample the form is
+   competitive.
+4. **Both models correlate with the galaxies BETTER than a Poisson-noise expectation sqrt(1 - 1 / (nbar P)) allows** (redshift space, k 0.5:
+   r 0.73 vs ~0.5; real space k 0.5: 0.87 vs 0.75): the HOD galaxies' stochasticity given the matter field is strongly sub-Poisson. Independent
+   confirmation of 9.129 (the white 1 / N_BAR in the SBI simulator is too large).
+5. Their intensity is positive by construction; our deposit goes negative (smoothed 1 + delta min -0.26 in the real-space slab).
+Figures `figures/abacus_deposition_fields_3001_sat.png`, `figures/abacus_deposition_tr_3001_sat.png`; data
+`results/abacus_deposition_compare_3001_sat.json`. One train / one test box, one HOD sample, the older Zel'dovich + 8-step forward; no FoG in theirs by design.
+
+**9.129 follow-up (first look, 328 simulations of the noise-nuisance bank `g128n_k03`):** Abacus's field summary moves from 3-60 sd outside
+the simulator's distribution to ~1 sd per number (+1.0 / +1.0 / +0.8 / +1.3 / -1.4 / -1.0; chi^2 of the 6 numbers 110 per box, was 7,900), but
+is still outside jointly, and theta_hat is still outside the prior box for all 31 boxes: free noise amplitude + k^2 slope removes most of the
+mismatch, not all. P(k)-only with this bank: sigma_8 +3.1 sigma per box (was +5.0), b1 -2.8 (was -6.1); P2 / P0 at k > 0.2 still 2.5-4.3 sd low.
+Bank still building (GPU 3 lent to the test above for ~25 min).
+
+**9.130 addendum: Eulerian b1 + b2 with the potential FoG** (user: "Also try Eulerian b1 and b2 with potential FoG"). Same script (rerun whole,
+CPU, 8 min; the earlier rows reproduce exactly): delta_g = b1 delta_m + b2 (delta_m^2 - <delta_m^2>) on the matter CIC mesh of the same
+particles, least squares at k <= 0.4 on ph3000, Gaussian smoothing R in {0, 2, 4, 6} Mpc/h chosen on train (R = 0, the bare 1.95 Mpc/h mesh, won
+in both spaces: train r 0.883 / 0.877 / 0.828 / 0.720 real; smoothing only loses); redshift space: matter painted at the redshift-space
+positions, and with the potential-width dispersion of the matter particles (grid on train: A 0.1, D0 100; train r 0.8577 vs 0.8568 without).
+Fitted (b1, b2): real (2.22, 0.020), redshift (1.51, 0.051). TEST box, mu-averaged at k = 0.12 / 0.20 / 0.32 / 0.52:
+
+| space | model | T | r |
+|---|---|---|---|
+| real | Eulerian b1, b2 | 1.058 / 0.955 / 0.837 / 0.729 | 0.944 / 0.907 / 0.869 / 0.827 |
+| redshift | Eulerian b1, b2 | 0.959 / 0.907 / 0.820 / 0.677 | 0.950 / 0.901 / 0.821 / 0.701 |
+| redshift | Eulerian b1, b2 + potential width | 0.961 / 0.905 / 0.811 / 0.655 | 0.949 / 0.901 / 0.820 / 0.699 |
+
+Ranking in r at every k, both spaces: HEFT deposit > MujicLambda's power law + threshold (fitted) > Eulerian b1 + b2 (real space k 0.52: 0.867 /
+0.844 / 0.827; redshift 0.735 / 0.728 / 0.701). The quadratic Eulerian form loses power fastest with k (T 0.73 real, 0.68 redshift at k 0.52)
+and its T is not flat (1.06 -> 0.73): two local polynomial terms on an un-smoothed, strongly non-Gaussian mesh (sigma 2.5, max ~500) are a
+worse description than either a saturating non-linear function of the same density or Lagrangian weights. **The potential FoG does nothing
+for it either** (r -0.001, slightly less power): third model on this forward for which the dispersion is not a field-level gain.
+Figures updated (4 columns in the field figure; 6 curves in T / r).
+
+The deposition comparison now has its own document: `documentation/GALAXY_DEPOSITION_VS_MUJICLAMBDA.md` (paper link, the SAM / Millennium /
+bias references verified from the paper's reference list, protocol, all tables).
+
+### 9.131 (2026-11-13 afternoon) Back to SBI on Abacus: the remaining mismatch is the HELD nuisances, not the grid; nuisance bank `g128c_k03`
+
+After 9.129's noise-nuisance bank (`g128n_k03`, stopped at 476 simulations) left Abacus ~1 sd per summary number but still jointly outside
+(chi^2 110 / 6) with P2 / P0 at k > 0.2 2.5-4.3 sd low, the model was compared with Abacus at the TRUE phases and true theta, band powers of
+width 0.025 (6 boxes at 128^3, 3 at 256^3; coefficients and FoG at their held values):
+
+| | k 0.025 | 0.05 | 0.075 | 0.10 | 0.125 | 0.15 | 0.175-0.275 |
+|---|---|---|---|---|---|---|---|
+| P2_data / P2_model, 128^3 (R 15.6 Mpc/h, alpha 0.6, D0 60: the SBI bank's setting) | 1.02 | 0.92 | 0.84 | 0.76 | 0.35 | 0.19 | sign changes (zero crossing displaced) |
+| same, 128^3, R 7.8 Mpc/h (`OM_VIR_RCELLS=2`) / + alpha 0.9 / + D0 30 | 1.01-1.02 | 0.89-0.91 | 0.76-0.81 | 0.63-0.72 | 0.27-0.32 | 0.11-0.16 | -- |
+| P2_data / P2_model, **256^3** (the calibrated grid, R 7.8, alpha 0.6, D0 60) | 1.00 | 0.96 | 0.87 | 0.78 | 0.64 | 0.17 | 3.9 / 3.6 / 1.6 / 1.5 / 1.2 |
+| (P0_data - P0_model) x N_BAR, 128^3 | -0.64 | 0.01 | 0.50 | 0.76 | 0.70 | 0.93 | 1.03 / 0.99 / 1.02 / 1.05 / 1.07 |
+| (P0_data - P0_model) x N_BAR, 256^3 | 0.32 | 0.12 | 0.41 | 0.63 | 0.48 | 0.62 | 0.73 / 0.73 / 0.73 / 0.79 / 0.83 |
+
+1. **The quadrupole of the fixed-nuisance model is wrong at both resolutions** (13-36% too large at k 0.05-0.13, zero crossing displaced);
+   no FoG radius / strength / threshold variant repairs it. So the 128^3 grid is not the cause (the FoG smoothing radius does double at
+   128^3 with `OM_VIR_RCELLS=4`: a real but secondary configuration difference). The calibrated analyses that are unbiased on Abacus (9.84-9.90)
+   had c_delta2, c_s2, c_lap free (priors) and the FoG strength sampled; the SBI simulator of 9.115-9.129 HELD them at the calibrated means.
+2. **The implied stochastic power is not white:** 0.0-0.5 of 1 / N_BAR below k 0.08, reaching ~1.0 (128^3) or 0.7-0.8 (256^3) by k 0.15-0.3;
+   the 9.129 nuisance a (1 + b (k / 0.3)^2) with b <= 4 could not reach that shape.
+3. Residual power x N_BAR at the true phases at 256^3 is 0.96-1.03 in every band of 0.05: the calibration statistic of N_BAR is satisfied
+   while (1) and (2) hold -- it does not see either.
+
+**Repair, running:** bank `g128c_k03` = 2,400 simulations (128^3, 500 Mpc/h, `SB_SEED0=5000000`) with, per simulation, theta from the same
+prior box plus NUISANCES: c_delta2 / c_s2 / c_lap uniform within +-0.4 / 0.3 / 1.5 of the calibrated means (`SB_COEF_NUIS`), FoG strength
+alpha in {0.30, 0.36, ..., 1.20} (16 generation workers, one value each: `OM_VIR_ALPHA`, recorded as `fog_alpha`), noise a ~ U[0.03, 1.2],
+b ~ U[0, 12] (`SB_NOISE_NUIS`). All generated (3 min). Compression with ONE fixed compressor (fiducial coefficients, alpha 0.6, the 9.117
+recipe) -- the same as the 31 Abacus boxes already compressed (`aba128`, `aba128n`), so those are reused. Interactive until 14:14, then the
+batch chain 61240397 -> 98 -> 99 (2 h each, from 14:45; `NPC=12` = compression only). The `g128n_k03` continuation jobs (61236320 / 21) were
+cancelled. Gate, unchanged: Abacus's summary must fall inside the bank's distribution before any posterior is read.
+`cosmo3_sbi_env.sh` also gained `RES=256b500` (the calibrated 256^3 / 500 Mpc/h grid).
+
+**9.131 first look (14:00, 304 of 2,400 simulations compressed; `ABA_TAG=aba128 python cosmo3_sbi_abacus.py fit g128c_k03 40`, same for `aba128n`).**
+The two data variants now agree with each other to < 0.1 sigma everywhere (the free noise absorbs their difference).
+
+| | white-noise bank (9.129) | noise-only nuisance bank | full-nuisance bank `g128c_k03` |
+|---|---|---|---|
+| Abacus band powers vs the simulator at the truth, chi^2 / 22 | 84 | 56 | **32** (every bin within ~1 sd) |
+| Abacus field summary, chi^2 / 6 | 7,900 | 110 | **35** (each number +-1.0-1.1 sd, all boxes alike) |
+| P(k)-only: sigma_8 pull per box | +5.0 | +3.1 | **+0.62** (b1 -0.32, Omega_m +0.67, h -0.01) |
+| P(k)-only: median posterior sd (Omega_m / sigma_8 / h / b1) | 0.047 / 0.021 / 0.056 / 0.045 | -- | 0.050 / **0.057** / 0.053 / **0.128** |
+| field-summary theta_hat inside the prior box | 0 of 31 | 0 | 1 of 31 (field + band powers: 6) |
+
+1. **Band powers: Abacus is now inside the simulator's distribution and the P(k)-only SBI posterior is consistent with the truth per box**
+   (pulls 0.3-0.7 sigma; pull sd over boxes 0.25-0.68, i.e. the posteriors are wider than the box-to-box scatter). A common offset remains
+   over 31 boxes: +3.7 sigma in Omega_m, +3.4 in sigma_8 (mean pull x sqrt(31)): a ~0.6 sigma per-box bias, not yet separable from the thin
+   bank (304 simulations in 4 + 6 dimensions).
+2. **The price of honest nuisances is large:** sigma_8 0.021 -> 0.057 and b1 0.045 -> 0.128 for P(k) alone; the amplitude is degenerate with
+   the free noise level, the bias coefficients and the FoG strength.
+3. **The field summary is still not usable on Abacus:** chi^2 35 for 6 numbers, theta_hat outside the prior box for 30 of 31 boxes,
+   sigma_8 +2.7 / b1 -2.6 sigma per box. Either the bank is too thin where Abacus sits (nearest-neighbour distance^2 2.4 vs 0.3 for band
+   powers) or a mismatch remains that P(k) does not see. Decide at >= 1,500 simulations (batch chain 61240397-99), not now.
+
+### 9.132 (2026-11-13 evening) Joint HMC over phases + (theta, b1) again, at 128^3, on data shared with the SBI / MUSE / P(k) comparisons
+
+User: "return to the challenge of MCLMC/HMC sampling the phases jointly with cosmology and b1. This is the gold standard and we would like to
+see if it agrees with the other methods". The 9.108-9.128 chains (256^3) are unconverged along the omega_m - h - A_s ridge and on data no
+other method was run on. New run: the SAME sampler (`cosmo3_muse.py jmap / jcal / jhmc`: MAP-shift coordinates, measured (k, mu) mass, split
+integrator, smooth FoG) at **128^3 / 500 Mpc/h / k <= 0.3** -- the SBI bank's exact configuration, 4-8x cheaper per gradient (0.65 s alone).
+
+**Set-up** (`investigations/cosmo3_jh128_env.sh`, launcher `cosmo3_jh128_here.sh MODE GPU TAG [VAR=val]`, batch `slurm/cosmo3_jh128_1node.sbatch`,
+run dir `$PSCRATCH/hyppm_runs/cosmo3_muse_jh128_k03/jhmc`, logs `$PSCRATCH/hyppm_runs/jh128_logs`):
+- **Data** = self-mock seed 1000 at the SBI fiducial p0 (omega_m 0.14303, ln A_s 3.03665, h 0.6736, c_delta 1.24808; held c_delta2 / c_s2 /
+  c_lap), field mean 0.9990, sigma 7.033, skew +1.21, max 172.8. Trap: `cosmo3_muse.py sim_at` draws 4 unused normals between the phases and
+  the noise; the SBI `sim_at` does not -- the SBI-format copy (`cosmo3_sbi_jh128/sim_00000.npz`) was regenerated with the chain's stream and
+  matches (same four statistics).
+- **Prior** = the SBI bank's flat box (new `MU_J_BOX`: omega_m 0.115-0.175, ln A_s 2.6-3.5, h 0.56-0.80, b1 1.0-1.45); b1 Gaussian sd 5
+  (flat over the box to 0.4%; sd 1000 broke the module's set-up mock).
+- **Response MAPs** (`jmap`): base + 8 at p0 +- delta_j, **400 its each** (was 150), from the SBI 120-its MAP. Curvature of the response
+  |s+ + s- - 2 s0| / |s+ - s-| = 0.23 / 0.18 / 0.29 / 0.20.
+- **Masses** (`jcal`): shell curvature 2,100 / 500 / 185 / 86 / 40 / 24 / 13 / 7.6 / 4.8 / 2.9 / 2.0 / 1.5 in bands of 0.025 to k 0.3 (1.5-2x the
+  stored 1 + F below k 0.25); (k, mu) table (`MU_J_CALMU=4`). theta conditional Hessian at fixed r (y in units of the 256^3 MUSE sd): shift
+  arm eig 4.4 / 10.7 / 44.7 / 375, plain 12 / 27 / 410 / 2,494 -- the shift removes ~7x of the worst curvature, as in 9.108.
+- **Starts, truth-free (user rule):** y0 dispersed at +-0.3 to +-1.4 marginal sd along and across the ridge, r a warm draw N(0, M^-1).
+  **The warm draw is not in equilibrium** (band temperature -2.2 .. -2.4 at k < 0.1, 0.4 at 0.1-0.2): 192-step trajectories from it throw
+  theta out of the prior box every time (dH = inf), 24-step ones burn in. So: **burn-in with L = 24 (jittered 12-36), then long trajectories.**
+  After ~70 short trajectories all 8 chains sit in one region (Omega_m 0.28-0.32, sigma_8 0.79-0.81, h 0.63-0.68, b1 1.25-1.30), band
+  temperatures 1.00 +- 0.02 at k >= 0.1 (0.6-1.4 at k < 0.1: few modes), U 1.0760-1.0784e6.
+- **Chains (from 16:22):** `c24a`, `c24b` stay at L = 24 (control); `l192a..f` resumed from their burned-in states with **L = 192, jittered
+  96-288** (new `MU_J_LJIT`), step pinned 0.06 (trajectory length ~11.5 in mass units vs 1.44 before). First long trajectories: accepted with
+  |dH| 0.03-1.2 (the energy error does not grow with L), 150-220 s each (two chains per GPU), and they move b1 by 0.03-0.05 and Omega_m by
+  ~0.01 PER TRAJECTORY (the SBI posterior sd are 0.024 and 0.030).
+
+**The other methods on this data** (`ABA_TAG=jh128 cosmo3_sbi_abacus.py fit "g128_k03_d+g128_k03_e@80" 40`; truth Omega_m 0.3152 / sigma_8 0.8079 /
+h 0.6736 / b1 1.2481): SBI band powers 0.279 +- 0.039 (-0.9) / 0.783 +- 0.020 (-1.2) / 0.696 +- 0.059 (+0.4) / 1.316 +- 0.051 (+1.3); SBI field
+summary 0.314 +- 0.029 (-0.0) / 0.813 +- 0.013 (+0.4) / 0.635 +- 0.042 (-0.9) / 1.240 +- 0.028 (-0.3); SBI field + band powers 0.318 +- 0.030
+(+0.1) / 0.808 +- 0.012 (-0.0) / 0.638 +- 0.044 (-0.8) / 1.258 +- 0.024 (+0.4). The data's summary is inside the bank (chi^2 11 / 6, 22 / 22).
+
+Report: `investigations/cosmo3_jh128_report.py [--burn N | --from T0] TAG ...` (per-chain diagnostics, split-R-hat, ESS, and a corner against SBI
+and MUSE on the same data). Continuation: batch chain 61250465 -> 66 -> 67 (2 h each, from 21:15, resumes all 8).
+
+**9.132 results (18:25; `cosmo3_jh128_report.py --from 80 l192a..f`, figure `figures/cosmo3_jh128_corner.png`, data `results/cosmo3_jh128_report.json`).**
+Six long-trajectory chains x 30 trajectories after the switch (truth-free, dispersed starts); mean +- sd (pull from truth):
+
+| method, same data | omega_m | ln A_s | h | b1 | Omega_m | sigma_8 |
+|---|---|---|---|---|---|---|
+| truth | 0.1430 | 3.0366 | 0.6736 | 1.2481 | 0.3152 | 0.8079 |
+| **joint HMC** (R-hat 1.02-1.09, ESS 61-97, tau 1.9-2.9 trajectories) | 0.1251 +- 0.0049 (-3.7) | 3.279 +- 0.076 (+3.2) | 0.637 +- 0.014 (-2.6) | 1.247 +- 0.019 (-0.1) | 0.308 +- 0.012 (-0.6) | 0.810 +- 0.009 (+0.3) |
+| SBI field summary + band powers | 0.1260 +- 0.0081 (-2.1) | 3.263 +- 0.122 (+1.9) | 0.638 +- 0.044 (-0.8) | 1.258 +- 0.024 (+0.4) | 0.318 +- 0.030 (+0.1) | 0.808 +- 0.012 (-0.0) |
+| SBI field summary | 0.1231 +- 0.0076 (-2.6) | 3.311 +- 0.113 (+2.4) | 0.635 +- 0.042 (-0.9) | 1.240 +- 0.028 (-0.3) | 0.314 +- 0.029 (-0.0) | 0.813 +- 0.013 (+0.4) |
+| SBI band powers | 0.1319 +- 0.0101 (-1.1) | 3.099 +- 0.159 (+0.4) | 0.696 +- 0.059 (+0.4) | 1.316 +- 0.051 (+1.3) | 0.279 +- 0.039 (-0.9) | 0.783 +- 0.020 (-1.2) |
+| MUSE (one step, bank H and J) x prior box | -- | -- | 0.621 +- 0.038 (-1.4) | 1.231 +- 0.037 (-0.5) | 0.321 +- 0.032 (+0.2) | 0.811 +- 0.019 (+0.2) |
+
+1. **The gold standard and the SBI field posterior agree on the CENTRE in all six quantities to 0.1-0.4 SBI sigma** (omega_m 0.1251 vs 0.1260,
+   ln A_s 3.279 vs 3.263, h 0.637 vs 0.638, b1 1.247 vs 1.258, sigma_8 0.810 vs 0.808). Two unrelated routes to the unknown-phase posterior
+   (exact sampling; summary + simulations) land on the same place for this data.
+2. **The chains are converged by every available diagnostic at 128^3:** 6 long + 2 short chains from starts dispersed by up to 1.4 sigma
+   converge to the same region; R-hat 1.02-1.09 (long), 1.03-1.18 (short, 240 trajectories each, same means and widths); autocorrelation
+   time 2-3 trajectories; band temperatures 1.00 +- 0.02 at k >= 0.1. **Two TRUTH-started chains (`tru_a`, `tru_b`: (theta_true, s_true), an
+   exact posterior draw) leave h = 0.674 for 0.62-0.66 within 1-7 long trajectories** -- the target's mass is at h ~0.64 and the truth is on
+   its edge; no sign of a second basin. This is what the 256^3 chains (9.113, 9.128: R-hat 1.2-1.6 on the ridge, tau ~hundreds of
+   trajectories) never reached. What changed: 128^3 (8x cheaper), 400-its response MAPs, truth-free dispersed starts with a short-trajectory
+   burn-in. Trajectory length is NOT what limits it: L = 24 and L = 192 give the same widths; long trajectories cost 8x per sample and
+   decorrelate in 2-3 instead of ~10 (no net gain).
+3. **The HMC posterior is 0.6x the SBI width in omega_m / ln A_s, 0.3-0.4x in h / Omega_m, 0.7-0.8x in sigma_8 / b1.** Allowed in principle (the SBI
+   posterior conditions on a summary; the chain uses the whole field), and the widths are close to the known-phase P(k) ones of 9.124.
+4. **Open: is that width right?** The truth is at -3.7 / +3.2 sigma in omega_m / ln A_s (one direction, correlation ~-0.95) and -2.6 in h under
+   the HMC posterior. The calibrated SBI posteriors also put this realisation in a tail (2.1-2.6 sigma in the same direction), so the mock
+   is unlucky by any method; but 3.7 sigma for an exact posterior is a ~1 / 4,000 event. One data set cannot decide. Under-dispersion is not
+   supported by the diagnostics in (2); an inconsistency between the sampled target and the data-generating model is not excluded.
+   **Calibration test queued (9.133):** the whole truth-free pipeline on six more mocks (seeds 1001-1006, `slurm/cosmo3_jh128_seed_1node.sbatch`,
+   jobs 61252502-07, 2.5 h each: cold response MAPs, masses copied, 4 chains, 90 burn-in + long trajectories) -> seven pulls.
+5. ~15% of long trajectories are rejected with dH = inf: theta leaves the prior box (omega_m >= 0.115 is 2 sigma below the chain mean).
+
+### 9.133 / 9.134 (2026-11-13 evening) Queued: HMC calibration on six more mocks; the same pipeline at 256^3 (1 Gpc/h) and on Abacus ph3001
+
+User: "queue short jobs running the same on 256^3 boxes, compare field-level HMC vs P(k) only on the one box. Do the same for abacus 3001".
+All truth-free, the 9.132 recipe (cold response MAPs, measured masses, dispersed starts, 90 burn-in trajectories of 24 steps, then sampling).
+
+| jobs | launcher | what |
+|---|---|---|
+| 61252502-07 (2.5 h each, independent) | `slurm/cosmo3_jh128_seed_1node.sbatch`, `SEED=1001..1006` | **9.133 calibration:** the 128^3 pipeline on six other self-mocks, 4 chains each (long trajectories) -> pulls |
+| 61253518 -> 19 -> 20 -> 21 -> 24 (2 h each, chained) | `slurm/cosmo3_jhx_1node.sbatch`, `RES=256 XRUN=jh256_k03 OBS=jh256 OBSCHECK=40,80,120 NCH=4 WPG=1 NITMAP=300` | **256^3 / 1 Gpc/h self-mock** (seed 1000 at the fiducial; same cells as 128^3 / 500): job 1 writes the mock in SBI format and compresses it with the `g256_k03` bank's recipe, then 9 response MAPs (300 its, one process per GPU), masses, burn-in; later jobs sample (4 chains, ~60 s per 24-step trajectory) |
+| 61253525 -> 26 -> 27 (2 h each, chained) | same, `RES=128 XRUN=jhaba3001_k03 DATA=.../cosmo3_sbi_aba128/sim_03001.npz NCH=8 WPG=2` | **Abacus ph3001** at 128^3 (the 9.129 regridded field), 8 chains |
+| 61250465 -> 66 -> 67 | `slurm/cosmo3_jh128_1node.sbatch` | continuation of the 9.132 chains |
+
+New: `cosmo3_muse.py` reads external data (`MU_J_DATA`, optional `MU_J_STRUE`); `investigations/cosmo3_jh_obs.py` writes the chain's self-mock in
+the SBI format (the chain code's random stream); `cosmo3_jh128_report.py` takes `JH_RUN / JH_OBS / JH_OBSID / JH_BANK` (outputs
+`results/cosmo3_jh_report_<run>.json`, `figures/cosmo3_jh_corner_<run>.png`); `cosmo3_sbi_abacus.py` takes `ABA_ONLY=<box>`.
+
+Read when they have run:
+- 256^3: `ABA_TAG=jh256 python cosmo3_sbi_abacus.py fit g256_k03` (P(k)-only + field SBI of the same mock), then
+  `JH_RUN=jh256_k03 JH_OBS=jh256 JH_BANK=g256_k03 python cosmo3_jh128_report.py --burn 99 c0 c1 c2 c3`.
+- Abacus: `JH_RUN=jhaba3001_k03 JH_OBS=aba128 JH_OBSID=3001 python cosmo3_jh128_report.py --burn 99 c0 ... c7` (P(k)-only posterior already
+  saved from the fixed-nuisance bank: Omega_m 0.308 +- 0.046 (-0.2), sigma_8 0.901 +- 0.021 (+4.5), h 0.705 +- 0.057 (+0.6), b1 1.011 +- 0.044
+  (-5.3)). **Caveat (9.129, 9.131): the chain's model HOLDS c_delta2 / c_s2 / c_lap, the FoG strength and a white noise level that Abacus
+  violates; the same holds for that P(k)-only bank, so this is a like-for-like comparison of two methods under one misspecified model,
+  not an Abacus cosmology.** The field-summary SBI rows of the report are extrapolations for Abacus and must be ignored.
+
+### 9.135 (2026-11-13 night) MCLMC sampler; nuisance coefficients marginalised under the Abacus-calibrated prior; noise amplitude + slope sampled
+
+User: "Upgrade to MCLMC, upgrade to marginalized nuisances within prior calibrated on abacus". All in `cosmo3_muse.py` (jmap / jcal / jhmc).
+
+**(a) MCLMC (`MU_J_SAMPLER=mclmc`).** Microcanonical dynamics (Robnik, De Luca, Silverstein, Seljak 2023) in the mass-preconditioned coordinates
+z = (L_My^T y, M^1/2 r) of the existing sampler (MAP-shift coordinates, measured (k, mu) phase mass, dense theta mass), unit velocity on the
+sphere, B-A-B with the isokinetic update u' = [u + e (sinh dl + (e.u)(cosh dl - 1))] / [cosh dl + (e.u) sinh dl], e = -g_z / |g_z|,
+dl = h |g_z| / (d - 1), kinetic change (d - 1) ln[cosh dl + (e.u) sinh dl]; drift h = eps sqrt(d) (eps comparable with the HMC step).
+**Metropolis-adjusted by default** (`MU_J_MCADJ=1`: each L-step trajectory accepted on the accumulated energy error W = dU + sum dK, full
+velocity refresh per trajectory -- the MAMS construction of Robnik, Cohn-Gordon, Seljak 2025), so the target is exact; `MU_J_MCADJ=0` =
+unadjusted. Same record / state files, resumable, same L jitter. No split (exact-rotation) integrator in this branch.
+First run (128^3 self-mock of 9.132, two chains resumed from burned-in HMC states, L 24): eps 0.06 -> acceptance 0.60, |dE| 0.67; eps 0.04
+-> 0.98, 0.27; band temperatures 1.00 at k >= 0.1; means in the HMC region (omega_m 0.130 / 0.129, h 0.647 / 0.644 vs HMC 0.127, 0.641). From the
+same seed and a small step the HMC and MCLMC trajectories coincide to 4 digits (smoke test). **Not yet validated against HMC in width**
+(40-50 trajectories; a comparison at ~500 follows) -- hence `MIX=1` in the batch runs below (odd chains stay HMC).
+HMC cost measured on the 24-step controls (340 trajectories each): autocorrelation 10-43 trajectories -> **~500-700 gradients per effective sample**.
+
+**(b) Nuisance coefficients marginalised analytically (`MU_J_NMARG=1`).** c_delta2, c_s2, c_lap integrated out under N(OM_BM_MU, OM_BM_SD) =
+N((0.478, -0.102, -2.004), (0.1, 0.1, 0.5)) (the Abacus calibration of the env file); c_delta (b1) stays an explicit sampled parameter (so no
+amplitude collapse, 9.95): U = 1/2 |s|^2 + 1/2 [C - 2 c1 B1 + A11 c1^2 - b^T (Ann + S^-1)^-1 b + mu^T S^-1 mu] + 1/2 ln det(Ann + S^-1),
+b = B_n - A_n1 c1 + S^-1 mu, from the same normal equations (A, B, C) as before. Used by the response MAPs, the masses and the chain alike.
+Directional finite-difference gradient check (`jstiff MU_J_GCHECK=1`): relative error 4e-8 .. 2e-3 in four directions (white, k <= 0.3,
+M^-1 p, k > 0.4), the level of the fixed-coefficient likelihood.
+
+**(c) Noise amplitude and slope sampled (`MU_J_NOISE=1`, needs (b)).** Stochastic power rho(k) / N_BAR, rho = exp(p[4]) (1 + p[5] (k / 0.3)^2):
+chi^2 weights Tk / rho and + 1/2 sum_dof Tk ln rho; p[4] = ln a, p[5] = b sampled with flat priors (`MU_FREE=0,1,2,3,4,5`, 6-entry `MU_J_SD` /
+`MU_J_BOX`, `MU_HFD_DELTA` entries 4-5; expansion point `MU_J_NOISE0`, default ln a 0, b 1). Motivated by 9.129 / 9.131 (Abacus's
+unexplained power is 2-7x below the white 1 / N_BAR and rises with k). Smoke test (4-its MAPs, 13 response MAPs, masses, 4 HMC + 4 MCLMC
+trajectories): runs; U responds to ln a and b as expected. **NOT covered: the FoG strength stays fixed (the harness does not expose it per call).**
+
+**Queued** (launcher `slurm/cosmo3_jhx_1node.sbatch`, extended: `SAMPLER`, `MIX`, `EPSMC`, `XFREE / XBOX / XSD / XDEL`; 2 h jobs, chained;
+burn-in is always HMC, sampling uses MCLMC on even chains and HMC on odd ones):
+
+| chain of jobs | run | what |
+|---|---|---|
+| 61254483 -> 501 -> 502 -> 503 | `jhaba3001mn_k03` | **Abacus ph3001, 128^3: (b) + (c)**, 8 chains, expansion ln a = -1, b = 2 |
+| 61254504 -> 505 -> 506 | `jhaba3001m_k03` | Abacus ph3001, (b) only (white noise fixed) -- what the free noise changes |
+| 61254507 -> 508 -> 509 | `jh128mn_k03` | **validation:** the 128^3 self-mock (seed 1000; truth ln a = 0, b = 0) with (b) + (c) |
+| 61254510 -> .. -> 514 | `jh256_k03` | 256^3 / 1 Gpc/h self-mock, fixed nuisances (so the `g256_k03` bank gives the P(k)-only posterior of the same field) |
+
+The fixed-nuisance Abacus chain of 9.134 (61253525-27) and the HMC-only 256^3 chain (61253518-24) were cancelled and replaced by these.
+P(k)-only counterpart for the marginalised Abacus runs: the nuisance bank `g128c_k03` (9.131; it also frees the FoG strength, so not the
+identical model).
+
+### 9.136 (2026-11-13, 20:55) MCLMC vs HMC on the same target; the effect of the assumed noise amplitude
+
+`investigations/cosmo3_jh_sampler_compare.py jh128_k03 tag[:from[:to]] ...` (128^3 self-mock of 9.132; every chain from burned-in states, same node).
+
+| chain | sampler | trajectories | steps | acc | omega_m | h | b1 | sigma_8 | gradients per effective sample (worst parameter) |
+|---|---|---|---|---|---|---|---|---|---|
+| mc_a | MCLMC adjusted, eps 0.06 | 370 | 24 | 0.69 | 0.1338 +- 0.0043 | 0.657 +- 0.012 | 1.256 +- 0.017 | 0.805 +- 0.007 | ~1,000 |
+| mc_b | MCLMC adjusted, eps 0.04 | 370 | 25 | 0.88 | 0.1243 +- 0.0042 | 0.634 +- 0.013 | 1.249 +- 0.016 | 0.807 +- 0.007 | ~2,400 |
+| c24a / c24b | HMC | 340 / 350 | 24 | 0.81 / 0.67 | 0.1267 / 0.1272 +- 0.006 | 0.641 / 0.642 +- 0.014 | 1.253 / 1.246 +- 0.02 | 0.808 / 0.809 +- 0.009 | ~1,050 / 1,075 |
+| l192a / b / c | HMC | 80 / 80 / 70 | ~190 | 0.53-0.57 | 0.1246 / 0.1240 / 0.1246 +- 0.005 | 0.637 / 0.636 / 0.640 +- 0.014 | 1.249 / 1.254 / 1.245 +- 0.017 | 0.809 / 0.808 / 0.812 +- 0.008 | ~800 / 1,260 / 1,060 |
+
+1. **Metropolis-adjusted MCLMC is not faster than HMC here:** ~1,000 gradients per effective sample at its best step (0.06, acceptance 0.69),
+   the same as HMC at either trajectory length; 2.4x worse at eps 0.04. It samples the same target (sigma_8, b1, h agree to < 1 sd). Unadjusted
+   MCLMC (`MU_J_MCADJ=0`) not run.
+2. **The chains do wander along the omega_m - ln A_s ridge more slowly than the autocorrelation estimates say:** mc_a (started from an excursion
+   of c24a) has omega_m 0.1338 against 0.124-0.127 for the other six, each with within-chain sd 0.004-0.006. Between-chain scatter of the means
+   0.0034: the pooled omega_m width is ~0.006-0.007, not 0.005 -- close to the SBI posterior's 0.008, and the truth's pull in omega_m falls from
+   -3.7 (9.132) to ~-2.5. So 9.132's "converged" was too strong for the ridge direction; sigma_8 / b1 / Omega_m are unaffected.
+
+**Noise amplitude (same mock, HMC, 150-390 trajectories from burned-in states; likelihood noise power = a / N_BAR, truth a = 1):**
+
+| likelihood | omega_m | ln A_s | h | b1 | Omega_m | sigma_8 |
+|---|---|---|---|---|---|---|
+| fixed coefficients, a = 1 (`n_fix`) | 0.1247 | 3.269 | 0.643 | 1.255 | 0.302 | 0.806 |
+| coefficients marginalised, a = 1 (`n_a10`) | 0.1259 | 3.284 | 0.640 | 1.224 | 0.307 | 0.818 |
+| coefficients marginalised, **a = 0.5** (`n_a05`) | 0.1632 | 2.703 | 0.692 | **1.434** (prior edge 1.45) | 0.341 | **0.758** |
+| coefficients marginalised, **a = 2** (`n_a20`, acceptance 0.26) | 0.1160 (edge 0.115) | 3.489 (edge 3.5) | 0.657 | **1.058** | 0.269 | **0.850** |
+
+A factor 2 in the assumed noise moves sigma_8 by -0.06 / +0.03 (the posterior sd is 0.007-0.009), b1 by +0.21 / -0.17 (sd 0.02), Omega_m by
++-0.035, and drives the chain into the prior walls. Marginalising the three nuisance coefficients alone moves b1 by -0.03 and sigma_8 by +0.012
+(within what 150 trajectories can resolve). **The noise level is the most consequential held quantity in this likelihood** -- and Abacus is off by
+far more than a factor of 2 (9.137).
+
+### 9.137 (2026-11-13 night) The stochastic power as an Abacus-calibrated prior, marginalised analytically; HEFT coefficients refitted on Abacus at this grid
+
+User: "Build option 1 through option 3, match to HEFT bias terms, calibrate on Abacus". Built in `cosmo3_muse.py` (`MU_J_NOISE_TAB`, `MU_J_NOISE=tabg|tabt`,
+`MU_J_NOISE_SIM`, mode `ncal`), driver `investigations/cosmo3_noise_calib.py`, batch `slurm/cosmo3_noise_calib_1node.sbatch`.
+- **Model.** Stochastic power rho_b / N_BAR in 18 (k, mu) bands (k edges 0, 0.05, .., 0.3; mu thirds; 72-8,000 real dof per band). `tabt`: each
+  band's amplitude marginalised analytically under an inverse-gamma prior of mean rho_b and fractional sd frac_b:
+  U = 1/2 |s|^2 + sum_b (alpha_b + n_b / 2) ln(beta_b + q_b / 2), q_b = the band's residual power (verified: its normalisation equals
+  N_BAR DX^3 / RES^3 and sum_b q_b reproduces the normal equations' chi^2), alpha = 2 + 1 / frac^2, beta = rho (alpha - 1). No sampled noise parameter;
+  frac -> 0 recovers the Gaussian likelihood with the table. Coefficients are explicit in this form (sampled with their prior; the two
+  marginalisations do not commute in closed form). `tabg` = Gaussian with the table's weights (calibration); `MU_J_NOISE_SIM=1` colours a mock's noise by the table.
+- **Trap found and fixed: any MAP with profiled / marginalised coefficients COLLAPSES** (first calibration attempt: c_lap -> -24 on Abacus and
+  -46 on a mock whose truth is -2.0; 9.95-9.97's instability). All MAPs (calibration AND the response MAPs of the `MU_J_NMARG` runs queued in 9.135)
+  now hold the coefficients fixed (`Ucf`); only the chain marginalises. The 9.135 smoke test had not looked at the coefficients.
+- **Calibration by matching** (`ncal`, 100-its phase MAPs, coefficients fixed): R_b = q_b / n_b at the MAP is measured identically on Abacus boxes
+  (128^3, 9.129's fields) and on self-mocks whose noise is drawn from the current table; rho_b <- rho_b <R_b>_Abacus / <R_b>_mock. The MAP absorbs
+  about half of a mock's noise (R_mock / rho 0.46-0.61 at rho = 1), so the residual at the true phases (how N_BAR was set) is not the right statistic.
+- **HEFT terms matched on Abacus at this grid:** all four coefficients refitted per box at its TRUE phases under the prior, used for that box's
+  MAP and (means) for the mocks: **c_delta 1.131 +- 0.014, c_delta2 0.611 +- 0.012, c_s2 -0.283 +- 0.035, c_lap -5.08 +- 0.38** (8 boxes, box-to-box
+  sd) -- far from the 256^3-calibrated prior means the SBI bank and the chains held (1.248, 0.478, -0.102, -2.004): b1 -9%, c_lap 2.5x.
+- **Two iterations on 8 boxes + 8 mocks (interactive):**
+
+| k band | 0-0.05 | 0.05-0.1 | 0.1-0.15 | 0.15-0.2 | 0.2-0.25 | 0.25-0.3 |
+|---|---|---|---|---|---|---|
+| rho after iteration 0 (mu thirds) | 0.44 / 0.22 / 0.29 | 0.25 / 0.24 / 0.23 | 0.26 / 0.26 / 0.26 | 0.31 / 0.29 / 0.26 | 0.36 / 0.32 / 0.29 | 0.44 / 0.39 / 0.35 |
+| rho after iteration 1 | 0.37 / 0.13 / 0.22 | 0.094 / 0.095 / 0.095 | 0.100 / 0.099 / 0.095 | 0.120 / 0.110 / 0.102 | 0.160 / 0.140 / 0.124 | 0.251 / 0.208 / 0.187 |
+| update ratio in iteration 1 | 0.85 / 0.58 / 0.75 | 0.38 / 0.40 / 0.41 | 0.38 / 0.38 / 0.37 | 0.39 / 0.39 / 0.39 | 0.45 / 0.43 / 0.43 | 0.57 / 0.54 / 0.53 |
+
+  **NOT converged:** the update ratio moved from 0.22-0.44 to 0.38-0.57, not to 1 -- with less assumed noise the MAP fits Abacus harder and the
+  residual keeps falling. Whether it converges to a small positive rho (~0.03-0.1 of 1 / N_BAR) or runs away is the open question; if it runs
+  away, the 128^3 phases can absorb everything in the data at k <= 0.3 and the matching statistic must change (e.g. residual on modes held
+  out of the fit). Shape so far: rising with k, lower along the line of sight (EFT fit after iteration 0: a0 0.23, a2 0.24, a3 -0.16;
+  after iteration 1: 0.08, 0.15, -0.08); the lowest band is noise-dominated (72-94 dof), prior width there 0.36-0.52, elsewhere at the 0.1 floor.
+- **Queued:** 61257541 (iterations 1-2 on all 31 boxes + 24 mocks, from 21:12), then the job submitted with it (iterations 3-5, `afterok`).
+  Tables `$PSCRATCH/hyppm_runs/noise_tab/tab_it<n>.npz` (`tab_latest.npz`), records `results/cosmo3_noise_calib_it<n>.json`.
+- **Not done:** the production chain under `tabt` with the refitted coefficient prior (needs the converged table and the prior read from it);
+  the Abacus runs queued in 9.135 still use the 256^3 coefficient prior and the sampled two-parameter noise.
+
+### 9.138 (2026-11-13/14 night) Joint HMC at 256^3 / 1 Gpc/h (self-mock seed 1000 at the fiducial), interactive node, vs P(k)-only on the same field
+
+User: "Resume here on this node, continue sampling at 256 ... use the full time available". Nothing of the batch queue had started; the launcher's
+body was run on the node (`$PSCRATCH/hyppm_runs/jh128_logs/run_here.sh <jupyter job id> slurm/cosmo3_jhx_1node.sbatch`: srun replaced by a
+pass-through), `RES=256 XRUN=jh256_k03 OBS=jh256 OBSCHECK=40,80,120 NCH=4 WPG=1 NITMAP=250 NB=70 SAMPLER=hmc EPSH=auto` (new: `EPSH=auto` keeps the
+step the burn-in adapted). Timeline: mock + SBI compression 9 min; 9 response MAPs (250 its, one process per GPU) 30 min; masses 11 min
+(theta conditional Hessian eig -130 / 47 / 858 / 5069: one negative, floored by the mass construction); burn-in 70 trajectories ~70 min
+(dH -6 .. -67 at first, parameters from sigma_8 0.71-0.75 / b1 1.37-1.41 to the truth's neighbourhood); sampling 23:30 -> 03:18.
+Data: mean 0.9988, sigma 7.034, skew +1.22, max 190.8 (sigma_8 0.8079). Step 0.035-0.045 (0.06 at 128^3), 31-74 s per 24-step trajectory.
+
+`JH_RUN=jh256_k03 JH_OBS=jh256 JH_BANK=g256_k03 cosmo3_jh128_report.py --burn 80 c0 c1 c2 c3` -> `figures/cosmo3_jh_corner_jh256_k03.png`,
+`results/cosmo3_jh_report_jh256_k03.json`; 4 chains x 260 trajectories after burn-in, acceptance 0.60-0.77, band temperatures 0.94-1.00 / 1.00:
+
+| same field | Omega_m | sigma_8 | h | b1 |
+|---|---|---|---|---|
+| truth | 0.3152 | 0.8079 | 0.6736 | 1.2481 |
+| joint HMC, pooled (R-hat 2.27 / 1.54 / 2.44 / 1.59: NOT converged) | 0.316 +- 0.009 (+0.1) | 0.805 +- 0.006 (-0.5) | 0.667 +- 0.012 (-0.6) | 1.258 +- 0.013 (+0.8) |
+| SBI P0 + P2 band powers (bank `g256_k03`, 1,057 sims) | 0.312 +- 0.020 (-0.2) | 0.778 +- 0.014 (-2.1) | 0.701 +- 0.030 (+0.9) | 1.352 +- 0.045 (+2.3) |
+| SBI field summary + band powers | 0.308 +- 0.020 (-0.3) | 0.809 +- 0.007 (+0.1) | 0.703 +- 0.026 (+1.1) | 1.237 +- 0.012 (-0.9) |
+| MUSE x prior box | 0.342 +- 0.026 (+1.0) | 0.815 +- 0.013 (+0.6) | 0.647 +- 0.036 (-0.7) | 1.235 +- 0.024 (-0.6) |
+
+Per chain (Omega_m / sigma_8 / h / b1): c0 0.322 / 0.805 / 0.665 / 1.258, c1 0.317 / 0.802 / 0.665 / 1.267, c2 0.307 / 0.805 / 0.680 / 1.253,
+c3 0.320 / 0.806 / 0.658 / 1.257; within-chain sd 0.005-0.008 / 0.004-0.007 / 0.008-0.009 / 0.007-0.015.
+1. **Not converged at 1 Gpc/h after 260 trajectories per chain:** R-hat 1.5-2.4, pooled ESS 12-14, autocorrelation 72-89 trajectories (~2,000-2,300
+   gradients per effective sample, 2-3x the 128^3 figure). The pooled widths are lower bounds, most of all in Omega_m / h (the omega_m - h - A_s
+   ridge: per-chain omega_m sd 0.0008-0.0019 against a 0.1383-0.1424 spread of the means).
+2. **What can be said:** every chain is within 1 sd of the truth in all four; sigma_8 and b1 agree between chains to 0.004 and 0.014 and sit
+   on the SBI field posterior (0.809 +- 0.007, 1.237 +- 0.012), away from this realisation's P(k)-only values (0.778, 1.352: 2 sigma along the
+   sigma_8 - b1 degeneracy). No sign here of the 128^3 mock's 3 sigma offset in omega_m (pooled -1.1 with an under-estimated sd).
+3. Continuation: batch chain 61259211 -> 12 -> 13 -> 15 (2 h each, from 03:32, same four chains, adapted step).
+
+### 9.139 (2026-11-14) The noise calibration CONVERGES (secant update); Abacus chains with the calibrated, marginalised noise started
+
+User: "run calibration and begin sampling on this node". No batch job had run overnight; the batch calibration jobs and the superseded
+`jhabam` chain were cancelled and everything was run on the interactive node.
+- **Secant update** (`cosmo3_noise_calib.py`, default from the second iteration; `--mult` = the old multiplicative step): per band, in ln rho, on
+  f = ln(<R>_Abacus / <R>_mock) -> 0, step clipped to [-1.5, +1]. Loop `$PSCRATCH/hyppm_runs/jh128_logs/ncal_here.sh IT0 IT1 NBOX NMOCK`
+  (16 Abacus boxes + 16 mocks per iteration, 8 processes, ~9 min).
+
+| iteration (table used) | <R>_Abacus / <R>_mock at k 0.05-0.1 / 0.1-0.15 / 0.15-0.2 / 0.2-0.25 / 0.25-0.3 (mu-mean) |
+|---|---|
+| 0 (rho = 1) | 0.24 / 0.26 / 0.29 / 0.32 / 0.40 |
+| 1 (multiplicative table) | 0.40 / 0.38 / 0.39 / 0.44 / 0.54 |
+| 2 (first secant table) | 0.91 / 0.72 / 0.63 / 0.68 / 0.88 |
+| 3 | 1.15 / 1.06 / 1.06 / 1.03 / 1.05 |
+| 4 | 1.14 / 1.03 / 1.03 / 1.02 / 1.03 |
+
+  **Converged to 2-5% above k 0.1** (14% at 0.05-0.1; the lowest band, 72-94 dof, scatters 0.7-0.85). Frozen table `noise_tab/tab_final.npz`
+  (rho in units of 1 / N_BAR, mu thirds; prior width floored at 0.5 for the chains):
+
+| k | 0-0.05 | 0.05-0.1 | 0.1-0.15 | 0.15-0.2 | 0.2-0.25 | 0.25-0.3 |
+|---|---|---|---|---|---|---|
+| rho | 0.38 / 0.08 / 0.09 | 0.062 / 0.058 / 0.053 | 0.035 / 0.030 / 0.029 | 0.018 / 0.018 / 0.018 | 0.021 / 0.020 / 0.023 | 0.069 / 0.065 / 0.066 |
+
+  **By this statistic the power of the Abacus field that 128^3 phases cannot absorb is 2-7% of 1 / N_BAR at k 0.05-0.3** (40-150 (Mpc/h)^3, far
+  below Poisson), nearly isotropic, with a minimum at k ~0.17 -- not an EFT constant + k^2 form (that fit fails: rms deviation 4). The residual at
+  the TRUE phases is ~1 in the same units (9.129). The two differ by 15-50x: what separates Abacus from the model at the true phases is almost
+  entirely something a small change of phases reproduces (deterministic model error), not noise. **Caveat that decides whether this table is the
+  right one to sample with:** treating absorbable model error as tiny noise makes the posterior very confident about phases that are not the
+  true ones (the prior-arbitrage class). The chains below test the consequence directly on a box with known cosmology.
+- **HEFT coefficients drift with the table** (refit at the true phases under the current weights): c_delta 1.131 -> 1.123 -> 1.100,
+  c_delta2 0.611 -> 0.627, c_s2 -0.283 -> -0.272, c_lap -5.0 -> -6.0 as the weights move to k 0.15-0.25: a scale-dependent bias the four
+  operators do not capture. The chains use the final values as prior means with the box-to-box sd (0.014, 0.057, 0.41), c_delta flat.
+
+**Chains started 10:59 on the node (launcher body via `run_here.sh`, 4 chains each, HMC, `MU_J_NOISE=tabt MU_J_PRIOR_TAB=1 MU_FREE=0..6`: theta, b1 and the three
+coefficients sampled, each band's noise amplitude marginalised analytically; 15 response MAPs, masses, 90 burn-in trajectories, then sampling):**
+
+| run | data | noise table |
+|---|---|---|
+| `jhaba3001t_k03` | Abacus ph3001 (128^3) | calibrated (`tab_final`) |
+| `jhaba3001w_k03` | Abacus ph3001 | rho = 1 in every band (`tab_white`: the old level), same coefficient prior -- the contrast |
+| `jh128t_k03` | self-mock seed 1000, noise drawn from the calibrated table, coefficients at the calibrated means | calibrated -- validation with known truth |
+
+### 9.140 (2026-11-14) The first calibrated-noise chains STALLED; two-phase restart, queued with checks and expectations
+
+**What happened to the 9.139 chains (`c0-c3`, all 7 parameters released from trajectory 0, coefficient box +-6 prior sd).** None reached equilibrium;
+they are not results.
+
+| run | state when stopped |
+|---|---|
+| `jhaba3001t_k03` (Abacus, calibrated table) | omega_m at 0.05-0.09 of its box (lower wall), ln A_s at 0.93-1.00 (upper wall), c_delta2 at 0.98-1.00; box-exit fraction 0.22-1.00; step 0.003-0.022; U still falling. Omega_m 0.19-0.22, sigma_8 0.87-0.90, h 0.73-0.79 |
+| `jhaba3001w_k03` (Abacus, white table) | c_delta2 at 0.94-1.00 of its box, the rest interior; acceptance 0.66-0.92; step 0.003-0.014; U differs by 3.5e4 between chains |
+| `jh128t_k03` (self-mock, truth known) | c_lap on its upper wall (-3.56; generated at -6.02) in all four chains; step 0.0004-0.005; Omega_m 0.26-0.28, sigma_8 0.74-0.77 (truth 0.315 / 0.808) |
+
+Mechanism (sampler, read off the records): the warm draw is not in equilibrium, so during the first trajectories the phases relax by ~5e4 in U while
+the three coefficients, already free, absorb the transient and run to the +-6 sd wall of their tight priors; trajectories that leave the box are
+rejected (dH = inf), the dual averaging answers by shrinking the step by 10-100x, and `EPSH=auto` then keeps that step. The self-mock failing the same
+way shows it is not an Abacus property. **Not excluded: a convention mismatch for c_lap between the table and the sampled likelihood** -- the two-phase
+self-mock below is the test (check 6).
+
+**Two-phase start** (`slurm/cosmo3_jh2p_1node.sbatch`; options added to `cosmo3_muse.py`: `MU_J_PRIOR_BOXSD`, leading block of the calibrated mass
+when fewer parameters are free, zero-padding of a resumed y): phase 1, trajectories 0-69, theta + b1 only with the coefficients at the table mean, step
+adapted over the first 45; phase 2 releases c_delta2 / c_s2 / c_lap at their expansion point, adapts the step until trajectory 110, coefficient box
++-30 prior sd so the Gaussian prior, not a wall, confines them. Chains `b0-b3`, one per GPU, ~20 s per trajectory. A resume bug introduced with the patch (the
+record was not reloaded, so trajectory numbering and the random stream would have restarted) was caught before any resume happened and fixed.
+
+**Phase-1 state when the node was released (28-39 trajectories, NOT results):** self-mock: U fell 1.286e6 -> 1.225-1.232e6 and is still falling,
+Omega_m 0.35-0.36, sigma_8 0.796-0.810, h 0.64-0.65, b1 1.18-1.21 (generated at 1.100) -- moving toward the truth, not there. Abacus (calibrated
+table): Omega_m 0.205-0.214, h 0.73-0.75, sigma_8 0.844 = omega_m 0.115, ON THE LOWER WALL, with the coefficients held fixed, box exits again, step
+0.003-0.007. So on Abacus the wall-seeking is not caused by the coefficients.
+
+**Queued (three chained 1.5 h jobs each, `afterany`; ~250 trajectories per chain per job):**
+
+| jobs | run | data / table | purpose |
+|---|---|---|---|
+| 61298656, 58, 59 | `jh128t_k03` | self-mock drawn from the calibrated table | validation: truth known |
+| 61298660, 61, 62 | `jhaba3001t_k03` | Abacus ph3001, calibrated table | the measurement |
+| 61298664, 66, 67 | `jhaba3001w_k03` (fresh `b` chains) | Abacus ph3001, white table (rho = 1) | contrast: same sampler, old noise level |
+
+**Checks** -- `python investigations/cosmo3_jh2p_check.py <XRUN>` (CPU; run automatically at the end of every job, PASS / FAIL per line, record in
+`results/cosmo3_jh2p_check_<XRUN>.json`), on trajectories >= 110:
+
+1. acceptance 0.5-0.95;  2. box-exit fraction < 0.05;  3. step > 0.008 (not collapsed);  4. omega_m, ln A_s, h, b1 between 0.05 and 0.95 of the box;
+5. U stationary (drift between halves < 1 sd);  6. coefficients within 6 prior sd of the table mean;  7. split-R-hat < 1.1 for cosmology + b1;
+8. |pull| < 2.5 for Omega_m, sigma_8, h.
+
+**Expectations, written before the results.**
+
+* *Self-mock*: every check should pass once ~300 post-release trajectories exist (end of job 2); R-hat is the slow one (128^3 ridge, 9.132: ~1000
+  gradients per effective sample), so check 7 may still fail after job 3 with 1-6 passing: that is "unconverged", not "broken". If check 6 fails with
+  c_lap again running up from -6.02, the model is inconsistent with its own mock: stop and audit the c_lap convention between `ncal`'s refit and the
+  sampled likelihood before reading any Abacus number. If checks 1-7 pass and 8 fails, the Student-t likelihood with a calibrated table is biased on
+  its own mock (candidate: the mock's noise drawn per band at rho while the prior's frac floor of 0.5 lets the band scale float).
+* *Abacus, calibrated table*: expected to FAIL checks 2 and 4 (omega_m on the lower wall) as it already does in phase 1. With the self-mock passing,
+  that is a model statement: unexplained power of 2-7% of 1/N_BAR treated as NOISE makes the likelihood ~15-50x sharper than the white one and the
+  forward's deterministic errors (9.129: U at the MAP -60 sd from the simulator's) then drag theta; the calibrated level is right as a description of
+  the residual and wrong as an error model for the deterministic part. The designed next step is a model-error covariance / T(k) marginalisation
+  calibrated on the 31 Abacus boxes, not a retuned noise table.
+* *Abacus, white table*: sampler checks should pass; pulls are expected within ~2.5 but with widths set by the inflated noise, i.e. the 9.132-style
+  posterior, not an improvement. If this one also walls, the coefficient prior refit (9.139) is the suspect, not the noise.
+
+Nothing in 9.139-9.140 is a posterior claim. Still queued from before with the OLD nuisance model (sampled 2-parameter noise + `MU_J_NMARG`):
+`jhabamn` (61254483, 501-503), `jh128mn` (61254507-09); and `jh256` (61259211-15), `jh128s` seeds (61252502-07), `hyppm-jh128` (61250465-67).
+
+**CORRECTION to 9.140 (found 2026-11-14 21:25).** The patch that added the two-phase options commented out the assignment of the dense theta mass
+(`My = V diag(w) V^T`; a trailing comment swallowed the statement -- the same mistake as the resume line, in the same patch). **Every `jhmc` process
+started between 14:45 and 21:25 ran with an IDENTITY theta mass** (log line `theta mass diag [1. 1. 1. 1.]` instead of e.g. `[2363 2830 890 351]`):
+theta moves ~20-50x too fast per step, trajectories leave the prior box (dH = inf) and the dual averaging collapses the step. Affected, and what was done:
+
+* the afternoon two-phase chains and batch jobs 61298656 / 60 / 64 (`b0-b3` of `jh128t`, `jhaba3001t`, `jhaba3001w`): **the phase-1 "state when the node
+  was released" paragraph above and the statement that Abacus walls "with the coefficients held fixed" are WITHDRAWN** -- box exits and step collapse are
+  what the bug produces. Files moved to `<run>/jhmc/bad_identity_mass/`, jobs cancelled; the successors (61298658 / 61 / 66, then 59 / 62 / 67) restart
+  both phases from scratch on the repaired code. The expectations list stands, but the Abacus expectation is now a prediction with no evidence behind it.
+* `jh128s-1001` (61252502): 99.7% box-exit rejections; chains moved aside, resubmitted as 61328018 (MAPs and masses kept).
+* `hyppm-jh128` (61250466): continued `c24*` / `l192*` at pinned step 0.06 with the identity mass, 3-15% box exits. A Metropolis chain is valid for any
+  mass, so those trajectories stay in the record; they mix theta differently, nothing more.
+* NOT affected: the stalled `c0-c3` chains of 9.139 (started before the patch) -- their diagnosis stands; `jh256_k03` up to trajectory 340-350.
+Standing check added to practice: the `masses:` line of every chain log must show the calibrated diagonal, not ones.
+
+### 9.141 (2026-11-14/15) Constraint vs volume: the 1 Gpc/h joint HMC continued on one node (in progress)
+
+Same model, data definition, prior box and sampler at two volumes (self-mock seed 1000, 3.9 Mpc/h cells, k <= 0.3, white noise, theta + b1 free):
+`jh128_k03` (0.125 Gpc^3/h^3) and `jh256_k03` (1 Gpc^3/h^3, 8x: mode counting predicts widths x 0.354). The 1 Gpc/h chains `c0-c3` were resumed at
+trajectory 340-350 on a 6 h interactive node (40 GB A100s; 30 GiB per chain, 45-100 s per trajectory). A 384^3 / 1.5 Gpc/h chain was NOT started: the
+9 response MAPs + masses + a 90-trajectory burn-in at ~3.4x the 256^3 cost leave no sampling time inside 6 h.
+`investigations/cosmo3_jh_volume_scaling.py` -> `figures/cosmo3_jh_volume_scaling.png`, `results/cosmo3_jh_volume_scaling.json`.
+
+INTERIM (1 Gpc/h chains at 4 x 260 trajectories, R-hat 1.5-2.4, ESS ~12: NOT converged; the pooled sd is inflated by between-chain spread, the
+within-chain sd is a lower bracket):
+
+| width, 0.125 -> 1 Gpc^3 (ratio) | Omega_m | sigma_8 | h | b1 |
+|---|---|---|---|---|
+| joint HMC, pooled | 0.0130 -> 0.0088 (0.67) | 0.0121 -> 0.0057 (0.47) | 0.0207 -> 0.0115 (0.56) | 0.0291 -> 0.0128 (0.44) |
+| joint HMC, within chain | 0.0129 -> 0.0068 (0.52) | 0.0116 -> 0.0055 (0.47) | 0.0202 -> 0.0083 (0.41) | 0.0277 -> 0.0118 (0.42) |
+| SBI field summary + band powers | 0.0295 -> 0.0196 (0.66) | 0.0120 -> 0.0072 (0.60) | 0.0440 -> 0.0263 (0.60) | 0.0238 -> 0.0124 (0.52) |
+| SBI P0 + P2 band powers | 0.0393 -> 0.0203 (0.52) | 0.0202 -> 0.0144 (0.72) | 0.0585 -> 0.0301 (0.51) | 0.0507 -> 0.0450 (0.89) |
+| MUSE x prior box | 0.0315 -> 0.0255 (0.81) | 0.0193 -> 0.0134 (0.69) | 0.0379 -> 0.0362 (0.95) | 0.0371 -> 0.0240 (0.65) |
+
+HMC pulls from truth: 128^3 -0.78 / -0.31 / -1.46 / +0.41; 1 Gpc/h +0.13 / -0.55 / -0.58 / +0.80 (Omega_m, sigma_8, h, b1). Final numbers: appended
+below when the node ends.
+
+**FINAL for the node (2026-11-15 03:01; 1 Gpc/h chains at 4 x 530 trajectories after an 80-trajectory burn-in, acceptance 0.66-0.77, band temperatures
+0.96-1.00).** `JH_RUN=jh256_k03 JH_OBS=jh256 JH_BANK=g256_k03 python cosmo3_jh128_report.py --burn 80 c0 c1 c2 c3` -> `figures/cosmo3_jh_corner_jh256_k03.png`,
+`results/cosmo3_jh_report_jh256_k03.json`. **Still NOT converged: split-R-hat 1.47-1.65 (was 1.5-2.4), ESS 16-20, autocorrelation ~110-135 trajectories**
+-- about one effective sample per 2.2 GPU-hours at 256^3. R-hat < 1.1 needs several times more; the batch continuation (61259211 -> 12 -> 13 -> 15) is released.
+
+| 1 Gpc/h, same data | Omega_m | sigma_8 | h | b1 |
+|---|---|---|---|---|
+| truth | 0.3152 | 0.8079 | 0.6736 | 1.2481 |
+| joint HMC (pooled) | 0.3192 +- 0.0079 (+0.5) | 0.8088 +- 0.0055 (+0.2) | 0.6649 +- 0.0100 (-0.9) | 1.2491 +- 0.0122 (+0.1) |
+| SBI field summary + band powers | 0.3084 +- 0.0196 (-0.3) | 0.8086 +- 0.0072 (+0.1) | 0.7029 +- 0.0263 (+1.1) | 1.2371 +- 0.0124 (-0.9) |
+| SBI P0 + P2 band powers | 0.3121 +- 0.0203 (-0.2) | 0.7781 +- 0.0144 (-2.1) | 0.7006 +- 0.0301 (+0.9) | 1.3524 +- 0.0450 (+2.3) |
+| MUSE x prior box | 0.3443 +- 0.0264 (+1.1) | 0.8159 +- 0.0134 (+0.6) | 0.6438 +- 0.0368 (-0.8) | 1.2334 +- 0.0242 (-0.6) |
+
+Widths 0.125 -> 1 Gpc^3/h^3 (ratio; mode counting 0.354), final:
+
+| | Omega_m | sigma_8 | h | b1 |
+|---|---|---|---|---|
+| joint HMC, pooled | 0.0130 -> 0.0079 (0.61) | 0.0117 -> 0.0055 (0.47) | 0.0199 -> 0.0100 (0.50) | 0.0279 -> 0.0122 (0.44) |
+| joint HMC, within chain | 0.0129 -> 0.0063 (0.49) | 0.0114 -> 0.0053 (0.46) | 0.0195 -> 0.0073 (0.37) | 0.0270 -> 0.0114 (0.42) |
+| SBI field + band powers | 0.0295 -> 0.0196 (0.66) | 0.0120 -> 0.0072 (0.60) | 0.0440 -> 0.0263 (0.60) | 0.0238 -> 0.0124 (0.52) |
+| SBI P0 + P2 | 0.0393 -> 0.0203 (0.52) | 0.0202 -> 0.0144 (0.72) | 0.0585 -> 0.0301 (0.51) | 0.0507 -> 0.0450 (0.89) |
+
+Reading, with the convergence caveat: (1) HMC at 1 Gpc/h is unbiased on this mock (|pull| <= 0.9) and agrees with the SBI field posterior in sigma_8 and
+b1 (centres within 0.1 / 1 sd, widths 0.0055 vs 0.0072 and 0.0122 vs 0.0124) and stays away from P(k)-only (sigma_8 0.778, b1 1.352). (2) sigma_8 and b1
+tighten by x0.44-0.47 in HMC for 8x the volume -- short of 0.354 but far better than P(k)-only's x0.72 / x0.89: the field-level gain over P(k) GROWS with
+volume (sigma_8: 1.7x at 0.125 Gpc^3, 2.6x at 1 Gpc^3; b1: 1.8x -> 3.7x). (3) Omega_m and h are 2.5x tighter in HMC than in SBI at both volumes; that
+gap is along the slow Omega_m-h ridge where the chains are least mixed (R-hat 1.55 / 1.65) and the SBI summary is weakest, so neither width is settled.
+The 128^3 chains here include the identity-mass continuation trajectories (valid; 6 x 240).
+
+### 9.142 (2026-11-15) The two-phase 128^3 runs on the repaired code; the continuous 1 Gpc/h Abacus box as field-level data; first chain started
+
+**(a) The 9.140 queue ran (two-phase, correct masses; `python investigations/cosmo3_jh2p_check.py <XRUN>`, trajectories >= 110, 4 chains x 880-950).**
+All three are UNCONVERGED (split-R-hat 1.8-19, U still drifting by 1-1.8 sd between halves): centres below are where the chains are, not posteriors.
+
+| run | sampler health | Omega_m | sigma_8 | h | b1 | coefficients |
+|---|---|---|---|---|---|---|
+| `jh128t_k03` self-mock, calibrated table (truth 0.3152 / 0.8079 / 0.6736 / 1.0998) | no box exits, step 0.016-0.019, acc 0.48-0.58 | 0.2950 +- 0.0088 (-2.3) | 0.8148 +- 0.0080 (+0.9) | 0.6657 +- 0.0154 (-0.5) | 1.0849 +- 0.0113 (-1.3) | within 1.1 prior sd of the table means: **the c_lap run-away of 9.139 is gone** (it was the all-at-once release, not a convention error) |
+| `jhaba3001t_k03` Abacus, calibrated table | **omega_m on the lower wall (0.02-0.09 of the box), ln A_s on the upper wall (1.00)**, box exits 0.08-0.29, step 0.001-0.004 | 0.212 (-7.3) | 0.882 (+4.1) | 0.746 (+2.6) | 1.123 | within 1.4 sd |
+| `jhaba3001w_k03` Abacus, white table (rho = 1) | healthy: no box exits, step 0.009-0.012, acc 0.66-0.83 | 0.2519 +- 0.0120 (-5.2) | 0.8995 +- 0.0045 (+20) | 0.7323 +- 0.0184 (+3.2) | 1.1827 +- 0.0139 | 0.2-2.0 sd high |
+
+Reading: 9.140's prediction for the calibrated table on Abacus is now MEASURED (walls with a healthy self-mock). The white table does not rescue it:
+the sampler is healthy and the answer is wrong, b1 sigma_8 = 1.064 against 0.889 at the truth with the refit b1 -- a +20% amplitude at k <= 0.3 on a
+500 Mpc/h box with the coefficients under their tight refit prior. **No field-level likelihood tried so far is unbiased on Abacus at k <= 0.3 with unknown
+phases** (9.129 fixed-nuisance, 9.139-9.142 marginalised / banded). The record's validated band for HEFT on Abacus is k_max 0.2 (9.48, 9.74-9.77,
+REALISTIC_HALO_MODEL 7.40); every unknown-phase run above used 0.3.
+
+**(b) Data: `AbacusSummit_highbase_c000_ph100`, periodic 1 Gpc/h, z = 0.2** (the continuous box of the 2026-10-31 instruction).
+`investigations/cosmo3_aba1g_prep.py` (CPU, 50 s) -> `$PSCRATCH/hyppm_runs/cosmo3_dm/aba1g_ph100_512.npy` (512^3 CIC, dx 1.953) and
+`cosmo3_sbi_aba256/sim_00100.npz` (256^3, dx 3.906, exact truncation + CIC re-windowing as for the 31 small boxes); `results/cosmo3_aba1g_prep.json`.
+Galaxy sample = `cosmo_prior_box.py`'s 'sat' recipe verbatim. Absolute checks: P0 / P2 of the 512^3 field reproduce the 9.52 record of this box to
+3e-10 / 1e-9 (gate); n 2.9986e-4, f_sat 0.285, log M_min 13.259; sigma(delta_g) 12.896, skewness 20.2, max 1365, 1.1% of cells above 10 at dx 1.953;
+at dx 3.906 sigma 5.135, skewness 7.4, max 252 (small box ph3001 on the same cells: 5.166 / 7.5 / 204); P2 / P0 +0.49 at k 0.02 crossing zero at
+k ~ 0.15. 478 modes in the lowest bin (k 0.019). NO true phases for this box yet (the highbase ICs are not regridded): sampling does not need them,
+any true-phase calibration does.
+
+**(c) First chain: `jhaba1g_k02`** -- `slurm/cosmo3_jhx_1node.sbatch` on the interactive node with `RES=256 KM=0.2 DATA=.../sim_00100.npz NCH=4 WPG=2
+NITMAP=250 NB=70 EPSH=auto XP0=<fiducial theta, HEFT at the Abacus-refit means 1.0998, 0.6272, -0.2715, -6.0219>` (new launcher option `XP0`).
+The model of the converging 1 Gpc/h self-mock chain (9.141: theta + b1 free, coefficients held, white noise 1/N_BAR) with two changes: **k <= 0.2**
+and the coefficients held at the Abacus-refit means instead of the self-mock fiducial. Startup absolute check: sigma_8(delta_L) 0.8077 vs band-limited
+0.8072; data mean 1.0000, sigma 5.135, skewness 7.39. Expectation, written before the result: if k <= 0.2 is the validated band, the chain should sit
+inside the box with sigma_8 within ~3 sd of 0.808 (width ~0.01 at this volume and cut); a wall or a > 5 sd sigma_8 offset here means the unknown-phase
+failure is not a k_max 0.3 problem. Caveats: held coefficients were refit at k <= 0.3 on the 500 Mpc/h boxes; one box; chain length inside one 6 h node
+will not reach convergence (9.141: ~110-trajectory autocorrelation at this size).
+
+**(d) Result of `jhaba1g_k02`, and the P(k)-level diagnosis (2026-11-15 12:00-12:30).** With the b1 box [1.0, 1.45] all four chains ran b1 onto its lower
+wall within 12 trajectories; resumed with b1 in [0.7, 1.45]. At trajectories 45-80 (burn-in, 4 chains from dispersed starts, all at the same place):
+**Omega_m 0.244-0.281, sigma_8 0.894-0.904, h 0.66-0.71, b1 0.834-0.846, ln A_s 3.47-3.49 (box edge 3.5; 1/6-2/3 of trajectories leave the box)** against
+0.3152 / 0.8079 / 0.6736. So the expectation of (c) FAILED: sigma_8 is ~+0.09 at k <= 0.2 as well -- **the unknown-phase Abacus failure is not a k_max 0.3
+problem.** Stopped at 74-83 trajectories.
+
+`investigations/cosmo3_aba1g_pkcheck.py` (no phases needed: forward at a parameter point with random phases, 2 seeds, no noise; P0 / P2 of the model
+signal against the data's per k band; `results/cosmo3_aba1g_pkcheck*.json`). k bands 0-0.03-0.06-0.1-0.15-0.2-0.25-0.3; seed scatter of P0 0.4-0.7% above
+k 0.06 (15% / 4% in the two lowest bands); data P2 / P0 = +0.50, +0.34, +0.19, +0.09, -0.08, -0.19, -0.31.
+
+| point | P0_data / (P0_signal + 1/N_BAR) | (P2_data - P2_signal) / P0_data | noise the data need, P0_data - P0_signal (model: 2162) |
+|---|---|---|---|
+| truth, self-mock fiducial coefficients (b1 1.248, 0.478, -0.102, -2.00) | 0.99 1.04 0.99 1.00 1.01 1.01 1.02 | +0.22 +0.02 **-0.04 -0.07 -0.16 -0.16 -0.20** | 1429 4963 1733 2214 2355 2275 2315 |
+| truth, Abacus-"refit" coefficients (b1 1.100, 0.627, -0.272, -6.02) | **1.11 1.16 1.07 1.04** 1.01 0.98 0.97 | +0.23 +0.04 -0.03 -0.06 -0.14 -0.13 -0.17 | 12758 11206 4637 3015 2322 1947 1903 |
+| where the chains went (omega_m 0.1235, ln A 3.47, h 0.69, b1 0.845; sigma_8 0.896) | 0.86 1.02 0.99 0.97 0.96 0.95 0.94 | +0.13 **0.00 -0.02 0.00 -0.01** +0.05 +0.04 | -15013 3182 1549 1465 1538 1538 1667 |
+
+**Reading.** (1) At the truth the simulator's MONOPOLE is right to 1-4% with the fiducial coefficients and the model's noise level is what the data need
+(2200-2350 at k > 0.1 against 2162). (2) Its QUADRUPOLE is too large by 4 / 7 / 16% of P0 at k 0.06-0.1 / 0.1-0.15 / 0.15-0.2 -- 10-40 sd at this volume
+(18k-62k modes per band): **too little finger-of-god damping**; the data's quadrupole crosses zero at k ~ 0.17, the model's stays positive. (3) The chain
+removes that misfit exactly (quadrupole residual 0.00 +- 0.02 at k 0.03-0.2) by lowering b1 to 0.84 and raising sigma_8 to 0.90 with Omega_m low: the
+bias IS the quadrupole misfit, the P0 + P2 mechanism of REALISTIC_HALO_MODEL 7.57 g / 9.64 now seen at the field level. (4) The coefficients "refit on
+Abacus" in 9.139 (`tab_final` heft_mean) under-predict the low-k monopole by 7-16%: they are NOT a valid description at the P(k) level and should not be
+held (they were fitted with c_lap -6.0 and b1 1.10 at k <= 0.3 against MAP-level residuals); the fiducial set is.
+
+**FoG scan at the truth, fiducial coefficients** (potential-width FoG, `OM_VIR_*` are import-time constants, one process per setting; R = smoothing in
+cells, D0 = well-depth threshold, alpha = strength; production setting R 4, D0 60, alpha 0.6 was calibrated on the 256^3 / 500 Mpc/h grid, dx 1.95):
+
+| R, D0, alpha | (P2_data - P2_signal) / P0 at k 0.06-0.1, 0.1-0.15, 0.15-0.2 | P0_data / (P0_signal + N) same bands |
+|---|---|---|
+| 4, 60, 0.6 (production) | -0.043 -0.073 -0.156 | 0.989 1.002 1.013 |
+| 4, 60, 1.2 | +0.065 +0.125 +0.102 | 1.043 1.117 1.190 |
+| 4, 60, 2.0 | +0.161 +0.268 +0.244 | 1.098 1.226 1.347 |
+| 4, 30, 1.2 | +0.109 +0.200 +0.198 | 1.066 1.166 1.270 |
+| 2, 60, 0.6 | -0.079 -0.149 -0.277 | 0.973 0.968 0.956 |
+| 2, 60, 1.0 | -0.046 -0.078 -0.164 | 0.988 1.002 1.015 |
+| 2, 60, 1.5 | -0.005 +0.004 -0.052 | 1.008 1.047 1.087 |
+| 2, 30, 0.6 | -0.066 -0.118 -0.222 | 0.979 0.981 0.981 |
+| 2, 30, 1.0 | -0.014 -0.010 -0.054 | 1.003 1.036 1.075 |
+
+Interpolating in alpha^2 at (R 4, D0 60): the quadrupole residual vanishes at **alpha = 0.89 / 0.87 / 1.0** in the three bands. **The FoG strength
+calibrated at dx 1.95 (0.6) is too weak on the dx 3.9 grid by a factor ~1.5 in width** (the well depth is measured on the mesh: coarser cells, shallower
+wells). Every unknown-phase Abacus run of 9.129-9.142 used this grid with alpha 0.6; the self-mocks are self-consistent and cannot see it. More FoG also
+lowers the model's monopole above k 0.1 (several per cent at alpha 1.2): b1 and c_lap must then be refit or free.
+
+**(e) `jhaba1g_k02_a09` started 12:35** -- as (c) but `XALPHA=0.9` (new launcher option -> OM_VIR_ALPHA), the FIDUCIAL coefficients held, b1 box [0.7, 1.45];
+the response MAPs and masses of `jhaba1g_k02` are reused (they define the coordinates and the kinetic energy, not the target: valid, slightly less
+efficient). **Caveat that limits what this run can show: alpha 0.9 was chosen by matching the quadrupole AT THE TRUE COSMOLOGY, so agreement with the truth
+afterwards is a consistency check of the diagnosis, not a blind inference.** The blind version needs alpha SAMPLED with theta (not built; the well depth
+does not depend on alpha, so dU/dalpha is cheap) under a prior from a calibration that does not use the target box. Expectation: sigma_8 moves from 0.90
+back toward 0.81 and b1 from 0.84 toward ~1.2; if it does not, the quadrupole is not the whole story.
+
+### 9.143 (2026-11-15) Abacus 1 Gpc/h: the chain at FoG strength 0.9, and one-step MUSE vs FoG strength
+
+**(a) `jhaba1g_k02_a09` at 43-74 trajectories (burn-in; 4 chains from dispersed starts, all at the same place):** Omega_m 0.296-0.310, h 0.670-0.678,
+**sigma_8 0.978-1.000, b1 0.856-0.883** (truth 0.3152 / 0.6736 / 0.8079). Against `jhaba1g_k02` (alpha 0.6, "refit" coefficients): Omega_m and h moved onto
+the truth, sigma_8 moved further away (0.90 -> 0.99). (1 + b1) sigma_8 = 1.85 against the fiducial 1.82: the galaxy amplitude is right, the chain wants
+~20% more f sigma_8. So 9.142 (e)'s expectation FAILED: the P(k)-level quadrupole match at the truth does not make the field-level posterior unbiased;
+more damping lowers the model quadrupole at every k and the fit buys it back with f sigma_8. (The two runs also differ in the held coefficients.)
+
+**(b) One-step MUSE at alpha = 0.6 / 0.9 / 1.2** (`investigations/cosmo3_muse_alpha_sims.py`, `cosmo3_muse_alpha.py`, runs `cosmo3_sbi_aba256_a<alpha>`;
+k <= 0.3 and 120-iteration MAPs = the bank g256_k03's recipe; H, J from the bank (alpha 0.6) at every alpha, the mean score re-measured on 0 / 4 / 8
+fiducial self-mocks simulated and compressed at that alpha -- one alpha-0.9 worker ran out of GPU memory beside a chain). Fiducial coefficients held.
+
+| alpha | data score - simulator mean, in score sd (omega_m, ln A, h, b1) | U at the data's MAP vs fiducial self-mocks |
+|---|---|---|
+| 0.6 | +35.2 +26.8 +2.6 **+93.7** | 132966 (self-mocks not run at 0.6) |
+| 0.9 | +12.9 +10.8 +12.0 +58.5 | 141549 vs 209528 +- 242 (**-281 sd**) |
+| 1.2 | -16.6 -9.6 +25.4 +12.0 | 157117 vs 207161 +- 293 (**-171 sd**) |
+
+The simulator's own mean score moves by 4-15 score sd between alpha 0.6 and 1.2 (measured to +-0.2), so re-measuring it was necessary.
+**The one-step theta is not usable**: with offsets of 10-90 score sd the linear step lands far outside the prior box at every alpha (ln A 6.0-7.0, h 0.24 to
+-0.97); `figures/cosmo3_muse_alpha_aba1g.png` shows that and nothing else. What the scores do show (`figures/cosmo3_muse_alpha_scores_aba1g.png`,
+`results/cosmo3_muse_alpha_aba1g.json`): (1) the MAP score responds strongly to the FoG strength -- the b1 score falls 94 -> 58 -> 12 sd and the
+omega_m / ln A scores cross zero near alpha ~ 1.05-1.1; (2) **no alpha makes the data look like the simulator**: the h score grows (3 -> 12 -> 25 sd) as
+the others shrink, and (3) **U at the MAP is 170-280 sd BELOW the self-mocks'** at every alpha: the Abacus field is fit far better than a self-mock with
+white 1/N_BAR noise can be (9.137: the residual at the MAP is 2-7% of 1/N_BAR). The white-noise simulator is rejected regardless of FoG.
+
+**Reading of 9.142-9.143 together.** Two separate model errors on Abacus at this grid: the FoG strength (first order in the scores and in Omega_m / h),
+and the stochastic term (white noise at 1/N_BAR, which the P(k) check supports at the true phases but which the phase MAP absorbs almost entirely).
+Raising alpha alone trades an Omega_m / h bias for a larger sigma_8 bias. Not done: alpha sampled jointly; a noise model that is right at the MAP level
+AND valid as a likelihood (9.139-9.142: the calibrated tiny noise walls the chain); coefficients c_delta2 / c_s2 / c_lap free at this alpha; true phases
+for this box (would give the deterministic transfer and the true residual directly, as 9.49 did for the small boxes).
+
+### 9.144 (2026-11-15) The FoG strength as a SAMPLED parameter; what "the noise model" failure is; first runs
+
+User: "Can we marginalize over the damping strength? And fix the noise model?"
+
+**`jhaba1g_k02_a09` final (stopped at 90 trajectories, 20 after burn-in, 4 chains):** Omega_m 0.3044 +- 0.0085, sigma_8 0.9944 +- 0.0118, h 0.6770 +- 0.0048,
+b1 0.8625 +- 0.0102 (truth 0.3152 / 0.8079 / 0.6736): 9.143 (a) stands.
+
+**(a) Built: alpha sampled.** The potential-width FoG is sigma_i = alpha * w(depth_i) with the well depth independent of alpha, so alpha is one traced scalar:
+`omega_hmc_open.py` `vir_kick(x, s_pos, alpha)` reads `tab["vir_alpha"]` (default: the constant OM_VIR_ALPHA, values unchanged); `cosmo3_muse.py` carries it as
+`p[7]` (`MU_J_ALPHA=1`, `MU_FREE` includes 7, its entry in `MU_J_SD` / `MU_J_BOX`; flat prior in the box, default [0.2, 2.5]; helper `PK(p)` in every U function;
+response MAPs, the MAP shift B and the dense theta mass include it). Pre-patch copies: `$PSCRATCH/hyppm_runs/jh128_logs/{omega_hmc_open,cosmo3_muse}.py.pre_alpha`.
+**Gate `investigations/cosmo3_alpha_gate.py` -> `results/gate_fog_alpha.json` (128^3): PASS** -- forward with the table key at the default alpha equals the
+default path to 8.8e-13; dU/dalpha autodiff vs central difference 2.9e-5; the field changes by 0.20 of its sigma between alpha 0.6 and 0.9; on a mock made
+at 0.9, U(alpha) at fixed phases is minimised at 0.9.
+
+**(b) What is wrong with the noise model (measured, 9.143's t files, 256^3 / 1 Gpc/h, k <= 0.3, 120-iteration MAPs):**
+
+| | U at the MAP | prior part 1/2 |s|^2 | misfit part chi^2 / 2 |
+|---|---|---|---|
+| fiducial self-mocks (white noise 1/N_BAR), alpha 0.9 / 1.2 | 209.7k / 207.2k | 99.5k / 97.7k | **110.1k / 109.4k** |
+| Abacus, alpha 0.6 / 0.9 / 1.2 | 133.0k / 141.5k / 157.1k | 93.6k / 96.4k / 100.6k | **39.4k / 45.2k / 56.5k** |
+
+The prior part agrees; **the Abacus misfit at the MAP is 0.36-0.52 of a white-noise self-mock's**, although at the P(k) level the data need exactly the
+model's noise (9.142 d: P0_data - P0_signal = 2200-2350 against 2162). A Gaussian field with matched total power would give the SAME chi^2 at the MAP
+whatever the signal / noise split (Wiener: chi^2 per mode = P_d N / (S + N)^2), so this is not a level error: the part of Abacus that is "noise" against the
+true phases is not independent white noise on the grid -- other phases reproduce over half of it through the forward -- while the simulator's noise is
+un-absorbable by construction. A fixed white level is therefore right for P(k) and wrong for the phase-marginal.
+**Correction to 9.137 / 9.139:** the `ncal` calibration equated MAP residuals of Abacus and of mocks; in the linear picture that condition is
+S_true + N_true = S_model + rho N, i.e. it measures a TOTAL-power mismatch at the held coefficients, not the noise. Its rho ~ 0.02-0.07 ("the noise is
+2-7% of 1/N_BAR") and the coefficients refit inside that loop (which 9.142 d shows under-predict the low-k monopole by 7-16%) should not be used as a
+noise level or as coefficient values; the walls of `jhaba3001t` follow from a likelihood ~15-50x too sharp.
+**What "fixing" means here:** not a number but letting the level float: each (k, mu) band's noise amplitude marginalised analytically (`MU_J_NOISE=tabt`,
+built in 9.137; with `tab_white` the inverse-gamma prior carries 6 pseudo-modes against 10^3-10^5 real ones per band, i.e. free). That handles a level
+that differs between the P(k) and the MAP description; it does not make the noise absorbable in the simulator, so a mock-based calibration (MUSE mean
+score, SBI) stays misspecified until the simulator's stochastic term is generated the way the data's is (Poisson sampling of the model field, not additive
+Gaussian noise) -- not built.
+
+**(c) Started 14:10 on the interactive node (128^3 / 500 Mpc/h, k <= 0.3, theta + b1 + alpha free, the other coefficients held at the fiducial, 4 chains each,
+`slurm/cosmo3_jhx_1node.sbatch` with `MU_J_ALPHA=1 XFREE=0,1,2,3,7 XSD=...,0.05 XBOX` b1 in [0.7, 1.45], alpha in [0.2, 2.5]):**
+
+| run | data | noise |
+|---|---|---|
+| `jh128_fat_k03` | self-mock seed 1000 (made at alpha 0.6, white noise) | banded amplitude marginalised (`tabt`, `tab_white`) -- validation, truth known incl. alpha |
+| `jhaba3001_fa_k03` | Abacus ph3001 | white Gaussian, fixed 1/N_BAR |
+| `jhaba3001_fat_k03` | Abacus ph3001 | banded amplitude marginalised |
+
+Summary: `python investigations/cosmo3_jh_alpha_summary.py <runs> --from 70`. Expectations: the self-mock recovers alpha 0.6 and theta within ~2 sd;
+on Abacus alpha should rise toward ~0.9-1.1 (9.142 d scan, 9.143 scores); whether sigma_8 comes back is the open question -- at fixed alpha 0.9 it did not.
+
+**(d) Results of the three runs (node ended 15:47; `cosmo3_jh_alpha_summary.py ... --from 70`, `results/cosmo3_jh_alpha_summary.json`). ALL UNCONVERGED
+(50-210 trajectories after burn-in, split-R-hat 1.2-10): positions, not posteriors.**
+
+| run | alpha | Omega_m | sigma_8 | h | b1 | sampler |
+|---|---|---|---|---|---|---|
+| `jh128_fat` self-mock (alpha 0.6; 0.3152 / 0.8079 / 0.6736 / 1.248) | **0.596 +- 0.008** | 0.345 (chains 0.32-0.36) | 0.825 | 0.652 | 1.198 | no box exits, acc 0.48-0.72; theta not mixed (R-hat 6-10) |
+| `jhaba3001_fa` Abacus, white noise | **0.443 +- 0.006** | 0.281 | 1.078 | 0.745 | **0.703 (box edge 0.7)** | 13-74% box exits |
+| `jhaba3001_fat` Abacus, banded noise marginalised | **0.517 +- 0.006** | 0.199 (omega_m at its lower edge) | 0.841 (chains 0.81-0.87) | 0.761 | 1.301 | 16-84% box exits |
+
+Reading. (1) The machinery works: the self-mock recovers its own alpha to 1.4% with a 0.008 width while theta is still burning in. (2) **On Abacus the field
+level asks for LESS damping (0.44-0.52), the opposite of the P(k)-level quadrupole (0.9, 9.142 d).** Both are measurements of the same model on the same
+kind of data, so the FoG model itself is inconsistent between the two: it moves each particle by a FROZEN random draw sigma_i xi_i. In P(k) that is a
+damping; at the field level it is also a specific random field that is NOT the data's own small-scale velocities, so every unit of alpha injects
+model-side noise that decorrelates the model from the data, and the likelihood (which has no term for it) prefers less. Marginalising alpha therefore
+does not fix Abacus -- it lets the chain remove the damping and take the quadrupole misfit somewhere else (b1 to the box edge with sigma_8 1.08, or
+omega_m to its edge). (3) The marginalised banded noise changes where the chain goes (sigma_8 0.84 instead of 1.08, b1 1.30 instead of 0.70) but not that
+it leaves the box.
+
+**The indicated fix (not built here):** the FoG as its EXPECTATION over the draws -- each particle deposited with a line-of-sight Gaussian of width
+sigma_i (the lightcone code's exact kernel, `deposit_los_gauss_exact` / `LH_FOG_KERNEL=exact`, already the rule there after the triple-imaging finding)
+-- with the draws' variance going into the stochastic term, instead of a frozen realisation. Then P(k)-level and field-level alpha should agree, which
+is the test: sample alpha on ph3001 with the mean-field kernel and check it lands near the quadrupole's 0.9. Then the Poisson-sampled stochastic term of
+(b). Until both, no unknown-phase field-level posterior on Abacus should be read.
+
+### 9.145 (2026-11-15) The FoG as a per-particle LINE-OF-SIGHT DISTRIBUTION: Gaussian vs exponential ("virial") vs the frozen kick, known and unknown phases
+
+User: "try the LOS distribution here on this node, consider and try a virial distribution if able, instead of gaussian. Try for both unknown phases and known."
+
+**Built** (`investigations/omega_hmc_open.py`, `OM_VIR_KERNEL=kick|gauss|laplace`, default `kick` = unchanged; pre-patch copy
+`$PSCRATCH/hyppm_runs/jh128_logs/omega_hmc_open.py.pre_loskernel`): instead of moving particle i by one frozen draw sigma_i xi_i, deposit it with a LOS
+profile of the same width sigma_i = alpha w(depth_i): `gauss` = the expectation over Gaussian draws; `laplace` = exp(-sqrt2 |v| / sigma_i), same variance,
+the stacked virialised-halo form (Lorentzian damping in k, heavy tails). Mesh form of `hyppm.paint.deposit_los_gauss_exact`: integer-cell LOS offsets
+carrying the profile's exact mass per cell (CDF differences), binning deconvolved, renormalised per particle (mass exact: model mean 1.00000 at every
+alpha); reach `OM_VIR_NC` = ceil(3.5 cap / dx) = 9 cells at dx 3.9 (19 deposits). alpha stays traced (`tab["vir_alpha"]`, 9.144). At alpha = 0 the three
+forms agree (model sigma 4.344 / 4.343 / 4.330: the floor width of the binned profile).
+
+**KNOWN PHASES** -- `investigations/cosmo3_fog_kernel_truephase.py` -> `results/cosmo3_fog_kernel_truephase_{kick,gauss,laplace}.json`: 4 Abacus boxes
+(ph3001, 3000, 3002, 3003; 128^3 / 500 Mpc/h, dx 3.9) at their TRUE phases and the true theta, k <= 0.3, alpha on a grid, the 4 HEFT coefficients refit
+by least squares in the band at each alpha. chi2 = sum |d - m|^2 N_BAR / dof (1 = the model's white noise; ~114k real modes per box).
+
+| alpha | chi2 kick | chi2 gauss | chi2 laplace | dP2 / P0 at k 0.10-0.15, 0.15-0.20 (kick) | (gauss) | (laplace) |
+|---|---|---|---|---|---|---|
+| 0.0 | 1.0584 | 1.0583 | 1.0573 | -0.196 -0.326 | -0.196 -0.326 | -0.195 -0.324 |
+| 0.3 | 1.0103 | 1.0122 | 1.0165 | -0.166 -0.266 | -0.171 -0.278 | -0.173 -0.281 |
+| 0.6 | **0.9467** | **0.9390** | 0.9468 | -0.072 -0.106 | -0.071 -0.107 | -0.082 -0.132 |
+| 0.9 | 0.9572 | 0.9425 | **0.9292** | +0.061 +0.084 | +0.065 +0.089 | **+0.034 +0.029** |
+| 1.2 | 1.0244 | 1.0036 | 0.9480 | +0.188 +0.242 | +0.196 +0.252 | +0.140 +0.159 |
+| 1.5 | 1.1063 | 1.0804 | 0.9793 | +0.289 +0.353 | +0.299 +0.368 | +0.223 +0.253 |
+
+**Reading.** (1) **The frozen kick vs its Gaussian expectation is a small effect** (chi2 0.9467 -> 0.9390 at the best alpha; cross-correlation +0.001-0.003
+above k 0.2): 9.144 (d)'s explanation -- "the frozen draws inject model-side noise" -- is real but minor, and is NOT why the field level and the
+quadrupole disagree. With the Gaussian profile they still disagree: chi2 is minimised near alpha 0.6-0.75 where the quadrupole is 7-11% of P0 too large,
+and the quadrupole vanishes near 0.75-0.8 where chi2 is already rising. (2) **The exponential profile removes the disagreement: its chi2 minimum (0.9292,
+the lowest of all three forms, at alpha 0.9) is where its quadrupole residual is 3% of P0** (zero near 0.85), the monopole is within 2% in every band
+(P0_data / (P0_model + N) = 1.00 1.00 0.99 0.99 0.98 0.98) and the cross-correlation is the highest (0.9015 / 0.8745 at k 0.2-0.25 / 0.25-0.3 against
+0.8994 / 0.8714 for the kick). chi2 per box improves by ~0.010 x 114k ~ 1100 over the Gaussian. The SHAPE of the LOS distribution was the model error:
+satellites in a range of haloes have a heavy-tailed stacked velocity distribution; a Gaussian of the right variance over-damps the core and
+under-populates the tails, so no single width fits both the quadrupole (variance) and the field (profile). (3) Residual R(k, mu) at the best point is
+0.86-1.08 of 1/N_BAR, lowest at high k and low mu: the white level is still ~10% high at k 0.25-0.3.
+Refit coefficients at laplace 0.9 (4-box mean): **c_delta 1.192, c_delta2 0.715, c_s2 -0.346, c_lap -5.485** (fiducial 1.248 / 0.478 / -0.102 / -2.004;
+chi2 at the fiducial set 0.9576).
+
+**UNKNOWN PHASES -- started 17:25** (128^3, k <= 0.3, theta + b1 + alpha free, alpha expansion 0.9, coefficients held at the laplace-0.9 refit above, b1 in
+[0.7, 1.45], alpha in [0.2, 2.5], 4 chains each; `slurm/cosmo3_jhx_1node.sbatch` with `OM_VIR_KERNEL`, `MU_J_ALPHA=1`, `XALPHA=0.9`, `XP0`):
+
+| run | data | kernel | noise |
+|---|---|---|---|
+| `jh128_lapt_k03` | self-mock (made with laplace, alpha 0.9, b1 1.192) | laplace | banded amplitude marginalised -- validation |
+| `jhaba3001_lap_k03` | Abacus ph3001 | laplace | white, fixed |
+| `jhaba3001_lapt_k03` | Abacus ph3001 | laplace | banded amplitude marginalised |
+| `jhaba3001_gaut_k03` | Abacus ph3001 | gauss | banded amplitude marginalised |
+
+Caveat on blindness: the held coefficients were refit on 4 boxes that include ph3001 at the true cosmology.
+
+**(b) Known phases, MIXTURE profiles** (`OM_VIR_FS` < 1 with gauss / laplace: a fraction 1 - FS of each particle unsmeared = centrals, FS with the LOS
+profile; 2 boxes ph3001 + ph3000, `OM_VIR_CAP=14`, coefficients refit; logs `$PSCRATCH/hyppm_runs/jh128_logs/pkc/fkm_*.log`; the FS = 1 records are kept as
+`results/cosmo3_fog_kernel_truephase_*_fs1.json`):
+
+| profile, FS | best alpha (chi2) | chi2 | dP2 / P0 there at k 0.10-0.15 / 0.15-0.20 / 0.20-0.25 / 0.25-0.30 |
+|---|---|---|---|
+| gauss, 0.3 | 1.8 | 0.9484 | -0.004 -0.053 -0.132 -0.198 |
+| gauss, 0.5 | 1.2 | 0.9263 | +0.011 -0.006 -0.047 -0.087 |
+| **gauss, 0.7** | **0.9** | **0.9231** | **-0.007 -0.015 -0.038 -0.060** |
+| laplace, 0.3 | 2.2 | 0.9624 | -0.017 -0.089 -0.180 -0.246 |
+| laplace, 0.5 | 1.5 | 0.9341 | +0.032 -0.008 -0.072 -0.125 |
+| laplace, 0.7 | 1.2 | 0.9238 | +0.058 +0.042 -0.001 -0.042 |
+
+A Gaussian with a 30% unsmeared core is as good as (marginally better than) the pure exponential, with the quadrupole within 1.5% of P0 to k 0.2 and 6%
+to 0.3; a core of 50-70% (the sample's central fraction is 0.715) is worse. What the data ask for is a heavy-tailed LOS profile; the exponential is its
+one-parameter form, the core-plus-Gaussian a two-parameter one, and they are equivalent at the 0.005 level in chi2. No reason to change the running chains.
+
+**(c) Unknown phases, during burn-in (20-70 trajectories, NOT results):** the self-mock holds its alpha (0.909-0.926 against 0.9). On Abacus alpha falls to
+0.57-0.61 with the laplace profile under both noise treatments and 0.52-0.57 with gauss -- below the known-phase optimum (0.9) again, as with the kick in
+9.144. So the profile shape repairs the known-phase inconsistency but the unknown-phase preference for less smearing is a separate effect.
+
+### 9.146 (2026-11-15) Is this the right FORM for RSD and FoG? Known-phase model comparison
+
+User: "investigate if these are the best form for the FoG and RSD generally". `investigations/cosmo3_rsd_forms_truephase.py` ->
+`results/cosmo3_rsd_forms_truephase_{laplace,gaussmix07,kick,laplace_op,gauss_op}.json`: 4 Abacus boxes at the TRUE phases and theta (128^3 / 500 Mpc/h, dx 3.9),
+linear least squares in k <= 0.3 on the forward's channels F0 (constant, held at 1), F1..F4 (delta, delta^2, s^2, lap), each available smeared (FoG strength
+alpha, profile kernel) or unsmeared (alpha = 0). chi2 = sum |d - m|^2 N_BAR / dof, ~114k real modes per box (0.001 in chi2 ~ 114 per box).
+
+**(1) The coherent (bulk-velocity) RSD is right.** Scaling the PM displacement by f_v: chi2 0.9401 / 0.9325 / **0.9292** / 0.9318 / 0.9389 at f_v 0.85 /
+0.92 / 1.00 / 1.08 / 1.15 (laplace 0.9; the same parabola about 1.00 for every kernel and alpha). The unknown-phase chains' appetite for ~20% more
+f sigma_8 (9.143) is not a velocity-amplitude error of the forward.
+
+**(2) Perturbative LOS counterterms do NOT replace the particle-level FoG.** No FoG + (k mu)^2 x {F0, F1}: chi2 0.9866 (no FoG at all 1.0573); + (k mu)^4:
+0.9810 with the quadrupole repaired to 4% of P0 -- right at the P(k) level, but 0.05 in chi2 (~6000 per box) and 0.010 in r(k 0.25-0.3) worse than the
+particle FoG. The density-dependent smearing carries phase information a k-space polynomial cannot. An isotropic k^2 term does far less (1.0283): the
+missing piece is RSD-specific. On top of laplace 0.9 the counterterms add nothing (0.9292 -> 0.9273-0.9279); around a MIS-SET alpha they absorb most of the
+error (alpha 0.6 / 1.2: 0.9468 / 0.9480 -> 0.9366 / 0.9383, quadrupole back within 3-9%) -- a linear, analytically marginalisable guard on the strength.
+
+**(3) The best form found is OPERATOR-DEPENDENT: smear the delta^2 population, not everything.**
+
+| model (laplace profile) | free coefficients | chi2 at alpha 0.9 / 1.2 / 1.6 / 2.0 | dP2 / P0 at k .10-.15, .15-.20, .25-.30 (alpha 1.2) |
+|---|---|---|---|
+| base: every operator smeared (production form) | 4 | 0.9281 / 0.9592 / 1.0383 / 1.1264 | +0.193 +0.204 +0.134 |
+| constant unsmeared, the 4 operators smeared | 4 | 0.9337 / 0.9222 / 0.9300 / 0.9486 | +0.044 +0.018 -0.056 |
+| only delta^2 (and s^2) smeared | 4 | 1.0018 / 0.9877 / 0.9773 / 0.9730 | -0.117 -0.210 -0.342 |
+| **delta and delta^2 each split smeared + unsmeared; constant, s^2, lap unsmeared** | 6 | **0.9149 / 0.9118 / 0.9120 / 0.9144** | +0.029 -0.002 -0.088 |
+| every operator split (two populations) | 9 | 0.9121 / 0.9097 / 0.9101 / 0.9119 | +0.040 +0.012 -0.071 |
+
+Fitted split (laplace 1.6; box-to-box sd 0.04): **c_delta unsmeared 1.149, smeared 0.038; c_delta2 unsmeared -1.083, smeared +1.878**; c_s2 -0.27, c_lap -6.4.
+The linear-bias population is NOT smeared; the smeared population is delta^2-weighted (the densest regions: satellites of massive haloes), with a
+compensating unsmeared delta^2 term. Consequences: (a) chi2 improves by 0.016 (~1900 per box) over the best single-population form for two more LINEAR
+coefficients; (b) **the result is insensitive to the strength (0.9118-0.9149 for alpha 0.9-2.0) and to the profile (Gaussian: 0.9128-0.9173)** -- with
+the split, the kernel-shape question of 9.145 largely disappears, because the mixture of an unsmeared and a smeared population IS a heavy-tailed
+profile, fitted per operator; (c) the smeared delta c is consistent with zero, so the minimal form is ONE extra channel, "smeared delta^2" (5 free
+coefficients), whose amplitude is linear -- marginalisable analytically with the HEFT coefficients, no sampled alpha. Quadrupole within 3% of P0 to
+k 0.2, -9% at 0.25-0.3; monopole within 1-3%.
+
+**Not tested here:** the width model itself (potential depth with R 4 cells, D0 60: alternatives are a local-density power law or the particles' own
+velocity dispersion); a velocity bias of the unsmeared population; all of this at unknown phases. **Recommended next build:** the smeared-delta^2 channel as
+a sixth HEFT channel in `omega_hmc_open.galaxy_ch` (alpha held ~1.5, coefficient free with the others), then the 9.145 chains again -- the test is
+whether the unknown-phase preference for less smearing (alpha 0.52-0.61 on Abacus) goes away when the linear population is no longer smeared.
+
+**(4) The WIDTH model: the smoothing radius should be PHYSICAL (~8 Mpc/h), not 4 cells.** Laplace profile, 2 boxes (ph3001, ph3000), `OM_VIR_CAP=16`, alpha
+grid 0.6 / 0.9 / 1.2 / 1.6 / 2.2 (coarse: several optima sit on a grid point next to the edge), best alpha per cell; `results/cosmo3_rsd_forms_truephase_w_R*_D*.json`.
+(A first pass of this scan was void: the loop variable `R_` is overwritten by `cosmo3_sbi_env.sh`, which set the radius to 128 cells in every run.)
+
+| R (cells = Mpc/h), D0 | base: all smeared | constant unsmeared | delta / delta^2 split |
+|---|---|---|---|
+| 2 = 8, 0 | 0.9219 (0.9) | 0.9206 (1.2) | 0.9070 (1.2) |
+| **2 = 8, 30** | **0.9123 (1.2)** | 0.9090 (1.6) | **0.9000 (1.6)** |
+| 2 = 8, 60 | 0.9133 (1.2) | 0.9087 (2.2) | 0.9037 (2.2) |
+| 2 = 8, 120 | 0.9527 (2.2) | 0.9535 (2.2) | 0.9500 (2.2) |
+| 4 = 16, 0 | 0.9309 (0.6) | 0.9257 (0.9) | 0.9127 (0.9) |
+| 4 = 16, 30 | 0.9322 (0.6) | 0.9210 (1.2) | 0.9087 (1.2) |
+| 4 = 16, 60 (production) | 0.9231 (0.9) | 0.9167 (1.2) | 0.9073 (1.6) |
+| 4 = 16, 120 | 0.9359 (0.9) | 0.9261 (1.6) | 0.9183 (2.2) |
+| 8 = 31, 0 / 30 / 60 / 120 | 0.9414 / 0.9388 / 0.9388 / 0.9471 | 0.9345 / 0.9316 / 0.9310 / 0.9351 | 0.9218 / 0.9200 / 0.9199 / 0.9232 |
+
+The 9.76 calibration (R 4 cells, D0 60, alpha 0.6) was made at dx 1.95, i.e. R = 7.8 Mpc/h; carried to dx 3.9 as "4 cells" it doubled the physical
+radius. At R = 2 cells = 7.8 Mpc/h the fit improves at every form (base 0.9231 -> 0.9123, split 0.9073 -> 0.9000) with a lower threshold (D0 30) and
+alpha 1.2-1.6. **`OM_VIR_RCELLS` should be set as a physical length; this, not only alpha, is what was mis-carried between grids (9.142 d).**
+
+**Summary of the known-phase ladder (chi2 per mode against the model's white noise; ~114k modes per box, so 0.01 ~ 1100 in chi2 per box):**
+
+| step | chi2 |
+|---|---|
+| no FoG | 1.058 |
+| production: frozen kick, R 4 cells, D0 60, alpha 0.6 | 0.947 |
+| exponential LOS profile, alpha 0.9 | 0.929 |
+| + physical radius 8 Mpc/h, D0 30, alpha 1.2 | 0.912 |
+| + delta / delta^2 split into smeared and unsmeared (2 more linear coefficients), alpha 1.6 | 0.900 |
+
+(first three rows 4 boxes, last two 2 boxes.) The remaining 0.90 is 10% BELOW the assumed white noise: with the better model the stochastic level is
+~0.90 / N_BAR at k <= 0.3, lower at high k (9.145: 0.86-0.88 at k 0.25-0.3).
+
+### 9.147 (2026-11-15) The LOS displacement PDF: HEFT particles vs Abacus galaxies
+
+User: "walk me through the damping, delta^2 term and smoothing ... look at the PDF of the LOS velocity or FoG displacement for the HEFT particles vs their
+abacus counterparts". `omega_hmc_open.PART_DIAG` (new, diagnostic only: per-particle operators, FoG width at alpha 1, coherent LOS displacement),
+`investigations/cosmo3_fog_pdf_dump.py` (ph3001 true phases, 128^3, 2.1M particles), `cosmo3_fog_pdf_abacus.py` (highbase c000 ph100 z 0.2, the 'sat' HOD,
+214k centrals + 86k satellites), `plot_fog_los_pdf.py` -> `figures/fog_los_pdf_heft_vs_abacus.png`, `results/fog_los_pdf_heft_vs_abacus.json`.
+Model PDF = sum_i w_i K(v / sigma_i) / sigma_i / sum_i w_i with w_i the HEFT weight (16-17% of particles carry negative weight) and the true-phase refit
+coefficients of each form. Abacus: centrals have zero FoG displacement by construction; satellites (v_sat - v_halo)_z (1 + z) / H.
+
+| | FoG rms, all | weight smeared (sigma > 0.5) | rms of the smeared | mass within +-0.25 Mpc/h | bulk rms | total rms |
+|---|---|---|---|---|---|---|
+| **Abacus** | **3.38** | **0.285 (f_sat)** | **6.32** (excess kurtosis +1.26) | **0.725** | 3.56 (haloes) | **4.87** |
+| production: Gaussian draw, R 16 Mpc/h, D0 60, alpha 0.6 | 2.00 | 0.435 | 3.03 | 0.597 | 3.47 | 4.01 |
+| exponential profile, alpha 0.9 | 3.03 | 0.452 | 4.51 | 0.593 | 3.47 | 4.59 |
+| exponential, R 8 Mpc/h, D0 30, alpha 1.2 | 3.30 | 0.496 | 4.68 | 0.551 | 3.47 | 4.78 |
+| + split (delta^2-weighted population smeared), alpha 1.6 | 4.42 | 0.440 | 6.66 | 0.591 | 3.46 | 5.61 |
+
+Reading. (1) **The truth is two populations: 71.5% of galaxies with no FoG at all and 28.5% with a BROAD, nearly Gaussian distribution (rms 6.3 Mpc/h,
+flat-topped core, modest tails).** The model has no such structure: it smears 44-50% of the galaxy weight, with a CONTINUUM of widths starting at zero, so
+its smeared population is cusped at 0 and (production) far too narrow -- rms 3.0 against 6.3, total FoG rms 2.0 against 3.4, tails missing by 1-2 decades
+beyond 12 Mpc/h. (2) The exponential profile and the larger alpha repair the variance and the tails (FoG rms 3.0-3.3, total rms 4.59-4.78 against 4.87)
+by giving each particle heavy tails; the shape between 1 and 8 Mpc/h is still wrong (too much weight at 1-4, too little at 5-12): one cusped population
+imitating "spike + broad". (3) **The split form, best in field-level chi2 (9.146), is NOT the best velocity PDF: it over-shoots (smeared rms 6.7, total
+5.61 against 4.87, tails high by 2-3x beyond 15 Mpc/h).** The split's chi2 is nearly flat in alpha (9.146 (3): 0.9118-0.9149 over alpha 0.9-2.0 at R 4 cells), and alpha was only scanned on a coarse grid, so the
+field does not pin it; the velocity PDF does, and it prefers the low end (~1.2) of that flat direction. (4) The
+coherent part is fine: weighted bulk rms 3.47 against the haloes' 3.56 (-2.5%), consistent with f_v = 1.00 in 9.146 (1).
+**What the PDF asks for, beyond 9.146:** a width model that is BIMODAL per particle -- a satellite probability rising with environment (not a constant
+mixture fraction, which 9.145 b showed is not preferred) times one broad width ~6 Mpc/h scaling with depth -- instead of a continuum of widths from zero.
+
+**9.145 (d) -- the unknown-phase runs at the end of the node (22:25; 140-220 trajectories after a 70-trajectory burn-in, split-R-hat 1.1-15: POSITIONS, not
+posteriors; `cosmo3_jh_alpha_summary.py ... --from 70`).** Truth 0.3152 / 0.8079 / 0.6736; self-mock b1 1.192, alpha 0.9.
+
+| run | alpha | Omega_m | sigma_8 | h | b1 | sampler |
+|---|---|---|---|---|---|---|
+| `jh128_lapt` self-mock, laplace, banded noise | **0.938 +- 0.016** | 0.272 (chains 0.26-0.29) | 0.797 | 0.672 | 1.248 (chains 1.21-1.28) | acc 0.62-0.84, box exits 0-12% |
+| `jhaba3001_lap` Abacus, laplace, white noise | 0.584 +- 0.010 | 0.237 | 0.922 | 0.731 | 0.767 | box exits 15-29% |
+| `jhaba3001_lapt` Abacus, laplace, banded noise | 0.564 +- 0.006 | 0.346 | 0.849 | 0.589 (toward the lower edge 0.56) | 1.246 | acc 0.06-0.11: step too large, barely moving |
+| `jhaba3001_gaut` Abacus, gauss, banded noise | 0.534 +- 0.017 | 0.209 (omega_m edge) | 0.805 (chains 0.74-0.85) | 0.790 (upper edge 0.80) | 1.249 | two chains acc 0.03-0.15, two with step 0.003-0.011 |
+
+(1) The self-mock recovers its alpha (0.938 against 0.9, +2.3 sd of a not-yet-mixed chain) with theta still wandering along the Omega_m ridge. (2) **On
+Abacus alpha settles at 0.53-0.58 under every profile and noise treatment, against the known-phase 0.9**, and theta leaves the truth in a different
+direction in each run. The exponential profile did not change the unknown-phase behaviour. 9.147 gives the likely reason: the model smears a continuum
+of widths over 44-50% of the weight where the data have 71.5% unsmeared; with free phases the fit can sharpen the over-smeared majority by lowering alpha
+and re-phase the rest, which true phases do not allow. The bimodal width model of 9.147 is the test of that.
+
+### 9.148 (2026-11-15/16) The BIMODAL FoG built; known phases at two grids; the S3 collapse tracer; MAP-started unknown-phase runs
+
+User: "Build the bi-modal version and test on known and unknown phases, compare also against our S3 collapse operator with such a bi-modal distribution.
+Use the full time on this node, use MAP-start for unknown phases."
+
+**Built** (`omega_hmc_open.py`, `OM_VIR_BIMODAL=1` with `OM_VIR_KERNEL=gauss|laplace`; off by default; pre-patch copies `*.pre_bimodal` in
+`$PSCRATCH/hyppm_runs/jh128_logs/`): per particle a satellite probability p_i = sigmoid((depth_i - DP) / WP) and ONE broad width sigma_i = alpha sqrt(depth_i / 3)
+on the raw well depth; deposit = (1 - p_i) unsmeared + p_i with the LOS profile. alpha, DP, WP traced (`tab["vir_alpha"]`, `["vir_dp"]`, `["vir_wp"]`;
+`OM_VIR_DP` 60, `OM_VIR_WP` 20). `cosmo3_muse.py`: coefficient count generic (`NCO`; alpha is p[3 + NCO]), `MU_J_START=map` (phases start at the data MAP,
+r = 0), `MU_ALLOW_S3=1`; launcher options `XSTART`, `XRCELLS`, `XD0`, `XENV`. **Lesson (cost one run a relaunch): never edit a launcher file while instances
+of it are running -- bash reads the script incrementally and the running `jhaba3001_bmt` died with a syntax error at the next line it read.**
+
+**(a) KNOWN phases, dx 3.9 (128^3 / 500 Mpc/h; 2 boxes; `investigations/cosmo3_bimodal_truephase.py` -> `results/cosmo3_bimodal_truephase_bm_*.json`), 4 HEFT
+coefficients refit, k <= 0.3.** Well depth percentiles 50 / 90 / 95 / 99 at R 2 cells (7.8 Mpc/h): 8 / 58 / 86 / 170.
+
+| kernel, R | alpha, DP, WP | chi2 (k <= 0.2) | dP2 / P0 at k .10-.15 / .15-.20 / .25-.30 | satellite weight / rms / all-galaxy FoG rms |
+|---|---|---|---|---|
+| Abacus | | | | 0.285 / 6.32 / 3.38 |
+| gauss, 1 cell | 1.4, 40, 10 | **0.9038** (0.9704) | +0.004 +0.006 -0.043 | 0.190 / 5.88 / 2.56 |
+| laplace, 2 cells | 1.1, 70, 30 | **0.9077** (0.9734) | +0.039 +0.035 -0.030 | 0.299 / 5.63 / 3.08 |
+| gauss, 2 cells | 0.9, 70, 30 | 0.9108 (0.9749) | -0.005 +0.002 -0.020 | 0.298 / 4.63 / 2.53 |
+| gauss, 4 cells | 0.7, 100, 30 | 0.9276 (0.9833) | +0.035 +0.052 +0.033 | 0.315 / 4.87 / 2.73 |
+| (9.146) single population, exponential, R 2, D0 30, alpha 1.2 | | 0.9123 | +0.09 at .15-.20 | 0.496 / 4.68 / 3.30 |
+| (9.146) delta / delta^2 split, 6 coefficients | | 0.9000 | | 0.44 / 6.66 / 4.42 |
+| production kick | | 0.947 | -0.07 -0.11 -0.14 | 0.435 / 3.03 / 2.00 |
+
+**The bimodal form with the production 4 coefficients equals the 6-coefficient split in chi2 (0.904-0.908 against 0.900), puts the quadrupole within 0.5-4%
+of P0 over the WHOLE band to k 0.3, and reproduces the velocity structure: 72.8% of the galaxy weight within +-0.25 Mpc/h (Abacus 72.5%), satellite
+weight 0.295 (0.285), satellite rms 5.6 (6.3), total LOS rms 4.62 (4.87)** -- `figures/fog_los_pdf_heft_vs_abacus.png` now carries it (purple). Adding the
+split on top gains nothing more (0.9100 -> 0.9053). The exponential profile's cusp is still visible in the satellite-only panel (Abacus satellites are
+flat-topped): the Gaussian bimodal has the right satellite shape and slightly worse chi2 at R 2 cells.
+
+**(b) KNOWN phases, dx 1.95 (256^3 / 500 Mpc/h, the Abacus-calibrated grid; 2 boxes; `investigations/cosmo3_truephase_256.py` ->
+`results/cosmo3_truephase_256_*.json`; chi2 in the same unit 1 / 4.626e-4 for both tracers; all free coefficients refit).**
+
+| model | coefficients | chi2 (k <= 0.2) | dP2 / P0 at k .05-.1 ... .25-.3 | r(k) .20-.25 / .25-.30 |
+|---|---|---|---|---|
+| **S3 collapse tracer** (3 central hats unsmeared, 3 satellite hats with per-level Gaussian LOS widths, matter) | 7 | **0.9174** (0.9363) | -0.074 -0.026 -0.016 -0.013 +0.009 | **0.9126 / 0.8907** |
+| HEFT, no FoG | 4 | 1.0365 (1.0328) | -0.081 -0.150 -0.228 -0.303 -0.326 | 0.9001 / 0.8741 |
+| HEFT, production kick alpha 0.6 | 4 | 0.9616 (0.9845) | -0.054 -0.054 -0.062 -0.070 -0.060 | 0.9081 / 0.8855 |
+| HEFT, bimodal gauss, R 4 cells (7.8 Mpc/h), alpha 0.7, DP 110, WP 40 | 4 | 0.9559 (0.9789) | -0.032 +0.012 +0.031 +0.037 +0.038 | 0.9090 / 0.8862 |
+| HEFT, bimodal gauss, alpha 0.7, DP 160, WP 40 | 4 | 0.9560 (0.9786) | -0.043 -0.027 -0.036 -0.056 -0.071 | 0.9088 / 0.8861 |
+| HEFT, bimodal laplace, alpha 1.1, DP 70, WP 30 (the dx 3.9 optimum carried over) | 4 | 0.9985 | +0.052 +0.198 +0.247 +0.250 +0.224 (over-damped) | 0.9051 / 0.8808 |
+
+S3's fitted galaxy weight: centrals 0.62 + matter 0.235 unsmeared, satellites 0.30 smeared -- the Abacus split (0.715 / 0.285) without being told.
+**Reading. (1) S3, which is bimodal by construction with MASS-dependent satellite widths, is the best model at the fine grid by a wide margin (0.917 against
+0.956-0.962; r higher by 0.004-0.005) with the quadrupole within 1-3% from k 0.1 to 0.3.** (2) The HEFT bimodal gain is GRID-DEPENDENT: -0.04 in chi2 at
+dx 3.9 but only -0.006 at dx 1.95 on the points tried, and its parameters do not transfer (DP 70 over-damps at dx 1.95: the wells are deeper on the
+finer mesh; the scan there was coarse -- 8 points, alpha <= 1.1, one WP -- so its optimum is not established; two scan processes ran out of GPU memory
+beside the chains). At dx 3.9 the bimodal form mostly repairs what the coarse mesh's depth cannot resolve; at dx 1.95 what is left of HEFT's misfit is not
+the LOS distribution. (3) The comparison at dx 3.9 cannot include S3 (its ladder is tied to dx 1.95).
+
+**(c) UNKNOWN phases, MAP start (128^3, ph3001, k <= 0.3; theta + b1 + alpha free; bimodal laplace R 2 cells, DP 70, WP 30, alpha expansion 1.1, coefficients
+held at the bimodal true-phase refit 1.195 / 0.760 / -0.296 / -6.129; every chain starts at theta = truth with the phases at the data MAP). End of node 05:20;
+`cosmo3_jh_alpha_summary.py ... --from 60`. POSITIONS after 190-970 trajectories, split-R-hat 1.0-5.7, not posteriors.** Truth 0.3152 / 0.8079 / 0.6736.
+
+| run | alpha (start -> end) | Omega_m | sigma_8 | h | b1 | sampler |
+|---|---|---|---|---|---|---|
+| `jh128_bmt` self-mock, bimodal, banded noise (2 chains) | 1.10 -> 1.020 +- 0.006 | 0.298 | **0.857** (still rising: 0.818 / 0.839 / 0.852 / 0.861 at t 25 / 50 / 100 / end) | 0.690 | 1.199 | acc 0.93, no box exits |
+| `jhaba3001_bm` Abacus, bimodal, white noise | 1.10 -> **0.731 +- 0.015** | 0.252 | 0.908 | 0.703 | 0.790 | 43-61% box exits |
+| `jhaba3001_bmt` Abacus, bimodal, banded noise | 1.10 -> **0.54 +- 0.07** (still falling: 1.04 / 0.77 / 0.63 / 0.59 / 0.55) | 0.248 | 0.824 | 0.758 | 1.220 | acc 0.89-0.96, no box exits |
+| `jhaba3001_kickmap` Abacus, production kick, white noise (2 chains) | 0.60 -> 0.443 +- 0.007 | 0.281 | 1.081 | 0.737 | 0.706 (box edge) | 78-82% box exits |
+
+**Reading.** (1) **The MAP start is not a clean probe: the SELF-MOCK drifts from its own truth** (sigma_8 +0.05 and rising, alpha -0.08, Omega_m -0.017) --
+the release transient 9.20 warned about (a chain released from the MAP is far too cold; theta moves while the phases heat). Its two chains share the
+start and agree to 0.002, so their small scatter is not a posterior width. Drifts on Abacus must be read against this: only what exceeds ~0.05 in sigma_8
+and ~0.1 in alpha is attributable to the data. (2) **Against the production kick, the bimodal form cuts the sigma_8 excursion from +0.27 to +0.10 with
+white noise and to +0.016 with the banded noise (inside the self-mock's own transient)**, and b1 stays at 1.22 with banded noise instead of running to
+the box edge. (3) **alpha still falls on Abacus -- to 0.73 and to 0.54, i.e. to 0.5-0.65 of the known-phase optimum -- far more than the self-mock's 0.93**,
+and Omega_m / h move to 0.25 / 0.70-0.76. Getting the velocity distribution right at known phases (9.148 a) reduces but does not remove the
+unknown-phase preference for less smearing; 9.147's "over-smeared majority" explanation is at most part of it.
+(4) **S3 at unknown phases was NOT run:** a 12-iteration S3 MAP at 256^3 did not finish in 20 minutes beside the other jobs (`MU_ALLOW_S3=1`,
+`investigations/cosmo3_jh_s3_env.sh`, `XENV` are in place); it needs a node to itself.
+
+**Where this leaves the FoG question.** Known phases: S3 (dx 1.95) > HEFT bimodal > exponential > production, with the velocity PDF and the quadrupole
+right for the bimodal form. Unknown phases: every HEFT form still releases alpha downward on Abacus and not on its own mock, so a remaining
+data-vs-model difference couples the FoG strength to the phases. Candidates not yet tested: the phases at k > k_max are free and unconstrained by the
+likelihood (16.8M - 0.11M modes at 128^3: the fit can sharpen structure through them); the stochastic term (white, additive) differs from the data's
+(9.144 b); and alpha should then be held at its known-phase value under a calibrated prior rather than sampled flat. The clean next tests: (i) alpha
+FIXED at the known-phase value with the bimodal form and banded noise, warm start, to see whether theta alone is then unbiased; (ii) S3 at unknown
+phases on its own node; (iii) the bimodal scan at dx 1.95 done properly.
+
+### 9.149 (2026-11-16) The bimodal scan at dx 1.95 done properly; posterior runs per FoG method on Abacus
+
+User: "Find posteriors for each of these methods on abacus, redo the bimodal scan".
+
+**(a) Bimodal scan at dx 1.95** (256^3 / 500 Mpc/h, ph3001 + ph3000 at the TRUE phases, 4 HEFT coefficients refit, k <= 0.3; `cosmo3_truephase_256.py`,
+32 points alpha 0.5 / 0.7 / 0.9 / 1.1 x DP 90 / 130 / 180 / 250 x WP 20 / 50 per kernel; `results/cosmo3_truephase_256_bm3_*.json`; no memory failures this time).
+
+| kernel, radius | best (alpha, DP, WP) | chi2 (k <= 0.2) | dP2 / P0 at k .10-.15 / .15-.20 / .20-.25 / .25-.30 | r(k .25-.30) |
+|---|---|---|---|---|
+| gauss, 2 cells = 3.9 Mpc/h | 0.9, 90, 20 | **0.9487** (0.9745) | -0.016 -0.018 -0.032 -0.045 | 0.8873 |
+| laplace, 4 cells = 7.8 Mpc/h | 0.7, 130, 20 and 0.9, 130, 20 | 0.9534 (0.9770) | +0.039 +0.036 +0.007 -0.024 (alpha 0.9) | 0.8865 |
+| gauss, 4 cells = 7.8 Mpc/h | 0.7, 130, 20 | 0.9543 (0.9769) | -0.003 +0.003 -0.006 -0.019 | 0.8862 |
+| reference: production kick | | 0.9616 | -0.054 -0.062 -0.070 -0.060 | 0.8855 |
+| reference: S3 (7 coefficients) | | **0.9174** | -0.026 -0.016 -0.013 +0.009 | 0.8907 |
+
+The optimum is now bracketed (the six best points of each kernel span 0.9534-0.9611; edges of the grid are 0.998-1.057). **9.148 (b) is confirmed: at
+dx 1.95 the bimodal form repairs the quadrupole (within 0.5-2% of P0 over the whole band) but gains only 0.008-0.013 in chi2 over the production kick,
+against 0.040 at dx 3.9; S3 stays 0.03 better than any HEFT form.** A smaller radius (3.9 Mpc/h) helps slightly at both grids. At the fine grid the HEFT
+residual is no longer the LOS distribution; S3's advantage there is its real-space halo model, not only its bimodal velocities.
+
+**(b) Posterior runs started 08:43 on an interactive node (ends ~14:30).** 128^3, ph3001, k <= 0.3, theta + b1 free, banded noise amplitude marginalised
+(`tabt`, `tab_white`), warm dispersed starts, 4 chains, **alpha FIXED at each form's known-phase optimum** (every run that sampled alpha on Abacus let it
+fall to ~half of that, 9.144-9.148), b1 in [0.7, 1.45]; MAPs and masses reused from `jhaba3001_{fat,lapt,bmt}_k03`:
+
+| run | FoG | held coefficients |
+|---|---|---|
+| `jpo_kick_k03` | production kick, R 4 cells, D0 60, alpha 0.6 | fiducial 0.478 / -0.102 / -2.004 |
+| `jpo_lap_k03` | exponential profile, alpha 0.9 | 0.715 / -0.346 / -5.485 |
+| `jpo_bm_k03` | bimodal exponential, R 2 cells, DP 70, WP 30, alpha 1.1 | 0.760 / -0.296 / -6.129 |
+| `jpo_s3_k03` | S3 at 256^3 / 500 (dx 1.95), theta only, 7 coefficients held at the true-phase fit, plain coordinates (base MAP only), `slurm/cosmo3_jhx_s3_1node.sbatch` | 9.148 b |
+
+S3's base MAP alone on a GPU: > 8 s per L-BFGS iteration; its chains follow automatically (`$PSCRATCH/hyppm_runs/jh128_logs/s3_after_map.sh`) and will be short.
+
+**(c) 10:08: S3 moved to the batch queue (user: "queue jobs to pick up S3, focus on HEFT here").** On the node S3 got as far as its base MAP (150 iterations in
+~25 min alone on a GPU) and a mass calibration in plain coordinates whose theta Hessian was NOT positive definite (eigenvalues -307, -33, +1430: the
+150-iteration MAP is not converged enough to linearise about). Stopped; placeholders removed (`map_base.npz` kept). Queued: `jpo-s3-1..4` = 61417202 -> 03 -> 04
+-> 05 (4 h each, `afterany`), `slurm/cosmo3_jhx_s3_1node.sbatch` with `RES=256b500 XENV=investigations/cosmo3_jh_s3_env.sh XRUN=jpo_s3_k03 NITMAP=150 NB=30`:
+real response MAPs for the three theta directions, masses, then 4 chains (resumable). Read with `python investigations/plot_cosmo3_jpo_corner.py`.
+Added on the node: `jpo_bm_mock_k03`, the SELF-MOCK of the bimodal model with the same settings (truth known) -- the calibration of what `jpo_bm_k03` can show.
+
+### 9.150 (2026-11-16) The k_max cut as a real-space operation: the pyramid likelihood, known phases and chain trajectories
+
+User: "How are we handling the smoothing and k_max cut, can this be done entirely as convolution in real/redshift space?" then "rerun the known-phase
+comparison with the pyramid likelihood, examine how trajectories compare".
+
+**Where the FFTs are in the periodic harness of 9.115-9.149, and their real-space forms (all exist in the repo):** the FoG well depth = Gaussian-smoothed minus
+raw potential, by FFT here -- the lightcone mosaic already computes the same band-passed potential FFT-free (the Gaussian-sum operator of `hyppm/gravity/pgd.py`,
+explicit adjoint; the potential-FoG HEFT default); the LOS profile / bimodal deposit is already a redshift-space stencil; the hard k mask of the
+likelihood (`OM_LIK_KMASK`) is the one piece with no compact real-space form (a sinc) -- its real-space replacement is the Gaussian-pyramid likelihood
+(`OM_LIK_GPYR=l`, `MU_LIK=pyr`; 7.35 / 9.105): chi2 = n dx^3 r^T A^T (A A^T)^-1 A r, A = (decimate-by-2 after a [1,2,1]/4 blur)^l, i.e. the coarse-grained
+residual with its own correlated noise. NOT ported: the profile / bimodal deposit into the mosaic (its LOS reach here, 10 cells x 3.9 = 39 Mpc/h, exceeds
+a 16-cell buffer at dx 1.95 = 31 Mpc/h: reach or buffer must change).
+
+**(a) KNOWN phases under the pyramid likelihood** (`investigations/cosmo3_pyr_truephase.py` -> `results/cosmo3_pyr_truephase_<form>_L<l>.json`; ph3001 + ph3000,
+128^3 / dx 3.9, the 4 coefficients refit UNDER the pyramid metric; best alpha in brackets; `OM_VIR_CAP=12 OM_VIR_NC=10`; mask columns = the same fields).
+
+| form | L1: 7.8 Mpc/h cells (k_Nyq 0.40) | L2: 15.6 (0.20) | L3: 31 (0.10) | mask k <= 0.3 | mask k <= 0.2 |
+|---|---|---|---|---|---|
+| no FoG | 0.8122 | 1.0260 | 1.0242 | 1.0483 | 1.0550 |
+| frozen kick (R 4 cells, D0 60) | 0.7270 (0.6) | 0.9461 (0.6) | 1.0009 (0.6) | 0.9400 (0.6) | 0.9888 (0.6) |
+| exponential (R 4, D0 60) | 0.7079 (0.9) | 0.9300 (0.9) | 0.9955 (0.9) | 0.9228 (0.9) | 0.9785 (0.9) |
+| exponential (R 2, D0 30) | 0.6958 (1.2) | 0.9207 (1.2) | 0.9913 (1.2) | 0.9124 (1.2) | 0.9710 (1.2) |
+| bimodal exponential (R 2, DP 70, WP 30) | **0.6923** (1.4) | **0.9183** (1.1) | **0.9900** (1.1) | **0.9082** (1.1) | **0.9689** (1.1) |
+| bimodal Gaussian (R 2) | 0.6960 (0.9) | 0.9211 (0.9) | 0.9919 (0.9) | 0.9108 (0.9) | 0.9706 (0.9) |
+
+**The ranking of the FoG forms, and the best strength of each, are the same under every pyramid level as under the hard mask** (one exception: bimodal
+exponential at L1 prefers 1.4 over 1.1 by 0.001). The gain from the production kick to the bimodal form is 0.035 / 0.028 / 0.011 at L1 / L2 / L3 against
+0.032 / 0.020 for the masks at 0.3 / 0.2: the FoG information sits at k > 0.1. Absolute levels differ and must not be compared across columns: L1 reads
+0.69-0.81 because its weight reaches k 0.4 where the data's shot noise carries the CIC window of the 3.9 Mpc/h grid (the model's noise is white), and
+the refit coefficients move with the weighting (bimodal exponential: c_delta 1.10, c_lap -7.9 under L1 against 1.195, -6.1 under the mask).
+A real-space cut can replace the mask for model comparison at known phases.
+
+**9.150 (b) Chain trajectories, pyramid vs mask -- interim at 12:18 (only 40-50 trajectories per chain: the node carries 24 chains; warm dispersed starts, alpha
+fixed, white noise, 2 chains each; `investigations/plot_cosmo3_jpy_trajectories.py` -> `figures/cosmo3_jpy_trajectories.png`).** Second-half means:
+
+| run | sigma_8 | Omega_m | h | b1 | box exits |
+|---|---|---|---|---|---|
+| bimodal, hard mask k <= 0.3 | 0.879 / 0.884 | 0.260 / 0.285 | 0.685 / 0.656 | 0.93 / 0.94 | 16% |
+| bimodal, pyramid L1 (7.8 Mpc/h cells) | 0.893 / 0.904 | 0.325 / 0.355 | 0.650 / 0.614 | 1.03 / 1.01 | 0 |
+| bimodal, pyramid L2 (15.6 Mpc/h) | 0.852 / 0.854 | 0.251 / 0.263 | 0.684 / 0.665 | 0.95 / 1.00 | 10-40% |
+| production kick, pyramid L2 | 1.008 / 0.970 | 0.247 / 0.259 | 0.758 / 0.719 | 0.77 / 0.83 | 0-20% |
+
+The trajectories under the pyramid likelihood do the same thing as under the mask: sigma_8 rises to 0.85-0.90 within ~25 trajectories with b1 falling
+(bimodal), to ~1.0 with b1 ~0.8 (kick); the kick is worse than the bimodal form under both. L1 (more small-scale weight) keeps Omega_m nearer the truth
+and pushes sigma_8 slightly further; L2 is nearest in sigma_8. The real-space cut neither causes nor cures the Abacus drift.
+
+### 9.151 (2026-11-16) Status of the batch jobs of 2026-11-14..16 and of the node runs
+
+`sacct -u $USER -S 2026-11-13`. Completed chain jobs (this program's): `jh128s-1001..1006`, `hyppm-jh128`, `jh256-1..3`, `jh128mn-1..3`, `jhabamn-1..3`, `jh2p-*`
+(9.142 a), `sbi128c-a..c`. Pending: `jh256-4` (61259215), `jhabamn-4` (61254503), `jpo-s3-1..4` (61417202-05). All numbers: pooled mean +- pooled sd (pull from truth
+0.3152 / 0.8079 / 0.6736), chains x trajectories used.
+
+**(a) Calibration of the 128^3 joint HMC over DATA SEEDS** (self-mocks, the 9.132 model: theta + b1, fixed nuisances, white noise; 4 chains x 50-60 trajectories
+of L = 192 after 120; split-R-hat 1.06-1.36):
+
+| seed | Omega_m | sigma_8 | h | b1 (1.248) |
+|---|---|---|---|---|
+| 1000 (6 x 240) | 0.3055 +- 0.0130 (-0.7) | 0.8048 +- 0.0117 (-0.3) | 0.6422 +- 0.0199 (-1.6) | 1.258 +- 0.028 (+0.4) |
+| 1001 | 0.2859 +- 0.0135 (-2.2) | 0.7998 +- 0.0073 (-1.1) | 0.6733 +- 0.0199 (0.0) | 1.273 +- 0.019 (+1.3) |
+| 1002 | 0.3023 +- 0.0211 (-0.6) | 0.8112 +- 0.0089 (+0.4) | 0.6921 +- 0.0349 (+0.5) | 1.233 +- 0.018 (-0.8) |
+| 1003 | 0.3191 +- 0.0197 (+0.2) | 0.8121 +- 0.0091 (+0.5) | 0.7104 +- 0.0350 (+1.1) | 1.250 +- 0.021 (+0.1) |
+| 1004 | 0.2818 +- 0.0162 (-2.1) | 0.7957 +- 0.0086 (-1.4) | 0.7417 +- 0.0249 (+2.7) | 1.259 +- 0.018 (+0.6) |
+| 1005 | 0.3299 +- 0.0159 (+0.9) | 0.8121 +- 0.0085 (+0.5) | 0.6590 +- 0.0272 (-0.5) | 1.267 +- 0.018 (+1.0) |
+| 1006 | 0.2853 +- 0.0136 (-2.2) | 0.8015 +- 0.0088 (-0.7) | 0.6972 +- 0.0206 (+1.1) | 1.265 +- 0.020 (+0.8) |
+
+Pulls over the 7 seeds: mean -0.95 / -0.31 / +0.48 / +0.49, sd 1.24 / 0.79 / 1.38 / 0.71 (calibrated: mean 0 +- 0.38, sd 1). **sigma_8 and b1 are calibrated;
+Omega_m reads low by ~1 sd on average (2.5 sd-of-the-mean; three seeds at -2.1 .. -2.2) and h scatters 1.4x its quoted width.** With 50-60 trajectories per
+chain the quoted widths are themselves uncertain; resubmitting the same SEED continues the chains.
+
+**(b) 256^3 / 1 Gpc/h self-mock (`jh256_k03`, 9.141) after three more jobs: 4 x 950 trajectories** (1030-1060 total): Omega_m 0.3193 +- 0.0068 (+0.6), sigma_8
+0.8104 +- 0.0048 (+0.5), h 0.6668 +- 0.0087 (-0.8), b1 1.245 +- 0.011 (-0.3); split-R-hat max 1.40 (was 1.65 at 530). Unbiased; widths 0.61-0.87 of the
+530-trajectory ones in Omega_m / h. One job pending.
+
+**(c) The older nuisance model (9.135: c_delta2 / c_s2 / c_lap marginalised under the calibrated prior + sampled noise amplitude ln a and slope b):**
+`jh128mn_k03` self-mock, 8 x 1020: Omega_m 0.3127 +- 0.0131 (-0.2), sigma_8 0.8083 +- 0.0119 (0.0), h 0.6431 +- 0.0165 (-1.8), b1 1.264 +- 0.029 (+0.6), ln a
+-0.006 +- 0.026, b 0.012 +- 0.036 (truth 0, 0), R-hat 1.22: **the marginalised-nuisance + sampled-noise sampler is unbiased on its own mock.**
+`jhaba3001mn_k03` Abacus: sigma_8 0.727 +- 0.016 (-5.0), Omega_m 0.283 (-2.7), h 0.705, b1 1.290, **ln a = -1.46 (noise at 0.23 of nominal), slope b = -0.045
+with zero scatter (on its box edge)**, 10-19k trajectories (mostly rejections), R-hat meaningless: the noise level collapses on Abacus, as 9.144 (b) explains.
+
+**(d) This node's posterior runs at 12:18** (alpha fixed, banded noise marginalised, warm starts; t >= 70; NOT converged, R-hat 4-14):
+`jpo_kick` Omega_m 0.197 (omega_m prior edge), sigma_8 0.867, h 0.770, b1 1.30; `jpo_lap` Omega_m 0.367, sigma_8 0.861, h 0.581 (near the h edge), b1 1.30;
+`jpo_bm` Omega_m 0.261, sigma_8 0.742, h 0.753, b1 1.32. **With alpha fixed the three HEFT forms leave the truth in three different directions**; the
+self-mock of the bimodal model is too short to read yet.
+
+### 9.152 (2026-11-16 14:15) End of the node: the per-method posterior runs, what died, what is queued
+
+**I overloaded the node.** Adding the four pyramid / mask trajectory runs (9.150 b) and the self-mock to the twelve posterior chains put up to 9 chains
+on one GPU; **12 of 28 chains died with RESOURCE_EXHAUSTED (8.5-9.5 GiB requests)**: `jpo_lap` c0 (12:02), c3 (13:48); `jpo_bm` c0 (12:03); `jpo_bm_mock` c0,
+c1; every chain of `jpy_bm_mask`, `jpy_bm_L1`, `jpy_bm_L2`. The survivors ran slower than planned. States are saved; the queue below resumes all of them
+with one chain per GPU. The 9.150 (b) trajectory table stands as written (the bimodal pyramid / mask chains ended at 59-98 trajectories).
+
+**Per-method chains on Abacus ph3001 (128^3, k <= 0.3, alpha FIXED, banded noise marginalised, warm dispersed starts), second-half means of the surviving
+chains; NOT converged -- positions, not posteriors** (truth 0.3152 / 0.8079 / 0.6736; `figures/cosmo3_jpo_corner_methods.png` uses the shortest chain's length):
+
+| run | chains x trajectories | Omega_m | sigma_8 | h | b1 | sampler |
+|---|---|---|---|---|---|---|
+| `jpo_kick` production kick | 4 x 570-1130 | 0.194-0.203 | 0.847-0.897 | 0.764-0.771 | 1.28-1.32 | **on the omega_m prior edge (0.115)**, 59-82% box exits in three chains |
+| `jpo_lap` exponential | 4 x 140-350 | 0.356-0.380 | 0.858-0.869 | 0.572-0.591 (h edge 0.56) | 1.30-1.31 | **stalled: acceptance 0.02-0.08** in three chains |
+| `jpo_bm` bimodal | 4 x 130-310 | 0.248-0.261 (still falling) | **0.740-0.744** | 0.755-0.775 (still rising) | 1.31-1.33 | healthy: acceptance 0.81-0.93, no box exits, four chains agree |
+| `jpo_bm_mock` SELF-MOCK of the bimodal model (b1 1.195) | 3 x 100-150 | 0.297-0.312 | **0.857-0.868** | 0.672-0.692 | 1.21-1.23 | healthy: acceptance 0.78-0.86 |
+
+**Reading.** (1) The bimodal form is the only one whose sampler stays healthy inside the box on Abacus; it sits at sigma_8 0.742 (-0.066), Omega_m ~0.25,
+h ~0.77 and is still drifting. (2) **Its own self-mock reads sigma_8 0.857-0.868 against 0.808 (and b1 +0.02-0.03) in three warm-started chains -- the same
+value the MAP-started self-mock reached in 9.148 c (0.857).** Two independent starts agreeing at +0.05 is not a release transient: either these chains are
+far from converged along a slow direction (150 trajectories, R-hat 4-8) or the bimodal + banded-noise model is not self-consistent between its mock and
+its likelihood. **Until `jpo_bm_mock` returns to its truth, `jpo_bm`'s Abacus numbers cannot be read as a posterior** -- and the sign is suggestive:
+Abacus -0.066, mock +0.055. Check first: the same self-mock with white Gaussian noise (isolates the Student-t band marginal), and the kick / exponential
+self-mocks under the same likelihood (9.145 d's exponential self-mock read 0.797).
+(3) Kick and exponential with alpha fixed go to prior edges or stall; fixing alpha did not help them.
+
+**Queued 14:15** (`slurm/cosmo3_jhx_1node.sbatch`, 2 h each, three chained per run, first ones begin 14:38 after the node ends; they RESUME the saved
+states, 4 chains, one per GPU): `jpokick-1..3` 61431726-28, `jpolap-1..3` 61431729-31, `jpobm-1..3` 61431732-34, `jpobmmock-1..3` 61431735-37; S3
+`jpo-s3-1..4` 61417202-05 (4 h each) still pending; `jhabamn-4` running, `jh256-4` pending. Read with `python investigations/plot_cosmo3_jpo_corner.py`.
+
+**9.152 addendum (14:20; user: "queue jobs to pick up the work on the bimodal on abacus and self, use the pyramid at the field level rather than k-cut").**
+Four fresh runs with the PYRAMID likelihood end to end (`MU_LIK=pyr`: response MAPs, masses and chains all under it; `XENV=investigations/cosmo3_jh_pyr{1,2}_env.sh`),
+bimodal exponential FoG (R 2 cells, DP 70, WP 30, alpha fixed 1.1), theta + b1 free (b1 in [0.7, 1.45]), white noise 1/N_BAR (the banded Student-t
+marginal is a Fourier-band construct and is not used), warm dispersed starts, 4 chains, one per GPU, three chained 2 h jobs each; coefficients held at
+the true-phase refit UNDER THE SAME pyramid level (9.150 a): L2 1.2050 / 0.7125 / -0.2838 / -5.7177, L1 1.1010 / 0.8772 / -0.5283 / -7.8760.
+
+| run | data | level (cells) | first job's contents |
+|---|---|---|---|
+| `jpyb_aba_L2_k03` | Abacus ph3001 | 2 (15.6 Mpc/h) | 9 MAPs, masses, burn-in |
+| `jpyb_mock_L2_k03` | self-mock seed 1000 of the same model | 2 | same |
+| `jpyb_aba_L1_k03` | Abacus ph3001 | 1 (7.8 Mpc/h) | same |
+| `jpyb_mock_L1_k03` | self-mock | 1 | same |
+
+Read: `python investigations/cosmo3_jh_alpha_summary.py jpyb_mock_L2_k03 jpyb_aba_L2_k03 jpyb_mock_L1_k03 jpyb_aba_L1_k03 --from 70` (alpha column empty: fixed).
+The gate is the self-mock at each level: sigma_8 within ~2 sd of 0.8079 and b1 of its generating value (1.205 at L2, 1.101 at L1) before the Abacus run of
+that level is read. The mask + banded-noise continuations (`jpobm`, `jpobmmock`, 9.152) stay queued as the comparison.
+
+**9.149 (d) / 9.150 (c) End of the node (14:25). The posterior runs are UNDER-SAMPLED: I put 24-28 processes on the four GPUs (posterior runs + pyramid chains +
+scans), and the profile-deposit chains got only 130-210 trajectories in 5.7 h. Nothing below is a posterior.** `python investigations/plot_cosmo3_jpo_corner.py`
+-> `figures/cosmo3_jpo_corner_methods.png`, `results/cosmo3_jpo_methods.json` (trajectories >= 70; split-R-hat 2-16).
+
+| run | used | Omega_m | sigma_8 | h | b1 | note |
+|---|---|---|---|---|---|---|
+| `jpo_kick` Abacus | 4 x 520 | 0.199 | 0.875 | 0.768 | 1.300 | on the omega_m prior edge, 91% box exits |
+| `jpo_lap` Abacus | 4 x 70 | 0.371 | 0.864 | 0.580 | 1.302 | toward the h lower edge; acceptance 0.21 |
+| `jpo_bm` Abacus | 4 x 60 | 0.253 | 0.743 | 0.767 | 1.314 | acceptance 0.81, no box exits |
+| `jpo_bm_mock` SELF-MOCK of the bimodal model (truth 0.3152 / 0.8079 / 0.6736 / 1.195) | 3 x 30 | 0.307 | **0.863** | 0.678 | 1.219 | 100 trajectories in total |
+
+**The bimodal self-mock sits at sigma_8 0.86 (+0.055) in this warm-started run as it did in the MAP-started one (9.148 c: 0.857).** Two short runs with
+different starts agreeing is not a posterior, but until the self-mock of THIS model (bimodal + banded marginalised noise, noise drawn from the table) is
+shown to return its truth, `jpo_bm`'s Abacus sigma_8 (0.74) cannot be interpreted. (The exponential self-mock of 9.145 d returned sigma_8 0.797.)
+Pyramid trajectories, final lengths 50-350: unchanged reading (9.150 b); the kick under pyramid L2 ended at sigma_8 1.06-1.08, b1 0.71 (prior edge).
+**Continuations:** jobs `jpokick-1..3`, `jpolap-1..3`, `jpobm-1..3`, `jpobmmock-1..3` (61431726-37, same launcher, submitted 14:13 with a 14:38 start -- not by this
+session) were already in the queue; the duplicates I submitted (61432315-24) were CANCELLED at once so that no run directory has two jobs. S3: `jpo-s3-1..4` pending.
+Read with `python investigations/plot_cosmo3_jpo_corner.py`.
+
+### 9.152 (2026-11-16) DM-only pyramid HMC: is the sampler itself right? (galaxies off)
+
+User: "Using half of this GPU node, run pyramid HMC on the DM-only distribution, turning off galaxies. Run on self and on abacus to verify our sampler works as intended."
+
+**Built:** `cosmo3_muse.py` `MU_DM=1` -- the same joint sampler on the REAL-space matter field: no RSD displacement (velocity factor 0), no FoG (alpha 0), HEFT
+coefficients held at 0 so the model is the constant channel alone = the CIC density of the particles; theta = (omega_m, ln A_s, h) free, phases free;
+pyramid likelihood (`MU_LIK=pyr`). Launcher copy on two GPUs: `slurm/cosmo3_jhx_dm_2gpu.sbatch`; settings `investigations/cosmo3_jh_dm_L{2,3}_env.sh`.
+Data (`investigations/cosmo3_dmpyr_prep.py` -> `$PSCRATCH/hyppm_runs/cosmo3_sbi_dm128/`, `results/cosmo3_dmpyr_prep.json`): Abacus ph3001's z = 0.2 real-space
+matter (the 9.72 file, 256^3 CIC) brought to 128^3 / 500 Mpc/h (dx 3.9).
+
+**ABSOLUTE check before any sampling (true phases, true theta):** Abacus matter sigma 1.631, skewness 8.8, max 97; forward sigma 1.396, skewness 10.6, max 113.
+
+| k band | 0-0.05 | 0.05-0.1 | 0.1-0.15 | 0.15-0.2 | 0.2-0.25 | 0.25-0.3 | 0.3-0.4 |
+|---|---|---|---|---|---|---|---|
+| P_Abacus / P_forward | 1.009 | 1.023 | **1.051** | **1.094** | 1.140 | 1.199 | 1.296 |
+| r | 0.99997 | 0.99988 | 0.99956 | 0.99892 | 0.9978 | 0.9958 | 0.9912 |
+| residual power, (Mpc/h)^3 | 1.1 | 2.4 | 4.8 | 8.1 | 10.9 | 14.5 | 18.6 |
+
+**The 128^3 forward (dx 3.9 particles and force mesh, 12 steps) has a matter POWER DEFICIT of 2% at k 0.05-0.1 rising to 9% at 0.15-0.2 and 20% at 0.25-0.3**
+(at 256^3 the 9.72 file reads 1-6% over the same range). The phases are excellent (r > 0.998 to k 0.2), so the residual is tiny against the signal
+(8 against 2000 at k 0.15-0.2: S/N ~ 250 per mode) and about half of it is the coherent amplitude deficit, not noise. Expectation, written before the
+chains: the SELF-MOCK must return its truth (that is the sampler test); **Abacus will be pulled to higher amplitude (sigma_8 up by a few per cent: the
+prior-arbitrage rule -- a forward transfer below 1 is paid for by theta) with error bars far too small to cover it**, less at pyramid level 3 (31 Mpc/h
+cells, k_Nyq 0.10: deficit <= 2%) than at level 2 (15.6 Mpc/h, k_Nyq 0.20: 5-9%). A bias of that size and sign on Abacus is the FORWARD's resolution,
+not the sampler.
+Noise level (white, per level, CALIBRATED AT THE TRUTH from the residual averaged in that level's cells): 14.6 (Mpc/h)^3 at L2 (`OM_NBAR` 0.0687), 9.5 at L3
+(0.1051). Runs started 15:05 on GPUs 0-1: `jdm_self_L2`, `jdm_aba_L2` (4 chains each), `jdm_self_L3`, `jdm_aba_L3` (2 each); warm dispersed starts, 400-iteration
+response MAPs, masses measured, 60-trajectory burn-in.
+
+**9.152 (b) The first DM-only attempt (15:05-16:50) FAILED ON THE SELF-MOCK TOO, from the set-up, not the sampler.** Every chain went to the prior edges
+(omega_m 0.173-0.175, h 0.80), steps collapsed to 1e-4, the measured theta Hessian was indefinite (eigenvalues -1824, -86, +3694). Cause, found from the
+MAP logs: the response MAPs never moved -- f = 2106602.3 to seven digits from iteration 56 to 400, for every MAP. **The cold start s = 0 is an exact
+stationary point of the DM-only objective:** with zero phases every particle sits on a grid node, where the CIC deposit's derivative vanishes (the kink
+of 1 - |x| / dx), and with unit weights nothing else carries a gradient (with galaxies the HEFT weights do, which is why the same start works there).
+Fixes: MAP start = 0.05 x white noise (`MU_J_S0=.../s0_small_128.npy`): f 2.1e6 -> 15165 in 170 iterations (expected ~ dof / 2 = 16k); a preconditioner /
+Fisher file for the matter field under the pyramid (`omega_fisher_per128_b500_dm_pyrL{2,3}.npy`: P_model(k) / N inside the level's Nyquist box -- the
+inherited one was the galaxy Fisher, 3-30x too small at k 0.1-0.2); starting dispersion scaled to the matter widths (`MU_J_SD` / 5). Relaunched 17:03.
+**(c) 17:25 (user: "use the full node"):** three more self-mock DATA SEEDS (1001-1003, pyramid L2, 4 chains each) on GPUs 2-3
+(`slurm/cosmo3_jhx_dm_gpu23.sbatch`): the sampler check over realisations. `python investigations/cosmo3_jdm_summary.py`.
+
+**9.152 (d) Result at the end of the node (20:28): the relaunched DM-only chains are HEALTHY (acceptance 0.5-0.9, no box exits, steps 0.03-0.1) but SHORT -- 110-130
+trajectories each, 50-70 after burn-in, split-R-hat 1.4-4. Positions, not posteriors.** `python investigations/cosmo3_jdm_summary.py --from 60` ->
+`results/cosmo3_jdm_summary.json`, `figures/cosmo3_jdm_corner.png`. Truth: Omega_m 0.3152, sigma_8 0.8079, h 0.6736, omega_m 0.1430.
+
+| run | sigma_8 (offset) | omega_m (offset) | Omega_m | h |
+|---|---|---|---|---|
+| self-mock seed 1000, L2 (4 x 70) | 0.8004 +- 0.0041 (-0.9%) | 0.1383 (-3.3%) | 0.3096 | 0.6684 |
+| self-mock seed 1001, L2 (4 x 50) | 0.8049 +- 0.0048 (-0.4%) | 0.1430 (0.0%) | 0.2921 | 0.7001 |
+| self-mock seed 1002, L2 (4 x 50) | 0.8014 +- 0.0031 (-0.8%) | 0.1399 (-2.2%) | 0.2989 | 0.6844 |
+| self-mock seed 1003, L2 (4 x 50) | 0.8012 +- 0.0032 (-0.8%) | 0.1415 (-1.1%) | 0.2928 | 0.6952 |
+| self-mock seed 1000, L3 (2 x 60) | 0.7816 +- 0.0065 (-3.3%) | 0.1432 (+0.1%) | 0.2814 | 0.7135 |
+| **Abacus, L2** (4 x 60) | **0.8543 +- 0.0029 (+5.7%)** | 0.1502 (+5.0%) | 0.2936 | 0.7153 |
+| **Abacus, L3** (2 x 60) | 0.8160 +- 0.0064 (+1.0%) | 0.1457 (+1.9%) | 0.3949 | 0.6078 |
+
+**Reading.** (1) **On four independent self-mocks the sampler brings sigma_8 to within 0.4-0.9% of the truth from starts 4-10% low, and omega_m to within 0-3%.**
+Every chain is still creeping upward in sigma_8 (0.794 -> 0.800 -> 0.801 over trajectories 40 / 60 / end; all starts were on the low side, so the residual
+-0.8% has the sign of unfinished burn-in), and Omega_m / h separately are 2-7% off along the omega_m ridge. Not yet a calibration statement: the quoted
+widths (0.4%) are within-chain-dominated and R-hat is 1.6-4. (2) **Abacus at L2 reads sigma_8 +5.7% with a 0.3% width -- the forward's power deficit at
+dx 3.9 (5-9% at k 0.1-0.2, (a)), bought with theta exactly as predicted; at L3 (k < 0.1, deficit <= 2%) it is +1.0%.** That is a FORWARD-resolution
+result, not a sampler one: the same sampler holds its own mocks. (3) The measured theta Hessians keep one small negative eigenvalue (-14 against +140):
+the 300-iteration MAPs are not fully converged; the mass floor handles it. (4) At L3 the data barely constrain h (1799 modes): both the self-mock and
+Abacus sit far along the Omega_m-h ridge at the right omega_m.
+**Queued continuations (2 h each, one run per node, `slurm/cosmo3_jhx_s3_1node.sbatch` with the DM env files; resumable):** `jdm-self2`, `jdm-aba2`, `jdm-self3`,
+`jdm-aba3`, `jdm-s1001..1003` (ids in the queue).
+
+### 9.153 (2026-11-16) DM-only: the 2x force mesh removes the power deficit; Abacus chains with it
+
+User: "try an abacus chain with the forward model's accelerated 2x mesh to see if this resolves some of the issues there with the power deficit ...
+prioritize abacus here while jobs pick up self mocks".
+
+**ABSOLUTE check at the true phases and true theta (`cosmo3_dmpyr_prep.py` with `DMP_TAG`, `OM_MF`, `NP`; `results/cosmo3_dmpyr_prep_mf*.json`; 128^3 particles,
+500 Mpc/h, Abacus ph3001 z = 0.2 real-space matter; data sigma 1.631):**
+
+| forward | sigma | P_Abacus / P_forward at k 0-0.05, 0.05-0.1, 0.1-0.15, 0.15-0.2, 0.2-0.25, 0.25-0.3, 0.3-0.4 | r at 0.15-0.2 / 0.3-0.4 | residual power at 0.15-0.2 / 0.3-0.4 | residual in 15.6 / 31 Mpc/h cells |
+|---|---|---|---|---|---|
+| 1x force mesh, 12 steps (9.152) | 1.396 | 1.009 1.023 1.051 1.094 1.140 1.199 1.296 | 0.99892 / 0.9912 | 8.1 / 18.6 | 14.6 / 9.5 |
+| 1x, 16 steps | 1.396 | 1.009 1.023 1.051 1.094 1.140 1.200 1.297 | 0.99890 / 0.9911 | 8.2 / 18.7 | 14.6 / 9.6 |
+| **2x force mesh (`OM_MF=2`), 12 steps** | **1.651** | **1.006 1.005 1.006 1.009 1.012 1.016 1.024** | 0.99965 / 0.9975 | 1.4 / 3.1 | 7.0 / 4.7 |
+| 2x, 16 steps | 1.651 | 1.006 1.005 1.006 1.009 1.012 1.016 1.024 | 0.99965 / 0.9975 | 1.4 / 3.1 | 7.0 / 4.7 |
+| 2x, 24 steps | 1.651 | 1.006 1.005 1.006 1.008 1.012 1.016 1.023 | 0.99965 / 0.9975 | 1.4 / 3.2 | 7.0 / 4.8 |
+
+**The deficit of the 128^3 forward was the FORCE MESH, not the particle count or the step number: with the 2x short-range mesh the matter power is
+within 0.5-1.2% of Abacus to k 0.25 (9-20% before), the residual power drops 6x at k 0.15-0.4 and the phases improve (1 - r 3x smaller).** More steps
+change nothing at either mesh. What remains is a flat ~0.5% (0.3% in amplitude) at k < 0.15 -- of the size of the IC normalisation conventions (9.74-9.77),
+not chased here -- rising to 2.4% at k 0.3-0.4.
+**Runs, started 20:45 on the interactive node (4 GPUs):** `jdm2_aba_L2`, `jdm2_aba_L3` -- Abacus with `OM_MF=2`, pyramid L2 / L3, 4 chains each, white noise at the
+2x forward's own residual (7.0 / 4.7 (Mpc/h)^3: `OM_NBAR` 0.1435 / 0.2115, i.e. a likelihood 2x SHARPER than the 1x one), matter Fisher rebuilt, MAP from
+0.05 x white noise (`investigations/cosmo3_jh_dm_mf2_L{2,3}_env.sh`); and the 1x Abacus chains `jdm_aba_L2` / `jdm_aba_L3` resumed beside them. The two
+Abacus batch continuations of 9.152 were cancelled (61448087, 61448089) so no run has two jobs; the 1x self-mock jobs stay queued, and the 2x SELF-MOCKS
+are queued as `jdm2-self2-1/2` (61448627-28), `jdm2-self3-1/2` (61448629-30). Expectation: Abacus sigma_8 within ~1% of 0.808 at L2 (was +5.7%), the
+remaining +0.3% amplitude offset showing as a ~1 sd pull.
+
+**9.152 (e) / 9.153 (b) State at 02:27 on 2026-11-17** (`python investigations/cosmo3_jdm_summary.py --from 60`; truth sigma_8 0.8079, omega_m 0.1430).
+
+*1x force mesh, self-mocks, after the batch continuations (4 x 740-750 trajectories, split-R-hat 1.1-2.0):*
+
+| seed | sigma_8 (offset; pull) | omega_m (offset; pull) |
+|---|---|---|
+| 1000, L2 | 0.8046 +- 0.0039 (-0.4%; -0.8) | 0.1364 +- 0.0037 (-4.7%; -1.8) |
+| 1001, L2 | 0.8081 +- 0.0042 (0.0%; +0.1) | 0.1439 +- 0.0055 (+0.6%; +0.2) |
+| 1002, L2 | 0.8045 +- 0.0042 (-0.4%; -0.8) | 0.1428 +- 0.0036 (-0.1%; -0.1) |
+| 1003, L2 | 0.8020 +- 0.0038 (-0.7%; -1.5) | 0.1468 +- 0.0049 (+2.6%; +0.8) |
+| 1000, L3 (2 x 700) | 0.8062 +- 0.0220 (-0.2%; -0.1) | 0.1494 +- 0.0039 (+4.4%; +1.6) |
+
+**The DM-only pyramid sampler is verified on its own mocks: four data seeds return sigma_8 within 0.0-0.7% (pulls -1.5 .. +0.1, mean -0.75 +- 0.5) and
+omega_m within their widths (pulls -1.8 .. +0.8).** The -0.9% of 9.152 (d) was unfinished burn-in, as read. R-hat up to 2 on omega_m / ln A: the
+Omega_m-h ridge is still slow.
+
+*1x force mesh, Abacus (4 x 260 at L2, 2 x 250 at L3):* sigma_8 0.8587 +- 0.0049 (**+6.3%**), omega_m 0.1578 (+10.4%) at L2; sigma_8 0.8288 (+2.6%), omega_m
+0.1443 (+0.9%) at L3 -- the forward's 5-9% power deficit, paid for by theta.
+
+*2x force mesh (`OM_MF=2`): NOT CONVERGED -- chains of 110-130 trajectories after burn-in that have barely moved from where burn-in left them* (within-chain
+sd of sigma_8 0.0014-0.0019 against a spread between chains of 0.006-0.007; split-R-hat 2-9; steps 0.02-0.03, half the 1x ones, in a likelihood twice as
+sharp; 120-290 s per trajectory while the node was shared, so the MF 2 L3 Abacus run got only 10 trajectories before I stopped it to give L2 a GPU per chain):
+
+| run | sigma_8 per chain (c0-c3, mean after trajectory 40) | pooled sigma_8 | omega_m |
+|---|---|---|---|
+| Abacus, 2x, L2 | 0.7718 0.7726 0.7810 0.7862 | 0.7782 (-3.7%) | 0.1360 (-4.9%) |
+| self-mock, 2x, L2 | 0.7662 0.7681 0.7774 0.7841 | 0.7741 (-4.2%) | 0.1431 (0.0%) |
+| self-mock, 2x, L3 | 0.8318 0.8379 0.8454 0.8363 (all still rising: 0.80 -> 0.85) | 0.8399 (+4.0%) | 0.1444 (+1.0%) |
+
+**The pooled 2x numbers are not posteriors -- the SELF-MOCK reads -4.2% too.** What the pair does show, chain by chain (same starting offsets and seeds in
+both runs): **Abacus minus self-mock = +0.0056, +0.0045, +0.0036, +0.0021 in sigma_8, i.e. +0.3-0.7%, against +6.7% with the 1x mesh (0.8587 vs 0.8046).**
+With the 2x force mesh Abacus behaves like the model's own mock to half a per cent -- the size of the remaining amplitude offset in 9.153's table. The
+absolute values need the chains to mix. Queued (2 h jobs, `afterany`, one run per node): `jdm2-aba2-1..4`, `jdm2-self2c-1..4`, `jdm2-aba3-1..2`,
+`jdm2-self3c-1..2`.
+
+### 9.154 (2026-11-17) DM-only batch status; self-mock corners at the two smoothing scales
+
+Ran: `jdm-self2`, `jdm-self3`, `jdm-s1001..1003` (1x self-mocks), `jdm2-self2-1/2`, `jdm2-self3-1/2`, `jdm2-self2c-1/2`, `jdm2-self3c-1` (2x self-mocks), `jdm2-aba2-1/2`,
+`jdm2-aba3-1` (2x Abacus). Pending at 08:42: `jdm2-aba2-3/4`, `jdm2-self2c-3/4`, `jdm2-aba3-2`, `jdm2-self3c-2`.
+`python investigations/plot_cosmo3_jdm_selfmock_scales.py` -> `figures/cosmo3_jdm_self_scales_{1x,1x_seeds,2x}.png`.
+
+**1x force mesh, self-mocks (unchanged from 9.152 e):** L2 (15.6 Mpc/h), 4 x 750, R-hat <= 1.35 in (Omega_m, sigma_8, h): sigma_8 0.8046 +- 0.0039 (-0.8 sd),
+Omega_m 0.3195 +- 0.0091 (+0.5), h 0.6534 +- 0.0104 (-1.9); the three other seeds likewise. L3 (31 Mpc/h), 2 x 700, R-hat 2.4: sigma_8 0.806 +- 0.022,
+Omega_m 0.287, h 0.722 -- the two chains sit in different places (sigma_8 0.80 and 0.84) and the contour is their union, not a posterior. **Going from
+15.6 to 31 Mpc/h cells widens sigma_8 by ~5x (0.004 -> ~0.02) and loses h: 8x fewer modes, all at k < 0.1.**
+
+**2x force mesh: still NOT converged, and the SELF-MOCK does not yet return its truth.** L2: 4 x 320, sigma_8 0.7754 (-4.0%), each chain essentially
+frozen at its own value (first half -> second half: 0.7668 -> 0.7704, 0.7701 -> 0.7723, 0.7773 -> 0.7770, 0.7841 -> 0.7853; within-chain sd 0.002, R-hat
+4.2); L3: 4 x 220, sigma_8 0.848 (+5.0%) and still rising in every chain (0.834-0.847 -> 0.852-0.860). Abacus 2x: L2 4 x 350 sigma_8 0.7815 (-3.3%), L3
+4 x 40 0.825. The chain-by-chain Abacus - self-mock difference at L2 stays +0.3-0.8%. **Until the 2x self-mock mixes and lands on 0.808 the 2x set-up is
+unvalidated**: either its chains are 10x slower than the 1x ones (steps 0.02-0.03 in a twice-sharper likelihood, masses from 300-iteration MAPs), or
+something in the MF 2 chain set-up is off -- to check first: the measured theta Hessian and band curvatures of `jdm2_self_L2` against the 1x run's, and
+whether a long trajectory (L = 192, as the 9.132 seeds) moves sigma_8.
+
+### 9.155 (2026-11-17) The whole distribution, not 1-D projections; why the 2x chains froze; warm response MAPs
+
+User: "continue the 2x mocks here on this node, when investigating look at the shape of the whole distribution not just 1D projections".
+`investigations/cosmo3_jdm_shape.py RUN ...` -> `results/cosmo3_jdm_shape.json`, `figures/cosmo3_jdm_shape_<RUN>.png`: principal axes of the WITHIN-chain covariance
+of (omega_m, ln A_s, h), the truth's offset along each in units of the axis width, each chain's mean along each, the truth's Mahalanobis distance
+(3 dof: 1 / 2 / 3 sigma-equivalent = 1.88 / 2.83 / 3.76), and the chains drawn in the principal planes.
+
+**The posterior is a thin slab.** In every run the axes are: a TIGHT one along omega_m (+ 0.09 ln A + 0.07-0.10 h), width 0.0007-0.0008 at L2 with the 1x
+mesh; an h-like one (-0.09 omega_m + 0.16 ln A + 0.98 h), width 0.007-0.010; and an ln A-like one (width 0.04-0.06). The 1-D marginals of Omega_m, sigma_8, h
+mix these and hide what happens along the tight axis.
+
+| run | Mahalanobis (pooled / within) | truth along tight / h-like / ln A-like axis | chain means along them |
+|---|---|---|---|
+| 1x self-mock 1000, L2 (4 x 750) | 3.2 / 3.2 | +2.5 / +1.0 / +1.7 | within 0.6 |
+| 1x self-mock 1001, L2 | 2.0 / 2.4 | -0.7 / -2.3 / -0.6 | 1.1 on the h axis, 1.5 on ln A |
+| 1x self-mock 1002, L2 | 1.9 / 2.1 | +0.6 / -2.0 / -0.5 | within 0.7 |
+| 1x self-mock 1003, L2 | 2.3 / 2.5 | +1.0 / -1.9 / -1.3 | within 0.4 |
+| 1x self-mock 1000, L3 (2 x 700) | 3.9 / 4.2 | -1.1 / -2.8 / -2.9 | 0.7 |
+| 1x Abacus, L2 | 11.7 / 12.4 | **-11.2** / -5.1 / -1.1 | ~1 |
+| 2x self-mock, L2 (4 x 320, FROZEN) | 20.7 / 27.0 | **+24.6** / +7.1 / +8.6 | **-2.4 .. +4.0** on the tight axis, 3.3 .. -4.0 on the h axis |
+| 2x Abacus, L2 (FROZEN) | 13.1 / 20.2 | +18.1 / +8.9 / +0.8 | -2.3 .. +1.6 |
+
+**Reading.** (1) **The 1x self-mock verification of 9.152 (e) is weaker in 3-D than its 1-D pulls suggested:** distances 3.2 / 2.0 / 1.9 / 2.3 (chi^2 sum 23 for
+12 dof, p ~ 0.03), and the truth is on the SAME side of the h-like axis in three of four seeds (-2.3, -2.0, -1.9; +1.0 for seed 1000): the chains sit
+~2 widths high in h (0.69-0.70 against 0.674). With R-hat up to 2 along the wide axes that is a warning, not a measured bias -- but it is the place to
+look (the Omega_m-h ridge at fixed omega_m, which only the BAO scale in a 500 Mpc/h box constrains). (2) 1x Abacus: the 11-width offset is along the tight
+omega_m-like axis -- the power deficit read as omega_m (+10%) more than as amplitude. (3) **2x chains: frozen at different places ALONG THE TIGHT AXIS** --
+chain means spread over 6 widths of it while each chain's own width is 0.0004: the chains are not exploring one posterior, each is locked.
+
+**Cause of the freeze (logs of the chains' set-up):** the MAP-shift coordinates s = s0 + B (theta - theta0) + r take B from finite differences of
+RESPONSE MAPs (s+ - s-) / 2 delta. Their quality number |s+ + s- - 2 s0| / |s+ - s-| is **0.30 / 0.28 / 1.12 with the 1x mesh but 0.95 / 0.76 / 1.54 with the 2x
+mesh**: ~1 means the +- MAPs differ from the base by as much as from each other, i.e. by MAP-convergence noise, not by the response to theta. The 2x
+MAPs were cold-started and stopped at 300 iterations while still falling fast (f 34015 -> 17742 -> 14904 at 100 / 200 / 300; the 1x ones 17080 -> 14994 ->
+14835). With a noise B the coordinates do not follow the phase-amplitude ridge, so theta cannot move without the phases paying, and each chain keeps
+the amplitude it started with. (Even at 1x the h direction reads 1.12: the h-axis offsets of (1) may be the same disease, milder.)
+**Fix built:** `MU_J_WARMPM=1` -- the +- response MAPs wait for the base MAP and START FROM IT (`MU_J_NITPM` 250 iterations), with the base run to 900
+iterations (`investigations/cosmo3_jh_dm_mf2w_L{2,3}_env.sh`). Started 08:51: `jdm2w_self_L2`, `jdm2w_self_L3` (2x self-mocks, 4 chains each). The queued
+continuations of the frozen runs were cancelled (61464694 / 95 / 98 / 99, 61464701 / 03).
+
+### 9.156 (2026-11-17) Chain animation in the six-panel format; the warm-response 2x runs so far
+
+**Animation (user: "render a field-level animation showing the convergence of a slice's ICs and DM density, and how it moves around the cosmology corner"; then "a
+hybrid of the 6-panel format with the galaxies removed and replaced by our custom corner plot. keep square aspects on frames").** `cosmo3_muse.py` `MU_J_SNAP=1`
+(`MU_J_SNAP_Z`, default cells 60-64 = a 15.6 Mpc/h slab) writes per trajectory a slab-mean slice of the chain's linear field and matter density with theta to
+`<run>/jhmc/snap_<tag>/` (truth / data once). Chain: `jdm_self_L2` tag `mov` (1x DM-only self-mock, pyramid L2), warm start displaced to y0 = (2.5, -2.5, 2.5),
+260 trajectories. `investigations/render_jdm_chain_movie6.py`: LEFT the six-panel notebook's FORMAT for the Initial-Conditions and Dark-Matter columns (TARGET /
+FIT rows, 2.85 in square panels, balance / balance-red maps, asinh DM stretch, one colorbar per column; IC smoothed at 8 h^-1 Mpc because the notebook's 2 is
+below this grid's 3.9 Mpc/h cell); RIGHT, in the galaxy column's place, `hyppm.plotting.corner` of (Omega_m, sigma_8, h) -- the four long chains' posterior as the
+filled series, this chain's trail / start / current state drawn on the lower triangle, current values in the legend block; both parts at one DPI and joined
+without resampling (2454 x 1334 px, squares preserved). -> **`/pscratch/sd/c/cjacobus/hyppm_movies/jdm_self_L2_mov_six.mp4`** (260 frames, 12 fps),
+frames in `.../jdm_self_L2_mov_six/`, last frame `figures/cosmo3_jdm_chain_movie6_last.png`. (First plain layout: `render_jdm_chain_movie.py`.)
+The first encode failed once (ffmpeg error with all 260 frames present); re-running the same command succeeded.
+
+**Warm-response 2x self-mocks at 12:50 (50-60 trajectories, still burn-in; the node carried 8 2x chains + the movie chain):** response quality
+|s+ + s- - 2 s0| / |s+ - s-| at L2 = **0.42 / 0.27 / 1.78** (omega_m, ln A, h; cold 300-iteration MAPs gave 0.95 / 0.76 / 1.54): the omega_m and ln A
+responses are now clean, **the h response is still noise** (the phases barely respond to h; 250 warm iterations do not resolve it). L3: 2.35 / 1.42 / 2.38
+and an indefinite theta Hessian (-99, -22, +204) -- at 31 Mpc/h cells the responses are too small against the MAP noise even from a 900-iteration base.
+L2 chains: sigma_8 0.771-0.801 at the start -> 0.786-0.794 at 50-60 and rising, h 0.663-0.674, Omega_m 0.298-0.302 (the frozen runs sat at h 0.71,
+Omega_m 0.283): moving toward the truth, slowly. Queued: `jdm2w-self2-1..4`, `jdm2w-self3-1..3` (start after this node ends), and the same set-up on Abacus,
+`jdm2w-aba2-1..5` (new run `jdm2w_aba_L2`).
+
+### 9.157 (2026-11-17) A MUSE-like MAP search on the same volume, animated
+
+User: "show a similar animation for a MUSE-like MAP find on the same volume". `investigations/cosmo3_muse_movie.py` (standalone; DM-only, pyramid L2, the chain
+animation's mock -- data slices equal to 9e-7) -> snapshots `jdm_self_L2/jhmc/snap_muse/`, `results/cosmo3_muse_movie.json`; rendered by
+`render_jdm_chain_movie6.py jdm_self_L2 muse` -> **`/pscratch/sd/c/cjacobus/hyppm_movies/jdm_self_L2_muse_six.mp4`** (132 frames), last frame
+`figures/cosmo3_jdm_muse_movie6_last.png`. Per MUSE iteration: data MAP (first one cold from 0.05 x white noise, 150 L-BFGS steps, a frame every 3; then
+warm, 30 steps, a frame every 2), 4 simulations at the current theta with their MAPs, score difference g_data - <g_sim>, Newton step with H = -d<g_sim>/dtheta_gen
+(finite differences, common random numbers, warm 25-step MAPs, measured once), steps damped to 3 delta per parameter; 6 iterations, 28 min on one shared GPU.
+
+**What it shows.** The MAP fields emerge from nothing in the first ~50 frames and settle at an IC correlation of 0.95 with the target in the slice (8 Mpc/h
+smoothing) -- higher than a chain sample's 0.91-0.92, and visibly SMOOTHER in the dark matter: the MAP is the posterior mode (unconstrained phases at
+zero), not a sample. **The theta iteration did NOT converge:**
+
+| iteration | Omega_m | sigma_8 | h | score data - sims (omega_m, ln A, h) | sim scatter |
+|---|---|---|---|---|---|
+| 0 (start) | 0.3106 | 0.8097 | 0.6886 | 7306 623 491 | 4104 477 604 |
+| 1 | 0.3363 | 0.8029 | 0.6586 | 2365 681 1468 | 2423 231 236 |
+| 2 | 0.3729 | 0.8004 | 0.6444 | -2793 -150 -320 | 543 58 129 |
+| 3 | 0.3447 | 0.8044 | 0.6744 | 7121 481 168 | 2092 295 379 |
+| 4 | 0.3667 | 0.7984 | 0.6444 | 263 89 24 | 1337 100 171 |
+| 5 | 0.3399 | 0.8020 | 0.6744 | 5525 500 493 | 703 88 105 |
+| end | 0.3705 | 0.7961 | 0.6444 | | (truth 0.3152 / 0.8079 / 0.6736) |
+
+The start is the chain's NOMINAL start point (y0 = 2.5 mass-units = omega_m 0.1473, ln A 2.9866, h 0.6886), which is near the truth; the chain's first frame
+looks displaced (sigma_8 0.74) only because its warm phase draw is out of equilibrium and theta moves in the first trajectory.
+sigma_8 stays within 0.796-0.810 (the well-determined direction); Omega_m and h oscillate (h flips between 0.644 and 0.674, both clipped steps). Why:
+(1) **H is not positive definite** -- eigenvalues of its symmetric part -278, +5360, +3.2e6: three orders of magnitude between the tight (omega_m-like)
+direction and the rest, and the weakest direction has the wrong sign, so the Newton step along it is meaningless; (2) with 4 simulations the mean score is
+as noisy as the difference being solved for (sim scatter 100-4000 against differences of 25-7000); (3) the warm 25-30-step MAPs carry the previous
+theta's solution. This is the thin-slab geometry of 9.155 seen by a Newton solver. A usable MUSE here needs tens of simulations, a converged H
+(restricted to, or regularised outside, the two well-measured directions) and converged MAPs per iteration -- not done.
+**Renderer fix:** both movie scripts now call the environment's own ffmpeg by absolute path; the two earlier encode failures came from a system ffmpeg
+without libx264 being picked up when the script was started without the environment's PATH.
+Also: while freeing GPUs for this run two chains of `jdm2w_self_L2` (c2, c3) stopped together with the L3 chains I meant to stop (cause not identified);
+they resume from their saved states in the queued `jdm2w-self2-*` jobs.
+
+### 9.158 (2026-11-17) MUSE animation from a RANDOM-PHASE guess -- IN PROGRESS at the node reset (14:36)
+
+User: "try the same from a random-phase guess". `cosmo3_muse_movie.py` now takes `MM_START_AMP` (1 = the data MAP starts from a unit prior draw, seed 42,
+not the truth; default 0.05 = the near-zero start of 9.157) and `MM_TAG` (snapshot directory `snap_<tag>`, `results/cosmo3_muse_movie_<tag>.json`).
+* Full run + render as a batch job: `slurm/cosmo3_muse_movie.sbatch`, job **61496322** (`MM_TAG=muserand MM_START_AMP=1`), log
+  `results/muse-movie-61496322.out` -> `/pscratch/sd/c/cjacobus/hyppm_movies/jdm_self_L2_muserand_six.mp4`, `figures/cosmo3_jdm_muserand_movie6_last.png`.
+* A first-MAP-only copy was started on the interactive node (tag `muserand0`, `MM_ITERS=1`); if it rendered before the node ended:
+  `/pscratch/sd/c/cjacobus/hyppm_movies/jdm_self_L2_muserand0_six.mp4`. Otherwise render it with `render_jdm_chain_movie6.py jdm_self_L2 muserand0`.
+TO DO on return: read the batch log (iteration table, H eigenvalues, IC correlation reached from the random start vs 0.95 from the near-zero start), report.
+Other jobs to read then: `jdm2w-self2-1..4` (61491142, 61491143, 61491189, 61491190), `jdm2w-self3-1..3` (61491191, 61491194, 61491197),
+`jdm2w-aba2-1..5` (61491198-61491203): run `cosmo3_jdm_shape.py jdm2w_self_L2 jdm2w_self_L3 jdm2w_aba_L2 --from 60` and `cosmo3_jdm_summary.py`.
+
+**9.158 result (2026-11-17 15:30; run on the interactive node, batch job 61496322 cancelled).** -> `/pscratch/sd/c/cjacobus/hyppm_movies/jdm_self_L2_muserand_six.mp4`
+(132 frames), `figures/cosmo3_jdm_muserand_movie6_last.png`, `results/cosmo3_muse_movie_muserand.json`.
+
+Data MAP from a unit random draw (seed 42) against the near-zero start of 9.157, same theta, 150 L-BFGS steps (slice, IC smoothed 8 Mpc/h):
+
+| L-BFGS step | r with target: near-zero start | random start | raw IC amplitude / truth: near-zero | random |
+|---|---|---|---|---|
+| 0 | -0.03 | -0.03 | 0.05 | 0.98 |
+| 15 | 0.70 | 0.38 | 0.84 | 1.42 |
+| 30 | 0.88 | 0.70 | 0.64 | 0.93 |
+| 60 | 0.93 | 0.87 | 0.57 | 0.68 |
+| 105 | 0.945 | 0.925 | 0.57 | 0.61 |
+| 150 | 0.950 | 0.942 | 0.57 | 0.59 |
+
+Both reach the same field (raw amplitude 0.57-0.59 of the truth = the MAP's missing unconstrained power; smoothed 0.88-0.90), the random start about twice as
+slowly: the optimiser first has to REMOVE the random small-scale phases (amplitude overshoots to 1.42 at step 15). At 150 steps it is not converged:
+**U = 17125 against 15311** from the near-zero start at the same theta (a mock's own MAPs: sim scatter of the score similar). No sign of a different basin
+(r converging to the same value), only slower convergence.
+The theta iteration then DIVERGED (Omega_m 0.311 -> 0.357 -> 0.366 -> 0.342 -> 0.375 -> 0.410 -> 0.433, sigma_8 0.810 -> 0.736, ln A at the box edge): the
+data MAP carries a 1800-unit excess in U that the simulations' MAPs (still started near zero) do not, so g_data - <g_sim> is a convergence difference, not
+a theta signal (score differences up to 26578 against 25-7000 in 9.157), and H is again indefinite (-14832, +632, +3.4e6; its h-h element negative).
+**Reading:** MUSE needs the data MAP and the simulation MAPs converged to the SAME degree from the SAME kind of start; an unconverged random-start data MAP
+biases the score at once. A near-zero (or Wiener) start is the right one for a MAP; a random-phase start is a sampler's start.
+
+### 9.159 (2026-11-17) Queued: eight more 2x-mesh DM-only self-mock seeds (user: "a strong result on the HMC constraining power with this sampling scheme")
+
+Scheme = 9.153 + 9.155: DM-only, 128^3 / 500 Mpc/h, pyramid likelihood at 15.6 Mpc/h (L2), 2x force mesh, joint HMC in MAP-shift coordinates with warm
+response MAPs (900-iteration base). Seeds 1001-1008 -> runs `jdm2w_self_L2_s<seed>`, 4 chains each, four chained 4-hour jobs per seed
+(`j2w-s<seed>-1..4`; 61501113-16, 61501117-20, 61501121-24, 61501125-27 + 61501129, 61501152 + 54-56, 61501159-61 + 63, 61501164-67, 61501168-71), env
+`cosmo3_jh_dm_mf2w5_L2_env.sh` = the seed-1000 file with `MU_J_NITPM=500` (the h response was still noise at 250, quality 1.78; this changes only the
+sampler's coordinates, not the target). Seed 1000 (`jdm2w_self_L2`), `jdm2w_self_L3` and `jdm2w_aba_L2` ran on the interactive node until 20:30 and continue
+in the released batch jobs from 20:40.
+**Expectations / checks when read:** (1) per seed: response quality (want < 0.5 for omega_m, ln A; note h), theta Hessian positive definite; (2) drop the
+first 300 trajectories (seed 1000 was still drifting at 150-200), R-hat < 1.1 on all three and on the three principal axes; (3) calibration over 9 seeds:
+pulls of (Omega_m, sigma_8, h) mean 0 +- 0.33, rms ~1; 3-D Mahalanobis distance^2 mean ~3 (the 1x seeds gave distances 3.2 / 2.0 / 1.9 / 2.3 with a
+same-sign h-axis offset in 3 of 4: check whether the 2x mesh removes it); (4) constraining power = the pooled posterior widths and principal-axis widths
+(1x: 0.0007 tight axis, 0.007-0.010 h-like, 0.04-0.06 ln A-like), against the P(k)-only posterior of the same mocks at the same k range (to be run:
+the comparison that makes the statement). Tools: `cosmo3_jdm_shape.py`, `cosmo3_jdm_summary.py`, `plot_cosmo3_jdm_selfmock_scales.py`.
+
+### 9.160 (2026-11-17) Queued: the P(k)-ONLY baseline on the same DM-only self-mocks
+
+User: "queue the P(k)-only baseline on the same mocks". `investigations/cosmo3_dm_pk_baseline.py` (docstring = the definition), launcher
+`slurm/cosmo3_dm_pk_baseline.sbatch`; jobs **61502034** (`PKB_TAG=mf2`, the 2x-mesh mocks, seeds 1000-1008) and **61502036** (`mf1`, the 1x mocks; added by me
+for the 1x seeds 1000-1003 of 9.154) -> `results/pkb-dm-<job>.out`, `results/cosmo3_dm_pk_baseline_<tag>.json`, samples in
+`$PSCRATCH/hyppm_runs/cosmo3_dm_pk_baseline_<tag>/samples_<seed>.npz`.
+* **Same data, no phases known:** the pyramid likelihood at level 2 is the exact likelihood of y = A_2 d (32^3 cells of 15.6 Mpc/h), so the summary is the
+  band power of y over all its modes (bins of 2 k_f, k = 0.027 .. ~0.33; corner bins with < 30 modes dropped). The mocks are regenerated with the chains'
+  random stream (verified equal to the chain's mock to 9e-7 at 1x in 9.157).
+* **Likelihood:** Gaussian in the band powers; mean from a polynomial emulator of ln P_signal(omega_m, ln A, h) over the chains' prior box (385 Sobol points,
+  48 held out, each = 8 fixed-amplitude paired realisations with common phases) + the noise band power; covariance from 512 random-phase simulations at
+  the fiducial, scaled with the mean (with log-determinant, Hartlap); flat prior in the chains' box; Metropolis, 64 walkers.
+* **Checks it prints (read before using it):** held-out emulator error / sigma_bin (want << 1; the emulator was retired for galaxies in 9.68 -- here it is
+  real-space matter with common phases, and this number decides whether it is good enough); the fixed-paired mean against the random-phase mean at the
+  fiducial; absolute state of the mock (smoke run, 2x: matter sigma 1.648 at dx 3.9, skewness +9.7, max 95.8, 0.5% of cells above 10; data sigma 1.683);
+  chi^2 at the truth per mock; posterior mass at the box edges (a P(k)-only posterior cut by the box understates its width); pulls over the 9 mocks.
+* Smoke run (6 design points, 24 covariance sims: NOT a result): widths Omega_m ~0.04, sigma_8 ~0.021, h ~0.05.
+
+**9.160 result (2026-11-18; 2x mocks, run on the interactive node, batch job 61502034 cancelled; the 1x job 61502036 still pending).**
+`results/cosmo3_dm_pk_baseline_mf2.json`, log `$PSCRATCH/hyppm_runs/jh128_logs/pkb_mf2_here.out`.
+* Checks: emulator held-out error 0.004 sigma_bin rms (degree 6; max 0.027) -- good enough; sigma_8 emulator 4e-4. **The fixed-paired design mean was NOT
+  the ensemble mean:** against the 512 random-phase simulations at the fiducial it was off by up to 0.45 of one mock's sigma (10 sigma of the mean) at
+  k ~ 0.17-0.22, where fixed amplitudes no longer cancel the variance and 16 common realisations leave sigma / 4. Fixed (`PKB_RECAL=1`, default): the signal
+  part is rescaled per bin (factors 0.998-1.011) so the mean at the fiducial is the random-phase mean. 13 bins (the 7-mode corner bin dropped), Hartlap 0.973.
+* **P(k)-only posteriors, 9 mocks, flat prior in the chains' box, after the recalibration:**
+
+| seed | Omega_m | sigma_8 | h | 3-D distance^2 | chi^2 at truth / 13 |
+|---|---|---|---|---|---|
+| 1000 | 0.3131 +- 0.0249 (-0.09) | 0.8050 +- 0.0084 (-0.34) | 0.6380 +- 0.0380 (-0.93) | 3.72 | 16.7 |
+| 1001 | 0.2725 +- 0.0259 (-1.65) | 0.8097 +- 0.0089 (+0.21) | 0.7382 +- 0.0450 (+1.44) | 4.78 | 12.4 |
+| 1002 | 0.3027 +- 0.0234 (-0.53) | 0.8034 +- 0.0082 (-0.55) | 0.6507 +- 0.0369 (-0.62) | 4.86 | 32.4 |
+| 1003 | 0.3293 +- 0.0280 (+0.50) | 0.8164 +- 0.0089 (+0.95) | 0.6841 +- 0.0433 (+0.24) | 2.01 | 9.2 |
+| 1004 | 0.2906 +- 0.0247 (-0.99) | 0.7958 +- 0.0088 (-1.37) | 0.7310 +- 0.0415 (+1.38) | 3.84 | 9.1 |
+| 1005 | 0.3251 +- 0.0298 (+0.33) | 0.8357 +- 0.0093 (+2.99) | 0.6878 +- 0.0465 (+0.31) | 11.31 | 20.8 |
+| 1006 | 0.2994 +- 0.0290 (-0.55) | 0.8075 +- 0.0088 (-0.04) | 0.6833 +- 0.0508 (+0.19) | 0.93 | 14.1 |
+| 1007 | 0.3258 +- 0.0330 (+0.32) | 0.8023 +- 0.0091 (-0.61) | 0.6843 +- 0.0515 (+0.21) | 3.35 | 6.9 |
+| 1008 | 0.2832 +- 0.0268 (-1.19) | 0.8058 +- 0.0088 (-0.23) | 0.7275 +- 0.0476 (+1.13) | 1.70 | 7.6 |
+
+  Pull mean (Omega_m, sigma_8, h) -0.43 / +0.11 / +0.37 (expected scatter of a 9-mock mean 0.33), rms 0.83 / 1.19 / 0.87; mean distance^2 4.05 (expect 3;
+  seed 1005 alone contributes 11.3, sigma_8 +3.0 sigma; seed 1002 has chi^2 32 / 13). Consistent with calibrated within 9 mocks; the two outliers are noted,
+  not explained (a Gaussian band-power likelihood with few-mode low-k bins is the first suspect). Up to 7% of posterior mass within 3% of a box edge
+  (omega_m low edge, h high edge): the box trims the h tail slightly.
+* **The baseline widths to beat: Omega_m 0.027, sigma_8 0.0088, h 0.045** (principal sd in (Omega_m, sigma_8, h): 0.0065, 0.013, 0.050).

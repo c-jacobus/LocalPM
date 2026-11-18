@@ -43,6 +43,11 @@ _PK_PATH = os.path.join(os.path.dirname(__file__), "pk_quijote_eh_a1.npy")
 def load_pk(path=_PK_PATH):
     """Linear P(k) at a = 1 (unit growth), Quijote cosmology, Eisenstein-Hu, tabulated from DISCO-DJ
     (`evaluate_linear_ps(1.0, k)`), returned as a log-log interpolating callable."""
+    from hyppm import physics as _ph
+    if path == _PK_PATH and _ph.diffpm_on():           # HYPPM_PHYSICS=diffpm: the CAMB table (diffpm-pk-1), see hyppm/physics.py
+        _ph.import_diffpm()
+        from diffpm.power import PowerSpectrum
+        return PowerSpectrum.load(_ph.table_path())      # the packaged Quijote table, or HYPPM_PK_TABLE (the Config's cosmology)
     k, p = onp.load(path)
     lk, lp = onp.log(k), onp.log(p)
 

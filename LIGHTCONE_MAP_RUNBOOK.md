@@ -138,6 +138,11 @@ killed by Slurm 40 min into a refresh it started with 2300 s left.
 
 ## 2. Speed and memory changes (none of them changes the math)
 
+**2026-10-24, the HMC loop's time budget** (`[hmc-time]` lines, every trajectory): at 2 x 2 x 1 of C = 256 one gradient went 22.7 -> 14.9 s and a
+trajectory (L = 8) 195 -> 121 s with the driver's arithmetic on GPU 0 (`LA_DRIVER_DEV=gpu`, one process; it sets `LH_OUT_GPU=1`), the
+outputs accumulated there (`LH_PLC_DEV=1`) and full device mode; the CPU driver's FFT round trips and host framing were ~8 s per gradient.
+OPT-IN until the production-layout check (job 60225074); documentation/SAMPLING_RESULTS.md "Why a lightcone HMC trajectory took so long".
+
 All verified against the previous path to float32 roundoff (g / m / gradient ~1e-5 relative).
 * **Device-resident mode** `LH_DEVCACHE=auto`: `full` on >= 70 GiB GPUs (IC windows, lightcone caches and window
   cotangents on the GPUs; finish / mean removal / adjoint correction as pmaps), `lite` on 40 GB GPUs (IC windows
@@ -148,6 +153,25 @@ All verified against the previous path to float32 roundoff (g / m / gradient ~1e
 * **Line search** `LA_LS=fwd`: Armijo trials cost a forward only; the adjoint runs once on the accepted step.
 * **Compile cache**: every pmap has `axis_name="gpu"` -- an unnamed pmap axis prints its memory address into the
   module under JAX 0.9, so the persistent cache missed on every launch (709 s -> 266 s to the first iteration).
+* **HMC resumes read the setup cache** (2026-10-08): before, only the MAP's `state/it_r0.json` triggered it, so every
+  4-hour HMC chunk redid the calibration draws, mock, response and Wiener start (~10 min of a 20-min startup on the
+  DESI slab). `hmc/hmc_state.json` now counts as a resume. Verified on a 2 x 2 x 1 HMC (cached vs `LA_SETUP_CACHE=0`):
+  identical start U and post-trajectory U, dH -0.0850 vs -0.0858 (atomics); setup 90 -> 33 s there. Real data: the
+  absolute check's numbers are cached with the setup (`data_check`) and re-printed on resume (caches written before
+  this say "not in this cache").
+* **`LA_DIAG=stiff`** (read-only, inside `run_hmc`): what limits the leapfrog step at a chain's current target --
+  Lanczos on the mass-whitened FD Hessian, its top vector's anatomy (k, footprint, localisation, theta), the top
+  curvature from energies alone, an FD-symmetry check and per-shell footprint / outside curvature-to-mass ratios.
+  `results/stiff_probe_{tag}.json`; launcher `slurm/lc_stiff_desi_hod_1node.sbatch`. FD step: `LA_STIFF_H` is along a
+  unit whitened vector (per cell ~ h / sqrt(N)); 0.05 is roundoff-dominated, use 1-4.
+* **Output assembly and HEFT** (2026-10-15): chunk outputs overlap-added as contiguous slabs (`LH_PLC_SLABS=1`) and, in
+  full device mode when small, accumulated on GPU 0 (`LH_PLC_DEV=auto`); the HEFT forward paints its 5 operators in one
+  multi-channel scatter per position. All exact (fields 1e-8). One C = 512 chunk: 84 s at the start of 2026-10-08's
+  work -> 31.6 s forward + gradient now (GRAVITY_SPLIT_RESULTS "Late start as default").
+* **Held tracer coefficients take ONE global FFT** (2026-10-16): with `LA_TRACER_FIXED=1` + `LA_TRACER_C_HOLD` the objective
+  FFTs the combined galaxy field instead of every channel (the channels' Gram matrix is only needed when profiling);
+  equal by linearity, verified on the BGS_ANY hod run (start U 137022.2 both ways). With 21 channels at 1024 x 1024 x 512
+  the per-channel FFTs were most of a 325 s objective evaluation.
 * Never let a numpy float64 scalar touch a float32 model under x64 (FD probes `.astype(DT)`; `U_only` casts) --
   it silently promotes the model to float64 and recompiles.
 * Multi-node: `jax.distributed` with explicit `local_device_ids`; `sh()` checks the device set (under distributed,
@@ -163,6 +187,24 @@ All verified against the previous path to float32 roundoff (g / m / gradient ~1e
 `LA_FRAME_GAL=native` (movie galaxy panels = the redshift-space field at the native cell, FoG visible),
 `LH_IC=fftfree` (forced), `LH_RECOMPUTE=1`, `CH_KERNEL=gauss`, `LH_NP=16`, `LH_DEVCACHE=auto`,
 `LH_ROOT=illinois`, `LH_PV_CKPRE`/`LH_SERIAL_LEVELS` on with a device mode.
+`CH_A_INI=0.1`, `LH_NP=12` (late 2LPT start, since 2026-10-15; a run directory keeps the dynamics it started with).
+`LH_LR=lptbc` (DEFAULT since 2026-10-22, user: inference entirely chunk-parallel after the ICs; built 2026-10-15): chunk-local
+long range, one Dirichlet solve per chunk on its own coarse window with the LPT potential on the shell, gated to ~1e-4 against the
+global solve (fields), FD-exact gradient, HMC smoke-tested; `LH_LR=global` is the pre-2026-10-22 production mode. **The run stamp
+`pm_order.json` now pins `lr` and `ghost`**: a resumed run keeps what it started with (pre-existing runs without the fields stay
+global / periodic unless their launcher exports otherwise); a contradicting `LH_LR` / `CH_GHOST` is refused ("use a new tag").
+`CH_GHOST=8` (the inference driver's default since 2026-10-22, user: "periodic sub boxes are absolutely not acceptable"): the OPEN
+tile -- an 8-cell 2LPT ghost layer around the evolved window on an open (L + 16)^3 mesh, zero-padded short range; gated against
+the seamless one-chunk truth to the periodic B = 32 tile's accuracy at the B = 24 + 8 cost (GRAVITY_SPLIT_RESULTS "The open tile
+BUILT"); `CH_GHOST=0` = the periodic local box. The IC halo follows it (`fftfree_ic_chunked.e1_for(B, G)`: 68 at B = 24, 76 at
+B = 32 with G = 8). Other entry points (`lightcone_mosaic.py`, the benchmarks) keep the periodic tile unless they export CH_GHOST.
+`LH_FORCE=auto` (DEFAULT since 2026-10-23, user): the convolution-shaped chunk force `convf` on the open tile (evolved long range
+B_k + far(own deposit), multilevel short range, one deposit / one gather; documentation/PM_CONVOLUTION_DESIGN.md "Ported into the
+lightcone mosaic"), `split` on the periodic tile; pinned in `pm_order.json` as `force` (runs without it stay `split`; a contradicting
+`LH_FORCE` is refused). `LH_IC_VJP_SLABS=1` (default, same day): the IC pass-2 VJP slab rule (3x at C = 256, exact).
+`CH_PM_ORDER=2` (CIC N-body force, since 2026-10-08; a run directory keeps its starting order via `pm_order.json`,
+unstamped pre-switch runs stay TSC -- GRAVITY_SPLIT_RESULTS "CIC vs TSC"; tracer calibrations were made with TSC; HEFT + FoG re-validated and recalibrated on CIC / a = 0.1 / 12 steps in
+REALISTIC_HALO_MODEL 7.40: k_max ~ 0.2 true-IC fits on the production forward survive the change, higher-k_max fits do not).
 HMC (`LA_MODE=hmc`): `LA_HMC_L=20`, `LA_HMC_ADAPT=40`, `LA_HMC_TARGET=0.8`, `LA_HMC_EPS0=0.01`,
 `LA_HMC_EPS_MAX=0.05`, `LA_MSL_NSCALE=0.02` (Table D1 over 50 accepts), Gaussian kernel, taper-matched mass.
 Per-RUN settings (geometry / data, not methods): `LH_NCH`, `LH_NZ`, `C`, `LA_ITERS`, `LA_MHIST`,
@@ -208,9 +250,50 @@ mean's sqrt(r A) and |r - A| per narrow shell.
   the 2-rank resume was smoke-tested on one node: resumed at trajectory 10, accepted, dH -0.04). The running mean
   starts after 50 accepts.
 
+### 5b. REAL data: DESI DR1 BGS on the same slab (2026-10-01)
+
+Tag `lcmap_desi_bgs_real`. Build the data with ATLAS's machinery, then run the driver with `LH_DATA`:
+```bash
+/pscratch/sd/c/cjacobus/conda-envs/JaxCosmo/bin/python3 investigations/make_desi_bgs_data.py 8 1 128 \
+    /pscratch/sd/c/cjacobus/desi_bgs_slab2x2x025          # -> _nbar.npy (lambda/(kappa dx^3)), _data.npy (N_g/lambda)
+LH_NBAR_MAP=..._nbar.npy LH_DATA=..._data.npy python investigations/lightcone_map_sharded.py 128 32 lcmap_desi_bgs_real
+```
+(`$SCRATCH/map_bgs_real.sh`.) No truth exists: the startup prints an ABSOLUTE check of the data's band power against
+the model's own mock (`[data] absolute check sqrt(P_data / P_mock)`), every diagnostic iteration prints
+`data r ... | A ...` (model galaxies vs DESI, footprint, narrow shells), and the 'truth' r / A lines are against a
+prior draw (A only is meaningful). Result at iteration 75: data r = 0.93 / 0.95 / 0.94 / 0.92 / 0.89 / 0.85 / 0.78 to
+k = 0.4; smoothed-slab pixel r 0.92 (20 Mpc/h) / 0.89 (8) / 0.79 (3); kurtosis 0, IC amplitude outside 1.00.
+Known: b_BGS ~ 0.83 b_tracer and the fit's galaxy abundance 23% low -> add a free bias / abundance nuisance next.
+Render real-data movies with `SIX_NOTRUTH=1 SIX_SET='IC_NORM = "none";ROW_LABELS = ["DESI DR1", "FIT"];GAL_TARGET =
+"data"'` (truth panels greyed); `GAL_SMOOTH_MPC = 8` makes the sparse data readable but ERASES FoG -- use 0 (native)
+when FoG matter. Side-by-side: `investigations/plot_desi_vs_model.py TAG MASK.npy [FRAME] [SMOOTH]`.
+Full record: `documentation/GRAVITY_SPLIT_RESULTS.md`, last section.
+
+### 5c. REAL data: DESI DR1 BGS_ANY on a 2 x 2 x 1 Gpc/h volume (2026-10-15) -- `documentation/DESI_BGSANY_2x2x1_MAP.md`
+
+ATLAS's R <= 1 Gpc/h BGS_ANY sample (`desi_dr1_bgsany_r1000_rsd.yaml`) gridded by the same script with `MDB_CONFIG`, on
+4 x 4 x 2 chunks of C = 256 (+24) -- the 40 GB-node layout of the 2 x 2 x 1 Gpc/h volume (C = 512 chunks need 80 GB) --
+with the chunk-local LPT-BC long range (`LH_LR=lptbc`, first production use) and the HEFT + FoG tracer (channels,
+mean-subtracted basis, profiled from 60%). Launcher `slurm/lc_map_bgsany_2x2x1_1node.sbatch` (`REAL=0` = its mock twin);
+the file records the decisions, health checks and how to continue. Production configuration since 2026-10-16: coefficients
+HELD at c0 and ATLAS's over-dispersion floor on the noise map (`BGSANY_NBAR=..._od351.npy`), 50-iteration schedule plus a
+settle phase (`LA_SCHED_ITERS=50 LA_ITERS=60`; sec 10-11 there). **A mock twin of a run with a floored noise map must draw its
+noise at the RAW n_eff and whiten by the floored map (`LH_NBAR_GEN`), with CIC-deposited noise (`LH_NOISE_CIC=1`: the
+data's shot noise has 0.30 of the nominal per-cell variance and Jing's C2 spectrum) -- the launcher's `REAL=0` defaults
+since 2026-10-19 (sec 13 there); a twin drawn white from the floored map is a harder problem than the data.**
+**Settle length (2026-10-20, sec 13 there): the kicked held phase can plant a compact 20-sigma IC peak on a real cluster that
+the cell-scale kurtosis, A(k) and r(k) do not see; 10 held iterations left it at 21 sigma, 30 removed it entirely. Settle to
+`LA_ITERS = LA_SCHED_ITERS + 30` and gate the endpoint on a smoothed-slab blob finder (nothing above ~6 sigma in any shell:
+the `IC slab BLOB GATE` line of `plot_bgsany_four_panel.py`, printed by the BGS_ANY post job).**
+
 ---
 
 ## 6. How to run
+
+**GPU memory: request the 80 GB A100s (`#SBATCH -C gpu&hbm80g`, the default in every `slurm/` launcher since 2026-10-21).**
+Plain `-C gpu` may give a 40 GB node, where a C = 512 chunk does not fit (68.8 GiB peak; 34 GiB for the IC pass 2 alone) and
+the run dies with RESOURCE_EXHAUSTED. A new launcher must carry the constraint; a failed run's `[build] ... (GPU NN GiB)` line
+shows which kind it got.
 
 ```bash
 # MAP, one 4-h chunk on one node (resumes / stops by itself); chain N chunks:
@@ -254,6 +337,24 @@ at low k = prior arbitrage / an under-sized mass).
   does it).
 * Multi-node logs end with "GRPC ... connection refused / CANCELLED" at teardown after exit 0: harmless.
 
+## 7b. Snapshot (flat-sky, single-epoch) variant -- `documentation/SNAPSHOT_HALO_MAP.md`
+
+The driver above runs a SNAPSHOT unchanged through `investigations/snapshot_halo_map.py` (runtime overrides in
+`hyppm/lightcone/snapshot_overrides.py`: final-state epoch, fixed LOS, Abacus cosmology, IC amplitude) plus two opt-in
+driver flags, default OFF: `LA_FISHER_LOCAL=1` (Fisher probes windowed by the footprint -- needed when the data fill a
+small part of the box) and `LA_GBAR_FLAT=1` (uniform expected abundance). Calibrate the tracer with the MONOTONE hod
+fit (`snapshot_tracer_fit.py`) and check the density table at the target's most massive objects: the unconstrained
+shape carved a void at the biggest cluster and the health checks above did not see it.
+
+Round 2 (SNAPSHOT_HALO_MAP.md "Round 2") added three more opt-in pieces, all default OFF: `LA_STOCH_MAP=1` with
+`LA_STOCH_NOISE=<json>` (the MAP's per-mode variance noise x (1 + s(k)), s MEASURED at the true ICs by
+`snapshot_halo_post.py stoch` -- it came out NEGATIVE, -0.2 to -0.4: the halo tracer is sub-Poisson, so the Poisson
+noise model under-weights the data); a settle phase with no code (`LA_ITERS > LA_SCHED_ITERS`: the final band with
+the prior centre held); and `LA_BRANCH=b` (an independent prior centre plus a Fisher kick from a converged endpoint,
+then a settle: further realisations whose average is the posterior-mean estimate this section's open item asks for).
+Put the footprint inside the box with margins on every side (3 x 3 x 3 for the 500 Mpc/h cube): a 250 Mpc/h slab
+that wraps periodically across the data also corrupts the true-IC ceiling (r 0.74 vs 0.95 at k = 0.35).
+
 ## 8. Open items
 
 * HMC cost: ~27 min/trajectory on one node (20 gradients at ~75 s); the warm-up alone is ~50 trajectories.
@@ -264,3 +365,17 @@ at low k = prior arbitrage / an under-sized mass).
   the HMC running mean) for a mean.
 * The guard's refresh estimate (0.6 x longest iteration per probe shell) is from one run; watch the next chunk
   that refreshes.
+* Model speed (2026-10-07, APPLIED, code default): padding-free scan chunks, interleaved 3-channel force gather and a
+  crossing root finder that skips crossing-free brackets -- 1.87x per C = 128 chunk (1.40x at C = 256), outputs and
+  gradient equal to the old code at its own run-to-run float32 floor (`results/gate_lc_speed_equivalence_*.json`, FD
+  check 3.6e-4). Remaining levers and the failed ones: GRAVITY_SPLIT_RESULTS.md, "Speed audit of the forward model"
+  and "Speed changes applied". `LH_NDEV=1` (one GPU) now runs (device-placement fix in `build`).
+* Memory (2026-10-07, APPLIED, code default): S3 painting as level/deposit loops, per-axis chunk-window indices,
+  the line-search state released after its gradient, HMC mode skipping the MAP setup, no full-size float64/complex128
+  probes, shared buffers. Same MAP on 16 chunks / one GPU: GPU peak 33.5 -> 13.4 GiB, host 28.7 -> 23.3 GiB, gradient
+  ~115 -> ~81 s; model outputs and gradient equal at float32 roundoff (`results/gate_lc_speed_equivalence_mem_*.json`).
+  GRAVITY_SPLIT_RESULTS.md, "Memory changes applied".
+* IC generation (2026-10-08, APPLIED, code default): pass-2 windows parked in pinned host memory in lite mode
+  (`LH_IC_PARK`), IC adjoint accumulated on GPU 0 (`LH_IC_GDEV`), halos RH 64 -> 32 and E1 76 -> 68 (exact bounds), synthesis
+  slabs ~350 rows. One C = 512 chunk (HEFT, lite): forward 26.0 -> 19.5 s, gradient 44.4 -> 29.9 s; outputs equal at
+  roundoff. Lite mode now costs ~28 L^3 B of host RAM per chunk. GRAVITY_SPLIT_RESULTS.md, "IC generation and its adjoint".

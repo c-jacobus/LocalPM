@@ -188,6 +188,45 @@ def restrict_lagrange(f, F, order=5):
     return f / F ** 3
 
 
+def _restrict_axis(f, F, a, nodes, W):
+    n = f.shape[a] // F
+    ft = jnp.moveaxis(f, a, 0).reshape((n, F) + tuple(s for i, s in enumerate(f.shape) if i != a))
+    acc = 0.0
+    for t in range(F):
+        for m, off in enumerate(nodes):
+            if W[t, m] != 0.0:
+                acc = acc + float(W[t, m]) * jnp.roll(ft[:, t], int(off), 0)
+    return jnp.moveaxis(acc, 0, a)
+
+
+def _gauss_axis(f, taps, a):
+    from ...ic import sepconv as _sc
+    J = (len(taps) - 1) // 2
+    pad = [(0, 0)] * 3
+    pad[a] = (J, J)
+    return _sc.conv1d_valid(jnp.pad(f, pad, mode="wrap"), taps, a)
+
+
+def gaussian_restrict(f, sigma, h, F, order=5):
+    """restrict_lagrange(gaussian_fine(f, sigma, h), F, order) (periodic) with the two separable operators INTERLEAVED per axis
+    (2026-10-23): each axis is smoothed and then restricted before the next is smoothed, so the 2nd / 3rd Gaussian passes run on
+    arrays 4x / 16x smaller. Equal to the composition up to float summation order (operators along different axes commute)."""
+    t = gaussian_taps(sigma, h)
+    nodes, W = lagrange_weights(F, order)
+    for a in range(3):
+        f = _restrict_axis(_gauss_axis(f, t, a), F, a, nodes, W)
+    return f / F ** 3
+
+
+def prolong_gaussian(c, F, sigma, h, order=5):
+    """gaussian_fine(prolong_lagrange(c, F, order), sigma, h) (periodic), interleaved per axis: the transpose of
+    gaussian_restrict up to the 1 / F^3. The 1st / 2nd Gaussian passes run on arrays 16x / 4x smaller than the fine one."""
+    t = gaussian_taps(sigma, h)
+    for a in range(3):
+        c = _gauss_axis(prolong_lagrange(c, F, order, axes=(a,)), t, a)
+    return c
+
+
 def grad4_fine(phi, h, bc="periodic"):
     c = (1.0 / 12, -8.0 / 12, 0.0, 8.0 / 12, -1.0 / 12)      # (u(x-2)... u(x+2)) derivative
     out = []

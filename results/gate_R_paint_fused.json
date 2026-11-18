@@ -6,67 +6,67 @@
  "gates": {
   "R1_fused_forward": {
    "pass": true,
-   "rel": 1.0262881845370334e-15
+   "rel": 6.036989320806078e-16
   },
   "R2_fused_all_three_vjps": {
    "pass": true,
    "grad_pos": 4.2470620185043906e-16,
    "grad_weight": 5.611194642757489e-16,
-   "grad_sigma": 4.906466259858999e-16
+   "grad_sigma": 3.6798496948942507e-16
   },
   "R3_sigma_off_grid_and_zero_weight": {
    "pass": true,
-   "fwd": 5.74468192368657e-16,
+   "fwd": 5.744681923686573e-16,
    "grad_pos": 4.2470620185043906e-16,
-   "grad_weight": 4.963827212723153e-16,
-   "grad_sigma": 4.906466259858999e-16,
+   "grad_weight": 4.963827212723154e-16,
+   "grad_sigma": 3.6798496948942507e-16,
    "n_zero_weight": 310.0
   },
   "R4_gather_vs_discodj": {
    "pass": true,
    "fwd": 5.710966085972449e-15,
-   "grad_mesh": 3.0204561390881715e-15,
+   "grad_mesh": 3.0204561390881723e-15,
    "grad_pos": 3.36718666504485e-12
   },
   "R5_short_range_acceleration": {
    "pass": true,
    "fwd": 8.251199466830675e-15,
-   "grad_phi": 3.910617543472757e-15,
+   "grad_phi": 3.9579615815293274e-15,
    "grad_pos": 2.524105394940669e-11
   },
   "R6_chunk_invariance": {
    "pass": true,
    "deposit_fwd": 6.036989320806079e-16,
-   "deposit_grad": 4.208395982068116e-16,
-   "gather_fwd": 4.595127055344296e-16
+   "deposit_grad": 4.2083959820681165e-16,
+   "gather_fwd": 0.0
   },
   "R7_scan_backward_is_smaller": {
    "pass": true,
    "unfused_gib": 0.4993383288383484,
-   "fused_scan_gib": 0.18045669794082642,
-   "ratio": 0.36139164073512564
+   "fused_scan_gib": 0.180456705391407,
+   "ratio": 0.36139165565603226
   },
   "R8_scan_variant_matches": {
    "pass": true,
-   "fwd": 4.829591456644865e-16,
+   "fwd": 6.036989320806079e-16,
    "grad": 4.2083959820681165e-16,
    "n_particles": 30011.0
   },
   "R9_conv_circulant_matmul": {
    "pass": true,
    "vs_roll": 3.6708946720081623e-16,
-   "adjoint": 0.0,
+   "adjoint": 3.9229791135537906e-16,
    "axis0": 3.5211825506763206e-16
   },
   "R10_scan_scatter_matches": {
    "pass": true,
-   "fwd": 4.2456603282178957e-16,
+   "fwd": 6.368490492326843e-16,
    "grad_pos": 3.3417441180482284e-16,
-   "grad_weight": 4.020255613508546e-16
+   "grad_weight": 4.0202556135085464e-16
   },
   "R11_chan_outer_matches": {
    "pass": true,
-   "fwd": 3.6221935924836476e-16,
+   "fwd": 4.829591456644864e-16,
    "grad_pos": 0.0,
    "grad_weight": 0.0,
    "grad_sigma": 0.0

@@ -1,0 +1,6 @@
+ARES version HEAD-HASH-NOTFOUND modules ares_fg;borg;demo;dm_sheet;hades;hmclet;python
+
+Cumulative timing spent in different context
+--------------------------------------------
+Context,   Total time (seconds)
+

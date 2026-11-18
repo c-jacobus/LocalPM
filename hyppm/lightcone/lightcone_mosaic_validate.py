@@ -11,6 +11,7 @@ content), so the window and cosmic variance cancel in each ratio:
 * per particle: s - x is radial with length a D'(a) (pi . rhat) exactly;
 * tracer evolution: galaxy-to-matter ratio and bias against r, evolved vs the z = 0 tracer.
 """
+from hyppm.settings import ENV  # the engine's settings layer (explicit Config settings -> environment -> default)
 import json
 import sys
 from pathlib import Path
@@ -21,14 +22,14 @@ pass  # (sys.path self-insert removed on promotion into hyppm, 2026-10-01)
 from hyppm.lightcone import lightcone_mosaic as LM
 
 K_MAX = 0.06
-K_FIT = float(__import__("os").environ.get("LC_KFIT", 0.08))
+K_FIT = float(ENV.get("LC_KFIT", 0.08))
 KB = onp.array([0.015, 0.03, 0.045, 0.06, 0.08, 0.10])
 NCUBE = 160
 
 
 def _tables():
     import os
-    os.environ.setdefault("JAX_PLATFORMS", "cpu")
+    ENV.setdefault("JAX_PLATFORMS", "cpu")
     jax, jnp, M = LM._jax()
     cosmo = M.hc.build_cosmo()
     return LM.tables(cosmo, M)

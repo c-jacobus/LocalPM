@@ -1,0 +1,14 @@
+[build] short-range force mesh dx / 1 (LH_MF=1)
+[build] force convf: far field 22 Gaussians on 5 levels of the 56^3 window, short range multilevel on 192^3; transpose dot-product tests rel 5.2e-07 (field), 3.8e-07 (B_k)
+[build] chunk force convf; long-range source deposits order 2; PGD off; HEFT FoG = POTENTIAL width (alpha 1.2, D0 30, w 1.5; band k_l 0.35 k_s 1.6)
+[build] prior domain (128, 128, 128) cells = [250. 250. 250.] Mpc/h; active 1x1x1 chunks of 128 (+16) at chunk offset (0,0,0); long-range source on 1 windows of 160^3; OPEN tile: 16-cell 2LPT ghost layer, mesh 192^3
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 83^3 coarse windows (79^3 interior; 13 cells = 102 Mpc/h beyond the 56^3 potential window), no global solve; WARNING: windows exceed the periodic box along [0, 1, 2] (they wrap)
+[build] memory layout at MF 1: resident (fused backward) -- C = 128 on a 78 GiB device (resident measured to fit: 23 GiB at the 2x mesh)
+[build] device-resident mode: full (GPU 80 GiB); serial paint levels True, prefix recompute True; lightcone cache parked on the host False
+[diffpm] 512 per Gpc/h (dx 1.95312), mesh 1x, 8 steps from a = 0.1, tile 128 + 16 buffer + 16 ghost, tracer heft, IC stage in the model; prior domain (128, 128, 128)
+[ic] leaf (1, 7077888, 3) float32
+[ic] leaf (1, 7077888, 3) float32
+[ic] leaf (1, 160, 160, 160) float32
+[ic] psi1 (3, 192, 192, 192) psi2 (3, 192, 192, 192) delta_L (160, 160, 160)
+[calib] {"std_eps": 0.9997637335909677, "std_deltaL_cell": 2.5682323834483802, "rms_psi1": 5.275063472878711, "sigma_delta": 2.7406521242002344, "skew_delta": 20.118944153322715, "max_delta": 276.99395907231485, "frac_gt10": 0.007883071899414062}
+[force] {"nwin": 152, "short": {"n": 576, "h0": 1.953125, "levels": 2, "sizes": [624, 336], "n_gauss": 2, "per_level": [0, 2], "taps_per_level": [0, 54], "P": 24, "fine_sigmas_h": [0.6, 1.427048538003456, 2.4, 2.8540970760064, 4.036302793218048], "moved_sigmas_h": [5.708194152013312, 6.788225099390976], "fine_taps": 107, "fine_halo": 17}, "tail": {"n": 152, "h0": 7.8125, "levels": 6, "sizes": [200, 124, 86, 68, 58, 54], "n_gauss": 26, "per_level": [6, 4, 4, 4, 4, 4], "taps_per_level": [158, 120, 120, 120, 120, 120], "P": 24}}

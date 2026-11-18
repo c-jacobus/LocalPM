@@ -11,7 +11,10 @@ Reuses, unmodified: `abacus_realphase_wholebox_vs_abacus_res768.py`'s `scatter_b
 wholebox_compare.py`'s cached `q_grid_512.npy`/`gp_grid_512.npy`/meta; `collapse_roc.py`'s FoF
 catalog; `deformation.py`'s invariants/mu/s3.
 """
+from hyppm._optional import optional as _optional  # DISCO-DJ is optional: legacy paths only (hyppm/_optional.py)
+from hyppm.settings import ENV  # the engine's settings layer (explicit Config settings -> environment -> default)
 import json
+import os
 from pathlib import Path
 
 import numpy as onp
@@ -28,7 +31,7 @@ jax.config.update("jax_enable_x64", True)  # CLAUDE.md standing convention: "flo
 # just inside build_cosmo()) so importing heft_common ALONE now guarantees x64, unconditionally.
 import jax.numpy as jnp
 
-from discodj import DiscoDJ
+DiscoDJ = _optional('discodj', 'DiscoDJ')
 
 QUIJOTE_DIR = Path("/pscratch/sd/c/cjacobus/Quijote/Training/fiducial_numpy/0")
 WHOLEBOX_CACHE_DIR = Path("/pscratch/sd/c/cjacobus/hyppm_runs/quijote_realphase_wholebox_compare")
@@ -64,11 +67,27 @@ QUIJOTE_COSMO_KWARGS = dict(
     sigma8=QUIJOTE_META["sigma_8"],
 )
 
+# (2026-11-17) under HYPPM_PHYSICS=diffpm the dict follows the configured cosmology (HYPPM_COSMO_PARAMS, hyppm/physics.py); its NAME is
+# historical -- every engine module reads the cosmology from here.
+from hyppm import physics as _ph_cosmo  # noqa: E402
+_ph_cosmo.apply_cosmo(QUIJOTE_COSMO_KWARGS)
+
 M_P = 6.6e11  # Msun/h, established elsewhere in this project for dx_part=1.953, Omega_m=0.3175
 
 
 def build_cosmo():
-    """DISCO-DJ Cosmology object with timetables computed, Quijote fiducial params."""
+    """DISCO-DJ Cosmology object with timetables computed, Quijote fiducial params.
+    HYPPM_PHYSICS=diffpm (default since 2026-11-16, hyppm/physics.py; HYPPM_COSMO overrides this part alone): the DiffPM cosmology object instead (diffpm/cosmology.py: no DISCO-DJ; same method names;
+    growth tables accurate to 1e-11 where DISCO-DJ's are ~1e-5), and with it DiffPM's own BullFrog coefficients (driver.bullfrog_schedule
+    dispatches on the object). A ~1e-4 change of the kick coefficients: gate before defaulting, pin when defaulted."""
+    from hyppm import physics as _ph
+    if ENV.get("HYPPM_COSMO", "diffpm" if _ph.diffpm_on() else "discodj") == "diffpm":
+        diffpm = _ph.import_diffpm()
+        if _ph.cosmo_params_dict() is not None:            # the configured cosmology, with every CosmoParams field (dark-energy / growth model)
+            return diffpm.Cosmology(diffpm.CosmoParams.from_dict(_ph.cosmo_params_dict()))
+        k = QUIJOTE_COSMO_KWARGS
+        return diffpm.Cosmology(diffpm.CosmoParams(h=k["h"], Omega_m=k["Omega_c"] + k["Omega_b"], Omega_b=k["Omega_b"], n_s=k["n_s"],
+                                                   sigma8=k["sigma8"], w0=k.get("w0", -1.0), wa=k.get("wa", 0.0)))
     jax.config.update("jax_enable_x64", True)
     dj = DiscoDJ(dim=3, res=4, boxsize=BOXSIZE, cosmo=QUIJOTE_COSMO_KWARGS,
                  precision="double").with_timetables()

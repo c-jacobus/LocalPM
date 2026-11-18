@@ -56,9 +56,20 @@ def main(tag, out=None):
             axs[1, 1].annotate(rf"$k_{{\max}}$={kk}", (it[j], axs[1, 1].get_ylim()[1]), fontsize=8, color="0.4",
                                ha="center", va="top")
     n_it = max(r["it"] for r in d["history"]) + 1
+    # mass refreshes: the iterations recorded in mass_refresh.json (label "it N"; one file per refresh generation) when the
+    # run has one, else the default fractions of the iterations done so far (the old hard-coded 0.3 / 0.6 x 99 assumed a
+    # 100-iteration schedule)
+    _rf = []
+    for _f in sorted((RUNS / f"lightcone_map_sharded_{tag}").glob("mass_refresh*.json")):
+        try:
+            _lab = json.load(open(_f)).get("label", "")
+            _rf.append(int(_lab.split()[-1]))
+        except (ValueError, IndexError, AttributeError):
+            pass
+    _rf = sorted(set(_rf)) or [f * (n_it - 1) for f in (0.3, 0.6)]
     for a in axs.flat:
-        for f in (0.3, 0.6):
-            a.axvline(f * 99, color="0.75", lw=0.8)
+        for f in _rf:
+            a.axvline(f, color="0.75", lw=0.8)
     axs[0, 0].legend(title=r"$k$ shell [$h\,$Mpc$^{-1}$]", fontsize=8, title_fontsize=8, ncol=2, frameon=False,
                      loc="lower right")
     for a in axs[1]:

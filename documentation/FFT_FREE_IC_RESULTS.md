@@ -18,6 +18,15 @@ Sign convention `grad^2 phi = delta`, `Psi = -grad phi`, so `Psi_i = +sum_m c^p_
 
 ## Status at a glance (read this first)
 
+**2026-11-16: new runs use the CAMB spectrum with a THREE-level IC** (`HYPPM_PHYSICS=diffpm`, `HYPPM_IC_LEVELS=auto`): the fine and coarse
+levels described in this file are now fitted to the broadband spectrum by `hyppm/ic/fits_build.py` (any grid spacing), and the BAO
+oscillation is carried by a third level (`hyppm/ic/baolevel.py`). Everything below about the two-level operator's structure still
+holds for those two levels. Design, formats and gates: `DIFFPM_DESIGN.md` sec 6.
+
+**2026-11-15: the fine synthesis runs in its CASCADE form by default** (`IC_CASCADE=1`, `hyppm/ic/sepconv_cascade.py`; the same fitted operator,
+~half the passes, every pass valid inside the halo). G6 / G7 / G8 / G10 / G11 arm d were re-run on it and pass (ledger entries `*_cascade`);
+`IC_CASCADE=0` is the original pass list this file describes. Numbers and the pinning rule: CODE_AUDIT_2026-11-02.md, addendum 2026-11-15 (b).
+
 **The FFT-free IC path works end to end, but not as the plan specified it.** The linear synthesis
 (fine separable Gaussians per chunk + a global coarse level) reproduces the exact target to
 `|dP| <= 4.7e-4` and `1-r <= 3.6e-5` over `k_F .. 0.65 k_Nyq` (G6), in float32 and float64. It is
@@ -1312,3 +1321,76 @@ IR domain margin >= 3 Gpc/h, bulk flow left free.
 * The IR1/IR3 coarse-timing ratios (1.3-3x) were measured under the platform allocator and are not
   quotable.
 
+
+---
+
+## Matched comparison in the production forward, and the FFT-free default (2026-10-19)
+
+`investigations/compare_ic_fft_vs_fftfree.py` (record `results/compare_ic_fft_vs_fftfree.json`; fields on
+`/pscratch/sd/c/cjacobus/hyppm_runs/ic_compare/`): ONE C = 512 (+32) chunk over the periodic 1 Gpc/h box, the SAME white
+noise, the same production forward (CIC N-body from 2LPT at a = 0.1, 12 steps; HEFT at its reference coefficients; BFC
+allocator); only `LH_IC` differs. Reference = `LH_IC=fft` (exact by construction). k-resolved over the whole box, power
+aggregated per shell first; bins k = 0.006-0.02-0.05-0.1-0.2-0.3-0.45-0.6-0.8-1.05-1.3-1.61 h/Mpc.
+
+| field | abs(P_ff/P_fft - 1), k <= 0.8 | 1 - r, k <= 0.3 | 1 - r, 0.6-0.8 | above 0.65 k_Nyq (1.05-1.61) |
+|---|---|---|---|---|
+| delta_L | <= 3.3e-4 | <= 1.2e-7 | 2.4e-8 | P -1.6% / -10%; 1 - r 2e-5 / 4.5e-4 |
+| psi_1 | <= 3.1e-4 | <= 2.4e-7 | 3.6e-5 | P -0.2% / -13% |
+| psi_2 (the FFT-free 2LPT branch) | 0.1-0.5% low k, -1.9% at 0.6-0.8 | 4e-4 - 1.8e-3 | 5.1e-3 | P -12% / -46% |
+| evolved lightcone matter | <= 2.7e-4 (to k_Nyq: 9e-4) | <= 6e-6 | 5.4e-5 | 1 - r 3e-4 / 5e-4 |
+| HEFT galaxy field | <= 2.5e-4 | <= 1.0e-5 | 1.2e-4 | P -0.2%; 1 - r 7e-4 / 1.3e-3 |
+| gradient of a fixed cotangent | <= 0.24% (lowest bin -1.2%) | 1.2-2.2e-3 | 3.3e-3 | P -0.5% / -15% |
+
+**Absolute check (both):** sigma_8 0.8333 against the band-limited 0.8340 (0.9992); band power 0.991 / 0.999 / 1.001 / 1.000 at
+k = 0-0.1 / 0.1-0.3 / 0.3-0.6 / 0.6-1.05, and 1.000 (FFT) vs **0.937** (FFT-free) at 1.05-1.61 -- the fine fit ends at 0.65 k_Nyq
+by design (G1). The evolved fields inherit that cut only weakly (matter 1 - r <= 5e-4 even at 1.3-1.6). psi_2's 1e-3-level
+decorrelation is the FFT-free 2LPT's band-optimised tidal derivative (G10, which captures 99.9% of the 2LPT correction after
+evolution); it is down by ~(psi_2/psi_1)^2 in the evolved field.
+
+**Cost (warm, one A100):** FFT-free, production full device mode: 12.1 s forward + 14.6 s gradient. FFT: 25.6 + 35.7 s (BFC),
+27.4 + 38.6 s (platform) -- the FFT path has no device-resident mode, so it also pays host round trips throughout (N-body + paint
+9.5 vs 5.9 s forward, 15.6 vs 8.1 s backward). The IC itself, forward: FFT global synthesis 2.75 s + window cuts from the host
+1.5 s, against ~1.6 s for the whole FFT-free IC. A same-mode cost pair could not be run: the FFT-free path in HOST mode
+(`LH_DEVCACHE=off`) OOMs at C = 512 under both allocators (34 GiB request; device modes are its production path).
+
+**Bug found and fixed: the `LH_IC=fft` gradient was wrong.** FD check (`lightcone_hmc_mosaic check 128 32`, one chunk):
+adjoint -4.28e3 against a converged FD +1.34e4. `grad_through` collects the window psi cotangents already in field layout
+(unparts) and the FFT branch applied `unparts` a SECOND time before the overlap-add, scrambling the components. Fixed: FD
+1.34e4 vs adjoint 1.34e4, rel 1.9e-3 at h = 0.003 (FFT-free: 3e-5). Production was never affected (the driver forces
+`LH_IC=fftfree`); every gradient taken with the old code default (`fft`) -- benches and diagnostics that did not set `LH_IC` --
+was wrong.
+
+**Default (user decision, 2026-10-19): `LH_IC=fftfree`** in `lightcone_hmc_mosaic` (was `fft`; the production driver already
+forced it). Everything sharded, device-resident or `LH_LR=lptbc` requires it.
+
+### IC cost against volume, IC stage alone (2026-10-19)
+
+`investigations/bench_ic_volume.py` (record `results/bench_ic_volume.json`): only the IC stage is timed (no N-body), same box
+shapes, dx = 1.953 Mpc/h, one A100-80GB, BFC allocator, warm. FFT = the global synthesis of (delta_L, psi_1, psi_2) on GPU 0 and
+its `jax.vjp`; FFT-free = the chunked forward + hand-written adjoint in its production device mode.
+
+| volume (Gpc/h)^3 | box | FFT fwd / adj (s) | FFT peak GPU | FFT-free C = 256: chunks, fwd / adj (s) | FFT-free peak GPU |
+|---|---|---|---|---|---|
+| 0.125 | 256^3 | 0.01 / 0.01 | 1.9 GiB | 1: 0.26 / 1.59 | 13.3 GiB |
+| 0.5 | 512^2 x 256 | 0.04 / 0.05 | 6.3 | 4: 1.00 / 6.34 | 19.0 |
+| 1 | 512^3 | 0.07 / 0.09 | 12.0 | 8: 2.03 / 12.70 (**C = 512, 1 chunk: 1.44 / 3.71**) | 26.3 |
+| 2.25 | 768^2 x 512 | 0.18 / 0.25 | 26.5 | 18: 3.93 / 28.73 | 44.6 |
+| 4 | 1024^2 x 512 | 0.28 / 0.38 | 46.6 | 32: 7.04 / 51.53 (C = 512: OOM under BFC, full mode) | 70.4 |
+| 8 | 1024^3 | OOM (one GPU) | -- | host OOM at the 57 GB allocation cap | -- |
+
+* **On one GPU the FFT IC is ~20-30x faster forward and ~40-140x faster in the adjoint** (C = 512 / C = 256 chunks). Both scale
+  ~linearly with volume (FFT ~0.07 + 0.09 s per (Gpc/h)^3; FFT-free ~1.4 + 3.7 s per (Gpc/h)^3 at C = 512, ~1.8 + 12.8 at C = 256,
+  whose 392^3 windows carry 3.6x halo volume against 2.0x at C = 512).
+* **The FFT path's limit is memory, not time:** ~12 GiB of GPU per (Gpc/h)^3, the whole box on one device -- ~5-6 (Gpc/h)^3 per
+  80 GB GPU at this dx (8 failed), no sharding across GPUs or nodes. The FFT-free path's memory is set by the chunk, not the volume.
+* **What made the full model faster with FFT-free ICs (12.1 + 14.6 vs 25.6 + 35.7 s at 1 (Gpc/h)^3) is the device-resident
+  mode it enables, not the IC kernel.** An FFT IC wired into device mode would be the fastest single-node option up to ~5 (Gpc/h)^3,
+  but it is a global FFT outside the sanctioned list (CLAUDE.md) and does not shard: a user decision, not done.
+
+
+## 2026-10-24: hand-written Pallas passes for the fine synthesis (opt-in `SEPCONV_PALLAS=1`)
+
+The two major-axis passes of `synthesize_fine` and of `fine_linear`'s explicit transpose through `hyppm/gravity/split/pallas_conv.py`
+(Triton backend): C = 512 pass-2 window fine synthesis 529 -> 388 ms, transpose 979 -> 680 ms; values at float32 roundoff; end to end
+-6% gradient at C = 512 (and -9% with the short-range kernels too); the C = 512 chunk peak +0.7 GiB. Details and gates:
+PM_CONVOLUTION_DESIGN.md "The same kernel in the FFT-free IC's fine synthesis". Not default.

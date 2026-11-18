@@ -13,6 +13,7 @@ direction), so the ceiling is an estimate, not a bound.
 
 usage: python hs_fisher_narrow.py SEED RUN_DIR KMAX       (writes RUN_DIR/fisher_narrow.json)
 """
+from hyppm._optional import optional as _optional  # DISCO-DJ is optional: legacy paths only (hyppm/_optional.py)
 import json
 import sys
 import time
@@ -22,7 +23,7 @@ import numpy as np
 import jax
 jax.config.update("jax_enable_x64", True)
 import jax.numpy as jnp
-from discodj.core.grids import get_fourier_grid
+get_fourier_grid = _optional('discodj.core.grids', 'get_fourier_grid')
 
 from hyppm.inference import heft_common as hc
 from hyppm.inference.heft_prior import build_whitening_heft

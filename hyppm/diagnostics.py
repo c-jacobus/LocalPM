@@ -4,10 +4,11 @@ Gate E's own note applies throughout this module: report r(k), not just
 P(k) -- P(k) agreement is cheap and says nothing about phase accuracy, which
 is what field-level inference depends on.
 """
+from hyppm._optional import optional as _optional  # DISCO-DJ is optional: legacy paths only (hyppm/_optional.py)
 import numpy as onp
 import jax.numpy as jnp
 
-from discodj.core.grids import get_fourier_grid
+get_fourier_grid = _optional('discodj.core.grids', 'get_fourier_grid')
 
 __all__ = [
     "power_spectrum", "cross_power_spectrum", "cross_correlation_coefficient",

@@ -45,7 +45,8 @@ def _restrict_axis(x, f, s, axis):
     acc = 0.0
     for j, fj in enumerate(f):
         # y[i] = sum_j f_j x[(2i + j - s) mod n]
-        acc = acc + fj * jnp.roll(xm, -(j - s), axis=0)[0:n:2]
+        # float(fj): a numpy float64 tap promoted the whole restriction to float64 under x64 (memory audit item 7)
+        acc = acc + float(fj) * jnp.roll(xm, -(j - s), axis=0)[0:n:2]
     return jnp.moveaxis(acc, 0, axis)
 
 

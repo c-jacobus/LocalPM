@@ -41,6 +41,7 @@ Step control: Armijo backtracking in plain eager Python -- deliberately NOT `opt
 search, which wraps the objective in `jax.lax.cond` and hits this program's own Obstacle 1
 (`driver.bullfrog_schedule` calls `onp.asarray()` on a traced value under an enclosing trace).
 """
+from hyppm._optional import optional as _optional  # DISCO-DJ is optional: legacy paths only (hyppm/_optional.py)
 import time
 
 import numpy as onp
@@ -48,7 +49,7 @@ import jax
 jax.config.update("jax_enable_x64", True)
 import jax.numpy as jnp
 
-from discodj.core.grids import get_fourier_grid
+get_fourier_grid = _optional('discodj.core.grids', 'get_fourier_grid')
 
 from hyppm.inference import heft_common as hc
 from hyppm.inference.heft_diff_forward import RES, BOXSIZE, build_q_grid, make_forward, make_loglik

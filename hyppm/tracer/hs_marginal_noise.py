@@ -18,6 +18,7 @@ measured -lnL excess of each arm over the truth's.
 
 usage: python hs_marginal_noise.py [SEED] [NDRAW]      (writes RUN/marginal_noise.json)
 """
+from hyppm._optional import optional as _optional  # DISCO-DJ is optional: legacy paths only (hyppm/_optional.py)
 import json
 import sys
 import time
@@ -27,7 +28,7 @@ import numpy as np
 import jax
 jax.config.update("jax_enable_x64", True)
 import jax.numpy as jnp
-from discodj.core.grids import get_fourier_grid
+get_fourier_grid = _optional('discodj.core.grids', 'get_fourier_grid')
 
 from hyppm.inference import heft_common as hc
 from hyppm.inference.heft_prior import build_whitening_heft

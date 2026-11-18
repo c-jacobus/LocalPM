@@ -34,9 +34,10 @@ what a first version of this module shipped with, and it made Gate C's
 residual come out ~275x too large -- the "2LPT" reference and the actual
 displacement were pointing in opposite directions on the linear part).
 """
+from hyppm._optional import optional as _optional  # DISCO-DJ is optional: legacy paths only (hyppm/_optional.py)
 import jax.numpy as jnp
 
-from discodj.core.scatter_and_gather import scatter, gather
+scatter, gather = _optional('discodj.core.scatter_and_gather', 'scatter', 'gather')
 
 from .operators import gradient
 

@@ -28,6 +28,7 @@ Commands (each stage caches to OUT):
   validate                RSD / growth / tracer checks -> JSON
   figure                  quarter-disk slices + validation panels
 """
+from hyppm.settings import ENV  # the engine's settings layer (explicit Config settings -> environment -> default)
 import json
 import os
 import sys
@@ -36,16 +37,16 @@ from pathlib import Path
 
 import numpy as onp
 
-C = int(os.environ.get("LC_C", 512))
-B = int(os.environ.get("LC_B", 32))
-NP = int(os.environ.get("LC_NP", 16))
-SEED = int(os.environ.get("LC_SEED", 0))
-OBS_ZF = float(os.environ.get("LC_OBSZ", 0.5))
-OUT = Path(os.environ.get("LC_OUT", "/pscratch/sd/c/cjacobus/hyppm_runs/lightcone_mosaic"))
+C = int(ENV.get("LC_C", 512))
+B = int(ENV.get("LC_B", 32))
+NP = int(ENV.get("LC_NP", 12))           # default 12 since 2026-10-15; lightcone_hmc_mosaic.pin_run syncs it
+SEED = int(ENV.get("LC_SEED", 0))
+OBS_ZF = float(ENV.get("LC_OBSZ", 0.5))
+OUT = Path(ENV.get("LC_OUT", "/pscratch/sd/c/cjacobus/hyppm_runs/lightcone_mosaic"))
 REPO = Path(__file__).resolve().parents[2]
 L = C + 2 * B
-NCH = int(os.environ.get("LC_NCH", 2))                  # chunks per in-plane axis
-OBS = os.environ.get("LC_OBS", "corner")                # corner (0, 0, z) | center
+NCH = int(ENV.get("LC_NCH", 2))                  # chunks per in-plane axis
+OBS = ENV.get("LC_OBS", "corner")                # corner (0, 0, z) | center
 NX, NY, NZ = NCH * C, NCH * C, C
 
 
@@ -64,8 +65,8 @@ def _setup(light=False):
     global k-space arrays -- those are ~10 GB each on the device at 3072 x 3072 x 512."""
     jax, jnp, M = _jax()
     cosmo = M.hc.build_cosmo()
-    if light or os.environ.get("LC_LIGHT", "0") == "1":
-        sched = M.driver.bullfrog_schedule(cosmo, M.A_INI, M.A_END, NP)
+    if light or ENV.get("LC_LIGHT", "0") == "1":
+        sched = M.schedule(cosmo, NP)
         a_tab = onp.geomspace(M.A_INI, M.A_END, 4000)
         D_tab = onp.asarray([float(cosmo.Dplus(a)) for a in a_tab])
         src = []
@@ -105,7 +106,7 @@ def DX():
 
 # ============================================================================= stage 1: ICs (CPU)
 def ics():
-    os.environ.setdefault("JAX_PLATFORMS", "cpu")
+    ENV.setdefault("JAX_PLATFORMS", "cpu")
     jax, jnp, M, cosmo, G = _setup()
     OUT.mkdir(parents=True, exist_ok=True)
     t0 = time.time()

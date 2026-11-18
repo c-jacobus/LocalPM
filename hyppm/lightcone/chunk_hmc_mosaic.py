@@ -22,6 +22,7 @@ Model (global = the mosaic, NX x NY x NZ = 2C x 2C x C cells, periodic):
     python chunk_hmc_mosaic.py check C B          (gradient vs finite difference, all 4 GPUs)
     python chunk_hmc_mosaic.py run C B N_ITER L EPS N_SCALE TAG
 """
+from hyppm.settings import ENV  # the engine's settings layer (explicit Config settings -> environment -> default)
 import json
 import os
 import sys
@@ -49,16 +50,77 @@ from hyppm.tracer import hs_multiscale_lik as MSL  # noqa: E402
 from jax.scipy.special import log_ndtr  # noqa: E402
 
 DX = 1000.0 / 512
-N_P, A_INI, A_END = 8, 0.01, 1.0
+# CH_DX (2026-10-22, REALISTIC_HALO_MODEL 7.46): the grid spacing in Mpc/h, for resolution tests only (default unchanged; the
+# FFT-free IC fits are cached for 1000/512 and assert it, so a different DX needs LH_IC=fft)
+DX = float(ENV.get("CH_DX", DX))
+# CH_GHOST (2026-10-22): the OPEN tile's ghost layer in cells (0 = the periodic local box, bit-identical to before). G > 0: the
+# evolved C + 2B window sits inside an open (L + 2G)^3 mesh whose outer G cells hold lattice points on their 2LPT trajectories
+# (sCOLA's "LPT buffer"); a multiple of 4 (the coarse offsets). Pinned per run by lightcone_hmc_mosaic.pin_run.
+GHOST = int(ENV.get("CH_GHOST", 0))
+N_P, A_INI, A_END = 8, 0.1, 1.0
+# CH_A_INI: the N-body start (2LPT initial state). DEFAULT a = 0.1 (z = 9) since 2026-10-15 (was 0.01): the late start beat
+# the z = 99-127 / 16-step production in every band vs Quijote and Abacus at 3-6x less dynamics (GRAVITY_SPLIT_RESULTS
+# "Late 2LPT start and step schedules"). Runs started before are pinned to their own dynamics (pin_dynamics).
+A_INI = float(ENV.get("CH_A_INI", A_INI))
+LEGACY_DYN = dict(pm_order=3, a_ini=0.01, n_p=16)       # what an unstamped run with saved state was made with
+# CH_SCHED (2026-10-15): the BullFrog step boundaries. "" (default): uniform in D from A_INI to A_END (unchanged).
+# "lc:k1:k2:a_c": k1 steps uniform in D from A_INI to a_c (plain evolution, no lightcone crossings), then k2 uniform in D
+# from a_c to A_END (where the lightcone crossings happen); k1 + k2 must equal the step count.
+SCHED = ENV.get("CH_SCHED", "")
+
+
+def schedule(cosmo, n_steps):
+    """the BullFrog schedule every chunk model uses: uniform in D, or CH_SCHED's two uniform-in-D segments."""
+    if not SCHED:
+        return driver.bullfrog_schedule(cosmo, A_INI, A_END, n_steps)
+    kind, k1, k2, a_c = SCHED.split(":")
+    assert kind == "lc" and int(k1) + int(k2) == n_steps, (SCHED, n_steps)
+    return driver.bullfrog_schedule_segments(cosmo, [(A_INI, float(a_c), int(k1)), (float(a_c), A_END, int(k2))])
 # Line-of-sight axis for RSD and FoG. 1 = y (default since 2026-09-24): an in-plane, two-chunk axis, so
 # the movie's x-y slab has the LOS vertical at the mosaic's full width. 2 = z, the single-chunk
 # periodic-image axis (the original choice; its slab is only C deep).
-LOS_AX = int(os.environ.get("CH_LOS", 1))
+LOS_AX = int(ENV.get("CH_LOS", 1))
 assert LOS_AX in (1, 2), LOS_AX
-LEVELS = list(range(4, 14))
+LEVELS = list(A.resolved_levels(DX))       # the collapse levels this spacing resolves (4 .. 13 at 1000 / 512; hs_collapse_anneal.collapse_config)
 DT = jnp.float32
 N_BAR = 3.0e-4
+PM_ORDER = int(ENV.get("CH_PM_ORDER", 2))     # N-body deposit/gather: 2 = CIC (production since 2026-10-08), 3 = TSC
 RUNS = Path("/pscratch/sd/c/cjacobus/hyppm_runs")
+
+
+def pin_dynamics(stamp, legacy, n_p_new, write=True):
+    """Pin a run to ONE set of N-body dynamics for its whole life: mass assignment (CIC since 2026-10-08), start a_ini and
+    BullFrog step count (a = 0.1 / 12 steps since 2026-10-15). `stamp`: the run's pm_order.json; `legacy`: the run already
+    has saved state (chain, setup cache, Fishers). A stamped run keeps its stamp (fields missing from an older stamp take the
+    LEGACY values); an unstamped legacy run keeps LEGACY_DYN; a new run takes the current settings (CH_PM_ORDER, CH_A_INI,
+    n_p_new). A CH_PM_ORDER explicitly contradicting a stamped / legacy run is refused (use a new tag); the start and the
+    step count follow the stamp silently (launchers export a step count; the stamp wins). Sets PM_ORDER, A_INI and N_P --
+    read at trace / build time, so call it BEFORE building; the lightcone modules' own step counts are synced by
+    lightcone_hmc_mosaic.pin_run. Returns the pinned dict."""
+    global PM_ORDER, A_INI, N_P
+    stamp, env = Path(stamp), ENV.get("CH_PM_ORDER")
+    if stamp.exists():
+        d = dict(LEGACY_DYN, **json.load(open(stamp)))
+        why = "stamped in this run"
+    elif legacy:
+        d, why = dict(LEGACY_DYN), "existing run started before the 2026-10-08/15 switches (no stamp) -> legacy dynamics"
+    else:
+        d, why = dict(pm_order=PM_ORDER, a_ini=A_INI, n_p=int(n_p_new)), "new run"
+    if env is not None and int(env) != int(d["pm_order"]) and why != "new run":
+        raise SystemExit(f"CH_PM_ORDER={env} but {stamp.parent} was made with order {d['pm_order']} ({why}); use a new tag")
+    PM_ORDER, A_INI, N_P = int(d["pm_order"]), float(d["a_ini"]), int(d["n_p"])
+    cur = json.load(open(stamp)) if stamp.exists() else {}
+    if write and not {"pm_order", "a_ini", "n_p", "why"} <= set(cur):       # keeps other pinned fields (lr: lightcone_hmc_mosaic.pin_run)
+        stamp.parent.mkdir(parents=True, exist_ok=True)
+        stamp.write_text(json.dumps(dict(cur, pm_order=PM_ORDER, a_ini=A_INI, n_p=N_P, why=why)))
+    print(f"[pm] dynamics: {'CIC' if PM_ORDER == 2 else 'TSC'} (order {PM_ORDER}), 2LPT start a = {A_INI:g}, {N_P} BullFrog "
+          f"steps -- {why}", flush=True)
+    return d
+
+
+def pin_pm_order(stamp, legacy, write=True):
+    """(kept for old callers) pin_dynamics with the current step count; returns the mass-assignment order."""
+    return int(pin_dynamics(stamp, legacy, N_P, write)["pm_order"])
 
 
 def kgrid(shape, d):
@@ -91,7 +153,7 @@ def make_global(C, pk, cosmo, nz_chunks=1, nxy_chunks=2):
         return dL, p1, p2
 
     # source epochs of each step (x_mid = x + d1 pi: D_src = D_n + ddrift1_n)
-    sched = driver.bullfrog_schedule(cosmo, A_INI, A_END, N_P)
+    sched = schedule(cosmo, N_P)
     a_tab = onp.geomspace(A_INI, A_END, 4000)
     D_tab = onp.asarray([float(cosmo.Dplus(a)) for a in a_tab])
     src = []
@@ -139,13 +201,27 @@ def make_global(C, pk, cosmo, nz_chunks=1, nxy_chunks=2):
 
 
 # ============================================================================= per-chunk pieces
-def make_chunk(C, B, cosmo, sched, src):
+def make_chunk(C, B, cosmo, sched, src, G=None, MF=1):
+    G = GHOST if G is None else int(G)
+    assert G >= 0 and G % 4 == 0, ("the ghost layer must be a multiple of 4 cells (coarse offsets)", G)
+    # MF (2026-10-22, "try a 2x mesh like they use"): the SHORT-RANGE force mesh at DX / MF (sCOLA's N_pm = 2 N_p is MF = 2); the
+    # long range and its force window (FLn) stay on the particle-lattice mesh, with the split scale unchanged (see `spec` below).
+    # Open tile only (G > 0); MF = 1 is bit-identical to before.
+    MF = int(MF)
+    assert MF >= 1 and (MF == 1 or G > 0), ("a finer force mesh is wired for the open tile only", MF, G)
     L = C + 2 * B
+    Lp = L + 2 * G                                          # the open mesh = the psi window the chunk receives
+    Lm, DXM = Lp * MF, DX / MF                               # the short-range mesh
     n = L ** 3
-    Bb, tau_l, masses, bvec, sig_los, gamma = A.load_collapse_config()
     lad = hs.build_ladder(DX, L)
+    Bb, tau_l, masses, bvec, sig_los, gamma = A.collapse_config(DX, lad)   # = load_collapse_config() at the reference spacing
     fog = {l: tuple(gf.gauss_stencil(sig_los[l], DX, 4.0)[1].tolist()) for l in LEVELS}
-    spec, _info = sg.fit_kernel_potential(1.8, DX)
+    # the short-range kernel at the force-mesh spacing with the SPLIT SCALE FIXED in Mpc/h (sigma = 1.8 * 4 * DX whatever MF): a finer
+    # mesh refines the short-range force only, and the long range (its 2LPT source deposited on the lattice mesh, CIC window and all)
+    # stays the validated one. (Halving sigma with the mesh instead, F = 2 for the long range, put 58% of the force at k = 0.3 into the
+    # long range, where the un-deconvolved lattice-mesh CIC window of its source costs a few per cent: -8% in P at k = 0.3-0.5 on the
+    # Quijote HR matched test, worse than 1x. Recorded in GRAVITY_SPLIT_RESULTS 2026-10-22.)
+    spec, _info = sg.fit_kernel_potential(1.8 * MF, DXM)
     growth = float(A_END * cosmo.Dplusda(A_END))
     BOXL = L * DX
     ax = onp.arange(L) * DX
@@ -159,22 +235,84 @@ def make_chunk(C, B, cosmo, sched, src):
     consts = [(float(sched["ddrift1"][k]), float(sched["ddrift2"][k]), float(sched["alpha"][k]),
                float(sched["beta"][k])) for k in range(N_P)]
     ch = min(n, 2 ** 21)
+    SRC = jnp.asarray(src, DT)                              # (N_P, 2): (D, E) per step's source epoch
 
-    def acc(x, FLn):
-        m = scatter_multi_scan(x, jnp.ones((n, 1), DT), L, BOXL, ch)[0].reshape((L,) * 3)
-        F = FLn + sg.force_periodic_potential(m - 1.0, spec)
-        return gather_multi(F.astype(DT), x, L, BOXL, ch)
+    # ---- the OPEN tile (G > 0): the evolved L^3 window inside an open Lp^3 = (L + 2G)^3 mesh whose outer G cells hold GHOST
+    # lattice points on their 2LPT trajectories at the step's source epoch (deposited, never kicked); the short range is the
+    # zero-padded convolution (mean density, no fluctuation, beyond the mesh) and a particle that leaves the mesh gets no
+    # force. Measured on this kernel: investigations/lptbc_open_tile_test.py (GRAVITY_SPLIT_RESULTS 2026-10-22). G = 0: the
+    # periodic local box, bit-identical to before.
+    GD, BOXM = G * DX, Lp * DX
+    n_g = Lp ** 3 - L ** 3 if G else 0
 
-    def step(x, pi, FLn, c):
+    def shell_slabs(v):
+        """the 6 disjoint face slabs (x-lo, x-hi, y-lo, y-hi, z-lo, z-hi) of the ghost shell of a (Lp, Lp, Lp, ...) array."""
+        return [v[:G], v[Lp - G:], v[G:Lp - G, :G], v[G:Lp - G, Lp - G:], v[G:Lp - G, G:Lp - G, :G], v[G:Lp - G, G:Lp - G, Lp - G:]]
+
+    def psi_split(p):
+        """(Lp^3, 3) psi window -> (interior (L^3, 3), ghost shell (n_g, 3)); static slices, no index arrays."""
+        if not G:
+            return p, jnp.zeros((0, 3), p.dtype)
+        v = p.reshape(Lp, Lp, Lp, 3)
+        return v[G:G + L, G:G + L, G:G + L].reshape(-1, 3), jnp.concatenate([s_.reshape(-1, 3) for s_ in shell_slabs(v)])
+
+    _SL = [(slice(0, G),), (slice(Lp - G, Lp),), (slice(G, Lp - G), slice(0, G)), (slice(G, Lp - G), slice(Lp - G, Lp)),
+           (slice(G, Lp - G), slice(G, Lp - G), slice(0, G)), (slice(G, Lp - G), slice(G, Lp - G), slice(Lp - G, Lp))]
+    _NS = onp.cumsum([G * Lp * Lp, G * Lp * Lp, (Lp - 2 * G) * G * Lp, (Lp - 2 * G) * G * Lp,
+                      (Lp - 2 * G) ** 2 * G, (Lp - 2 * G) ** 2 * G])[:-1]
+
+    def psi_merge(gi, gg):
+        """the transpose of psi_split: interior (L^3, 3) and shell (n_g, 3) cotangents -> (Lp^3, 3)."""
+        if not G:
+            return gi
+        out = jnp.zeros((Lp, Lp, Lp, 3), gi.dtype).at[G:G + L, G:G + L, G:G + L].set(gi.reshape(L, L, L, 3))
+        for sl_, pc in zip(_SL, jnp.split(gg, _NS)):
+            out = out.at[sl_].set(pc.reshape(out[sl_].shape))
+        return out.reshape(-1, 3)
+
+    def ghost_pos(p1g, p2g, k):
+        """the ghost shell at step k's source epoch, in the MESH frame (mesh cell 0 = lattice cell -G): q_g + D psi_1 + E psi_2.
+        The lattice is generated in-graph, anchored to the traced psi so XLA cannot bake it as a constant."""
+        if not G:
+            return None
+        i = jnp.arange(Lp, dtype=DT) * DX + 0.0 * p1g[0, 0]
+        qg = jnp.concatenate([s_.reshape(-1, 3) for s_ in shell_slabs(jnp.stack(jnp.meshgrid(i, i, i, indexing="ij"), -1))])
+        return qg + SRC[k, 0] * p1g + SRC[k, 1] * p2g
+
+    def acc(x, FLn, gpos=None):
+        # CH_PM_ORDER: the N-body force's mass assignment, 2 = CIC (default; matches the exact-force reference vs
+        # Quijote, GRAVITY_SPLIT_RESULTS "CIC vs TSC"), 3 = TSC (before 2026-10-08). Read at trace time, so a driver may
+        # override M.PM_ORDER before building (lightcone_map_sharded pins a run directory to its own order).
+        if not G:
+            m = scatter_multi_scan(x, jnp.ones((n, 1), DT), L, BOXL, ch, PM_ORDER)[0].reshape((L,) * 3)
+            F = FLn + sg.force_periodic_potential(m - 1.0, spec)
+            return gather_multi(F.astype(DT), x, L, BOXL, ch, PM_ORDER)
+        xm = x + GD                                                 # the evolved particles in the mesh frame
+        inside = jnp.all((xm >= 0.0) & (xm < BOXM), axis=-1)
+        gin = jnp.all((gpos >= 0.0) & (gpos < BOXM), axis=-1)
+        pos = jnp.concatenate([jnp.where(inside[:, None], xm, 0.5 * BOXM), jnp.where(gin[:, None], gpos, 0.5 * BOXM)])
+        w = jnp.concatenate([inside, gin]).astype(DT)[:, None]
+        if MF == 1:
+            m = scatter_multi_scan(pos, w, Lp, BOXM, ch, PM_ORDER)[0].reshape((Lp,) * 3)     # one lattice point per cell on average
+            F = FLn + sg.force_open_potential(m - 1.0, spec)
+            return gather_multi(F.astype(DT), pos[:n], Lp, BOXM, ch, PM_ORDER) * inside[:, None].astype(DT)
+        # finer short-range mesh: MF^3 cells per lattice point; the long-range window FLn lives on the lattice mesh (Lp)
+        m = scatter_multi_scan(pos, w, Lm, BOXM, ch, PM_ORDER)[0].reshape((Lm,) * 3) * float(MF ** 3)
+        FS = sg.force_open_potential(m - 1.0, spec)
+        a = gather_multi(FS.astype(DT), pos[:n], Lm, BOXM, ch, PM_ORDER) + gather_multi(FLn.astype(DT), pos[:n], Lp, BOXM, ch, PM_ORDER)
+        return a * inside[:, None].astype(DT)
+
+    def step(x, pi, FLn, c, gpos=None):
         d1, d2, al, be = c
         x_mid = x + d1 * pi
-        pi1 = al * pi + be * acc(x_mid, FLn)
+        pi1 = al * pi + be * acc(x_mid, FLn, gpos)
         return x_mid + d2 * pi1, pi1
 
     CONSTS = jnp.asarray(consts, DT)                       # (N_P, 4): scanned, not unrolled
 
     def dynamics(p1, p2, FL, q):
         """lax.scan over the steps: one traced step instead of N_P (compile time)."""
+        assert not G, "the open tile (CH_GHOST > 0) is wired for the lightcone chunk (lightcone_hmc_mosaic.make_lc_chunk) only"
         x0, pi0 = driver.initial_state(cosmo, q, p1, p2, A_INI)
 
         def body(carry, xs):
@@ -330,8 +468,6 @@ def make_chunk(C, B, cosmo, sched, src):
         gp1, gp2 = vjp_is((xb0, pib0))
         return gp1, gp2, gdL, FLb
 
-    SRC = jnp.asarray(src, DT)                              # (N_P, 2): (D, E) per step
-
     def lpt_dep(p1, p2, q, own):
         """Core-owned deposits of the analytic 2LPT particles at every step's source epoch: the chunk's
         share of the global long-range density (overlap-added by the caller; custom-VJP scatter, so
@@ -344,13 +480,14 @@ def make_chunk(C, B, cosmo, sched, src):
         return jax.vjp(lambda a, b: lpt_dep(a, b, q, own), p1, p2)[1](gd)
 
     N4 = (0, 0, 0, 0)
-    return dict(L=L, fwd=jax.pmap(chunk_fwd, in_axes=N4 + (None, None), axis_name="gpu"),
+    return dict(L=L, Lp=Lp, G=G, n_g=n_g, MF=MF, Lm=Lm, DXM=DXM, fwd=jax.pmap(chunk_fwd, in_axes=N4 + (None, None), axis_name="gpu"),
                 bwd=jax.pmap(chunk_bwd, in_axes=N4 + (0, 0, 0, None, None), axis_name="gpu"),
                 lpt=jax.pmap(lpt_dep, in_axes=(0, 0, None, None), axis_name="gpu"),
                 lpt_bwd=jax.pmap(lpt_dep_bwd, in_axes=(0, 0, 0, None, None), axis_name="gpu"),
                 q_host=q_host, own_host=own_host,
                 raw=dict(level_weights=level_weights, prefix=prefix, level_weight=level_weight, sig_los={l: float(sig_los[l]) for l in LEVELS},
                          acc=acc, step=step, dynamics=dynamics, back=back, level_out=level_out, paint=paint,
+                         ghost_pos=ghost_pos, psi_split=psi_split, psi_merge=psi_merge,
                          chunk_fwd=chunk_fwd, chunk_bwd=chunk_bwd, lpt_dep=lpt_dep, n=n, consts=consts))
 
 
@@ -458,7 +595,7 @@ def check(C, B):
     g, rho, cache = M["forward"](eps, keep=True)
     ge = M["grad_through"](eps, tgt, cache)
     v = jax.random.normal(jax.random.PRNGKey(2), shape, DT)
-    for h in tuple(float(v) for v in os.environ.get("CH_CHECK_H", "3e-2,1e-2").split(",")):
+    for h in tuple(float(v) for v in ENV.get("CH_CHECK_H", "3e-2,1e-2").split(",")):
         fd = (loss(eps + h * v) - loss(eps - h * v)) / (2 * h)
         an = float(jnp.vdot(ge, v))
         print(f"C {C} B {B}: directional FD (h={h}) {fd:.6e}  adjoint {an:.6e}  rel {abs(fd - an) / abs(fd):.2e}", flush=True)
@@ -472,7 +609,7 @@ if __name__ == "__main__":
 
 
 # ============================================================================= HMC
-W_ADAPT = int(os.environ.get("CH_WADAPT", 60))
+W_ADAPT = int(ENV.get("CH_WADAPT", 60))
 
 
 class DualAveraging:
@@ -561,7 +698,7 @@ def run(C, B, n_iter, n_leap, eps_step, n_scale, tag, seed=0, n_adapt=15):
     # CH_KERNEL=gauss (default): each level's taper is exp(-k^2 R_l^2), R_l = 2^l dx/sqrt(12), isotropic,
     # no zeros (MULTISCALE_RESULTS sec 8); CH_KERNEL=box restores Doeser's A-avg box windows
     from hyppm.inference import ms_blur as MB
-    kernel = os.environ.get("CH_KERNEL", "gauss")
+    kernel = ENV.get("CH_KERNEL", "gauss")
     W2 = [jnp.asarray(a, DT) for a in MB.level_tapers(kernel, (KX, KY, KZ), DX)]
     print(f"kernel: {kernel}", flush=True)
     sched = MSL.WeightSchedule(n_scale=n_scale)
@@ -583,7 +720,7 @@ def run(C, B, n_iter, n_leap, eps_step, n_scale, tag, seed=0, n_adapt=15):
     # shell probes at the Wiener start (probe_fisher.py), M = 1 + sum_l w_l F_l(k) -- taper-matched with the
     # model's own numbers. The RES=128 box's fisher_taper.json ratio ("taper") does not transfer to larger
     # geometries (GRAVITY_SPLIT_RESULTS, "Scaling the lightcone inference").
-    mass_kind = os.environ.get("CH_MASS", "probe")
+    mass_kind = ENV.get("CH_MASS", "probe")
     if mass_kind == "probe":
         mass = None                                     # measured after the start is built
     elif mass_kind == "taper":
@@ -660,7 +797,7 @@ def run(C, B, n_iter, n_leap, eps_step, n_scale, tag, seed=0, n_adapt=15):
              "run_label": "chunked HMC, split gravity, multiscale likelihood", "meta": six_meta}))
 
     rng = onp.random.default_rng(1000 + seed)
-    e = wiener_cr_start(M_, Dh, sigma2, K, wH, shape, n_cal=int(os.environ.get("CH_NCAL", 3)))
+    e = wiener_cr_start(M_, Dh, sigma2, K, wH, shape, n_cal=int(ENV.get("CH_NCAL", 3)))
     if mass is None:
         from hyppm.lightcone import probe_fisher as PF
         Kh = onp.asarray(K)
@@ -752,6 +889,8 @@ def run(C, B, n_iter, n_leap, eps_step, n_scale, tag, seed=0, n_adapt=15):
 
 
 if __name__ == "__main__" and sys.argv[1] == "run":
+    pin_pm_order(RUNS / f"chunk_hmc_mosaic_{sys.argv[8]}_pm_order.json",
+                 (RUNS / f"chunk_hmc_mosaic_{sys.argv[8]}_state.npy").exists())
     run(int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), float(sys.argv[6]),
         float(sys.argv[7]), sys.argv[8])
 

@@ -16,6 +16,7 @@ relative) replaces the DiscoDJ-object 2LPT step entirely, and the per-BullFrog-s
 scalars OUTSIDE the trace, `functools.lru_cache`-keyed `jax.jit`). Composing these gives one fully
 jittable, grad-able `delta_ini -> final_density` function.
 """
+from hyppm._optional import optional as _optional  # DISCO-DJ is optional: legacy paths only (hyppm/_optional.py)
 import functools
 
 import numpy as onp
@@ -23,8 +24,8 @@ import jax
 jax.config.update("jax_enable_x64", True)
 import jax.numpy as jnp
 
-from discodj import DiscoDJ
-from discodj.core.scatter_and_gather import scatter
+DiscoDJ = _optional('discodj', 'DiscoDJ')
+scatter = _optional('discodj.core.scatter_and_gather', 'scatter')
 from hyppm import driver, forcesplit, hyperbolic
 
 from hyppm.ic.local_2lpt import fft_2lpt

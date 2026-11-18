@@ -20,6 +20,7 @@ adjoint is `jax.linear_transpose` (G8).
 """
 from __future__ import annotations
 
+from hyppm.settings import ENV  # the engine's settings layer (explicit Config settings -> environment -> default)
 from dataclasses import dataclass
 import numpy as onp
 import jax
@@ -83,7 +84,7 @@ def truncated(spec: FineSpec, halo: int) -> FineSpec:
 
 # ----------------------------------------------------------------------------- 1D pass
 TRANSPOSE_MIN_J = 5   # wider stencils on axis 1 are applied after moving that axis last
-BANDED_MIN_J = int(__import__("os").environ.get("SEPCONV_BANDED_MIN_J", 11))  # axis 0: banded matmul (crossover J~11)
+BANDED_MIN_J = int(ENV.get("SEPCONV_BANDED_MIN_J", 11))  # axis 0: banded matmul (crossover J~11)
 BANDED_BLOCK = 64
 
 
@@ -165,6 +166,20 @@ def conv1d_valid(x, taps, axis, impl="slices"):
     return acc
 
 
+def conv1d_fast(x, taps, axis):
+    """conv1d_valid, with the two MAJOR axes by the hand-written Pallas/Triton pass (hyppm/gravity/split/pallas_conv.py) when
+    SEPCONV_PALLAS=1 (2026-10-24, opt-in): no transposed copies / banded matmul. Same arithmetic (each output a sum of
+    2J + 1 weighted reads) up to float32 summation order. The minor axis stays XLA's (at the bandwidth floor). No autodiff rule:
+    use it only where the caller supplies the transpose (fftfree_ic_chunked.fine_linear does)."""
+    if (ENV.get("SEPCONV_PALLAS", "0") == "1" and x.ndim == 3 and axis in (0, 1)
+            and x.dtype == jnp.float32):
+        from ..gravity.split import pallas_conv as _pc
+        J = (len(taps) - 1) // 2
+        out = tuple(n - 2 * J if a == axis else n for a, n in enumerate(x.shape))
+        return _pc.conv_pass(x, tuple(taps[::-1]), axis, out, (0, 0, 0))     # out[i] = sum_j w[j + J] x[i + J - j]
+    return conv1d_valid(x, taps, axis)
+
+
 def _crop_to(x, shape):
     sl = []
     for n, m in zip(x.shape, shape):
@@ -175,10 +190,22 @@ def _crop_to(x, shape):
 
 
 # ----------------------------------------------------------------------------- synthesis
+# DEFAULT "1" since 2026-11-15 (user: "run the gates on the IC cascade and promote to default if it passes"; G6 / G7 / G8 / G10 /
+# G11 arm d re-run on it, results/ic_gates.json *_cascade): ~half the convolution passes, the C = 512 chunk's peak memory 64.8 -> 48 GiB.
+# Lightcone runs pin it (pm_order.json `ic_cascade`, lightcone_hmc_mosaic.pin_run): a run made before keeps "0".
+CASCADE = ENV.get("IC_CASCADE", "1")
+
+
 def synthesize_fine(eps, spec: FineSpec, halo: int, fields=("delta", "psi")):
     """eps on core + halo (every axis) -> dict with 'delta' (core shape) and/or 'psi'
-    (3, *core shape). Requires halo >= spec.halo."""
+    (3, *core shape). Requires halo >= spec.halo.
+    CASCADE (module switch, env IC_CASCADE; sepconv_cascade.py): "1" = the cascade / factored-derivative form of the same operator
+    with every pass a valid convolution inside the halo (default candidate 2026-11-15), "zf" = its zero-filled variant, "0" = the
+    original pass list below."""
     assert halo >= spec.halo, (halo, spec.halo)
+    if CASCADE != "0" and eps.ndim == 3:
+        from . import sepconv_cascade as _scc
+        return _scc.forward(eps, _scc.program(spec, halo, tuple(fields), exact=(CASCADE != "zf")))
     out_shape = tuple(n - 2 * halo for n in eps.shape)
     want_d, want_p = "delta" in fields, "psi" in fields
     delta = jnp.zeros(out_shape, eps.dtype) if want_d else None
@@ -188,16 +215,16 @@ def synthesize_fine(eps, spec: FineSpec, halo: int, fields=("delta", "psi")):
         cp = cp if want_p else 0.0
         if not cd and not cp:
             continue
-        A = conv1d_valid(eps, g, 2)
-        B = conv1d_valid(A, g, 1)
+        A = conv1d_fast(eps, g, 2)
+        B = conv1d_fast(A, g, 1)
         if cd:
-            delta = delta + cd * _crop_to(conv1d_valid(B, g, 0), out_shape)
+            delta = delta + cd * _crop_to(conv1d_fast(B, g, 0), out_shape)
         if cp:
-            psi[0] = psi[0] + cp * _crop_to(conv1d_valid(B, d, 0), out_shape)
-            C = conv1d_valid(A, d, 1)
-            psi[1] = psi[1] + cp * _crop_to(conv1d_valid(C, g, 0), out_shape)
-            E = conv1d_valid(conv1d_valid(eps, d, 2), g, 1)
-            psi[2] = psi[2] + cp * _crop_to(conv1d_valid(E, g, 0), out_shape)
+            psi[0] = psi[0] + cp * _crop_to(conv1d_fast(B, d, 0), out_shape)
+            C = conv1d_fast(A, d, 1)
+            psi[1] = psi[1] + cp * _crop_to(conv1d_fast(C, g, 0), out_shape)
+            E = conv1d_fast(conv1d_fast(eps, d, 2), g, 1)
+            psi[2] = psi[2] + cp * _crop_to(conv1d_fast(E, g, 0), out_shape)
     out = {}
     if want_d:
         out["delta"] = delta

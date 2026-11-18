@@ -1,0 +1,6 @@
+Memory still allocated at the end: 16 MB
+
+Statistics per context (name, allocated, freed, peak)
+======================
+
+*none*                                   21613.3 21597.3 9786.65

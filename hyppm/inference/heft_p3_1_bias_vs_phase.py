@@ -55,6 +55,7 @@ CONVENTIONS RESPECTED (each one has already cost this track real time):
 
 Usage: HEFT_RES=64 HEFT_BOXSIZE=200 python3 heft_p3_1_bias_vs_phase.py <arm> [n_iters] [noise_frac]
 """
+from hyppm._optional import optional as _optional  # DISCO-DJ is optional: legacy paths only (hyppm/_optional.py)
 import json
 import os
 import sys
@@ -66,7 +67,7 @@ import jax
 jax.config.update("jax_enable_x64", True)
 import jax.numpy as jnp
 
-from discodj.core.grids import get_fourier_grid
+get_fourier_grid = _optional('discodj.core.grids', 'get_fourier_grid')
 
 from hyppm.inference import heft_common as hc
 from hyppm.inference.heft_diff_forward import (RES, BOXSIZE, make_forward, make_forward_deposited, make_loglik,

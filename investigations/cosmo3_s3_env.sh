@@ -1,0 +1,4 @@
+# SAMPLING_RESULTS 9.66: S3 field chains in (omega_m, ln A_s, h) + phases: the ladder with its own calibrated virial widths (exact FoG), no PGD; 7 coefficients marginalised, prior centred on the train-box fit
+# (REALISTIC_HALO_MODEL 7.57 c, 'S3 ladder'), the 9.38 physical widths; coloured noise N(k) = rho(k) / n_bar from the out-of-sample residual on test boxes 3003 / 3005 / 3009 (field model-error covariance); CAMB.
+source abacus_s3_pk_env.sh; R=/pscratch/sd/c/cjacobus/hyppm_runs
+export OM_PARAM=partial OM_FISHER=$R/omega_fisher_per256_s3x_g2_from128.npy OM_WORDER_NB=3 OM_WORDER_PAINT=3 OM_LO=0.1 OM_HI=0.7 OM_BM_MU=0.82760,0.02551,0.30848,0.02776,1.21733,1.49926,0.22241 OM_BM_SD=0.25,0.25,0.4,0.3,0.35,0.6,0.1 OM_BM_MEAN1=0 OM_BM_FIX= OM_NBAR=2.988e-4 OM_NOISE_SHAPE=/global/u1/c/cjacobus/LocalPM/results/s3_noise_shape_sat.npz C3_CAMB=$R/cosmo3_pk_sat/camb_table.npz

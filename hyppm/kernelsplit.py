@@ -47,15 +47,16 @@ damping of a box-scale k_split -- there is no box-scale mode in this channel by 
 neither concept applies). Local central-difference gradient force extraction, exactly as in the
 original `forcesplit.hyperbolic_acceleration`.
 """
+from hyppm._optional import optional as _optional  # DISCO-DJ is optional: legacy paths only (hyppm/_optional.py)
 import functools
 
 import numpy as onp
 import jax
 import jax.numpy as jnp
 
-from discodj.core.scatter_and_gather import gather
-from discodj.core.grids import get_fourier_grid
-from discodj.core.kernels import inv_laplace_kernel, gradient_kernel
+gather = _optional('discodj.core.scatter_and_gather', 'gather')
+get_fourier_grid = _optional('discodj.core.grids', 'get_fourier_grid')
+inv_laplace_kernel, gradient_kernel = _optional('discodj.core.kernels', 'inv_laplace_kernel', 'gradient_kernel')
 
 from . import hyperbolic
 from .operators import gradient
