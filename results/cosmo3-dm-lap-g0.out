@@ -1,0 +1,5 @@
+[run] Laplace at the truth: Hessian eigenvalues [1.224e+06 1.539e+08 1.271e+09]; sigma omega_m 0.00007 lnA 0.0009 h 0.0003; Newton step to the U minimum [ 0.00029 -0.00016  0.00072] = [ 4.47 -0.19  2.3 ] sigma  (252s)
+[run] Laplace at the truth: Hessian eigenvalues [1.284e+06 2.251e+08 1.437e+09]; sigma omega_m 0.00006 lnA 0.0008 h 0.0003; Newton step to the U minimum [0.00025 0.00079 0.00043] = [4.11 0.96 1.42] sigma  (249s)
+[run] Laplace at the truth: Hessian eigenvalues [1.396e+06 2.113e+08 1.408e+09]; sigma omega_m 0.00006 lnA 0.0008 h 0.0003; Newton step to the U minimum [0.00021 0.00099 0.00043] = [3.5  1.25 1.45] sigma  (247s)
+[run] Laplace at the truth: Hessian eigenvalues [1.205e+06 1.933e+08 1.329e+09]; sigma omega_m 0.00006 lnA 0.0009 h 0.0003; Newton step to the U minimum [0.00029 0.00017 0.00031] = [4.55 0.2  0.97] sigma  (247s)
+[run] Laplace at the truth: Hessian eigenvalues [1.278e+06 1.802e+08 1.313e+09]; sigma omega_m 0.00006 lnA 0.0008 h 0.0003; Newton step to the U minimum [0.00024 0.00059 0.00047] = [3.83 0.7  1.56] sigma  (241s)

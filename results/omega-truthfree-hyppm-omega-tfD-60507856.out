@@ -1,0 +1,10 @@
+job 60507856 set D: end Sat Oct 31 02:01:08 AM PDT 2026 node nid008688: s3:mss3_s7:2:7 s3:mss3_s8:2:8 s3:mss3_s1:0:1 s3:mss3_s1:2:1
+task 2 host nid008688 GPU 2: s3 mss3_s1 chain 0 seed 1 end Sat Oct 31 02:01:08 AM PDT 2026
+task 0 host nid008688 GPU 0: s3 mss3_s7 chain 2 seed 7 end Sat Oct 31 02:01:08 AM PDT 2026
+task 1 host nid008688 GPU 1: s3 mss3_s8 chain 2 seed 8 end Sat Oct 31 02:01:08 AM PDT 2026
+task 3 host nid008688 GPU 3: s3 mss3_s1 chain 2 seed 1 end Sat Oct 31 02:01:08 AM PDT 2026
+task 1 exit 0
+task 3 exit 0
+task 2 exit 0
+task 0 exit 0
+job 60507856 done

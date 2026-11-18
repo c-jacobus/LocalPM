@@ -1,0 +1,8 @@
+[ph3001] fields: operators and proxies ready  (8s)
+[ph3001] field 'HEFT (no FoG)'  (10s)
+[ph3001] field 'HEFT + mixture'  (10s)
+[ph3001] field 'HEFT + sigma(L3), beta 2'  (76s)
+[ph3001] field 'HEFT + sigma(E2), beta 1'  (144s)
+[ph3001] field 'HEFT + sigma(P8), vir 1'  (215s)
+[ph3001] field 'S3 ladder'  (217s)
+[ph3001] saved /pscratch/sd/c/cjacobus/hyppm_runs/abacus_fog_mass/ph3001_fields_oos.npz

@@ -1,0 +1,27 @@
+[alloc] WARNING: the JAX backend is already initialised; LH_ALLOC=bfc cannot take effect
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[snapshot] installed: a_end 0.6667 (z = 0.500), flat-sky LOS axis 1, Abacus c000 cosmology, FFT-free IC amplitude x 0.9687
+[pm] dynamics: CIC (order 2), 2LPT start a = 0.1, 12 BullFrog steps -- new run
+[pm] long range: lptbc -- from the environment / module default, now stamped
+[pm] tile: OPEN, 8-cell 2LPT ghost layer -- from the environment / module default, now stamped
+[pm] chunk force: convf -- from the environment / module default, now stamped (auto -> convf)
+[build] force convf: far field 22 Gaussians on 5 levels of the 60^3 window, short range multilevel on 208^3; transpose dot-product tests rel 7.4e-07 (field), 5.8e-07 (B_k)
+[build] chunk force convf; long-range source deposits order 2
+[build] prior domain (256, 256, 256) cells = [500. 500. 500.] Mpc/h; active 2x2x1 chunks of 128 (+32) at chunk offset (0,0,0); long-range source on 8 windows of 192^3; OPEN tile: 8-cell 2LPT ghost layer, mesh 208^3
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 99^3 coarse windows (95^3 interior; 19 cells = 148 Mpc/h beyond the 60^3 potential window), no global solve; WARNING: windows exceed the periodic box along [0, 1, 2] (they wrap)
+[build] device-resident mode: full (GPU 80 GiB); serial paint levels True, prefix recompute True
+[shard] 1 rank(s); box (256, 256, 256) = [500. 500. 500.] Mpc/h; rank 0 owns x [0, 256) + halo 105; 8 chunks per rank; spectrum k_y-slab 256
+[lc] R_obs 250 Mpc/h (f_obs 0.1250); gbar(r) at 0.1/0.5/0.9 R_obs: 1.231 1.231 1.231  (118s)
+[calib] truth sigma_8 0.8088 (expected 0.8339); lightcone matter in the observed region: sigma 1.954 skew +15.47 max 173
+[lc] mock noise: unit-noise std in the footprint 1.000 (1.000 white, 0.544 CIC-deposited; LH_NOISE_CIC=0)
+/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py:306: RuntimeWarning: invalid value encountered in divide
+  gbar_x = onp.where(mask, NBAR * DX ** 3 / onp.maximum(winv, 1e-30) ** 2, 0.0).astype(onp.float32)
+[data] REAL DATA from /pscratch/sd/c/cjacobus/snapshot_lrg_cluster_2x2x2_data.npy: 'truth' diagnostics below are against a PRIOR DRAW
+[lc] whitened response R_h(k) 1.11e-01 8.88e-01 3.20e-01 1.03e-01 3.53e-03 3.01e-06 | S/N 0.00 0.51 0.08 0.02 0.00 0.00  (125s)
+[tracer] 5 channels (0 mass hats over levels 4-13); c0 0.98 1.32 0.26 -0.16 -3.97; coefficients FIXED at c0
+[check] 1 rank(s): U0 1.37856555e+06; directional FD (h=0.01) -3.36712215e+04  adjoint -3.33760838e+04  rel 8.77e-03
+[check] 1 rank(s): U0 1.37856555e+06; directional FD (h=0.003) -3.33940863e+04  adjoint -3.33760838e+04  rel 5.39e-04
+[check-fog] f_s = 0.0000 (mode channels): FD (h=1.0e-02) -1.94517728e+04  adjoint -1.94517412e+04  rel 1.62e-06
+[check-fog] f_s = 0.0000 (mode channels): FD (h=3.0e-03) -1.94531040e+04  adjoint -1.94517412e+04  rel 7.01e-05
+[check-fog] sigma_1 = 1.0000 (mode channels): FD (h=1.0e-02) -2.03978515e-01  adjoint 0.00000000e+00  rel 1.00e+00
+[check-fog] sigma_1 = 1.0000 (mode channels): FD (h=3.0e-03) -3.43133622e+00  adjoint 0.00000000e+00  rel 1.00e+00

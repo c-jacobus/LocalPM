@@ -1,0 +1,12 @@
+=== 17:44:23 LH_PROF=1  (full log /global/u1/c/cjacobus/LocalPM/results/bench-local-default-60129725-LH_PROF_1.log)
+[build] force convf: far field 24 Gaussians on 6 levels of the 88^3 window, short range multilevel on 320^3; transpose dot-product tests rel 6.5e-07 (field), 7.4e-07 (B_k)
+[build] chunk force convf; long-range source deposits order 2
+[build] prior domain (1024, 1024, 512) cells = [2000. 2000. 1000.] Mpc/h; active 4x4x1 chunks of 256 (+24) at chunk offset (0,0,0); long-range source on 32 windows of 304^3; OPEN tile: 8-cell 2LPT ghost layer, mesh 320^3
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 115^3 coarse windows (111^3 interior; 13 cells = 102 Mpc/h beyond the 88^3 potential window), no global solve; WARNING: windows exceed the periodic box along [2] (they wrap)
+[build] device-resident mode: lite (GPU 75 GiB); serial paint levels True, prefix recompute True
+rep 0: forward 89.9 s, gradient 87.4 s
+rep 1: forward 39.1 s, gradient 20.8 s
+[checksum] g (536878227.2818587, 4078822356.8898716) m (536870910.78062916, 3400499966.601464) ge (-0.00882595163420774, 87863.46918218702)
+rep 2: forward 53.1 s, gradient 20.7 s
+[sections] f.plc_xfer 21.06 f.plc 16.06 b.lc_bwd 10.64 f.lc 8.34 ica.pass2_b 4.42 icw.dev 1.67 b.lp 1.54 ic.p2kern 1.45 f.lp 1.39 ica.coarse1_b 1.04 ica.coarse2_b 0.93 f.misc 0.79 b.ext 0.58 b.toH 0.44 f.solve 0.34 ic.coarse2 0.33 ic.coarse1 0.32 f.own_dL 0.28 ic.p2win 0.26 ica.pass1_b 0.15 ica.finish_b 0.12 b.unfold 0.08 b.ic_adjoint 0.08 ica.plc 0.08
+	Maximum resident set size (kbytes): 101659844

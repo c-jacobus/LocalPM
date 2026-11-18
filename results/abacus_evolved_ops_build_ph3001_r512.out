@@ -1,0 +1,5 @@
+[ph3001] sigma_8(delta_L) 0.8253, band-limited expected 0.8079 (ratio 1.022)  (23s)
+[ph3001] ICs ready, running the PM on gpu  (28s)
+[ph3001] PM done  (71s)
+[ph3001] evolved matter z=0.2: sigma 4.757 skew +43.62 max 1554 (cosmology floor 2.86)  (76s)
+[ph3001] saved /pscratch/sd/c/cjacobus/hyppm_runs/abacus_evolved_ops/ph3001_state_r512.npz  (91s)

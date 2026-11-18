@@ -1,0 +1,9 @@
+=== b2_n10 22:41:31 on nid004390
+exit 0 wall 77.005450228
+[ 0000066.4185 ]:     0.01     0.01     0.01        warmup : fastpm_do_warmup : solver.c  [ prof.c:88 ]
+[ 0000066.4185 ]: -------------------------------------------------------------------------- [ prof.c:160 ]
+[ 0000066.4186 ]:     0.00     0.00     0.00  aftertransit : fastpm_solver_evolve : solver.c  [ prof.c:88 ]
+[ 0000066.4186 ]:     0.01     0.07     0.03  beforetransit : fastpm_solver_evolve : solver.c  [ prof.c:88 ]
+  return onp.fft.irfftn(onp.fft.rfftn(delta) / W, s=delta.shape)
+{"code": "FastPM", "mesh": "2x (1024^3)", "nstep": 10, "a_start": 0.1, "lpt": "2LPT", "integrator": "FastPM KDK (force_mode fastpm)", "hardware": "1 Perlmutter CPU node (2x64-core Milan), 128 MPI ranks", "t_forward": 77.005450228, "t_forward_note": "srun wall: IC read + 2LPT + evolution + snapshot write to node-local tmpfs", "exit": 0, "t_grad": null, "analysis_s": 13.843867301940918, "evolved": {"sigma": 5.7994844010198054, "skew": 31.584417161329466, "max": 1246.9592937158327}, "tag": "fastpm_b2_n10", "gpu": "cpu"}
+=== done 22:43:18

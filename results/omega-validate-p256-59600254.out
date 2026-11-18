@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/omega_hmc_open.py", line 674, in <module>
+    {"validate": validate, "run": run}[sys.argv[1]]()
+  File "/global/u1/c/cjacobus/LocalPM/investigations/omega_hmc_open.py", line 417, in validate
+    PO = Posterior()
+         ^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/omega_hmc_open.py", line 284, in __init__
+    self.galaxy, self.U_, self.vg_, self.fields_, self.eff = make_model(self.p0)
+                                                             ^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/omega_hmc_open.py", line 230, in make_model
+    F = onp.load(FISHER_FILE)
+        ^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py", line 454, in load
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: ''

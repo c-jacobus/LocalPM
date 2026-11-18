@@ -1,0 +1,18 @@
+=== 15:57:25 MODE grad core 384
+[dj5] tile 512^3 finite True; rms displacement from the lattice 5.83 Mpc/h (z = 0 expect ~5-7)
+[dj5] tile 512^3 finite True; rms displacement from the lattice 5.83 Mpc/h (z = 0 expect ~5-7)
+[dj5] tile 512^3 finite True; rms displacement from the lattice 5.83 Mpc/h (z = 0 expect ~5-7)
+[dj5] tile 512^3 finite True; rms displacement from the lattice 5.83 Mpc/h (z = 0 expect ~5-7)
+[dj5] tile 512^3 finite True; rms displacement from the lattice 5.83 Mpc/h (z = 0 expect ~5-7)
+[dj5] tile 512^3 finite True; rms displacement from the lattice 5.83 Mpc/h (z = 0 expect ~5-7)
+[dj5] tile 512^3 finite True; rms displacement from the lattice 5.83 Mpc/h (z = 0 expect ~5-7)
+[dj5] tile 512^3 finite True; rms displacement from the lattice 5.83 Mpc/h (z = 0 expect ~5-7)
+[dj5 w7] done: 42 tiles in 596 s
+[dj5 w6] done: 43 tiles in 607 s
+[dj5 w4] done: 43 tiles in 607 s
+[dj5 w5] done: 43 tiles in 607 s
+[dj5 w2] done: 43 tiles in 613 s
+[dj5 w0] done: 43 tiles in 614 s
+[dj5 w3] done: 43 tiles in 614 s
+[dj5 w1] done: 43 tiles in 614 s
+=== 16:07:47 exit

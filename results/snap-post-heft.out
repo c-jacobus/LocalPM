@@ -1,0 +1,43 @@
+[snapshot] installed: a_end 0.6667 (z = 0.500), flat-sky LOS axis 1, Abacus c000 cosmology, FFT-free IC amplitude x 0.9687
+[build] prior domain (384, 384, 384) cells = [750. 750. 750.] Mpc/h; active 3x3x1 chunks of 128 (+32) at chunk offset (0,0,0); long-range source on 27 windows of 192^3
+[build] device-resident mode: full (GPU 80 GiB); serial paint levels True, prefix recompute True
+[fields] iteration 64: matter mean 1.000, sigma(delta) 1.61 -> /pscratch/sd/c/cjacobus/hyppm_runs/snapshot_post_snap_lrg_heft
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/colorspacious/ciecam02.py:333: RuntimeWarning: invalid value encountered in divide
+  t = (C
+findfont: Font family ['cmtt10'] not found. Falling back to DejaVu Sans.
+findfont: Font family ['cmb10'] not found. Falling back to DejaVu Sans.
+findfont: Font family ['cmss10'] not found. Falling back to DejaVu Sans.
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/colorspacious/ciecam02.py:333: RuntimeWarning: invalid value encountered in divide
+  t = (C
+wrote /global/u1/c/cjacobus/LocalPM/results/snapshot_halo_r2_wiener_map_mean_snap_lrg_heft_2x2_rho.png (+ .pdf)
+wrote /global/u1/c/cjacobus/LocalPM/results/snapshot_halo_r2_truthfwd_wiener_mean_snap_lrg_heft_2x2_rho.png (+ .pdf)
+wrote /global/u1/c/cjacobus/LocalPM/results/snapshot_halo_r2_wiener_map_mean_snap_lrg_heft_2x2.png (+ .pdf)
+wrote /global/u1/c/cjacobus/LocalPM/results/snapshot_halo_r2_truthfwd_wiener_mean_snap_lrg_heft_2x2.png (+ .pdf)
+[rk2] Wiener (ATLAS, as solved)                  r 0.982 0.970 0.961 0.943 0.912 0.856 0.804 0.748 0.652 0.541 0.427 0.326
+[rk2] posterior mean of 1 MAP realisations       r 0.936 0.944 0.942 0.921 0.885 0.820 0.746 0.661 0.524 0.369 0.233 0.135
+[rk2] forward(true IC), production model         r 0.998 0.999 0.998 0.998 0.995 0.989 0.982 0.973 0.951 0.911 0.843 0.753
+[rk2] MAP realisation 0 (main run)               r 0.936 0.944 0.942 0.921 0.885 0.820 0.746 0.661 0.524 0.369 0.233 0.135
+[rk2] SLAB REGION (round-1 footing) Wiener                 r 0.988 0.968 0.959 0.946 0.907 0.851 0.796 0.733 0.635 0.524 0.404 0.311
+[rk2] SLAB REGION (round-1 footing) posterior mean         r 0.952 0.932 0.945 0.930 0.883 0.824 0.749 0.659 0.524 0.367 0.228 0.130
+[rk2] SLAB REGION (round-1 footing) MAP realisation 0      r 0.952 0.932 0.945 0.930 0.883 0.824 0.749 0.659 0.524 0.367 0.228 0.130
+[rk2] SLAB REGION (round-1 footing) forward(true IC)       r 0.998 0.999 0.999 0.998 0.995 0.990 0.983 0.974 0.954 0.915 0.850 0.767
+findfont: Font family ['cmtt10'] not found. Falling back to DejaVu Sans.
+findfont: Font family ['cmb10'] not found. Falling back to DejaVu Sans.
+findfont: Font family ['cmss10'] not found. Falling back to DejaVu Sans.
+findfont: Font family ['DejaVu Sans Mono'] not found. Falling back to DejaVu Sans.
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/colorspacious/ciecam02.py:333: RuntimeWarning: invalid value encountered in divide
+  t = (C
+findfont: Font family ['cmtt10'] not found. Falling back to DejaVu Sans.
+findfont: Font family ['cmb10'] not found. Falling back to DejaVu Sans.
+findfont: Font family ['cmss10'] not found. Falling back to DejaVu Sans.
+wrote /global/u1/c/cjacobus/LocalPM/results/snapshot_halo_compare_snap_lrg_r3fz_vs_snap_lrg_heft_2x2_rho.png (+ .pdf)
+wrote /global/u1/c/cjacobus/LocalPM/results/snapshot_halo_compare_snap_lrg_r3fz_vs_snap_lrg_heft_2x2.png (+ .pdf)
+[cmp] Wiener (ATLAS, as solved)                r 0.982 0.970 0.961 0.943 0.912 0.856 0.804 0.748 0.652 0.541 0.427 0.326 | T 0.93 0.92 0.90 0.87 0.80 0.72 0.63 0.55 0.42 0.29 0.18 0.10
+[cmp] MAP realisation, collapse tracer         r 0.908 0.935 0.925 0.905 0.855 0.774 0.689 0.603 0.466 0.319 0.192 0.105 | T 0.85 1.01 1.06 0.99 0.90 0.76 0.62 0.51 0.35 0.20 0.10 0.04
+[cmp] MAP realisation, local HEFT              r 0.936 0.944 0.942 0.921 0.885 0.820 0.746 0.661 0.524 0.369 0.233 0.135 | T 0.86 1.08 1.13 1.09 1.03 0.91 0.77 0.64 0.45 0.28 0.14 0.06
+[cmp] forward(true IC), production model       r 0.998 0.999 0.998 0.998 0.995 0.989 0.982 0.973 0.951 0.911 0.843 0.753 | T 1.02 1.00 1.00 1.00 0.97 0.94 0.90 0.86 0.77 0.65 0.49 0.33
+[cmp] r between the two MAP realisations 0.975 0.988 0.985 0.980 0.971 0.956 0.940 0.920 0.881 0.828 0.774 0.712
+findfont: Font family ['cmtt10'] not found. Falling back to DejaVu Sans.
+findfont: Font family ['cmb10'] not found. Falling back to DejaVu Sans.
+findfont: Font family ['cmss10'] not found. Falling back to DejaVu Sans.
+findfont: Font family ['DejaVu Sans Mono'] not found. Falling back to DejaVu Sans.

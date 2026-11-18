@@ -1,0 +1,121 @@
+[run] START shear: Om 0.2708 from /pscratch/sd/c/cjacobus/hyppm_runs/omega_hmc_per128s3x/chain0/shear_state.npz; m_theta 1.207e+04 (sigma 0.0091)  (60s)
+[run] sampling in SHEARED coordinates (s', Om): C rms 6.023e-02, theta_ref 0.2708
+[run] it    0 Om 0.2708 U 1117615.74 dH -0.098 acc 1.00 Y eps 0.0030 L 19 (339s)
+[run] it    1 Om 0.2708 U 1090466.72 dH -85.589 acc 1.00 Y eps 0.0518 L 23 (473s)
+[run] it    2 Om 0.2708 U 1082137.88 dH -31.055 acc 1.00 Y eps 0.1000 L 17 (564s)
+[run] it    3 Om 0.2708 U 1076059.66 dH -20.053 acc 1.00 Y eps 0.1000 L 16 (650s)
+[run] it    4 Om 0.2708 U 1073008.67 dH -9.085 acc 1.00 Y eps 0.1000 L 22 (767s)
+[run] it    5 Om 0.2708 U 1072927.25 dH -1.523 acc 1.00 Y eps 0.1000 L 16 (853s)
+[run] it    6 Om 0.2708 U 1070869.10 dH -5.859 acc 1.00 Y eps 0.1000 L 16 (938s)
+[run] it    7 Om 0.2708 U 1068837.78 dH -4.110 acc 1.00 Y eps 0.1000 L 19 (1040s)
+[run] it    8 Om 0.2708 U 1068837.78 dH +2.593 acc 0.07 n eps 0.1000 L 22 (1157s)
+[run] it    9 Om 0.2708 U 1068837.78 dH +1.988 acc 0.14 n eps 0.1000 L 22 (1274s)
+[run] it   10 Om 0.2708 U 1068515.83 dH -1.160 acc 1.00 Y eps 0.1000 L 16 (1360s)
+[run] it   11 Om 0.2708 U 1068705.66 dH +2.098 acc 0.12 Y eps 0.1000 L 22 (1477s)
+[run] it   12 Om 0.2708 U 1068705.66 dH +4.716 acc 0.01 n eps 0.1000 L 17 (1568s)
+[run] it   13 Om 0.2708 U 1067855.38 dH -1.249 acc 1.00 Y eps 0.0644 L 16 (1654s)
+[run] it   14 Om 0.2708 U 1067855.38 dH +2.872 acc 0.06 n eps 0.1000 L 20 (1761s)
+[run] it   15 Om 0.2708 U 1067857.57 dH -0.025 acc 1.00 Y eps 0.0220 L 16 (1846s)
+[run] it   16 Om 0.2708 U 1068748.32 dH +0.890 acc 0.41 Y eps 0.0555 L 22 (1964s)
+[run] it   17 Om 0.2708 U 1067505.66 dH -0.187 acc 1.00 Y eps 0.0228 L 18 (2060s)
+[run] it   18 Om 0.2708 U 1067163.23 dH -0.284 acc 1.00 Y eps 0.0568 L 19 (2162s)
+[run] it   19 Om 0.2708 U 1067163.23 dH +3.293 acc 0.04 n eps 0.1000 L 19 (2263s)
+[run] it   20 Om 0.2708 U 1067231.26 dH +0.038 acc 0.96 Y eps 0.0190 L 21 (2375s)
+[run] it   21 Om 0.2708 U 1066700.40 dH -0.205 acc 1.00 Y eps 0.0415 L 17 (2466s)
+[run] it   22 Om 0.2708 U 1066700.40 dH +2.256 acc 0.10 n eps 0.0998 L 18 (2563s)
+[run] it   23 Om 0.2708 U 1065945.63 dH -0.032 acc 1.00 Y eps 0.0175 L 16 (2648s)
+[run] it   24 Om 0.2708 U 1066357.75 dH +0.153 acc 0.86 Y eps 0.0418 L 19 (2750s)
+[run] it   25 Om 0.2708 U 1066357.75 dH +0.636 acc 0.53 n eps 0.0655 L 22 (2867s)
+[run] it   26 Om 0.2708 U 1066926.51 dH +0.180 acc 0.83 Y eps 0.0401 L 21 (2980s)
+[run] it   27 Om 0.2708 U 1066926.51 dH +1.520 acc 0.22 n eps 0.0585 L 17 (3071s)
+[run] it   28 Om 0.2708 U 1066855.85 dH -0.006 acc 1.00 Y eps 0.0152 L 17 (3161s)
+[run] it   29 Om 0.2708 U 1067141.28 dH +0.131 acc 0.88 Y eps 0.0350 L 21 (3274s)
+[run] it   30 Om 0.2708 U 1066875.83 dH +0.051 acc 0.95 Y eps 0.0569 L 19 (3375s)
+[run] it   31 Om 0.2708 U 1066875.83 dH +5.491 acc 0.00 n eps 0.1000 L 17 (3467s)
+[run] it   32 Om 0.2708 U 1066836.50 dH +0.026 acc 0.97 Y eps 0.0169 L 20 (3574s)
+[run] it   33 Om 0.2708 U 1067318.48 dH +0.152 acc 0.86 Y eps 0.0354 L 20 (3680s)
+[run] it   34 Om 0.2708 U 1068010.11 dH +0.635 acc 0.53 Y eps 0.0539 L 17 (3771s)
+[run] it   35 Om 0.2708 U 1066763.98 dH -0.394 acc 1.00 Y eps 0.0343 L 17 (3862s)
+[run] it   36 Om 0.2708 U 1066763.98 dH +2.364 acc 0.09 n eps 0.0749 L 19 (3963s)
+[run] it   37 Om 0.2708 U 1066524.75 dH +0.009 acc 0.99 Y eps 0.0155 L 19 (4065s)
+[run] it   38 Om 0.2708 U 1066008.25 dH -0.168 acc 1.00 Y eps 0.0329 L 23 (4187s)
+[run] it   39 Om 0.2708 U 1066008.25 dH +3.173 acc 0.04 n eps 0.0707 L 18 (4284s)
+[run] it   40 Om 0.2708 U 1065946.32 dH +0.018 acc 0.98 Y eps 0.0133 L 18 (4380s)
+[run] it   41 Om 0.2708 U 1065572.29 dH -0.161 acc 1.00 Y eps 0.0271 L 18 (4476s)
+[run] it   42 Om 0.2708 U 1067164.77 dH +1.608 acc 0.20 Y eps 0.0574 L 16 (4561s)
+[run] it   43 Om 0.2708 U 1067363.78 dH -0.000 acc 1.00 Y eps 0.0166 L 19 (4663s)
+[run] it   44 Om 0.2708 U 1065997.81 dH -0.305 acc 1.00 Y eps 0.0348 L 22 (4780s)
+[run] it   45 Om 0.2708 U 1066644.47 dH +0.488 acc 0.61 Y eps 0.0722 L 23 (4903s)
+[run] phases CONVERGED at trajectory 46 (mean U 1066637.9 vs 1066848.5, sd 635.1): release at 47, samples from 87
+[run] it   46 Om 0.2708 U 1066644.47 dH +1.165 acc 0.31 n eps 0.0583 L 23 (5025s)
+[cg C0] iteration 10: relative residual 5.947e-02
+[cg C0] iteration 20: relative residual 2.076e-02
+[cg C0] iteration 30: relative residual 1.058e-02
+[cg C0] iteration 40: relative residual 6.220e-03
+[cg C0] iteration 50: relative residual 4.251e-03
+[cg C0] iteration 60: relative residual 2.185e-03
+[cg C0] iteration 70: relative residual 1.371e-03
+[cg C0] iteration 80: relative residual 7.967e-04
+[cg C0] iteration 90: relative residual 4.891e-04
+[cg C0] iteration 100: relative residual 2.292e-04
+[cg] GN theta-theta H_tt 6.2558e+05; Schur complement 1.1496e+04 (the local profile curvature; a small difference of large numbers -- CG residual 2.3e-04)
+[run] FINAL shear at release: C rms 5.847e-02, Schur 1.150e+04, CG residual 2.3e-04; m_theta 1.150e+04; C FROZEN
+[run] relaxation over at trajectory 47: Omega_m released, dual averaging restarted
+[run] it   47 Om 0.3436 U 1066092.27 dH -0.400 acc 1.00 Y eps 0.0228 L 19 (5939s)
+[run] it   48 Om 0.5987 U 1067716.47 dH -0.960 acc 1.00 Y eps 0.1000 L 17 (6131s)
+[run] it   49 Om 0.4531 U 1067390.49 dH +0.710 acc 0.49 Y eps 0.1000 L 23 (6382s)
+[run] stopping before the allocation ends
+E1024 10:21:30.872460 1889044 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[4096000]{0} reduce(%constant.1492, %constant.1608), dimensions={1}, to_apply=%region_9.22, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=26}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1024 10:21:31.557330 1886854 slow_operation_alarm.cc:140] The operation took 1.684937662s
+Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[4096000]{0} reduce(%constant.1492, %constant.1608), dimensions={1}, to_apply=%region_9.22, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=26}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[run] resumed at trajectory 50: Om 0.4531 eps 0.1000
+[run] sampling in SHEARED coordinates (s', Om): C rms 5.847e-02, theta_ref 0.2708
+[run] it   50 Om 0.4572 U 1067095.86 dH -0.686 acc 1.00 Y eps 0.1000 L 20 (364s)
+[run] it   51 Om 0.4241 U 1067026.10 dH -0.093 acc 1.00 Y eps 0.1000 L 16 (507s)
+[run] it   52 Om 0.4334 U 1066401.24 dH -0.930 acc 1.00 Y eps 0.1000 L 19 (621s)
+[run] it   53 Om 0.4334 U 1066401.24 dH +1.198 acc 0.30 n eps 0.1000 L 21 (786s)
+[run] it   54 Om 0.4237 U 1066035.66 dH -0.375 acc 1.00 Y eps 0.1000 L 17 (909s)
+[run] it   55 Om 0.4237 U 1066035.66 dH +5.170 acc 0.01 n eps 0.1000 L 19 (1069s)
+[run] it   56 Om 0.4160 U 1067060.09 dH +2.874 acc 0.06 Y eps 0.1000 L 17 (1184s)
+[run] it   57 Om 0.4160 U 1067060.09 dH +0.800 acc 0.45 n eps 0.1000 L 23 (1351s)
+[run] it   58 Om 0.4103 U 1063809.17 dH -3.146 acc 1.00 Y eps 0.0655 L 16 (1461s)
+[run] it   59 Om 0.4103 U 1063809.17 dH +8.426 acc 0.00 n eps 0.1000 L 20 (1618s)
+[run] it   60 Om 0.4153 U 1064461.54 dH +0.020 acc 0.98 Y eps 0.0189 L 23 (1756s)
+[run] it   61 Om 0.4153 U 1064461.54 dH +0.154 acc 0.86 n eps 0.0458 L 16 (1842s)
+[run] it   62 Om 0.4153 U 1064461.54 dH +1.499 acc 0.22 n eps 0.0753 L 22 (2008s)
+[run] it   63 Om 0.4183 U 1064021.17 dH -0.035 acc 1.00 Y eps 0.0175 L 20 (2126s)
+[run] it   64 Om 0.4091 U 1066758.63 dH +1.326 acc 0.27 Y eps 0.0446 L 20 (2246s)
+[run] it   65 Om 0.4089 U 1066821.23 dH -0.011 acc 1.00 Y eps 0.0121 L 16 (2332s)
+[run] it   66 Om 0.4065 U 1066818.25 dH +0.176 acc 0.84 Y eps 0.0305 L 16 (2422s)
+[run] it   67 Om 0.4146 U 1066649.58 dH -0.014 acc 1.00 Y eps 0.0469 L 22 (2546s)
+[run] it   68 Om 0.3882 U 1065382.97 dH -3.962 acc 1.00 Y eps 0.1000 L 16 (2677s)
+[run] it   69 Om 0.3882 U 1065382.97 dH +1.553 acc 0.21 n eps 0.1000 L 22 (2822s)
+[run] it   70 Om 0.3882 U 1065382.97 dH +1.383 acc 0.25 n eps 0.0675 L 18 (2950s)
+[run] it   71 Om 0.3896 U 1065107.62 dH -0.009 acc 1.00 Y eps 0.0187 L 20 (3087s)
+[run] it   72 Om 0.3894 U 1065120.84 dH +0.046 acc 0.95 Y eps 0.0450 L 18 (3185s)
+[run] it   73 Om 0.3894 U 1065120.84 dH +1.143 acc 0.32 n eps 0.0939 L 21 (3338s)
+[run] it   74 Om 0.3885 U 1064376.30 dH -0.115 acc 1.00 Y eps 0.0324 L 21 (3461s)
+[run] it   75 Om 0.3703 U 1064949.70 dH +1.366 acc 0.26 Y eps 0.0760 L 19 (3600s)
+[run] it   76 Om 0.3733 U 1065791.05 dH +0.055 acc 0.95 Y eps 0.0225 L 21 (3773s)
+[run] it   77 Om 0.3717 U 1066653.76 dH +0.113 acc 0.89 Y eps 0.0450 L 17 (3947s)
+[run] it   78 Om 0.3717 U 1066653.76 dH +1.861 acc 0.16 n eps 0.0772 L 20 (4197s)
+[run] it   79 Om 0.3729 U 1066346.72 dH -0.008 acc 1.00 Y eps 0.0180 L 21 (4412s)
+[run] it   80 Om 0.3739 U 1066439.43 dH +0.064 acc 0.94 Y eps 0.0409 L 21 (4626s)
+[run] it   81 Om 0.3667 U 1065570.04 dH -1.642 acc 1.00 Y eps 0.0778 L 21 (4876s)
+[run] it   82 Om 0.3667 U 1065570.04 dH +3.421 acc 0.03 n eps 0.1000 L 23 (5061s)
+[run] it   83 Om 0.3696 U 1065736.85 dH +0.069 acc 0.93 Y eps 0.0304 L 16 (5161s)
+[run] it   84 Om 0.3759 U 1065559.78 dH -0.598 acc 1.00 Y eps 0.0565 L 22 (5345s)
+[run] it   85 Om 0.3759 U 1065559.78 dH +4.677 acc 0.01 n eps 0.1000 L 18 (5704s)
+[run] it   86 Om 0.3677 U 1065891.58 dH +0.107 acc 0.90 Y eps 0.0213 L 23 (6012s)

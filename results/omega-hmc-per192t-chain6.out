@@ -1,0 +1,571 @@
+E1020 08:21:12.731458  570385 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.1214, %constant.1242), dimensions={1}, to_apply=%region_10.26, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=27}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1020 08:21:15.871476  569999 slow_operation_alarm.cc:140] The operation took 4.140118489s
+Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.1214, %constant.1242), dimensions={1}, to_apply=%region_10.26, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=27}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[run] START shear: Om 0.2975 from /pscratch/sd/c/cjacobus/hyppm_runs/omega_hmc_per192t/chain6/shear_state.npz; m_theta 5.819e+04 (sigma 0.0041)  (51s)
+E1020 08:21:54.613369  570385 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 2s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.1129, %constant.1157), dimensions={1}, to_apply=%region_10.26, metadata={op_name="jit(fields)/reduce_or" stack_frame_id=23}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1020 08:21:56.773917  569999 slow_operation_alarm.cc:140] The operation took 4.160628396s
+Constant folding an instruction is taking > 2s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.1129, %constant.1157), dimensions={1}, to_apply=%region_10.26, metadata={op_name="jit(fields)/reduce_or" stack_frame_id=23}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[run] sampling in SHEARED coordinates (s', Om): C rms 6.607e-02, theta_ref 0.2975
+E1020 08:22:44.666299  570385 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 4s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.3751, %constant.3782), dimensions={1}, to_apply=%region_11.27, metadata={op_name="jit(U)/jvp()/reduce_or" stack_frame_id=196}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1020 08:22:44.693247  569999 slow_operation_alarm.cc:140] The operation took 4.027042811s
+Constant folding an instruction is taking > 4s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.3751, %constant.3782), dimensions={1}, to_apply=%region_11.27, metadata={op_name="jit(U)/jvp()/reduce_or" stack_frame_id=196}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[run] it    0 Om 0.2975 U 3840313.75 dH -2.065 acc 1.00 Y eps 0.0030 L 17 (577s)
+[run] it    1 Om 0.2975 U 3840313.75 dH +2899.019 acc 0.00 n eps 0.0518 L 19 (1028s)
+[run] it    2 Om 0.2975 U 3792873.39 dH -32.832 acc 1.00 Y eps 0.0117 L 19 (1442s)
+[run] it    3 Om 0.2975 U 3746820.89 dH -46.378 acc 1.00 Y eps 0.0230 L 16 (1781s)
+[run] it    4 Om 0.2975 U 3673443.04 dH -100.161 acc 1.00 Y eps 0.0531 L 23 (2275s)
+[run] it    5 Om 0.2975 U 3673443.04 dH +260680.828 acc 0.00 n eps 0.1000 L 20 (2698s)
+[run] it    6 Om 0.2975 U 3668744.22 dH -3.592 acc 1.00 Y eps 0.0163 L 16 (3036s)
+[run] it    7 Om 0.2975 U 3650505.16 dH -6.565 acc 1.00 Y eps 0.0410 L 23 (3529s)
+[run] it    8 Om 0.2975 U 3650505.16 dH +242678.665 acc 0.00 n eps 0.1000 L 19 (3932s)
+[run] it    9 Om 0.2975 U 3650221.03 dH -0.288 acc 1.00 Y eps 0.0116 L 16 (4271s)
+[run] it   10 Om 0.2975 U 3642825.78 dH -4.906 acc 1.00 Y eps 0.0300 L 20 (4696s)
+[run] it   11 Om 0.2975 U 3642825.78 dH +646088.132 acc 0.00 n eps 0.0774 L 20 (5131s)
+[run] it   12 Om 0.2975 U 3642769.96 dH -0.074 acc 1.00 Y eps 0.0085 L 23 (5633s)
+[run] it   13 Om 0.2975 U 3640028.34 dH -0.019 acc 1.00 Y eps 0.0219 L 20 (6058s)
+[run] it   14 Om 0.2975 U 3640028.34 dH +2087.843 acc 0.00 n eps 0.0560 L 18 (6439s)
+[run] it   15 Om 0.2975 U 3640077.98 dH +0.007 acc 0.99 Y eps 0.0064 L 22 (6904s)
+[run] it   16 Om 0.2975 U 3637851.59 dH -0.033 acc 1.00 Y eps 0.0159 L 23 (7395s)
+[run] it   17 Om 0.2975 U 3637851.59 dH +0.785 acc 0.46 n eps 0.0398 L 21 (7841s)
+[run] it   18 Om 0.2975 U 3636449.39 dH +0.158 acc 0.85 Y eps 0.0190 L 20 (8268s)
+[run] it   19 Om 0.2975 U 3632947.28 dH -0.868 acc 1.00 Y eps 0.0302 L 20 (8694s)
+[run] it   20 Om 0.2975 U 3632947.28 dH +42885.809 acc 0.00 n eps 0.0739 L 20 (9123s)
+[run] it   21 Om 0.2975 U 3631394.11 dH -0.101 acc 1.00 Y eps 0.0093 L 20 (9549s)
+[run] it   22 Om 0.2975 U 3630887.88 dH +0.173 acc 0.84 Y eps 0.0225 L 16 (9887s)
+[run] it   23 Om 0.2975 U 3627030.42 dH -0.390 acc 1.00 Y eps 0.0341 L 19 (10288s)
+[run] it   24 Om 0.2975 U 3627030.42 dH +92522.023 acc 0.00 n eps 0.0808 L 17 (10648s)
+[run] it   25 Om 0.2975 U 3626552.35 dH -0.047 acc 1.00 Y eps 0.0108 L 16 (10985s)
+[run] it   26 Om 0.2975 U 3623504.55 dH -0.134 acc 1.00 Y eps 0.0256 L 19 (11396s)
+[run] it   27 Om 0.2975 U 3623504.55 dH +2969.537 acc 0.00 n eps 0.0595 L 18 (11776s)
+[run] stopping before the allocation ends
+E1020 17:02:41.072399 1387725 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.870, %constant.895), dimensions={1}, to_apply=%region_9.22, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=27}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1020 17:02:44.767671 1387153 slow_operation_alarm.cc:140] The operation took 4.695380261s
+Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.870, %constant.895), dimensions={1}, to_apply=%region_9.22, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=27}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[run] resumed at trajectory 28: Om 0.2975 eps 0.0084
+[run] sampling in SHEARED coordinates (s', Om): C rms 6.607e-02, theta_ref 0.2975
+E1020 17:03:26.160856 1387725 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 2s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.2529, %constant.2557), dimensions={1}, to_apply=%region_10.23, metadata={op_name="jit(U)/jvp()/reduce_or" stack_frame_id=206}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1020 17:03:28.929828 1387153 slow_operation_alarm.cc:140] The operation took 4.769052047s
+Constant folding an instruction is taking > 2s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.2529, %constant.2557), dimensions={1}, to_apply=%region_10.23, metadata={op_name="jit(U)/jvp()/reduce_or" stack_frame_id=206}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1020 17:04:11.062564 1387725 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 4s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.928, %constant.954), dimensions={1}, to_apply=%region_10.23, metadata={op_name="jit(U)/reduce_or" stack_frame_id=229}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1020 17:04:11.741096 1387153 slow_operation_alarm.cc:140] The operation took 4.678617603s
+Constant folding an instruction is taking > 4s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.928, %constant.954), dimensions={1}, to_apply=%region_10.23, metadata={op_name="jit(U)/reduce_or" stack_frame_id=229}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[run] it   28 Om 0.2975 U 3623483.30 dH -0.067 acc 1.00 Y eps 0.0084 L 23 (418s)
+[run] it   29 Om 0.2975 U 3620756.31 dH -0.323 acc 1.00 Y eps 0.0195 L 21 (674s)
+[run] it   30 Om 0.2975 U 3620756.31 dH +4833.606 acc 0.00 n eps 0.0445 L 22 (943s)
+[run] it   31 Om 0.2975 U 3620573.05 dH +0.016 acc 0.98 Y eps 0.0066 L 20 (1187s)
+[run] it   32 Om 0.2975 U 3621329.25 dH -0.016 acc 1.00 Y eps 0.0144 L 17 (1394s)
+[run] it   33 Om 0.2975 U 3620187.26 dH -0.361 acc 1.00 Y eps 0.0323 L 21 (1651s)
+[run] it   34 Om 0.2975 U 3620187.26 dH +32222.778 acc 0.00 n eps 0.0715 L 22 (1919s)
+[run] it   35 Om 0.2975 U 3620315.41 dH +0.003 acc 1.00 Y eps 0.0113 L 23 (2200s)
+[run] it   36 Om 0.2975 U 3620425.69 dH +0.068 acc 0.93 Y eps 0.0246 L 19 (2431s)
+[run] it   37 Om 0.2975 U 3620425.69 dH +193.951 acc 0.00 n eps 0.0453 L 20 (2675s)
+[run] it   38 Om 0.2975 U 3620427.52 dH -0.014 acc 1.00 Y eps 0.0075 L 19 (2907s)
+[run] it   39 Om 0.2975 U 3620427.52 dH +0.277 acc 0.76 n eps 0.0162 L 22 (3176s)
+[run] it   40 Om 0.2975 U 3618891.09 dH +0.278 acc 0.76 Y eps 0.0189 L 23 (3456s)
+[run] it   41 Om 0.2975 U 3619914.81 dH -0.210 acc 1.00 Y eps 0.0219 L 22 (3725s)
+[run] it   42 Om 0.2975 U 3619914.81 dH +834.429 acc 0.00 n eps 0.0463 L 18 (3944s)
+[run] it   43 Om 0.2975 U 3619949.56 dH +0.008 acc 0.99 Y eps 0.0082 L 20 (4188s)
+[run] it   44 Om 0.2975 U 3619398.96 dH +0.179 acc 0.84 Y eps 0.0169 L 21 (4444s)
+[run] it   45 Om 0.2975 U 3619398.96 dH +3.345 acc 0.04 n eps 0.0236 L 23 (4725s)
+[run] it   46 Om 0.2975 U 3619634.07 dH -0.003 acc 1.00 Y eps 0.0047 L 21 (4981s)
+[run] it   47 Om 0.2975 U 3619490.86 dH -0.049 acc 1.00 Y eps 0.0099 L 18 (5200s)
+[run] it   48 Om 0.2975 U 3619490.86 dH +0.558 acc 0.57 n eps 0.0203 L 20 (5444s)
+[run] it   49 Om 0.2975 U 3619770.37 dH -0.030 acc 1.00 Y eps 0.0151 L 16 (5640s)
+[run] it   50 Om 0.2975 U 3619770.37 dH +1.382 acc 0.25 n eps 0.0307 L 20 (5883s)
+[run] it   51 Om 0.2975 U 3619855.90 dH +0.082 acc 0.92 Y eps 0.0107 L 18 (6103s)
+[run] it   52 Om 0.2975 U 3618985.81 dH -0.344 acc 1.00 Y eps 0.0180 L 22 (6372s)
+[run] it   53 Om 0.2975 U 3618985.81 dH +43.644 acc 0.00 n eps 0.0362 L 17 (6579s)
+[run] it   54 Om 0.2975 U 3619451.54 dH -0.010 acc 1.00 Y eps 0.0072 L 21 (6835s)
+[run] it   55 Om 0.2975 U 3619380.49 dH -0.094 acc 1.00 Y eps 0.0145 L 23 (7116s)
+[run] it   56 Om 0.2975 U 3619380.49 dH +1.458 acc 0.23 n eps 0.0288 L 18 (7335s)
+[run] it   57 Om 0.2975 U 3619887.48 dH +0.042 acc 0.96 Y eps 0.0100 L 20 (7579s)
+[run] it   58 Om 0.2975 U 3620040.99 dH +0.314 acc 0.73 Y eps 0.0181 L 16 (7774s)
+[run] it   59 Om 0.2975 U 3618020.15 dH -0.324 acc 1.00 Y eps 0.0194 L 22 (8043s)
+[run] it   60 Om 0.2975 U 3618020.15 dH +157.721 acc 0.00 n eps 0.0377 L 23 (8323s)
+[run] it   61 Om 0.2975 U 3617928.02 dH +0.002 acc 1.00 Y eps 0.0081 L 19 (8555s)
+[run] it   62 Om 0.2975 U 3617928.02 dH +0.064 acc 0.94 n eps 0.0156 L 19 (8786s)
+[run] it   63 Om 0.2975 U 3616108.69 dH -0.123 acc 1.00 Y eps 0.0263 L 22 (9055s)
+[run] it   64 Om 0.2975 U 3616108.69 dH +598.807 acc 0.00 n eps 0.0504 L 20 (9299s)
+[run] it   65 Om 0.2975 U 3616650.18 dH +0.148 acc 0.86 Y eps 0.0112 L 23 (9579s)
+[run] it   66 Om 0.2975 U 3615921.72 dH -0.128 acc 1.00 Y eps 0.0159 L 16 (9774s)
+[run] it   67 Om 0.2975 U 3615921.72 dH +11.018 acc 0.00 n eps 0.0301 L 22 (10043s)
+[run] it   68 Om 0.2975 U 3615611.19 dH -0.039 acc 1.00 Y eps 0.0069 L 21 (10299s)
+[run] it   69 Om 0.2975 U 3615611.19 dH +0.417 acc 0.66 n eps 0.0130 L 18 (10519s)
+[run] it   70 Om 0.2975 U 3615276.85 dH -0.143 acc 1.00 Y eps 0.0120 L 23 (10799s)
+[run] it   71 Om 0.2975 U 3612961.48 dH -0.172 acc 1.00 Y eps 0.0225 L 22 (11068s)
+[run] it   72 Om 0.2975 U 3612961.48 dH +475.345 acc 0.00 n eps 0.0419 L 22 (11336s)
+[run] it   73 Om 0.2975 U 3613324.83 dH +0.151 acc 0.86 Y eps 0.0099 L 23 (11617s)
+[run] it   74 Om 0.2975 U 3613272.60 dH -0.184 acc 1.00 Y eps 0.0138 L 20 (11861s)
+[run] it   75 Om 0.2975 U 3613272.60 dH +61.709 acc 0.00 n eps 0.0256 L 22 (12129s)
+[run] it   76 Om 0.2975 U 3613877.74 dH +0.008 acc 0.99 Y eps 0.0062 L 23 (12409s)
+[run] it   77 Om 0.2975 U 3613709.98 dH -0.094 acc 1.00 Y eps 0.0112 L 22 (12678s)
+[run] it   78 Om 0.2975 U 3611763.53 dH -0.241 acc 1.00 Y eps 0.0206 L 21 (12934s)
+[run] it   79 Om 0.2975 U 3611763.53 dH +155.519 acc 0.00 n eps 0.0376 L 18 (13153s)
+[run] it   80 Om 0.2975 U 3611710.64 dH +0.142 acc 0.87 Y eps 0.0093 L 21 (13410s)
+[run] it   81 Om 0.2975 U 3611815.08 dH -0.054 acc 1.00 Y eps 0.0131 L 17 (13617s)
+[run] it   82 Om 0.2975 U 3611815.08 dH +77.619 acc 0.00 n eps 0.0237 L 20 (13861s)
+[run] stopping before the allocation ends
+E1020 22:04:46.883793  632957 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.870, %constant.895), dimensions={1}, to_apply=%region_9.22, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=27}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1020 22:04:50.690705  632386 slow_operation_alarm.cc:140] The operation took 4.807024055s
+Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.870, %constant.895), dimensions={1}, to_apply=%region_9.22, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=27}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[run] resumed at trajectory 83: Om 0.2975 eps 0.0060
+[run] sampling in SHEARED coordinates (s', Om): C rms 6.607e-02, theta_ref 0.2975
+E1020 22:05:33.449289  632957 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 2s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.2529, %constant.2557), dimensions={1}, to_apply=%region_10.23, metadata={op_name="jit(U)/jvp()/reduce_or" stack_frame_id=206}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1020 22:05:36.327498  632386 slow_operation_alarm.cc:140] The operation took 4.878294913s
+Constant folding an instruction is taking > 2s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.2529, %constant.2557), dimensions={1}, to_apply=%region_10.23, metadata={op_name="jit(U)/jvp()/reduce_or" stack_frame_id=206}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1020 22:06:20.113146  632957 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 4s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.928, %constant.954), dimensions={1}, to_apply=%region_10.23, metadata={op_name="jit(U)/reduce_or" stack_frame_id=229}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1020 22:06:20.800648  632386 slow_operation_alarm.cc:140] The operation took 4.687584692s
+Constant folding an instruction is taking > 4s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.928, %constant.954), dimensions={1}, to_apply=%region_10.23, metadata={op_name="jit(U)/reduce_or" stack_frame_id=229}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[run] it   83 Om 0.2975 U 3611545.23 dH +0.036 acc 0.96 Y eps 0.0060 L 20 (430s)
+[run] it   84 Om 0.2975 U 3611858.48 dH -0.154 acc 1.00 Y eps 0.0102 L 21 (733s)
+[run] it   85 Om 0.2975 U 3610626.69 dH -0.237 acc 1.00 Y eps 0.0183 L 18 (993s)
+[run] it   86 Om 0.2975 U 3610626.69 dH +509.849 acc 0.00 n eps 0.0328 L 21 (1296s)
+[run] it   87 Om 0.2975 U 3610841.47 dH +0.241 acc 0.79 Y eps 0.0085 L 23 (1628s)
+[run] it   88 Om 0.2975 U 3610654.69 dH +0.011 acc 0.99 Y eps 0.0101 L 17 (1873s)
+[run] it   89 Om 0.2975 U 3610317.14 dH +0.085 acc 0.92 Y eps 0.0176 L 17 (2119s)
+[run] it   90 Om 0.2975 U 3610317.14 dH +57.668 acc 0.00 n eps 0.0267 L 16 (2350s)
+[run] it   91 Om 0.2975 U 3610237.93 dH -0.000 acc 1.00 Y eps 0.0071 L 18 (2610s)
+[run] it   92 Om 0.2975 U 3610066.08 dH -0.010 acc 1.00 Y eps 0.0126 L 18 (2869s)
+[run] it   93 Om 0.2975 U 3609054.21 dH -1.997 acc 1.00 Y eps 0.0222 L 18 (3129s)
+[run] it   94 Om 0.2975 U 3609054.21 dH +1146.267 acc 0.00 n eps 0.0389 L 23 (3461s)
+[run] it   95 Om 0.2975 U 3609306.96 dH -0.018 acc 1.00 Y eps 0.0106 L 20 (3750s)
+[run] it   96 Om 0.2975 U 3609306.96 dH +0.684 acc 0.50 n eps 0.0185 L 21 (4053s)
+[run] it   97 Om 0.2975 U 3608479.44 dH -0.216 acc 1.00 Y eps 0.0129 L 20 (4341s)
+[run] it   98 Om 0.2975 U 3608479.44 dH +32.725 acc 0.00 n eps 0.0225 L 16 (4572s)
+[run] it   99 Om 0.2975 U 3608561.15 dH -0.024 acc 1.00 Y eps 0.0063 L 17 (4818s)
+[run] it  100 Om 0.2975 U 3609340.92 dH +0.225 acc 0.80 Y eps 0.0109 L 19 (5092s)
+[run] it  101 Om 0.2975 U 3607792.26 dH -0.188 acc 1.00 Y eps 0.0131 L 22 (5409s)
+[run] it  102 Om 0.2975 U 3607792.26 dH +65.691 acc 0.00 n eps 0.0226 L 20 (5698s)
+[run] it  103 Om 0.2975 U 3607696.79 dH +0.001 acc 1.00 Y eps 0.0064 L 18 (5958s)
+[run] it  104 Om 0.2975 U 3608261.49 dH +0.448 acc 0.64 Y eps 0.0110 L 19 (6232s)
+[run] it  105 Om 0.2975 U 3608423.93 dH -0.144 acc 1.00 Y eps 0.0099 L 23 (6564s)
+[run] it  106 Om 0.2975 U 3609726.03 dH -0.202 acc 1.00 Y eps 0.0170 L 23 (6896s)
+[run] it  107 Om 0.2975 U 3609726.03 dH +195.247 acc 0.00 n eps 0.0289 L 16 (7127s)
+[run] it  108 Om 0.2975 U 3609905.96 dH -0.007 acc 1.00 Y eps 0.0084 L 17 (7372s)
+[run] it  109 Om 0.2975 U 3609905.96 dH +0.429 acc 0.65 n eps 0.0143 L 16 (7603s)
+[run] it  110 Om 0.2975 U 3609490.47 dH +0.040 acc 0.96 Y eps 0.0132 L 20 (7892s)
+[run] it  111 Om 0.2975 U 3609490.47 dH +42.080 acc 0.00 n eps 0.0209 L 17 (8138s)
+[run] it  112 Om 0.2975 U 3610002.52 dH -0.041 acc 1.00 Y eps 0.0062 L 18 (8398s)
+[run] it  113 Om 0.2975 U 3609961.82 dH +0.122 acc 0.89 Y eps 0.0105 L 21 (8701s)
+[run] it  114 Om 0.2975 U 3610269.30 dH -0.380 acc 1.00 Y eps 0.0145 L 19 (8975s)
+[run] phases CONVERGED at trajectory 115 (mean U 3609262.6 vs 3609643.0, sd 945.5): release at 116, samples from 156
+[run] it  115 Om 0.2975 U 3610494.19 dH +1.314 acc 0.27 Y eps 0.0243 L 17 (9220s)
+[cg C0] iteration 10: relative residual 1.816e-01
+[cg C0] iteration 20: relative residual 1.015e-01
+[cg C0] iteration 30: relative residual 8.449e-02
+[cg C0] iteration 40: relative residual 5.705e-02
+[cg C0] iteration 50: relative residual 5.816e-02
+[cg C0] iteration 60: relative residual 4.891e-02
+[cg C0] iteration 70: relative residual 4.026e-02
+[cg C0] iteration 80: relative residual 4.653e-02
+[cg C0] iteration 90: relative residual 4.901e-02
+[cg C0] iteration 100: relative residual 4.219e-02
+[cg] GN theta-theta H_tt 5.1410e+06; Schur complement 9.0917e+04 (the local profile curvature; a small difference of large numbers -- CG residual 4.2e-02)
+[run] FINAL shear at release: C rms 1.223e-01, Schur 9.092e+04, CG residual 4.2e-02; m_theta 9.092e+04; C FROZEN
+[run] relaxation over at trajectory 116: Omega_m released, dual averaging restarted
+[run] it  116 Om 0.3046 U 3610388.54 dH +0.092 acc 0.91 Y eps 0.0116 L 19 (10883s)
+[run] it  117 Om 0.3046 U 3610388.54 dH +196767.650 acc 0.00 n eps 0.1000 L 17 (11215s)
+[run] it  118 Om 0.3046 U 3610388.54 dH +68.504 acc 0.00 n eps 0.0368 L 16 (11502s)
+[run] it  119 Om 0.3067 U 3610545.71 dH +0.059 acc 0.94 Y eps 0.0049 L 22 (11831s)
+[run] it  120 Om 0.3114 U 3609419.48 dH +0.048 acc 0.95 Y eps 0.0078 L 23 (12174s)
+E1021 01:45:14.155201  783251 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.870, %constant.895), dimensions={1}, to_apply=%region_9.22, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=27}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1021 01:45:17.841813  782680 slow_operation_alarm.cc:140] The operation took 4.686712891s
+Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.870, %constant.895), dimensions={1}, to_apply=%region_9.22, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=27}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[run] resumed at trajectory 121: Om 0.3114 eps 0.0148
+[run] sampling in SHEARED coordinates (s', Om): C rms 1.223e-01, theta_ref 0.2975
+E1021 01:45:59.743258  783251 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 2s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.2529, %constant.2557), dimensions={1}, to_apply=%region_10.23, metadata={op_name="jit(U)/jvp()/reduce_or" stack_frame_id=206}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1021 01:46:02.429232  782680 slow_operation_alarm.cc:140] The operation took 4.686056592s
+Constant folding an instruction is taking > 2s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.2529, %constant.2557), dimensions={1}, to_apply=%region_10.23, metadata={op_name="jit(U)/jvp()/reduce_or" stack_frame_id=206}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1021 01:46:46.524885  783251 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 4s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.928, %constant.954), dimensions={1}, to_apply=%region_10.23, metadata={op_name="jit(U)/reduce_or" stack_frame_id=229}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1021 01:46:47.229643  782680 slow_operation_alarm.cc:140] The operation took 4.704843204s
+Constant folding an instruction is taking > 4s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.928, %constant.954), dimensions={1}, to_apply=%region_10.23, metadata={op_name="jit(U)/reduce_or" stack_frame_id=229}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[run] it  121 Om 0.3114 U 3609419.48 dH +0.246 acc 0.78 n eps 0.0148 L 23 (504s)
+[run] it  122 Om 0.3242 U 3609134.93 dH +0.259 acc 0.77 Y eps 0.0179 L 17 (749s)
+[run] it  123 Om 0.3408 U 3610213.39 dH +0.669 acc 0.51 Y eps 0.0218 L 18 (1036s)
+[run] it  124 Om 0.3458 U 3610827.60 dH +0.178 acc 0.84 Y eps 0.0119 L 20 (1335s)
+[run] it  125 Om 0.3458 U 3610827.60 dH +0.207 acc 0.81 n eps 0.0181 L 16 (1578s)
+[run] it  126 Om 0.3700 U 3608102.06 dH -0.016 acc 1.00 Y eps 0.0258 L 22 (1931s)
+[run] it  127 Om 0.3700 U 3608102.06 dH +659106.608 acc 0.00 n eps 0.0667 L 20 (2315s)
+[run] it  128 Om 0.3709 U 3607708.11 dH -0.025 acc 1.00 Y eps 0.0074 L 21 (2618s)
+[run] it  129 Om 0.3760 U 3605174.14 dH +0.127 acc 0.88 Y eps 0.0191 L 22 (2936s)
+[run] it  130 Om 0.3760 U 3605174.14 dH +130.871 acc 0.00 n eps 0.0339 L 23 (3268s)
+[run] it  131 Om 0.3757 U 3604899.18 dH +0.004 acc 1.00 Y eps 0.0039 L 19 (3542s)
+[run] it  132 Om 0.3774 U 3604601.02 dH -0.034 acc 1.00 Y eps 0.0099 L 20 (3830s)
+[run] it  133 Om 0.3822 U 3605163.76 dH -1.091 acc 1.00 Y eps 0.0253 L 19 (4104s)
+[run] it  134 Om 0.3822 U 3605163.76 dH +5352.373 acc 0.00 n eps 0.0635 L 19 (4382s)
+[run] it  135 Om 0.3834 U 3605171.80 dH +0.103 acc 0.90 Y eps 0.0078 L 21 (4685s)
+[run] it  136 Om 0.3850 U 3604438.43 dH -0.257 acc 1.00 Y eps 0.0145 L 16 (4916s)
+[run] it  137 Om 0.3850 U 3604438.43 dH +37.121 acc 0.00 n eps 0.0359 L 20 (5204s)
+[run] it  138 Om 0.3854 U 3604720.86 dH +0.025 acc 0.98 Y eps 0.0047 L 21 (5507s)
+[run] it  139 Om 0.3859 U 3604539.31 dH -0.207 acc 1.00 Y eps 0.0107 L 18 (5767s)
+[run] it  140 Om 0.3888 U 3604994.95 dH -0.183 acc 1.00 Y eps 0.0258 L 21 (6070s)
+[run] it  141 Om 0.3888 U 3604994.95 dH +17061.644 acc 0.00 n eps 0.0616 L 16 (6302s)
+[run] it  142 Om 0.3894 U 3605435.06 dH -0.020 acc 1.00 Y eps 0.0085 L 18 (6561s)
+[run] it  143 Om 0.3943 U 3605346.72 dH +0.058 acc 0.94 Y eps 0.0203 L 18 (6821s)
+[run] it  144 Om 0.3943 U 3605346.72 dH +733.994 acc 0.00 n eps 0.0405 L 16 (7052s)
+[run] it  145 Om 0.3949 U 3605186.06 dH -0.014 acc 1.00 Y eps 0.0059 L 22 (7369s)
+[run] it  146 Om 0.3952 U 3605238.47 dH +0.113 acc 0.89 Y eps 0.0138 L 17 (7614s)
+[run] it  147 Om 0.3973 U 3604460.80 dH +0.443 acc 0.64 Y eps 0.0237 L 18 (7873s)
+[run] it  148 Om 0.3980 U 3603511.69 dH -0.271 acc 1.00 Y eps 0.0206 L 19 (8147s)
+[run] it  149 Om 0.3980 U 3603511.69 dH +5138.799 acc 0.00 n eps 0.0465 L 20 (8436s)
+[run] it  150 Om 0.3988 U 3603104.84 dH -0.028 acc 1.00 Y eps 0.0073 L 19 (8710s)
+[run] it  151 Om 0.3998 U 3604127.24 dH -0.179 acc 1.00 Y eps 0.0165 L 23 (9042s)
+[run] it  152 Om 0.3998 U 3604127.24 dH +514.438 acc 0.00 n eps 0.0366 L 21 (9344s)
+[run] it  153 Om 0.3997 U 3603394.26 dH +0.006 acc 0.99 Y eps 0.0060 L 19 (9618s)
+[run] it  154 Om 0.3997 U 3603394.26 dH +0.217 acc 0.80 n eps 0.0131 L 22 (9936s)
+[run] it  155 Om 0.3988 U 3603389.83 dH +0.090 acc 0.91 Y eps 0.0175 L 19 (10210s)
+[run] it  156 Om 0.3996 U 3604062.40 dH +0.148 acc 0.86 Y eps 0.0174 L 18 (10470s)
+[run] it  157 Om 0.4018 U 3602251.16 dH -0.090 acc 1.00 Y eps 0.0174 L 19 (10743s)
+[run] it  158 Om 0.4023 U 3602742.56 dH +0.370 acc 0.69 Y eps 0.0174 L 20 (11032s)
+[run] it  159 Om 0.4040 U 3602454.74 dH -0.186 acc 1.00 Y eps 0.0174 L 22 (11349s)
+[run] it  160 Om 0.4032 U 3601468.29 dH -0.110 acc 1.00 Y eps 0.0174 L 18 (11609s)
+[run] it  161 Om 0.4045 U 3601109.50 dH -0.021 acc 1.00 Y eps 0.0174 L 19 (11883s)
+[run] it  162 Om 0.4042 U 3602799.16 dH +0.008 acc 0.99 Y eps 0.0174 L 22 (12201s)
+[run] it  163 Om 0.4042 U 3602660.88 dH +0.042 acc 0.96 Y eps 0.0174 L 16 (12432s)
+[run] it  164 Om 0.4036 U 3601956.95 dH -0.014 acc 1.00 Y eps 0.0174 L 21 (12735s)
+[run] it  165 Om 0.4036 U 3601956.95 dH +0.587 acc 0.56 n eps 0.0174 L 22 (13052s)
+[run] it  166 Om 0.4050 U 3601304.24 dH +0.475 acc 0.62 Y eps 0.0174 L 17 (13297s)
+[run] it  167 Om 0.4061 U 3601598.11 dH -0.274 acc 1.00 Y eps 0.0174 L 22 (13615s)
+[run] it  168 Om 0.4046 U 3600580.51 dH -0.196 acc 1.00 Y eps 0.0174 L 21 (13918s)
+[run] stopping before the allocation ends
+[run] post-warm-up Om: mean 0.4036 sd 0.0016 over 13 trajectories (truth 0.3175)
+E1022 00:01:38.044504  584339 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.870, %constant.895), dimensions={1}, to_apply=%region_9.22, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=27}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1022 00:01:41.799704  583768 slow_operation_alarm.cc:140] The operation took 4.75530884s
+Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.870, %constant.895), dimensions={1}, to_apply=%region_9.22, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=27}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[run] resumed at trajectory 169: Om 0.4046 eps 0.0174
+[run] sampling in SHEARED coordinates (s', Om): C rms 1.223e-01, theta_ref 0.2975
+E1022 00:02:24.716236  584339 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 2s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.2529, %constant.2557), dimensions={1}, to_apply=%region_10.23, metadata={op_name="jit(U)/jvp()/reduce_or" stack_frame_id=206}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1022 00:02:27.423946  583768 slow_operation_alarm.cc:140] The operation took 4.707792458s
+Constant folding an instruction is taking > 2s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.2529, %constant.2557), dimensions={1}, to_apply=%region_10.23, metadata={op_name="jit(U)/jvp()/reduce_or" stack_frame_id=206}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1022 00:03:11.631495  584339 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 4s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.928, %constant.954), dimensions={1}, to_apply=%region_10.23, metadata={op_name="jit(U)/reduce_or" stack_frame_id=229}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1022 00:03:12.331157  583768 slow_operation_alarm.cc:140] The operation took 4.699742385s
+Constant folding an instruction is taking > 4s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.928, %constant.954), dimensions={1}, to_apply=%region_10.23, metadata={op_name="jit(U)/reduce_or" stack_frame_id=229}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[run] it  169 Om 0.4063 U 3601083.94 dH +0.096 acc 0.91 Y eps 0.0174 L 16 (375s)
+[run] it  170 Om 0.4074 U 3601871.16 dH +0.112 acc 0.89 Y eps 0.0174 L 16 (609s)
+[run] it  171 Om 0.4071 U 3601867.84 dH -0.226 acc 1.00 Y eps 0.0174 L 18 (868s)
+[run] it  172 Om 0.4089 U 3602234.43 dH +0.102 acc 0.90 Y eps 0.0174 L 19 (1145s)
+[run] it  173 Om 0.4107 U 3601918.91 dH +0.096 acc 0.91 Y eps 0.0174 L 19 (1423s)
+[run] it  174 Om 0.4125 U 3600424.44 dH +0.021 acc 0.98 Y eps 0.0174 L 19 (1701s)
+[run] it  175 Om 0.4124 U 3601424.10 dH +0.143 acc 0.87 Y eps 0.0174 L 23 (2033s)
+[run] it  176 Om 0.4127 U 3601411.73 dH -0.102 acc 1.00 Y eps 0.0174 L 16 (2263s)
+[run] it  177 Om 0.4122 U 3601097.32 dH +0.026 acc 0.97 Y eps 0.0174 L 16 (2494s)
+[run] it  178 Om 0.4120 U 3601041.69 dH +0.695 acc 0.50 Y eps 0.0174 L 23 (2825s)
+[run] it  179 Om 0.4111 U 3600784.92 dH -0.639 acc 1.00 Y eps 0.0174 L 17 (3070s)
+[run] it  180 Om 0.4099 U 3601525.30 dH -0.045 acc 1.00 Y eps 0.0174 L 23 (3402s)
+[run] it  181 Om 0.4114 U 3600936.83 dH -0.295 acc 1.00 Y eps 0.0174 L 17 (3648s)
+[run] it  182 Om 0.4121 U 3601183.03 dH -0.038 acc 1.00 Y eps 0.0174 L 21 (3950s)
+[run] it  183 Om 0.4121 U 3601183.03 dH +0.216 acc 0.81 n eps 0.0174 L 17 (4195s)
+[run] it  184 Om 0.4122 U 3601063.74 dH +0.372 acc 0.69 Y eps 0.0174 L 17 (4440s)
+[run] it  185 Om 0.4118 U 3600265.62 dH -0.051 acc 1.00 Y eps 0.0174 L 23 (4772s)
+[run] it  186 Om 0.4126 U 3601566.35 dH +0.214 acc 0.81 Y eps 0.0174 L 23 (5103s)
+[run] it  187 Om 0.4126 U 3601566.35 dH +0.307 acc 0.74 n eps 0.0174 L 18 (5365s)
+[run] it  188 Om 0.4127 U 3601198.05 dH -0.109 acc 1.00 Y eps 0.0174 L 18 (5625s)
+[run] it  189 Om 0.4121 U 3601062.32 dH -0.131 acc 1.00 Y eps 0.0174 L 19 (5899s)
+[run] it  190 Om 0.4121 U 3601770.37 dH +0.031 acc 0.97 Y eps 0.0174 L 19 (6173s)
+[run] it  191 Om 0.4124 U 3601939.74 dH -0.092 acc 1.00 Y eps 0.0174 L 20 (6461s)
+[run] it  192 Om 0.4134 U 3601671.16 dH +0.097 acc 0.91 Y eps 0.0174 L 16 (6692s)
+[run] it  193 Om 0.4143 U 3601451.62 dH +0.087 acc 0.92 Y eps 0.0174 L 20 (6981s)
+[run] it  194 Om 0.4149 U 3600755.81 dH +0.132 acc 0.88 Y eps 0.0174 L 20 (7270s)
+[run] it  195 Om 0.4141 U 3601212.69 dH -0.154 acc 1.00 Y eps 0.0174 L 22 (7587s)
+[run] it  196 Om 0.4147 U 3600300.49 dH -0.061 acc 1.00 Y eps 0.0174 L 22 (7904s)
+[run] it  197 Om 0.4155 U 3600689.97 dH +0.108 acc 0.90 Y eps 0.0174 L 19 (8180s)
+[run] it  198 Om 0.4155 U 3600689.97 dH +0.156 acc 0.86 n eps 0.0174 L 16 (8414s)
+[run] it  199 Om 0.4155 U 3600689.97 dH +0.297 acc 0.74 n eps 0.0174 L 23 (8745s)
+[run] it  200 Om 0.4158 U 3600449.71 dH -0.186 acc 1.00 Y eps 0.0174 L 18 (9005s)
+[run] it  201 Om 0.4163 U 3599731.68 dH +0.028 acc 0.97 Y eps 0.0174 L 22 (9322s)
+[run] it  202 Om 0.4177 U 3599340.62 dH +0.061 acc 0.94 Y eps 0.0174 L 17 (9569s)
+[run] it  203 Om 0.4183 U 3600063.28 dH +0.250 acc 0.78 Y eps 0.0174 L 23 (9901s)
+[run] it  204 Om 0.4187 U 3598844.36 dH -0.244 acc 1.00 Y eps 0.0174 L 19 (10176s)
+[run] it  205 Om 0.4182 U 3598229.29 dH +0.108 acc 0.90 Y eps 0.0174 L 17 (10421s)
+[run] it  206 Om 0.4174 U 3597508.20 dH -0.087 acc 1.00 Y eps 0.0174 L 18 (10680s)
+[run] it  207 Om 0.4175 U 3598693.45 dH +0.060 acc 0.94 Y eps 0.0174 L 22 (10997s)
+[run] it  208 Om 0.4164 U 3600449.79 dH +0.081 acc 0.92 Y eps 0.0174 L 18 (11257s)
+[run] it  209 Om 0.4166 U 3599191.02 dH +0.091 acc 0.91 Y eps 0.0174 L 19 (11530s)
+[run] it  210 Om 0.4178 U 3600101.72 dH -0.117 acc 1.00 Y eps 0.0174 L 22 (11848s)
+[run] it  211 Om 0.4175 U 3601632.71 dH -0.086 acc 1.00 Y eps 0.0174 L 23 (12180s)
+[run] it  212 Om 0.4172 U 3603431.57 dH +0.137 acc 0.87 Y eps 0.0174 L 20 (12468s)
+[run] it  213 Om 0.4150 U 3604472.58 dH -0.244 acc 1.00 Y eps 0.0174 L 21 (12770s)
+[run] it  214 Om 0.4151 U 3603899.76 dH -0.119 acc 1.00 Y eps 0.0174 L 17 (13015s)
+[run] it  215 Om 0.4166 U 3603269.33 dH +0.101 acc 0.90 Y eps 0.0174 L 18 (13275s)
+[run] it  216 Om 0.4149 U 3603117.19 dH -0.055 acc 1.00 Y eps 0.0174 L 21 (13577s)
+[run] it  217 Om 0.4154 U 3601008.13 dH -0.143 acc 1.00 Y eps 0.0174 L 22 (13894s)
+[run] stopping before the allocation ends
+[run] post-warm-up Om: mean 0.4117 sd 0.0050 over 62 trajectories (truth 0.3175)
+E1023 21:23:30.977441  286669 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.870, %constant.895), dimensions={1}, to_apply=%region_9.22, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=27}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1023 21:23:34.667218  286099 slow_operation_alarm.cc:140] The operation took 4.689886189s
+Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.870, %constant.895), dimensions={1}, to_apply=%region_9.22, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=27}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[run] resumed at trajectory 218: Om 0.4154 eps 0.0174
+[run] sampling in SHEARED coordinates (s', Om): C rms 1.223e-01, theta_ref 0.2975
+E1023 21:24:21.613749  286669 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 2s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.2529, %constant.2557), dimensions={1}, to_apply=%region_10.23, metadata={op_name="jit(U)/jvp()/reduce_or" stack_frame_id=206}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1023 21:24:24.138377  286099 slow_operation_alarm.cc:140] The operation took 4.524707446s
+Constant folding an instruction is taking > 2s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.2529, %constant.2557), dimensions={1}, to_apply=%region_10.23, metadata={op_name="jit(U)/jvp()/reduce_or" stack_frame_id=206}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1023 21:25:19.797232  286669 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 4s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.928, %constant.954), dimensions={1}, to_apply=%region_10.23, metadata={op_name="jit(U)/reduce_or" stack_frame_id=229}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1023 21:25:19.975590  286099 slow_operation_alarm.cc:140] The operation took 4.178437615s
+Constant folding an instruction is taking > 4s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.928, %constant.954), dimensions={1}, to_apply=%region_10.23, metadata={op_name="jit(U)/reduce_or" stack_frame_id=229}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[run] it  218 Om 0.4152 U 3599758.54 dH -0.083 acc 1.00 Y eps 0.0174 L 23 (492s)
+[run] it  219 Om 0.4141 U 3599174.24 dH -0.107 acc 1.00 Y eps 0.0174 L 18 (754s)
+[run] it  220 Om 0.4139 U 3598962.39 dH +0.016 acc 0.98 Y eps 0.0174 L 17 (1001s)
+[run] it  221 Om 0.4139 U 3598962.39 dH +0.357 acc 0.70 n eps 0.0174 L 21 (1303s)
+[run] it  222 Om 0.4126 U 3600200.99 dH +0.080 acc 0.92 Y eps 0.0174 L 22 (1623s)
+[run] it  223 Om 0.4127 U 3601759.32 dH +0.157 acc 0.85 Y eps 0.0174 L 18 (1884s)
+[run] it  224 Om 0.4138 U 3600755.29 dH +0.183 acc 0.83 Y eps 0.0174 L 21 (2187s)
+[run] it  225 Om 0.4150 U 3599245.18 dH -0.239 acc 1.00 Y eps 0.0174 L 20 (2476s)
+[run] it  226 Om 0.4162 U 3600275.34 dH +0.313 acc 0.73 Y eps 0.0174 L 18 (2737s)
+[run] it  227 Om 0.4175 U 3600417.53 dH -0.134 acc 1.00 Y eps 0.0174 L 21 (3042s)
+[run] it  228 Om 0.4174 U 3599626.81 dH -0.329 acc 1.00 Y eps 0.0174 L 22 (3360s)
+[run] it  229 Om 0.4174 U 3599626.81 dH +0.453 acc 0.64 n eps 0.0174 L 17 (3605s)
+[run] it  230 Om 0.4172 U 3599518.31 dH -0.035 acc 1.00 Y eps 0.0174 L 22 (3922s)
+[run] it  231 Om 0.4162 U 3599374.90 dH -0.101 acc 1.00 Y eps 0.0174 L 20 (4210s)
+[run] it  232 Om 0.4160 U 3597789.36 dH -0.190 acc 1.00 Y eps 0.0174 L 17 (4455s)
+[run] it  233 Om 0.4166 U 3598355.32 dH +0.248 acc 0.78 Y eps 0.0174 L 23 (4787s)
+[run] it  234 Om 0.4159 U 3599675.11 dH +0.034 acc 0.97 Y eps 0.0174 L 16 (5018s)
+[run] it  235 Om 0.4164 U 3598185.65 dH -0.100 acc 1.00 Y eps 0.0174 L 20 (5306s)
+[run] it  236 Om 0.4167 U 3599266.17 dH -0.027 acc 1.00 Y eps 0.0174 L 22 (5624s)
+[run] it  237 Om 0.4175 U 3599194.32 dH +0.335 acc 0.72 Y eps 0.0174 L 23 (5956s)
+[run] it  238 Om 0.4173 U 3600846.84 dH +0.470 acc 0.63 Y eps 0.0174 L 21 (6259s)
+[run] it  239 Om 0.4182 U 3601677.51 dH -0.652 acc 1.00 Y eps 0.0174 L 16 (6491s)
+[run] it  240 Om 0.4189 U 3600861.05 dH -0.049 acc 1.00 Y eps 0.0174 L 16 (6723s)
+[run] it  241 Om 0.4206 U 3600922.72 dH +0.189 acc 0.83 Y eps 0.0174 L 18 (6987s)
+[run] it  242 Om 0.4193 U 3601044.97 dH -0.262 acc 1.00 Y eps 0.0174 L 18 (7247s)
+[run] it  243 Om 0.4190 U 3600763.40 dH -0.160 acc 1.00 Y eps 0.0174 L 16 (7478s)
+[run] it  244 Om 0.4206 U 3598797.54 dH -0.068 acc 1.00 Y eps 0.0174 L 21 (7781s)
+[run] it  245 Om 0.4177 U 3599693.51 dH +0.256 acc 0.77 Y eps 0.0174 L 21 (8084s)
+[run] it  246 Om 0.4192 U 3597636.64 dH -0.060 acc 1.00 Y eps 0.0174 L 16 (8315s)
+[run] it  247 Om 0.4192 U 3597636.64 dH +0.090 acc 0.91 n eps 0.0174 L 21 (8618s)
+[run] it  248 Om 0.4190 U 3596765.78 dH -0.227 acc 1.00 Y eps 0.0174 L 22 (8935s)
+[run] it  249 Om 0.4190 U 3597262.23 dH +0.145 acc 0.87 Y eps 0.0174 L 22 (9252s)
+[run] it  250 Om 0.4195 U 3598891.35 dH +0.375 acc 0.69 Y eps 0.0174 L 20 (9541s)
+[run] it  251 Om 0.4195 U 3598344.80 dH -0.467 acc 1.00 Y eps 0.0174 L 22 (9858s)
+[run] it  252 Om 0.4195 U 3598344.80 dH +0.196 acc 0.82 n eps 0.0174 L 23 (10190s)
+[run] it  253 Om 0.4193 U 3598435.42 dH -0.098 acc 1.00 Y eps 0.0174 L 17 (10435s)
+[run] it  254 Om 0.4193 U 3598435.42 dH +0.445 acc 0.64 n eps 0.0174 L 18 (10694s)
+[run] it  255 Om 0.4204 U 3598880.61 dH +0.138 acc 0.87 Y eps 0.0174 L 23 (11026s)
+[run] it  256 Om 0.4218 U 3598097.01 dH -0.169 acc 1.00 Y eps 0.0174 L 19 (11303s)
+[run] it  257 Om 0.4214 U 3596968.49 dH +0.116 acc 0.89 Y eps 0.0174 L 17 (11548s)
+[run] it  258 Om 0.4226 U 3598519.15 dH +0.107 acc 0.90 Y eps 0.0174 L 20 (11838s)
+[run] it  259 Om 0.4216 U 3598077.66 dH +0.022 acc 0.98 Y eps 0.0174 L 19 (12112s)
+[run] it  260 Om 0.4216 U 3598077.66 dH +0.011 acc 0.99 n eps 0.0174 L 19 (12386s)
+[run] it  261 Om 0.4209 U 3599306.94 dH -0.066 acc 1.00 Y eps 0.0174 L 18 (12645s)
+[run] it  262 Om 0.4181 U 3599895.97 dH +0.485 acc 0.62 Y eps 0.0174 L 16 (12876s)
+[run] it  263 Om 0.4180 U 3598830.80 dH -0.360 acc 1.00 Y eps 0.0174 L 21 (13179s)
+[run] it  264 Om 0.4200 U 3597416.88 dH -0.261 acc 1.00 Y eps 0.0174 L 19 (13453s)
+[run] it  265 Om 0.4189 U 3597154.46 dH -0.096 acc 1.00 Y eps 0.0174 L 17 (13698s)
+[run] it  266 Om 0.4182 U 3598946.47 dH +0.152 acc 0.86 Y eps 0.0174 L 20 (13987s)
+[run] stopping before the allocation ends
+[run] post-warm-up Om: mean 0.4145 sd 0.0051 over 111 trajectories (truth 0.3175)

@@ -1,0 +1,9 @@
+pmap stack -> GPU0: jax.device_put(x, dev0)                     144.8 ms
+pmap stack -> GPU0: per-shard device_put + jnp.stack on GPU0     17.5 ms equal True
+pmap stack -> GPU0: per-shard device_put (list only)             11.7 ms
+GPU0 -> host: jax.device_put(g, cpu)                            833.4 ms
+GPU0 -> host: onp.asarray(g)                                      0.0 ms equal True
+GPU0 -> pinned host: device_put(g, pinned_host)                  82.1 ms equal True
+pinned host -> numpy: onp.asarray                                 0.0 ms equal True
+pinned host -> cpu device: device_put(p, cpu)                     0.1 ms equal True
+host numpy -> GPU0: device_put                                  151.2 ms

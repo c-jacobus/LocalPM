@@ -1,0 +1,3 @@
+./cosmo3_s3_chains.sh: line 13: 1984135 Killed                  CUDA_VISIBLE_DEVICES=0 OM_DATA_FILE=$A C3_START_TRUE=1 OM_TAG=s3true3001 OM_CHAIN=0 nohup python cosmo3.py run >> $L/cosmo3-s3true3001-chain0.out 2>&1
+./cosmo3_s3_chains.sh: line 13: 1984137 Terminated              CUDA_VISIBLE_DEVICES=2 OM_DATA_FILE=$K C3_START_TRUE=1 OM_TAG=s3truemock5 OM_CHAIN=0 nohup python cosmo3.py run >> $L/cosmo3-s3truemock5-chain0.out 2>&1
+Tue Nov  3 02:27:05 AM PST 2026

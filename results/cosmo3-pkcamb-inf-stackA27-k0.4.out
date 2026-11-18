@@ -1,0 +1,5 @@
+[inf] stackA27 chain 0: acc 0.25, Om 0.3273 s8 0.8580 h 0.6447  (122s)
+[inf] stackA27 chain 1: acc 0.24, Om 0.3271 s8 0.8580 h 0.6452  (243s)
+[inf] stackA27 chain 2: acc 0.26, Om 0.3268 s8 0.8580 h 0.6447  (363s)
+[inf] stackA27 chain 3: acc 0.26, Om 0.3275 s8 0.8575 h 0.6443  (482s)
+[inf] stackA27 FREE k_max 0.4: Om 0.3272 +- 0.0097, s8 0.8579 +- 0.0083, h 0.6447 +- 0.0131, omega_m 0.1360 +- 0.0046, lnA 3.255 +- 0.054; R-hat(Om) 1.000, chains [0.327 0.327 0.327 0.328]; edge {'Om': 0.0, 'lns8': 0.0, 'h': 0.0}  (484s)

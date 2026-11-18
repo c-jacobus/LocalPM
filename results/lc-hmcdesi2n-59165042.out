@@ -1,0 +1,45 @@
+HMC state already per-rank: (512, 1024, 128)
+=== Fri Oct  2 09:13:38 PM PDT 2026 HMC chunk of lchmc_desi_slab on 2 nodes ===
+[dist] rank 1/2: 4 local / 8 global devices
+[dist] rank 0/2: 4 local / 8 global devices
+[build] prior domain (1024, 1024, 128) cells = [2000. 2000.  250.] Mpc/h; active 8x8x1 chunks of 128 (+32) at chunk offset (0,0,0); long-range source on 32 windows of 192^3
+[build] prior domain (1024, 1024, 128) cells = [2000. 2000.  250.] Mpc/h; active 8x8x1 chunks of 128 (+32) at chunk offset (0,0,0); long-range source on 32 windows of 192^3
+[build] device-resident mode: lite (GPU 40 GiB); serial paint levels True, prefix recompute True
+[shard] 2 rank(s); box (1024, 1024, 128) = [2000. 2000.  250.] Mpc/h; rank 0 owns x [0, 512) + halo 105; 32 chunks per rank; spectrum k_y-slab 512
+[lc] R_obs 1000 Mpc/h (f_obs 0.5399); gbar(r) at 0.1/0.5/0.9 R_obs: 1.056 1.002 0.871  (211s)
+[calib] truth sigma_8 0.8332 (expected 0.8339); lightcone matter in the observed region: sigma 1.958 skew +22.92 max 429
+[lc] whitened response R_h(k) 6.45e+01 2.65e+00 2.10e+00 9.98e-01 6.61e-02 1.95e-05 | S/N 0.27 0.16 0.53 0.36 0.00 0.00  (253s)
+[fisher] dropped 1 non-positive shell(s); interpolated from the positive ones
+[setup] cached to /pscratch/sd/c/cjacobus/hyppm_runs/lightcone_map_sharded_lchmc_desi_slab/setup_r0.npz  (282s)
+[anneal] tblur: k_max 0.050 -> 0.402 (25 stops, 60%) -> 0.4 (24 stops); freeze cap 0.4; mass 1 + F_start
+    obs r +0.83 +0.81 +0.67 +0.50 +0.30 +0.15 +0.07 +0.03 +0.02 +0.02 | A 0.71 0.77 0.63 0.48 0.28 0.15 0.06 0.03 0.02 0.01   (observed region, shells 0.025 0.058 0.093 0.133 0.180 0.250 0.305 0.400 0.500 0.600 0.701)
+    real r +0.59 +0.61 +0.42 +0.24 +0.08 +0.02 +0.00 +0.00 +0.00 +0.00 | A 0.97 1.03 1.01 1.01 1.00 1.00 1.00 1.00 1.00 1.00 | kurt +0.01 | A outside 0.94 1.01 1.00 1.01 1.00 1.00 1.00 1.00 1.00 1.00
+[anneal] start: stop k_max 0.050 U 19027.2 r +0.56 +0.49 +0.23 +0.02 -0.00 (453s)
+[hmc] resumed at trajectory 23 (19 accepted)
+[hmc] start: L 20, 300 trajectories, warm-up to 50 accepts, eps 1.3087, U 67782896.6  (517s)
+    real r +0.80 +0.75 +0.61 +0.44 +0.23 +0.10 +0.03 +0.01 +0.00 +0.00 | A 0.86 0.94 0.94 0.93 0.93 0.94 0.95 0.98 0.99 1.00 | kurt +0.01 | A outside 0.95 1.01 0.99 1.01 1.00 1.00 1.00 1.00 1.00 1.00
+traj 23 a 1.00 A dH -23.5 eps 0.0500 n_acc 20 w0 0.000 U 67760047.3 (1149s, total 1666s)
+    real r +0.81 +0.75 +0.62 +0.44 +0.23 +0.10 +0.03 +0.01 +0.00 +0.00 | A 0.86 0.94 0.94 0.93 0.94 0.94 0.95 0.98 0.99 1.00 | kurt +0.01 | A outside 0.95 1.00 1.00 1.01 1.00 1.00 1.00 1.00 1.00 1.00
+traj 24 a 1.00 A dH -21.6 eps 0.0500 n_acc 21 w0 0.000 U 67842877.0 (1224s, total 2891s)
+    real r +0.81 +0.76 +0.62 +0.45 +0.24 +0.11 +0.04 +0.01 +0.00 +0.00 | A 0.86 0.94 0.94 0.94 0.94 0.94 0.95 0.98 0.99 1.00 | kurt +0.01 | A outside 0.95 1.00 0.99 1.01 1.00 1.00 1.00 1.00 1.00 1.00
+traj 25 a 1.00 A dH -17.3 eps 0.0500 n_acc 22 w0 0.000 U 67933134.7 (1218s, total 4110s)
+    real r +0.81 +0.76 +0.63 +0.46 +0.25 +0.11 +0.04 +0.01 +0.00 +0.00 | A 0.87 0.94 0.94 0.94 0.94 0.95 0.95 0.98 0.99 1.00 | kurt +0.02 | A outside 0.95 1.00 1.00 1.01 1.00 1.00 1.00 1.00 1.00 1.00
+traj 26 a 1.00 A dH -19.7 eps 0.0500 n_acc 23 w0 0.000 U 68013265.0 (1209s, total 5321s)
+    real r +0.81 +0.76 +0.63 +0.46 +0.26 +0.12 +0.04 +0.01 +0.00 +0.00 | A 0.87 0.94 0.95 0.94 0.94 0.94 0.95 0.97 0.99 1.00 | kurt +0.01 | A outside 0.95 1.00 0.99 1.01 1.00 1.00 1.00 1.00 1.00 1.00
+traj 27 a 1.00 A dH -18.3 eps 0.0500 n_acc 24 w0 0.000 U 68089937.6 (1218s, total 6540s)
+    real r +0.81 +0.76 +0.64 +0.47 +0.27 +0.12 +0.05 +0.01 +0.00 +0.00 | A 0.87 0.94 0.94 0.94 0.94 0.95 0.96 0.97 0.99 1.00 | kurt +0.01 | A outside 0.95 1.00 0.99 1.01 1.00 1.00 1.00 1.00 1.00 1.00
+traj 28 a 1.00 A dH -12.5 eps 0.0500 n_acc 25 w0 0.000 U 68183237.4 (1211s, total 7752s)
+    real r +0.81 +0.76 +0.64 +0.47 +0.27 +0.13 +0.05 +0.01 +0.00 +0.00 | A 0.87 0.94 0.95 0.94 0.94 0.95 0.95 0.97 0.99 1.00 | kurt +0.02 | A outside 0.95 1.00 1.00 1.01 1.01 1.00 1.00 1.00 1.00 1.00
+traj 29 a 1.00 A dH -35.6 eps 0.0500 n_acc 26 w0 0.008 U 68719771.8 (1220s, total 8973s)
+    real r +0.81 +0.77 +0.64 +0.48 +0.27 +0.13 +0.05 +0.01 +0.00 +0.00 | A 0.87 0.94 0.95 0.95 0.94 0.95 0.95 0.97 0.99 1.00 | kurt +0.02 | A outside 0.95 1.00 1.00 1.01 1.01 1.00 1.00 1.00 1.00 1.00
+traj 30 a 1.00 A dH -33.3 eps 0.0500 n_acc 27 w0 0.017 U 69256834.0 (1204s, total 10177s)
+    real r +0.81 +0.77 +0.65 +0.48 +0.28 +0.14 +0.05 +0.01 +0.00 +0.00 | A 0.87 0.94 0.95 0.95 0.94 0.95 0.95 0.97 0.99 1.00 | kurt +0.02 | A outside 0.95 1.00 1.00 1.01 1.01 1.00 1.00 1.00 1.00 1.00
+traj 31 a 1.00 A dH -30.8 eps 0.0500 n_acc 28 w0 0.025 U 69794153.9 (1221s, total 11404s)
+[hmc] stopping for the wall clock after trajectory 31
+W1003 00:23:56.535064  251095 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugstr   job_name: "jax_worker" task_id: 1: UNAVAILABLE: failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.65.108:63858: Failed to connect to remote host: Connection refused
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.65.108:63858: Failed to connect to remote host: Connection refused"}
+W1003 00:23:56.534280  239179 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugonly   job_name: "jax_worker": UNAVAILABLE: failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.65.108:63858: Failed to connect to remote host: Connection refused
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.65.108:63858: Failed to connect to remote host: Connection refused"}
+=== Sat Oct  3 12:23:59 AM PDT 2026 exit 0 ===

@@ -1,0 +1,20 @@
+{
+ "N": 288,
+ "RES": 304,
+ "block": 256,
+ "warps": 8,
+ "disp_cells": 4.0,
+ "xla gather (3 ch)": 0.007276058197021484,
+ "pallas gather (3 ch)": 0.0021576881408691406,
+ "rel gather": 0.0,
+ "xla gather VJP": 0.013667821884155273,
+ "pallas gather VJP (fused)": 0.016312837600708008,
+ "rel gather VJP mesh": 4.538141595844536e-08,
+ "rel gather VJP pos": 8.283901564709595e-08,
+ "xla deposit (1 ch)": 0.004901885986328125,
+ "pallas deposit (1 ch)": 0.004575014114379883,
+ "rel deposit": 4.47113883694783e-08,
+ "xla deposit VJP (pos)": 0.004948139190673828,
+ "pallas deposit VJP (pos)": 0.0011615753173828125,
+ "rel deposit VJP pos": 9.568028502826564e-08
+}

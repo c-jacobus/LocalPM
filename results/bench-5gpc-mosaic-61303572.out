@@ -1,0 +1,91 @@
+=== 17:51:15 STOP=1 NZ=1 OBSZ=0.5 GRAD=1
+[dist] rank 4/5: 4 local / 20 global devices
+[dist] rank 1/5: 4 local / 20 global devices
+[dist] rank 0/5: 4 local / 20 global devices
+[dist] rank 3/5: 4 local / 20 global devices
+[dist] rank 2/5: 4 local / 20 global devices
+[5gpc r3/5] box [5000.0, 5000.0, 1000.0] Mpc/h, slab x 1536..2048, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 500.0]; build 80 s
+[5gpc r2/5] box [5000.0, 5000.0, 1000.0] Mpc/h, slab x 1024..1536, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 500.0]; build 80 s
+[5gpc r1/5] box [5000.0, 5000.0, 1000.0] Mpc/h, slab x 512..1024, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 500.0]; build 81 s
+[5gpc r4/5] box [5000.0, 5000.0, 1000.0] Mpc/h, slab x 2048..2560, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 500.0]; build 81 s
+[build] memory layout at MF 1: lean (cache parked, 3-call backward) -- plans (GiB) fwd 30.0, bwd 52.1 | split 33.3 / 35.5 / 23.9; resident layout needs 102.9, lean 50.0 (incl. inputs 4.5, other caches 36.4, margin 2.0, + BFC allowance 8.0 on both) vs device 75.3 -- BFC: the fused backward's temporary is 0.76 of the free pool (> 0.72), lean layout
+[5gpc r0/5] box [5000.0, 5000.0, 1000.0] Mpc/h, slab x 0..512, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 500.0]; build 93 s
+W1114 17:56:46.259067 1398632 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.80GiB (rounded to 1931870208)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:56:48.622915 1370467 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.80GiB (rounded to 1931870208)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:56:49.995278 1404097 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.80GiB (rounded to 1931870208)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:56:50.446079 1458506 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.80GiB (rounded to 1931870208)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:56:57.332343 1398632 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.80GiB (rounded to 1931870208)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:56:59.297716 1370467 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.80GiB (rounded to 1931870208)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:57:01.135641 1404097 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.80GiB (rounded to 1931870208)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:57:01.446868 1458506 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.80GiB (rounded to 1931870208)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:57:08.388118 1398632 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.80GiB (rounded to 1931870208)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:57:09.952926 1370467 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:57:11.919537 1404097 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.80GiB (rounded to 1931870208)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:57:12.162838 1458506 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.80GiB (rounded to 1931870208)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:57:20.170977 1370467 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:57:30.389489 1370467 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:58:16.138738 1062971 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.80GiB (rounded to 1931870208)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:58:26.698172 1062971 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.80GiB (rounded to 1931870208)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:58:37.242492 1062971 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.80GiB (rounded to 1931870208)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 18:02:01.638379 1404097 bfc_allocator.cc:502] Allocator (GPU_0_bfc) ran out of memory trying to allocate 21.12GiB (rounded to 22679574272)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+E1114 18:02:01.638804 1404097 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 21.12GiB. [tf-allocator-allocation-error='']
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/bench_5gpc_mosaic.py", line 66, in <module>
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/lightcone/lightcone_hmc_mosaic.py", line 2488, in grad_through
+W1114 18:02:01.709742 1370467 bfc_allocator.cc:502] Allocator (GPU_0_bfc) ran out of memory trying to allocate 21.12GiB (rounded to 22679574272)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+E1114 18:02:01.715517 1370467 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 21.12GiB. [tf-allocator-allocation-error='']
+W1114 18:02:01.728047 1062971 bfc_allocator.cc:502] Allocator (GPU_0_bfc) ran out of memory trying to allocate 21.12GiB (rounded to 22679574272)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+E1114 18:02:01.728683 1062971 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 21.12GiB. [tf-allocator-allocation-error='']
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/bench_5gpc_mosaic.py", line 66, in <module>
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/pmap.py", line 72, in wrapped
+ValueError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 21.12GiB.
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/bench_5gpc_mosaic.py", line 66, in <module>
+W1114 18:02:01.747736 1398632 bfc_allocator.cc:502] Allocator (GPU_0_bfc) ran out of memory trying to allocate 21.12GiB (rounded to 22679574272)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+E1114 18:02:01.754189 1398632 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 21.12GiB. [tf-allocator-allocation-error='']
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/lightcone/lightcone_hmc_mosaic.py", line 2488, in grad_through
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/bench_5gpc_mosaic.py", line 66, in <module>
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/lightcone/lightcone_hmc_mosaic.py", line 2488, in grad_through
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/lightcone/lightcone_hmc_mosaic.py", line 2488, in grad_through
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/pmap.py", line 72, in wrapped
+ValueError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 21.12GiB.
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/pmap.py", line 72, in wrapped
+ValueError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 21.12GiB.
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/pmap.py", line 72, in wrapped
+ValueError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 21.12GiB.
+ [type.googleapis.com/tensorflow.BarrierError='\n\x1dShutdown::1119482130239472670'] [type.googleapis.com/tensorflow.CoordinationServiceError='']
+ [type.googleapis.com/tensorflow.BarrierError='\n\x1dShutdown::1119482130239472670'] [type.googleapis.com/tensorflow.CoordinationServiceError=''] [type.googleapis.com/tensorflow.CoordinationServiceError='']
+ [type.googleapis.com/tensorflow.BarrierError='\n\x1dShutdown::1119482130239472670'] [type.googleapis.com/tensorflow.CoordinationServiceError='']
+RPC: /tensorflow.CoordinationService/PollForError [type.googleapis.com/tensorflow.CoordinationServiceError='']
+ [type.googleapis.com/tensorflow.BarrierError='\n\x1dShutdown::1119482130239472670'] [type.googleapis.com/tensorflow.CoordinationServiceError='']
+RPC: /tensorflow.CoordinationService/PollForError [type.googleapis.com/tensorflow.CoordinationServiceError='']
+ [type.googleapis.com/tensorflow.BarrierError='\n\x1dShutdown::1119482130239472670'] [type.googleapis.com/tensorflow.CoordinationServiceError='']
+RPC: /tensorflow.CoordinationService/PollForError [type.googleapis.com/tensorflow.CoordinationServiceError='']
+ [type.googleapis.com/tensorflow.BarrierError='\n\x1dShutdown::1119482130239472670'] [type.googleapis.com/tensorflow.CoordinationServiceError='']
+RPC: /tensorflow.CoordinationService/PollForError [type.googleapis.com/tensorflow.CoordinationServiceError='']
+ [type.googleapis.com/tensorflow.BarrierError='\n\x1dShutdown::1119482130239472670'] [type.googleapis.com/tensorflow.CoordinationServiceError='']
+RPC: /tensorflow.CoordinationService/PollForError [type.googleapis.com/tensorflow.CoordinationServiceError='']
+=== 18:07:09 exit 0

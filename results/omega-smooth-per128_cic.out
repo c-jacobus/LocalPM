@@ -1,0 +1,28 @@
+E1020 09:32:42.540513  471294 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %reduce_or.0 = pred[4096000]{0} reduce(%constant.4456, %constant.4457), dimensions={1}, to_apply=%region_10.22, metadata={op_name="jit(<lambda>)/jit(U)/jvp()/reduce_or" stack_frame_id=161}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1020 09:32:42.543148  469170 slow_operation_alarm.cc:140] The operation took 1.002744533s
+Constant folding an instruction is taking > 1s:
+
+  %reduce_or.0 = pred[4096000]{0} reduce(%constant.4456, %constant.4457), dimensions={1}, to_apply=%region_10.22, metadata={op_name="jit(<lambda>)/jit(U)/jvp()/reduce_or" stack_frame_id=161}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[lip per128_cic] dir 0: |dg|/2h at h = 1e-02:4.3247e+01 1e-03:4.8864e+01 1e-04:6.2795e+01 1e-05:3.3250e+01  spread max/min 1.889  (74s)
+[lip per128_cic] dir 1: |dg|/2h at h = 1e-02:3.1732e+01 1e-03:3.6629e+01 1e-04:8.8338e+01 1e-05:2.6024e+01  spread max/min 3.394  (94s)
+[lip per128_cic] dir 2: |dg|/2h at h = 1e-02:3.5856e+01 1e-03:4.3138e+01 1e-04:8.9223e+01 1e-05:2.3599e+01  spread max/min 3.781  (114s)
+[lip per128_cic] dir 3: |dg|/2h at h = 1e-02:3.9389e+01 1e-03:3.5267e+01 1e-04:9.7174e+01 1e-05:2.4713e+01  spread max/min 3.932  (135s)
+[sym per128_cic] h 1e-03: u.Hw -6.223787e+04 w.Hu -5.999622e+04 rel asym 3.60e-02
+[sym per128_cic] h 1e-05: u.Hw -6.130014e+04 w.Hu -7.044475e+04 rel asym 1.49e-01
+[lf per128_cic] eps 0.0050 L  60: mean dH -3.116e-03 sd 2.729e-02 acc 0.989  (1378s)
+[lf per128_cic] eps 0.0100 L  30: mean dH -1.870e-02 sd 5.348e-02 acc 0.989  (1987s)
+[lf per128_cic] eps 0.0200 L  15: mean dH +8.968e-03 sd 8.168e-02 acc 0.964  (2293s)
+[lf per128_cic] eps 0.0400 L   8: mean dH +1.670e-01 sd 1.717e-01 acc 0.833  (2455s)
+[lf per128_cic] eps 0.0800 L   4: mean dH +1.351e+00 sd 9.321e-01 acc 0.328  (2537s)
+[lf per128_cic] fitted exponents: sd(dH) ~ eps^1.19 (smooth: 2); mean(dH) ~ eps^3.62 (smooth: 4)
+-> /global/u1/c/cjacobus/LocalPM/results/omega_smoothness_per128_cic.json  (2537s)

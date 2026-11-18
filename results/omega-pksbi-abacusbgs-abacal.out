@@ -1,0 +1,36 @@
+[split] spline max relative error at interval midpoints: P 1.2e-08, step constants 2.5e-05, 2LPT factors 2.0e-09, RSD 3.4e-10
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8097 vs band-limited expected 0.8078 (ratio 1.0023); evolved z=0 CIC matter: sigma 2.706 skew +22.95 max 496 frac(delta>10) 0.0075; galaxy mean 1.0938
+/global/u1/c/cjacobus/LocalPM/investigations/omega_pk_sbi_bias.py:109: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  s = onp.fft.irfftn(onp.where(sv > 0, onp.fft.rfftn(dL) / onp.where(sv > 0, sv, 1.0), 0.0), s=M.SHAPE)
+[abacal] ph3000: ABSOLUTE sigma_8(delta_L) 0.8024 vs band-limited 0.8078; n_gal 2.984e-04; data sigma(delta) 12.223 skew +18.12; field mean of the channels [0.683 0.202 0.019 0.683 0.202 0.019 1.   ]  (74s)
+[abacal] ph3002: ABSOLUTE sigma_8(delta_L) 0.8083 vs band-limited 0.8078; n_gal 2.999e-04; data sigma(delta) 12.196 skew +18.01; field mean of the channels [0.679 0.205 0.02  0.679 0.205 0.02  1.   ]  (81s)
+[abacal] ph3004: ABSOLUTE sigma_8(delta_L) 0.8004 vs band-limited 0.8078; n_gal 2.994e-04; data sigma(delta) 12.218 skew +18.04; field mean of the channels [0.687 0.201 0.018 0.687 0.201 0.018 1.   ]  (89s)
+[abacal] ph3007: ABSOLUTE sigma_8(delta_L) 0.8106 vs band-limited 0.8078; n_gal 3.005e-04; data sigma(delta) 12.168 skew +17.98; field mean of the channels [0.684 0.205 0.019 0.684 0.205 0.019 1.   ]  (96s)
+[abacal] ph3011: ABSOLUTE sigma_8(delta_L) 0.8043 vs band-limited 0.8078; n_gal 2.999e-04; data sigma(delta) 12.170 skew +17.93; field mean of the channels [0.688 0.201 0.019 0.688 0.201 0.019 1.   ]  (104s)
+[abacal] ph3001: ABSOLUTE sigma_8(delta_L) 0.8098 vs band-limited 0.8078; n_gal 3.014e-04; data sigma(delta) 12.193 skew +18.10; field mean of the channels [0.685 0.204 0.02  0.685 0.204 0.02  1.   ]  (111s)
+[abacal] ph3003: ABSOLUTE sigma_8(delta_L) 0.8154 vs band-limited 0.8078; n_gal 3.000e-04; data sigma(delta) 12.197 skew +18.11; field mean of the channels [0.682 0.206 0.021 0.682 0.206 0.021 1.   ]  (119s)
+[abacal] ph3005: ABSOLUTE sigma_8(delta_L) 0.8108 vs band-limited 0.8078; n_gal 2.997e-04; data sigma(delta) 12.195 skew +17.98; field mean of the channels [0.684 0.203 0.02  0.684 0.203 0.02  1.   ]  (127s)
+[abacal] ph3009: ABSOLUTE sigma_8(delta_L) 0.8084 vs band-limited 0.8078; n_gal 3.010e-04; data sigma(delta) 12.169 skew +18.03; field mean of the channels [0.684 0.205 0.02  0.684 0.205 0.02  1.   ]  (134s)
+[abacal] ph3012: ABSOLUTE sigma_8(delta_L) 0.8058 vs band-limited 0.8078; n_gal 3.027e-04; data sigma(delta) 12.155 skew +18.00; field mean of the channels [0.682 0.201 0.021 0.682 0.201 0.021 1.   ]  (142s)
+[abacal] ph3013: ABSOLUTE sigma_8(delta_L) 0.8024 vs band-limited 0.8078; n_gal 3.002e-04; data sigma(delta) 12.169 skew +17.97; field mean of the channels [0.684 0.202 0.019 0.684 0.202 0.019 1.   ]  (149s)
+[abacal] ph3014: ABSOLUTE sigma_8(delta_L) 0.8016 vs band-limited 0.8078; n_gal 2.999e-04; data sigma(delta) 12.187 skew +18.05; field mean of the channels [0.684 0.201 0.019 0.684 0.201 0.019 1.   ]  (157s)
+[abacal] S3 coefficients refit on ['3000', '3002', '3004', '3007', '3011'] at k <= 0.4 on this forward: [0.8353 0.0455 0.5179 0.1365 0.0602 0.0832 0.6079]; c . m = 1.3055; the CIC / Zel'dovich harness's: [0.8276 0.0255 0.3085 0.0278 1.2173 1.4993 0.2224]
+[abacal] P_e / P_shot (1/n), k rows, |mu| columns:
+   k 0.019: [0.5  0.5  0.46 0.54 0.54]
+   k 0.094: [0.54 0.49 0.51 0.5  0.55]
+   k 0.170: [0.5  0.5  0.5  0.5  0.48]
+   k 0.245: [0.49 0.47 0.47 0.48 0.47]
+   k 0.320: [0.45 0.45 0.46 0.46 0.46]
+[abacal] TRAIN ph3000: k 0.02-0.10: P_data / (P_model + P_e) 0.965, r 0.975; k 0.10-0.20: P_data / (P_model + P_e) 0.980, r 0.935; k 0.20-0.30: P_data / (P_model + P_e) 0.993, r 0.891; k 0.30-0.40: P_data / (P_model + P_e) 1.020, r 0.860
+[abacal] TRAIN ph3002: k 0.02-0.10: P_data / (P_model + P_e) 0.977, r 0.974; k 0.10-0.20: P_data / (P_model + P_e) 0.991, r 0.938; k 0.20-0.30: P_data / (P_model + P_e) 0.995, r 0.893; k 0.30-0.40: P_data / (P_model + P_e) 1.022, r 0.864
+[abacal] TRAIN ph3004: k 0.02-0.10: P_data / (P_model + P_e) 0.979, r 0.973; k 0.10-0.20: P_data / (P_model + P_e) 0.986, r 0.935; k 0.20-0.30: P_data / (P_model + P_e) 1.003, r 0.895; k 0.30-0.40: P_data / (P_model + P_e) 1.019, r 0.864
+[abacal] TRAIN ph3007: k 0.02-0.10: P_data / (P_model + P_e) 0.963, r 0.973; k 0.10-0.20: P_data / (P_model + P_e) 0.981, r 0.938; k 0.20-0.30: P_data / (P_model + P_e) 0.998, r 0.894; k 0.30-0.40: P_data / (P_model + P_e) 1.008, r 0.861
+[abacal] TRAIN ph3011: k 0.02-0.10: P_data / (P_model + P_e) 0.955, r 0.973; k 0.10-0.20: P_data / (P_model + P_e) 0.979, r 0.936; k 0.20-0.30: P_data / (P_model + P_e) 0.992, r 0.893; k 0.30-0.40: P_data / (P_model + P_e) 1.013, r 0.860
+[abacal] TEST  ph3001: k 0.02-0.10: P_data / (P_model + P_e) 0.966, r 0.973; k 0.10-0.20: P_data / (P_model + P_e) 0.984, r 0.938; k 0.20-0.30: P_data / (P_model + P_e) 1.004, r 0.895; k 0.30-0.40: P_data / (P_model + P_e) 1.022, r 0.861
+[abacal] TEST  ph3003: k 0.02-0.10: P_data / (P_model + P_e) 0.971, r 0.973; k 0.10-0.20: P_data / (P_model + P_e) 0.984, r 0.937; k 0.20-0.30: P_data / (P_model + P_e) 0.999, r 0.894; k 0.30-0.40: P_data / (P_model + P_e) 1.011, r 0.861
+[abacal] TEST  ph3005: k 0.02-0.10: P_data / (P_model + P_e) 0.948, r 0.975; k 0.10-0.20: P_data / (P_model + P_e) 0.968, r 0.940; k 0.20-0.30: P_data / (P_model + P_e) 0.990, r 0.897; k 0.30-0.40: P_data / (P_model + P_e) 1.017, r 0.864
+[abacal] TEST  ph3009: k 0.02-0.10: P_data / (P_model + P_e) 0.980, r 0.975; k 0.10-0.20: P_data / (P_model + P_e) 0.987, r 0.938; k 0.20-0.30: P_data / (P_model + P_e) 1.000, r 0.897; k 0.30-0.40: P_data / (P_model + P_e) 1.017, r 0.864
+[abacal] TEST  ph3012: k 0.02-0.10: P_data / (P_model + P_e) 0.964, r 0.977; k 0.10-0.20: P_data / (P_model + P_e) 0.980, r 0.939; k 0.20-0.30: P_data / (P_model + P_e) 0.996, r 0.895; k 0.30-0.40: P_data / (P_model + P_e) 1.021, r 0.866
+[abacal] TEST  ph3013: k 0.02-0.10: P_data / (P_model + P_e) 0.957, r 0.974; k 0.10-0.20: P_data / (P_model + P_e) 0.975, r 0.936; k 0.20-0.30: P_data / (P_model + P_e) 0.993, r 0.895; k 0.30-0.40: P_data / (P_model + P_e) 1.012, r 0.859
+[abacal] TEST  ph3014: k 0.02-0.10: P_data / (P_model + P_e) 0.952, r 0.972; k 0.10-0.20: P_data / (P_model + P_e) 0.978, r 0.938; k 0.20-0.30: P_data / (P_model + P_e) 0.989, r 0.893; k 0.30-0.40: P_data / (P_model + P_e) 1.010, r 0.861
+[abacal] done (157s)

@@ -1,0 +1,36 @@
+E1019 19:21:53.183489  534841 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.1040, %constant.1068), dimensions={1}, to_apply=%region_10.24, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=26}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1019 19:21:56.177877  533260 slow_operation_alarm.cc:140] The operation took 3.994491888s
+Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.1040, %constant.1068), dimensions={1}, to_apply=%region_10.24, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=26}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1019 19:22:29.700613  534841 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 2s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.3265, %constant.3296), dimensions={1}, to_apply=%region_11.25, metadata={op_name="jit(U)/jvp()/reduce_or" stack_frame_id=159}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1019 19:22:30.418110  533260 slow_operation_alarm.cc:140] The operation took 2.717580167s
+Constant folding an instruction is taking > 2s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.3265, %constant.3296), dimensions={1}, to_apply=%region_11.25, metadata={op_name="jit(U)/jvp()/reduce_or" stack_frame_id=159}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[dh per192] eps 0.0020 L 20: dH -3.477e-02  (dK +6.156e+01, dprior -2.275e+01, dlik -3.885e+01) |ds| 1.060e+02  (288s)
+[dh per192] eps 0.0040 L 20: dH +6.049e-02  (dK +1.920e+02, dprior -3.836e+01, dlik -1.536e+02) |ds| 2.119e+02  (479s)
+[dh per192] eps 0.0080 L 20: dH +1.167e-02  (dK +5.486e+02, dprior -4.633e+01, dlik -5.023e+02) |ds| 4.235e+02  (662s)
+[dh per192] eps 0.0160 L 20: dH +6.537e-01  (dK +1.607e+03, dprior +5.010e+01, dlik -1.657e+03) |ds| 8.442e+02  (843s)
+[dh per192] eps 0.0320 L 20: dH +1.638e+00  (dK +4.189e+03, dprior +9.064e+02, dlik -5.094e+03) |ds| 1.667e+03  (1023s)
+[dh] successive log-log slopes of |dH| vs eps: 0.80 -2.37 5.81 1.33

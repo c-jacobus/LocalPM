@@ -1,0 +1,14 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8097 vs band-limited expected 0.8078 (ratio 1.0023); evolved z=0 CIC matter: sigma 2.706 skew +22.95 max 496 frac(delta>10) 0.0075; galaxy mean 1.0938
+[fs] ph3000: 1 points + 64 noise draws (188s)
+[fs] ph3001: 1 points + 64 noise draws (292s)
+[fs] ph3002: 1 points + 64 noise draws (395s)
+[fs] ph3003: 1 points + 64 noise draws (499s)
+[fs] ph3004: 1 points + 64 noise draws (603s)
+[fs] ph3005: 1 points + 64 noise draws (706s)
+[fs] ph3007: 1 points + 64 noise draws (809s)
+[fs] ph3009: 1 points + 64 noise draws (911s)
+[fs] ph3011: 1 points + 64 noise draws (1015s)
+[fs] ph3012: 1 points + 64 noise draws (1119s)
+[fs] ph3013: 1 points + 64 noise draws (1221s)
+[fs] ph3014: 1 points + 64 noise draws (1325s)

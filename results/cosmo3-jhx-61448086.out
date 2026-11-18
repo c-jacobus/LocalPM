@@ -1,0 +1,7 @@
+job 61448086 node nid008577 Mon Nov 16 09:12:02 PM PST 2026: RES 128 run jdm_self_L2 seed 1000 data self-mock chains 4
+response MAPs: 7 of 7  (Mon Nov 16 09:12:05 PM PST 2026)
+c0 810 trajectories
+c1 820 trajectories
+c2 830 trajectories
+c3 830 trajectories
+done Mon Nov 16 11:04:08 PM PST 2026

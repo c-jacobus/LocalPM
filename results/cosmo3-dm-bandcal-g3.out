@@ -1,0 +1,32 @@
+[bandcal] ph3019 band 0.00-0.10: beta / sqrt(G^-1) -0.20 +0.35 -0.02
+[bandcal] ph3019 band 0.10-0.15: beta / sqrt(G^-1) -0.45 +0.68 -0.09
+[bandcal] ph3019 band 0.15-0.20: beta / sqrt(G^-1) -1.16 +1.94 -1.33
+[bandcal] ph3019 band 0.20-0.25: beta / sqrt(G^-1) +0.20 +0.30 +1.09
+[bandcal] ph3019 band 0.25-0.30: beta / sqrt(G^-1) +1.35 +0.52 +0.92
+[bandcal] ph3019 band 0.30-0.35: beta / sqrt(G^-1) +4.49 -1.38 +3.14
+[bandcal] ph3019 band 0.35-0.40: beta / sqrt(G^-1) +4.57 -0.19 +2.19
+[bandcal] -> bandcal_ph3019.npz  (114s)
+[bandcal] ph3020 band 0.00-0.10: beta / sqrt(G^-1) -0.35 -0.24 +0.27
+[bandcal] ph3020 band 0.10-0.15: beta / sqrt(G^-1) -0.51 +0.52 -0.18
+[bandcal] ph3020 band 0.15-0.20: beta / sqrt(G^-1) +0.48 +0.77 -0.58
+[bandcal] ph3020 band 0.20-0.25: beta / sqrt(G^-1) +1.17 +0.12 +1.22
+[bandcal] ph3020 band 0.25-0.30: beta / sqrt(G^-1) -1.62 +3.68 -1.70
+[bandcal] ph3020 band 0.30-0.35: beta / sqrt(G^-1) +1.18 +1.72 +0.07
+[bandcal] ph3020 band 0.35-0.40: beta / sqrt(G^-1) +1.51 +2.12 -0.01
+[bandcal] -> bandcal_ph3020.npz  (110s)
+[bandcal] ph3021 band 0.00-0.10: beta / sqrt(G^-1) +2.54 -2.71 +2.74
+[bandcal] ph3021 band 0.10-0.15: beta / sqrt(G^-1) +0.72 -0.82 +1.57
+[bandcal] ph3021 band 0.15-0.20: beta / sqrt(G^-1) +0.83 -0.47 +1.32
+[bandcal] ph3021 band 0.20-0.25: beta / sqrt(G^-1) +2.62 -2.41 +3.52
+[bandcal] ph3021 band 0.25-0.30: beta / sqrt(G^-1) +4.38 -2.78 +4.16
+[bandcal] ph3021 band 0.30-0.35: beta / sqrt(G^-1) +3.90 -1.16 +3.10
+[bandcal] ph3021 band 0.35-0.40: beta / sqrt(G^-1) +6.92 -2.83 +4.44
+[bandcal] -> bandcal_ph3021.npz  (108s)
+[bandcal] ph3022 band 0.00-0.10: beta / sqrt(G^-1) +0.11 -0.22 +0.21
+[bandcal] ph3022 band 0.10-0.15: beta / sqrt(G^-1) -1.43 +1.96 -1.69
+[bandcal] ph3022 band 0.15-0.20: beta / sqrt(G^-1) -0.27 +0.39 +0.12
+[bandcal] ph3022 band 0.20-0.25: beta / sqrt(G^-1) +1.61 -0.81 +1.77
+[bandcal] ph3022 band 0.25-0.30: beta / sqrt(G^-1) +3.25 -1.21 +2.57
+[bandcal] ph3022 band 0.30-0.35: beta / sqrt(G^-1) +5.07 -2.08 +3.72
+[bandcal] ph3022 band 0.35-0.40: beta / sqrt(G^-1) +6.09 -2.33 +4.19
+[bandcal] -> bandcal_ph3022.npz  (108s)

@@ -1,0 +1,15 @@
+
+The following have been reloaded with a version change:
+  1) cray-mpich/9.1.0 => cray-mpich/9.0.1     2) cudatoolkit/13.2 => cudatoolkit/12.2     3) gcc-native/14 => gcc-native/12.3
+
+NVIDIA A100-SXM4-80GB, 81920 MiB
+NVIDIA A100-SXM4-80GB, 81920 MiB
+NVIDIA A100-SXM4-80GB, 81920 MiB
+NVIDIA A100-SXM4-80GB, 81920 MiB
+2026-11-09 16:20:31.552262: E external/local_xla/xla/stream_executor/cuda/cuda_dnn.cc:9261] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+2026-11-09 16:20:31.552293: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:607] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+2026-11-09 16:20:31.608700: E external/local_xla/xla/stream_executor/cuda/cuda_blas.cc:1515] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+[flowpm] cosmology {'w0': -1.0, 'wa': 0.0, 'H0': 100, 'h': 0.6711, 'Omega0_b': 0.049, 'Omega0_c': 0.2685, 'Omega0_m': 0.3175, 'Omega0_k': 0.0, 'Omega0_de': 0.6825, 'n_s': 0.9624, 'sigma8': 0.834}
+[flowpm] D1(a=0.1) = 0.12665, D1(1) = 1.00000
+[flowpm] ABSOLUTE CHECK linear field: std 2.6128 (unit growth, z = 0)
+[2026-11-10T00:42:45.503] error: Detected 1 oom_kill event in StepId=61061614.batch. Some of the step tasks have been OOM Killed.

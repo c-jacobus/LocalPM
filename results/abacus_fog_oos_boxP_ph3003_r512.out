@@ -1,0 +1,8 @@
+  HOD bgs: log M_min 13.165, 34788 centrals + 2709 satellites (f_sat 0.072), n 3.00e-04
+  HOD sat: log M_min 13.262, 26644 centrals + 10846 satellites (f_sat 0.289), n 3.00e-04
+[ph3003] RES 512 (dx 0.977): targets built, 546747 modes to k = 0.8  (19s)
+[ph3003] operators on gpu, 134217728 particles  (30s)
+[ph3003] proxies ready  (42s)
+[ph3003] references ready  (49s)
+[ph3003] HEFT + sigma(P8), vir 1: g range 0.020..18.61, 100 bins  (183s)
+[ph3003] saved /pscratch/sd/c/cjacobus/hyppm_runs/abacus_fog_mass/ph3003_oos_r512.npz (5 width models)  (187s)

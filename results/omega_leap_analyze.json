@@ -1,0 +1,47 @@
+{
+ "/pscratch/sd/c/cjacobus/hyppm_runs/omega_leap_test/leap20.log": {
+  "n_traj": 418,
+  "released_at": 38,
+  "n_post": 380,
+  "om_mean": 0.32234447368421054,
+  "om_sd": 0.007208463299763987,
+  "tau_traj": 26.71664582567491,
+  "grads_post": 7452.0,
+  "ess": 14.223342349166337,
+  "ess_per_1000_grads": 1.9086610774511994,
+  "acc_mean": 0.8858947368421054,
+  "eps_median": 0.0277,
+  "L_mean": 19.610526315789475,
+  "step_x_L": 0.5432115789473684
+ },
+ "/pscratch/sd/c/cjacobus/hyppm_runs/omega_leap_test/leap40.log": {
+  "n_traj": 207,
+  "released_at": 30,
+  "n_post": 177,
+  "om_mean": 0.3221310734463277,
+  "om_sd": 0.009088261223581326,
+  "tau_traj": 17.836435122787755,
+  "grads_post": 7045.0,
+  "ess": 9.923507628150736,
+  "ess_per_1000_grads": 1.4085887335913039,
+  "acc_mean": 0.8096045197740114,
+  "eps_median": 0.0287,
+  "L_mean": 39.80225988700565,
+  "step_x_L": 1.142324858757062
+ },
+ "/pscratch/sd/c/cjacobus/hyppm_runs/omega_leap_test/leap80.log": {
+  "n_traj": 104,
+  "released_at": 37,
+  "n_post": 67,
+  "om_mean": 0.3213253731343283,
+  "om_sd": 0.010192510321398528,
+  "tau_traj": 4.463562294225104,
+  "grads_post": 5283.0,
+  "ess": 15.010432381930388,
+  "ess_per_1000_grads": 2.8412705625459753,
+  "acc_mean": 0.7674626865671642,
+  "eps_median": 0.023,
+  "L_mean": 78.85074626865672,
+  "step_x_L": 1.8135671641791045
+ }
+}

@@ -1,0 +1,13 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3001.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 7.071, mean 1.0005
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8123 vs band-limited expected 0.8078 (ratio 1.0055); evolved z=0 CIC matter: sigma 2.728 skew +23.03 max 552 frac(delta>10) 0.0075; galaxy mean 1.0005
+[time] ABSOLUTE CHECK self-mock galaxy field (true theta, coefficients [ 0.938  0.405 -0.285 -2.326]): mean 0.9965 sigma 18.147 skew +0.48 max 357.2; Abacus data file for comparison: mean 1.0000 sigma 12.981 skew +20.53 max 1139.5
+[time] U at the true phases 8416256.7; dU/dtheta there [159578.2  20014.1  26972.5]  (203s)
+[lbfgs +50] it 12 f 27125.3 theta 0.1430 3.0366 0.6736 step 1  (106s)
+[lbfgs +50] it 24 f 23063.9 theta 0.1430 3.0366 0.6736 step 1  (143s)
+[lbfgs +50] it 36 f 22178.8 theta 0.1430 3.0366 0.6736 step 1  (180s)
+[lbfgs +50] it 48 f 21848.1 theta 0.1430 3.0366 0.6736 step 1  (217s)
+[lbfgs +50] it 50 f 21814.7 theta 0.1430 3.0366 0.6736 step 1  (223s)
+[time] after 50 L-BFGS its: U 21814.7 (true phases 8416256.7); dU/dtheta [-134458.   -11769.7   -7770. ]; corr(s_hat, s_true) 0.0339; |s_hat|^2/N 0.0014; block 223s (4.47 s/it)
+[time]   regression slope of s_hat on s_true per k band 0.00-0.05: 0.657 0.05-0.10: 0.733 0.10-0.15: 0.627 0.15-0.20: 0.506 0.20-0.30: 0.262 0.30-0.50: 0.007; likelihood part 9892.0 (truth 31080.0)
+[lbfgs +50] it 12 f 21716.6 theta 0.1430 3.0366 0.6736 step 1  (47s)

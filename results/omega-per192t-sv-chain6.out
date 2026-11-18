@@ -1,0 +1,76 @@
+E1020 07:41:22.175393  549959 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.1214, %constant.1242), dimensions={1}, to_apply=%region_10.26, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=27}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1020 07:41:25.725649  549387 slow_operation_alarm.cc:140] The operation took 4.550349278s
+Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.1214, %constant.1242), dimensions={1}, to_apply=%region_10.26, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=27}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[start] masked-PCG Wiener CR at Om 0.2975: k / t(k) / p_res(k) / S/N per mode f t^2/(f p_res + sig^2): 0.019 165 443 30.49  0.035 133 698 15.42  0.067 94.9 1.73e+03 4.14  0.127 46.7 2.77e+03 0.68  0.240 10.2 1.9e+03 0.04  0.456 0.199 679 0.00  0.864 -0.00347 154 0.00  1.637 0.000729 8.38 0.00; g0 1.476 (data mean 1.483); noise 447.4; PCG 1 / 1 iterations, residual 8.9e-16 / 8.8e-16
+E1020 07:42:33.310263  549959 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 2s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.1270, %constant.1299), dimensions={1}, to_apply=%region_11.27, metadata={op_name="jit(U)/reduce_or" stack_frame_id=191}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1020 07:42:36.094696  549387 slow_operation_alarm.cc:140] The operation took 4.784509491s
+Constant folding an instruction is taking > 2s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.1270, %constant.1299), dimensions={1}, to_apply=%region_11.27, metadata={op_name="jit(U)/reduce_or" stack_frame_id=191}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[sv] start wfcr_pcg at Om 0.2975: U 3846304.4
+E1020 07:43:18.657913  549959 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 4s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.3751, %constant.3782), dimensions={1}, to_apply=%region_11.27, metadata={op_name="jit(U)/jvp()/reduce_or" stack_frame_id=208}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1020 07:43:19.204032  549387 slow_operation_alarm.cc:140] The operation took 4.546205139s
+Constant folding an instruction is taking > 4s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.3751, %constant.3782), dimensions={1}, to_apply=%region_11.27, metadata={op_name="jit(U)/jvp()/reduce_or" stack_frame_id=208}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[sv] relaxed at Om 0.2975: U 3846304.4; mass per log bin 0 0 0 0 0 0 0 0 0 0 0 0
+[cg C0] iteration 10: relative residual 1.362e-01
+[cg C0] iteration 20: relative residual 6.032e-02
+[cg C0] iteration 30: relative residual 4.066e-02
+[cg C0] iteration 40: relative residual 2.922e-02
+[cg C0] iteration 50: relative residual 2.316e-02
+[cg C0] iteration 60: relative residual 1.911e-02
+[cg C0] iteration 70: relative residual 1.579e-02
+[cg C0] iteration 80: relative residual 1.312e-02
+[cg C0] iteration 90: relative residual 1.014e-02
+[cg C0] iteration 100: relative residual 7.600e-03
+[cg] GN theta-theta H_tt 5.2584e+06; Schur complement 5.8191e+04 (the local profile curvature; a small difference of large numbers -- CG residual 7.6e-03)
+[cg] dot test: <u,Hv> -4.580866e+04 <v,Hu> -4.580845e+04 rel asym 2.35e-08; <u,Hu> 8.9539e+06 <v,Hv> 9.0389e+06
+/global/u1/c/cjacobus/LocalPM/investigations/omega_hmc_open.py:1576: RuntimeWarning: Mean of empty slice
+  f"{onp.sqrt((cn[~fp] ** 2).mean()):.3e}; |C_k|^2 per log bin " + " ".join(f"{v:.2e}" for v in cspec))
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+[sv] C: rms 6.607e-02 per unit Om; inside/outside the footprint rms 6.607e-02 / nan; |C_k|^2 per log bin 2.89e+07 2.39e+07 7.01e+06 4.01e+06 2.02e+06 4.98e+06 3.94e+06 7.83e+05 6.27e+04 1.88e+03 2.59e+01 5.66e-01
+/global/u1/c/cjacobus/LocalPM/investigations/omega_hmc_open.py:1578: RuntimeWarning: Mean of empty slice
+  C_rms_out=float(onp.sqrt((cn[~fp] ** 2).mean())))
+[check] dU/ds' along v: FD (h=0.0001) 3.076040e+04 chain rule 3.076034e+04 rel 1.99e-06
+[check] dU/ds' along v: FD (h=1e-05) 3.076034e+04 chain rule 3.076034e+04 rel 9.68e-08
+[check] dU/dtheta0: FD (h=0.002) -1.513661e+04 chain rule -1.507466e+04 rel 4.09e-03
+[check] dU/dtheta0: FD (h=0.001) -1.511173e+04 chain rule -1.507466e+04 rel 2.45e-03
+[check] dU/dtheta0: FD (h=0.0005) -1.506920e+04 chain rule -1.507466e+04 rel 3.62e-04
+[sv] d2U/dOm2: fixed s (unsheared) 3.8646e+06 (sigma 0.0005); fixed s' (sheared) 2.5806e+05 (sigma 0.0020)
+[sv] U(Om) - min at fixed s' (sheared): 0.267:1014 0.272:941 0.277:853 0.282:767 0.287:693 0.292:614 0.297:535 0.302:463 0.307:384 0.312:290 0.318:192 0.323:92 0.328:0
+[sv] U(Om) - min at fixed s (unsheared): 0.267:14025 0.272:12404 0.277:10845 0.282:9373 0.287:7981 0.292:6686 0.297:5496 0.302:4402 0.307:3389 0.312:2459 0.318:1595 0.323:781 0.328:0
+[sv] -> /global/u1/c/cjacobus/LocalPM/results/omega_shearval_per192t.json, /pscratch/sd/c/cjacobus/hyppm_runs/omega_hmc_per192t/chain6/shear_state.npz  (2385s)

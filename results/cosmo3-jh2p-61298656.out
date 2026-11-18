@@ -1,0 +1,7 @@
+job 61298656 node nid008552 Sat Nov 14 08:54:30 PM PST 2026: run jh128t_k03 data self-mock table /pscratch/sd/c/cjacobus/hyppm_runs/noise_tab/tab_final.npz
+b0: 50 phase-1 trajectories left
+b1: 40 phase-1 trajectories left
+b2: 40 phase-1 trajectories left
+b3: 50 phase-1 trajectories left
+[2026-11-15T05:22:41.575] error: *** STEP 61298656.0 ON nid008552 CANCELLED AT 2026-11-15T05:22:41 DUE to SIGNAL Terminated ***
+[2026-11-15T05:22:41.577] error: *** JOB 61298656 ON nid008552 CANCELLED AT 2026-11-15T05:22:41 DUE to SIGNAL Terminated ***

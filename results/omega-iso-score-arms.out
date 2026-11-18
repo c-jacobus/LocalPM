@@ -1,0 +1,40 @@
+[score] iso_noiw/c0/snap_00000: Om 0.3183 dU/dOm = quad -4.081e+04 + jac +4.067e+04 + lik -1.938e+02 = -3.252e+02
+[score] iso_noiw/c0/snap_00025: Om 0.3428 dU/dOm = quad -3.739e+04 + jac +3.799e+04 + lik +7.970e+02 = +1.392e+03
+[score] iso_noiw/c0/snap_00050: Om 0.3417 dU/dOm = quad -3.784e+04 + jac +3.810e+04 + lik -2.255e+02 = +3.717e+01
+[score] iso_noiw/c0/snap_00075: Om 0.3688 dU/dOm = quad -3.515e+04 + jac +3.558e+04 + lik -4.845e+02 = -4.905e+01
+[score] iso_noiw/c0/snap_00100: Om 0.3860 dU/dOm = quad -3.357e+04 + jac +3.419e+04 + lik +4.650e+02 = +1.083e+03
+[score] iso_noiw/c0/snap_00125: Om 0.3899 dU/dOm = quad -3.309e+04 + jac +3.389e+04 + lik -2.767e+02 = +5.194e+02
+[score] iso_noiw/c1/snap_00000: Om 0.3180 dU/dOm = quad -4.085e+04 + jac +4.070e+04 + lik +2.133e+02 = +6.901e+01
+[score] iso_noiw/c1/snap_00025: Om 0.3341 dU/dOm = quad -3.869e+04 + jac +3.889e+04 + lik -3.034e+02 = -1.036e+02
+[score] iso_noiw/c1/snap_00050: Om 0.3511 dU/dOm = quad -3.691e+04 + jac +3.717e+04 + lik +5.066e+02 = +7.735e+02
+[score] iso_noiw/c1/snap_00075: Om 0.3684 dU/dOm = quad -3.530e+04 + jac +3.561e+04 + lik +5.576e+02 = +8.694e+02
+[score] iso_noiw/c1/snap_00100: Om 0.3923 dU/dOm = quad -3.325e+04 + jac +3.371e+04 + lik +6.351e+02 = +1.096e+03
+[score] iso_noref/c0/snap_00000: Om 0.3174 dU/dOm = quad -4.086e+04 + jac +4.077e+04 + lik +6.880e+01 = -2.172e+01
+[score] iso_noref/c0/snap_00025: Om 0.3362 dU/dOm = quad -3.844e+04 + jac +3.867e+04 + lik -5.354e+01 = +1.783e+02
+[score] iso_noref/c0/snap_00050: Om 0.3245 dU/dOm = quad -4.002e+04 + jac +3.995e+04 + lik -9.207e+02 = -9.885e+02
+[score] iso_noref/c0/snap_00075: Om 0.3362 dU/dOm = quad -3.862e+04 + jac +3.867e+04 + lik -9.203e+02 = -8.706e+02
+[score] iso_noref/c0/snap_00100: Om 0.3298 dU/dOm = quad -3.906e+04 + jac +3.936e+04 + lik +3.883e+02 = +6.906e+02
+[score] iso_noref/c0/snap_00125: Om 0.3234 dU/dOm = quad -3.956e+04 + jac +4.008e+04 + lik -9.401e+02 = -4.245e+02
+[score] iso_noref/c1/snap_00000: Om 0.3161 dU/dOm = quad -4.110e+04 + jac +4.093e+04 + lik +2.683e+02 = +9.480e+01
+[score] iso_noref/c1/snap_00025: Om 0.3275 dU/dOm = quad -3.952e+04 + jac +3.961e+04 + lik -3.047e+01 = +5.984e+01
+[score] iso_noref/c1/snap_00050: Om 0.3297 dU/dOm = quad -3.955e+04 + jac +3.937e+04 + lik +1.627e+01 = -1.628e+02
+[score] iso_noref/c1/snap_00075: Om 0.3346 dU/dOm = quad -3.883e+04 + jac +3.883e+04 + lik -4.228e+02 = -4.226e+02
+[score] iso_noref/c1/snap_00100: Om 0.3374 dU/dOm = quad -3.849e+04 + jac +3.854e+04 + lik +7.933e+01 = +1.324e+02
+[score] iso_noref/c1/snap_00125: Om 0.3422 dU/dOm = quad -3.799e+04 + jac +3.805e+04 + lik +4.134e+02 = +4.787e+02
+[score] iso_pure/c0/snap_00000: Om 0.3183 dU/dOm = quad -4.081e+04 + jac +4.067e+04 + lik -1.938e+02 = -3.252e+02
+[score] iso_pure/c0/snap_00025: Om 0.3424 dU/dOm = quad -3.748e+04 + jac +3.803e+04 + lik -2.258e+01 = +5.244e+02
+[score] iso_pure/c0/snap_00050: Om 0.3176 dU/dOm = quad -4.091e+04 + jac +4.075e+04 + lik -3.230e+02 = -4.869e+02
+[score] iso_pure/c0/snap_00075: Om 0.3266 dU/dOm = quad -3.991e+04 + jac +3.971e+04 + lik -5.970e+02 = -7.964e+02
+[score] iso_pure/c0/snap_00100: Om 0.3283 dU/dOm = quad -3.925e+04 + jac +3.952e+04 + lik -3.806e+02 = -1.109e+02
+[score] iso_pure/c0/snap_00125: Om 0.3208 dU/dOm = quad -3.999e+04 + jac +4.038e+04 + lik -7.390e+02 = -3.467e+02
+[score] iso_pure/c0/snap_00150: Om 0.3211 dU/dOm = quad -4.048e+04 + jac +4.034e+04 + lik +1.956e+02 = +5.498e+01
+[score] iso_pure/c1/snap_00000: Om 0.3180 dU/dOm = quad -4.085e+04 + jac +4.070e+04 + lik +2.133e+02 = +6.901e+01
+[score] iso_pure/c1/snap_00025: Om 0.3347 dU/dOm = quad -3.853e+04 + jac +3.883e+04 + lik -3.985e+02 = -1.021e+02
+[score] iso_pure/c1/snap_00050: Om 0.3387 dU/dOm = quad -3.827e+04 + jac +3.841e+04 + lik -1.776e+02 = -3.338e+01
+[score] iso_pure/c1/snap_00075: Om 0.3393 dU/dOm = quad -3.835e+04 + jac +3.835e+04 + lik +2.998e+02 = +3.020e+02
+[score] iso_pure/c1/snap_00100: Om 0.3494 dU/dOm = quad -3.719e+04 + jac +3.734e+04 + lik +3.221e+02 = +4.727e+02
+[score] iso_pure/c1/snap_00125: Om 0.3538 dU/dOm = quad -3.678e+04 + jac +3.692e+04 + lik +1.401e+02 = +2.845e+02
+[score] iso_pure/c1/snap_00150: Om 0.3486 dU/dOm = quad -3.762e+04 + jac +3.742e+04 + lik +1.460e+02 = -5.880e+01
+[score] iso_noiw: mean over 9 non-initial snapshots +6.243e+02 +- 1.74e+02 (equilibrium: 0)
+[score] iso_noref: mean over 10 non-initial snapshots -1.329e+02 +- 1.64e+02 (equilibrium: 0)
+[score] iso_pure: mean over 12 non-initial snapshots -2.471e+01 +- 1.08e+02 (equilibrium: 0)

@@ -1,0 +1,25 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3001.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 7.071, mean 1.0005
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8123 vs band-limited expected 0.8078 (ratio 1.0055); evolved z=0 CIC matter: sigma 2.728 skew +23.03 max 552 frac(delta>10) 0.0075; galaxy mean 1.0005
+[musec] worker 0: 31 sims + data per round, cold MAPs of 250 its; parameters ['omega_m', 'lnA', 'h', 'c1', 'c2', 'c3', 'c4']; start [ 0.143   3.0366  0.6736  1.2222  0.4784 -0.1019 -2.004 ]; truth (data) [ 0.143   3.0366  0.6736  0.9377  0.4055 -0.2848 -2.3258]; prior sd on c [0.2 0.1 0.1 0.5]; data mean 0.9965 sigma 18.147 skew +0.48 max 357.2  (126s)
+[jhmc] data seed 1000 at p0 [ 0.143   3.0366  0.6736  1.2222  0.4784 -0.1019 -2.004 ]; mean 0.9965 sigma 18.430 skew +0.68 max 414.6
+[jhmc] B columns |B_j| delta_j [np.float64(4.012), np.float64(5.802), np.float64(1.236), np.float64(3.507)]; curvature |s+ + s- - 2 s0| / |s+ - s-| [0.1293 0.1277 0.251  0.2088]; shift ON
+[jcal] band 0.000-0.030: curvature [1252.48 1185.61]  (stored 1+F mean 1177.51)
+[jcal] band 0.030-0.050: curvature [504.7  475.52]  (stored 1+F mean 328.13)
+[jcal] band 0.050-0.075: curvature [186.25 197.  ]  (stored 1+F mean 133.53)
+[jcal] band 0.075-0.100: curvature [89.82 85.15]  (stored 1+F mean 60.30)
+[jcal] band 0.100-0.125: curvature [44.4  43.14]  (stored 1+F mean 31.96)
+[jcal] band 0.125-0.150: curvature [26.37 27.66]  (stored 1+F mean 15.57)
+[jcal] band 0.150-0.175: curvature [14.94 14.35]  (stored 1+F mean 7.99)
+[jcal] band 0.175-0.200: curvature [9.4 9.5]  (stored 1+F mean 5.44)
+[jcal] band 0.200-0.225: curvature [5.86 5.7 ]  (stored 1+F mean 3.85)
+[jcal] band 0.225-0.250: curvature [3.68 3.73]  (stored 1+F mean 1.74)
+[jcal] band 0.250-0.275: curvature [2.54 2.53]  (stored 1+F mean 1.83)
+[jcal] band 0.275-0.300: curvature [1.8  1.79]  (stored 1+F mean 1.00)
+[jcal] band 0.300-0.350: curvature [1.28 1.28]  (stored 1+F mean 1.00)
+[jcal] band 0.350-0.400: curvature [1.09 1.09]  (stored 1+F mean 1.00)
+[jcal] band 0.400-0.500: curvature [1.03 1.03]  (stored 1+F mean 1.00)
+[jcal] band 0.500-0.700: curvature [1. 1.]  (stored 1+F mean 1.00)
+[jcal] band 0.700-1.000: curvature [1. 1.]  (stored 1+F mean 1.00)
+[jcal] band 1.000-1.600: curvature [1. 1.]  (stored 1+F mean 1.00)
+[jcal] theta conditional Hessian (y units = MUSE sd) shift ON: diag [219.06 194.83  59.77  22.44] eig [  5.09  13.62  70.44 406.95] -> conditional sd / MUSE sd [0.068 0.072 0.129 0.211]

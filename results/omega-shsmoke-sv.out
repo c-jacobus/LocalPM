@@ -1,0 +1,17 @@
+[start] masked-PCG Wiener CR at Om 0.2708: k / t(k) / p_res(k) / S/N per mode f t^2/(f p_res + sig^2): 0.028 137 1.9e+03 3.43  0.050 97 1.17e+03 1.98  0.090 68.5 2.1e+03 0.83  0.162 25.1 2.62e+03 0.10  0.292 3.86 1.32e+03 0.00  0.526 0.238 493 0.00  0.948 -0.0385 144 0.00  1.707 -0.00759 17.6 0.00; g0 1.350 (data mean 1.498); noise 447.4; PCG 28 / 28 iterations, residual 9.7e-06 / 8.3e-06
+[sv] start wfcr_pcg at Om 0.2708: U 1219018.6
+[sv] relaxed at Om 0.2708: U 1219018.6; mass per log bin 0 0 0 0 0 0 0 0 0 0 0 0
+[cg C0] iteration 10: relative residual 1.417e-01
+[cg C0] iteration 20: relative residual 7.524e-02
+[cg] GN theta-theta H_tt 3.4239e+05; Schur complement 7.1959e+04 (the local profile curvature; a small difference of large numbers -- CG residual 7.5e-02)
+[cg] dot test: <u,Hv> 2.636184e+05 <v,Hu> 2.633799e+05 rel asym 5.53e-05; <u,Hu> 4.2284e+06 <v,Hv> 4.3940e+06
+[sv] C: rms 5.578e-02 per unit Om; inside/outside the footprint rms 1.301e-01 / 3.373e-02; |C_k|^2 per log bin 5.60e+02 9.73e+03 6.35e+03 1.22e+04 8.00e+03 3.92e+04 2.94e+05 1.06e+05 4.62e+04 2.64e+03 7.00e+01 3.82e+00
+[check] dU/ds' along v: FD (h=0.0001) -1.151341e+04 chain rule -1.153581e+04 rel 1.95e-03
+[check] dU/ds' along v: FD (h=1e-05) -1.153019e+04 chain rule -1.153581e+04 rel 4.88e-04
+[check] dU/dtheta0: FD (h=0.002) +9.077007e+03 chain rule +8.996650e+03 rel 8.85e-03
+[check] dU/dtheta0: FD (h=0.001) +9.047677e+03 chain rule +8.996650e+03 rel 5.64e-03
+[check] dU/dtheta0: FD (h=0.0005) +9.030346e+03 chain rule +8.996650e+03 rel 3.73e-03
+[sv] d2U/dOm2: fixed s (unsheared) 9.3764e+04 (sigma 0.0033); fixed s' (sheared) 1.1542e+05 (sigma 0.0029)
+[sv] U(Om) - min at fixed s' (sheared): 0.241:0 0.246:25 0.251:54 0.256:87 0.261:124 0.266:164 0.271:208 0.276:255 0.281:306 0.286:359 0.291:415 0.296:474 0.301:535
+[sv] U(Om) - min at fixed s (unsheared): 0.241:561 0.246:505 0.251:450 0.256:397 0.261:345 0.266:295 0.271:246 0.276:200 0.281:156 0.286:114 0.291:75 0.296:36 0.301:0
+[sv] -> /global/u1/c/cjacobus/LocalPM/results/omega_shearval_shsmoke.json, /pscratch/sd/c/cjacobus/hyppm_runs/omega_hmc_shsmoke/chain0/shear_state.npz  (152s)

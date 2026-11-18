@@ -1,0 +1,16 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3001.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 7.071, mean 1.0005
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8123 vs band-limited expected 0.8078 (ratio 1.0055); evolved z=0 CIC matter: sigma 2.728 skew +23.03 max 552 frac(delta>10) 0.0075; galaxy mean 1.0005
+[musec] worker 3: 31 sims + data per round, cold MAPs of 250 its; parameters ['omega_m', 'lnA', 'h', 'c1', 'c2', 'c3', 'c4']; start [ 0.143   3.0366  0.6736  1.2222  0.4784 -0.1019 -2.004 ]; truth (data) [ 0.143   3.0366  0.6736  0.9377  0.4055 -0.2848 -2.3258]; prior sd on c [0.2 0.1 0.1 0.5]; data mean 0.9965 sigma 18.147 skew +0.48 max 357.2  (123s)
+[lbfgs r0 fd1_009 warm k0.4] it 50 f 63117.1 theta 0.0000 step 1  (205s)
+[lbfgs r0 fd1_009 warm k0.4] it 100 f 63110.0 theta 0.0000 step 1  (321s)
+[lbfgs r0 fd1_009 warm k0.4] it 150 f 63108.3 theta 0.0000 step 1  (424s)
+[musee] r0 fd1_009: U 63108.3, dU/dp(free) [-298744.9  -24666.9  -14603.2  -27310.9]  (464s; total 587s)
+[lbfgs r0 fd1_014 warm k0.4] it 50 f 62502.1 theta 0.0000 step 1  (124s)
+[lbfgs r0 fd1_014 warm k0.4] it 100 f 62495.6 theta 0.0000 step 1  (239s)
+[lbfgs r0 fd1_014 warm k0.4] it 150 f 62494.5 theta 0.0000 step 1  (364s)
+[musee] r0 fd1_014: U 62494.5, dU/dp(free) [-298597.2  -24645.   -14556.5  -27260.2]  (367s; total 954s)
+[lbfgs r0 fd1_022 warm k0.4] it 50 f 62918.5 theta 0.0000 step 1  (123s)
+[lbfgs r0 fd1_022 warm k0.4] it 100 f 62911.0 theta 0.0000 step 1  (234s)
+[lbfgs r0 fd1_022 warm k0.4] it 150 f 62909.0 theta 0.0000 step 1  (345s)
+[musee] r0 fd1_022: U 62909.0, dU/dp(free) [-296313.9  -24488.7  -14490.7  -27387.1]  (349s; total 1303s)

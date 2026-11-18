@@ -1,0 +1,56 @@
+[start] masked-PCG Wiener CR at Om 0.4144: k / t(k) / p_res(k) / S/N per mode f t^2/(f p_res + sig^2): 0.028 63.4 1.66e+03 0.77  0.050 97.7 890 2.14  0.090 71.5 1.09e+03 1.10  0.162 30.5 1.51e+03 0.18  0.292 7.73 1.06e+03 0.01  0.526 0.152 449 0.00  0.948 -0.025 137 0.00  1.707 -0.00701 17.7 0.00; g0 1.404 (data mean 1.498); noise 447.4; PCG 22 / 22 iterations, residual 8.4e-06 / 7.1e-06
+[sv] start wfcr_pcg at Om 0.4144: U 1226296.9
+[lbfgs relax] it 50 f 872635.4 theta 0.4144 step 1  (84s)
+[lbfgs relax] it 100 f 659635.8 theta 0.4144 step 1  (125s)
+[lbfgs relax] it 150 f 437529.0 theta 0.4144 step 1  (156s)
+[lbfgs relax] it 200 f 301427.0 theta 0.4144 step 1  (188s)
+[lbfgs relax] it 250 f 219285.5 theta 0.4144 step 1  (218s)
+[lbfgs relax] it 300 f 187976.1 theta 0.4144 step 1  (245s)
+[lbfgs relax] it 350 f 171815.4 theta 0.4144 step 1  (272s)
+[lbfgs relax] it 400 f 162966.6 theta 0.4144 step 1  (297s)
+[lbfgs relax] it 450 f 158658.7 theta 0.4144 step 1  (322s)
+[lbfgs relax] it 500 f 156093.3 theta 0.4144 step 1  (348s)
+[lbfgs relax] it 550 f 154539.1 theta 0.4144 step 1  (373s)
+[lbfgs relax] it 600 f 153367.4 theta 0.4144 step 1  (399s)
+[lbfgs relax] it 650 f 152407.5 theta 0.4144 step 1  (426s)
+[lbfgs relax] it 700 f 151444.1 theta 0.4144 step 1  (451s)
+[lbfgs relax] it 750 f 150816.2 theta 0.4144 step 1  (476s)
+[lbfgs relax] it 800 f 150208.9 theta 0.4144 step 1  (501s)
+[lbfgs relax] it 850 f 149687.1 theta 0.4144 step 1  (527s)
+[lbfgs relax] it 900 f 149153.9 theta 0.4144 step 1  (552s)
+[lbfgs relax] it 950 f 148734.3 theta 0.4144 step 1  (578s)
+[lbfgs relax] it 1000 f 148372.4 theta 0.4144 step 1  (603s)
+[sv] relaxed at Om 0.4144: U 148372.4; mass per log bin 0 0 0 0 0 0 0 0 0 0 0 0
+[cg] dot test: <u,Hv> 4.127862e+05 <v,Hu> 4.112068e+05 rel asym 3.59e-04; <u,Hu> 4.5293e+06 <v,Hv> 4.2744e+06
+[cg] dot test: <u,Hv> 4.235878e+05 <v,Hu> 4.208550e+05 rel asym 6.16e-04; <u,Hu> 4.5976e+06 <v,Hv> 4.2849e+06
+[cg] dot test: <u,Hv> 4.235595e+05 <v,Hu> 4.235134e+05 rel asym 1.04e-05; <u,Hu> 4.6102e+06 <v,Hv> 4.2852e+06
+[cg C0] iteration 10: relative residual 1.007e-01
+[cg C0] iteration 20: relative residual 5.908e-02
+[cg C0] iteration 30: relative residual 5.731e-02
+[cg C0] iteration 40: relative residual 4.086e-02
+[cg C0] iteration 50: relative residual 4.345e-02
+[cg C0] iteration 60: relative residual 3.499e-02
+[cg C0] iteration 70: relative residual 2.938e-02
+[cg C0] iteration 80: relative residual 2.786e-02
+[cg C0] iteration 90: relative residual 2.934e-02
+[cg C0] iteration 100: relative residual 2.315e-02
+[cg C0] iteration 110: relative residual 2.353e-02
+[cg C0] iteration 120: relative residual 1.992e-02
+[cg C0] iteration 130: relative residual 1.400e-02
+[cg C0] iteration 140: relative residual 1.599e-02
+[cg C0] iteration 150: relative residual 2.111e-02
+[cg C0] iteration 160: relative residual 1.548e-02
+[cg C0] iteration 170: relative residual 1.865e-02
+[cg C0] iteration 180: relative residual 1.748e-02
+[cg C0] iteration 190: relative residual 2.320e-02
+[cg C0] iteration 200: relative residual 2.374e-02
+[sv] C: rms 3.732e-01 per unit Om; inside/outside the footprint rms 1.045e+00 / 5.572e-02; |C_k|^2 per log bin 1.10e+03 1.79e+04 1.03e+04 2.75e+04 2.10e+04 2.36e+05 1.76e+06 9.12e+05 8.80e+05 3.31e+05 2.33e+05 1.72e+05
+[check] dU/ds' along v: FD (h=0.0001) 6.234430e+02 chain rule 6.268563e+02 rel 5.47e-03
+[check] dU/ds' along v: FD (h=1e-05) 6.285200e+02 chain rule 6.268563e+02 rel 2.65e-03
+[check] dU/dtheta0: FD (h=0.002) +2.082510e+04 chain rule +2.096169e+04 rel 6.56e-03
+[check] dU/dtheta0: FD (h=0.001) +1.701778e+04 chain rule +2.096169e+04 rel 2.32e-01
+[check] dU/dtheta0: FD (h=0.0005) +1.834156e+04 chain rule +2.096169e+04 rel 1.43e-01
+[sv] d2U/dOm2: fixed s (unsheared) 1.6720e+07 (sigma 0.0002); fixed s' (sheared) 8.4836e+06 (sigma 0.0003)
+[sv] U(Om) - min at fixed s' (sheared): 0.384:132 0.389:61 0.394:29 0.399:0 0.404:49 0.409:81 0.414:94 0.419:243 0.424:452 0.429:645 0.434:880 0.439:1082
+[sv] U(Om) - min at fixed s (unsheared): 0.384:2337 0.389:2168 0.394:1724 0.399:1111 0.404:574 0.409:111 0.414:0 0.419:275 0.424:845 0.429:1459 0.434:2087 0.439:2739
+[sv] -> /global/u1/c/cjacobus/LocalPM/results/omega_shearval_svcg_hi.json, /pscratch/sd/c/cjacobus/hyppm_runs/omega_hmc_svcg_hi/chain2/shear_state.npz  (842s)

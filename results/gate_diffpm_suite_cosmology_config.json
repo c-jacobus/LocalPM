@@ -1,0 +1,18 @@
+{
+ "engine_D": 0.13070969251666914,
+ "ref_D": 0.13070969251666914,
+ "quijote_D": 0.12665372266641073,
+ "engine_E": 1.7277106588528328,
+ "ref_E": 1.7277106588528328,
+ "quijote_E": 1.7951323071016243,
+ "dict_h": 0.7,
+ "dict_Om": 0.28,
+ "table_h": 0.7,
+ "sigma8_table": 0.8,
+ "tag": "tbl_pk_test_w0wa_camb_cb_1152cc05_pb_bao3",
+ "lin_std": 1.7772814499556107,
+ "lin_std_expected": 1.8124476167268575,
+ "evolved_sigma": 1.3532520810197755,
+ "evolved_max": 61.92632686458912,
+ "finite": true
+}

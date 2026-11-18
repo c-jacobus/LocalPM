@@ -1,0 +1,6 @@
+== pgdoff
+{"pgd_kind": null, "pgd_amplitude": null, "C": 256, "B": 32, "MF": 1, "force": "convf", "n_steps": 12, "a_ini": 0.1, "t_nbody_forward": 2.0077061653137207, "t_nbody_backward": 3.459540367126465, "t_nbody_gradient": 5.4672465324401855, "chunks_per_gpc3": 8.0, "per_gpc3_forward": 16.061649322509766, "per_gpc3_gradient": 43.737972259521484, "gpu_peak_gib_process": 16.13226866722107, "gpu": "NVIDIA A1
+== pgdloop
+{"pgd_kind": "loop", "pgd_amplitude": 0.6, "C": 256, "B": 32, "MF": 1, "force": "convf", "n_steps": 12, "a_ini": 0.1, "t_nbody_forward": 3.5157525539398193, "t_nbody_backward": 6.775375127792358, "t_nbody_gradient": 10.291127681732178, "chunks_per_gpc3": 8.0, "per_gpc3_forward": 28.126020431518555, "per_gpc3_gradient": 82.32902145385742, "gpu_peak_gib_process": 17.664100646972656, "gpu": "NVIDIA A
+== pgdbank
+{"pgd_kind": "bank", "pgd_amplitude": [0.0383, 0.0942, 0.2313, 0.4202, 0.9467], "C": 256, "B": 32, "MF": 1, "force": "convf", "n_steps": 12, "a_ini": 0.1, "t_nbody_forward": 3.4728164672851562, "t_nbody_backward": 6.703368425369263, "t_nbody_gradient": 10.176184892654419, "chunks_per_gpc3": 8.0, "per_gpc3_forward": 27.78253173828125, "per_gpc3_gradient": 81.40947914123535, "gpu_peak_gib_process": 

@@ -1,0 +1,15 @@
+[alloc] WARNING: the JAX backend is already initialised; LH_ALLOC=bfc cannot take effect
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[snapshot] installed: a_end 0.6667 (z = 0.500), flat-sky LOS axis 1, Abacus c000 cosmology, FFT-free IC amplitude x 0.9687
+[res] F 1: dx 1.95312 Mpc/h, C 128, B 32, grid (384, 384, 384), PM order 3, IC fft
+[build] prior domain (384, 384, 384) cells = [750. 750. 750.] Mpc/h; active 3x3x1 chunks of 128 (+32) at chunk offset (0,0,0); long-range source on 27 windows of 192^3; periodic local box
+[build] device-resident mode: off (GPU 80 GiB); serial paint levels True, prefix recompute True
+[res] true delta_L on the grid: std 2.5475 (1x 2.5475)  (39s)
+/global/u1/c/cjacobus/LocalPM/investigations/heft_matter_res.py:66: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  et = onp.fft.irfftn(onp.where(km > 0, onp.fft.rfftn(dt) / onp.where(Kk > 0, Kk, 1.0), 0.0), s=shape).astype(onp.float32)
+[res] IC round trip corr 0.99990, std ratio 1.0002  (80s)
+[res] evolved real-space matter: sigma 1.833 skew +16.75 max 426.0  (125s)
+[res] k     0.024  0.041  0.064  0.089  0.113  0.138  0.163  0.188  0.227  0.277  0.326  0.376  0.454  0.553  0.653  0.752
+[res] r     0.978  0.994  0.996  0.994  0.990  0.988  0.980  0.976  0.963  0.946  0.923  0.898  0.849  0.772  0.690  0.608
+[res] 1-r2  0.043  0.011  0.008  0.012  0.019  0.024  0.041  0.047  0.072  0.105  0.148  0.193  0.280  0.403  0.524  0.630
+[res] -> /global/u1/c/cjacobus/LocalPM/results/heft_matter_res_tsc_f1_fftic.json  (125s)

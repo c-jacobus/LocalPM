@@ -1,0 +1,6 @@
+[galprep] s3 ph3000: coefficients [ 0.8874 -0.0047  0.1848 -0.0034  1.2181  2.2436  0.2455]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.027 0.065 0.149 0.223  (118s)
+[galprep] s3 ph3002: coefficients [0.8183 0.0445 0.1745 0.0775 1.1697 1.6988 0.2565]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.027 0.060 0.145 0.232  (111s)
+[galprep] s3 ph3003: coefficients [ 0.8573 -0.0816  0.2161 -0.0096  1.4066  1.5204  0.2719]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.027 0.060 0.146 0.220  (112s)
+[galprep] s3 ph3004: coefficients [ 0.8994  0.0058  0.0034 -0.0087  1.2838  1.8296  0.2272]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.032 0.070 0.143 0.224  (107s)
+[galprep] s3 ph3005: coefficients [0.8591 0.0571 0.2298 0.0209 1.2101 1.6933 0.2349]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.026 0.067 0.136 0.224  (103s)
+[galprep] s3 ph3007: coefficients [ 0.9096 -0.1005  0.7    -0.0025  1.3472  1.2239  0.2147]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.033 0.059 0.144 0.224  (99s)

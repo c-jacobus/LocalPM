@@ -1,0 +1,18 @@
+=== cola_b1_n16_lcdm 10:41:26 on nid004259
+exit 0 wall 41.711135682
+[ 0000031.2449 ]:     0.01     0.01     0.01        warmup : fastpm_do_warmup : solver.c  [ prof.c:88 ]
+[ 0000031.2449 ]: -------------------------------------------------------------------------- [ prof.c:160 ]
+[ 0000031.2449 ]:     0.00     0.00     0.00  aftertransit : fastpm_solver_evolve : solver.c  [ prof.c:88 ]
+[ 0000031.2449 ]:     0.01     0.17     0.06  beforetransit : fastpm_solver_evolve : solver.c  [ prof.c:88 ]
+  return onp.fft.irfftn(onp.fft.rfftn(delta) / W, s=delta.shape)
+{"code": "FastPM", "mesh": "1x (512^3)", "nstep": 16, "a_start": 0.1, "lpt": "2LPT", "integrator": "COLA (FastPM force_mode cola, growth_mode LCDM)", "hardware": "1 Perlmutter CPU node (2x64-core Milan), 128 MPI ranks", "t_forward": 41.711135682, "t_forward_note": "srun wall: IC read + 2LPT + evolution + snapshot write to node-local tmpfs", "exit": 0, "t_grad": null, "analysis_s": 13.859708309173584, "evolved": {"sigma": 5.0839683266695825, "skew": 33.1536954617085, "max": 1290.9071258052486}, "tag": "fastpm_cola_b1_n16_lcdm", "gpu": "cpu"}
+=== done cola_b1_n16_lcdm 10:42:35
+=== cola_b2_n10_lcdm 10:42:35 on nid004259
+exit 0 wall 72.401855601
+[ 0000065.6007 ]:     0.01     0.01     0.01        warmup : fastpm_do_warmup : solver.c  [ prof.c:88 ]
+[ 0000065.6007 ]: -------------------------------------------------------------------------- [ prof.c:160 ]
+[ 0000065.6007 ]:     0.00     0.00     0.00  aftertransit : fastpm_solver_evolve : solver.c  [ prof.c:88 ]
+[ 0000065.6008 ]:     0.01     0.10     0.04  beforetransit : fastpm_solver_evolve : solver.c  [ prof.c:88 ]
+  return onp.fft.irfftn(onp.fft.rfftn(delta) / W, s=delta.shape)
+{"code": "FastPM", "mesh": "2x (1024^3)", "nstep": 10, "a_start": 0.1, "lpt": "2LPT", "integrator": "COLA (FastPM force_mode cola, growth_mode LCDM)", "hardware": "1 Perlmutter CPU node (2x64-core Milan), 128 MPI ranks", "t_forward": 72.401855601, "t_forward_note": "srun wall: IC read + 2LPT + evolution + snapshot write to node-local tmpfs", "exit": 0, "t_grad": null, "analysis_s": 10.436093807220459, "evolved": {"sigma": 5.945847603566228, "skew": 31.457495129979574, "max": 1155.6161241363893}, "tag": "fastpm_cola_b2_n10_lcdm", "gpu": "cpu"}
+=== done cola_b2_n10_lcdm 10:44:09

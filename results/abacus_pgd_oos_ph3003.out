@@ -1,0 +1,5 @@
+[ph3003] operators, ladder weights (1.564e+07 total) and positions ready  (103s)
+[ph3003] PGD (k_l 0.35, k_s 1.6, alpha 0.1); virial width at alpha_v 1: median (kicked) 1.19, 90% 3.01 Mpc/h, in a well 0.71  (130s)
+[ph3003] base channels at the displaced positions  (142s)
+[ph3003] ladder's own FoG at the displaced positions  (245s)
+[ph3003] saved /pscratch/sd/c/cjacobus/hyppm_runs/abacus_fog_mass/ph3003_pgd.npz  (319s)

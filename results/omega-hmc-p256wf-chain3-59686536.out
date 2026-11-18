@@ -1,0 +1,53 @@
+/global/u1/c/cjacobus/LocalPM/investigations/omega_hmc_open.py:357: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  e_cr = onp.fft.irfftn(onp.where(km > 0, S_e * Rg / dg * Dh + onp.sqrt(Ng / dg) * onp.fft.rfftn(xi), 0.0), s=SHAPE)
+[start] Wiener CR at Om 0.3972: whitened response R(k) 1.06e+01 1.58e+01 6.78e+00 2.61e-01 -4.32e-03 | S/N 0.10 0.19 0.08 0.00 0.00
+[run] START wfcr: Om 0.3972 (prior draw on [0.22, 0.43]); std(delta_L) 2.8092 vs the truth's 2.5998; U 9940451.8 vs U(truth) 9431855.7  (68s)
+[run] mass: F(k) at k = 0.05/0.1/0.2/0.4: -1929.9 -369.8 -9.5 8.2; m_Om = d2U/dOm2 = 5.763e+05 (sigma(Om | s) ~ 0.0013)  (130s)
+E1011 18:40:03.786568  229323 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %reshape.1427 = f64[160,160,160,1,3]{4,3,2,1,0} reshape(%constant.2120)
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1011 18:40:03.869130  198622 slow_operation_alarm.cc:140] The operation took 1.08266622s
+Constant folding an instruction is taking > 1s:
+
+  %reshape.1427 = f64[160,160,160,1,3]{4,3,2,1,0} reshape(%constant.2120)
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[msl] level curvatures H_l at k = 0.05/0.1/0.2/0.4 (l = 0..5): 2761.4 236.6 20.3 2.4; 366.3 48.1 6.3 1.1; 193.9 59.0 20.3 7.0; 63.1 39.6 39.6 39.6; 4.7 1.4 1.1 1.1; 2.6 1.2 1.0 1.0  (234s)
+[msl] warm-up to 50 accepts; now 0 accepted, w = 0.000 0.000 0.001 0.010 0.100 0.889, m_Om 1.585e+05, eps cap 0.03
+[run] it    0 Om 0.4015 U 8413150.95 dH -0.347 acc 1.00 Y eps 0.0200 L 31 w0 0.000 n_acc 1 (520s)
+[run] it    1 Om 0.4019 U 8414309.51 dH -0.694 acc 1.00 Y eps 0.0300 L 33 w0 0.000 n_acc 2 (738s)
+[run] it    2 Om 0.4120 U 8421782.63 dH +0.170 acc 0.84 Y eps 0.0300 L 33 w0 0.000 n_acc 3 (934s)
+[run] it    3 Om 0.4346 U 8423758.50 dH -0.227 acc 1.00 Y eps 0.0300 L 29 w0 0.000 n_acc 4 (1128s)
+[run] it    4 Om 0.4351 U 8420340.56 dH -0.102 acc 1.00 Y eps 0.0300 L 24 w0 0.000 n_acc 5 (1283s)
+[run] it    5 Om 0.4356 U 8421200.17 dH +0.147 acc 0.86 n eps 0.0300 L 29 w0 0.000 n_acc 5 (1476s)
+[run] it    6 Om 0.4388 U 8418611.15 dH -0.094 acc 1.00 Y eps 0.0300 L 28 w0 0.000 n_acc 6 (1630s)
+[run] it    7 Om 0.4308 U 8420815.21 dH -0.006 acc 1.00 Y eps 0.0300 L 26 w0 0.000 n_acc 7 (1785s)
+[run] it    8 Om 0.4311 U 8422155.80 dH -0.313 acc 1.00 Y eps 0.0300 L 34 w0 0.000 n_acc 8 (1975s)
+[run] it    9 Om 0.4206 U 8414281.79 dH +0.068 acc 0.93 Y eps 0.0300 L 32 w0 0.000 n_acc 9 (2153s)
+[run] it   10 Om 0.4231 U 8419543.14 dH -0.034 acc 1.00 Y eps 0.0300 L 27 w0 0.000 n_acc 10 (2311s)
+[run] it   11 Om 0.4146 U 8413148.50 dH -0.035 acc 1.00 Y eps 0.0300 L 27 w0 0.000 n_acc 11 (2469s)
+[run] it   12 Om 0.4081 U 8422990.86 dH +0.091 acc 0.91 n eps 0.0300 L 34 w0 0.000 n_acc 11 (2657s)
+[run] it   13 Om 0.4003 U 8416712.05 dH -0.099 acc 1.00 Y eps 0.0300 L 35 w0 0.000 n_acc 12 (2845s)
+[run] it   14 Om 0.3828 U 8412050.01 dH +0.119 acc 0.89 Y eps 0.0300 L 34 w0 0.000 n_acc 13 (3051s)
+W1011 19:28:48.223784  198622 bfc_allocator.cc:502] Allocator (GPU_0_bfc) ran out of memory trying to allocate 12.11GiB (rounded to 12999519744)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1011 19:28:48.248440  198622 bfc_allocator.cc:513] *****************_________________________________________________**********************************
+E1011 19:28:48.261078  198622 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 12.11GiB. [tf-allocator-allocation-error='']
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/omega_hmc_open.py", line 787, in <module>
+    {"validate": validate, "run": run}[sys.argv[1]]()
+  File "/global/u1/c/cjacobus/LocalPM/investigations/omega_hmc_open.py", line 722, in run
+    u, gs, gw = SAMP.grad(s, om)
+                ^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/omega_hmc_open.py", line 314, in grad
+    u, gs = (self.vgt_(s, p["sqrt_var"], p["vfac"], p["tab"], self.data, self.Tk) if self.Tk is not None
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 12.11GiB.

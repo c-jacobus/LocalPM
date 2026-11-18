@@ -1,0 +1,15 @@
+[sv] start truth at Om 0.3175: U 16572.7
+[sv] relaxed at Om 0.3175: U 16572.7; mass per log bin 0 0 0 0 0 0 0 0 0 0 0 0
+[cg C0] iteration 4: relative residual 9.630e-04
+[cg] GN theta-theta H_tt 4.8541e+01; Schur complement 4.3745e+01 (the local profile curvature; a small difference of large numbers -- CG residual 9.6e-04)
+[cg] dot test: <u,Hv> 3.581305e+02 <v,Hu> 3.581305e+02 rel asym 2.48e-16; <u,Hu> 3.2715e+04 <v,Hv> 3.2934e+04
+[sv] C: rms 1.086e-02 per unit Om; inside/outside the footprint rms 2.974e-02 / 2.919e-03; |C_k|^2 per log bin 1.44e+02 5.53e+02 3.30e+02 2.57e+02 1.34e+02 6.77e+01 2.48e+01 7.96e+00 1.94e+00 3.23e-01 2.02e-02 3.33e-04
+[check] dU/ds' along v: FD (h=0.0001) -3.365080e+00 chain rule -3.365080e+00 rel 2.98e-09
+[check] dU/ds' along v: FD (h=1e-05) -3.365080e+00 chain rule -3.365080e+00 rel 4.57e-08
+[check] dU/dtheta0: FD (h=0.002) -4.726343e+01 chain rule -4.726331e+01 rel 2.53e-06
+[check] dU/dtheta0: FD (h=0.001) -4.726331e+01 chain rule -4.726331e+01 rel 5.29e-08
+[check] dU/dtheta0: FD (h=0.0005) -4.726328e+01 chain rule -4.726331e+01 rel 5.67e-07
+[sv] d2U/dOm2: fixed s (unsheared) 6.7231e+01 (sigma 0.1220); fixed s' (sheared) 6.5366e+01 (sigma 0.1237)
+[sv] U(Om) - min at fixed s' (sheared): 0.287:3 0.292:3 0.297:2 0.302:2 0.307:2 0.312:2 0.318:1 0.323:1 0.328:1 0.333:1 0.338:0 0.343:0 0.348:0
+[sv] U(Om) - min at fixed s (unsheared): 0.287:1 0.292:1 0.297:1 0.302:0 0.307:0 0.312:0 0.318:0 0.323:0 0.328:0 0.333:0 0.338:0 0.343:0 0.348:0
+[sv] -> /global/u1/c/cjacobus/LocalPM/results/omega_shearval_pc_toy.json, /pscratch/sd/c/cjacobus/hyppm_runs/omega_hmc_pc_toy/chain0/shear_state.npz  (53s)

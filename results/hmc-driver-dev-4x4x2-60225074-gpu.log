@@ -1,0 +1,86 @@
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[pm] dynamics: CIC (order 2), 2LPT start a = 0.1, 12 BullFrog steps -- new run
+[pm] long range: lptbc -- from the environment / module default, now stamped
+[pm] tile: OPEN, 8-cell 2LPT ghost layer -- from the environment / module default, now stamped
+[pm] chunk force: convf -- from the environment / module default, now stamped (auto -> convf)
+[build] force convf: far field 24 Gaussians on 6 levels of the 88^3 window, short range multilevel on 320^3; transpose dot-product tests rel 6.5e-07 (field), 7.4e-07 (B_k)
+[build] chunk force convf; long-range source deposits order 2
+[build] prior domain (1024, 1024, 512) cells = [2000. 2000. 1000.] Mpc/h; active 4x4x1 chunks of 256 (+24) at chunk offset (0,0,0); long-range source on 32 windows of 304^3; OPEN tile: 8-cell 2LPT ghost layer, mesh 320^3
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 115^3 coarse windows (111^3 interior; 13 cells = 102 Mpc/h beyond the 88^3 potential window), no global solve; WARNING: windows exceed the periodic box along [2] (they wrap)
+[build] device-resident mode: lite (GPU 75 GiB); serial paint levels True, prefix recompute True
+[shard] 1 rank(s); box (1024, 1024, 512) = [2000. 2000. 1000.] Mpc/h; rank 0 owns x [0, 1024) + halo 97; 32 chunks per rank; spectrum k_y-slab 1024
+[lc] R_obs 1000 Mpc/h (f_obs 0.7200); gbar(r) at 0.1/0.5/0.9 R_obs: 0.985 0.986 0.999  (175s)
+[calib] truth sigma_8 0.8332 (expected 0.8340); lightcone matter in the observed region: sigma 2.382 skew +20.97 max 648
+[lc] mock noise: unit-noise std in the footprint 1.000 (1.000 white, 0.544 CIC-deposited; LH_NOISE_CIC=0)
+[lc] whitened response R_h(k) -2.72e+01 2.05e+00 1.72e+00 7.85e-01 4.60e-02 -9.89e-05 | S/N 0.00 0.02 0.66 0.44 0.00 0.00  (265s)
+[tracer] 5 channels (0 mass hats over levels 4-13); c0 1.00 0.00 0.00 0.00 0.00; coefficients profiled, prior sd 0.5 about c0, c >= 0
+[setup] cached to /pscratch/sd/c/cjacobus/hyppm_runs/lightcone_map_sharded_hmc_drvdev_442_gpu_60225074/setup_r0.npz  (312s)
+[anneal] tblur: k_max 0.050 -> 0.402 (25 stops, 60%) -> 0.4 (24 stops); freeze cap 0.4; mass 1 + F_start
+[tracer] coefficients held at c0 at iteration 0; profiled from 60% of the schedule
+  [level-fisher] k [0.0031, 0.0055): F_l = 1.587e+05 4.969e+04 1.164e+04 1.753e+03 2.036e+02 2.147e+01  (383s)
+  [level-fisher] k [0.0055, 0.0097): F_l = 5.920e+04 1.836e+04 4.247e+03 6.320e+02 7.533e+01 1.089e+01  (423s)
+  [level-fisher] k [0.0097, 0.0171): F_l = 2.403e+04 7.519e+03 1.766e+03 2.716e+02 3.687e+01 8.452e+00  (464s)
+  [level-fisher] k [0.0171, 0.0302): F_l = 7.939e+03 2.481e+03 5.854e+02 9.426e+01 1.610e+01 5.542e+00  (505s)
+  [level-fisher] k [0.0302, 0.0531): F_l = 1.828e+03 5.739e+02 1.383e+02 2.481e+01 5.790e+00 2.144e+00  (546s)
+  [level-fisher] k [0.0531, 0.0936): F_l = 4.150e+02 1.309e+02 3.278e+01 6.876e+00 1.851e+00 3.718e-01  (587s)
+  [level-fisher] k [0.0936, 0.1647): F_l = 7.887e+01 2.432e+01 6.071e+00 1.287e+00 2.350e-01 9.208e-03  (627s)
+  [level-fisher] k [0.1647, 0.2901): F_l = 2.087e+01 5.710e+00 1.127e+00 1.415e-01 7.903e-03 1.195e-04  (668s)
+  [level-fisher] k [0.2901, 0.5108): F_l = 1.058e+01 2.641e+00 4.095e-01 2.613e-02 9.461e-04 6.951e-05  (709s)
+  [level-fisher] k [0.5108, 0.8994): F_l = 1.152e+01 2.832e+00 4.199e-01 2.457e-02 8.895e-04 6.420e-05  (750s)
+  [level-fisher] k [0.8994, 1.5838): F_l = 1.138e+01 2.798e+00 4.151e-01 2.433e-02 8.801e-04 6.335e-05  (791s)
+  [level-fisher] k [1.5838, 2.7888): F_l = 1.147e+01 2.818e+00 4.169e-01 2.427e-02 8.597e-04 5.990e-05  (832s)
+W1025 13:46:44.951316 2214476 bfc_allocator.cc:502] Allocator (GPU_0_bfc) ran out of memory trying to allocate 10.00GiB (rounded to 10737418240)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1025 13:46:44.958205 2214476 bfc_allocator.cc:513] ****************************************************************************************____________
+E1025 13:46:44.958456 2214476 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 10.00GiB. [tf-allocator-allocation-error='']
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py", line 2057, in <module>
+    main(int(sys.argv[1]), int(sys.argv[2]), sys.argv[3], seed=int(os.environ.get("LA_SEED", 0)))
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py", line 1929, in main
+    return run_hmc()
+           ^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py", line 1770, in run_hmc
+    u, gU, gT, g_cur, m_cur, Mt = UG(x, th, Wt, want_A=TS["on"])
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py", line 1761, in UG
+    u_, g_, gg_, mm_ = U_and_grad(x_, W_)
+                       ^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py", line 766, in U_and_grad
+    u, st = U_only(x, W)
+            ^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py", line 443, in U_only
+    G, m_, cache = Mdl["forward"](x, keep=True, channels=True)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/lightcone/lightcone_hmc_mosaic.py", line 1530, in forward
+    g, m = fold(g), fold(m)               # 2026-10-24: the driver's arithmetic is on GPU 0 (LA_DRIVER_DEV=gpu): no host round trip
+           ^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/lightcone/lightcone_hmc_mosaic.py", line 1368, in fold
+    return _post_d(a)
+           ^^^^^^^^^^
+ValueError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 10.00GiB.
+Command exited with non-zero status 1
+	Command being timed: "python lightcone_map_sharded.py 256 24 hmc_drvdev_442_gpu_60225074"
+	User time (seconds): 2182.45
+	System time (seconds): 179.78
+	Percent of CPU this job got: 266%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 14:45.76
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 113933852
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 37912
+	Minor (reclaiming a frame) page faults: 5943501
+	Voluntary context switches: 2283897
+	Involuntary context switches: 63418
+	Swaps: 0
+	File system inputs: 2352806
+	File system outputs: 27396216
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1

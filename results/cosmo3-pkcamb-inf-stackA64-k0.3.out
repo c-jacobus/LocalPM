@@ -1,0 +1,5 @@
+[inf] stackA64 chain 0: acc 0.26, Om 0.3184 s8 0.8353 h 0.6545  (120s)
+[inf] stackA64 chain 1: acc 0.24, Om 0.3183 s8 0.8351 h 0.6543  (240s)
+[inf] stackA64 chain 2: acc 0.26, Om 0.3179 s8 0.8356 h 0.6550  (359s)
+[inf] stackA64 chain 3: acc 0.25, Om 0.3183 s8 0.8353 h 0.6542  (478s)
+[inf] stackA64 FREE k_max 0.3: Om 0.3182 +- 0.0063, s8 0.8353 +- 0.0084, h 0.6545 +- 0.0090, omega_m 0.1363 +- 0.0033, lnA 3.189 +- 0.041; R-hat(Om) 1.001, chains [0.318 0.318 0.318 0.318]; edge {'Om': 0.0, 'lns8': 0.0, 'h': 0.0}  (480s)

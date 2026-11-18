@@ -1,0 +1,15 @@
+ERROR:2026-10-30 18:15:49,424:jax._src.xla_bridge:491: Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()
+Traceback (most recent call last):
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 489, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax_plugins/xla_cuda12/__init__.py", line 328, in initialize
+    _check_cuda_versions(raise_on_first_error=True)
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax_plugins/xla_cuda12/__init__.py", line 285, in _check_cuda_versions
+    local_device_count = cuda_versions.cuda_device_count()
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: jaxlib/cuda/versions_helpers.cc:113: operation cuInit(0) failed: CUDA_ERROR_NO_DEVICE
+[ph3000] sigma_8(delta_L) 0.8177, band-limited expected 0.8078 (ratio 1.012)  (21s)
+[ph3000] ICs ready, running the PM on cpu  (24s)
+[ph3000] PM done  (9535s)
+[ph3000] evolved matter z=0.2: sigma 2.522 skew +27.13 max 563 (cosmology floor 2.20)  (9537s)
+[ph3000] saved /pscratch/sd/c/cjacobus/hyppm_runs/abacus_evolved_ops/ph3000_state.npz  (9539s)

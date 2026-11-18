@@ -1,0 +1,5 @@
+[run] START shear: Om 0.2708 from /pscratch/sd/c/cjacobus/hyppm_runs/omega_hmc_psmk128/chain0/shear_state.npz; m_theta 1.557e+04 (sigma 0.0080)  (26s)
+[run] sampling in SHEARED coordinates (s', Om): C rms 5.942e-02, theta_ref 0.2708
+[run] it    0 Om 0.2708 U 1134367.14 dH -0.416 acc 1.00 Y eps 0.0030 L 19 (204s)
+[run] it    1 Om 0.2708 U 1096417.93 dH -276.316 acc 1.00 Y eps 0.0500 L 23 (322s)
+[run] it    2 Om 0.2708 U 1086224.10 dH -25.628 acc 1.00 Y eps 0.0500 L 17 (421s)

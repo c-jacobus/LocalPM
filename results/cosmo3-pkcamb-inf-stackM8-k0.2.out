@@ -1,0 +1,5 @@
+[inf] stackM8 chain 0: acc 0.26, Om 0.3021 s8 0.7884 h 0.6387  (119s)
+[inf] stackM8 chain 1: acc 0.25, Om 0.3000 s8 0.7861 h 0.6384  (235s)
+[inf] stackM8 chain 2: acc 0.25, Om 0.3008 s8 0.7869 h 0.6393  (351s)
+[inf] stackM8 chain 3: acc 0.25, Om 0.3015 s8 0.7878 h 0.6393  (467s)
+[inf] stackM8 FREE k_max 0.2: Om 0.3011 +- 0.0141, s8 0.7873 +- 0.0294, h 0.6389 +- 0.0203, omega_m 0.1229 +- 0.0078, lnA 3.252 +- 0.143; R-hat(Om) 1.002, chains [0.302 0.3   0.301 0.302]; edge {'Om': 0.0, 'lns8': 0.000725, 'h': 0.0}  (468s)

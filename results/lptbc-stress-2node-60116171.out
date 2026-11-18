@@ -1,0 +1,34 @@
+=== Sat Oct 24 04:01:19 PM PDT 2026 lptbc on 2 nodes: nid[008356,008405]
+=== n2_global 16:01:19
+    exit 1 wall 1719 s
+[pm] tile: OPEN, 8-cell 2LPT ghost layer -- from the environment / module default, now stamped
+[pm] chunk force: convf -- from the environment / module default, now stamped (auto -> convf)
+[shard] 2 rank(s); box (1024, 1024, 1024) = [2000. 2000. 2000.] Mpc/h; rank 0 owns x [0, 512) + halo 105; 4 chunks per rank; spectrum k_y-slab 512
+[setup] cached to /pscratch/sd/c/cjacobus/hyppm_runs/lightcone_map_sharded_lptbc_stress_2n_c512_global/setup_r0.npz  (660s)
+    real r +0.61 +0.58 +0.38 +0.20 +0.06 +0.01 +0.00 +0.00 -0.00 +0.00 | A 0.97 1.02 1.01 1.00 1.00 1.00 1.00 1.00 1.00 1.00 | kurt +0.00 | A outside 1.01 1.01 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+[anneal] start: stop k_max 0.050 U 112957.1 r +0.56 +0.47 +0.20 +0.02 +0.00 (1186s)
+Traceback (most recent call last):
+ValueError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 36.55GiB.: while running replica 0 and partition 0 of a replicated computation (other replicas may have failed as well).
+ [type.googleapis.com/tensorflow.BarrierError='\n\x1dShutdown::9026844793355265713'] [type.googleapis.com/tensorflow.CoordinationServiceError='']
+ [type.googleapis.com/tensorflow.BarrierError='\n\x1dShutdown::9026844793355265713'] [type.googleapis.com/tensorflow.CoordinationServiceError=''] [type.googleapis.com/tensorflow.CoordinationServiceError='']
+ [type.googleapis.com/tensorflow.BarrierError='\n\x1dShutdown::9026844793355265713'] [type.googleapis.com/tensorflow.CoordinationServiceError='']
+RPC: /tensorflow.CoordinationService/PollForError [type.googleapis.com/tensorflow.CoordinationServiceError='']
+ [type.googleapis.com/tensorflow.BarrierError='\n\x1dShutdown::9026844793355265713'] [type.googleapis.com/tensorflow.CoordinationServiceError='']
+RPC: /tensorflow.CoordinationService/PollForError [type.googleapis.com/tensorflow.CoordinationServiceError='']
+=== n2_lptbc 16:29:58
+    exit 0 wall 2787 s
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 195^3 coarse windows (191^3 interior; 19 cells = 148 Mpc/h beyond the 156^3 potential window), no global solve
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 195^3 coarse windows (191^3 interior; 19 cells = 148 Mpc/h beyond the 156^3 potential window), no global solve
+[shard] 2 rank(s); box (1024, 1024, 1024) = [2000. 2000. 2000.] Mpc/h; rank 0 owns x [0, 512) + halo 105; 4 chunks per rank; spectrum k_y-slab 512
+[setup] cached to /pscratch/sd/c/cjacobus/hyppm_runs/lightcone_map_sharded_lptbc_stress_2n_c512_lptbc/setup_r0.npz  (511s)
+    real r +0.61 +0.58 +0.38 +0.20 +0.06 +0.01 +0.00 +0.00 -0.00 +0.00 | A 0.97 1.02 1.01 1.00 1.00 1.00 1.00 1.00 1.00 1.00 | kurt +0.00 | A outside 1.01 1.01 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+[anneal] start: stop k_max 0.050 U 112954.0 r +0.56 +0.47 +0.20 +0.02 +0.00 (785s)
+    real r +0.71 +0.53 +0.33 +0.17 +0.05 +0.01 +0.00 +0.00 -0.00 +0.00 | A 0.92 0.97 0.98 0.99 1.00 1.00 1.00 1.00 1.00 1.00 | kurt +0.00 | A outside 1.01 1.01 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+it 0 k_max 0.050 k_pin 0.050 U 83944.4 lr 0.151 |hist| 1 c 1.000 0.000 0.000 0.000 0.000 r +0.54 +0.46 +0.20 +0.02 +0.00 A 0.63 0.45 0.17 0.01 0.00 (289s, total 1074s)
+    real r +0.67 +0.52 +0.33 +0.17 +0.05 +0.01 +0.00 +0.00 -0.00 +0.00 | A 0.95 0.99 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 | kurt +0.00 | A outside 1.01 1.01 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+it 1 k_max 0.241 k_pin 0.241 U 916532.8 lr 0.0342 |hist| 2 c 1.000 0.000 0.000 0.000 0.000 r +0.53 +0.46 +0.20 +0.02 +0.00 A 0.64 0.45 0.18 0.01 0.00 (728s, total 1806s)
+    real r +0.64 +0.51 +0.33 +0.17 +0.05 +0.01 +0.00 +0.00 -0.00 +0.00 | A 0.98 1.02 1.01 1.01 1.00 1.00 1.00 1.00 1.00 1.00 | kurt +0.00 | A outside 1.01 1.01 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+it 2 k_max 0.400 k_pin 0.400 U 2757769.6 lr 0.00277 |hist| 1 c 0.715 0.000 0.000 0.000 5.666 r +0.52 +0.46 +0.20 +0.02 +0.00 A 0.64 0.46 0.18 0.01 0.00 (955s, total 2763s)
+:UNKNOWN:Error received from peer  {grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.161:64715: Failed to connect to remote host: Connection refused", grpc_status:14}
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.161:64715: Failed to connect to remote host: Connection refused"}
+=== Sat Oct 24 05:16:25 PM PDT 2026 done

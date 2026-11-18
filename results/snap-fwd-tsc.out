@@ -1,0 +1,10 @@
+[alloc] WARNING: the JAX backend is already initialised; LH_ALLOC=bfc cannot take effect
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[snapshot] installed: a_end 0.6667 (z = 0.500), flat-sky LOS axis 1, Abacus c000 cosmology, FFT-free IC amplitude x 0.9687
+[build] prior domain (384, 384, 384) cells = [750. 750. 750.] Mpc/h; active 3x3x1 chunks of 128 (+32) at chunk offset (0,0,0); long-range source on 27 windows of 192^3
+[build] device-resident mode: lite (GPU 40 GiB); serial paint levels True, prefix recompute True
+[T2] IC power / Abacus linear at k 0.02-0.05:1.042 0.05-0.10:1.006 0.10-0.20:1.002 0.20-0.30:1.006 0.30-0.40:1.002 0.40-0.60:1.000 0.60-0.80:1.000 0.80-1.20:0.997
+[T2] sigma_8(delta_L) 0.8106 vs Abacus band-limited 0.8079: ratio 1.0035 -> PASS
+[T3a] evolved real-space matter (dx 1.953): sigma 1.80 skew +16.4 max 257; P_model/P_Abacus (3.9 Mpc/h lattice) at k [0.03 0.06 0.1  0.15 0.2  0.3 ]..: 1.005 0.994 0.972 0.930 0.899 0.812 -> FAIL
+[T3b] RSD: P_s/P_r monopole at k [0.02 0.04 0.07]..: 1.690 1.583 1.551 vs Kaiser 1.623 (f = 0.761) -> PASS
+[T2/T3] GATE FAIL

@@ -1,0 +1,43 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[run] DM_TFIELD /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/tfield_c000_mf2_n18.npz: 11 shells; T 1.0001 1.0010 1.0021 1.0027 1.0032 1.0039 1.0048 1.0058 1.0067 1.0078 1.0088
+[run]   sd of T per shell: box-to-box 0.00089 0.00030 0.00038 0.00032 0.00033 0.00032 0.00031 0.00032 0.00039 0.00032 0.00034; its noise part 0.00084 0.00044 0.00037 0.00035 0.00030 0.00029 0.00028 0.00028 0.00026 0.00026 0.00025; marginalised C 0.00044 0.00011 0.00025 0.00015 0.00023 0.00021 0.00022 0.00022 0.00034 0.00025 0.00026; clipped eigenvalues 6/11
+[run]   full cross-band covariance (15 x 15)
+[run]   DEBIASED: subtracted the train-box mean band shifts (omega_m per band -6.39e-05 +1.10e-04 +2.25e-04 +3.35e-04 +3.38e-04); marginalising the scatter only
+[run] DM_BANDCOV /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/bandcovj_k0.3_n18.npz: 5 bands to 0.3; per-band model-error sd (stat units of that band) 0.00-0.10: 0.00 0.00 0.00; 0.10-0.15: 0.00 0.00 0.00; 0.15-0.20: 0.00 0.00 0.00; 0.20-0.25: 0.00 0.00 0.00; 0.25-0.30: 0.00 0.00 0.00
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/interpreters/mlir.py:1167: UserWarning: A large amount of constants were captured during lowering (2.91GB total). If this is intentional, disable this warning by setting JAX_CAPTURED_CONSTANTS_WARN_BYTES=-1. To obtain a report of where these constants were encountered, set JAX_CAPTURED_CONSTANTS_REPORT_FRAMES=-1.
+  warnings.warn(message)
+[run] abacus_fieldT_k0.3_cbmf2_bandjdeb: U(true theta) 23858.845; truth Omega_m 0.3152 sigma_8 0.8079 h 0.6736 omega_m 0.14303 lnA 3.0366  (188s)
+[run] Laplace at the truth: Hessian eigenvalues [6.062e+05 7.957e+07 9.011e+08]; sigma omega_m 0.00009 lnA 0.0012 h 0.0004; Newton step to the U minimum [ 9.0e-05 -6.9e-04  4.5e-04] = [ 1.03 -0.57  1.02] sigma  (349s)
+[run] start (offset) theta [0.1426 3.0427 0.6714], U 23875.901; 12000 Metropolis steps
+[run] step 100: acc 0.37; second half omega_m 0.14308 +- 0.00007, lnA 3.0366 +- 0.0012, h 0.6738 +- 0.0004 | Omega_m 0.3152 sigma_8 0.8081; U 23857.914 (U_true 23858.845)  (890s)
+[run] step 200: acc 0.34; second half omega_m 0.14309 +- 0.00010, lnA 3.0367 +- 0.0013, h 0.6738 +- 0.0006 | Omega_m 0.3152 sigma_8 0.8082; U 23857.273 (U_true 23858.845)  (1426s)
+[run] step 300: acc 0.31; second half omega_m 0.14303 +- 0.00010, lnA 3.0372 +- 0.0013, h 0.6736 +- 0.0005 | Omega_m 0.3152 sigma_8 0.8081; U 23859.322 (U_true 23858.845)  (1962s)
+[run] step 400: acc 0.28; second half omega_m 0.14304 +- 0.00009, lnA 3.0369 +- 0.0012, h 0.6737 +- 0.0004 | Omega_m 0.3151 sigma_8 0.8081; U 23857.207 (U_true 23858.845)  (2498s)
+[run] step 500: acc 0.28; second half omega_m 0.14307 +- 0.00009, lnA 3.0365 +- 0.0012, h 0.6738 +- 0.0004 | Omega_m 0.3151 sigma_8 0.8081; U 23857.643 (U_true 23858.845)  (3034s)
+[run] step 600: acc 0.30; second half omega_m 0.14310 +- 0.00011, lnA 3.0363 +- 0.0015, h 0.6739 +- 0.0006 | Omega_m 0.3151 sigma_8 0.8081; U 23858.342 (U_true 23858.845)  (3570s)
+[run] step 700: acc 0.29; second half omega_m 0.14311 +- 0.00011, lnA 3.0362 +- 0.0015, h 0.6740 +- 0.0005 | Omega_m 0.3150 sigma_8 0.8081; U 23857.910 (U_true 23858.845)  (4106s)
+[run] step 800: acc 0.29; second half omega_m 0.14311 +- 0.00011, lnA 3.0362 +- 0.0014, h 0.6740 +- 0.0005 | Omega_m 0.3151 sigma_8 0.8082; U 23858.861 (U_true 23858.845)  (4642s)
+[run] step 900: acc 0.30; second half omega_m 0.14310 +- 0.00010, lnA 3.0362 +- 0.0014, h 0.6739 +- 0.0005 | Omega_m 0.3150 sigma_8 0.8081; U 23857.657 (U_true 23858.845)  (5178s)
+[run] step 1000: acc 0.29; second half omega_m 0.14311 +- 0.00010, lnA 3.0361 +- 0.0014, h 0.6740 +- 0.0005 | Omega_m 0.3150 sigma_8 0.8081; U 23857.133 (U_true 23858.845)  (5714s)
+[run] step 1100: acc 0.30; second half omega_m 0.14310 +- 0.00009, lnA 3.0362 +- 0.0013, h 0.6739 +- 0.0005 | Omega_m 0.3151 sigma_8 0.8081; U 23856.926 (U_true 23858.845)  (6250s)
+[run] step 1200: acc 0.29; second half omega_m 0.14311 +- 0.00008, lnA 3.0361 +- 0.0012, h 0.6740 +- 0.0004 | Omega_m 0.3150 sigma_8 0.8081; U 23858.049 (U_true 23858.845)  (6786s)
+[run] step 1300: acc 0.29; second half omega_m 0.14310 +- 0.00009, lnA 3.0361 +- 0.0012, h 0.6740 +- 0.0004 | Omega_m 0.3150 sigma_8 0.8081; U 23859.272 (U_true 23858.845)  (7322s)
+[run] step 1400: acc 0.29; second half omega_m 0.14309 +- 0.00009, lnA 3.0362 +- 0.0012, h 0.6739 +- 0.0004 | Omega_m 0.3151 sigma_8 0.8081; U 23858.244 (U_true 23858.845)  (7858s)
+[run] step 1500: acc 0.29; second half omega_m 0.14310 +- 0.00009, lnA 3.0362 +- 0.0012, h 0.6739 +- 0.0004 | Omega_m 0.3151 sigma_8 0.8081; U 23857.502 (U_true 23858.845)  (8394s)
+[run] step 1600: acc 0.29; second half omega_m 0.14310 +- 0.00008, lnA 3.0362 +- 0.0011, h 0.6739 +- 0.0004 | Omega_m 0.3150 sigma_8 0.8081; U 23857.605 (U_true 23858.845)  (8932s)
+[run] step 1700: acc 0.29; second half omega_m 0.14310 +- 0.00008, lnA 3.0362 +- 0.0011, h 0.6739 +- 0.0004 | Omega_m 0.3150 sigma_8 0.8081; U 23858.604 (U_true 23858.845)  (9469s)
+[run] step 1800: acc 0.29; second half omega_m 0.14310 +- 0.00008, lnA 3.0362 +- 0.0011, h 0.6740 +- 0.0004 | Omega_m 0.3150 sigma_8 0.8081; U 23860.288 (U_true 23858.845)  (10006s)
+[run] step 1900: acc 0.30; second half omega_m 0.14311 +- 0.00009, lnA 3.0361 +- 0.0012, h 0.6740 +- 0.0004 | Omega_m 0.3150 sigma_8 0.8082; U 23858.402 (U_true 23858.845)  (10544s)
+[run] step 2000: acc 0.30; second half omega_m 0.14311 +- 0.00009, lnA 3.0362 +- 0.0012, h 0.6740 +- 0.0004 | Omega_m 0.3150 sigma_8 0.8081; U 23858.098 (U_true 23858.845)  (11081s)
+[run] step 2100: acc 0.31; second half omega_m 0.14310 +- 0.00009, lnA 3.0363 +- 0.0012, h 0.6739 +- 0.0004 | Omega_m 0.3150 sigma_8 0.8081; U 23866.444 (U_true 23858.845)  (11618s)
+[run] step 2200: acc 0.31; second half omega_m 0.14310 +- 0.00009, lnA 3.0362 +- 0.0012, h 0.6740 +- 0.0004 | Omega_m 0.3150 sigma_8 0.8081; U 23857.730 (U_true 23858.845)  (12155s)
+[run] step 2300: acc 0.31; second half omega_m 0.14310 +- 0.00009, lnA 3.0362 +- 0.0012, h 0.6740 +- 0.0004 | Omega_m 0.3150 sigma_8 0.8082; U 23857.923 (U_true 23858.845)  (12693s)
+[run] step 2400: acc 0.31; second half omega_m 0.14310 +- 0.00009, lnA 3.0362 +- 0.0012, h 0.6740 +- 0.0004 | Omega_m 0.3150 sigma_8 0.8081; U 23858.082 (U_true 23858.845)  (13230s)
+[run] step 2500: acc 0.31; second half omega_m 0.14310 +- 0.00009, lnA 3.0362 +- 0.0013, h 0.6740 +- 0.0004 | Omega_m 0.3150 sigma_8 0.8082; U 23857.702 (U_true 23858.845)  (13767s)
+[run] step 2600: acc 0.31; second half omega_m 0.14310 +- 0.00009, lnA 3.0363 +- 0.0012, h 0.6740 +- 0.0004 | Omega_m 0.3150 sigma_8 0.8082; U 23859.443 (U_true 23858.845)  (14304s)
+[run] step 2700: acc 0.31; second half omega_m 0.14310 +- 0.00009, lnA 3.0362 +- 0.0012, h 0.6740 +- 0.0004 | Omega_m 0.3150 sigma_8 0.8081; U 23857.407 (U_true 23858.845)  (14840s)
+[run] step 2800: acc 0.31; second half omega_m 0.14311 +- 0.00009, lnA 3.0362 +- 0.0012, h 0.6740 +- 0.0004 | Omega_m 0.3150 sigma_8 0.8082; U 23858.320 (U_true 23858.845)  (15377s)
+[run] step 2900: acc 0.31; second half omega_m 0.14311 +- 0.00009, lnA 3.0362 +- 0.0012, h 0.6740 +- 0.0004 | Omega_m 0.3150 sigma_8 0.8081; U 23857.168 (U_true 23858.845)  (15914s)
+[run] step 3000: acc 0.31; second half omega_m 0.14311 +- 0.00009, lnA 3.0361 +- 0.0012, h 0.6740 +- 0.0004 | Omega_m 0.3150 sigma_8 0.8081; U 23857.146 (U_true 23858.845)  (16452s)
+[run] time limit at step 3065
+[run] DONE abacus_fieldT_k0.3_cbmf2_bandjdeb: omega_m 0.14311 +- 0.00009 (truth 0.14303, pull +0.92); lnA 3.03607 +- 0.00123 (truth 3.03665, pull -0.47); h 0.67402 +- 0.00044 (truth 0.67360, pull +0.96); Omega_m 0.31501 +- 0.00024 (truth 0.31522, pull -0.85); sigma_8 0.80814 +- 0.00016 (truth 0.80790, pull +1.55)  (16798s)

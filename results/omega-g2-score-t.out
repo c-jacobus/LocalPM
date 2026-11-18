@@ -1,0 +1,11 @@
+[score] g2_t/c0/snap_00000: Om 0.3175 dU/dOm = quad -1.548e+04 + jac +1.539e+04 + lik -1.441e+02 = -2.277e+02
+[score] g2_t/c0/snap_00025: Om 0.3175 dU/dOm = quad -1.529e+04 + jac +1.539e+04 + lik -8.166e+01 = +2.372e+01
+[score] g2_t/c0/snap_00050: Om 0.2936 dU/dOm = quad -1.684e+04 + jac +1.674e+04 + lik -4.405e+01 = -1.392e+02
+[score] g2_t/c0/snap_00075: Om 0.3327 dU/dOm = quad -1.479e+04 + jac +1.464e+04 + lik +1.146e+01 = -1.372e+02
+[score] g2_t/c0/snap_00100: Om 0.3226 dU/dOm = quad -1.517e+04 + jac +1.513e+04 + lik -1.651e+00 = -4.410e+01
+[score] g2_t/c1/snap_00000: Om 0.3175 dU/dOm = quad -1.547e+04 + jac +1.539e+04 + lik -1.434e+02 = -2.260e+02
+[score] g2_t/c1/snap_00025: Om 0.3175 dU/dOm = quad -1.550e+04 + jac +1.539e+04 + lik -1.250e+02 = -2.296e+02
+[score] g2_t/c1/snap_00050: Om 0.2975 dU/dOm = quad -1.651e+04 + jac +1.650e+04 + lik -5.785e+01 = -6.319e+01
+[score] g2_t/c1/snap_00075: Om 0.3374 dU/dOm = quad -1.432e+04 + jac +1.443e+04 + lik +3.199e+01 = +1.396e+02
+[score] g2_t/c1/snap_00100: Om 0.3268 dU/dOm = quad -1.497e+04 + jac +1.493e+04 + lik -1.180e+02 = -1.609e+02
+[score] g2_t: mean over 8 non-initial snapshots -7.637e+01 +- 3.88e+01 (equilibrium: 0)

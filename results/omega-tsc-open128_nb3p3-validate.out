@@ -1,0 +1,12 @@
+[val] ABSOLUTE: sigma_8 0.8218 vs band-limited 0.8331 (ratio 0.986); galaxy field in the footprint mean 1.455 sigma(delta) 4.617 skew +14.43 max 223.5  (23s)
+[val] dU/ds along v: FD (h=0.0001) -9.904280e+02 adjoint -9.904283e+02 rel 2.61e-07
+[val] dU/ds along v: FD (h=1e-05) -9.904283e+02 adjoint -9.904283e+02 rel 4.91e-08
+[val] dU/dOm at the truth, central FD h=8e-03: +3.213016e+02
+[val] dU/dOm at the truth, central FD h=4e-03: +3.301877e+02
+[val] dU/dOm at the truth, central FD h=2e-03: +3.324084e+02
+[val] dU/dOm at the truth, central FD h=1e-03: +3.329476e+02
+[val] dU/dOm at the truth, central FD h=5e-04: +3.330707e+02
+[val] (whitened) U(Om) at the true phases: minimum at Om = 0.3159 (truth 0.3175); conditional sigma(Om | s_true) = 0.0035; 2 dU over +-0.04: 137.6  (143s)
+[val] shell Fisher F_k at k = 0.05/0.1/0.2/0.4: 65.04 10.91 3.61 0.21 -> /pscratch/sd/c/cjacobus/hyppm_runs/omega_fisher_open128_nb3p3_g2.npy
+[val] one (U, dU/ds, dU/dOm): 1.19s; packs cached 50
+[val] -> /global/u1/c/cjacobus/LocalPM/results/omega_hmc_validate_tscopen128_nb3p3.json  (146s)

@@ -1,0 +1,615 @@
+{
+ "passed": true,
+ "cases": [
+  {
+   "name": "new run",
+   "stamp": null,
+   "legacy": false,
+   "env": {},
+   "want": {
+    "ic_cascade": "1",
+    "physics": "diffpm",
+    "ic_levels": 3
+   },
+   "got": {
+    "ic_cascade": "1",
+    "physics": "diffpm",
+    "ic_levels": 3,
+    "module": {
+     "mode": "diffpm",
+     "levels": 3,
+     "cascade": "1",
+     "tag": "camb_quijote_fiducial_pb_bao3"
+    },
+    "stamped": {
+     "pm_order": 2,
+     "a_ini": 0.1,
+     "n_p": 8,
+     "why": "new run",
+     "lr": "lptbc",
+     "ghost": 0,
+     "mf": 1,
+     "force": "split",
+     "pgd": {
+      "on": false,
+      "k_l": 0.35,
+      "k_s": 1.6,
+      "kind": "loop",
+      "k": 4,
+      "fuse": true
+     },
+     "crossing": "hermite",
+     "ic_cascade": "1",
+     "physics": "diffpm",
+     "spectrum": "camb_quijote_fiducial",
+     "ic_levels": 3
+    }
+   },
+   "ok": true
+  },
+  {
+   "name": "new run, two levels asked",
+   "stamp": null,
+   "legacy": false,
+   "env": {
+    "HYPPM_IC_LEVELS": "2"
+   },
+   "want": {
+    "ic_cascade": "1",
+    "physics": "diffpm",
+    "ic_levels": 2
+   },
+   "got": {
+    "ic_cascade": "1",
+    "physics": "diffpm",
+    "ic_levels": 2,
+    "module": {
+     "mode": "diffpm",
+     "levels": 2,
+     "cascade": "1",
+     "tag": "camb_quijote_fiducial"
+    },
+    "stamped": {
+     "pm_order": 2,
+     "a_ini": 0.1,
+     "n_p": 8,
+     "why": "new run",
+     "lr": "lptbc",
+     "ghost": 0,
+     "mf": 1,
+     "force": "split",
+     "pgd": {
+      "on": false,
+      "k_l": 0.35,
+      "k_s": 1.6,
+      "kind": "loop",
+      "k": 4,
+      "fuse": true
+     },
+     "crossing": "hermite",
+     "ic_cascade": "1",
+     "physics": "diffpm",
+     "spectrum": "camb_quijote_fiducial",
+     "ic_levels": 2
+    }
+   },
+   "ok": true
+  },
+  {
+   "name": "new run, legacy physics asked",
+   "stamp": null,
+   "legacy": false,
+   "env": {
+    "HYPPM_PHYSICS": "legacy"
+   },
+   "want": {
+    "ic_cascade": "1",
+    "physics": "legacy",
+    "ic_levels": 3
+   },
+   "got": {
+    "ic_cascade": "1",
+    "physics": "legacy",
+    "ic_levels": 3,
+    "module": {
+     "mode": "legacy",
+     "levels": 3,
+     "cascade": "1",
+     "tag": "camb_quijote_fiducial_pb_bao3"
+    },
+    "stamped": {
+     "pm_order": 2,
+     "a_ini": 0.1,
+     "n_p": 8,
+     "why": "new run",
+     "lr": "lptbc",
+     "ghost": 0,
+     "mf": 1,
+     "force": "split",
+     "pgd": {
+      "on": false,
+      "k_l": 0.35,
+      "k_s": 1.6,
+      "kind": "loop",
+      "k": 4,
+      "fuse": true
+     },
+     "crossing": "hermite",
+     "ic_cascade": "1",
+     "physics": "legacy",
+     "spectrum": "eh_quijote",
+     "ic_levels": 3
+    }
+   },
+   "ok": true
+  },
+  {
+   "name": "unstamped run with saved state",
+   "stamp": null,
+   "legacy": true,
+   "env": {},
+   "want": {
+    "ic_cascade": "0",
+    "physics": "legacy",
+    "ic_levels": 2
+   },
+   "got": {
+    "ic_cascade": "0",
+    "physics": "legacy",
+    "ic_levels": 2,
+    "module": {
+     "mode": "legacy",
+     "levels": 2,
+     "cascade": "0",
+     "tag": "camb_quijote_fiducial"
+    },
+    "stamped": {
+     "pm_order": 3,
+     "a_ini": 0.01,
+     "n_p": 16,
+     "why": "existing run started before the 2026-10-08/15 switches (no stamp) -> legacy dynamics",
+     "lr": "global",
+     "ghost": 0,
+     "mf": 1,
+     "force": "split",
+     "pgd": {
+      "on": false,
+      "k_l": 0.35,
+      "k_s": 1.6
+     },
+     "crossing": "linear",
+     "ic_cascade": "0",
+     "physics": "legacy",
+     "spectrum": "eh_quijote",
+     "ic_levels": 2
+    }
+   },
+   "ok": true
+  },
+  {
+   "name": "stamp from before the three fields",
+   "stamp": {
+    "pm_order": 2,
+    "a_ini": 0.1,
+    "n_p": 8,
+    "why": "test",
+    "lr": "lptbc",
+    "ghost": 8,
+    "mf": 1,
+    "force": "convf"
+   },
+   "legacy": false,
+   "env": {},
+   "want": {
+    "ic_cascade": "0",
+    "physics": "legacy",
+    "ic_levels": 2
+   },
+   "got": {
+    "ic_cascade": "0",
+    "physics": "legacy",
+    "ic_levels": 2,
+    "module": {
+     "mode": "legacy",
+     "levels": 2,
+     "cascade": "0",
+     "tag": "camb_quijote_fiducial"
+    },
+    "stamped": {
+     "pm_order": 2,
+     "a_ini": 0.1,
+     "n_p": 8,
+     "why": "test",
+     "lr": "lptbc",
+     "ghost": 8,
+     "mf": 1,
+     "force": "convf",
+     "pgd": {
+      "on": false,
+      "k_l": 0.35,
+      "k_s": 1.6,
+      "kind": "loop",
+      "k": 4,
+      "fuse": true
+     },
+     "crossing": "linear",
+     "ic_cascade": "0",
+     "physics": "legacy",
+     "spectrum": "eh_quijote",
+     "ic_levels": 2
+    }
+   },
+   "ok": true
+  },
+  {
+   "name": "old stamp, new physics asked",
+   "stamp": {
+    "pm_order": 2,
+    "a_ini": 0.1,
+    "n_p": 8,
+    "why": "test",
+    "lr": "lptbc",
+    "ghost": 8,
+    "mf": 1,
+    "force": "convf"
+   },
+   "legacy": false,
+   "env": {
+    "HYPPM_PHYSICS": "diffpm"
+   },
+   "want": "refused",
+   "got": "refused",
+   "message": "HYPPM_PHYSICS=diffpm but /tmp/tmpc1xbl4rc was made before 2026-11-16 (legacy physics); use a new tag",
+   "ok": true
+  },
+  {
+   "name": "old stamp, cascade asked",
+   "stamp": {
+    "pm_order": 2,
+    "a_ini": 0.1,
+    "n_p": 8,
+    "why": "test",
+    "lr": "lptbc",
+    "ghost": 8,
+    "mf": 1,
+    "force": "convf"
+   },
+   "legacy": false,
+   "env": {
+    "IC_CASCADE": "1"
+   },
+   "want": "refused",
+   "got": "refused",
+   "message": "IC_CASCADE=1 but /tmp/tmpd84wgnxh was made before the cascade synthesis (the original passes); use a new tag",
+   "ok": true
+  },
+  {
+   "name": "old stamp, three levels asked",
+   "stamp": {
+    "pm_order": 2,
+    "a_ini": 0.1,
+    "n_p": 8,
+    "why": "test",
+    "lr": "lptbc",
+    "ghost": 8,
+    "mf": 1,
+    "force": "convf"
+   },
+   "legacy": false,
+   "env": {
+    "HYPPM_IC_LEVELS": "3"
+   },
+   "want": "refused",
+   "got": "refused",
+   "message": "HYPPM_IC_LEVELS=3 but /tmp/tmpvvqtau74 was made before the BAO level (two IC levels); use a new tag",
+   "ok": true
+  },
+  {
+   "name": "diffpm stamp from before the BAO level",
+   "stamp": {
+    "pm_order": 2,
+    "a_ini": 0.1,
+    "n_p": 8,
+    "why": "test",
+    "lr": "lptbc",
+    "ghost": 8,
+    "mf": 1,
+    "force": "convf",
+    "ic_cascade": "1",
+    "physics": "diffpm"
+   },
+   "legacy": false,
+   "env": {},
+   "want": {
+    "ic_cascade": "1",
+    "physics": "diffpm",
+    "ic_levels": 2
+   },
+   "got": {
+    "ic_cascade": "1",
+    "physics": "diffpm",
+    "ic_levels": 2,
+    "module": {
+     "mode": "diffpm",
+     "levels": 2,
+     "cascade": "1",
+     "tag": "camb_quijote_fiducial"
+    },
+    "stamped": {
+     "pm_order": 2,
+     "a_ini": 0.1,
+     "n_p": 8,
+     "why": "test",
+     "lr": "lptbc",
+     "ghost": 8,
+     "mf": 1,
+     "force": "convf",
+     "ic_cascade": "1",
+     "physics": "diffpm",
+     "pgd": {
+      "on": false,
+      "k_l": 0.35,
+      "k_s": 1.6,
+      "kind": "loop",
+      "k": 4,
+      "fuse": true
+     },
+     "crossing": "linear",
+     "spectrum": "camb_quijote_fiducial",
+     "ic_levels": 2
+    }
+   },
+   "ok": true
+  },
+  {
+   "name": "full new stamp",
+   "stamp": {
+    "pm_order": 2,
+    "a_ini": 0.1,
+    "n_p": 8,
+    "why": "test",
+    "lr": "lptbc",
+    "ghost": 8,
+    "mf": 1,
+    "force": "convf",
+    "ic_cascade": "1",
+    "physics": "diffpm",
+    "ic_levels": 3
+   },
+   "legacy": false,
+   "env": {},
+   "want": {
+    "ic_cascade": "1",
+    "physics": "diffpm",
+    "ic_levels": 3
+   },
+   "got": {
+    "ic_cascade": "1",
+    "physics": "diffpm",
+    "ic_levels": 3,
+    "module": {
+     "mode": "diffpm",
+     "levels": 3,
+     "cascade": "1",
+     "tag": "camb_quijote_fiducial_pb_bao3"
+    },
+    "stamped": {
+     "pm_order": 2,
+     "a_ini": 0.1,
+     "n_p": 8,
+     "why": "test",
+     "lr": "lptbc",
+     "ghost": 8,
+     "mf": 1,
+     "force": "convf",
+     "ic_cascade": "1",
+     "physics": "diffpm",
+     "ic_levels": 3,
+     "pgd": {
+      "on": false,
+      "k_l": 0.35,
+      "k_s": 1.6,
+      "kind": "loop",
+      "k": 4,
+      "fuse": true
+     },
+     "crossing": "linear",
+     "spectrum": "camb_quijote_fiducial"
+    }
+   },
+   "ok": true
+  },
+  {
+   "name": "full new stamp, environment says the opposite defaults are fine",
+   "stamp": {
+    "pm_order": 2,
+    "a_ini": 0.1,
+    "n_p": 8,
+    "why": "test",
+    "lr": "lptbc",
+    "ghost": 8,
+    "mf": 1,
+    "force": "convf",
+    "ic_cascade": "1",
+    "physics": "diffpm",
+    "ic_levels": 3
+   },
+   "legacy": false,
+   "env": {
+    "HYPPM_PHYSICS": "diffpm",
+    "HYPPM_IC_LEVELS": "3",
+    "IC_CASCADE": "1"
+   },
+   "want": {
+    "ic_cascade": "1",
+    "physics": "diffpm",
+    "ic_levels": 3
+   },
+   "got": {
+    "ic_cascade": "1",
+    "physics": "diffpm",
+    "ic_levels": 3,
+    "module": {
+     "mode": "diffpm",
+     "levels": 3,
+     "cascade": "1",
+     "tag": "camb_quijote_fiducial_pb_bao3"
+    },
+    "stamped": {
+     "pm_order": 2,
+     "a_ini": 0.1,
+     "n_p": 8,
+     "why": "test",
+     "lr": "lptbc",
+     "ghost": 8,
+     "mf": 1,
+     "force": "convf",
+     "ic_cascade": "1",
+     "physics": "diffpm",
+     "ic_levels": 3,
+     "pgd": {
+      "on": false,
+      "k_l": 0.35,
+      "k_s": 1.6,
+      "kind": "loop",
+      "k": 4,
+      "fuse": true
+     },
+     "crossing": "linear",
+     "spectrum": "camb_quijote_fiducial"
+    }
+   },
+   "ok": true
+  },
+  {
+   "name": "full new stamp, two levels asked",
+   "stamp": {
+    "pm_order": 2,
+    "a_ini": 0.1,
+    "n_p": 8,
+    "why": "test",
+    "lr": "lptbc",
+    "ghost": 8,
+    "mf": 1,
+    "force": "convf",
+    "ic_cascade": "1",
+    "physics": "diffpm",
+    "ic_levels": 3
+   },
+   "legacy": false,
+   "env": {
+    "HYPPM_IC_LEVELS": "2"
+   },
+   "want": "refused",
+   "got": "refused",
+   "message": "HYPPM_IC_LEVELS=2 but /tmp/tmpkad1ekuv was made with 3 IC levels (stamped); use a new tag",
+   "ok": true
+  },
+  {
+   "name": "full new stamp, legacy physics asked",
+   "stamp": {
+    "pm_order": 2,
+    "a_ini": 0.1,
+    "n_p": 8,
+    "why": "test",
+    "lr": "lptbc",
+    "ghost": 8,
+    "mf": 1,
+    "force": "convf",
+    "ic_cascade": "1",
+    "physics": "diffpm",
+    "ic_levels": 3
+   },
+   "legacy": false,
+   "env": {
+    "HYPPM_PHYSICS": "legacy"
+   },
+   "want": "refused",
+   "got": "refused",
+   "message": "HYPPM_PHYSICS=legacy but /tmp/tmp0w6x730u was made with physics 'diffpm' (stamped); use a new tag",
+   "ok": true
+  },
+  {
+   "name": "full new stamp, original passes asked",
+   "stamp": {
+    "pm_order": 2,
+    "a_ini": 0.1,
+    "n_p": 8,
+    "why": "test",
+    "lr": "lptbc",
+    "ghost": 8,
+    "mf": 1,
+    "force": "convf",
+    "ic_cascade": "1",
+    "physics": "diffpm",
+    "ic_levels": 3
+   },
+   "legacy": false,
+   "env": {
+    "IC_CASCADE": "0"
+   },
+   "want": "refused",
+   "got": "refused",
+   "message": "IC_CASCADE=0 but /tmp/tmp6i0biwt7 was made with IC_CASCADE=1 (stamped); use a new tag",
+   "ok": true
+  },
+  {
+   "name": "two-level stamp, nothing asked (default auto must NOT override)",
+   "stamp": {
+    "pm_order": 2,
+    "a_ini": 0.1,
+    "n_p": 8,
+    "why": "test",
+    "lr": "lptbc",
+    "ghost": 8,
+    "mf": 1,
+    "force": "convf",
+    "ic_cascade": "1",
+    "physics": "diffpm",
+    "ic_levels": 2
+   },
+   "legacy": false,
+   "env": {},
+   "want": {
+    "ic_cascade": "1",
+    "physics": "diffpm",
+    "ic_levels": 2
+   },
+   "got": {
+    "ic_cascade": "1",
+    "physics": "diffpm",
+    "ic_levels": 2,
+    "module": {
+     "mode": "diffpm",
+     "levels": 2,
+     "cascade": "1",
+     "tag": "camb_quijote_fiducial"
+    },
+    "stamped": {
+     "pm_order": 2,
+     "a_ini": 0.1,
+     "n_p": 8,
+     "why": "test",
+     "lr": "lptbc",
+     "ghost": 8,
+     "mf": 1,
+     "force": "convf",
+     "ic_cascade": "1",
+     "physics": "diffpm",
+     "ic_levels": 2,
+     "pgd": {
+      "on": false,
+      "k_l": 0.35,
+      "k_s": 1.6,
+      "kind": "loop",
+      "k": 4,
+      "fuse": true
+     },
+     "crossing": "linear",
+     "spectrum": "camb_quijote_fiducial"
+    }
+   },
+   "ok": true
+  }
+ ]
+}

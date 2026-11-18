@@ -1,0 +1,20 @@
+E1016 23:30:20.269527 1150570 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.1040, %constant.1068), dimensions={1}, to_apply=%region_10.24, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=27}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1016 23:30:20.991248 1150037 slow_operation_alarm.cc:140] The operation took 1.721894637s
+Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.1040, %constant.1068), dimensions={1}, to_apply=%region_10.24, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=27}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[run] START shear: Om 0.2708 from /pscratch/sd/c/cjacobus/hyppm_runs/omega_hmc_psmoke192/chain0/shear_state.npz; m_theta 2.308e+04 (sigma 0.0066)  (33s)
+[run] sampling in SHEARED coordinates (s', Om): C rms 7.543e-02, theta_ref 0.2708
+[run] it    0 Om 0.2708 U 3831642.45 dH -0.901 acc 1.00 Y eps 0.0030 L 19 (378s)
+[run] it    1 Om 0.2708 U 3831642.45 dH +3434.291 acc 0.00 n eps 0.0500 L 23 (673s)
+[run] it    2 Om 0.2708 U 3831642.45 dH +7.381 acc 0.00 n eps 0.0117 L 17 (866s)

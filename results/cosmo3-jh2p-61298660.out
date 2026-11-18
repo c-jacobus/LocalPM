@@ -1,0 +1,7 @@
+job 61298660 node nid008625 Sat Nov 14 09:00:45 PM PST 2026: run jhaba3001t_k03 data /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_sbi_aba128/sim_03001.npz table /pscratch/sd/c/cjacobus/hyppm_runs/noise_tab/tab_final.npz
+b1: 40 phase-1 trajectories left
+b2: 40 phase-1 trajectories left
+b3: 40 phase-1 trajectories left
+b0: 40 phase-1 trajectories left
+[2026-11-15T05:22:41.567] error: *** STEP 61298660.0 ON nid008625 CANCELLED AT 2026-11-15T05:22:41 DUE to SIGNAL Terminated ***
+[2026-11-15T05:22:41.569] error: *** JOB 61298660 ON nid008625 CANCELLED AT 2026-11-15T05:22:41 DUE to SIGNAL Terminated ***

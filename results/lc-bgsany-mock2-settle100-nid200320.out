@@ -1,0 +1,53 @@
+=== Tue Oct 20 08:11:16 PM PDT 2026 chunk of lcmap_bgsany_mock2_2x2x1_heft_od_settle100 (REAL=0; NCH 4 NZ 2 C 256 B 24; LR lptbc; HEFT c0 1,0.3,0,0,0 f_s 0.25 sigma 4.0 fixed 1; nbar /pscratch/sd/c/cjacobus/desi_bgsany_2x2x1_nbar_od351.npy gen /pscratch/sd/c/cjacobus/desi_bgsany_2x2x1_nbar.npy cic 1; sched 50/100; devcache lite) on nid200320 ===
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[pm] dynamics: CIC (order 2), 2LPT start a = 0.1, 12 BullFrog steps -- stamped in this run
+[build] prior domain (1024, 1024, 512) cells = [2000. 2000. 1000.] Mpc/h; active 4x4x1 chunks of 256 (+24) at chunk offset (0,0,0); long-range source on 32 windows of 304^3
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 99^3 coarse windows (95^3 interior; 7 cells = 55 Mpc/h beyond the 84^3 potential window), no global solve
+[build] device-resident mode: lite (GPU 75 GiB); serial paint levels True, prefix recompute True
+[shard] 1 rank(s); box (1024, 1024, 512) = [2000. 2000. 1000.] Mpc/h; rank 0 owns x [0, 1024) + halo 97; 32 chunks per rank; spectrum k_y-slab 1024
+[calib] (cached setup) truth sigma_8 0.8332 (expected 0.8340); evolved matter skew +21.32 max 649  (61s)
+[tracer] 5 channels (0 mass hats over levels 4-13); c0 1.00 0.30 0.00 0.00 0.00; coefficients FIXED at c0
+[anneal] resume: kept 31 movie frames and 80 history records
+[anneal] mass: reusing the refresh measured at it 30; remaining refreshes []
+[anneal] tblur: k_max 0.050 -> 0.402 (25 stops, 60%) -> 0.4 (24 stops); freeze cap 0.4; mass 1 + F_start
+[anneal] resumed at iteration 80
+[anneal] prior centre replayed to stop 43
+[tracer] coefficients profiled at iteration 80
+    obs r +0.74 +0.74 +0.69 +0.62 +0.50 +0.36 +0.22 +0.10 +0.05 +0.03 | A 1.33 1.32 1.28 1.18 0.95 0.64 0.36 0.17 0.10 0.07   (observed region, shells 0.025 0.058 0.093 0.133 0.180 0.250 0.305 0.400 0.500 0.600 0.701)
+    real r +0.94 +0.93 +0.86 +0.76 +0.53 +0.27 +0.09 +0.02 +0.00 +0.00 | A 1.03 1.04 1.02 0.98 0.90 0.88 0.93 0.98 0.99 1.00 | kurt +0.01 | A outside 1.03 1.01 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+[anneal] start: stop k_max 0.400 U 444934.5 r +0.33 +0.32 +0.20 +0.04 +0.00 (1136s)
+it 80 k_max 0.400 k_pin 0.400 U 444586.2 lr 0.0231 |hist| 1 c 1.000 0.300 0.000 0.000 0.000 (214s, total 1349s)
+    obs r +0.74 +0.74 +0.69 +0.62 +0.50 +0.36 +0.22 +0.10 +0.05 +0.03 | A 1.33 1.32 1.28 1.18 0.95 0.64 0.36 0.17 0.10 0.07
+    real r +0.94 +0.93 +0.86 +0.76 +0.53 +0.27 +0.09 +0.02 +0.00 +0.00 | A 1.03 1.04 1.02 0.98 0.90 0.88 0.93 0.98 0.99 1.00 | kurt +0.01 | A outside 1.03 1.01 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+it 81 k_max 0.400 k_pin 0.400 U 444306.2 lr 1 |hist| 2 c 1.000 0.300 0.000 0.000 0.000 r +0.33 +0.32 +0.20 +0.04 +0.00 A 0.66 0.59 0.41 0.08 0.00 (144s, total 1496s)
+it 82 k_max 0.400 k_pin 0.400 U 443969.6 lr 1 |hist| 3 c 1.000 0.300 0.000 0.000 0.000 (93s, total 1592s)
+it 83 k_max 0.400 k_pin 0.400 U 443726.6 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 (96s, total 1690s)
+    obs r +0.74 +0.74 +0.69 +0.62 +0.50 +0.37 +0.22 +0.10 +0.05 +0.03 | A 1.33 1.32 1.28 1.18 0.95 0.64 0.36 0.17 0.10 0.07
+    real r +0.94 +0.93 +0.86 +0.76 +0.53 +0.27 +0.09 +0.02 +0.00 +0.00 | A 1.03 1.04 1.01 0.98 0.90 0.88 0.93 0.98 0.99 1.00 | kurt +0.01 | A outside 1.03 1.01 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+it 84 k_max 0.400 k_pin 0.400 U 443472.1 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 r +0.33 +0.32 +0.20 +0.04 +0.00 A 0.66 0.59 0.41 0.08 0.00 (141s, total 1834s)
+it 85 k_max 0.400 k_pin 0.400 U 443241.3 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 (93s, total 1930s)
+it 86 k_max 0.400 k_pin 0.400 U 442981.6 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 (95s, total 2027s)
+    obs r +0.74 +0.74 +0.69 +0.62 +0.50 +0.37 +0.23 +0.10 +0.05 +0.03 | A 1.33 1.32 1.28 1.18 0.95 0.64 0.36 0.17 0.10 0.07
+    real r +0.94 +0.93 +0.86 +0.76 +0.53 +0.27 +0.09 +0.02 +0.00 +0.00 | A 1.03 1.04 1.01 0.98 0.90 0.87 0.93 0.98 0.99 1.00 | kurt +0.01 | A outside 1.03 1.01 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+it 87 k_max 0.400 k_pin 0.400 U 442667.1 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 r +0.33 +0.32 +0.20 +0.04 +0.00 A 0.66 0.59 0.40 0.08 0.00 (140s, total 2169s)
+it 88 k_max 0.400 k_pin 0.400 U 442413.7 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 (93s, total 2265s)
+it 89 k_max 0.400 k_pin 0.400 U 442166.6 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 (94s, total 2361s)
+    obs r +0.74 +0.74 +0.69 +0.62 +0.50 +0.37 +0.23 +0.10 +0.05 +0.03 | A 1.33 1.32 1.28 1.18 0.94 0.64 0.36 0.17 0.10 0.07
+    real r +0.94 +0.93 +0.86 +0.76 +0.53 +0.27 +0.09 +0.02 +0.00 +0.00 | A 1.03 1.04 1.01 0.97 0.90 0.87 0.92 0.98 0.99 1.00 | kurt +0.01 | A outside 1.03 1.01 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+it 90 k_max 0.400 k_pin 0.400 U 441894.0 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 r +0.33 +0.32 +0.20 +0.04 +0.00 A 0.66 0.59 0.40 0.08 0.00 (138s, total 2501s)
+it 91 k_max 0.400 k_pin 0.400 U 441536.9 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 (92s, total 2617s)
+it 92 k_max 0.400 k_pin 0.400 U 441190.3 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 (93s, total 2713s)
+    obs r +0.74 +0.74 +0.69 +0.62 +0.50 +0.37 +0.23 +0.10 +0.05 +0.03 | A 1.34 1.33 1.28 1.18 0.94 0.64 0.36 0.17 0.10 0.07
+    real r +0.94 +0.93 +0.87 +0.76 +0.53 +0.27 +0.09 +0.02 +0.00 +0.00 | A 1.03 1.05 1.02 0.97 0.89 0.87 0.92 0.98 0.99 1.00 | kurt +0.01 | A outside 1.03 1.01 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+it 93 k_max 0.400 k_pin 0.400 U 440835.3 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 r +0.33 +0.32 +0.20 +0.04 +0.00 A 0.66 0.59 0.40 0.08 0.00 (141s, total 2856s)
+it 94 k_max 0.400 k_pin 0.400 U 440533.9 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 (90s, total 2949s)
+it 95 k_max 0.400 k_pin 0.400 U 440226.2 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 (93s, total 3045s)
+    obs r +0.74 +0.74 +0.69 +0.62 +0.50 +0.37 +0.23 +0.10 +0.06 +0.03 | A 1.34 1.33 1.28 1.18 0.94 0.64 0.36 0.17 0.10 0.07
+    real r +0.94 +0.93 +0.87 +0.76 +0.53 +0.27 +0.09 +0.02 +0.00 +0.00 | A 1.03 1.05 1.02 0.97 0.89 0.87 0.92 0.98 0.99 1.00 | kurt +0.01 | A outside 1.03 1.01 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+it 96 k_max 0.400 k_pin 0.400 U 439866.4 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 r +0.34 +0.32 +0.20 +0.04 +0.00 A 0.66 0.59 0.40 0.08 0.00 (141s, total 3188s)
+it 97 k_max 0.400 k_pin 0.400 U 439502.9 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 (93s, total 3284s)
+it 98 k_max 0.400 k_pin 0.400 U 439177.9 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 (91s, total 3378s)
+    obs r +0.74 +0.74 +0.69 +0.62 +0.50 +0.37 +0.23 +0.10 +0.06 +0.03 | A 1.34 1.33 1.28 1.17 0.94 0.64 0.36 0.17 0.10 0.07
+    real r +0.94 +0.93 +0.87 +0.76 +0.54 +0.27 +0.09 +0.02 +0.00 +0.00 | A 1.04 1.05 1.02 0.97 0.89 0.87 0.92 0.98 0.99 1.00 | kurt +0.01 | A outside 1.03 1.01 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+it 99 k_max 0.400 k_pin 0.400 U 438832.1 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 r +0.34 +0.32 +0.20 +0.04 +0.00 A 0.66 0.60 0.40 0.08 0.00 (139s, total 3519s)
+=== Tue Oct 20 09:10:32 PM PDT 2026 exit 0 ===

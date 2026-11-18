@@ -1,0 +1,42 @@
+E1019 20:56:34.416421  601427 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.1214, %constant.1242), dimensions={1}, to_apply=%region_10.26, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=26}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1019 20:56:35.058045  600900 slow_operation_alarm.cc:140] The operation took 1.641772304s
+Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.1214, %constant.1242), dimensions={1}, to_apply=%region_10.26, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=26}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[stiff fd_nb3p3] it  0 lambda 1.0013e+00 -> eps_max 1.9987  (139s)
+[stiff fd_nb3p3] it  1 lambda 2.7290e+02 -> eps_max 0.1211  (170s)
+[stiff fd_nb3p3] it  2 lambda 9.6877e+02 -> eps_max 0.0643  (202s)
+[stiff fd_nb3p3] it  3 lambda 1.1508e+03 -> eps_max 0.0590  (234s)
+[stiff fd_nb3p3] it  4 lambda 1.2106e+03 -> eps_max 0.0575  (266s)
+[stiff fd_nb3p3] it  5 lambda 1.2308e+03 -> eps_max 0.0570  (298s)
+[stiff fd_nb3p3] it  6 lambda 1.2386e+03 -> eps_max 0.0568  (329s)
+[stiff fd_nb3p3] it  7 lambda 1.2422e+03 -> eps_max 0.0567  (361s)
+[stiff fd_nb3p3] it  8 lambda 1.2441e+03 -> eps_max 0.0567  (393s)
+[stiff fd_nb3p3] it  9 lambda 1.2454e+03 -> eps_max 0.0567  (425s)
+[stiff fd_nb3p3] it 10 lambda 1.2462e+03 -> eps_max 0.0567  (457s)
+[stiff fd_nb3p3] it 11 lambda 1.2469e+03 -> eps_max 0.0566  (489s)
+[stiff fd_nb3p3] it 12 lambda 1.2474e+03 -> eps_max 0.0566  (520s)
+[stiff fd_nb3p3] it 13 lambda 1.2478e+03 -> eps_max 0.0566  (552s)
+[stiff fd_nb3p3] it 14 lambda 1.2481e+03 -> eps_max 0.0566  (584s)
+[stiff fd_nb3p3] it 15 lambda 1.2483e+03 -> eps_max 0.0566  (616s)
+[stiff fd_nb3p3] it 16 lambda 1.2485e+03 -> eps_max 0.0566  (648s)
+[stiff fd_nb3p3] it 17 lambda 1.2487e+03 -> eps_max 0.0566  (680s)
+[stiff fd_nb3p3] it 18 lambda 1.2488e+03 -> eps_max 0.0566  (711s)
+[stiff fd_nb3p3] it 19 lambda 1.2489e+03 -> eps_max 0.0566  (743s)
+[stiff fd_nb3p3] it 20 lambda 1.2490e+03 -> eps_max 0.0566  (775s)
+[stiff fd_nb3p3] it 21 lambda 1.2491e+03 -> eps_max 0.0566  (807s)
+[stiff fd_nb3p3] it 22 lambda 1.2491e+03 -> eps_max 0.0566  (839s)
+[stiff fd_nb3p3] it 23 lambda 1.2492e+03 -> eps_max 0.0566  (871s)
+[stiff fd_nb3p3] it 24 lambda 1.2492e+03 -> eps_max 0.0566  (903s)
+{"lam": 1249.245271951512, "eps_max": 0.05658562777843201, "share_within_4_of_core_face": 0.0018835380125603162, "share_inside_core": 1.0, "participation_ratio": 4.199362332525259e-05, "peak_cell": [23, 42, 57], "peak_share": 0.015744040591104635, "top10_share": 0.11685168752117402, "galaxy_at_peak": 5.783976284909046, "galaxy_mean": 1.4352347955941243, "galaxy_rank_of_peak": 0.9468919259530527}
+k-fraction: 0.021:0.00 0.032:0.00 0.049:0.00 0.074:0.00 0.114:0.00 0.175:0.01 0.267:0.13 0.410:0.57 0.627:0.27 0.961:0.02 1.471:0.00 2.253:0.00

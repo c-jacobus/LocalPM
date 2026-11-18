@@ -1,0 +1,14 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8097 vs band-limited expected 0.8078 (ratio 1.0023); evolved z=0 CIC matter: sigma 2.706 skew +22.95 max 496 frac(delta>10) 0.0075; galaxy mean 0.9974
+/global/u1/c/cjacobus/LocalPM/investigations/abacus_fog_scan.py:18: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  dL = AV.load_ic(ph) * fac; s = jnp.asarray(onp.fft.irfftn(onp.where(sv > 0, onp.fft.rfftn(dL) / onp.where(sv > 0, sv, 1.0), 0.0), s=M.SHAPE)); spos, ops, pL = state(s, p["sqrt_var"], p["vfac"], p["tab"])
+[scan] worker 1 p_L: std 0.848 max 4.51; ABSOLUTE at ph3002: sigma_8 of delta_L via the box 2.524 (std)
+[scan] worker 1: 1/8 ph3002 132 kernels (45s)
+[scan] worker 1: 2/8 ph3001 132 kernels (57s)
+[scan] worker 1: 3/8 ph3016 132 kernels (69s)
+[scan] worker 1: 4/8 ph3028 132 kernels (82s)
+[scan] worker 1: 5/8 ph3039 132 kernels (93s)
+[scan] worker 1: 6/8 ph3047 132 kernels (106s)
+[scan] worker 1: 7/8 ph3057 132 kernels (117s)
+[scan] worker 1: 8/8 ph3068 132 kernels (129s)
+[scan] worker 1 done (129s)

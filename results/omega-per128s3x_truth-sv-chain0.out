@@ -1,0 +1,30 @@
+[sv] start truth at Om 0.3175: U 1065010.9
+[sv] relaxed at Om 0.3175: U 1065010.9; mass per log bin 0 0 0 0 0 0 0 0 0 0 0 0
+[cg C0] iteration 10: relative residual 7.497e-02
+[cg C0] iteration 20: relative residual 2.783e-02
+[cg C0] iteration 30: relative residual 1.519e-02
+[cg C0] iteration 40: relative residual 9.116e-03
+[cg C0] iteration 50: relative residual 5.513e-03
+[cg C0] iteration 60: relative residual 2.837e-03
+[cg C0] iteration 70: relative residual 1.924e-03
+[cg C0] iteration 80: relative residual 1.083e-03
+[cg C0] iteration 90: relative residual 6.562e-04
+[cg C0] iteration 100: relative residual 5.596e-04
+[cg] GN theta-theta H_tt 5.2532e+05; Schur complement 9.0796e+03 (the local profile curvature; a small difference of large numbers -- CG residual 5.6e-04)
+[cg] dot test: <u,Hv> -1.056701e+04 <v,Hu> -1.056701e+04 rel asym 1.03e-09; <u,Hu> 2.4256e+06 <v,Hv> 2.4325e+06
+/global/u1/c/cjacobus/LocalPM/investigations/omega_hmc_open.py:1767: RuntimeWarning: Mean of empty slice
+  # OM_SV_CFILT: "info" (default) -- C_k x F/(1+F), F = mass - 1; "none" -- the raw difference
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+[sv] C: rms 5.174e-02 per unit Om; inside/outside the footprint rms 5.174e-02 / nan; |C_k|^2 per log bin 7.14e+06 3.32e+06 1.54e+06 2.21e+05 5.79e+05 7.41e+05 3.91e+05 8.14e+04 7.68e+03 2.40e+02 2.39e+00 3.14e-02
+/global/u1/c/cjacobus/LocalPM/investigations/omega_hmc_open.py:1769: RuntimeWarning: Mean of empty slice
+  C, cdiag = JS.empirical_shear(post, s_star, th0, [delta], Mk, SHAPE, n1, log=log, filt=cfilt)
+[check] dU/ds' along v: FD (h=0.0001) 5.492784e+02 chain rule 5.492783e+02 rel 3.13e-08
+[check] dU/ds' along v: FD (h=1e-05) 5.492783e+02 chain rule 5.492783e+02 rel 1.11e-08
+[check] dU/dtheta0: FD (h=0.002) -7.490545e+03 chain rule -7.491420e+03 rel 1.17e-04
+[check] dU/dtheta0: FD (h=0.001) -7.490400e+03 chain rule -7.491420e+03 rel 1.36e-04
+[check] dU/dtheta0: FD (h=0.0005) -7.490302e+03 chain rule -7.491420e+03 rel 1.49e-04
+[sv] d2U/dOm2: fixed s (unsheared) 5.2987e+05 (sigma 0.0014); fixed s' (sheared) 9.3168e+03 (sigma 0.0104)
+[sv] U(Om) - min at fixed s' (sheared): 0.287:450 0.292:411 0.297:373 0.302:334 0.307:296 0.312:258 0.318:221 0.323:183 0.328:146 0.333:109 0.338:73 0.343:36 0.348:0
+[sv] U(Om) - min at fixed s (unsheared): 0.287:290 0.292:201 0.297:129 0.302:74 0.307:35 0.312:10 0.318:0 0.323:3 0.328:18 0.333:45 0.338:84 0.343:132 0.348:191
+[sv] -> /global/u1/c/cjacobus/LocalPM/results/omega_shearval_per128s3x_truth.json, /pscratch/sd/c/cjacobus/hyppm_runs/omega_hmc_per128s3x_truth/chain0/shear_state.npz  (1679s)

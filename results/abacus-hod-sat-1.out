@@ -1,0 +1,10 @@
+  HOD sat: log M_min 13.259, 26772 centrals + 10522 satellites (f_sat 0.282), n 2.98e-04
+[hod] ph3021: {'log_Mmin': 13.258573717577296, 'f_sat': 0.2821365367083177, 'n_gal': 37294}; ABSOLUTE data sigma 12.954 skew +20.41 max 1145  (13s)
+  HOD sat: log M_min 13.260, 26807 centrals + 10740 satellites (f_sat 0.286), n 3.00e-04
+[hod] ph3022: {'log_Mmin': 13.259867723866668, 'f_sat': 0.2860414946600261, 'n_gal': 37547}; ABSOLUTE data sigma 12.938 skew +20.50 max 1261  (9s)
+  HOD sat: log M_min 13.260, 26855 centrals + 10724 satellites (f_sat 0.285), n 3.01e-04
+[hod] ph3023: {'log_Mmin': 13.259612817139713, 'f_sat': 0.2853721493387264, 'n_gal': 37579}; ABSOLUTE data sigma 12.907 skew +20.37 max 1258  (9s)
+  HOD sat: log M_min 13.259, 26838 centrals + 10780 satellites (f_sat 0.287), n 3.01e-04
+[hod] ph3025: {'log_Mmin': 13.258779068308923, 'f_sat': 0.28656494231484925, 'n_gal': 37618}; ABSOLUTE data sigma 12.966 skew +20.65 max 1526  (10s)
+  HOD sat: log M_min 13.259, 26874 centrals + 10821 satellites (f_sat 0.287), n 3.02e-04
+[hod] ph3028: {'log_Mmin': 13.259156921397235, 'f_sat': 0.2870672502984481, 'n_gal': 37695}; ABSOLUTE data sigma 12.885 skew +20.25 max 1323  (12s)

@@ -1,0 +1,3 @@
+/global/u1/c/cjacobus/LocalPM/investigations/omega_toy_exact.py:46: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  corr = onp.fft.irfftn(onp.asarray(p["sqrt_var"]) ** 2, s=OH.SHAPE)
+EXACT toy marginal: Om 0.3377 +- 0.0701 (truth 0.3175); argmax 0.4475

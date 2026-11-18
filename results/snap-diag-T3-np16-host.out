@@ -1,0 +1,28 @@
+[snapshot] installed: a_end 0.6667 (z = 0.500), flat-sky LOS axis 1, Abacus c000 cosmology, FFT-free IC amplitude x 0.9687
+[build] prior domain (384, 384, 128) cells = [750. 750. 250.] Mpc/h; active 3x3x1 chunks of 128 (+32) at chunk offset (0,0,0); long-range source on 9 windows of 192^3
+[build] device-resident mode: off (GPU 40 GiB); serial paint levels False, prefix recompute False
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/snapshot_halo_tests.py", line 170, in <module>
+    """A/B on IDENTICAL ICs (diagnosis of T3a): one 250 Mpc/h periodic chunk (LH_NCH=1, LH_NZ=1) through the PRODUCTION
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/snapshot_halo_tests.py", line 94, in fwd
+    dL = onp.asarray(Mdl["ics"](eps)[0], onp.float64)
+                     ^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/lightcone/lightcone_hmc_mosaic.py", line 805, in ics_global
+    Wg, icc = ic_groups(e)
+              ^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/lightcone/lightcone_hmc_mosaic.py", line 662, in ic_groups
+    outs, icc = icf["m"]["forward"](eps, keep_windows=not RECOMP)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/lightcone/snapshot_overrides.py", line 93, in <lambda>
+    d["forward"] = lambda eps, *aa, **kk: f0(s_amp * eps, *aa, **kk)
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/ic/fftfree_ic_chunked.py", line 251, in forward
+    glo = iob[1](glo, to0(p1_f(sh(io1[0](eps, w1)))), wb)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/pmap.py", line 72, in wrapped
+    outs = jitted_f(*flat_global_args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Received incompatible devices for jitted computation. Got argument args[0] of WrappedFun.call_wrapped with shape float32[1,256,256,256] and device ids [0] on platform CPU and shard_map inside jit with device ids [0] on platform GPU at /global/u1/c/cjacobus/LocalPM/hyppm/ic/fftfree_ic_chunked.py:251:34 (make.<locals>.forward)
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.

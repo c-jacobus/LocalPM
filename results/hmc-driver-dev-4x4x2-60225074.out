@@ -1,0 +1,19 @@
+=== 12:25:11 driver cpu ()
+[hmc] start: L 8, 2 trajectories, warm-up to 50 accepts, eps 0.0100, U 268536848.8  (1948s)
+traj 0 a 1.00 A dH -0.00114 eps 0.0100 n_acc 1 w0 0.000 U 268538972.3 (935s, total 2883s)
+[hmc-time] traj 0: 8 gradients 853.6 s (106.7 each), leapfrog arithmetic 24.2, before the leapfrog 13.7, diagnostics 36.6, snapshot 0.7, state save 2.2; total 938.2 s | model sections f.plc_xfer 115.9 b.lc_bwd 85.6 f.fold 69.6 f.lc 68.2 icw.dev 53.0 ica.pass2_b 37.7 b.unfold 26.7 f.unfold 20.7 f.plc 19.5 b.fold 14.7 b.lp 12.3 ic.p2kern 11.6 f.lp 11.2 ica.coarse1_b 8.3 ica.coarse2_b 7.4 b.ext 5.1 ica.finish_b 4.5 f.misc 3.6 b.toH 3.5 ic.coarse1 2.7 f.solve 2.7 ic.coarse2 2.6 f.own_dL 2.2 ic.p2win 2.1 ic.pass1 1.5 ica.pass1_b 1.2 b.ic_adjoint 0.8 ica.plc 0.6
+traj 1 a 0.00 - dH +9.72 eps 0.0500 n_acc 1 w0 0.000 U 268561455.2 (1105s, total 3991s)
+[hmc-time] traj 1: 8 gradients 924.5 s (115.6 each), leapfrog arithmetic 22.3, before the leapfrog 112.8, diagnostics 41.5, snapshot 1.3, state save 2.2; total 1108.0 s | model sections f.plc_xfer 152.9 b.lc_bwd 85.7 f.fold 78.2 f.lc 68.2 icw.dev 52.9 ica.pass2_b 37.8 b.unfold 27.7 f.plc 20.2 b.fold 19.1 f.unfold 18.9 b.lp 12.4 ic.p2kern 11.6 f.lp 11.3 ica.coarse1_b 8.3 ica.coarse2_b 7.4 f.misc 6.1 b.ext 5.2 ica.finish_b 4.4 b.toH 3.5 ic.coarse1 2.7 f.solve 2.7 ic.coarse2 2.6 f.own_dL 2.3 ic.p2win 2.1 ic.pass1 1.5 ica.pass1_b 1.2 b.ic_adjoint 0.8 ica.plc 0.6
+	Maximum resident set size (kbytes): 191232392
+/var/spool/slurmd/job60225074/slurm_script: line 13: 2190022 Terminated              ( mx="0 0 0 0"; while true; do
+    u=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits | tr '\n' ' '); echo "$u" >> $log.mem; sleep 2;
+done )
+    GPU MiB peak per device [78289, 78105, 78105, 78105]
+=== 13:32:04 driver gpu (LA_DRIVER_DEV=gpu LH_PLC_DEV=1)
+Traceback (most recent call last):
+ValueError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 10.00GiB.
+	Maximum resident set size (kbytes): 113933852
+/var/spool/slurmd/job60225074/slurm_script: line 13: 2214470 Terminated              ( mx="0 0 0 0"; while true; do
+    u=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits | tr '\n' ' '); echo "$u" >> $log.mem; sleep 2;
+done )
+    GPU MiB peak per device [78085, 77653, 77653, 77653]

@@ -1,0 +1,40 @@
+{
+ "L": 304,
+ "mesh": 320,
+ "n": 28094464,
+ "CIC scatter_multi_scan (production)": {
+  "ms": 5.291938781738281,
+  "temp_gib": 0.08503701537847519
+ },
+ "TSC scatter_multi_scan": {
+  "ms": 16.0064697265625,
+  "temp_gib": 0.13736703246831894
+ },
+ "CIC deposit VJP wrt positions (block gather)": {
+  "ms": 4.394054412841797,
+  "temp_gib": 0.20777586847543716
+ },
+ "TSC deposit VJP wrt positions (block gather)": {
+  "ms": 12.404203414916992,
+  "temp_gib": 0.2862708941102028
+ },
+ "tessellation deposit n_q = 1 (archived)": {
+  "ms": 31.13865852355957,
+  "temp_gib": 2.511841356754303
+ },
+ "CIC one unchunked scatter-add": {
+  "ms": 4.659891128540039,
+  "temp_gib": 1.569900557398796,
+  "max_rel_vs_production": 3.171165019466571e-07
+ },
+ "CIC jax.ops.segment_sum": {
+  "ms": 3.7572383880615234,
+  "temp_gib": 0.7849503010511398,
+  "max_rel_vs_production": 3.171165019466571e-07
+ },
+ "CIC argsort + sorted segment_sum": {
+  "ms": 42.383432388305664,
+  "temp_gib": 5.684485241770744,
+  "max_rel_vs_production": 3.171165019466571e-07
+ }
+}

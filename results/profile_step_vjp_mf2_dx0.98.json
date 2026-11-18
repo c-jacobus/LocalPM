@@ -1,0 +1,19 @@
+{
+ "MF": 2,
+ "DX": 0.9765625,
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "steps": {
+  "old_multilevel_srpallas_explicitT": {
+   "fwd_ms": 197.39961624145508,
+   "fwd_temp_gib": 6.245218075811863,
+   "vjp_incl_fwd_ms": 392.7145004272461,
+   "vjp_temp_gib": 9.652772732079029
+  },
+  "new_pyramid_fast_handadjoint": {
+   "fwd_ms": 128.26156616210938,
+   "fwd_temp_gib": 5.886934079229832,
+   "vjp_incl_fwd_ms": 245.03421783447266,
+   "vjp_temp_gib": 7.598890349268913
+  }
+ }
+}

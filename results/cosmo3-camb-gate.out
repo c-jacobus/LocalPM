@@ -1,0 +1,18 @@
+[gate] ABSOLUTE theta_true: omega_m 0.14303, ln 10^10 A_s 3.0366 (CAMB's A_s at c000: 3.0364), h 0.6736; sigma_8 back 0.80790 (0.8079)
+[gate] (1) (omega_m 0.1430142, lnA 3.0364, h 0.6736): ln P vs the scipy spline of cosmo3_pk, max |diff| 7.11e-15; sigma_8 0.80775 vs 0.80775
+[gate] (1) (omega_m 0.1123, lnA 3.5, h 0.68): ln P vs the scipy spline of cosmo3_pk, max |diff| 7.11e-15; sigma_8 0.83559 vs 0.83559
+[gate] (1) (omega_m 0.1234, lnA 3.2, h 0.72): ln P vs the scipy spline of cosmo3_pk, max |diff| 7.11e-15; sigma_8 0.78822 vs 0.78822
+[gate] (1) (omega_m 0.161, lnA 2.9, h 0.63): ln P vs the scipy spline of cosmo3_pk, max |diff| 7.11e-15; sigma_8 0.80698 vs 0.80698
+[gate] (2) P_CAMB / P_EH at the truth, k bands [0.02, 0.05, 0.08, 0.11, 0.15, 0.2, 0.3, 0.4, 0.6, 1.0, 2.0]: [1.0157 1.0045 0.9724 0.9991 0.9967 1.0064 1.0112 1.0147 1.0127 1.0044]
+[gate] (3) ABSOLUTE whitened power of the true phases per band (1 = the prior), EH: [1.021 1.028 0.938 1.02  1.026 1.007 1.011 1.017 1.011 0.992]
+[gate] (3) CAMB: [1.007 1.026 0.967 1.023 1.032 1.003 1.003 1.004 1.    0.99 ]
+[gate] (3) sum s^2 / 2: EH 8305181, CAMB 8286407, a typical draw 8388608
+[gate] wrote /pscratch/sd/c/cjacobus/hyppm_runs/abacus_heft_fixed_a1.0177/data_ph3001_sat_camb.npz
+[gate] (4) U(true phases, truth) CAMB 8302637.3; dU/dtheta [-17233.9    -964.02   1657.38]; Stein-like s . g / N 0.9875
+[gate] (4) dU/domega_m, h 0.001: FD -17265.918 adjoint -17233.901 rel 1.9e-03
+[gate] (4) dU/domega_m, h 0.0003: FD -17238.813 adjoint -17233.901 rel 2.8e-04
+[gate] (4) dU/dln1e10As, h 0.003: FD -964.189 adjoint -964.021 rel 1.7e-04
+[gate] (4) dU/dln1e10As, h 0.001: FD -964.000 adjoint -964.021 rel 2.1e-05
+[gate] (4) dU/dh, h 0.003: FD 1656.799 adjoint 1657.384 rel 3.5e-04
+[gate] (4) dU/dh, h 0.001: FD 1657.693 adjoint 1657.384 rel 1.9e-04
+[gate] done (226s)

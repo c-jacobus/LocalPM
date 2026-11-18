@@ -1,0 +1,5 @@
+fogf k_max 0.3: 8 sub-stacks of 27 boxes, 24 bins. Eigenvalues of S in units of stack A's variance, largest 6: [98.46 53.33 23.18 16.7  12.1   5.34]; bootstrap sd [20.82 27.9  15.8   6.56 10.88  5.8 ]; kept 2 modes
+mean sub-stack residual in stack-A sigma, ln P0: [ 2.1 -0.4  0.6  0.2 -0.2  2.8 -2.8  3.3 -1.6 -2.3 -0.7  2.6] +- [1.3 0.9 0.8 0.6 1.  0.7 0.6 0.6 0.7 0.7 0.6 0.6]
+                                    P2: [ 1.  -1.7  1.9 -0.8 -0.6 -0.3 -2.1 -2.2  0.3 -0.5 -1.1 -0.8] +- [1.4 1.  0.5 1.5 1.2 0.3 1.  0.6 1.2 1.1 0.9 0.5]; k [0.019 0.044 0.069 0.094 0.119 0.145 0.17  0.195 0.22  0.245 0.27  0.295]
+sqrt(diag M) / stack-A sigma, ln P0: [2.84 0.43 1.36 0.54 0.6  2.6  2.63 3.45 1.51 2.37 0.69 2.91]; P2: [1.33 1.9  1.85 1.5  1.74 0.42 2.67 1.94 1.28 0.57 1.19 1.23]; extra chi^2 units at N 216: 115.2
+-> /global/u1/c/cjacobus/LocalPM/results/cosmo3_pk_moderr_fogf_k0.3.json

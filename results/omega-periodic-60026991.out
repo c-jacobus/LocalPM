@@ -1,0 +1,8 @@
+job 60026991: RES 192 tag per192t end Wed Oct 21 01:54:16 AM PDT 2026 nodes nid[001528,001625]
+srun: error: nid001625: task 7: Exited with exit code 1
+srun: Terminating StepId=60026991.0
+[2026-10-21T08:32:24.453] error: *** STEP 60026991.0 ON nid001528 CANCELLED AT 2026-10-21T08:32:24 DUE TO TASK FAILURE ***
+srun: error: nid001625: tasks 4-6: Terminated
+srun: error: nid001528: tasks 0-3: Terminated
+srun: Force Terminated StepId=60026991.0
+job 60026991 done

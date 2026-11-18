@@ -1,0 +1,40 @@
+[model] super-box 1000 Mpc/h 256^3 (cube at 64..192), chunk NL=154 (+13), ghost 128^3, N_s=8 steps x 275 substeps (Option A, tau=0.01797), a_end=0.6667; devices [CudaDevice(id=0)]
+[map] bias c=['1.007', '0.725', '0.180', '-0.413', '-7.233'] c0=-1.003 sigma0=100 km/s held (calib.json); b_eff D = 1.332; band k 0.100 -> 0.400 over 60 its, 100 its, L-BFGS m=10, start s = 0
+E1004 22:27:38.805804  641254 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[3652264]{0} reduce(%constant.3439, %constant.3506), dimensions={1}, to_apply=%region_18.50, metadata={op_name="jit(U)/jvp()/reduce_or" stack_frame_id=37}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1004 22:27:39.356608  639139 slow_operation_alarm.cc:140] The operation took 1.550909046s
+Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[3652264]{0} reduce(%constant.3439, %constant.3506), dimensions={1}, to_apply=%region_18.50, metadata={op_name="jit(U)/jvp()/reduce_or" stack_frame_id=37}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[map] first value+grad 67s (compile)
+[map] value+grad 2.5s; gradient check: FD -1.881469e+02 vs AD -1.881367e+02 (rel 5.38e-05)
+[map] it   4 kmax 0.100 U 1.92159e+03 nll 9.73221e+02 step 0.5 (31s) | matter vs truth r: 0.97 0.94 0.76 0.42 0.16 0.02 0.00 0.00 -0.00 | A: 0.89 0.78 0.44 0.24 0.13 0.08 0.06 0.05 0.03 | s amp/prior by shell: 0.31 0.31 0.27 0.07 | cube mean g +0.018 (data +0.018), dL +0.009
+[map] it   9 kmax 0.112 U 2.24777e+03 nll 1.09389e+03 step 0.5 (64s) | matter vs truth r: 0.97 0.94 0.83 0.56 0.24 0.06 0.02 0.01 0.01 | A: 0.93 0.81 0.50 0.26 0.13 0.08 0.06 0.05 0.03 | s amp/prior by shell: 0.55 0.34 0.28 0.09 | cube mean g +0.108 (data +0.018), dL +0.060
+[map] it  14 kmax 0.126 U 2.70205e+03 nll 1.25183e+03 step 0.5 (99s) | matter vs truth r: 0.97 0.95 0.87 0.68 0.35 0.12 0.04 0.01 0.01 | A: 0.88 0.80 0.55 0.31 0.15 0.08 0.06 0.05 0.04 | s amp/prior by shell: 0.95 0.35 0.28 0.11 | cube mean g +0.215 (data +0.018), dL +0.118
+[map] it  19 kmax 0.141 U 3.35837e+03 nll 1.35700e+03 step 0.25 (142s) | matter vs truth r: 0.97 0.94 0.88 0.74 0.44 0.18 0.07 0.04 0.02 | A: 0.84 0.79 0.63 0.40 0.21 0.11 0.08 0.06 0.04 | s amp/prior by shell: 1.23 0.35 0.29 0.14 | cube mean g +0.285 (data +0.018), dL +0.152
+[map] it  24 kmax 0.159 U 4.19382e+03 nll 1.60537e+03 step 0.25 (189s) | matter vs truth r: 0.96 0.94 0.88 0.77 0.51 0.24 0.11 0.05 0.02 | A: 0.81 0.77 0.66 0.46 0.25 0.13 0.09 0.07 0.05 | s amp/prior by shell: 1.60 0.37 0.30 0.16 | cube mean g +0.376 (data +0.018), dL +0.193
+[map] it  29 kmax 0.178 U 5.25581e+03 nll 1.99598e+03 step 0.125 (244s) | matter vs truth r: 0.96 0.93 0.87 0.77 0.56 0.28 0.15 0.07 0.03 | A: 0.79 0.77 0.67 0.52 0.30 0.16 0.10 0.07 0.05 | s amp/prior by shell: 1.84 0.38 0.30 0.19 | cube mean g +0.436 (data +0.018), dL +0.216
+[map] it  34 kmax 0.200 U 6.73216e+03 nll 2.57624e+03 step 0.0625 (307s) | matter vs truth r: 0.96 0.93 0.86 0.77 0.59 0.31 0.17 0.09 0.04 | A: 0.77 0.75 0.69 0.57 0.35 0.19 0.13 0.09 0.06 | s amp/prior by shell: 2.10 0.40 0.30 0.21 | cube mean g +0.502 (data +0.018), dL +0.241
+[map] it  39 kmax 0.224 U 8.67253e+03 nll 3.55156e+03 step 0.0625 (375s) | matter vs truth r: 0.96 0.93 0.86 0.76 0.61 0.35 0.20 0.11 0.05 | A: 0.76 0.75 0.69 0.59 0.40 0.22 0.15 0.10 0.07 | s amp/prior by shell: 2.26 0.42 0.30 0.22 | cube mean g +0.542 (data +0.018), dL +0.255
+[map] it  44 kmax 0.252 U 1.12339e+04 nll 4.89509e+03 step 0.03125 (453s) | matter vs truth r: 0.96 0.92 0.85 0.75 0.60 0.37 0.22 0.13 0.06 | A: 0.75 0.74 0.69 0.61 0.45 0.26 0.17 0.12 0.08 | s amp/prior by shell: 2.43 0.43 0.31 0.24 | cube mean g +0.582 (data +0.018), dL +0.269
+[map] it  49 kmax 0.283 U 1.47701e+04 nll 7.02224e+03 step 0.03125 (541s) | matter vs truth r: 0.96 0.92 0.84 0.74 0.60 0.39 0.24 0.15 0.07 | A: 0.75 0.74 0.69 0.63 0.49 0.29 0.20 0.14 0.09 | s amp/prior by shell: 2.51 0.45 0.31 0.25 | cube mean g +0.602 (data +0.018), dL +0.275
+[map] it  54 kmax 0.317 U 2.00016e+04 nll 9.99743e+03 step 0.015625 (632s) | matter vs truth r: 0.96 0.92 0.84 0.73 0.60 0.41 0.26 0.18 0.09 | A: 0.75 0.74 0.70 0.64 0.53 0.34 0.23 0.16 0.11 | s amp/prior by shell: 2.65 0.46 0.31 0.26 | cube mean g +0.636 (data +0.018), dL +0.287
+[map] it  59 kmax 0.356 U 2.69504e+04 nll 1.47312e+04 step 0.015625 (730s) | matter vs truth r: 0.96 0.91 0.84 0.73 0.60 0.42 0.28 0.19 0.11 | A: 0.75 0.74 0.71 0.66 0.57 0.38 0.26 0.19 0.12 | s amp/prior by shell: 2.72 0.48 0.32 0.27 | cube mean g +0.650 (data +0.018), dL +0.291
+[map] it  64 kmax 0.400 U 3.72153e+04 nll 2.17032e+04 step 0.0078125 (836s) | matter vs truth r: 0.95 0.91 0.84 0.72 0.59 0.43 0.30 0.21 0.13 | A: 0.75 0.75 0.72 0.67 0.60 0.43 0.30 0.22 0.15 | s amp/prior by shell: 2.79 0.49 0.32 0.28 | cube mean g +0.664 (data +0.018), dL +0.296
+[map] it  69 kmax 0.400 U 3.65679e+04 nll 2.14025e+04 step 0.015625 (939s) | matter vs truth r: 0.95 0.91 0.83 0.72 0.59 0.43 0.30 0.22 0.14 | A: 0.75 0.75 0.72 0.67 0.58 0.42 0.29 0.21 0.14 | s amp/prior by shell: 2.78 0.49 0.32 0.28 | cube mean g +0.659 (data +0.018), dL +0.295
+[map] it  74 kmax 0.400 U 3.59307e+04 nll 2.12629e+04 step 0.0078125 (1045s) | matter vs truth r: 0.95 0.91 0.84 0.73 0.60 0.43 0.31 0.22 0.14 | A: 0.76 0.75 0.72 0.66 0.56 0.40 0.28 0.20 0.13 | s amp/prior by shell: 2.77 0.49 0.32 0.28 | cube mean g +0.656 (data +0.018), dL +0.294
+[map] it  79 kmax 0.400 U 3.56070e+04 nll 2.14945e+04 step 0.0078125 (1148s) | matter vs truth r: 0.95 0.91 0.84 0.73 0.60 0.43 0.30 0.22 0.14 | A: 0.76 0.75 0.72 0.67 0.55 0.40 0.27 0.20 0.13 | s amp/prior by shell: 2.77 0.49 0.32 0.27 | cube mean g +0.660 (data +0.018), dL +0.294
+[map] it  84 kmax 0.400 U 3.53239e+04 nll 2.06149e+04 step 0.0078125 (1256s) | matter vs truth r: 0.95 0.91 0.84 0.73 0.60 0.43 0.31 0.22 0.14 | A: 0.76 0.75 0.72 0.67 0.57 0.41 0.29 0.21 0.14 | s amp/prior by shell: 2.80 0.49 0.32 0.28 | cube mean g +0.668 (data +0.018), dL +0.296
+[map] it  89 kmax 0.400 U 3.51437e+04 nll 1.95288e+04 step 0.0078125 (1359s) | matter vs truth r: 0.95 0.91 0.84 0.73 0.60 0.43 0.31 0.23 0.14 | A: 0.76 0.76 0.72 0.67 0.58 0.42 0.29 0.22 0.14 | s amp/prior by shell: 2.82 0.50 0.33 0.28 | cube mean g +0.673 (data +0.018), dL +0.297
+[map] it  94 kmax 0.400 U 3.50661e+04 nll 1.94319e+04 step 0.00390625 (1467s) | matter vs truth r: 0.95 0.91 0.84 0.73 0.60 0.43 0.31 0.23 0.14 | A: 0.76 0.76 0.72 0.67 0.57 0.42 0.29 0.21 0.14 | s amp/prior by shell: 2.82 0.50 0.33 0.28 | cube mean g +0.672 (data +0.018), dL +0.298
+[map] it  99 kmax 0.400 U 3.49701e+04 nll 1.96906e+04 step 0.0078125 (1572s) | matter vs truth r: 0.95 0.91 0.84 0.73 0.60 0.44 0.32 0.23 0.15 | A: 0.76 0.76 0.72 0.67 0.56 0.41 0.28 0.21 0.13 | s amp/prior by shell: 2.83 0.50 0.33 0.28 | cube mean g +0.676 (data +0.018), dL +0.299
+[map] done, 1575s; wrote /pscratch/sd/c/cjacobus/hyppm_runs/abacus_lrg_cube_map/plain_k04/map_*.npy and results/abacus_lrg_cube_plain_k04.json

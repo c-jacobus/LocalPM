@@ -1,0 +1,6 @@
+job 60663271: tracer vir node nid008328 Sun Nov  1 05:13:20 PM PST 2026
+  WARNING: Failed to create Zap's log subsystem.
+  WARNING: Failed to create zap_sock's log subsystem. Error 17.
+[2026-11-02T01:13:21.366] error: execve(): bash: No such file or directory
+srun: error: nid008328: task 0: Exited with exit code 2
+job 60663271 done Sun Nov  1 05:13:21 PM PST 2026

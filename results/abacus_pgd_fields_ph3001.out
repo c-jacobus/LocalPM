@@ -1,0 +1,7 @@
+[ph3001] state, PGD (0.35, 1.6, 0.1) and well depths ready  (24s)
+[ph3001] dark matter fields  (63s)
+[ph3001] sat: rebuilt RSD target vs the 7.5 cache: max |diff| 1.17e-07
+[ph3001] sat: galaxy fields (A: alpha 0.5, f_s 1.00; B: alpha_v 1, f_s 0.70)  (91s)
+[ph3001] bgs: rebuilt RSD target vs the 7.5 cache: max |diff| 6.46e-08
+[ph3001] bgs: galaxy fields (A: alpha 0.5, f_s 0.70; B: alpha_v 1, f_s 0.50)  (103s)
+[ph3001] saved /pscratch/sd/c/cjacobus/hyppm_runs/abacus_fog_mass/ph3001_fields_pgd.npz  (105s)

@@ -1,0 +1,340 @@
+=== 16:55:26 STOP=0 NZ=5 OBSZ=0.5 GRAD=0
+[dist] rank 0/5: 4 local / 20 global devices
+[dist] rank 4/5: 4 local / 20 global devices
+[dist] rank 3/5: 4 local / 20 global devices
+[dist] rank 1/5: 4 local / 20 global devices
+[dist] rank 2/5: 4 local / 20 global devices
+[build] memory layout at MF 1: lean (cache parked, 3-call backward) -- plans (GiB) fwd 29.5, bwd 51.2 | split 33.3 / 35.5 / 23.9; resident layout needs 283.9, lean 50.0 (incl. inputs 4.5, other caches 218.2, margin 2.0, + BFC allowance 8.0 on both) vs device 75.3 -- BFC: the fused backward's temporary is 0.74 of the free pool (> 0.72), lean layout
+[5gpc r3/5] box [5000.0, 5000.0, 5000.0] Mpc/h, slab x 1536..2048, tiles C 512 B 16, NP 8, stop False, observer [2500.0, 2500.0, 2500.0]; build 88 s
+[5gpc r1/5] box [5000.0, 5000.0, 5000.0] Mpc/h, slab x 512..1024, tiles C 512 B 16, NP 8, stop False, observer [2500.0, 2500.0, 2500.0]; build 88 s
+[5gpc r2/5] box [5000.0, 5000.0, 5000.0] Mpc/h, slab x 1024..1536, tiles C 512 B 16, NP 8, stop False, observer [2500.0, 2500.0, 2500.0]; build 88 s
+[5gpc r4/5] box [5000.0, 5000.0, 5000.0] Mpc/h, slab x 2048..2560, tiles C 512 B 16, NP 8, stop False, observer [2500.0, 2500.0, 2500.0]; build 89 s
+[5gpc r0/5] box [5000.0, 5000.0, 5000.0] Mpc/h, slab x 0..512, tiles C 512 B 16, NP 8, stop False, observer [2500.0, 2500.0, 2500.0]; build 99 s
+W1114 17:00:08.530258 1248145 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:00:08.695549 1454030 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:00:09.975027 1361257 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:00:10.435641 1710098 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:00:20.856772 1454030 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:00:20.957310 1248145 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:00:22.451522 1361257 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:00:22.880066 1710098 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:00:31.822380 1454030 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:00:32.224863 1248145 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:00:32.612869 1461447 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:00:33.454879 1361257 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:00:33.799014 1710098 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:00:44.436902 1454030 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:00:44.944509 1461447 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:00:45.129527 1248145 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:00:46.422303 1361257 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:00:46.604121 1710098 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:00:55.139629 1454030 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:00:55.744927 1248145 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:00:56.026688 1461447 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:00:57.133676 1361257 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:00:57.273417 1710098 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:01:07.614184 1454030 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:01:08.230188 1461447 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:01:08.242240 1248145 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:01:09.794518 1710098 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:01:09.844989 1361257 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:01:17.969789 1454030 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:01:18.547011 1248145 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:01:19.140746 1461447 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:01:20.134135 1710098 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:01:20.203188 1361257 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:01:29.071092 1454030 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:01:29.531109 1248145 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:01:31.214866 1710098 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:01:31.355017 1361257 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:01:31.795993 1461447 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:01:41.266551 1454030 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:01:41.832746 1248145 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:01:42.139994 1461447 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:01:43.574018 1710098 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:01:43.763917 1361257 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:01:51.470845 1454030 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:01:52.024683 1248145 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:01:52.806658 1461447 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:01:53.776084 1710098 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:01:53.982602 1361257 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:02:02.408123 1454030 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:02:02.859604 1248145 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:02:04.703220 1710098 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:02:04.960617 1361257 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:02:05.119567 1461447 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:02:15.005928 1454030 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:02:15.454666 1461447 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:02:15.530267 1248145 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:02:17.496973 1710098 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:02:17.810696 1361257 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:02:25.336040 1454030 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:02:25.827275 1248145 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:02:26.523338 1461447 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:02:27.822895 1710098 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:02:28.159720 1361257 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:02:36.030532 1454030 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:02:36.450960 1248145 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:02:38.493311 1710098 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:02:38.833468 1461447 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:02:38.873285 1361257 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:02:48.442750 1454030 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:02:48.978953 1248145 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:02:49.039330 1461447 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:02:51.101738 1710098 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:02:51.551162 1361257 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:02:58.781280 1454030 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:02:59.284363 1248145 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:02:59.717500 1461447 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:03:01.437014 1710098 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:03:01.907883 1361257 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:03:09.855737 1454030 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:03:10.253581 1248145 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:03:12.433756 1461447 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:03:12.504337 1710098 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:03:13.047298 1361257 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:03:21.947050 1454030 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:03:22.710427 1248145 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:03:22.760770 1461447 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:03:24.851862 1710098 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:03:25.500701 1361257 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:03:32.159087 1454030 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:03:32.910991 1248145 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:03:33.426439 1461447 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:03:35.063196 1710098 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:03:35.725295 1361257 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:03:43.259337 1454030 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:03:44.008020 1248145 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:03:45.760443 1461447 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:03:46.154285 1710098 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:03:46.882120 1361257 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:03:55.946404 1454030 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:03:56.040108 1461447 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:03:56.880890 1248145 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:03:58.935414 1710098 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:03:59.669723 1361257 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:04:06.140076 1454030 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:04:07.084582 1248145 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:04:07.110001 1461447 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:04:09.141800 1710098 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:04:09.880883 1361257 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:04:16.766235 1454030 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:04:17.756913 1248145 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:04:19.418491 1461447 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:04:19.810726 1710098 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:04:20.568765 1361257 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:04:29.455700 1454030 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:04:29.628176 1461447 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:04:30.625835 1248145 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:04:32.672227 1710098 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:04:33.377222 1361257 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:04:39.763617 1454030 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:04:40.533776 1461447 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:04:40.961998 1248145 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:04:42.987015 1710098 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:04:43.667035 1361257 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:04:50.392466 1454030 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:04:51.635441 1248145 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:04:53.389630 1461447 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:04:53.603405 1710098 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:04:54.264859 1361257 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:05:02.718309 1454030 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:05:03.694188 1461447 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:05:04.071587 1248145 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:05:05.921775 1710098 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:05:06.562644 1361257 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:05:12.927799 1454030 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:05:14.281579 1248145 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:05:14.306118 1461447 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:05:16.119510 1710098 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:05:16.748397 1361257 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:05:24.006195 1454030 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:05:25.383388 1248145 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:05:26.863463 1461447 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:05:27.120435 1710098 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:05:27.696978 1361257 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:05:36.313054 1454030 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:05:37.162752 1461447 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:05:37.823370 1248145 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:05:39.439069 1710098 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:05:39.995747 1361257 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:05:46.506643 1454030 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:05:48.031071 1248145 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:05:48.121511 1461447 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:05:49.630487 1710098 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:05:50.180141 1361257 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:05:57.141634 1454030 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:05:58.712948 1248145 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:06:00.252224 1710098 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:06:00.502852 1461447 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 614.12MiB (rounded to 643956736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:06:00.782066 1361257 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:06:10.693946 1461447 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+W1114 17:06:21.668993 1461447 bfc_allocator.cc:502] Allocator (xla_gpu_host_bfc) ran out of memory trying to allocate 1.96GiB (rounded to 2107392000)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+:UNKNOWN:Error received from peer  {grpc_message:"Socket closed", grpc_status:14}
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/PollForError:
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"Socket closed"}
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"Socket closed"}. This is only expected if one of the tasks is unhealthy. Check the logs for the actual root cause.
+E1114 17:08:09.178417 1248301 preemption_sync_manager.cc:161] Failed to cancel preemption barrier: FAILED_PRECONDITION: Tried to cancel non-existent barrier PREEMPTION_SYNC_BARRIER. [type.googleapis.com/tensorflow.CoordinationServiceError='']
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/PollForError:
+:UNKNOWN:Error received from peer  {grpc_message:"Socket closed", grpc_status:14}
+=== 17:08:13 exit 0

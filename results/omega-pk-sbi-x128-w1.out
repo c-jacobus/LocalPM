@@ -1,0 +1,76 @@
+E1023 16:25:30.316485 1046987 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[4096000]{0} reduce(%constant.1492, %constant.1608), dimensions={1}, to_apply=%region_9.22, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=26}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1023 16:25:30.554056 1044855 slow_operation_alarm.cc:140] The operation took 1.237680788s
+Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[4096000]{0} reduce(%constant.1492, %constant.1608), dimensions={1}, to_apply=%region_9.22, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=26}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[sbi] w1: 802/3200 (om 0.125, seed 32)  (64s)
+[sbi] w1: 842/3200 (om 0.5, seed 33)  (96s)
+[sbi] w1: 882/3200 (om 0.25, seed 35)  (127s)
+[sbi] w1: 922/3200 (om 0.625, seed 36)  (158s)
+[sbi] w1: 962/3200 (om 0.375, seed 38)  (189s)
+[sbi] w1: 1002/3200 (om 0.125, seed 40)  (219s)
+[sbi] w1: 1042/3200 (om 0.5, seed 41)  (250s)
+[sbi] w1: 1082/3200 (om 0.25, seed 43)  (282s)
+[sbi] w1: 1122/3200 (om 0.625, seed 44)  (312s)
+[sbi] w1: 1162/3200 (om 0.375, seed 46)  (343s)
+[sbi] w1: 1202/3200 (om 0.125, seed 48)  (374s)
+[sbi] w1: 1242/3200 (om 0.5, seed 49)  (404s)
+[sbi] w1: 1282/3200 (om 0.25, seed 51)  (435s)
+[sbi] w1: 1322/3200 (om 0.625, seed 52)  (466s)
+[sbi] w1: 1362/3200 (om 0.375, seed 54)  (497s)
+[sbi] w1: 1402/3200 (om 0.125, seed 56)  (527s)
+[sbi] w1: 1442/3200 (om 0.5, seed 57)  (558s)
+[sbi] w1: 1482/3200 (om 0.25, seed 59)  (589s)
+[sbi] w1: 1522/3200 (om 0.625, seed 60)  (620s)
+[sbi] w1: 1562/3200 (om 0.375, seed 62)  (651s)
+[sbi] w1: 1602/3200 (om 0.125, seed 64)  (683s)
+[sbi] w1: 1642/3200 (om 0.5, seed 65)  (714s)
+[sbi] w1: 1682/3200 (om 0.25, seed 67)  (745s)
+[sbi] w1: 1722/3200 (om 0.625, seed 68)  (775s)
+[sbi] w1: 1762/3200 (om 0.375, seed 70)  (806s)
+[sbi] w1: 1802/3200 (om 0.125, seed 72)  (837s)
+[sbi] w1: 1842/3200 (om 0.5, seed 73)  (868s)
+[sbi] w1: 1882/3200 (om 0.25, seed 75)  (899s)
+[sbi] w1: 1922/3200 (om 0.625, seed 76)  (930s)
+[sbi] w1: 1962/3200 (om 0.375, seed 78)  (961s)
+[sbi] w1: 2002/3200 (om 0.125, seed 80)  (992s)
+[sbi] w1: 2042/3200 (om 0.5, seed 81)  (1023s)
+[sbi] w1: 2082/3200 (om 0.25, seed 83)  (1053s)
+[sbi] w1: 2122/3200 (om 0.625, seed 84)  (1084s)
+[sbi] w1: 2162/3200 (om 0.375, seed 86)  (1115s)
+[sbi] w1: 2202/3200 (om 0.125, seed 88)  (1146s)
+[sbi] w1: 2242/3200 (om 0.5, seed 89)  (1177s)
+[sbi] w1: 2282/3200 (om 0.25, seed 91)  (1208s)
+[sbi] w1: 2322/3200 (om 0.625, seed 92)  (1239s)
+[sbi] w1: 2362/3200 (om 0.375, seed 94)  (1270s)
+[sbi] w1: 2402/3200 (om 0.125, seed 96)  (1301s)
+[sbi] w1: 2442/3200 (om 0.5, seed 97)  (1331s)
+[sbi] w1: 2482/3200 (om 0.25, seed 99)  (1362s)
+[sbi] w1: 2522/3200 (om 0.625, seed 100)  (1393s)
+[sbi] w1: 2562/3200 (om 0.375, seed 102)  (1424s)
+[sbi] w1: 2602/3200 (om 0.125, seed 104)  (1455s)
+[sbi] w1: 2642/3200 (om 0.5, seed 105)  (1486s)
+[sbi] w1: 2682/3200 (om 0.25, seed 107)  (1516s)
+[sbi] w1: 2722/3200 (om 0.625, seed 108)  (1548s)
+[sbi] w1: 2762/3200 (om 0.375, seed 110)  (1579s)
+[sbi] w1: 2802/3200 (om 0.125, seed 112)  (1610s)
+[sbi] w1: 2842/3200 (om 0.5, seed 113)  (1641s)
+[sbi] w1: 2882/3200 (om 0.25, seed 115)  (1671s)
+[sbi] w1: 2922/3200 (om 0.625, seed 116)  (1702s)
+[sbi] w1: 2962/3200 (om 0.375, seed 118)  (1733s)
+[sbi] w1: 3002/3200 (om 0.125, seed 120)  (1764s)
+[sbi] w1: 3042/3200 (om 0.5, seed 121)  (1795s)
+[sbi] w1: 3082/3200 (om 0.25, seed 123)  (1826s)
+[sbi] w1: 3122/3200 (om 0.625, seed 124)  (1857s)
+[sbi] w1: 3162/3200 (om 0.375, seed 126)  (1889s)
+[sbi] w1 done (1917s)

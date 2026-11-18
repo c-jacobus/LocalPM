@@ -1,0 +1,19 @@
+E1015 22:16:30.724190  759506 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.1040, %constant.1068), dimensions={1}, to_apply=%region_10.24, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=27}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1015 22:16:31.446819  757870 slow_operation_alarm.cc:140] The operation took 1.722770969s
+Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.1040, %constant.1068), dimensions={1}, to_apply=%region_10.24, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=27}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[start] masked-PCG Wiener CR at Om 0.2708: k / t(k) / p_res(k) / S/N per mode f t^2/(f p_res + sig^2): 0.019 186 647 31.66  0.035 141 1.07e+03 13.12  0.067 98 2.01e+03 3.91  0.127 43.7 3.11e+03 0.54  0.240 7.87 1.97e+03 0.03  0.456 -0.0399 732 0.00  0.864 -0.00603 201 0.00  1.637 -0.00132 22.8 0.00; g0 1.455 (data mean 1.483); noise 447.4; PCG 1 / 1 iterations, residual 8.8e-16 / 9.1e-16
+[sv] start wfcr_pcg at Om 0.2708: U 3838702.5
+[sv] relaxed at Om 0.2708: U 3838702.5; mass per log bin 0 0 0 0 0 0 0 0 0 0 0 0
+[cg C0] iteration 10: relative residual 1.698e-01

@@ -1,0 +1,48 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3001.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 6.206, mean 1.0005
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8123 vs band-limited expected 0.8078 (ratio 1.0055); evolved z=0 CIC matter: sigma 2.619 skew +23.85 max 501 frac(delta>10) 0.0070; galaxy mean 1.0005
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3001.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 6.206, mean 1.0005
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8123 vs band-limited expected 0.8078 (ratio 1.0055); evolved z=0 CIC matter: sigma 2.619 skew +23.85 max 501 frac(delta>10) 0.0070; galaxy mean 1.0005
+[musec] worker 0: 31 sims + data per round, cold MAPs of 250 its; parameters ['omega_m', 'lnA', 'h', 'c1', 'c2', 'c3', 'c4']; start [ 0.143   3.0366  0.6736  1.2222  0.4784 -0.1019 -2.004 ]; truth (data) [ 0.143   3.0366  0.6736  0.9377  0.4055 -0.2848 -2.3258]; prior sd on c [0.2 0.1 0.1 0.5]; data mean 0.9965 sigma 17.890 skew +0.31 max 278.8  (121s)
+[musec] worker 0: 31 sims + data per round, cold MAPs of 250 its; parameters ['omega_m', 'lnA', 'h', 'c1', 'c2', 'c3', 'c4']; start [ 0.143   3.0366  0.6736  1.2222  0.4784 -0.1019 -2.004 ]; truth (data) [ 0.143   3.0366  0.6736  0.9377  0.4055 -0.2848 -2.3258]; prior sd on c [0.2 0.1 0.1 0.5]; data mean 0.9965 sigma 17.890 skew +0.31 max 278.8  (122s)
+[lbfgs fdconv sim000 base k0.3] it 60 f 25283.3 theta 0.0000 step 0.5  (435s)
+[lbfgs fdconv sim000 base k0.3] it 60 f 25283.3 theta 0.0000 step 1  (484s)
+[lbfgs fdconv sim000 base k0.3] it 120 f 25283.3 theta 0.0000 step 1  (951s)
+[lbfgs fdconv sim000 base k0.3] it 120 f 25283.3 theta 0.0000 step 1  (927s)
+[lbfgs fdconv sim000 base k0.3] it 180 f 25283.3 theta 0.0000 step 1  (1418s)
+[fdconv] sim000 base: U 25283.3 -> 25283.3  (1503s)
+[lbfgs fdconv sim000 base k0.3] it 180 f 25283.3 theta 0.0000 step 1  (1567s)
+[fdconv] sim000 base: U 25283.3 -> 25283.3  (1653s)
+[lbfgs fdconv sim000 d2 k0.3] it 60 f 25406.1 theta 0.0000 step 1  (382s)
+[lbfgs fdconv sim000 d0 k0.3] it 60 f 25956.9 theta 0.0000 step 1  (383s)
+[lbfgs fdconv sim000 d2 k0.3] it 120 f 25406.0 theta 0.0000 step 0.0625  (754s)
+[lbfgs fdconv sim000 d0 k0.3] it 120 f 25956.9 theta 0.0000 step 1  (732s)
+[lbfgs fdconv sim000 d2 k0.3] it 180 f 25406.0 theta 0.0000 step 1  (1141s)
+[fdconv] sim000 d2: U 25457.5 -> 25406.0  (1152s)
+[lbfgs fdconv sim000 d0 k0.3] it 180 f 25956.8 theta 0.0000 step 0.5  (1077s)
+[fdconv] sim000 d0: U 26115.2 -> 25956.8  (1088s)
+[lbfgs fdconv sim000 d3 k0.3] it 60 f 25916.6 theta 0.0000 step 1  (384s)
+[lbfgs fdconv sim000 d1 k0.3] it 60 f 26384.0 theta 0.0000 step 1  (384s)
+[lbfgs fdconv sim000 d3 k0.3] it 120 f 25916.4 theta 0.0000 step 0.5  (767s)
+[lbfgs fdconv sim000 d1 k0.3] it 120 f 26383.2 theta 0.0000 step 1  (724s)
+[lbfgs fdconv sim000 d1 k0.3] it 180 f 26383.1 theta 0.0000 step 1  (1069s)
+[fdconv] sim000 d1: U 27364.6 -> 26383.1  (1080s)
+[fdconv] sim000 its    0: H diag [8178009.9  171272.7]
+[fdconv] sim000 its   10: H diag [855886.5  12005.1]
+[fdconv] sim000 its   20: H diag [631099.8   6889.2]
+[fdconv] sim000 its   30: H diag [613868.6   5697.3]
+[fdconv] sim000 its   50: H diag [587016.1   5045.4]
+[fdconv] sim000 its   80: H diag [586768.3   4638.9]
+[fdconv] sim000 its  120: H diag [588134.8   4528.6]
+[fdconv] sim000 its  180: H diag [590511.1   4658.3]
+[lbfgs fdconv sim000 d3 k0.3] it 180 f 25916.3 theta 0.0000 step 1  (1167s)
+[fdconv] sim000 d3: U 25960.6 -> 25916.3  (1178s)
+[fdconv] sim000 its    0: H diag [537984.3  45016.6]
+[fdconv] sim000 its   10: H diag [19251.  13704.7]
+[fdconv] sim000 its   20: H diag [12532.1 10965.7]
+[fdconv] sim000 its   30: H diag [10102.1  9781.1]
+[fdconv] sim000 its   50: H diag [9062.8 9341.2]
+[fdconv] sim000 its   80: H diag [7861.7 9045.6]
+[fdconv] sim000 its  120: H diag [7854.4 8963.8]
+[fdconv] sim000 its  180: H diag [7698.  8926.2]

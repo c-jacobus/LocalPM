@@ -1,0 +1,20 @@
+E1023 19:08:19.100825 1164898 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[4096000]{0} reduce(%constant.836, %constant.863), dimensions={1}, to_apply=%region_10.23, metadata={op_name="jit(U)/reduce_or" stack_frame_id=38}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1023 19:08:19.117587 1162794 slow_operation_alarm.cc:140] The operation took 1.01687929s
+Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[4096000]{0} reduce(%constant.836, %constant.863), dimensions={1}, to_apply=%region_10.23, metadata={op_name="jit(U)/reduce_or" stack_frame_id=38}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[bias] noise 0: min 0.3373 sigma 0.0109  (67s)
+[bias] noise 1: min 0.3315 sigma 0.0116  (94s)
+[bias] noise 2: min 0.3219 sigma 0.0118  (120s)
+[bias] noise 3: min 0.3051 sigma 0.0125  (147s)
+[bias] 4 noise realisations: mean of minima 0.3239 +- 0.0070 (sd 0.0141); truth 0.3175

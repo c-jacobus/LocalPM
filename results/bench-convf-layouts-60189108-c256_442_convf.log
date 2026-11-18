@@ -1,0 +1,36 @@
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[build] force convf: far field 24 Gaussians on 6 levels of the 88^3 window, short range multilevel on 320^3; transpose dot-product tests rel 6.5e-07 (field), 7.4e-07 (B_k)
+[build] chunk force convf; long-range source deposits order 2
+[build] prior domain (1024, 1024, 512) cells = [2000. 2000. 1000.] Mpc/h; active 4x4x1 chunks of 256 (+24) at chunk offset (0,0,0); long-range source on 32 windows of 304^3; OPEN tile: 8-cell 2LPT ghost layer, mesh 320^3
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 115^3 coarse windows (111^3 interior; 13 cells = 102 Mpc/h beyond the 88^3 potential window), no global solve; WARNING: windows exceed the periodic box along [2] (they wrap)
+[build] device-resident mode: lite (GPU 75 GiB); serial paint levels True, prefix recompute True
+rep 0: forward 109.1 s, gradient 165.6 s
+rep 1: forward 18.0 s, gradient 20.7 s
+[checksum] g (536870910.5802384, 2750060891.0710063) m (536870910.8035617, 3400499975.275878) ge (-0.22935034171678126, 51424.36739219677)
+rep 2: forward 18.0 s, gradient 20.7 s
+[sections] b.lc_bwd 10.60 f.lc 6.76 ica.pass2_b 4.40 f.plc_xfer 3.00 f.plc 2.45 b.lp 1.54 icw.dev 1.53 ic.p2kern 1.45 f.lp 1.39 ica.coarse1_b 1.04 ica.coarse2_b 0.94 b.ext 0.51 b.toH 0.44 f.solve 0.34 ic.coarse2 0.33 ic.coarse1 0.32 f.own_dL 0.30 ic.p2win 0.26 ica.pass1_b 0.15 ica.finish_b 0.12 b.ic_adjoint 0.08 b.unfold 0.08 ica.plc 0.08 f.misc 0.07
+IC absolute check: sigma_8 0.8336 vs band-limited expected 0.8340 (ratio 0.9996); P_field/P_target [0.0-0.1] 0.998 [0.1-0.3] 0.999 [0.3-0.6] 1.000 [0.6-1.2] 0.999
+{"ic_sigma8": 0.83364319455043, "ic_sigma8_expected": 0.8339671256496107, "ic_band_power_ratio": {"0.0-0.1": 0.998072855777071, "0.1-0.3": 0.9991380912404012, "0.3-0.6": 1.0004443857951069, "0.6-1.2": 0.9985869769426111}, "C": 256, "B": 24, "tracer": "heft", "pm_order": 2, "devcache": "lite", "t_build": 52.25398778915405, "t_forward_warm": 17.993144989013672, "t_gradient_warm": 20.69648027420044, "t_first": [109.11414837837219, 165.61985850334167], "gpu_peak_gib": [29.020902633666992, 21.780090808868408, 21.780090808868408, 21.780090808868408], "gpu": "NVIDIA A100-SXM4-80GB"}
+	Command being timed: "python bench_lc_chunk512_full.py"
+	User time (seconds): 1030.12
+	System time (seconds): 146.01
+	Percent of CPU this job got: 256%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 7:38.29
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 93915776
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 57071
+	Minor (reclaiming a frame) page faults: 10483949
+	Voluntary context switches: 2652941
+	Involuntary context switches: 51185
+	Swaps: 0
+	File system inputs: 1702930
+	File system outputs: 8240
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

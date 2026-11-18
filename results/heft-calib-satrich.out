@@ -1,0 +1,61 @@
+[ph3002] sigma_8(delta_L) 0.8237, band-limited expected 0.8078 (ratio 1.020); cosmology sigma_8 0.8079  (14s)
+[ph3000] sigma_8(delta_L) 0.8177, band-limited expected 0.8078 (ratio 1.012); cosmology sigma_8 0.8079  (14s)
+[ph3004] sigma_8(delta_L) 0.8157, band-limited expected 0.8078 (ratio 1.010); cosmology sigma_8 0.8079  (14s)
+[ph3002] evolved matter z=0.5: sigma 2.006 skew +24.94 max 420 (cosmology floor 1.88)  (31s)
+[ph3004] evolved matter z=0.5: sigma 1.960 skew +23.47 max 381 (cosmology floor 1.88)  (31s)
+[ph3000] evolved matter z=0.5: sigma 1.964 skew +22.18 max 289 (cosmology floor 1.88)  (31s)
+[ph3002] model operators built (36 fields)  (49s)
+[ph3004] model operators built (36 fields)  (50s)
+[ph3000] model operators built (36 fields)  (50s)
+[ph3002] CompaSO: 6227146 haloes (m_p 2.109e+09), 49257277 subsample particles  (57s)
+[ph3004] CompaSO: 6242333 haloes (m_p 2.109e+09), 49192358 subsample particles  (57s)
+[ph3000] CompaSO: 6235638 haloes (m_p 2.109e+09), 49203089 subsample particles  (57s)
+  BGS HOD: log M_min 13.161, 27754 centrals + 9854 satellites (f_sat 0.262), n 3.009e-04; median satellite sigma_v 475 km/s
+  BGS HOD: log M_min 13.159, 28047 centrals + 9553 satellites (f_sat 0.254), n 3.008e-04; median satellite sigma_v 462 km/s
+  BGS HOD: log M_min 13.160, 27931 centrals + 9387 satellites (f_sat 0.252), n 2.985e-04; median satellite sigma_v 467 km/s
+[ph3002] saved /pscratch/sd/c/cjacobus/hyppm_runs/abacus_tracer_val_z0p5_satrich/ph3002.npz  (64s)
+[ph3004] saved /pscratch/sd/c/cjacobus/hyppm_runs/abacus_tracer_val_z0p5_satrich/ph3004.npz  (64s)
+[ph3000] saved /pscratch/sd/c/cjacobus/hyppm_runs/abacus_tracer_val_z0p5_satrich/ph3000.npz  (65s)
+[ph3001] sigma_8(delta_L) 0.8253, band-limited expected 0.8078 (ratio 1.022); cosmology sigma_8 0.8079  (5s)
+[ph3003] sigma_8(delta_L) 0.8310, band-limited expected 0.8078 (ratio 1.029); cosmology sigma_8 0.8079  (6s)
+[ph3005] sigma_8(delta_L) 0.8263, band-limited expected 0.8078 (ratio 1.023); cosmology sigma_8 0.8079  (6s)
+[ph3003] evolved matter z=0.5: sigma 2.004 skew +23.04 max 307 (cosmology floor 1.88)  (9s)
+[ph3001] evolved matter z=0.5: sigma 2.003 skew +23.90 max 445 (cosmology floor 1.88)  (9s)
+[ph3005] evolved matter z=0.5: sigma 1.994 skew +23.67 max 318 (cosmology floor 1.88)  (9s)
+[ph3003] model operators built (36 fields)  (24s)
+[ph3005] model operators built (36 fields)  (25s)
+[ph3001] model operators built (36 fields)  (25s)
+[ph3003] CompaSO: 6217655 haloes (m_p 2.109e+09), 49268989 subsample particles  (29s)
+[ph3001] CompaSO: 6217778 haloes (m_p 2.109e+09), 49270890 subsample particles  (30s)
+[ph3005] CompaSO: 6226278 haloes (m_p 2.109e+09), 49216878 subsample particles  (31s)
+  BGS HOD: log M_min 13.163, 27913 centrals + 9721 satellites (f_sat 0.258), n 3.011e-04; median satellite sigma_v 471 km/s
+  BGS HOD: log M_min 13.163, 27969 centrals + 9570 satellites (f_sat 0.255), n 3.003e-04; median satellite sigma_v 475 km/s
+  BGS HOD: log M_min 13.161, 27840 centrals + 9687 satellites (f_sat 0.258), n 3.002e-04; median satellite sigma_v 473 km/s
+[ph3003] saved /pscratch/sd/c/cjacobus/hyppm_runs/abacus_tracer_val_z0p5_satrich/ph3003.npz  (37s)
+[ph3001] saved /pscratch/sd/c/cjacobus/hyppm_runs/abacus_tracer_val_z0p5_satrich/ph3001.npz  (38s)
+[ph3005] saved /pscratch/sd/c/cjacobus/hyppm_runs/abacus_tracer_val_z0p5_satrich/ph3005.npz  (38s)
+[hl ph3002] ABSOLUTE: sigma_8(delta_L) 0.8237 vs band-limited 0.8078 (ratio 1.020)
+[hl ph3004] ABSOLUTE: sigma_8(delta_L) 0.8157 vs band-limited 0.8078 (ratio 1.010)
+[hl ph3000] ABSOLUTE: sigma_8(delta_L) 0.8177 vs band-limited 0.8078 (ratio 1.012)
+[hl ph3002] ABSOLUTE: evolved matter z=0.5: sigma 2.006 skew +24.94 (floor 1.88)
+[hl ph3000] ABSOLUTE: evolved matter z=0.5: sigma 1.964 skew +22.18 (floor 1.88)
+[hl ph3004] ABSOLUTE: evolved matter z=0.5: sigma 1.960 skew +23.47 (floor 1.88)
+[hl ph3002] saved /pscratch/sd/c/cjacobus/hyppm_runs/abacus_tracer_val_z0p5_satrich/heftloc_ph3002.npz (31s)
+[hl ph3000] saved /pscratch/sd/c/cjacobus/hyppm_runs/abacus_tracer_val_z0p5_satrich/heftloc_ph3000.npz (32s)
+[hl ph3004] saved /pscratch/sd/c/cjacobus/hyppm_runs/abacus_tracer_val_z0p5_satrich/heftloc_ph3004.npz (32s)
+[hl ph3003] ABSOLUTE: sigma_8(delta_L) 0.8310 vs band-limited 0.8078 (ratio 1.029)
+[hl ph3001] ABSOLUTE: sigma_8(delta_L) 0.8253 vs band-limited 0.8078 (ratio 1.022)
+[hl ph3005] ABSOLUTE: sigma_8(delta_L) 0.8263 vs band-limited 0.8078 (ratio 1.023)
+[hl ph3003] ABSOLUTE: evolved matter z=0.5: sigma 2.004 skew +23.04 (floor 1.88)
+[hl ph3001] ABSOLUTE: evolved matter z=0.5: sigma 2.003 skew +23.90 (floor 1.88)
+[hl ph3003] saved /pscratch/sd/c/cjacobus/hyppm_runs/abacus_tracer_val_z0p5_satrich/heftloc_ph3003.npz (11s)
+[hl ph3005] ABSOLUTE: evolved matter z=0.5: sigma 1.994 skew +23.67 (floor 1.88)
+[hl ph3001] saved /pscratch/sd/c/cjacobus/hyppm_runs/abacus_tracer_val_z0p5_satrich/heftloc_ph3001.npz (11s)
+[hl ph3005] saved /pscratch/sd/c/cjacobus/hyppm_runs/abacus_tracer_val_z0p5_satrich/heftloc_ph3005.npz (11s)
+[hl fit] satrich HEFT_local      f_s 0.00 sigma 0 (a=1: 0.00) c -0.4991 +1.9269 +0.5496 +0.1500 -0.2383
+  r(k) 0.984 0.982 0.977 0.968 0.950 0.925 0.896 0.868 0.825 0.772 0.728 0.667
+  P_err/P_shot 0.85 0.88 0.73 0.69 0.67 0.68 0.71 0.72 0.73 0.74 0.75 0.77
+[hl fit] satrich HEFT_local_FoG  f_s 0.30 sigma 8 (a=1: 6.42) c +0.0179 +1.2592 +0.8938 -0.1787 -2.6997
+  r(k) 0.986 0.983 0.977 0.968 0.950 0.926 0.898 0.871 0.831 0.780 0.737 0.678
+  P_err/P_shot 0.84 0.75 0.69 0.66 0.67 0.67 0.69 0.70 0.71 0.72 0.73 0.76
+[hl fit] -> /global/u1/c/cjacobus/LocalPM/results/heft_local_calib_satrich.json

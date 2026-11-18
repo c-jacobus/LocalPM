@@ -1,0 +1,1 @@
+TSC 192 smoke: peak GPU memory 28751 MiB

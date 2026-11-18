@@ -1,0 +1,42 @@
+E1020 09:32:28.747473  471295 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.894, %constant.919), dimensions={1}, to_apply=%region_9.21, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=26}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1020 09:32:30.598571  469172 slow_operation_alarm.cc:140] The operation took 2.851221496s
+Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.894, %constant.919), dimensions={1}, to_apply=%region_9.21, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=26}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1020 09:33:13.412566  471295 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 2s:
+
+  %reduce_or.0 = pred[11239424]{0} reduce(%constant.4440, %constant.4441), dimensions={1}, to_apply=%region_10.22, metadata={op_name="jit(<lambda>)/jit(U)/jvp()/reduce_or" stack_frame_id=161}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1020 09:33:14.261488  469172 slow_operation_alarm.cc:140] The operation took 2.849006251s
+Constant folding an instruction is taking > 2s:
+
+  %reduce_or.0 = pred[11239424]{0} reduce(%constant.4440, %constant.4441), dimensions={1}, to_apply=%region_10.22, metadata={op_name="jit(<lambda>)/jit(U)/jvp()/reduce_or" stack_frame_id=161}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[lip per192_cic] dir 0: |dg|/2h at h = 1e-02:5.3376e+01 1e-03:1.0945e+02 1e-04:8.7809e+01 1e-05:5.5586e+01  spread max/min 2.051  (152s)
+[lip per192_cic] dir 1: |dg|/2h at h = 1e-02:5.3776e+01 1e-03:6.4737e+01 1e-04:9.4849e+01 1e-05:4.1838e+02  spread max/min 7.780  (217s)
+[lip per192_cic] dir 2: |dg|/2h at h = 1e-02:5.1953e+01 1e-03:1.1704e+02 1e-04:6.4881e+01 1e-05:4.1320e+02  spread max/min 7.953  (282s)
+[lip per192_cic] dir 3: |dg|/2h at h = 1e-02:6.0063e+01 1e-03:1.0667e+02 1e-04:6.1854e+01 1e-05:4.7272e+02  spread max/min 7.870  (348s)
+[sym per192_cic] h 1e-03: u.Hw 5.384535e+04 w.Hu 5.017593e+04 rel asym 6.81e-02
+[sym per192_cic] h 1e-05: u.Hw -2.782286e+04 w.Hu 3.939290e+03 rel asym 1.14e+00
+[lf per192_cic] eps 0.0075 L  40: mean dH -2.973e-02 sd 2.646e-02 acc 1.000  (1732s)
+[lf per192_cic] eps 0.0150 L  20: mean dH +3.264e-02 sd 2.922e-02 acc 0.967  (2388s)
+[lf per192_cic] eps 0.0300 L  10: mean dH +2.115e-01 sd 6.506e-01 acc 0.789  (2716s)
+[lf per192_cic] eps 0.0600 L   5: mean dH +3.823e-01 sd 1.141e+00 acc 0.633  (2879s)
+[lf per192_cic] fitted exponents: sd(dH) ~ eps^2.08 (smooth: 2); mean(dH) ~ eps^1.77 (smooth: 4)
+-> /global/u1/c/cjacobus/LocalPM/results/omega_smoothness_per192_cic.json  (2879s)

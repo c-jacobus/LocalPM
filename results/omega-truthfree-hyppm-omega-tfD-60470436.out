@@ -1,0 +1,14 @@
+job 60470436 set D: end Thu Oct 29 12:12:35 PM PDT 2026 node nid008229: s3:mss3_s7:2:7 s3:mss3_s8:2:8 s3:mss3_s1:0:1 s3:mss3_s1:2:1
+[2026-10-29T15:22:36.135] error: Not enough gres to bind 4 per task
+[2026-10-29T15:22:36.135] error: Bind request gres/gpu:per_task:4 does not specify any devices within the allocation for task 1. Binding to the first device in the allocation instead.
+[2026-10-29T15:22:36.136] error: Not enough gres to bind 4 per task
+[2026-10-29T15:22:36.136] error: Bind request gres/gpu:per_task:4 does not specify any devices within the allocation for task 2. Binding to the first device in the allocation instead.
+[2026-10-29T15:22:36.185] error: Not enough gres to bind 4 per task
+[2026-10-29T15:22:36.185] error: Bind request gres/gpu:per_task:4 does not specify any devices within the allocation for task 3. Binding to the first device in the allocation instead.
+task 1 host nid008229 GPU 1: s3 mss3_s8 chain 2 seed 8 end Thu Oct 29 12:12:35 PM PDT 2026
+task 3 host nid008229 GPU 3: s3 mss3_s1 chain 2 seed 1 end Thu Oct 29 12:12:35 PM PDT 2026
+task 2 host nid008229 GPU 2: s3 mss3_s1 chain 0 seed 1 end Thu Oct 29 12:12:35 PM PDT 2026
+task 0 host nid008229 GPU 0: s3 mss3_s7 chain 2 seed 7 end Thu Oct 29 12:12:35 PM PDT 2026
+task 0 exit 0
+[2026-10-29T19:22:43.954] error: *** STEP 60470436.0 ON nid008229 CANCELLED AT 2026-10-29T19:22:43 DUE TO TIME LIMIT ***
+[2026-10-29T19:22:43.955] error: *** JOB 60470436 ON nid008229 CANCELLED AT 2026-10-29T19:22:43 DUE TO TIME LIMIT ***

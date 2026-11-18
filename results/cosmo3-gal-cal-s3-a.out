@@ -1,0 +1,18 @@
+[galcal] s3 ph3001 k<=0.2: beta / sd(noise) -1.27 +1.40 -0.38 | -0.76 +1.75 +0.82
+[galcal] s3 ph3001 k<=0.3: beta / sd(noise) -1.14 +1.29 -0.17 | -0.16 +1.27 +1.41 | +2.22 +0.34 +1.40
+[galcal] done (173s)
+[galcal] s3 ph3000 k<=0.2: beta / sd(noise) -0.28 -0.33 +1.92 | -2.82 +3.47 -0.89
+[galcal] s3 ph3000 k<=0.3: beta / sd(noise) -0.08 -0.27 +2.05 | -2.08 +3.73 -0.93 | +2.96 -0.20 +2.30
+[galcal] done (159s)
+[galcal] s3 ph3002 k<=0.2: beta / sd(noise) -1.44 +1.84 -0.55 | -2.14 +4.53 -1.61
+[galcal] s3 ph3002 k<=0.3: beta / sd(noise) -1.42 +1.83 -0.42 | -1.42 +4.45 -1.38 | +3.13 +0.04 +2.83
+[galcal] done (170s)
+[galcal] s3 ph3003 k<=0.2: beta / sd(noise) +0.12 +0.02 +1.08 | -1.69 +3.32 -0.09
+[galcal] s3 ph3003 k<=0.3: beta / sd(noise) -0.06 -0.12 +1.25 | -2.92 +3.84 +0.31 | +2.80 -0.20 +2.14
+[galcal] done (162s)
+[galcal] s3 ph3004 k<=0.2: beta / sd(noise) -1.26 +1.76 +0.31 | +0.24 +2.70 -0.14
+[galcal] s3 ph3004 k<=0.3: beta / sd(noise) -1.38 +1.52 +0.40 | -0.04 +2.59 -0.08 | +4.64 -0.97 +2.27
+[galcal] done (153s)
+[galcal] s3 ph3005 k<=0.2: beta / sd(noise) -3.76 +3.59 -2.48 | -1.53 +2.83 -0.50
+[galcal] s3 ph3005 k<=0.3: beta / sd(noise) -3.77 +3.63 -2.23 | -1.41 +2.87 +0.12 | +3.36 -0.96 +2.70
+[galcal] done (153s)

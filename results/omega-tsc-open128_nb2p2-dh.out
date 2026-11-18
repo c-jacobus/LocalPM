@@ -1,0 +1,7 @@
+[dh wh_w] eps 0.0050 L 20: dH -3.040e-03  (dK -1.961e+02, dprior +1.922e+02, dlik +3.866e+00) |ds| 1.440e+02  (70s)
+[dh wh_w] eps 0.0100 L 20: dH +4.772e-03  (dK -4.115e+02, dprior +4.040e+02, dlik +7.506e+00) |ds| 2.877e+02  (80s)
+[dh wh_w] eps 0.0200 L 20: dH +5.279e-02  (dK -8.743e+02, dprior +8.632e+02, dlik +1.117e+01) |ds| 5.726e+02  (91s)
+[dh wh_w] eps 0.0500 L 20: dH +1.251e+00  (dK -2.259e+03, dprior +2.228e+03, dlik +3.266e+01) |ds| 1.382e+03  (101s)
+[dh wh_w] eps 0.1000 L 20: dH +6.788e+00  (dK -2.553e+03, dprior +2.588e+03, dlik -2.806e+01) |ds| 2.427e+03  (112s)
+[dh wh_w] eps 0.2000 L 20: dH +8.336e+01  (dK -7.429e+03, dprior +7.533e+03, dlik -2.049e+01) |ds| 2.632e+03  (123s)
+[dh] successive log-log slopes of |dH| vs eps: 0.65 3.47 3.45 2.44 3.62

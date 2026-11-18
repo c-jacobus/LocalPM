@@ -1,0 +1,45 @@
+E1011 18:37:59.502741  229324 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[4096000]{0} reduce(%constant.1040, %constant.1068), dimensions={1}, to_apply=%region_10.24, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=27}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1011 18:37:59.951052  198620 slow_operation_alarm.cc:140] The operation took 1.448848649s
+Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[4096000]{0} reduce(%constant.1040, %constant.1068), dimensions={1}, to_apply=%region_10.24, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=27}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+/global/u1/c/cjacobus/LocalPM/investigations/omega_hmc_open.py:357: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  e_cr = onp.fft.irfftn(onp.where(km > 0, S_e * Rg / dg * Dh + onp.sqrt(Ng / dg) * onp.fft.rfftn(xi), 0.0), s=SHAPE)
+[start] Wiener CR at Om 0.3516: whitened response R(k) 8.88e+00 1.34e+01 6.30e+00 2.21e-01 3.62e-04 | S/N 0.07 0.13 0.07 0.00 0.00
+[run] START wfcr: Om 0.3516 (prior draw on [0.22, 0.43]); std(delta_L) 2.6948 vs the truth's 2.5998; U 9920813.6 vs U(truth) 9431855.7  (68s)
+[run] mass: F(k) at k = 0.05/0.1/0.2/0.4: -2267.3 -729.9 20.5 9.6; m_Om = d2U/dOm2 = 7.217e+05 (sigma(Om | s) ~ 0.0012)  (131s)
+[msl] level curvatures H_l at k = 0.05/0.1/0.2/0.4 (l = 0..5): 11.3 11.3 8.9 4.1; 1.8 1.8 1.8 1.6; 2.0 2.0 2.0 1.0; 8.6 3.5 1.4 1.1; 3.8 1.7 1.7 1.7; 2.3 1.2 1.2 1.2  (234s)
+[msl] warm-up to 50 accepts; now 0 accepted, w = 0.000 0.000 0.001 0.010 0.100 0.889, m_Om 1.944e+05, eps cap 0.03
+[run] it    0 Om 0.3621 U 8400520.14 dH -0.194 acc 1.00 Y eps 0.0200 L 31 w0 0.000 n_acc 1 (524s)
+[run] it    1 Om 0.3662 U 8403344.55 dH -0.145 acc 1.00 Y eps 0.0300 L 24 w0 0.000 n_acc 2 (709s)
+[run] it    2 Om 0.3742 U 8409430.61 dH -0.657 acc 1.00 Y eps 0.0300 L 33 w0 0.000 n_acc 3 (907s)
+[run] it    3 Om 0.3811 U 8409258.54 dH -0.640 acc 1.00 Y eps 0.0300 L 28 w0 0.000 n_acc 4 (1097s)
+[run] it    4 Om 0.3817 U 8406747.94 dH +0.010 acc 0.99 Y eps 0.0300 L 26 w0 0.000 n_acc 5 (1258s)
+[run] it    5 Om 0.3933 U 8409533.44 dH -0.247 acc 1.00 Y eps 0.0300 L 31 w0 0.000 n_acc 6 (1449s)
+[run] it    6 Om 0.4017 U 8410606.40 dH -0.564 acc 1.00 Y eps 0.0300 L 31 w0 0.000 n_acc 7 (1639s)
+W1011 19:08:28.154472  198620 bfc_allocator.cc:502] Allocator (GPU_0_bfc) ran out of memory trying to allocate 12.11GiB (rounded to 12999519744)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1011 19:08:28.161128  198620 bfc_allocator.cc:513] ******************________________________________________________**********************************
+E1011 19:08:28.161473  198620 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 12.11GiB. [tf-allocator-allocation-error='']
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/omega_hmc_open.py", line 787, in <module>
+    {"validate": validate, "run": run}[sys.argv[1]]()
+  File "/global/u1/c/cjacobus/LocalPM/investigations/omega_hmc_open.py", line 757, in run
+    u, gs, gw = SAMP.grad(s, om)
+                ^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/omega_hmc_open.py", line 314, in grad
+    u, gs = (self.vgt_(s, p["sqrt_var"], p["vfac"], p["tab"], self.data, self.Tk) if self.Tk is not None
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 12.11GiB.

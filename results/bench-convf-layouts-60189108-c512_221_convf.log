@@ -1,0 +1,43 @@
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[build] force convf: far field 26 Gaussians on 6 levels of the 152^3 window, short range multilevel on 576^3; transpose dot-product tests rel 4.4e-08 (field), 5.8e-07 (B_k)
+[build] chunk force convf; long-range source deposits order 2
+[build] prior domain (1024, 1024, 512) cells = [2000. 2000. 1000.] Mpc/h; active 2x2x1 chunks of 512 (+24) at chunk offset (0,0,0); long-range source on 4 windows of 560^3; OPEN tile: 8-cell 2LPT ghost layer, mesh 576^3
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 195^3 coarse windows (191^3 interior; 21 cells = 164 Mpc/h beyond the 152^3 potential window), no global solve; WARNING: windows exceed the periodic box along [2] (they wrap)
+[build] device-resident mode: full (GPU 75 GiB); serial paint levels True, prefix recompute True
+W1025 11:46:25.695290 2175396 bfc_allocator.cc:502] Allocator (GPU_0_bfc) ran out of memory trying to allocate 39.84GiB (rounded to 42779321088)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1025 11:46:25.698423 2175396 bfc_allocator.cc:513] *************************************_************__________________________________________________
+E1025 11:46:25.698724 2175396 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 39.84GiB. [tf-allocator-allocation-error='']
+[ic] pass-2 VJP out of memory with 2 slabs: 4 from now on
+rep 0: forward 131.2 s, gradient 398.8 s
+rep 1: forward 9.1 s, gradient 14.9 s
+[checksum] g (536870910.85625803, 2750058173.450065) m (536870911.0666628, 3400490972.8645415) ge (0.06516834077774547, 51416.53515183875)
+rep 2: forward 8.8 s, gradient 14.8 s
+[sections] b.lc_bwd 7.59 f.lc 5.20 ica.pass2_b 3.39 ica.coarse1_b 1.04 b.lp 0.99 ica.coarse2_b 0.94 f.lp 0.92 ic.p2kern 0.88 b.ext 0.36 ic.coarse2 0.33 ic.coarse1 0.32 f.own_dL 0.27 f.fold 0.16 b.toH 0.16 ica.pass1_b 0.11 f.solve 0.11 b.ic_adjoint 0.08 b.unfold 0.08
+IC absolute check: sigma_8 0.8336 vs band-limited expected 0.8340 (ratio 0.9996); P_field/P_target [0.0-0.1] 0.998 [0.1-0.3] 0.999 [0.3-0.6] 1.000 [0.6-1.2] 0.999
+{"ic_sigma8": 0.83364319455043, "ic_sigma8_expected": 0.8339671256496107, "ic_band_power_ratio": {"0.0-0.1": 0.998072855777071, "0.1-0.3": 0.9991380912404012, "0.3-0.6": 1.0004443857951069, "0.6-1.2": 0.9985869769426111}, "C": 512, "B": 24, "tracer": "heft", "pm_order": 2, "devcache": null, "t_build": 128.50558710098267, "t_forward_warm": 8.761550426483154, "t_gradient_warm": 14.828674793243408, "t_first": [131.20087838172913, 398.78636407852173], "gpu_peak_gib": [72.4002456665039, 60.67077159881592, 60.67077159881592, 60.67077159881592], "gpu": "NVIDIA A100-SXM4-80GB"}
+	Command being timed: "python bench_lc_chunk512_full.py"
+	User time (seconds): 1361.86
+	System time (seconds): 168.28
+	Percent of CPU this job got: 203%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 12:33.48
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 65366016
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 18
+	Minor (reclaiming a frame) page faults: 16617594
+	Voluntary context switches: 4649119
+	Involuntary context switches: 28715
+	Swaps: 0
+	File system inputs: 2726
+	File system outputs: 27792
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

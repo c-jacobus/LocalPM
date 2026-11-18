@@ -1,0 +1,7 @@
+[inf] prior from 26 cosmologies: eta(phi0) [ 1.321  1.079  0.619  1.201  0.597 -0.293 -2.6    0.816]; sd [0.104 0.16  0.059 0.03  0.141 0.376 3.808 0.114]
+[inf] BASEBOX target: 1 box(es), N_eff 64, 12 bins, k >= 0.06
+[inf] mk3 chain 0: acc 0.18, Om 0.3122 s8 0.7344 h 0.6641  (354s)
+[inf] mk3 chain 1: acc 0.16, Om 0.3128 s8 0.7434 h 0.6637  (707s)
+[inf] mk3 chain 2: acc 0.16, Om 0.3131 s8 0.7425 h 0.6638  (975s)
+[inf] mk3 chain 3: acc 0.17, Om 0.3129 s8 0.7436 h 0.6646  (1192s)
+[inf] mk3 FREE k_max 0.2: Om 0.3127 +- 0.0063, s8 0.7410 +- 0.0212, h 0.6640 +- 0.0086, omega_m 0.1379 +- 0.0034, lnA 2.924 +- 0.056; R-hat(Om) 1.002, chains [0.312 0.313 0.313 0.313]; edge {'Om': 0.0, 'lns8': 0.0032625, 'h': 0.0, 'lnsp': 0.0, 'beta': 0.0, 'fs': 0.0}  (1194s)

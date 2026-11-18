@@ -1,0 +1,6 @@
+dlnP/dOm (fixed sigma_8): k=0.05: -2.73 k=0.1: -0.23 k=0.2: +0.52 k=0.3: +1.21 k=0.4: +1.72 k=0.5: +1.87
+linear marginal Fisher K 9129 (sigma 0.0105)
+release ramp (C solved at the state it is applied to): slope -14237 per unit Om -> conditional shift +1.56 in Om (k-diagonal; restricted to k <= 0.4: -6441)
+conditional curvature at fixed field, whitened a = 0: 634684 (sigma 0.0013)
+conditional curvature at fixed field, partial a = F/(1+F): 17003 (sigma 0.0077)
+linear CV-limited marginal of mock seed 0: realised IC power only -> Om 0.3182; + the mock's noise -> Om 0.3091 (+- 0.0105)

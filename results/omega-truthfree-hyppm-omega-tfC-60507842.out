@@ -1,0 +1,10 @@
+job 60507842 set C: end Fri Oct 30 07:00:26 AM PDT 2026 node nid008613: heft:msh_s5:2:5 heft:msh_s6:0:6 heft:msh_s7:2:7 heft:msh_s8:2:8
+task 3 host nid008613 GPU 3: heft msh_s8 chain 2 seed 8 end Fri Oct 30 07:00:26 AM PDT 2026
+task 2 host nid008613 GPU 2: heft msh_s7 chain 2 seed 7 end Fri Oct 30 07:00:26 AM PDT 2026
+task 1 host nid008613 GPU 1: heft msh_s6 chain 0 seed 6 end Fri Oct 30 07:00:26 AM PDT 2026
+task 0 host nid008613 GPU 0: heft msh_s5 chain 2 seed 5 end Fri Oct 30 07:00:26 AM PDT 2026
+task 1 exit 0
+task 2 exit 0
+task 0 exit 0
+task 3 exit 0
+job 60507842 done

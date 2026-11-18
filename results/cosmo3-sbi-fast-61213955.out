@@ -1,0 +1,6 @@
+job 61213955 node nid008529 Fri Nov 13 01:08:59 AM PST 2026: RES 384 sims g384_k03 -> x384_np2, compressor steps 2, N 1000 checkpoints 10,20,40 part 2/4, 1 workers per GPU
+g384_k03
+   1000 si
+x384_np2
+    412 t_
+done Fri Nov 13 03:04:42 AM PST 2026

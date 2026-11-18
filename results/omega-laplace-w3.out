@@ -1,0 +1,18 @@
+E1024 12:07:20.585495 1957476 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[4096000]{0} reduce(%constant.1492, %constant.1608), dimensions={1}, to_apply=%region_9.22, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=26}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1024 12:07:20.638089 1955351 slow_operation_alarm.cc:140] The operation took 1.052691478s
+Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[4096000]{0} reduce(%constant.1492, %constant.1608), dimensions={1}, to_apply=%region_9.22, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=26}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[start] masked-PCG Wiener CR at Om 0.3400: k / t(k) / p_res(k) / S/N per mode f t^2/(f p_res + sig^2): 0.028 129 469 18.22  0.050 92.6 789 6.94  0.090 67.4 1.28e+03 2.62  0.162 30 1.84e+03 0.39  0.292 5.96 1.16e+03 0.02  0.526 0.256 426 0.00  0.948 -0.0114 96.9 0.00  1.707 -0.000958 5.77 0.00; g0 1.297 (data mean 1.295); noise 447.4; PCG 1 / 1 iterations, residual 7.2e-16 / 6.6e-16
+[lap] Om 0.3400: U 1118193.3 -> 20717.9 (150 it, 156 evals, STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT); prior 3979.9 lik 16738.0 |s|^2/N 0.00380; logdet 72623.6; Laplace log p -57029.7  (1520s)
+[start] masked-PCG Wiener CR at Om 0.4200: k / t(k) / p_res(k) / S/N per mode f t^2/(f p_res + sig^2): 0.028 112 422 14.31  0.050 87.6 576 7.50  0.090 66.8 954 3.19  0.162 32.8 1.6e+03 0.53  0.292 7.38 1.12e+03 0.03  0.526 0.342 424 0.00  0.948 -0.0154 98 0.00  1.707 -0.00129 5.89 0.00; g0 1.356 (data mean 1.295); noise 447.4; PCG 1 / 1 iterations, residual 6.5e-16 / 6.5e-16

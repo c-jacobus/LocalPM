@@ -1,0 +1,16 @@
+[model] super-box 1000 Mpc/h 512^3 (model dx 1.9531; cube at 128..384), data lattice dx 3.9062, chunk NL=308 (+26), ghost 128^3, N_s=8 steps x [547, 547, 547, 547, 547, 547, 547, 547] substeps (Option A, tau=0.01803), a_end=0.6667; devices [CudaDevice(id=0), CudaDevice(id=1)]
+[map] two-GPU staged gradient: super-box stage on cuda:1, chunk stage on cuda:0
+[map] bias c=['1.160', '0.665', '0.175', '-0.105', '-1.092'] c0=-1.159 sigma0=25 km/s held (calib.json); b_eff D = 1.403; band k 0.100 -> 0.400 over 60 its, 100 its, L-BFGS m=6, start s = 0
+[map] first value+grad 55s (compile)
+[map] value+grad 19.1s; gradient check: FD -2.348722e+03 vs AD -2.348835e+03 (rel 4.82e-05)
+[map] resuming at iteration 70 (L-BFGS history restarts)
+[map] FREEZE: k_pin = min(k_max, 0.4), held modes redrawn every stop (seed 1), released modes start at zero, cube mean PROFILED, band k 0.100 -> 0.400
+[map] it  74 kmax 0.400 U 6.66067e+07 nll 3.42909e+04 step 0.0078125 (842s) | matter vs truth r: 0.96 0.95 0.91 0.86 0.77 0.60 0.39 0.26 0.15 | A: 0.95 0.93 0.89 0.84 0.74 0.64 0.64 0.63 0.57 | s amp/prior by shell: 0.44 0.36 0.34 0.29 | cube mean g +0.148 (data +0.018), dL +0.046
+[map] it  79 kmax 0.400 U 6.66052e+07 nll 3.24270e+04 step 0.00390625 (1669s) | matter vs truth r: 0.96 0.95 0.91 0.86 0.77 0.61 0.39 0.26 0.15 | A: 0.96 0.93 0.89 0.84 0.74 0.63 0.63 0.61 0.56 | s amp/prior by shell: 0.45 0.36 0.34 0.29 | cube mean g +0.150 (data +0.018), dL +0.048
+[map] it  84 kmax 0.400 U 6.66040e+07 nll 3.06435e+04 step 0.0078125 (2481s) | matter vs truth r: 0.96 0.95 0.91 0.86 0.78 0.62 0.40 0.27 0.16 | A: 0.96 0.93 0.89 0.83 0.74 0.63 0.63 0.61 0.56 | s amp/prior by shell: 0.47 0.36 0.34 0.29 | cube mean g +0.156 (data +0.018), dL +0.050
+[map] it  89 kmax 0.400 U 6.66030e+07 nll 2.91636e+04 step 0.0078125 (3370s) | matter vs truth r: 0.96 0.95 0.91 0.87 0.78 0.62 0.41 0.28 0.16 | A: 0.96 0.94 0.89 0.84 0.74 0.63 0.63 0.61 0.56 | s amp/prior by shell: 0.48 0.37 0.34 0.29 | cube mean g +0.162 (data +0.018), dL +0.052
+[map] it  94 kmax 0.400 U 6.66027e+07 nll 2.82555e+04 step 0.0078125 (4241s) | matter vs truth r: 0.96 0.95 0.91 0.87 0.79 0.63 0.42 0.29 0.17 | A: 0.96 0.94 0.89 0.84 0.75 0.64 0.63 0.62 0.56 | s amp/prior by shell: 0.49 0.37 0.34 0.29 | cube mean g +0.168 (data +0.018), dL +0.055
+[map] it  99 kmax 0.400 U 6.66023e+07 nll 2.63065e+04 step 0.00390625 (5049s) | matter vs truth r: 0.95 0.95 0.91 0.87 0.79 0.64 0.43 0.30 0.18 | A: 0.97 0.94 0.90 0.85 0.76 0.65 0.64 0.63 0.57 | s amp/prior by shell: 0.53 0.38 0.34 0.30 | cube mean g +0.182 (data +0.018), dL +0.060
+[map] one realisation r: 0.953 0.946 0.914 0.866 0.787 0.636 0.434 0.299 0.175 | A: 0.97 0.94 0.90 0.85 0.76 0.65 0.64 0.63 0.57
+[map] RB mean of 8 held draws r: 0.953 0.946 0.915 0.866 0.789 0.656 0.506 0.383 0.247 | A: 0.97 0.94 0.90 0.85 0.76 0.63 0.54 0.47 0.39
+[map] done, 5116s; wrote /pscratch/sd/c/cjacobus/hyppm_runs/abacus_lrg_cube_map_f2/f2fz_s1/map_*.npy and results/abacus_lrg_cube_f2fz_s1.json

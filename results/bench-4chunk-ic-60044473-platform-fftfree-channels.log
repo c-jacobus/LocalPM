@@ -1,0 +1,52 @@
+[build] prior domain (1024, 1024, 512) cells = [2000. 2000. 1000.] Mpc/h; active 2x2x1 chunks of 512 (+32) at chunk offset (0,0,0); long-range source on 4 windows of 576^3
+[build] device-resident mode: lite (GPU 40 GiB); serial paint levels True, prefix recompute True
+E1020 12:20:25.985300  867326 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Failed to allocate request for 33.96GiB (36460051456B) on device ordinal 0
+E1020 12:20:25.990355  867329 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Failed to allocate request for 33.96GiB (36460051456B) on device ordinal 1
+E1020 12:20:25.995009  867332 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Failed to allocate request for 33.96GiB (36460051456B) on device ordinal 2
+E1020 12:20:25.999104  867335 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Failed to allocate request for 33.96GiB (36460051456B) on device ordinal 3
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/bench_lc_chunk512_full.py", line 30, in <module>
+    else Mdl["forward"](eps, keep=KEEP))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/lightcone/lightcone_hmc_mosaic.py", line 1087, in forward
+    Wg, icc = ic_groups(eps)
+              ^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/lightcone/lightcone_hmc_mosaic.py", line 1056, in ic_groups
+    return icf["m"]["forward"](eps, keep_windows=DEVFULL, device=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/ic/fftfree_ic_chunked.py", line 340, in forward
+    return forward_dev(eps, keep_windows)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/ic/fftfree_ic_chunked.py", line 422, in forward_dev
+    dl, p1, p2f, slo = p2_f(e2w, cdw_, cpw_)
+                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/pmap.py", line 72, in wrapped
+    outs = jitted_f(*flat_global_args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Failed to allocate request for 33.96GiB (36460051456B) on device ordinal 0: while running replica 0 and partition 0 of a replicated computation (other replicas may have failed as well).
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.
+Command exited with non-zero status 1
+	Command being timed: "python bench_lc_chunk512_full.py"
+	User time (seconds): 313.60
+	System time (seconds): 21.05
+	Percent of CPU this job got: 427%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:18.34
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 15782328
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 7
+	Minor (reclaiming a frame) page faults: 1401014
+	Voluntary context switches: 1725288
+	Involuntary context switches: 14338
+	Swaps: 0
+	File system inputs: 16
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1

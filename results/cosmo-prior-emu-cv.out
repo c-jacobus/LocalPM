@@ -1,0 +1,7 @@
+main 28000, local 12249 sims (1s)
+SPLIT-HALF, control variates False: chi^2(half A - half B) at the 24 closure truths, in C / 256: mean 100.8, median 54.3; so the full fit's noise is 25.2 chi^2 units over 20 bins at N_eff 256 (6.3 at N_eff 64) (4s)
+SPLIT-HALF, control variates True: chi^2(half A - half B) at the 24 closure truths, in C / 256: mean 76.9, median 39.6; so the full fit's noise is 19.2 chi^2 units over 20 bins at N_eff 256 (4.8 at N_eff 64) (9s)
+CV residual sd / no-CV residual sd, delta delta channel (1, 1), l = 0 per bin: [0.22 0.4  0.56 0.69 0.8  0.86 0.9  0.93 0.93 0.94 0.95 0.95 0.95 0.95
+ 0.95] ; l = 2: [0.2  0.4  0.57 0.73 0.83 0.9  0.94 0.96 0.97 0.97 0.97 0.97 0.97 0.97
+ 0.96]
+done (17s)

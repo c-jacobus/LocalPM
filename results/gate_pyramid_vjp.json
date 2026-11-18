@@ -1,0 +1,39 @@
+{
+ "fwd_fast_vs_xla": 2.923571855717455e-07,
+ "dot_test_rel": 4.0178569634885285e-07,
+ "vjp_rho_fast_vs_autodiff_xla": 7.334563747463108e-07,
+ "vjp_extra_fast_vs_autodiff_xla": 2.915356844823691e-07,
+ "timing_n640": {
+  "multilevel_xla_autodiff": {
+   "fwd_ms": 145.95651626586914,
+   "fwd_temp_gib": 7.019657135009766,
+   "fwd_vjp_ms": NaN,
+   "fwd_vjp_temp_gib": NaN
+  },
+  "multilevel_explicitT_xla": {
+   "fwd_ms": 147.1247673034668,
+   "fwd_temp_gib": 7.019657135009766,
+   "fwd_vjp_ms": 293.8861846923828,
+   "fwd_vjp_temp_gib": 7.210275173187256
+  },
+  "multilevel_explicitT_pallas": {
+   "fwd_ms": 118.33953857421875,
+   "fwd_temp_gib": 3.9367692470550537,
+   "fwd_vjp_ms": 235.44740676879883,
+   "fwd_vjp_temp_gib": 4.954672187566757
+  },
+  "pyramid_xla_autodiff": {
+   "fwd_ms": 113.4195327758789,
+   "fwd_temp_gib": 5.459313631057739,
+   "fwd_vjp_ms": 125.75888633728027,
+   "fwd_vjp_temp_gib": 3.7535405308008194
+  },
+  "pyramid_fast_handadjoint": {
+   "fwd_ms": 73.00043106079102,
+   "fwd_temp_gib": 3.032953977584839,
+   "fwd_vjp_ms": 76.80463790893555,
+   "fwd_vjp_temp_gib": 3.6395418643951416
+  }
+ },
+ "gpu": "NVIDIA A100-SXM4-80GB"
+}

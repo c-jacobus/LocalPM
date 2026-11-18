@@ -1,0 +1,54 @@
+== coll (coll,ncol) galprep 09:03:23
+[galprep] heftthr ph3011: coefficients [ -0.7676   0.2174  -0.922   -1.9796 -33.3236   6.8398]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.119 0.200 0.293 0.389
+[galprep] heftthr ph3031: coefficients [ -0.7412   0.2338  -0.8895  -1.9125 -34.1643   6.8262]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.117 0.190 0.289 0.380
+[galprep] heftthr ph3001: coefficients [ -0.6552   0.2446  -0.9228  -1.7156 -31.5078   6.504 ]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.117 0.183 0.300 0.382
+[galprep] heftthr ph3020: coefficients [ -0.8123   0.2297  -0.9628  -1.9567 -36.1008   7.1237]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.135 0.206 0.301 0.390
+[galprep] heftthr ph3012: coefficients [ -0.8615   0.2083  -0.9985  -2.1994 -34.8079   7.1309]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.118 0.194 0.300 0.398
+[galprep] heftthr ph3021: coefficients [ -0.8731   0.206   -0.975   -2.12   -35.3011   7.2282]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.124 0.205 0.298 0.379
+[galprep] heftthr ph3032: coefficients [ -0.7604   0.2252  -0.8771  -2.2584 -34.2764   6.8227]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.127 0.200 0.319 0.400
+[galprep] heftthr ph3000: coefficients [ -0.6382   0.2519  -0.8744  -1.7348 -30.7916   6.4211]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.103 0.189 0.309 0.387
+[galprep] heftthr ph3013: coefficients [ -0.8251   0.2147  -1.0305  -1.8912 -35.525    7.1013]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.132 0.200 0.304 0.387
+[galprep] heftthr ph3022: coefficients [ -0.6547   0.2469  -0.9285  -1.6609 -32.0551   6.5582]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.122 0.180 0.289 0.383
+[galprep] heftthr ph3002: coefficients [ -0.5857   0.2765  -0.9206  -1.6664 -33.1544   6.3505]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.121 0.176 0.296 0.399
+[galprep] heftthr ph3033: coefficients [ -0.6235   0.2519  -0.8517  -1.8898 -31.8643   6.3654]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.131 0.177 0.295 0.386
+[galprep] heftthr ph3014: coefficients [ -0.6327   0.2563  -0.8746  -1.8993 -31.3325   6.4163]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.130 0.196 0.299 0.387
+[galprep] heftthr ph3023: coefficients [ -0.4953   0.2877  -0.8534  -1.664  -29.7597   6.0138]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.149 0.201 0.295 0.391
+[galprep] heftthr ph3003: coefficients [ -0.6365   0.2511  -0.9031  -1.7933 -31.8537   6.4146]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.109 0.175 0.301 0.383
+[galprep] heftthr ph3034: coefficients [ -0.6593   0.2487  -0.972   -1.7032 -31.5816   6.4981]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.110 0.183 0.294 0.384
+[galprep] heftthr ph3015: coefficients [ -0.6742   0.2383  -0.9159  -1.7965 -31.2778   6.5413]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.095 0.200 0.292 0.381
+[galprep] heftthr ph3025: coefficients [ -0.5477   0.2832  -0.8418  -1.9114 -29.5526   6.1098]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.126 0.205 0.290 0.374
+[galprep] heftthr ph3035: coefficients [ -0.7553   0.2256  -0.9419  -1.9882 -32.9862   6.778 ]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.117 0.169 0.302 0.391
+[galprep] heftthr ph3004: coefficients [ -0.7846   0.2243  -0.9291  -1.9715 -34.8135   6.9678]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.127 0.221 0.307 0.390
+[galprep] heftthr ph3016: coefficients [ -0.7628   0.2246  -0.9346  -1.9612 -35.7039   6.9206]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.119 0.190 0.306 0.401
+[galprep] heftthr ph3028: coefficients [ -0.5556   0.2632  -0.8813  -1.7929 -30.1849   6.128 ]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.120 0.203 0.302 0.389
+[galprep] heftthr ph3039: coefficients [ -0.7882   0.2175  -0.9425  -2.0358 -34.163    6.9326]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.141 0.185 0.302 0.388
+[galprep] heftthr ph3005: coefficients [ -0.555    0.255   -0.8479  -1.7971 -29.0833   6.101 ]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.110 0.201 0.291 0.388
+[galprep] heftthr ph3017: coefficients [ -0.7589   0.2251  -0.9258  -1.9804 -33.3001   6.8097]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.131 0.195 0.317 0.397
+[galprep] heftthr ph3029: coefficients [ -0.6256   0.2658  -0.9184  -1.773  -33.1467   6.5033]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.134 0.204 0.281 0.383
+[galprep] heftthr ph3040: coefficients [ -0.6661   0.2433  -0.8764  -1.9045 -32.0353   6.5233]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.119 0.201 0.301 0.389
+[galprep] heftthr ph3007: coefficients [ -0.532    0.2694  -0.8591  -1.8935 -29.2736   6.0152]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.129 0.193 0.307 0.395
+[galprep] heftthr ph3019: coefficients [ -0.6825   0.2409  -0.8696  -2.0758 -32.143    6.5424]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.113 0.187 0.298 0.394
+[galprep] heftthr ph3030: coefficients [ -0.7436   0.2252  -0.9395  -1.9036 -32.5882   6.7326]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.156 0.200 0.310 0.384
+[galprep] heftthr ph3009: coefficients [ -0.5459   0.2806  -0.8937  -1.6476 -31.5213   6.1877]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.117 0.178 0.292 0.387
+noise from 30 train boxes; N at k 0.05 / 0.2: [2319, 2007]
+== coll galcal 09:18:54
+== coll Laplace 09:38:08
+coll ph3011: [-0.00183  0.03702 -0.01373] = [-0.87  1.47 -1.31] sigma  (291s)
+coll ph3021: [-1.000e-05  1.315e-02 -8.470e-03] = [-0.    0.68 -1.1 ] sigma  (268s)
+coll ph3002: [-0.00031  0.01281 -0.00181] = [-0.2   0.74 -0.27] sigma  (262s)
+coll ph3034: [-0.00138  0.00348  0.00271] = [-0.77  0.18  0.36] sigma  (261s)
+coll ph3023: [ 0.00314 -0.03892  0.01762] = [ 1.95 -2.21  2.53] sigma  (262s)
+coll ph3004: [-0.00125  0.03724 -0.01757] = [-0.6   1.32 -1.51] sigma  (266s)
+coll ph3039: [ 0.00048 -0.00234  0.00346] = [ 0.3  -0.13  0.5 ] sigma  (263s)
+coll ph3028: [-0.00096  0.02094 -0.00684] = [-0.44  0.75 -0.58] sigma  (259s)
+coll ph3040: [ 0.00101 -0.0131   0.00094] = [ 0.54 -0.66  0.12] sigma  (255s)
+coll ph3029: [ 0.00199 -0.0257   0.00238] = [ 1.28 -1.6   0.37] sigma  (235s)
+coll ph3009: [ 0.00218 -0.02101  0.00675] = [ 1.37 -1.25  1.03] sigma  (222s)
+coll ph3030: [-0.00088  0.00338 -0.00162] = [-0.5   0.17 -0.21] sigma  (200s)
+== coll done 10:08:35
+== cub (d3,ds2,s3t,gst) galprep 10:08:35
+[galprep] heftthr ph3020: coefficients [ 1.5712  0.5936 -0.1467  0.0527  0.0562 -0.4482 -0.1157  0.3109]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.128 0.211 0
+[galprep] heftthr ph3001: coefficients [ 1.5198  0.6008 -0.1814  0.128   0.0656 -0.4497 -0.173   0.3142]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.106 0.175 0
+[galprep] heftthr ph3031: coefficients [ 1.5351  0.5872 -0.1237  0.077   0.051  -0.3911 -0.1667  0.3176]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.116 0.192 0
+[galprep] heftthr ph3011: coefficients [ 1.4763  0.5939 -0.157  -0.1861  0.0585 -0.4188 -0.1859  0.2421]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.118 0.199 0
+[galprep] heftthr ph3021: coefficients [ 1.5414  0.6064 -0.1613 -0.0175  0.0543 -0.4024 -0.1999  0.3415]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.110 0.198 0

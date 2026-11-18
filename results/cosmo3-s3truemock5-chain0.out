@@ -1,0 +1,13 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/abacus_heft_fixed_a1.0177/data_mocks3_s5_camb.npz: mean 0.9992, sigma 18.781; the true-phase model's sigma 6.265, mean 1.0960
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8096 vs band-limited expected 0.8078 (ratio 1.0022); evolved z=0 CIC matter: sigma 2.606 skew +23.47 max 523 frac(delta>10) 0.0070; galaxy mean 1.0960
+[c3] START at the TRUE phases: theta [0.143  3.0366 0.6736], U 8518585.0, sigma_8 0.8079  (211s)
+[c3] theta mass (scaled eigenvalues [   4.2  576.5 1871.8]); hold 0
+[c3] compiled caches cleared before the chain
+[c3] it    0   Om 0.3151 s8 0.8079 h 0.6728 | om 0.1426 lnA 3.041 | U 8518456.0 dH +0.107 acc 0.90 Y eps 0.1000 L 10 | stein 0.47 0.91 1.01 1.01 1.00 1.00 (898s)
+[c3] it    1   Om 0.3151 s8 0.8079 h 0.6728 | om 0.1426 lnA 3.041 | U 8518456.0 dH +43.262 acc 0.00 n eps 0.0614 L 8 | stein 0.47 0.91 1.01 1.01 1.00 1.00 (1080s)
+[c3] it    2   Om 0.3174 s8 0.8083 h 0.6708 | om 0.1428 lnA 3.042 | U 8520512.1 dH +0.646 acc 0.52 Y eps 0.0329 L 10 | stein 2.45 0.92 1.00 1.00 1.00 1.00 (1305s)
+[c3] it    3   Om 0.3179 s8 0.8092 h 0.6688 | om 0.1422 lnA 3.052 | U 8524308.8 dH +0.820 acc 0.44 Y eps 0.0138 L 10 | stein 1.25 0.84 1.01 1.00 1.00 1.00 (1529s)
+[c3] it    4   Om 0.3178 s8 0.8089 h 0.6693 | om 0.1424 lnA 3.049 | U 8523873.4 dH -0.032 acc 1.00 Y eps 0.0300 L 10 | stein 0.97 0.91 1.00 1.00 1.00 1.00 (1754s)
+[c3] it    5   Om 0.3176 s8 0.8092 h 0.6690 | om 0.1422 lnA 3.052 | U 8523130.3 dH -0.114 acc 1.00 Y eps 0.0713 L 11 | stein 2.08 0.91 1.01 1.00 1.00 1.00 (2001s)
+[c3] it    6   Om 0.3176 s8 0.8092 h 0.6690 | om 0.1422 lnA 3.052 | U 8523130.3 dH +11.306 acc 0.00 n eps 0.0079 L 11 | stein 2.08 0.91 1.01 1.00 1.00 1.00 (2249s)

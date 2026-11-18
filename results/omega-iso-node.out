@@ -1,0 +1,2 @@
+omega_iso_node.sh: line 13: 782187 Terminated              env CUDA_VISIBLE_DEVICES=$1 OM_TAG=$2 OM_CHAIN=$3 $COMMON $4 python omega_hmc_open.py run > $L/omega-hmc-$2-chain$3-node.out 2>&1
+omega_iso_node.sh: line 13: 782192 Terminated              env CUDA_VISIBLE_DEVICES=$1 OM_TAG=$2 OM_CHAIN=$3 $COMMON $4 python omega_hmc_open.py run > $L/omega-hmc-$2-chain$3-node.out 2>&1

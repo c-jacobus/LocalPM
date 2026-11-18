@@ -1,0 +1,18 @@
+class c002 (obsz 2.5) exit 0
+class c112 (obsz 2.6583) exit 0
+class c012 (obsz 2.5811) exit 0
+== c002
+[gate cube5_class_c002] pass 0: forward 68.62 s, gradient 72.23 s
+[gate cube5_class_c002] pass 1: forward 8.63 s, gradient 9.21 s
+[gate cube5_class_c002] pass 2: forward 6.37 s, gradient 9.10 s
+[gate cube5_class_c002] NP 8, crossing hermite, stop True; steps run per chunk [6] (mean 6.00 of 8); observer [500.0, 500.0, 2500.0]
+== c012
+[gate cube5_class_c012] pass 0: forward 71.38 s, gradient 73.15 s
+[gate cube5_class_c012] pass 1: forward 8.69 s, gradient 9.23 s
+[gate cube5_class_c012] pass 2: forward 6.25 s, gradient 9.12 s
+[gate cube5_class_c012] NP 8, crossing hermite, stop True; steps run per chunk [6] (mean 6.00 of 8); observer [500.0, 500.0, 2581.1]
+== c112
+[gate cube5_class_c112] pass 0: forward 72.07 s, gradient 72.04 s
+[gate cube5_class_c112] pass 1: forward 8.63 s, gradient 9.19 s
+[gate cube5_class_c112] pass 2: forward 6.17 s, gradient 9.11 s
+[gate cube5_class_c112] NP 8, crossing hermite, stop True; steps run per chunk [6] (mean 6.00 of 8); observer [500.0, 500.0, 2658.3]

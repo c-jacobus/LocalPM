@@ -1,0 +1,22 @@
+E1019 21:11:43.969591  605969 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.1214, %constant.1242), dimensions={1}, to_apply=%region_10.26, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=26}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1019 21:11:44.668899  605441 slow_operation_alarm.cc:140] The operation took 1.699460559s
+Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.1214, %constant.1242), dimensions={1}, to_apply=%region_10.26, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=26}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[dh per192] eps 0.0020 L 20: dH -2.074e-01  (dK +7.085e+02, dprior -2.251e+01, dlik -6.861e+02) |ds| 1.060e+02  (440s)
+[dh per192] eps 0.0040 L 20: dH -1.200e+00  (dK +1.741e+03, dprior -3.650e+01, dlik -1.706e+03) |ds| 2.119e+02  (759s)
+[dh per192] eps 0.0080 L 20: dH -3.146e+00  (dK +3.512e+03, dprior -3.200e+01, dlik -3.483e+03) |ds| 4.235e+02  (1077s)
+[dh per192] eps 0.0160 L 20: dH -1.457e+01  (dK +7.767e+03, dprior +1.551e+02, dlik -7.937e+03) |ds| 8.443e+02  (1396s)
+[dh per192] eps 0.0320 L 20: dH -4.323e+01  (dK +1.871e+04, dprior +1.655e+03, dlik -2.041e+04) |ds| 1.668e+03  (1714s)
+[dh per192] eps 0.0640 L 20: dH -1.535e+02  (dK +3.544e+04, dprior +1.173e+04, dlik -4.732e+04) |ds| 3.168e+03  (2033s)
+[dh] successive log-log slopes of |dH| vs eps: 2.53 1.39 2.21 1.57 1.83

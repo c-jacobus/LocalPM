@@ -1,0 +1,10 @@
+rep64 start 09:02:09
+fogf rep64 exit 0 09:16:04
+s3 rep64 exit 0 09:40:17
+/bin/bash: line 40: 2291504 Terminated              env $EX C3P_FS_POINTS="" C3P_FS_NREP=64 C3P_FS_OUT=_rep64 CUDA_VISIBLE_DEVICES=0 python cosmo3_pk.py fixedscan > $L/cosmo3-pk-fixedscan-$T-rep64.out 2>&1
+fog rep64 exit 143 09:41:16
+pgdvir scan start 09:41:16
+pgdvir fixedscan exit 0 09:55:02
+pgdvir eval k0.3 exit 0
+pgdvir eval k0.2 exit 0
+gpu batch done 09:56:57

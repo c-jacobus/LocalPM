@@ -1,0 +1,47 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8097 vs band-limited expected 0.8078 (ratio 1.0023); evolved z=0 CIC matter: sigma 2.706 skew +22.95 max 496 frac(delta>10) 0.0075; galaxy mean 0.9974
+/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_pk.py:67: UserWarning: The balance properties of Sobol' points require n to be a power of 2.
+  U_ = qmc.Sobol(3, scramble=True, seed=20261031).random(N); PHI = LO + U_ * (HI - LO)
+[c3p] worker 0/4: 3000 sims to do (of 12000), 0 done
+[c3p] worker 0: 1/3000 (55s)
+[c3p] worker 0: 101/3000 (161s)
+[c3p] worker 0: 201/3000 (267s)
+[c3p] worker 0: 301/3000 (373s)
+[c3p] worker 0: 401/3000 (478s)
+[c3p] worker 0: 501/3000 (583s)
+[c3p] worker 0: 601/3000 (688s)
+[c3p] worker 0: 701/3000 (794s)
+[c3p] worker 0: 801/3000 (900s)
+[c3p] worker 0: 901/3000 (1006s)
+[c3p] worker 0: 1001/3000 (1111s)
+[c3p] worker 0: 1101/3000 (1217s)
+[c3p] worker 0: 1201/3000 (1322s)
+[c3p] worker 0: 1301/3000 (1427s)
+[c3p] worker 0: 1401/3000 (1533s)
+[c3p] worker 0: 1501/3000 (1639s)
+[c3p] worker 0: 1601/3000 (1744s)
+[c3p] worker 0: 1701/3000 (1849s)
+[c3p] worker 0: 1801/3000 (1955s)
+[c3p] worker 0: 1901/3000 (2059s)
+[c3p] worker 0: 2001/3000 (2164s)
+[c3p] worker 0: 2101/3000 (2269s)
+[c3p] worker 0: 2201/3000 (2374s)
+[c3p] worker 0: 2301/3000 (2478s)
+[c3p] worker 0: 2401/3000 (2583s)
+[c3p] worker 0: 2501/3000 (2689s)
+[c3p] worker 0: 2601/3000 (2794s)
+[c3p] worker 0: 2701/3000 (2899s)
+[c3p] worker 0: 2801/3000 (3004s)
+[c3p] worker 0: 2901/3000 (3109s)
+[c3p] worker 0 done (3213s)
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8097 vs band-limited expected 0.8078 (ratio 1.0023); evolved z=0 CIC matter: sigma 2.706 skew +22.95 max 496 frac(delta>10) 0.0075; galaxy mean 0.9974
+/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_pk.py:90: UserWarning: The balance properties of Sobol' points require n to be a power of 2.
+  U_ = qmc.Sobol(3, scramble=True, seed=20261031).random(N); PHI = LO + U_ * (HI - LO)
+[c3p] worker 0/4: 6000 sims to do (of 36000), 12700 done
+[c3p] worker 0: 1/6000 (59s)
+[c3p] worker 0: 101/6000 (169s)
+[c3p] worker 0: 201/6000 (278s)
+[c3p] worker 0: 301/6000 (386s)
+[c3p] worker 0: 401/6000 (492s)
+[c3p] worker 0: 501/6000 (610s)

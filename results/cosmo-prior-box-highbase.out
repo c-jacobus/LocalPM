@@ -1,0 +1,3 @@
+read 4001604 haloes, 305501083 particles, m_p 2.109e+09 (70s)
+log M_min 13.259, f_sat 0.285, n 2.999e-04, minimum halo mass kept log 12.02 (74s)
+[box] AbacusSummit_highbase_c000_ph100: Om 0.3152 h 0.6736 n_s 0.9649; f_sat 0.285 ABSOLUTE sigma(delta) 12.896; P0 at k 0.1 32177, P2 5422 (107s)

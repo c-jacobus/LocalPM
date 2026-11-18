@@ -1,0 +1,30 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3001.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 7.071, mean 1.0005
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8123 vs band-limited expected 0.8078 (ratio 1.0055); evolved z=0 CIC matter: sigma 2.728 skew +23.03 max 552 frac(delta>10) 0.0075; galaxy mean 1.0005
+[musec] worker 0: 31 sims + data per round, cold MAPs of 250 its; parameters ['omega_m', 'lnA', 'h', 'c1', 'c2', 'c3', 'c4']; start [ 0.143   3.0366  0.6736  1.2222  0.4784 -0.1019 -2.004 ]; truth (data) [ 0.143   3.0366  0.6736  0.9377  0.4055 -0.2848 -2.3258]; prior sd on c [0.2 0.1 0.1 0.5]; data mean 0.9965 sigma 18.147 skew +0.48 max 357.2  (132s)
+[jhmc] data seed 1000 at p0 [ 0.143   3.0366  0.6736  1.2222  0.4784 -0.1019 -2.004 ]; mean 0.9965 sigma 18.430 skew +0.68 max 414.6
+[jhmc] B columns |B_j| delta_j [np.float64(4.012), np.float64(5.802), np.float64(1.236), np.float64(3.507)]; curvature |s+ + s- - 2 s0| / |s+ - s-| [0.1293 0.1277 0.251  0.2088]; shift OFF (plain)
+[jhmc] fluctuation rescaling G(theta): off; arm plain
+[jhmc] masses: phase measured (k, mu) curvature; theta mass diag [ 843.89 1942.59  812.84  158.68]; integrator leapfrog
+[jhmc] tr_cicfrz: start y [0. 0. 0. 0.] U 8413485.8; eps 0.06 L 12; temperature [1.03  0.989 0.986 1.001 1.   ]
+[jtrace] tr_cicfrz t 0: dH +5.00; H(l) - H0 [ 0.   -0.04 -0.55 -0.25  0.56  0.46  0.36  0.48  1.27  2.17  2.85  4.28
+  5.  ]; worst step 11 (+1.43: prior +773.42, lik -6.28, Ky +0.00, Kr -765.71); |D2| by step [71.8 73.6 71.4 68.4 67.8 69.2 65.9 72.7 68.2 66.4 71. ] (|g| ~4204); worst D2 participation 2.3e-03 (~39390 cells), top 0.01% cells hold 0.14, their delta_L rank 0.90
+[jhmc] tr_cicfrz t    0 r dH +4.997 eps 0.0657  Om 0.3152 s8 0.8079 h 0.6736 c_d 1.2222  U 8413485.8  T [1.03  0.989 0.986 1.001 1.   ]  (28s)
+[jtrace] tr_cicfrz t 1: dH +15.14; H(l) - H0 [ 0.   -0.56  0.2   2.67  4.12  5.11  6.24  7.75  8.81 10.25 12.15 13.63
+ 15.14]; worst step 3 (+2.47: prior +653.91, lik +9.12, Ky +0.00, Kr -660.56); |D2| by step [ 77.3 110.8  78.7  65.1  64.9  66.4  70.2  75.1  77.3  71.2  78.2] (|g| ~4202); worst D2 participation 4.3e-04 (~7168 cells), top 0.01% cells hold 0.25, their delta_L rank 0.92
+[jhmc] tr_cicfrz t    1 r dH +15.136 eps 0.0641  Om 0.3152 s8 0.8079 h 0.6736 c_d 1.2222  U 8413485.8  (28s)
+[jtrace] tr_cicfrz t 2: dH +4.46; H(l) - H0 [0.   0.26 0.97 0.78 1.51 2.59 3.43 3.75 3.69 3.5  3.91 3.82 4.46]; worst step 5 (+1.09: prior +397.39, lik +5.90, Ky +0.00, Kr -402.20); |D2| by step [70.1 69.6 80.5 68.  69.5 71.7 64.4 62.9 63.  67.9 85.2] (|g| ~4196); worst D2 participation 1.5e-03 (~24772 cells), top 0.01% cells hold 0.14, their delta_L rank 0.87
+[jhmc] tr_cicfrz t    2 r dH +4.455 eps 0.0628  Om 0.3152 s8 0.8079 h 0.6736 c_d 1.2222  U 8413485.8  (29s)
+[jtrace] tr_cicfrz t 3: dH +2.98; H(l) - H0 [ 0.    0.29 -0.08  0.22  0.6   0.84  1.5   1.8   1.26  0.78  1.2   2.09
+  2.98]; worst step 12 (+0.90: prior +366.39, lik +9.41, Ky +0.00, Kr -374.90); |D2| by step [ 74.6 109.8  74.1  56.6  59.8  59.4  68.1  60.5  59.8  59.6  66.3] (|g| ~4208); worst D2 participation 4.3e-03 (~72861 cells), top 0.01% cells hold 0.10, their delta_L rank 0.89
+[jhmc] tr_cicfrz t    3 r dH +2.984 eps 0.0560  Om 0.3152 s8 0.8079 h 0.6736 c_d 1.2222  U 8413485.8  (28s)
+[jtrace] tr_cicfrz t 4: dH -0.15; H(l) - H0 [ 0.   -0.76 -1.28 -1.35 -1.19 -1.   -2.91 -3.46 -2.77 -2.05 -1.36 -0.92
+ -0.15]; worst step 6 (-1.91: prior +218.92, lik +18.25, Ky +0.00, Kr -239.08); |D2| by step [ 64.3  64.7  58.   60.5 116.4 201.4 111.7  60.9  62.9  72.   63.1] (|g| ~4205); worst D2 participation 1.9e-04 (~3185 cells), top 0.01% cells hold 0.41, their delta_L rank 0.80
+[jhmc] tr_cicfrz t    4 A dH -0.147 eps 0.0561  Om 0.3152 s8 0.8079 h 0.6736 c_d 1.2222  U 8416398.5  (27s)
+[jtrace] tr_cicfrz t 5: dH +8.89; H(l) - H0 [0.   1.01 2.62 2.99 2.8  2.49 2.33 2.94 4.37 6.02 7.47 8.11 8.89]; worst step 9 (+1.64: prior +516.36, lik -30.09, Ky +0.00, Kr -484.63); |D2| by step [87.2 77.4 84.9 69.7 66.9 67.8 65.2 64.6 73.4 64.3 65.8] (|g| ~4203); worst D2 participation 3.2e-03 (~54420 cells), top 0.01% cells hold 0.13, their delta_L rank 0.89
+[jhmc] tr_cicfrz t    5 r dH +8.892 eps 0.0637  Om 0.3152 s8 0.8079 h 0.6736 c_d 1.2222  U 8416398.5  T [1.088 0.953 1.008 1.005 1.   ]  (30s)
+[jtrace] tr_cicfrz t 6: dH +4.05; H(l) - H0 [0.   0.53 0.95 0.69 1.36 1.36 1.54 2.37 2.86 3.53 4.24 4.17 4.05]; worst step 7 (+0.83: prior +491.08, lik -20.80, Ky +0.00, Kr -469.45); |D2| by step [65.5 69.2 68.7 70.6 77.  76.2 63.8 65.5 70.2 69.4 82.6] (|g| ~4200); worst D2 participation 1.7e-03 (~28256 cells), top 0.01% cells hold 0.12, their delta_L rank 0.90
+[jhmc] tr_cicfrz t    6 r dH +4.051 eps 0.0651  Om 0.3152 s8 0.8079 h 0.6736 c_d 1.2222  U 8416398.5  (31s)
+[jtrace] tr_cicfrz t 7: dH +2.29; H(l) - H0 [ 0.    0.13 -0.18 -0.06  0.42  0.77  0.22  0.1   0.56  0.96  1.21  1.83
+  2.29]; worst step 11 (+0.62: prior +562.65, lik +7.47, Ky +0.00, Kr -569.51); |D2| by step [65.6 69.4 65.1 70.9 57.9 59.7 71.6 78.5 68.8 59.9 60.9] (|g| ~4202); worst D2 participation 6.7e-03 (~112159 cells), top 0.01% cells hold 0.08, their delta_L rank 0.87
+[jhmc] tr_cicfrz t    7 r dH +2.293 eps 0.0560  Om 0.3152 s8 0.8079 h 0.6736 c_d 1.2222  U 8416398.5  (33s)

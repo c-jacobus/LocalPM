@@ -1,0 +1,27 @@
+=== cola_b2_n10 10:00:26 on nid004315
+exit 0 wall 78.771079471
+[ 0000067.5970 ]:     0.01     0.01     0.01        warmup : fastpm_do_warmup : solver.c  [ prof.c:88 ]
+[ 0000067.5970 ]: -------------------------------------------------------------------------- [ prof.c:160 ]
+[ 0000067.5970 ]:     0.00     0.00     0.00  aftertransit : fastpm_solver_evolve : solver.c  [ prof.c:88 ]
+[ 0000067.5970 ]:     0.01     0.11     0.04  beforetransit : fastpm_solver_evolve : solver.c  [ prof.c:88 ]
+  return onp.fft.irfftn(onp.fft.rfftn(delta) / W, s=delta.shape)
+{"code": "FastPM", "mesh": "2x (1024^3)", "nstep": 10, "a_start": 0.1, "lpt": "2LPT", "integrator": "COLA (FastPM force_mode cola)", "hardware": "1 Perlmutter CPU node (2x64-core Milan), 128 MPI ranks", "t_forward": 78.771079471, "t_forward_note": "srun wall: IC read + 2LPT + evolution + snapshot write to node-local tmpfs", "exit": 0, "t_grad": null, "analysis_s": 15.307222843170166, "evolved": {"sigma": 5.834467211711309, "skew": 32.71088813807732, "max": 1210.5281509503384}, "tag": "fastpm_cola_b2_n10", "gpu": "cpu"}
+=== done cola_b2_n10 10:02:17
+=== cola_b1_n10 10:02:17 on nid004315
+exit 0 wall 28.621315137
+[ 0000021.5619 ]:     0.01     0.01     0.01        warmup : fastpm_do_warmup : solver.c  [ prof.c:88 ]
+[ 0000021.5619 ]: -------------------------------------------------------------------------- [ prof.c:160 ]
+[ 0000021.5619 ]:     0.00     0.00     0.00  aftertransit : fastpm_solver_evolve : solver.c  [ prof.c:88 ]
+[ 0000021.5620 ]:     0.01     0.11     0.04  beforetransit : fastpm_solver_evolve : solver.c  [ prof.c:88 ]
+  return onp.fft.irfftn(onp.fft.rfftn(delta) / W, s=delta.shape)
+{"code": "FastPM", "mesh": "1x (512^3)", "nstep": 10, "a_start": 0.1, "lpt": "2LPT", "integrator": "COLA (FastPM force_mode cola)", "hardware": "1 Perlmutter CPU node (2x64-core Milan), 128 MPI ranks", "t_forward": 28.621315137, "t_forward_note": "srun wall: IC read + 2LPT + evolution + snapshot write to node-local tmpfs", "exit": 0, "t_grad": null, "analysis_s": 11.393042087554932, "evolved": {"sigma": 4.560189795885658, "skew": 29.25912856150283, "max": 1062.7252792382899}, "tag": "fastpm_cola_b1_n10", "gpu": "cpu"}
+=== done cola_b1_n10 10:03:10
+=== cola_b1_n16 10:03:10 on nid004315
+exit 0 wall 38.312628125
+[ 0000030.5067 ]:     0.01     0.01     0.01        warmup : fastpm_do_warmup : solver.c  [ prof.c:88 ]
+[ 0000030.5067 ]: -------------------------------------------------------------------------- [ prof.c:160 ]
+[ 0000030.5068 ]:     0.00     0.00     0.00  aftertransit : fastpm_solver_evolve : solver.c  [ prof.c:88 ]
+[ 0000030.5068 ]:     0.01     0.16     0.06  beforetransit : fastpm_solver_evolve : solver.c  [ prof.c:88 ]
+  return onp.fft.irfftn(onp.fft.rfftn(delta) / W, s=delta.shape)
+{"code": "FastPM", "mesh": "1x (512^3)", "nstep": 16, "a_start": 0.1, "lpt": "2LPT", "integrator": "COLA (FastPM force_mode cola)", "hardware": "1 Perlmutter CPU node (2x64-core Milan), 128 MPI ranks", "t_forward": 38.312628125, "t_forward_note": "srun wall: IC read + 2LPT + evolution + snapshot write to node-local tmpfs", "exit": 0, "t_grad": null, "analysis_s": 11.568580627441406, "evolved": {"sigma": 4.459318372845138, "skew": 29.1377833053944, "max": 1092.885601640399}, "tag": "fastpm_cola_b1_n16", "gpu": "cpu"}
+=== done cola_b1_n16 10:04:12

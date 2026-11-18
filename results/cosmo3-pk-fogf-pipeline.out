@@ -1,0 +1,25 @@
+start Mon Nov  2 08:18:43 PM PST 2026 kernel 1.6094,0.75,0.5
+sims done Mon Nov  2 08:51:57 PM PST 2026
+data exit 0 20:54:31
+fit exit 0 20:54:31
+infer k0.3 exit 0 20:57:03
+[inf] stackA216 FREE k_max 0.3: Om 0.3267 +- 0.0036, s8 0.8234 +- 0.0058, h 0.6630 +- 0.0056, omega_m 0.1436 +- 0.0018, lnA 3.074 +- 0.019; R-hat(Om) 1.001, chains [0.327 0.327 0.327 0.327]; edge {'Om': 0.0, 'lns8': 0.0, 'h': 0.0}  (151s)
+infer k0.2 exit 0 20:59:32
+[inf] stackA216 FREE k_max 0.2: Om 0.3261 +- 0.0036, s8 0.8161 +- 0.0114, h 0.6540 +- 0.0059, omega_m 0.1395 +- 0.0023, lnA 3.107 +- 0.025; R-hat(Om) 1.001, chains [0.326 0.326 0.326 0.326]; edge {'Om': 0.0, 'lns8': 0.0, 'h': 0.0}  (149s)
+fogf start 20:59:32: 448 boxes
+moderr fogf k0.3 exit 0
+fogf k_max 0.3: 8 sub-stacks of 27 boxes, 24 bins. Eigenvalues of S in units of stack A's variance, largest 6: [98.46 53.33 23.18 16.7  12.1   5.34]; bootstrap sd [20.82 27.9  15.8   6.56 10.88  5.8 ]; kept 2 modes
+mean sub-stack residual in stack-A sigma, ln P0: [ 2.1 -0.4  0.6  0.2 -0.2  2.8 -2.8  3.3 -1.6 -2.3 -0.7  2.6] +- [1.3 0.9 0.8 0.6 1.  0.7 0.6 0.6 0.7 0.7 0.6 0.6]
+                                    P2: [ 1.  -1.7  1.9 -0.8 -0.6 -0.3 -2.1 -2.2  0.3 -0.5 -1.1 -0.8] +- [1.4 1.  0.5 1.5 1.2 0.3 1.  0.6 1.2 1.1 0.9 0.5]; k [0.019 0.044 0.069 0.094 0.119 0.145 0.17  0.195 0.22  0.245 0.27  0.295]
+sqrt(diag M) / stack-A sigma, ln P0: [2.84 0.43 1.36 0.54 0.6  2.6  2.63 3.45 1.51 2.37 0.69 2.91]; P2: [1.33 1.9  1.85 1.5  1.74 0.42 2.67 1.94 1.28 0.57 1.19 1.23]; extra chi^2 units at N 216: 115.2
+chain merr fogf k0.3 exit 0
+[inf] stackA216 FREE k_max 0.3: Om 0.3253 +- 0.0036, s8 0.8154 +- 0.0062, h 0.6623 +- 0.0056, omega_m 0.1427 +- 0.0019, lnA 3.064 +- 0.020; R-hat(Om) 1.002, chains [0.326 0.325 0.325 0.325]; edge {'Om': 0.0, 'lns8': 0.0, 'h': 0.0}  (144s)
+moderr fogf k0.2 exit 0
+fogf k_max 0.2: 8 sub-stacks of 27 boxes, 16 bins. Eigenvalues of S in units of stack A's variance, largest 6: [5.821e+01 2.757e+01 1.890e+01 6.300e+00 3.860e+00 5.000e-02]; bootstrap sd [14.24 11.43 13.41  4.17  3.97  0.06]; kept 2 modes
+mean sub-stack residual in stack-A sigma, ln P0: [ 1.9 -0.8 -0.  -0.6 -1.2  1.8 -3.8  2.6] +- [1.3 0.7 0.6 0.4 1.  0.5 0.5 0.5]
+                                    P2: [ 0.9 -1.7  1.9 -0.7 -0.4  0.2 -1.2 -0.8] +- [1.4 1.  0.4 1.5 1.2 0.4 1.  0.6]; k [0.019 0.044 0.069 0.094 0.119 0.145 0.17  0.195]
+sqrt(diag M) / stack-A sigma, ln P0: [3.32 0.76 0.57 0.94 2.29 1.34 3.66 2.83]; P2: [2.33 2.19 1.88 1.85 2.24 0.38 2.09 1.02]; extra chi^2 units at N 216: 85.8
+chain merr fogf k0.2 exit 0
+[inf] stackA216 FREE k_max 0.2: Om 0.3243 +- 0.0037, s8 0.8127 +- 0.0119, h 0.6577 +- 0.0065, omega_m 0.1403 +- 0.0024, lnA 3.087 +- 0.031; R-hat(Om) 1.001, chains [0.324 0.324 0.324 0.324]; edge {'Om': 0.0, 'lns8': 0.0, 'h': 0.0}  (144s)
+fogf done 21:04:27
+pipeline done Mon Nov  2 09:04:27 PM PST 2026

@@ -1,0 +1,320 @@
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[build] prior domain (1024, 1024, 512) cells = [2000. 2000. 1000.] Mpc/h; active 2x2x1 chunks of 512 (+32) at chunk offset (0,0,0); long-range source on 4 windows of 576^3
+[build] device-resident mode: full (GPU 75 GiB); serial paint levels True, prefix recompute True
+[memprobe] before pass 2: cuda:0 in use 12.87 GiB
+[memprobe] before pass 2: cuda:1 in use 1.37 GiB
+[memprobe] before pass 2: cuda:2 in use 1.37 GiB
+[memprobe] before pass 2: cuda:3 in use 1.37 GiB
+[memprobe]   cuda:0 (1024, 1024, 512) float32: 6.00 GiB
+[memprobe]   cuda:0 (191102976, 3) float32: 2.14 GiB
+[memprobe]   cuda:0 (396, 1, 792, 792) float32: 1.85 GiB
+[memprobe]   cuda:0 (4, 706, 706, 706) float32: 1.31 GiB
+[memprobe]   cuda:1 (4, 706, 706, 706) float32: 1.31 GiB
+[memprobe]   cuda:2 (4, 706, 706, 706) float32: 1.31 GiB
+[memprobe]   cuda:3 (4, 706, 706, 706) float32: 1.31 GiB
+[memprobe]   cuda:0 (396, 1, 396, 792) float32: 0.93 GiB
+[memprobe]   cuda:0 (576, 576, 576) float32: 0.71 GiB
+[memprobe]   cuda:0 (191102976,) float32: 0.71 GiB
+[memprobe]   cuda:0 (396, 1, 396, 396) float32: 0.46 GiB
+[memprobe]   cuda:0 (198, 1, 396, 396) float32: 0.23 GiB
+[memprobe]   cuda:0 (256, 256, 128) float32: 0.12 GiB
+[memprobe]   cuda:0 (198, 1, 198, 396) float32: 0.12 GiB
+[memprobe]   cuda:0 (4, 198, 198, 198) float32: 0.06 GiB
+[memprobe]   cuda:1 (4, 198, 198, 198) float32: 0.06 GiB
+[memprobe]   cuda:2 (4, 198, 198, 198) float32: 0.06 GiB
+[memprobe]   cuda:3 (4, 198, 198, 198) float32: 0.06 GiB
+[memprobe]   cuda:0 (198, 1, 198, 198) float32: 0.06 GiB
+[memprobe]   cuda:0 (2500,) float64: 0.00 GiB
+[memprobe]   cuda:0 (6000,) float32: 0.00 GiB
+[memprobe]   cuda:0 (288, 1) int32: 0.00 GiB
+[memprobe]   cuda:0 (4, 3, 706) int32: 0.00 GiB
+[memprobe]   cuda:0 (144, 1) int32: 0.00 GiB
+[memprobe]   cuda:0 (4, 3, 576) int32: 0.00 GiB
+[memprobe]   holder of (191102976, 3) 2.14 GiB: ['Shard', 'list[1143]']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['Shard', 'list[1143]']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['Shard', 'list[1143]']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1143]', 'Shard']
+[memprobe]   holder of (1, 706, 706, 706) 1.31 GiB: ['list[1143]', 'Shard']
+[memprobe]   holder of (4, 706, 706, 706) 5.24 GiB: ['list[1143]']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1143]']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1143]', "dict keys ['ct']"]
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1143]', "dict keys ['eps']", 'closure cell']
+[memprobe]   holder of (191102976, 3) 2.14 GiB: ['list[1143]', 'tuple[2]', "dict keys ['q']"]
+[memprobe] before adjoint pass 2, group 0: cuda:0 in use 30.80 GiB
+[memprobe] before adjoint pass 2, group 0: cuda:1 in use 16.37 GiB
+[memprobe] before adjoint pass 2, group 0: cuda:2 in use 16.37 GiB
+[memprobe] before adjoint pass 2, group 0: cuda:3 in use 16.37 GiB
+[memprobe]   cuda:0 (1024, 1024, 512) float32: 14.00 GiB
+[memprobe]   cuda:0 (4, 191102976, 3) float32: 8.54 GiB
+[memprobe]   cuda:1 (4, 191102976, 3) float32: 8.54 GiB
+[memprobe]   cuda:2 (4, 191102976, 3) float32: 8.54 GiB
+[memprobe]   cuda:3 (4, 191102976, 3) float32: 8.54 GiB
+[memprobe]   cuda:0 (4, 3, 576, 576, 576) float32: 6.41 GiB
+[memprobe]   cuda:1 (4, 3, 576, 576, 576) float32: 6.41 GiB
+[memprobe]   cuda:2 (4, 3, 576, 576, 576) float32: 6.41 GiB
+[memprobe]   cuda:3 (4, 3, 576, 576, 576) float32: 6.41 GiB
+[memprobe]   cuda:0 (191102976, 3) float32: 4.27 GiB
+[memprobe]   cuda:0 (396, 1, 792, 792) float32: 3.70 GiB
+[memprobe]   cuda:0 (396, 1, 396, 792) float32: 1.85 GiB
+[memprobe]   cuda:0 (4, 576, 576, 576) float32: 1.42 GiB
+[memprobe]   cuda:1 (4, 576, 576, 576) float32: 1.42 GiB
+[memprobe]   cuda:2 (4, 576, 576, 576) float32: 1.42 GiB
+[memprobe]   cuda:3 (4, 576, 576, 576) float32: 1.42 GiB
+[memprobe]   cuda:0 (191102976,) float32: 1.42 GiB
+[memprobe]   cuda:0 (576, 576, 576) float32: 1.42 GiB
+[memprobe]   cuda:0 (396, 1, 396, 396) float32: 0.93 GiB
+[memprobe]   cuda:0 (12, 256, 256, 128) float32: 0.75 GiB
+[memprobe]   cuda:0 (198, 1, 396, 396) float32: 0.46 GiB
+[memprobe]   cuda:0 (256, 256, 128) float32: 0.38 GiB
+[memprobe]   cuda:0 (198, 1, 198, 396) float32: 0.23 GiB
+[memprobe]   cuda:0 (198, 1, 198, 198) float32: 0.12 GiB
+[memprobe]   cuda:0 (2500,) float64: 0.00 GiB
+[memprobe]   holder of (1, 191102976, 3) 2.14 GiB: ['list[1225]', 'Shard']
+[memprobe]   holder of (1, 191102976, 3) 2.14 GiB: ['list[1225]', 'Shard']
+[memprobe]   holder of (1, 191102976, 3) 2.14 GiB: ['list[1225]', 'Shard']
+[memprobe]   holder of (1, 191102976, 3) 2.14 GiB: ['list[1225]', 'Shard']
+[memprobe]   holder of (1, 3, 576, 576, 576) 2.14 GiB: ['list[1225]', 'Shard']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1225]', 'Shard']
+[memprobe]   holder of (1, 3, 576, 576, 576) 2.14 GiB: ['list[1225]', 'Shard']
+[memprobe]   holder of (1, 3, 576, 576, 576) 2.14 GiB: ['list[1225]', 'Shard']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1225]', 'Shard']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1225]']
+[memprobe]   holder of (4, 3, 576, 576, 576) 8.54 GiB: ['list[1225]']
+[memprobe]   holder of (4, 3, 576, 576, 576) 8.54 GiB: ['list[1225]']
+[memprobe]   holder of (4, 576, 576, 576) 2.85 GiB: ['list[1225]']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1225]']
+[memprobe]   holder of (4, 3, 576, 576, 576) 8.54 GiB: ['list[1225]']
+[memprobe]   holder of (4, 191102976, 3) 8.54 GiB: ['list[1225]']
+[memprobe]   holder of (4, 191102976, 3) 8.54 GiB: ['list[1225]']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1225]', 'Shard']
+[memprobe]   holder of (4, 576, 576, 576) 2.85 GiB: ['list[1225]']
+[memprobe]   holder of (4, 191102976, 3) 8.54 GiB: ['list[1225]']
+[memprobe]   holder of (4, 191102976, 3) 8.54 GiB: ['list[1225]']
+[memprobe]   holder of (191102976, 3) 2.14 GiB: ['list[1225]', 'Shard', 'Shard']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1225]', 'Shard', 'Shard']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1225]', 'Shard', 'Shard']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1225]', "dict keys ['ct']"]
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1225]', "dict keys ['eps']", 'tuple[5]', 'closure cell']
+[memprobe]   holder of (191102976, 3) 2.14 GiB: ['list[1225]', 'tuple[2]', "dict keys ['q']"]
+rep 0: forward 57.6 s, gradient 94.1 s
+[memprobe] before pass 2: cuda:0 in use 12.98 GiB
+[memprobe] before pass 2: cuda:1 in use 1.37 GiB
+[memprobe] before pass 2: cuda:2 in use 1.37 GiB
+[memprobe] before pass 2: cuda:3 in use 1.37 GiB
+[memprobe]   cuda:0 (1024, 1024, 512) float32: 12.00 GiB
+[memprobe]   cuda:0 (191102976, 3) float32: 4.27 GiB
+[memprobe]   cuda:0 (396, 1, 792, 792) float32: 3.70 GiB
+[memprobe]   cuda:0 (396, 1, 396, 792) float32: 1.85 GiB
+[memprobe]   cuda:0 (191102976,) float32: 1.42 GiB
+[memprobe]   cuda:0 (576, 576, 576) float32: 1.42 GiB
+[memprobe]   cuda:0 (4, 706, 706, 706) float32: 1.31 GiB
+[memprobe]   cuda:1 (4, 706, 706, 706) float32: 1.31 GiB
+[memprobe]   cuda:2 (4, 706, 706, 706) float32: 1.31 GiB
+[memprobe]   cuda:3 (4, 706, 706, 706) float32: 1.31 GiB
+[memprobe]   cuda:0 (396, 1, 396, 396) float32: 0.93 GiB
+[memprobe]   cuda:0 (198, 1, 396, 396) float32: 0.46 GiB
+[memprobe]   cuda:0 (198, 1, 198, 396) float32: 0.23 GiB
+[memprobe]   cuda:0 (256, 256, 128) float32: 0.22 GiB
+[memprobe]   cuda:0 (198, 1, 198, 198) float32: 0.12 GiB
+[memprobe]   cuda:0 (4, 198, 198, 198) float32: 0.06 GiB
+[memprobe]   cuda:1 (4, 198, 198, 198) float32: 0.06 GiB
+[memprobe]   cuda:2 (4, 198, 198, 198) float32: 0.06 GiB
+[memprobe]   cuda:3 (4, 198, 198, 198) float32: 0.06 GiB
+[memprobe]   cuda:0 (2500,) float64: 0.00 GiB
+[memprobe]   cuda:0 (6000,) float32: 0.00 GiB
+[memprobe]   cuda:0 (288, 1) int32: 0.00 GiB
+[memprobe]   cuda:0 (4, 3, 706) int32: 0.00 GiB
+[memprobe]   cuda:0 (144, 1) int32: 0.00 GiB
+[memprobe]   cuda:0 (4, 3, 576) int32: 0.00 GiB
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['Shard', 'list[1174]']
+[memprobe]   holder of (1, 706, 706, 706) 1.31 GiB: ['Shard', 'list[1174]']
+[memprobe]   holder of (4, 706, 706, 706) 5.24 GiB: ['list[1174]']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1174]']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1174]', 'Shard']
+[memprobe]   holder of (191102976, 3) 2.14 GiB: ['list[1174]', 'Shard', 'Shard']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1174]', 'Shard', 'Shard']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1174]', 'Shard', 'Shard']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1174]', "dict keys ['ct']"]
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['closure cell', 'list[1174]', "dict keys ['eps']"]
+[memprobe]   holder of (191102976, 3) 2.14 GiB: ['list[1174]', 'tuple[2]', "dict keys ['q']"]
+[memprobe] before adjoint pass 2, group 0: cuda:0 in use 30.89 GiB
+[memprobe] before adjoint pass 2, group 0: cuda:1 in use 16.37 GiB
+[memprobe] before adjoint pass 2, group 0: cuda:2 in use 16.37 GiB
+[memprobe] before adjoint pass 2, group 0: cuda:3 in use 16.37 GiB
+[memprobe]   cuda:0 (1024, 1024, 512) float32: 14.00 GiB
+[memprobe]   cuda:0 (4, 191102976, 3) float32: 8.54 GiB
+[memprobe]   cuda:1 (4, 191102976, 3) float32: 8.54 GiB
+[memprobe]   cuda:2 (4, 191102976, 3) float32: 8.54 GiB
+[memprobe]   cuda:3 (4, 191102976, 3) float32: 8.54 GiB
+[memprobe]   cuda:0 (4, 3, 576, 576, 576) float32: 6.41 GiB
+[memprobe]   cuda:1 (4, 3, 576, 576, 576) float32: 6.41 GiB
+[memprobe]   cuda:2 (4, 3, 576, 576, 576) float32: 6.41 GiB
+[memprobe]   cuda:3 (4, 3, 576, 576, 576) float32: 6.41 GiB
+[memprobe]   cuda:0 (191102976, 3) float32: 4.27 GiB
+[memprobe]   cuda:0 (396, 1, 792, 792) float32: 3.70 GiB
+[memprobe]   cuda:0 (396, 1, 396, 792) float32: 1.85 GiB
+[memprobe]   cuda:0 (4, 576, 576, 576) float32: 1.42 GiB
+[memprobe]   cuda:1 (4, 576, 576, 576) float32: 1.42 GiB
+[memprobe]   cuda:2 (4, 576, 576, 576) float32: 1.42 GiB
+[memprobe]   cuda:3 (4, 576, 576, 576) float32: 1.42 GiB
+[memprobe]   cuda:0 (191102976,) float32: 1.42 GiB
+[memprobe]   cuda:0 (576, 576, 576) float32: 1.42 GiB
+[memprobe]   cuda:0 (396, 1, 396, 396) float32: 0.93 GiB
+[memprobe]   cuda:0 (12, 256, 256, 128) float32: 0.75 GiB
+[memprobe]   cuda:0 (256, 256, 128) float32: 0.47 GiB
+[memprobe]   cuda:0 (198, 1, 396, 396) float32: 0.46 GiB
+[memprobe]   cuda:0 (198, 1, 198, 396) float32: 0.23 GiB
+[memprobe]   cuda:0 (198, 1, 198, 198) float32: 0.12 GiB
+[memprobe]   cuda:0 (2500,) float64: 0.00 GiB
+[memprobe]   holder of (1, 191102976, 3) 2.14 GiB: ['Shard', 'list[1244]']
+[memprobe]   holder of (1, 191102976, 3) 2.14 GiB: ['Shard', 'list[1244]']
+[memprobe]   holder of (1, 191102976, 3) 2.14 GiB: ['Shard', 'list[1244]']
+[memprobe]   holder of (1, 191102976, 3) 2.14 GiB: ['Shard', 'list[1244]']
+[memprobe]   holder of (1, 3, 576, 576, 576) 2.14 GiB: ['Shard', 'list[1244]']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['Shard', 'list[1244]']
+[memprobe]   holder of (1, 3, 576, 576, 576) 2.14 GiB: ['Shard', 'list[1244]']
+[memprobe]   holder of (1, 3, 576, 576, 576) 2.14 GiB: ['Shard', 'list[1244]']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['Shard', 'list[1244]']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1244]']
+[memprobe]   holder of (4, 3, 576, 576, 576) 8.54 GiB: ['list[1244]']
+[memprobe]   holder of (4, 3, 576, 576, 576) 8.54 GiB: ['list[1244]']
+[memprobe]   holder of (4, 576, 576, 576) 2.85 GiB: ['list[1244]']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1244]']
+[memprobe]   holder of (4, 3, 576, 576, 576) 8.54 GiB: ['list[1244]']
+[memprobe]   holder of (4, 191102976, 3) 8.54 GiB: ['list[1244]']
+[memprobe]   holder of (4, 191102976, 3) 8.54 GiB: ['list[1244]']
+[memprobe]   holder of (4, 576, 576, 576) 2.85 GiB: ['list[1244]']
+[memprobe]   holder of (4, 191102976, 3) 8.54 GiB: ['list[1244]']
+[memprobe]   holder of (4, 191102976, 3) 8.54 GiB: ['list[1244]']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1244]', 'Shard']
+[memprobe]   holder of (191102976, 3) 2.14 GiB: ['list[1244]', 'Shard', 'Shard']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1244]', 'Shard', 'Shard']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1244]', 'Shard', 'Shard']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1244]', "dict keys ['ct']"]
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['tuple[5]', 'closure cell', 'list[1244]', "dict keys ['eps']"]
+[memprobe]   holder of (191102976, 3) 2.14 GiB: ['list[1244]', 'tuple[2]', "dict keys ['q']"]
+rep 1: forward 18.1 s, gradient 30.1 s
+[memprobe] before pass 2: cuda:0 in use 13.08 GiB
+[memprobe] before pass 2: cuda:1 in use 1.37 GiB
+[memprobe] before pass 2: cuda:2 in use 1.37 GiB
+[memprobe] before pass 2: cuda:3 in use 1.37 GiB
+[memprobe]   cuda:0 (1024, 1024, 512) float32: 12.00 GiB
+[memprobe]   cuda:0 (191102976, 3) float32: 4.27 GiB
+[memprobe]   cuda:0 (396, 1, 792, 792) float32: 3.70 GiB
+[memprobe]   cuda:0 (396, 1, 396, 792) float32: 1.85 GiB
+[memprobe]   cuda:0 (191102976,) float32: 1.42 GiB
+[memprobe]   cuda:0 (576, 576, 576) float32: 1.42 GiB
+[memprobe]   cuda:0 (4, 706, 706, 706) float32: 1.31 GiB
+[memprobe]   cuda:1 (4, 706, 706, 706) float32: 1.31 GiB
+[memprobe]   cuda:2 (4, 706, 706, 706) float32: 1.31 GiB
+[memprobe]   cuda:3 (4, 706, 706, 706) float32: 1.31 GiB
+[memprobe]   cuda:0 (396, 1, 396, 396) float32: 0.93 GiB
+[memprobe]   cuda:0 (198, 1, 396, 396) float32: 0.46 GiB
+[memprobe]   cuda:0 (256, 256, 128) float32: 0.31 GiB
+[memprobe]   cuda:0 (198, 1, 198, 396) float32: 0.23 GiB
+[memprobe]   cuda:0 (198, 1, 198, 198) float32: 0.12 GiB
+[memprobe]   cuda:0 (4, 198, 198, 198) float32: 0.06 GiB
+[memprobe]   cuda:1 (4, 198, 198, 198) float32: 0.06 GiB
+[memprobe]   cuda:2 (4, 198, 198, 198) float32: 0.06 GiB
+[memprobe]   cuda:3 (4, 198, 198, 198) float32: 0.06 GiB
+[memprobe]   cuda:0 (2500,) float64: 0.00 GiB
+[memprobe]   cuda:0 (6000,) float32: 0.00 GiB
+[memprobe]   cuda:0 (288, 1) int32: 0.00 GiB
+[memprobe]   cuda:0 (4, 3, 706) int32: 0.00 GiB
+[memprobe]   cuda:0 (144, 1) int32: 0.00 GiB
+[memprobe]   cuda:0 (4, 3, 576) int32: 0.00 GiB
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['Shard', 'list[1193]']
+[memprobe]   holder of (1, 706, 706, 706) 1.31 GiB: ['Shard', 'list[1193]']
+[memprobe]   holder of (4, 706, 706, 706) 5.24 GiB: ['list[1193]']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1193]']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1193]', 'Shard']
+[memprobe]   holder of (191102976, 3) 2.14 GiB: ['list[1193]', 'Shard', 'Shard']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1193]', 'Shard', 'Shard']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1193]', 'Shard', 'Shard']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1193]', "dict keys ['ct']"]
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['closure cell', 'list[1193]', "dict keys ['eps']"]
+[memprobe]   holder of (191102976, 3) 2.14 GiB: ['list[1193]', 'tuple[2]', "dict keys ['q']"]
+[memprobe] before adjoint pass 2, group 0: cuda:0 in use 31.01 GiB
+[memprobe] before adjoint pass 2, group 0: cuda:1 in use 16.37 GiB
+[memprobe] before adjoint pass 2, group 0: cuda:2 in use 16.37 GiB
+[memprobe] before adjoint pass 2, group 0: cuda:3 in use 16.37 GiB
+[memprobe]   cuda:0 (1024, 1024, 512) float32: 14.00 GiB
+[memprobe]   cuda:0 (4, 191102976, 3) float32: 8.54 GiB
+[memprobe]   cuda:1 (4, 191102976, 3) float32: 8.54 GiB
+[memprobe]   cuda:2 (4, 191102976, 3) float32: 8.54 GiB
+[memprobe]   cuda:3 (4, 191102976, 3) float32: 8.54 GiB
+[memprobe]   cuda:0 (4, 3, 576, 576, 576) float32: 6.41 GiB
+[memprobe]   cuda:1 (4, 3, 576, 576, 576) float32: 6.41 GiB
+[memprobe]   cuda:2 (4, 3, 576, 576, 576) float32: 6.41 GiB
+[memprobe]   cuda:3 (4, 3, 576, 576, 576) float32: 6.41 GiB
+[memprobe]   cuda:0 (191102976, 3) float32: 4.27 GiB
+[memprobe]   cuda:0 (396, 1, 792, 792) float32: 3.70 GiB
+[memprobe]   cuda:0 (396, 1, 396, 792) float32: 1.85 GiB
+[memprobe]   cuda:0 (4, 576, 576, 576) float32: 1.42 GiB
+[memprobe]   cuda:1 (4, 576, 576, 576) float32: 1.42 GiB
+[memprobe]   cuda:2 (4, 576, 576, 576) float32: 1.42 GiB
+[memprobe]   cuda:3 (4, 576, 576, 576) float32: 1.42 GiB
+[memprobe]   cuda:0 (191102976,) float32: 1.42 GiB
+[memprobe]   cuda:0 (576, 576, 576) float32: 1.42 GiB
+[memprobe]   cuda:0 (396, 1, 396, 396) float32: 0.93 GiB
+[memprobe]   cuda:0 (12, 256, 256, 128) float32: 0.75 GiB
+[memprobe]   cuda:0 (256, 256, 128) float32: 0.56 GiB
+[memprobe]   cuda:0 (198, 1, 396, 396) float32: 0.46 GiB
+[memprobe]   cuda:0 (198, 1, 198, 396) float32: 0.23 GiB
+[memprobe]   cuda:0 (198, 1, 198, 198) float32: 0.12 GiB
+[memprobe]   cuda:0 (2500,) float64: 0.00 GiB
+[memprobe]   holder of (1, 191102976, 3) 2.14 GiB: ['Shard', 'list[1263]']
+[memprobe]   holder of (1, 191102976, 3) 2.14 GiB: ['Shard', 'list[1263]']
+[memprobe]   holder of (1, 191102976, 3) 2.14 GiB: ['Shard', 'list[1263]']
+[memprobe]   holder of (1, 191102976, 3) 2.14 GiB: ['Shard', 'list[1263]']
+[memprobe]   holder of (1, 3, 576, 576, 576) 2.14 GiB: ['Shard', 'list[1263]']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['Shard', 'list[1263]']
+[memprobe]   holder of (1, 3, 576, 576, 576) 2.14 GiB: ['Shard', 'list[1263]']
+[memprobe]   holder of (1, 3, 576, 576, 576) 2.14 GiB: ['Shard', 'list[1263]']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['Shard', 'list[1263]']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1263]']
+[memprobe]   holder of (4, 3, 576, 576, 576) 8.54 GiB: ['list[1263]']
+[memprobe]   holder of (4, 3, 576, 576, 576) 8.54 GiB: ['list[1263]']
+[memprobe]   holder of (4, 576, 576, 576) 2.85 GiB: ['list[1263]']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1263]']
+[memprobe]   holder of (4, 3, 576, 576, 576) 8.54 GiB: ['list[1263]']
+[memprobe]   holder of (4, 191102976, 3) 8.54 GiB: ['list[1263]']
+[memprobe]   holder of (4, 191102976, 3) 8.54 GiB: ['list[1263]']
+[memprobe]   holder of (4, 576, 576, 576) 2.85 GiB: ['list[1263]']
+[memprobe]   holder of (4, 191102976, 3) 8.54 GiB: ['list[1263]']
+[memprobe]   holder of (4, 191102976, 3) 8.54 GiB: ['list[1263]']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1263]', 'Shard']
+[memprobe]   holder of (191102976, 3) 2.14 GiB: ['list[1263]', 'Shard', 'Shard']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1263]', 'Shard', 'Shard']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1263]', 'Shard', 'Shard']
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['list[1263]', "dict keys ['ct']"]
+[memprobe]   holder of (1024, 1024, 512) 2.00 GiB: ['tuple[5]', 'closure cell', 'list[1263]', "dict keys ['eps']"]
+[memprobe]   holder of (191102976, 3) 2.14 GiB: ['list[1263]', 'tuple[2]', "dict keys ['q']"]
+[checksum] g (536870910.84765047, 2761931554.628847) m (536870911.087182, 3185643868.4033394) ge (-0.0007335972914006561, 50850.3367823269)
+rep 2: forward 17.6 s, gradient 29.5 s
+[sections] b.lc_bwd 10.77 ica.pass2_b 7.61 f.lc 5.99 ica.coarse1_b 2.61 ic.p2kern 2.59 f.lp 2.48 f.fold 2.36 ica.coarse2_b 1.66 b.lp 1.54 b.ic_adjoint 1.43 f.plc_xfer 1.41 ica.plc 1.38 ic.coarse2 1.00 ica.pass1_b 0.91 ic.coarse1 0.90 b.unfold 0.86 b.ext 0.38 f.own_dL 0.24 b.toH 0.19 b.solve 0.09 f.solve 0.09 ica.finish_b 0.06
+IC absolute check: sigma_8 0.8336 vs band-limited expected 0.8340 (ratio 0.9996); P_field/P_target [0.0-0.1] 0.998 [0.1-0.3] 0.999 [0.3-0.6] 1.000 [0.6-1.2] 0.999
+{"ic_sigma8": 0.8336431945455424, "ic_sigma8_expected": 0.8339671256496107, "ic_band_power_ratio": {"0.0-0.1": 0.9980728558118556, "0.1-0.3": 0.9991380912190811, "0.3-0.6": 1.0004443857906524, "0.6-1.2": 0.9985869769524506}, "C": 512, "B": 32, "tracer": "heft", "pm_order": 3, "devcache": null, "t_build": 35.5094633102417, "t_forward_warm": 17.604701042175293, "t_gradient_warm": 29.524985551834106, "t_first": [57.585190534591675, 94.11174583435059], "gpu_peak_gib": [69.0896463394165, 56.64039993286133, 56.64039993286133, 56.64039993286133], "gpu": "NVIDIA A100-SXM4-80GB"}
+	Command being timed: "python bench_lc_chunk512_full.py"
+	User time (seconds): 635.17
+	System time (seconds): 156.06
+	Percent of CPU this job got: 238%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 5:32.12
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 59473400
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 31419
+	Minor (reclaiming a frame) page faults: 5253486
+	Voluntary context switches: 1808723
+	Involuntary context switches: 43164
+	Swaps: 0
+	File system inputs: 1682134
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

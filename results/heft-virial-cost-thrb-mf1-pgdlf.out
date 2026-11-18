@@ -1,0 +1,11 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+E1105 10:58:25.864157  162928 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module input_add_reduce_fusion for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1105 10:58:38.501211  162906 slow_operation_alarm.cc:140] The operation took 2m12.637164386s
+
+********************************
+[Compiling module input_add_reduce_fusion for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+{"arm": "thrb", "variant": "thrb_d30_a0.9", "mf": 1, "reversible": "1", "pgdl": "f", "pgdl_a": "0.6", "compile_fwd_s": 52.623568296432495, "fwd_s": 1.0858259201049805, "compile_grad_s": 398.4327175617218, "grad_s": 3.872868537902832, "peak_GiB_after_fwd": 6.393212795257568, "peak_GiB": 31.062674522399902, "U": 54105.05564862906, "grad_rms": 0.8823637006238481, "fd_rel_h0.001": 0.0008465745809014269, "fd_rel_h0.0003": 0.006142582051700041}

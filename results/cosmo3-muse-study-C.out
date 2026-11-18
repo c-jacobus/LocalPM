@@ -1,0 +1,32 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3001.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 7.071, mean 1.0005
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8123 vs band-limited expected 0.8078 (ratio 1.0055); evolved z=0 CIC matter: sigma 2.728 skew +23.03 max 552 frac(delta>10) 0.0075; galaxy mean 1.0005
+[musec] worker 0: 31 sims + data per round, cold MAPs of 260 its; parameters ['omega_m', 'lnA', 'h', 'c1', 'c2', 'c3', 'c4']; start [ 0.143   3.0366  0.6736  1.2481  0.4784 -0.1019 -2.004 ]; truth (data) [ 0.143   3.0366  0.6736  0.9377  0.4055 -0.2848 -2.3258]; prior sd on c [0.2 0.1 0.1 0.5]; data mean 0.9965 sigma 18.147 skew +0.48 max 357.2  (125s)
+[study] C_anneal it 10: U 51088.7 g [ 2.94105e+04  4.71120e+03  7.56400e+03  1.75400e+03  3.93160e+03
+  1.91100e+02 -1.53000e+01] (109s)
+[lbfgs C_anneal k0.1] it 13 f 1520.5 theta 0.0000 step 1  (117s)
+[study] C_anneal it 20: U 48767.8 g [ 2.90984e+04  5.91090e+03  1.04872e+04  2.20530e+03  3.10220e+03
+  1.08900e+02 -1.27000e+01] (137s)
+[lbfgs C_anneal k0.1] it 26 f 1016.0 theta 0.0000 step 1  (150s)
+[study] C_anneal it 30: U 47499.8 g [ 2.03572e+04  3.89960e+03  5.86980e+03  8.01800e+02  1.41300e+03
+ -1.65000e+01 -4.40000e+00] (159s)
+[lbfgs C_anneal k0.1] it 39 f 990.3 theta 0.0000 step 1  (178s)
+[study] C_anneal it 40: U 47312.5 g [ 1.95492e+04  3.75830e+03  5.62170e+03  6.35400e+02  1.26600e+03
+ -2.33000e+01 -3.50000e+00] (183s)
+[lbfgs C_anneal k0.1] it 40 f 990.2 theta 0.0000 step 1  (183s)
+[study] C_anneal it 50: U 8303.6 g [-51564.1  -5218.1  -5417.6  -5870.1    329.8    107.2    128.9] (210s)
+[study] C_anneal it 60: U 7479.4 g [-49413.3  -4967.9  -4933.5  -5789.5    696.1    260.7    127.1] (235s)
+[study] C_anneal it 70: U 7412.2 g [-49365.6  -4995.8  -4988.   -5777.5    726.1    277.8    126.5] (260s)
+[study] C_anneal it 80: U 7398.0 g [-49153.6  -4976.4  -4986.6  -5787.8    706.3    275.2    126. ] (284s)
+[study] C_anneal it 90: U 7394.1 g [-49240.8  -4988.3  -4998.3  -5786.5    712.9    276.1    126. ] (308s)
+[study] C_anneal it 100: U 7393.0 g [-49224.   -4992.3  -5009.7  -5787.     709.7    275.8    125.9] (332s)
+[study] C_anneal it 110: U 7392.5 g [-49260.1  -4996.   -5015.5  -5793.3    707.     274.8    126. ] (356s)
+[study] C_anneal it 120: U 7392.4 g [-49242.1  -4996.1  -5017.6  -5792.9    707.2    274.7    126. ] (379s)
+[lbfgs C_anneal k0.2] it 86 f 7392.3 theta 0.0000 step 1  (209s)
+[study] C_anneal it 130: U 7392.3 g [-49232.6  -4995.7  -5017.8  -5792.6    707.2    274.9    126. ] (403s)
+[study] C_anneal it 140: U 7392.3 g [-49224.3  -4994.8  -5016.6  -5791.8    707.6    274.9    125.9] (429s)
+[study] C_anneal it 150: U 7392.3 g [-49226.1  -4995.1  -5017.5  -5792.2    707.3    274.9    126. ] (452s)
+[study] C_anneal it 160: U 7392.3 g [-49227.4  -4995.1  -5017.3  -5792.1    707.4    274.9    126. ] (477s)
+[study] C_anneal it 170: U 7392.3 g [-49225.5  -4995.1  -5017.7  -5792.2    707.4    274.9    126. ] (504s)
+[study] C_anneal it 180: U 7392.3 g [-49227.1  -4995.1  -5017.4  -5792.3    707.4    274.9    126. ] (527s)
+[study] C_anneal it 190: U 7392.3 g [-49227.5  -4995.3  -5017.5  -5792.3    707.4    274.9    126. ] (555s)

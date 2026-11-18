@@ -1,0 +1,97 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8059 vs band-limited expected 0.8072 (ratio 0.9984); evolved z=0 CIC matter: sigma 1.373 skew +10.58 max 179 frac(delta>10) 0.0025; galaxy mean 0.5564
+[sbi] gen worker 3/16: N 1000, RES 384, box 1500.0, NP 12, k_cut 0.3; P0 [ 0.143   3.0366  0.6736  1.2481  0.4784 -0.1019 -2.004 ]; prior box [0.115 2.6   0.56  1.   ] .. [0.175 3.5   0.8   1.45 ]; checkpoints [10, 20, 40]; src cosmo3_sbi_g384_k03 -> cosmo3_sbi_g384_k03  (173s)
+[sbi] ABSOLUTE CHECK sim 3 at p [0.1396 2.9118 0.6712 1.2064] (sigma_8 0.7443): galaxy field mean 0.9997 sigma 6.846 skew +0.90 max 197.3; noise sigma per cell 6.022
+[sbi] sim 3 generated in 70.4s
+[sbi] sim 19 generated in 6.4s
+[sbi] sim 35 generated in 6.3s
+[sbi] sim 51 generated in 6.3s
+[sbi] sim 67 generated in 6.4s
+[sbi] sim 83 generated in 6.3s
+[sbi] sim 99 generated in 6.3s
+[sbi] sim 115 generated in 6.3s
+[sbi] sim 131 generated in 6.3s
+[sbi] sim 147 generated in 6.4s
+[sbi] sim 163 generated in 6.3s
+[sbi] sim 179 generated in 6.3s
+[sbi] sim 195 generated in 6.3s
+[sbi] sim 211 generated in 6.4s
+[sbi] sim 227 generated in 6.3s
+[sbi] sim 243 generated in 6.3s
+[sbi] sim 259 generated in 6.4s
+[sbi] sim 275 generated in 6.3s
+[sbi] sim 291 generated in 6.3s
+[sbi] sim 307 generated in 6.3s
+[sbi] sim 323 generated in 6.3s
+[sbi] sim 339 generated in 6.3s
+[sbi] sim 355 generated in 6.3s
+[sbi] sim 371 generated in 6.3s
+[sbi] sim 387 generated in 6.4s
+[sbi] sim 403 generated in 6.5s
+[sbi] sim 419 generated in 6.3s
+[sbi] sim 435 generated in 6.3s
+[sbi] sim 451 generated in 6.4s
+[sbi] sim 467 generated in 6.3s
+[sbi] sim 483 generated in 6.3s
+[sbi] sim 499 generated in 6.3s
+[sbi] sim 515 generated in 6.3s
+[sbi] sim 531 generated in 6.3s
+[sbi] sim 547 generated in 6.3s
+[sbi] sim 563 generated in 6.4s
+[sbi] sim 579 generated in 6.3s
+[sbi] sim 595 generated in 6.3s
+[sbi] sim 611 generated in 6.3s
+[sbi] sim 627 generated in 6.3s
+[sbi] sim 643 generated in 6.3s
+[sbi] sim 659 generated in 6.3s
+[sbi] sim 675 generated in 6.3s
+[sbi] sim 691 generated in 6.3s
+[sbi] sim 707 generated in 6.3s
+[sbi] sim 723 generated in 6.4s
+[sbi] sim 739 generated in 6.3s
+[sbi] sim 755 generated in 6.3s
+[sbi] sim 771 generated in 6.3s
+[sbi] sim 787 generated in 6.3s
+[sbi] sim 803 generated in 6.3s
+[sbi] sim 819 generated in 6.4s
+[sbi] sim 835 generated in 6.3s
+[sbi] sim 851 generated in 6.3s
+[sbi] sim 867 generated in 6.3s
+[sbi] sim 883 generated in 6.3s
+[sbi] sim 899 generated in 6.4s
+[sbi] sim 915 generated in 6.3s
+[sbi] sim 931 generated in 6.3s
+[sbi] sim 947 generated in 6.3s
+[sbi] sim 963 generated in 6.3s
+[sbi] sim 979 generated in 6.3s
+[sbi] sim 995 generated in 6.6s
+[sbi] worker 3 done  (637s)
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 5.7e-06, 2LPT factors 1.5e-09, RSD 2.7e-10
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8059 vs band-limited expected 0.8072 (ratio 0.9984); evolved z=0 CIC matter: sigma 1.392 skew +10.57 max 171 frac(delta>10) 0.0026; galaxy mean 0.5564
+[sbi] comp worker 3/16: N 1000, RES 384, box 1500.0, NP 2, k_cut 0.3; P0 [ 0.143   3.0366  0.6736  1.2481  0.4784 -0.1019 -2.004 ]; prior box [0.115 2.6   0.56  1.   ] .. [0.175 3.5   0.8   1.45 ]; checkpoints [10, 20, 40]; src cosmo3_sbi_g384_k03 -> cosmo3_sbi_x384_np2  (182s)
+[sbi] sim 3 compressed in 363.1s: it 10: U 978193.3 t [-4816680.   -459661.   -397326.1  -410156.2]; it 20: U 780415.9 t [-3815242.1  -356486.2  -290654.3  -359373.8]; it 40: U 680133.0 t [-3654177.8  -332093.4  -245325.6  -336704.5]
+[sbi] sim 19 compressed in 218.6s: it 10: U 1178983.4 t [-5432265.9  -515445.   -445659.7  -460344.2]; it 20: U 873606.2 t [-4447463.4  -418660.4  -348017.7  -397839.3]; it 40: U 736893.1 t [-3940801.8  -358984.   -269237.9  -362541.2]
+[sbi] sim 35 compressed in 211.4s: it 10: U 2096050.0 t [-9200978.8  -890000.9  -870356.8  -672507.2]; it 20: U 1492878.5 t [-6677746.9  -665348.8  -659854.5  -577693.6]; it 40: U 1012298.2 t [-4866170.   -480413.9  -462311.3  -487254.7]
+[sbi] sim 51 compressed in 210.6s: it 10: U 1431400.6 t [-6252710.   -599476.3  -541327.   -525289.1]; it 20: U 1016987.6 t [-4739213.3  -459517.5  -417120.8  -455571. ]; it 40: U 826471.7 t [-4059972.6  -373233.4  -291592.8  -402309.4]
+[sbi] sim 67 compressed in 206.6s: it 10: U 1507234.3 t [-6228792.7  -591079.2  -526093.6  -523746.3]; it 20: U 1041353.3 t [-4832561.   -468641.8  -431729.4  -455407.3]; it 40: U 819136.4 t [-4085288.   -382095.3  -317055.8  -396296.9]
+[sbi] sim 83 compressed in 378.7s: it 10: U 2116042.0 t [-6747295.2  -632845.9  -577948.8  -535771.5]; it 20: U 2046658.3 t [-7692515.   -741386.6  -722875.2  -571099.9]; it 40: U 1487759.2 t [-9162296.6  -845022.   -708623.1  -665130.2]
+[sbi] sim 99 compressed in 211.8s: it 10: U 1533307.5 t [-5824419.7  -564645.5  -526886.4  -521264.2]; it 20: U 1092623.5 t [-5345034.2  -522642.9  -487033.2  -495769.3]; it 40: U 880829.0 t [-4415055.2  -415658.8  -349342.6  -434242.4]
+[sbi] sim 115 compressed in 222.1s: it 10: U 1098367.9 t [-4875253.7  -465717.6  -408282.8  -425006.5]; it 20: U 808261.1 t [-3843655.   -357206.6  -277681.1  -371317.3]; it 40: U 712116.1 t [-3716986.4  -337287.4  -245395.2  -351985.4]
+[sbi] sim 131 compressed in 231.8s: it 10: U 937656.0 t [-4372634.4  -420173.   -367627.6  -374998.3]; it 20: U 723481.3 t [-3552336.4  -332559.7  -268720.   -325476. ]; it 40: U 628456.4 t [-3311939.8  -300475.   -220128.2  -303732. ]
+[sbi] sim 147 compressed in 212.1s: it 10: U 795287.5 t [-3953073.6  -362910.   -276506.2  -335638.4]; it 20: U 650012.6 t [-3309279.5  -300536.2  -215793.7  -297268.5]; it 40: U 586588.7 t [-3155555.8  -275795.4  -176166.4  -279560.4]
+[sbi] sim 163 compressed in 218.5s: it 10: U 1096189.1 t [-4788232.7  -447537.   -376957.6  -407898.8]; it 20: U 817888.1 t [-3974591.   -373850.3  -309405.9  -364749.7]; it 40: U 697767.1 t [-3721007.4  -339293.   -255526.3  -342591.9]
+[sbi] sim 179 compressed in 211.7s: it 10: U 863138.8 t [-4177073.8  -389039.4  -314804.   -366976.7]; it 20: U 689318.5 t [-3530924.   -318561.9  -229553.7  -323276.6]; it 40: U 632790.4 t [-3529716.3  -313357.5  -211595.1  -312268.3]
+[sbi] sim 195 compressed in 229.5s: it 10: U 1323186.9 t [-5751499.5  -548098.1  -486335.7  -494740.9]; it 20: U 966987.0 t [-4673979.1  -447275.4  -387928.2  -438757.3]; it 40: U 803142.0 t [-4197579.2  -386190.5  -301267.9  -398310. ]
+[sbi] sim 211 compressed in 323.8s: it 10: U 2043536.4 t [-11559964.2  -1110333.3  -1928144.8   -426204.4]; it 20: U 1891712.3 t [1434580.5  141351.3  418737.7 -455950.7]; it 40: U 1862466.5 t [-9191479.2  -859542.2  -892348.   -438683.8]
+[sbi] sim 227 compressed in 218.1s: it 10: U 1131491.3 t [-5511512.1  -533341.9  -480590.2  -443608.1]; it 20: U 837708.0 t [-3918576.3  -371994.   -315162.6  -365614.2]; it 40: U 692916.0 t [-3645465.5  -334854.   -258769.9  -336685.3]
+[sbi] sim 243 compressed in 224.8s: it 10: U 1168044.6 t [-5368761.4  -516367.6  -461972.5  -447526.5]; it 20: U 837041.1 t [-3634605.8  -340835.3  -286924.3  -354685. ]; it 40: U 705555.0 t [-3604453.2  -331712.8  -257036.1  -342003.9]
+[sbi] sim 259 compressed in 211.7s: it 10: U 2671195.2 t [-11198661.3  -1073762.2   -972722.9   -851247.3]; it 20: U 1859348.4 t [-8286519.7  -827578.8  -864342.   -712682.6]; it 40: U 1338266.8 t [-6522302.   -650999.1  -668538.9  -650566.6]
+[sbi] sim 275 compressed in 223.8s: it 10: U 1059682.1 t [-5041367.7  -479704.5  -417346.6  -422701.6]; it 20: U 801266.2 t [-4098627.2  -387822.8  -322909.9  -368099.6]; it 40: U 683701.1 t [-3568446.4  -321369.1  -233857.9  -331774.1]
+[sbi] sim 291 compressed in 216.4s: it 10: U 906807.6 t [-4634034.3  -432187.3  -352780.5  -396929. ]; it 20: U 732652.1 t [-3834089.9  -348601.   -260646.2  -350590.6]; it 40: U 671298.4 t [-3685710.3  -324665.2  -218061.2  -326883.9]
+[sbi] sim 307 compressed in 226.0s: it 10: U 962443.3 t [-4571729.3  -438589.7  -380997.7  -394558.2]; it 20: U 759803.2 t [-3762242.7  -350893.1  -276634.8  -345365.8]; it 40: U 663154.3 t [-3538123.3  -320157.8  -231576.3  -323802.7]
+[sbi] sim 323 compressed in 207.6s: it 10: U 1242241.9 t [-5690949.8  -548989.3  -499640.3  -474582.4]; it 20: U 898701.7 t [-4288221.   -412796.1  -366242.8  -409728.1]; it 40: U 755800.0 t [-3807031.8  -352495.4  -278948.8  -374161.3]
+[sbi] sim 339 compressed in 222.6s: it 10: U 1498007.2 t [-6895460.7  -662103.1  -605700.4  -569904.5]; it 20: U 1050823.1 t [-4413213.1  -420515.1  -374310.1  -451325. ]; it 40: U 866845.6 t [-4323917.3  -402095.3  -324326.3  -432390.9]
+[sbi] sim 355 compressed in 236.9s: it 10: U 1718973.1 t [-4756869.6  -466212.4  -433623.2  -501403. ]; it 20: U 1164453.6 t [-5157883.3  -511966.1  -501322.4  -471381.9]; it 40: U 879391.1 t [-4252389.5  -410433.6  -368684.3  -419221.5]
+[sbi] sim 371 compressed in 224.7s: it 10: U 1689224.1 t [-7461514.5  -708549.4  -646410.2  -577103. ]; it 20: U 1151547.4 t [-4949305.8  -491128.3  -472299.7  -477309.1]; it 40: U 886365.7 t [-4379796.1  -419000.6  -364650.   -430758.2]
+[sbi] sim 387 compressed in 320.7s: it 10: U 2040670.3 t [-7796380.3  -744799.5  -659366.1  -533680.4]; it 20: U 1730554.5 t [-8923785.6  -845129.1  -932107.   -542275.3]; it 40: U 1120105.7 t [-4652487.4  -453354.9  -426772.9  -443492.8]
+[sbi] worker 3 done  (6166s)

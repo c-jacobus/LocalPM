@@ -1,0 +1,26 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[run] DM_TFIELD /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/tfield_c000_mf2_n18.npz: 7 shells; T 1.0001 1.0010 1.0021 1.0027 1.0032 1.0039 1.0048
+[run]   sd of T per shell: box-to-box 0.00089 0.00030 0.00038 0.00032 0.00033 0.00032 0.00031; its noise part 0.00084 0.00044 0.00037 0.00035 0.00030 0.00029 0.00028; marginalised C 0.00042 0.00011 0.00025 0.00016 0.00021 0.00018 0.00020; clipped eigenvalues 4/7
+[run] abacus_fieldT_k0.2_cbmf2_Tcov: U(true theta) 6469.436; truth Omega_m 0.3152 sigma_8 0.8079 h 0.6736 omega_m 0.14303 lnA 3.0366  (100s)
+[run] Laplace at the truth: Hessian eigenvalues [4.489e+05 5.608e+07 6.449e+08]; sigma omega_m 0.00011 lnA 0.0014 h 0.0005; Newton step to the U minimum [3.0e-05 2.8e-04 3.0e-04] = [0.28 0.2  0.58] sigma  (262s)
+[run] start (offset) theta [0.1425 3.0437 0.6711], U 6485.829; 6000 Metropolis steps
+[run] step 100: acc 0.34; second half omega_m 0.14302 +- 0.00014, lnA 3.0371 +- 0.0016, h 0.6739 +- 0.0005 | Omega_m 0.3150 sigma_8 0.8081; U 6463.233 (U_true 6469.436)  (807s)
+[run] step 200: acc 0.33; second half omega_m 0.14298 +- 0.00012, lnA 3.0375 +- 0.0016, h 0.6737 +- 0.0005 | Omega_m 0.3151 sigma_8 0.8081; U 6464.710 (U_true 6469.436)  (1347s)
+[run] step 300: acc 0.31; second half omega_m 0.14303 +- 0.00013, lnA 3.0374 +- 0.0017, h 0.6737 +- 0.0006 | Omega_m 0.3151 sigma_8 0.8083; U 6466.840 (U_true 6469.436)  (1887s)
+[run] step 400: acc 0.30; second half omega_m 0.14306 +- 0.00009, lnA 3.0371 +- 0.0013, h 0.6738 +- 0.0005 | Omega_m 0.3151 sigma_8 0.8083; U 6463.860 (U_true 6469.436)  (2427s)
+[run] step 500: acc 0.32; second half omega_m 0.14306 +- 0.00010, lnA 3.0371 +- 0.0014, h 0.6738 +- 0.0005 | Omega_m 0.3151 sigma_8 0.8083; U 6465.218 (U_true 6469.436)  (3136s)
+[run] step 600: acc 0.33; second half omega_m 0.14305 +- 0.00011, lnA 3.0370 +- 0.0016, h 0.6739 +- 0.0006 | Omega_m 0.3150 sigma_8 0.8082; U 6464.378 (U_true 6469.436)  (4350s)
+[run] step 700: acc 0.32; second half omega_m 0.14307 +- 0.00011, lnA 3.0368 +- 0.0016, h 0.6739 +- 0.0006 | Omega_m 0.3150 sigma_8 0.8082; U 6464.383 (U_true 6469.436)  (5563s)
+[run] step 800: acc 0.32; second half omega_m 0.14304 +- 0.00013, lnA 3.0371 +- 0.0018, h 0.6738 +- 0.0006 | Omega_m 0.3151 sigma_8 0.8082; U 6465.428 (U_true 6469.436)  (6777s)
+[run] step 900: acc 0.31; second half omega_m 0.14303 +- 0.00011, lnA 3.0373 +- 0.0016, h 0.6738 +- 0.0006 | Omega_m 0.3151 sigma_8 0.8082; U 6463.186 (U_true 6469.436)  (7991s)
+[run] step 1000: acc 0.30; second half omega_m 0.14302 +- 0.00011, lnA 3.0373 +- 0.0015, h 0.6738 +- 0.0006 | Omega_m 0.3151 sigma_8 0.8082; U 6463.052 (U_true 6469.436)  (9205s)
+[run] step 1100: acc 0.31; second half omega_m 0.14301 +- 0.00012, lnA 3.0375 +- 0.0016, h 0.6737 +- 0.0006 | Omega_m 0.3151 sigma_8 0.8082; U 6464.024 (U_true 6469.436)  (10419s)
+[run] step 1200: acc 0.31; second half omega_m 0.14302 +- 0.00011, lnA 3.0373 +- 0.0015, h 0.6738 +- 0.0005 | Omega_m 0.3151 sigma_8 0.8082; U 6463.565 (U_true 6469.436)  (11632s)
+[run] step 1300: acc 0.31; second half omega_m 0.14302 +- 0.00011, lnA 3.0374 +- 0.0015, h 0.6737 +- 0.0005 | Omega_m 0.3151 sigma_8 0.8082; U 6463.570 (U_true 6469.436)  (12846s)
+[run] step 1400: acc 0.31; second half omega_m 0.14301 +- 0.00011, lnA 3.0375 +- 0.0015, h 0.6737 +- 0.0005 | Omega_m 0.3151 sigma_8 0.8082; U 6463.343 (U_true 6469.436)  (14059s)
+[run] step 1500: acc 0.31; second half omega_m 0.14301 +- 0.00011, lnA 3.0375 +- 0.0014, h 0.6737 +- 0.0005 | Omega_m 0.3151 sigma_8 0.8082; U 6466.398 (U_true 6469.436)  (15273s)
+[run] step 1600: acc 0.32; second half omega_m 0.14302 +- 0.00011, lnA 3.0374 +- 0.0014, h 0.6737 +- 0.0005 | Omega_m 0.3151 sigma_8 0.8082; U 6463.893 (U_true 6469.436)  (16487s)
+[run] step 1700: acc 0.32; second half omega_m 0.14302 +- 0.00010, lnA 3.0373 +- 0.0014, h 0.6737 +- 0.0005 | Omega_m 0.3151 sigma_8 0.8082; U 6463.050 (U_true 6469.436)  (17701s)
+[run] step 1800: acc 0.32; second half omega_m 0.14303 +- 0.00010, lnA 3.0373 +- 0.0014, h 0.6738 +- 0.0005 | Omega_m 0.3151 sigma_8 0.8082; U 6464.697 (U_true 6469.436)  (18915s)
+[run] time limit at step 1898
+[run] DONE abacus_fieldT_k0.2_cbmf2_Tcov: omega_m 0.14303 +- 0.00011 (truth 0.14303, pull +0.04); lnA 3.03720 +- 0.00144 (truth 3.03665, pull +0.38); h 0.67378 +- 0.00052 (truth 0.67360, pull +0.36); Omega_m 0.31506 +- 0.00030 (truth 0.31522, pull -0.54); sigma_8 0.80819 +- 0.00018 (truth 0.80790, pull +1.67)  (20093s)

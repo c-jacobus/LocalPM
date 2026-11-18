@@ -1,0 +1,13 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.7967 vs band-limited expected 0.8070 (ratio 0.9872); evolved z=0 CIC matter: sigma 2.666 skew +21.49 max 277 frac(delta>10) 0.0074; galaxy mean 0.9869
+[c3] START at the TRUE phases: theta [0.143  2.9843 0.6736], U 1047799.9, sigma_8 0.8079  (161s)
+[c3] theta mass (scaled eigenvalues [ -0.3   2.2 120.1]); hold 0
+[c3] it    0   Om 0.2437 s8 0.8087 h 0.7525 | om 0.1380 lnA 2.999 | U 1049832.4 dH +0.457 acc 0.63 Y eps 0.0300 L 51 | stein 0.94 1.05 1.03 1.02 1.00 1.00 (199s)
+[c3] it    1   Om 0.2579 s8 0.8264 h 0.7420 | om 0.1420 lnA 3.001 | U 1049947.6 dH +0.026 acc 0.97 Y eps 0.0300 L 48 | stein 1.03 1.01 0.98 0.96 0.99 1.00 (223s)
+[c3] it    2   Om 0.2223 s8 0.8235 h 0.7820 | om 0.1359 lnA 3.047 | U 1049525.9 dH -0.094 acc 1.00 Y eps 0.0300 L 49 | stein 1.00 0.99 1.01 1.00 1.01 1.00 (249s)
+[c3] it    3   Om 0.1939 s8 0.8270 h 0.8173 | om 0.1295 lnA 3.125 | U 1047386.2 dH -0.484 acc 1.00 Y eps 0.0300 L 49 | stein 0.88 1.05 0.95 1.01 1.00 1.00 (276s)
+[c3] it    4   Om 0.1691 s8 0.8258 h 0.8902 | om 0.1340 lnA 3.041 | U 1047005.3 dH -0.085 acc 1.00 Y eps 0.0300 L 50 | stein 0.93 1.00 1.02 1.00 1.00 1.00 (302s)
+[c3] it    5   Om 0.1691 s8 0.8258 h 0.8902 | om 0.1340 lnA 3.041 | U 1047005.3 dH +0.485 acc 0.62 n eps 0.0300 L 50 | stein 0.93 1.00 1.02 1.00 1.00 1.00 (322s)
+[c3] it    6   Om 0.1784 s8 0.8341 h 0.8856 | om 0.1400 lnA 2.987 | U 1047348.7 dH +0.076 acc 0.93 Y eps 0.0300 L 51 | stein 1.22 1.04 1.00 0.99 0.99 1.00 (346s)
+[c3] it    7   Om 0.1784 s8 0.8341 h 0.8856 | om 0.1400 lnA 2.987 | U 1047348.7 dH +0.481 acc 0.62 n eps 0.0300 L 51 | stein 1.22 1.04 1.00 0.99 0.99 1.00 (367s)
+[c3] it    8   Om 0.1754 s8 0.8326 h 0.8899 | om 0.1389 lnA 2.995 | U 1048643.1 dH +0.295 acc 0.74 Y eps 0.0300 L 51 | stein 0.80 1.01 1.02 0.99 0.99 1.00 (390s)

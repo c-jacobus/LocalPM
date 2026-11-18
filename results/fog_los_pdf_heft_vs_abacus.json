@@ -1,0 +1,56 @@
+{
+ "abacus": {
+  "fsat": 0.2854960915615079,
+  "fog_rms_sat": 6.3236846923828125,
+  "fog_rms_all": 3.3788607258685426,
+  "bulk_rms": 3.561018228530884,
+  "tot_rms": 4.872762680053711
+ },
+ "forms": {
+  "production: Gaussian draw, R 16 Mpc/h, D0 60, $\\alpha$ 0.6": {
+   "fog_rms": 2.0003793924427726,
+   "smeared_fraction": 0.4350268311133865,
+   "fog_rms_smeared": 3.0317149971255493,
+   "central_bin": 0.5974220592649907,
+   "bulk_rms": 3.4708713002100176,
+   "tot_rms": 4.008135081703293,
+   "neg_weight_fraction": 0.16467809677124023
+  },
+  "exponential profile, $\\alpha$ 0.9": {
+   "fog_rms": 3.0310483067794016,
+   "smeared_fraction": 0.4516025584385298,
+   "fog_rms_smeared": 4.5097582570589525,
+   "central_bin": 0.5934863098293207,
+   "bulk_rms": 3.472555181383526,
+   "tot_rms": 4.594046431540918,
+   "neg_weight_fraction": 0.16937875747680664
+  },
+  "exponential, R 8 Mpc/h, D0 30, $\\alpha$ 1.2": {
+   "fog_rms": 3.2951274259823116,
+   "smeared_fraction": 0.4957335111976519,
+   "fog_rms_smeared": 4.678963049673755,
+   "central_bin": 0.550585817131289,
+   "bulk_rms": 3.46896872455852,
+   "tot_rms": 4.7818135083336655,
+   "neg_weight_fraction": 0.17056846618652344
+  },
+  "+ split: only a $\\delta^2$-weighted population smeared, $\\alpha$ 1.6": {
+   "fog_rms": 4.417098682037105,
+   "smeared_fraction": 0.44023817139388194,
+   "fog_rms_smeared": 6.6566864606787854,
+   "central_bin": 0.5911328409175433,
+   "bulk_rms": 3.4621825404341897,
+   "tot_rms": 5.608373523345996,
+   "neg_weight_fraction": 0.1612405776977539
+  },
+  "BIMODAL: satellite probability x one broad width (R 8 Mpc/h, DP 70, WP 30, $\\alpha$ 1.1)": {
+   "fog_rms": 3.058070901645585,
+   "smeared_fraction": 0.29461391556136524,
+   "fog_rms_smeared": 5.633952929149196,
+   "central_bin": 0.7277490179641112,
+   "bulk_rms": 3.467832218974669,
+   "tot_rms": 4.622168226470797,
+   "neg_weight_fraction": 0.16854238510131836
+  }
+ }
+}

@@ -1,0 +1,11 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3001.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 7.071, mean 1.0005
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8123 vs band-limited expected 0.8078 (ratio 1.0055); evolved z=0 CIC matter: sigma 2.728 skew +23.03 max 552 frac(delta>10) 0.0075; galaxy mean 1.0005
+[diag] 1 x s_hat                             : U       1769.5 = prior        976.1 + likelihood      793.4  (377s)
+[diag] 2 x s_hat                             : U       7110.6 = prior       3904.5 + likelihood     3206.0  (498s)
+[diag] 4 x s_hat                             : U      35478.1 = prior      15618.2 + likelihood    19859.9  (633s)
+[diag] 6 x s_hat                             : U      76743.0 = prior      35140.9 + likelihood    41602.1  (763s)
+[diag] s_hat + lowpass0.2(s_true - s_hat)    : U      36798.0 = prior       8984.5 + likelihood    27813.5  (877s)
+[diag] lowpass0.2(s_true)                    : U      40755.1 = prior       8413.0 + likelihood    32342.1  (1000s)
+[diag] lowpass0.3(s_true)                    : U      47730.0 = prior      28347.1 + likelihood    19382.9  (1119s)
+[diag] s_true                                : U    8401561.7 = prior    8385176.7 + likelihood    16384.9  (1238s)

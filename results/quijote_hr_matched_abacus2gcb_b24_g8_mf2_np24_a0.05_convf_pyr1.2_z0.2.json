@@ -1,0 +1,134 @@
+{
+ "sim": "abacus2gcb",
+ "cosmology": {
+  "Omega_m": 0.31519,
+  "Omega_b": 0.0493,
+  "h": 0.6736,
+  "n_s": 0.9649,
+  "sigma_8": 0.8079
+ },
+ "prep": {
+  "res1024": {
+   "sim": "abacus2g",
+   "res": 1024,
+   "box": 2000.0,
+   "std_dL": 2.567408561706543,
+   "sigma8_field": 0.8216216238202877,
+   "sigma8_expected_bandlimited": 0.8078687977133211,
+   "ratio": 1.0170235886642658,
+   "sigma8_cosmology": 0.8079,
+   "cb_normalisation_divisor": 1.011618,
+   "sigma8_field_cb": 0.8121856509278085,
+   "abacus_cb_sigma8": 0.8124,
+   "note": "psi1 / F, psi2 / F^2 (SAMPLING_RESULTS 9.74: Abacus ICs are the CB field; the cached field carried D_ours(1)/D_ours(0.01) without the 1.011618)"
+  }
+ },
+ "truth": {
+  "sim": "abacus2g",
+  "source": "AbacusSummit_base_c000_ph000 z=0.2 field_rv_A + halo_rv_A (3%), CIC 1024^3, window deconvolved",
+  "n_sample": 9906847883,
+  "n_implied_over_6912cubed": 1.0000070262155933,
+  "P_shot": 0.8075222406238697,
+  "evolved": {
+   "sigma": 5.756711483001709,
+   "skew": 35.08788265769598,
+   "max": 2621.807861328125,
+   "frac_gt_10": 0.01465289294719696
+  }
+ },
+ "run": {
+  "sim": "abacus2gcb",
+  "C": 256,
+  "B": 24,
+  "G": 8,
+  "MF": 2,
+  "F_long": 4,
+  "lr_source": "convf",
+  "n_p": 24,
+  "a_ini": 0.05,
+  "pm_order": 2,
+  "t_dynamics": 61.16824388504028,
+  "t_forward": 690.3330671787262,
+  "n_chunks": 64,
+  "ndev": 4,
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "evolved": {
+   "sigma": 5.119102364706066,
+   "skew": 29.17612245318541,
+   "max": 2309.527099609375,
+   "frac_gt_10": 0.014412258751690388
+  }
+ },
+ "shells": [
+  {
+   "k_lo": 0.0063,
+   "k_hi": 0.025,
+   "n_modes": 1125,
+   "P_ratio_minus_1": -6.762566132823e-05,
+   "one_minus_r": 2.0950337142555675e-05
+  },
+  {
+   "k_lo": 0.025,
+   "k_hi": 0.05,
+   "n_modes": 7688,
+   "P_ratio_minus_1": -0.001298050372269044,
+   "one_minus_r": 3.2010833854734244e-05
+  },
+  {
+   "k_lo": 0.05,
+   "k_hi": 0.1,
+   "n_modes": 60276,
+   "P_ratio_minus_1": -0.002953506696050323,
+   "one_minus_r": 6.197412051744955e-05
+  },
+  {
+   "k_lo": 0.1,
+   "k_hi": 0.2,
+   "n_modes": 477636,
+   "P_ratio_minus_1": -0.005083954954501646,
+   "one_minus_r": 0.0001738649541789261
+  },
+  {
+   "k_lo": 0.2,
+   "k_hi": 0.3,
+   "n_modes": 1291404,
+   "P_ratio_minus_1": -0.010323661911086912,
+   "one_minus_r": 0.0004047736504297905
+  },
+  {
+   "k_lo": 0.3,
+   "k_hi": 0.5,
+   "n_modes": 6645256,
+   "P_ratio_minus_1": -0.0216851599923098,
+   "one_minus_r": 0.0009847791921765436
+  },
+  {
+   "k_lo": 0.5,
+   "k_hi": 0.75,
+   "n_modes": 20103651,
+   "P_ratio_minus_1": -0.046897160396535575,
+   "one_minus_r": 0.0025748171744051085
+  },
+  {
+   "k_lo": 0.75,
+   "k_hi": 1.0,
+   "n_modes": 39120212,
+   "P_ratio_minus_1": -0.0852850212583034,
+   "one_minus_r": 0.0070531834040720165
+  },
+  {
+   "k_lo": 1.0,
+   "k_hi": 1.5,
+   "n_modes": 160625355,
+   "P_ratio_minus_1": -0.16404939618688485,
+   "one_minus_r": 0.028952055003618415
+  },
+  {
+   "k_lo": 1.5,
+   "k_hi": 1.6084954386379742,
+   "n_modes": 53181330,
+   "P_ratio_minus_1": -0.22496012517615838,
+   "one_minus_r": 0.05570754340674111
+  }
+ ]
+}

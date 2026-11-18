@@ -1,0 +1,10 @@
+[tsc] fwd Tue Oct 20 08:24:46 AM PDT 2026
+[tsc] score lrg_held02_ciccoef_tsc (order 3, coefficients of hbs2_lrg_raw: c 0.975558,1.316344,0.262374,-0.163075,-3.974841 f_s 0.0 sigma_1 4.417404835478594 gbar 1.231) rc 0 Tue Oct 20 08:28:30 AM PDT 2026
+[tsc] score satrich_held02_ciccoef_tsc (order 3, coefficients of hbs2_sat_raw: c -0.025179,1.786365,0.934452,-0.143580,-2.880934 f_s 0.44 sigma_1 4.69444866082045 gbar 1.231) rc 0 Tue Oct 20 08:32:42 AM PDT 2026
+[tsc] score satrich_held02_cube_cic (order 2, coefficients of hbs2_sat_raw: c -0.025179,1.786365,0.934452,-0.143580,-2.880934 f_s 0.44 sigma_1 4.69444866082045 gbar 1.231) rc 0 Tue Oct 20 08:37:19 AM PDT 2026
+[tsc] score bgsany_held02_ciccoef_tsc (order 3, coefficients of hbs2_bgsany_raw: c 1.409590,0.227676,-0.180854,-0.049868,-1.504197 f_s 0.41000000000000003 sigma_1 3.0776394758703263 gbar 0.992) rc 0 Tue Oct 20 08:42:17 AM PDT 2026
+heft_tsc_calib.sbatch: line 62: 436338 Terminated              ( scan 1 lrg hbs3_lrg_tsc; score 1 lrg 3 hbs3_lrg_tsc lrg_held02_tsc )
+heft_tsc_calib.sbatch: line 62: 436340 Terminated              ( scan 2 satrich hbs3_sat_tsc; score 2 satrich 3 hbs3_sat_tsc satrich_held02_tsc )
+[tsc] scan hbs3_bgsany_tsc rc 0 Tue Oct 20 08:47:05 AM PDT 2026
+[tsc] score bgsany_held02_tsc (order 3, coefficients of hbs3_bgsany_tsc: c 1.411979,0.226108,-0.182472,-0.048990,-1.726302 f_s 0.49 sigma_1 3.002841630977193 gbar 0.992) rc 0 Tue Oct 20 08:50:46 AM PDT 2026
+[tsc] all done Tue Oct 20 08:50:46 AM PDT 2026

@@ -1,0 +1,30 @@
+=== 10:35:50 LH_IC=fftfree LH_HEFT_MODE=channels
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[build] device-resident mode: lite (GPU 38 GiB); serial paint levels True, prefix recompute True
+E1020 10:37:48.977505  592507 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 33.96GiB. [tf-allocator-allocation-error='']
+E1020 10:37:48.978021  592504 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 33.96GiB. [tf-allocator-allocation-error='']
+E1020 10:37:48.980020  592498 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 33.96GiB. [tf-allocator-allocation-error='']
+E1020 10:37:48.981892  592501 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 33.96GiB. [tf-allocator-allocation-error='']
+jax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 33.96GiB.: while running replica 0 and partition 0 of a replicated computation (other replicas may have failed as well).
+	Maximum resident set size (kbytes): 21397256
+=== 10:37:51 LH_IC=fftfree LH_HEFT_MODE=combined
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[build] device-resident mode: lite (GPU 38 GiB); serial paint levels True, prefix recompute True
+E1020 10:39:07.722184  594052 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 33.96GiB. [tf-allocator-allocation-error='']
+E1020 10:39:07.726701  594055 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 33.96GiB. [tf-allocator-allocation-error='']
+E1020 10:39:07.730698  594058 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 33.96GiB. [tf-allocator-allocation-error='']
+E1020 10:39:07.736684  594061 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 33.96GiB. [tf-allocator-allocation-error='']
+jax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 33.96GiB.: while running replica 0 and partition 0 of a replicated computation (other replicas may have failed as well).
+	Maximum resident set size (kbytes): 20649064
+=== 10:39:09 LH_IC=fft LH_HEFT_MODE=channels
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[build] device-resident mode: off (GPU 38 GiB); serial paint levels True, prefix recompute True
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/compiler.py:834: UserWarning: Error writing persistent compilation cache entry for 'jit_ics': JaxRuntimeError: INTERNAL: PjRtStreamExecutorClient::SerializeExecutable proto serialization failed
+jax.errors.JaxRuntimeError: INTERNAL: Failed to allocate 1077936128 bytes for new constant
+	Maximum resident set size (kbytes): 32794844
+=== 10:40:24 LH_IC=fft LH_HEFT_MODE=combined
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[build] device-resident mode: off (GPU 38 GiB); serial paint levels True, prefix recompute True
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/compiler.py:834: UserWarning: Error writing persistent compilation cache entry for 'jit_ics': JaxRuntimeError: INTERNAL: PjRtStreamExecutorClient::SerializeExecutable proto serialization failed
+jax.errors.JaxRuntimeError: INTERNAL: Failed to allocate 1077936128 bytes for new constant
+	Maximum resident set size (kbytes): 32793116

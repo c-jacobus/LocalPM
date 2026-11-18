@@ -1,0 +1,1136 @@
+{
+ "n512_c64_mf1_none_ic": {
+  "tag": "n512_c64_mf1_none_ic",
+  "config": {
+   "n_per_gpc": 512,
+   "core": 64,
+   "mesh_factor": 1,
+   "tracer": "none",
+   "with_ics": true,
+   "allocator": "bfc"
+  },
+  "shape": [
+   64,
+   64,
+   64
+  ],
+  "t_build": 63.8148033618927,
+  "t_forward_first": 97.49572730064392,
+  "t_forward": 0.10272502899169922,
+  "t_vjp_first": 147.30144023895264,
+  "t_vjp": 0.15810060501098633,
+  "out_shape": [
+   64,
+   64,
+   64
+  ],
+  "out_finite": true,
+  "matter_mean": 0.9999999969809473,
+  "matter_sigma_over_mean": 2.540051664926768,
+  "matter_max_over_mean": 138.82873577069375,
+  "out_std": 2.540051657258218,
+  "vjp_kind": "noise gradient",
+  "vjp_shapes": [
+   [
+    64,
+    64,
+    64
+   ]
+  ],
+  "vjp_finite": true,
+  "vjp_rms": 0.011579500013032368,
+  "gpu_peak_gib": 1.3478586673736572,
+  "ok": true
+ },
+ "n512_c64_mf1_none_noic": {
+  "tag": "n512_c64_mf1_none_noic",
+  "config": {
+   "n_per_gpc": 512,
+   "core": 64,
+   "mesh_factor": 1,
+   "tracer": "none",
+   "with_ics": false,
+   "allocator": "bfc"
+  },
+  "shape": [
+   64,
+   64,
+   64
+  ],
+  "t_build": 32.47257661819458,
+  "t_ic_stage_first": 28.259098052978516,
+  "t_ic_stage": 0.03093695640563965,
+  "t_forward_first": 13.830222606658936,
+  "t_forward": 0.07176899909973145,
+  "t_vjp_first": 20.562036752700806,
+  "t_vjp": 0.10163736343383789,
+  "out_shape": [
+   64,
+   64,
+   64
+  ],
+  "out_finite": true,
+  "matter_mean": 0.9999999973754088,
+  "matter_sigma_over_mean": 2.5400515912982597,
+  "matter_max_over_mean": 138.82870519835296,
+  "out_std": 2.5400515846316627,
+  "vjp_kind": "IC window cotangents",
+  "vjp_shapes": [
+   [
+    1,
+    3,
+    128,
+    128,
+    128
+   ],
+   [
+    1,
+    3,
+    128,
+    128,
+    128
+   ],
+   [
+    1,
+    96,
+    96,
+    96
+   ]
+  ],
+  "vjp_finite": true,
+  "vjp_rms": 6.124256885068708e-05,
+  "gpu_peak_gib": 1.0493013858795166,
+  "ok": true
+ },
+ "n512_c64_mf1_heft_ic": {
+  "tag": "n512_c64_mf1_heft_ic",
+  "config": {
+   "n_per_gpc": 512,
+   "core": 64,
+   "mesh_factor": 1,
+   "tracer": "heft",
+   "with_ics": true,
+   "allocator": "bfc"
+  },
+  "shape": [
+   64,
+   64,
+   64
+  ],
+  "t_build": 34.56859064102173,
+  "t_forward_first": 93.20953345298767,
+  "t_forward": 0.12316465377807617,
+  "t_vjp_first": 124.72448825836182,
+  "t_vjp": 0.175445556640625,
+  "out_shape": [
+   64,
+   64,
+   64
+  ],
+  "out_finite": true,
+  "matter_mean": 0.9999999972836845,
+  "matter_sigma_over_mean": 2.540051608814044,
+  "matter_max_over_mean": 138.82864417593052,
+  "out_std": 2.1185972954868695,
+  "vjp_kind": "noise gradient",
+  "vjp_shapes": [
+   [
+    64,
+    64,
+    64
+   ]
+  ],
+  "vjp_finite": true,
+  "vjp_rms": 0.008399916486923063,
+  "gpu_peak_gib": 1.3551256656646729,
+  "ok": true
+ },
+ "n512_c64_mf1_s3_ic": {
+  "tag": "n512_c64_mf1_s3_ic",
+  "config": {
+   "n_per_gpc": 512,
+   "core": 64,
+   "mesh_factor": 1,
+   "tracer": "s3",
+   "with_ics": true,
+   "allocator": "bfc"
+  },
+  "shape": [
+   64,
+   64,
+   64
+  ],
+  "t_build": 26.704049825668335,
+  "t_forward_first": 104.49296426773071,
+  "t_forward": 0.12865471839904785,
+  "t_vjp_first": 160.29371738433838,
+  "t_vjp": 0.18008923530578613,
+  "out_shape": [
+   64,
+   64,
+   64
+  ],
+  "out_finite": true,
+  "matter_mean": 0.999999996048407,
+  "matter_sigma_over_mean": 2.540051555747425,
+  "matter_max_over_mean": 138.82870538257893,
+  "out_std": 7.442429134679557,
+  "vjp_kind": "noise gradient",
+  "vjp_shapes": [
+   [
+    64,
+    64,
+    64
+   ]
+  ],
+  "vjp_finite": true,
+  "vjp_rms": 0.0401965002220237,
+  "gpu_peak_gib": 1.3622639179229736,
+  "ok": true
+ },
+ "n512_c64_mf2_none_ic": {
+  "tag": "n512_c64_mf2_none_ic",
+  "config": {
+   "n_per_gpc": 512,
+   "core": 64,
+   "mesh_factor": 2,
+   "tracer": "none",
+   "with_ics": true,
+   "allocator": "bfc"
+  },
+  "shape": [
+   64,
+   64,
+   64
+  ],
+  "t_build": 145.92390203475952,
+  "t_forward_first": 126.5680992603302,
+  "t_forward": 0.2680020332336426,
+  "t_vjp_first": 145.70051169395447,
+  "t_vjp": 0.4451873302459717,
+  "out_shape": [
+   64,
+   64,
+   64
+  ],
+  "out_finite": true,
+  "matter_mean": 0.9999999982092715,
+  "matter_sigma_over_mean": 2.746792175749512,
+  "matter_max_over_mean": 166.44516021016747,
+  "out_std": 2.746792170830753,
+  "vjp_kind": "noise gradient",
+  "vjp_shapes": [
+   [
+    64,
+    64,
+    64
+   ]
+  ],
+  "vjp_finite": true,
+  "vjp_rms": 0.013314378974321809,
+  "gpu_peak_gib": 1.3570804595947266,
+  "ok": true
+ },
+ "n512_c64_mf2_none_noic": {
+  "tag": "n512_c64_mf2_none_noic",
+  "config": {
+   "n_per_gpc": 512,
+   "core": 64,
+   "mesh_factor": 2,
+   "tracer": "none",
+   "with_ics": false,
+   "allocator": "bfc"
+  },
+  "shape": [
+   64,
+   64,
+   64
+  ],
+  "t_build": 150.29582262039185,
+  "t_ic_stage_first": 41.10009551048279,
+  "t_ic_stage": 0.03482532501220703,
+  "t_forward_first": 25.302298545837402,
+  "t_forward": 0.2450883388519287,
+  "t_vjp_first": 49.62352156639099,
+  "t_vjp": 0.39123010635375977,
+  "out_shape": [
+   64,
+   64,
+   64
+  ],
+  "out_finite": true,
+  "matter_mean": 0.9999999978903626,
+  "matter_sigma_over_mean": 2.7467921213649595,
+  "matter_max_over_mean": 166.44458042926271,
+  "out_std": 2.746792115570224,
+  "vjp_kind": "IC window cotangents",
+  "vjp_shapes": [
+   [
+    1,
+    3,
+    128,
+    128,
+    128
+   ],
+   [
+    1,
+    3,
+    128,
+    128,
+    128
+   ],
+   [
+    1,
+    96,
+    96,
+    96
+   ]
+  ],
+  "vjp_finite": true,
+  "vjp_rms": 0.00011046986045028553,
+  "gpu_peak_gib": 1.343498945236206,
+  "ok": true
+ },
+ "n512_c64_mf2_heft_ic": {
+  "tag": "n512_c64_mf2_heft_ic",
+  "config": {
+   "n_per_gpc": 512,
+   "core": 64,
+   "mesh_factor": 2,
+   "tracer": "heft",
+   "with_ics": true,
+   "allocator": "bfc"
+  },
+  "shape": [
+   64,
+   64,
+   64
+  ],
+  "t_build": 135.45580911636353,
+  "t_forward_first": 102.5987777709961,
+  "t_forward": 0.28459930419921875,
+  "t_vjp_first": 149.85211300849915,
+  "t_vjp": 0.4469876289367676,
+  "out_shape": [
+   64,
+   64,
+   64
+  ],
+  "out_finite": true,
+  "matter_mean": 0.9999999975957778,
+  "matter_sigma_over_mean": 2.7467920920204363,
+  "matter_max_over_mean": 166.44482461892034,
+  "out_std": 2.0692331203270884,
+  "vjp_kind": "noise gradient",
+  "vjp_shapes": [
+   [
+    64,
+    64,
+    64
+   ]
+  ],
+  "vjp_finite": true,
+  "vjp_rms": 0.009000152247832188,
+  "gpu_peak_gib": 1.352186918258667,
+  "ok": true
+ },
+ "n512_c64_mf2_s3_ic": {
+  "tag": "n512_c64_mf2_s3_ic",
+  "config": {
+   "n_per_gpc": 512,
+   "core": 64,
+   "mesh_factor": 2,
+   "tracer": "s3",
+   "with_ics": true,
+   "allocator": "bfc"
+  },
+  "shape": [
+   64,
+   64,
+   64
+  ],
+  "t_build": 112.79509806632996,
+  "t_forward_first": 92.6428382396698,
+  "t_forward": 0.29715609550476074,
+  "t_vjp_first": 156.7985143661499,
+  "t_vjp": 0.46178245544433594,
+  "out_shape": [
+   64,
+   64,
+   64
+  ],
+  "out_finite": true,
+  "matter_mean": 0.9999999989340207,
+  "matter_sigma_over_mean": 2.7467920064811158,
+  "matter_max_over_mean": 166.44454973797332,
+  "out_std": 6.873796729922733,
+  "vjp_kind": "noise gradient",
+  "vjp_shapes": [
+   [
+    64,
+    64,
+    64
+   ]
+  ],
+  "vjp_finite": true,
+  "vjp_rms": 0.042330984514486435,
+  "gpu_peak_gib": 1.352522850036621,
+  "ok": true
+ },
+ "n256_c64_mf1_none_ic": {
+  "tag": "n256_c64_mf1_none_ic",
+  "config": {
+   "n_per_gpc": 256,
+   "core": 64,
+   "mesh_factor": 1,
+   "tracer": "none",
+   "with_ics": true,
+   "allocator": "bfc"
+  },
+  "shape": [
+   64,
+   64,
+   64
+  ],
+  "t_build": 24.603471517562866,
+  "t_forward_first": 56.464524030685425,
+  "t_forward": 0.08635926246643066,
+  "t_vjp_first": 113.92476677894592,
+  "t_vjp": 0.13766765594482422,
+  "out_shape": [
+   64,
+   64,
+   64
+  ],
+  "out_finite": true,
+  "matter_mean": 0.9999999989968611,
+  "matter_sigma_over_mean": 1.3332116748458531,
+  "matter_max_over_mean": 56.94402700414425,
+  "out_std": 1.3332116735084567,
+  "vjp_kind": "noise gradient",
+  "vjp_shapes": [
+   [
+    64,
+    64,
+    64
+   ]
+  ],
+  "vjp_finite": true,
+  "vjp_rms": 0.003508227957974675,
+  "gpu_peak_gib": 0.9712162017822266,
+  "ok": true
+ },
+ "n256_c64_mf1_none_noic": {
+  "tag": "n256_c64_mf1_none_noic",
+  "config": {
+   "n_per_gpc": 256,
+   "core": 64,
+   "mesh_factor": 1,
+   "tracer": "none",
+   "with_ics": false,
+   "allocator": "bfc"
+  },
+  "shape": [
+   64,
+   64,
+   64
+  ],
+  "t_build": 25.01135277748108,
+  "t_ic_stage_first": 14.457704067230225,
+  "t_ic_stage": 0.026815414428710938,
+  "t_forward_first": 10.26781439781189,
+  "t_forward": 0.06021714210510254,
+  "t_vjp_first": 16.97154927253723,
+  "t_vjp": 0.08435678482055664,
+  "out_shape": [
+   64,
+   64,
+   64
+  ],
+  "out_finite": true,
+  "matter_mean": 0.9999999985341734,
+  "matter_sigma_over_mean": 1.3332116673522978,
+  "matter_max_over_mean": 56.944027030491554,
+  "out_std": 1.3332116653980408,
+  "vjp_kind": "IC window cotangents",
+  "vjp_shapes": [
+   [
+    1,
+    3,
+    96,
+    96,
+    96
+   ],
+   [
+    1,
+    3,
+    96,
+    96,
+    96
+   ],
+   [
+    1,
+    80,
+    80,
+    80
+   ]
+  ],
+  "vjp_finite": true,
+  "vjp_rms": 4.2957570563406175e-05,
+  "gpu_peak_gib": 0.8235199451446533,
+  "ok": true
+ },
+ "n256_c64_mf1_heft_ic": {
+  "tag": "n256_c64_mf1_heft_ic",
+  "config": {
+   "n_per_gpc": 256,
+   "core": 64,
+   "mesh_factor": 1,
+   "tracer": "heft",
+   "with_ics": true,
+   "allocator": "bfc"
+  },
+  "shape": [
+   64,
+   64,
+   64
+  ],
+  "t_build": 25.919856548309326,
+  "t_forward_first": 54.383655071258545,
+  "t_forward": 0.09074139595031738,
+  "t_vjp_first": 83.06451964378357,
+  "t_vjp": 0.14008402824401855,
+  "out_shape": [
+   64,
+   64,
+   64
+  ],
+  "out_finite": true,
+  "matter_mean": 0.9999999990027675,
+  "matter_sigma_over_mean": 1.3332116846301914,
+  "matter_max_over_mean": 56.9440041156243,
+  "out_std": 1.3537154884116636,
+  "vjp_kind": "noise gradient",
+  "vjp_shapes": [
+   [
+    64,
+    64,
+    64
+   ]
+  ],
+  "vjp_finite": true,
+  "vjp_rms": 0.0036331018528860046,
+  "gpu_peak_gib": 0.9684066772460938,
+  "ok": true
+ },
+ "n256_c64_mf1_s3_ic": {
+  "tag": "n256_c64_mf1_s3_ic",
+  "config": {
+   "n_per_gpc": 256,
+   "core": 64,
+   "mesh_factor": 1,
+   "tracer": "s3",
+   "with_ics": true,
+   "allocator": "bfc"
+  },
+  "shape": [
+   64,
+   64,
+   64
+  ],
+  "t_build": 24.71610713005066,
+  "t_forward_first": 69.21882319450378,
+  "t_forward": 0.09731125831604004,
+  "t_vjp_first": 116.74416399002075,
+  "t_vjp": 0.14464545249938965,
+  "out_shape": [
+   64,
+   64,
+   64
+  ],
+  "out_finite": true,
+  "matter_mean": 0.9999999989137383,
+  "matter_sigma_over_mean": 1.3332116693395606,
+  "matter_max_over_mean": 56.94400412069398,
+  "out_std": 0.816078934932831,
+  "vjp_kind": "noise gradient",
+  "vjp_shapes": [
+   [
+    64,
+    64,
+    64
+   ]
+  ],
+  "vjp_finite": true,
+  "vjp_rms": 0.0033214266353864077,
+  "gpu_peak_gib": 0.9708023071289062,
+  "ok": true
+ },
+ "n256_c64_mf2_none_ic": {
+  "tag": "n256_c64_mf2_none_ic",
+  "config": {
+   "n_per_gpc": 256,
+   "core": 64,
+   "mesh_factor": 2,
+   "tracer": "none",
+   "with_ics": true,
+   "allocator": "bfc"
+  },
+  "shape": [
+   64,
+   64,
+   64
+  ],
+  "t_build": 99.27528619766235,
+  "t_forward_first": 65.94127535820007,
+  "t_forward": 0.18753910064697266,
+  "t_vjp_first": 107.97244191169739,
+  "t_vjp": 0.29196596145629883,
+  "out_shape": [
+   64,
+   64,
+   64
+  ],
+  "out_finite": true,
+  "matter_mean": 0.9999999994907274,
+  "matter_sigma_over_mean": 1.5196387674670648,
+  "matter_max_over_mean": 60.62096408116557,
+  "out_std": 1.5196387666931543,
+  "vjp_kind": "noise gradient",
+  "vjp_shapes": [
+   [
+    64,
+    64,
+    64
+   ]
+  ],
+  "vjp_finite": true,
+  "vjp_rms": 0.004283544635478452,
+  "gpu_peak_gib": 0.9744174480438232,
+  "ok": true
+ },
+ "n256_c64_mf2_none_noic": {
+  "tag": "n256_c64_mf2_none_noic",
+  "config": {
+   "n_per_gpc": 256,
+   "core": 64,
+   "mesh_factor": 2,
+   "tracer": "none",
+   "with_ics": false,
+   "allocator": "bfc"
+  },
+  "shape": [
+   64,
+   64,
+   64
+  ],
+  "t_build": 99.29001450538635,
+  "t_ic_stage_first": 15.322594165802002,
+  "t_ic_stage": 0.026931047439575195,
+  "t_forward_first": 15.717346429824829,
+  "t_forward": 0.1649172306060791,
+  "t_vjp_first": 31.99975872039795,
+  "t_vjp": 0.24712276458740234,
+  "out_shape": [
+   64,
+   64,
+   64
+  ],
+  "out_finite": true,
+  "matter_mean": 0.9999999988690558,
+  "matter_sigma_over_mean": 1.5196387579602064,
+  "matter_max_over_mean": 60.621006080521866,
+  "out_std": 1.5196387562415798,
+  "vjp_kind": "IC window cotangents",
+  "vjp_shapes": [
+   [
+    1,
+    3,
+    96,
+    96,
+    96
+   ],
+   [
+    1,
+    3,
+    96,
+    96,
+    96
+   ],
+   [
+    1,
+    80,
+    80,
+    80
+   ]
+  ],
+  "vjp_finite": true,
+  "vjp_rms": 7.603094160021974e-05,
+  "gpu_peak_gib": 0.8235199451446533,
+  "ok": true
+ },
+ "n256_c64_mf2_heft_ic": {
+  "tag": "n256_c64_mf2_heft_ic",
+  "config": {
+   "n_per_gpc": 256,
+   "core": 64,
+   "mesh_factor": 2,
+   "tracer": "heft",
+   "with_ics": true,
+   "allocator": "bfc"
+  },
+  "shape": [
+   64,
+   64,
+   64
+  ],
+  "t_build": 97.95087504386902,
+  "t_forward_first": 63.92472958564758,
+  "t_forward": 0.19026565551757812,
+  "t_vjp_first": 108.64876246452332,
+  "t_vjp": 0.29497766494750977,
+  "out_shape": [
+   64,
+   64,
+   64
+  ],
+  "out_finite": true,
+  "matter_mean": 0.999999998919602,
+  "matter_sigma_over_mean": 1.5196387793454238,
+  "matter_max_over_mean": 60.62093359820958,
+  "out_std": 1.399730794751236,
+  "vjp_kind": "noise gradient",
+  "vjp_shapes": [
+   [
+    64,
+    64,
+    64
+   ]
+  ],
+  "vjp_finite": true,
+  "vjp_rms": 0.003967485785263116,
+  "gpu_peak_gib": 0.9732437133789062,
+  "ok": true
+ },
+ "n256_c64_mf2_s3_ic": {
+  "tag": "n256_c64_mf2_s3_ic",
+  "config": {
+   "n_per_gpc": 256,
+   "core": 64,
+   "mesh_factor": 2,
+   "tracer": "s3",
+   "with_ics": true,
+   "allocator": "bfc"
+  },
+  "shape": [
+   64,
+   64,
+   64
+  ],
+  "t_build": 100.6708505153656,
+  "t_forward_first": 80.15961718559265,
+  "t_forward": 0.20120644569396973,
+  "t_vjp_first": 142.6698133945465,
+  "t_vjp": 0.30858659744262695,
+  "out_shape": [
+   64,
+   64,
+   64
+  ],
+  "out_finite": true,
+  "matter_mean": 0.9999999986117745,
+  "matter_sigma_over_mean": 1.51963879540421,
+  "matter_max_over_mean": 60.62096794914581,
+  "out_std": 0.7280425848734955,
+  "vjp_kind": "noise gradient",
+  "vjp_shapes": [
+   [
+    64,
+    64,
+    64
+   ]
+  ],
+  "vjp_finite": true,
+  "vjp_rms": 0.0030371930956165725,
+  "gpu_peak_gib": 0.9735255241394043,
+  "ok": true
+ },
+ "n128_c64_mf1_none_ic": {
+  "tag": "n128_c64_mf1_none_ic",
+  "config": {
+   "n_per_gpc": 128,
+   "core": 64,
+   "mesh_factor": 1,
+   "tracer": "none",
+   "with_ics": true,
+   "allocator": "bfc"
+  },
+  "shape": [
+   64,
+   64,
+   64
+  ],
+  "t_build": 23.60276484489441,
+  "t_forward_first": 60.64549493789673,
+  "t_forward": 0.08921957015991211,
+  "t_vjp_first": 91.83413171768188,
+  "t_vjp": 0.1365056037902832,
+  "out_shape": [
+   64,
+   64,
+   64
+  ],
+  "out_finite": true,
+  "matter_mean": 0.9999999997098712,
+  "matter_sigma_over_mean": 0.6687349798284429,
+  "matter_max_over_mean": 15.68807983853594,
+  "out_std": 0.6687349796344236,
+  "vjp_kind": "noise gradient",
+  "vjp_shapes": [
+   [
+    64,
+    64,
+    64
+   ]
+  ],
+  "vjp_finite": true,
+  "vjp_rms": 0.0010271534241267487,
+  "gpu_peak_gib": 0.9609053134918213,
+  "ok": true
+ },
+ "n128_c64_mf1_none_noic": {
+  "tag": "n128_c64_mf1_none_noic",
+  "config": {
+   "n_per_gpc": 128,
+   "core": 64,
+   "mesh_factor": 1,
+   "tracer": "none",
+   "with_ics": false,
+   "allocator": "bfc"
+  },
+  "shape": [
+   64,
+   64,
+   64
+  ],
+  "t_build": 24.09773302078247,
+  "t_ic_stage_first": 12.34024453163147,
+  "t_ic_stage": 0.030191421508789062,
+  "t_forward_first": 9.572869062423706,
+  "t_forward": 0.06066250801086426,
+  "t_vjp_first": 16.727746963500977,
+  "t_vjp": 0.08514189720153809,
+  "out_shape": [
+   64,
+   64,
+   64
+  ],
+  "out_finite": true,
+  "matter_mean": 0.9999999997305338,
+  "matter_sigma_over_mean": 0.6687349872510183,
+  "matter_max_over_mean": 15.688084606583367,
+  "out_std": 0.6687349870708168,
+  "vjp_kind": "IC window cotangents",
+  "vjp_shapes": [
+   [
+    1,
+    3,
+    96,
+    96,
+    96
+   ],
+   [
+    1,
+    3,
+    96,
+    96,
+    96
+   ],
+   [
+    1,
+    80,
+    80,
+    80
+   ]
+  ],
+  "vjp_finite": true,
+  "vjp_rms": 2.0037012473915884e-05,
+  "gpu_peak_gib": 0.7594211101531982,
+  "ok": true
+ },
+ "n128_c64_mf1_heft_ic": {
+  "tag": "n128_c64_mf1_heft_ic",
+  "config": {
+   "n_per_gpc": 128,
+   "core": 64,
+   "mesh_factor": 1,
+   "tracer": "heft",
+   "with_ics": true,
+   "allocator": "bfc"
+  },
+  "shape": [
+   64,
+   64,
+   64
+  ],
+  "t_build": 23.805358171463013,
+  "t_forward_first": 49.9385929107666,
+  "t_forward": 0.09226012229919434,
+  "t_vjp_first": 77.74665880203247,
+  "t_vjp": 0.14168930053710938,
+  "out_shape": [
+   64,
+   64,
+   64
+  ],
+  "out_finite": true,
+  "matter_mean": 0.9999999992341486,
+  "matter_sigma_over_mean": 0.6687349847597737,
+  "matter_max_over_mean": 15.688081753347747,
+  "out_std": 0.8069954425831694,
+  "vjp_kind": "noise gradient",
+  "vjp_shapes": [
+   [
+    64,
+    64,
+    64
+   ]
+  ],
+  "vjp_finite": true,
+  "vjp_rms": 0.0013976273244263244,
+  "gpu_peak_gib": 0.9601078033447266,
+  "ok": true
+ },
+ "n128_c64_mf1_s3_ic": {
+  "tag": "n128_c64_mf1_s3_ic",
+  "config": {
+   "n_per_gpc": 128,
+   "core": 64,
+   "mesh_factor": 1,
+   "tracer": "s3",
+   "with_ics": true,
+   "allocator": "bfc"
+  },
+  "shape": [
+   64,
+   64,
+   64
+  ],
+  "t_build": 23.63086748123169,
+  "t_forward_first": 56.36235451698303,
+  "t_forward": 0.09679436683654785,
+  "t_vjp_first": 97.15996432304382,
+  "t_vjp": 0.13882160186767578,
+  "out_shape": [
+   64,
+   64,
+   64
+  ],
+  "out_finite": true,
+  "matter_mean": 0.9999999993137578,
+  "matter_sigma_over_mean": 0.6687349800989979,
+  "matter_max_over_mean": 15.688082705773148,
+  "out_std": 0.055621469023898994,
+  "vjp_kind": "noise gradient",
+  "vjp_shapes": [
+   [
+    64,
+    64,
+    64
+   ]
+  ],
+  "vjp_finite": true,
+  "vjp_rms": 0.00016626918168238428,
+  "gpu_peak_gib": 0.9576148986816406,
+  "ok": true
+ },
+ "n128_c64_mf2_none_ic": {
+  "tag": "n128_c64_mf2_none_ic",
+  "config": {
+   "n_per_gpc": 128,
+   "core": 64,
+   "mesh_factor": 2,
+   "tracer": "none",
+   "with_ics": true,
+   "allocator": "bfc"
+  },
+  "shape": [
+   64,
+   64,
+   64
+  ],
+  "t_build": 97.8005518913269,
+  "t_forward_first": 65.5158793926239,
+  "t_forward": 0.1933743953704834,
+  "t_vjp_first": 107.6633517742157,
+  "t_vjp": 0.2949254512786865,
+  "out_shape": [
+   64,
+   64,
+   64
+  ],
+  "out_finite": true,
+  "matter_mean": 0.9999999991516262,
+  "matter_sigma_over_mean": 0.8441107301632192,
+  "matter_max_over_mean": 21.17866517910024,
+  "out_std": 0.8441107294470978,
+  "vjp_kind": "noise gradient",
+  "vjp_shapes": [
+   [
+    64,
+    64,
+    64
+   ]
+  ],
+  "vjp_finite": true,
+  "vjp_rms": 0.001329053908767698,
+  "gpu_peak_gib": 0.9588871002197266,
+  "ok": true
+ },
+ "n128_c64_mf2_none_noic": {
+  "tag": "n128_c64_mf2_none_noic",
+  "config": {
+   "n_per_gpc": 128,
+   "core": 64,
+   "mesh_factor": 2,
+   "tracer": "none",
+   "with_ics": false,
+   "allocator": "bfc"
+  },
+  "shape": [
+   64,
+   64,
+   64
+  ],
+  "t_build": 100.04161667823792,
+  "t_ic_stage_first": 13.784440040588379,
+  "t_ic_stage": 0.029875516891479492,
+  "t_forward_first": 16.341885328292847,
+  "t_forward": 0.16245341300964355,
+  "t_vjp_first": 32.79545736312866,
+  "t_vjp": 0.24444580078125,
+  "out_shape": [
+   64,
+   64,
+   64
+  ],
+  "out_finite": true,
+  "matter_mean": 0.9999999994437871,
+  "matter_sigma_over_mean": 0.8441107394324621,
+  "matter_max_over_mean": 21.17866135821539,
+  "out_std": 0.8441107389629569,
+  "vjp_kind": "IC window cotangents",
+  "vjp_shapes": [
+   [
+    1,
+    3,
+    96,
+    96,
+    96
+   ],
+   [
+    1,
+    3,
+    96,
+    96,
+    96
+   ],
+   [
+    1,
+    80,
+    80,
+    80
+   ]
+  ],
+  "vjp_finite": true,
+  "vjp_rms": 3.728044646367915e-05,
+  "gpu_peak_gib": 0.7594211101531982,
+  "ok": true
+ },
+ "n128_c64_mf2_heft_ic": {
+  "tag": "n128_c64_mf2_heft_ic",
+  "config": {
+   "n_per_gpc": 128,
+   "core": 64,
+   "mesh_factor": 2,
+   "tracer": "heft",
+   "with_ics": true,
+   "allocator": "bfc"
+  },
+  "shape": [
+   64,
+   64,
+   64
+  ],
+  "t_build": 101.07850384712219,
+  "t_forward_first": 61.6031973361969,
+  "t_forward": 0.1982285976409912,
+  "t_vjp_first": 106.22968578338623,
+  "t_vjp": 0.2928171157836914,
+  "out_shape": [
+   64,
+   64,
+   64
+  ],
+  "out_finite": true,
+  "matter_mean": 0.9999999995820019,
+  "matter_sigma_over_mean": 0.8441107343911813,
+  "matter_max_over_mean": 21.178665169985454,
+  "out_std": 0.9588733356858985,
+  "vjp_kind": "noise gradient",
+  "vjp_shapes": [
+   [
+    64,
+    64,
+    64
+   ]
+  ],
+  "vjp_finite": true,
+  "vjp_rms": 0.0016562622687897185,
+  "gpu_peak_gib": 0.9595577716827393,
+  "ok": true
+ },
+ "n128_c64_mf2_s3_ic": {
+  "tag": "n128_c64_mf2_s3_ic",
+  "config": {
+   "n_per_gpc": 128,
+   "core": 64,
+   "mesh_factor": 2,
+   "tracer": "s3",
+   "with_ics": true,
+   "allocator": "bfc"
+  },
+  "shape": [
+   64,
+   64,
+   64
+  ],
+  "t_build": 99.83016467094421,
+  "t_forward_first": 65.91578459739685,
+  "t_forward": 0.1950697898864746,
+  "t_vjp_first": 125.5238151550293,
+  "t_vjp": 0.2990536689758301,
+  "out_shape": [
+   64,
+   64,
+   64
+  ],
+  "out_finite": true,
+  "matter_mean": 0.9999999995413162,
+  "matter_sigma_over_mean": 0.8441107523085278,
+  "matter_max_over_mean": 21.178667078195755,
+  "out_std": 0.05166004192034123,
+  "vjp_kind": "noise gradient",
+  "vjp_shapes": [
+   [
+    64,
+    64,
+    64
+   ]
+  ],
+  "vjp_finite": true,
+  "vjp_rms": 0.00014764585553418884,
+  "gpu_peak_gib": 0.9595577716827393,
+  "ok": true
+ }
+}

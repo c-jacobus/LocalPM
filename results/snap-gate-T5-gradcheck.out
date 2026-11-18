@@ -1,0 +1,23 @@
+[snapshot] installed: a_end 0.6667 (z = 0.500), flat-sky LOS axis 1, Abacus c000 cosmology, FFT-free IC amplitude x 0.9687
+[build] prior domain (384, 384, 128) cells = [750. 750. 250.] Mpc/h; active 3x3x1 chunks of 128 (+32) at chunk offset (0,0,0); long-range source on 9 windows of 192^3
+[build] device-resident mode: lite (GPU 40 GiB); serial paint levels True, prefix recompute True
+[shard] 1 rank(s); box (384, 384, 128) = [750. 750. 250.] Mpc/h; rank 0 owns x [0, 384) + halo 105; 9 chunks per rank; spectrum k_y-slab 384
+[lc] R_obs 375 Mpc/h (f_obs 0.4444); gbar(r) at 0.1/0.5/0.9 R_obs: 0.376 0.797 0.795  (298s)
+[calib] truth sigma_8 0.8056 (expected 0.8338); lightcone matter in the observed region: sigma 1.583 skew +19.21 max 227
+/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py:226: RuntimeWarning: invalid value encountered in divide
+  gbar_x = onp.where(mask, NBAR * DX ** 3 / onp.maximum(winv, 1e-30) ** 2, 0.0).astype(onp.float32)
+[data] REAL DATA from /pscratch/sd/c/cjacobus/snapshot_lrg_cluster_3x3x1_data.npy: 'truth' diagnostics below are against a PRIOR DRAW
+[lc] whitened response R_h(k) 1.08e+01 2.15e+00 1.27e+00 4.45e-01 1.51e-02 4.67e-05 | S/N 0.06 0.76 0.47 0.12 0.00 0.00  (314s)
+[tracer] 21 channels (10 mass hats over levels 4-13 x (central, satellite: Gauss-Hermite FoG, alpha 1.0), + O_1 matter); c0 0.95 0.95 0.95 0.95 0.95 0.95 0.95 0.95 0.95 0.95 0.05 0.05 0.05 0.05 0.05 0.05 0.05 0.05 0.05 0.05 0.10; coefficients FIXED at c0
+[tracer] coefficients SAMPLED: prior mu -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -2.20 -1.69 -1.32 -1.01 -0.74 -0.50 -0.27 -0.04 0.18 0.41 0.00 sd 0.70 0.70 0.70 0.70 0.70 0.70 0.70 0.70 0.70 0.70 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 0.30
+[tracer] parametrisation hod; prior mu 0.50 0.00 -1.73 0.69 -0.50 sd 1.00 1.00 1.00 1.00 1.00
+[check] 1 rank(s): U0 4.01093357e+06; directional FD (h=0.01) -1.00264629e+04  adjoint -1.00028337e+04  rel 2.36e-03
+[check] 1 rank(s): U0 4.01093357e+06; directional FD (h=0.003) -9.99406346e+03  adjoint -1.00028337e+04  rel 8.78e-04
+[tracer] hod normalisation: total 0.8449; reference hat shares 0.476 0.146 0.085 0.042 0.063 0.017 0.018 0.014 0.010 0.007; O_1 share 0.122
+[check-joint] x direction (h=0.01): FD -3.81816303e+04 adjoint -3.83280176e+04 rel 3.83e-03
+[check-joint] x direction (h=0.003): FD -3.83000929e+04 adjoint -3.83280176e+04 rel 7.29e-04
+[check-joint] theta[0]: FD 3.177346e+05 analytic 3.177601e+05 rel 8.01e-05
+[check-joint] theta[1]: FD -8.064650e+04 analytic -8.062530e+04 rel 2.63e-04
+[check-joint] theta[2]: FD -3.482823e+04 analytic -3.478590e+04 rel 1.22e-03
+[check-joint] theta[3]: FD -1.612127e+04 analytic -1.613282e+04 rel 7.16e-04
+[check-joint] theta[4]: FD -1.309523e+05 analytic -1.309619e+05 rel 7.38e-05

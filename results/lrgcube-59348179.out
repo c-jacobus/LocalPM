@@ -1,0 +1,12 @@
+=== Sun Oct  4 08:29:57 PM PDT 2026 stage calib on nid008196 ===
+[model] super-box 1000 Mpc/h 256^3 (cube at 64..192), chunk NL=154 (+13), ghost 128^3, N_s=8 steps x 275 substeps (Option A, tau=0.01797), a_end=0.6667; devices [CudaDevice(id=0), CudaDevice(id=1), CudaDevice(id=2), CudaDevice(id=3)]
+[calib] forward at the true ICs 23s
+[calib] ABSOLUTE: evolved matter in the cube (ours, CIC 3.9 Mpc/h) sigma 0.944 skew +10.12 max 136 | Abacus truth (NGP) sigma 1.917 skew +13.10 max 237
+[calib] forward(true IC) matter vs Abacus matter: k0.02-0.05 r 0.999 A 0.99  k0.05-0.10 r 0.997 A 0.97  k0.10-0.15 r 0.990 A 0.92  k0.15-0.20 r 0.976 A 0.88  k0.20-0.30 r 0.947 A 0.79  k0.30-0.40 r 0.890 A 0.67  k0.40-0.50 r 0.812 A 0.55  k0.50-0.60 r 0.717 A 0.45  k0.60-0.80 r 0.565 A 0.33
+[calib] sigma0   25 km/s: c = O_1=+0.966 O_delta=+0.752 O_delta2=+0.147 O_s2=-0.408 O_lap=-6.822 c0=-0.961 | residual/data power at k<=0.4 0.3509 (shot share 0.4309)
+[calib] sigma0  100 km/s: c = O_1=+1.007 O_delta=+0.725 O_delta2=+0.180 O_s2=-0.413 O_lap=-7.233 c0=-1.003 | residual/data power at k<=0.4 0.3487 (shot share 0.4309)
+[calib] sigma0  200 km/s: c = O_1=+1.367 O_delta=+0.508 O_delta2=+0.278 O_s2=-0.479 O_lap=-9.650 c0=-1.364 | residual/data power at k<=0.4 0.3550 (shot share 0.4309)
+[calib] sigma0  300 km/s: c = O_1=+1.724 O_delta=+0.323 O_delta2=+0.349 O_s2=-0.541 O_lap=-11.551 c0=-1.723 | residual/data power at k<=0.4 0.3802 (shot share 0.4309)
+[calib] sigma0  450 km/s: c = O_1=+2.060 O_delta=+0.235 O_delta2=+0.375 O_s2=-0.588 O_lap=-12.486 c0=-2.061 | residual/data power at k<=0.4 0.4466 (shot share 0.4309)
+[calib] best sigma0 100 km/s; wrote calib.json, ceiling fields (43s)
+=== Sun Oct  4 08:30:59 PM PDT 2026 done ===

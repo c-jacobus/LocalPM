@@ -1,0 +1,19 @@
+{
+ "pgd_kind": null,
+ "pgd_amplitude": null,
+ "C": 256,
+ "B": 32,
+ "MF": 1,
+ "force": "convf",
+ "n_steps": 12,
+ "a_ini": 0.1,
+ "t_nbody_forward": 2.0047523975372314,
+ "t_nbody_backward": 3.1718766689300537,
+ "t_nbody_gradient": 5.176629066467285,
+ "chunks_per_gpc3": 8.0,
+ "per_gpc3_forward": 16.03801918029785,
+ "per_gpc3_gradient": 41.41303253173828,
+ "gpu_peak_gib_process": 15.575870990753174,
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "note": "N-body only: 2LPT start + B_k precompute + steps + lightcone crossing (forward); + back_lc + prep / 2LPT VJPs (gradient). peak is the whole process's (includes the capturing production forward)."
+}

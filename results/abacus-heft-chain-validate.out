@@ -1,0 +1,15 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/abacus_heft_fixed_a1.0177/data_ph3001_sat.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 7.179, mean 1.0047
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8109 vs band-limited expected 0.8078 (ratio 1.0039); evolved z=0 CIC matter: sigma 2.727 skew +22.94 max 558 frac(delta>10) 0.0076; galaxy mean 1.0047
+[val] ABSOLUTE: sigma_8 0.8109 vs band-limited 0.8078 (ratio 1.004); galaxy field in the footprint mean 1.005 sigma(delta) 7.145 skew +18.34 max 749.0  (103s)
+[val] dU/ds along v: FD (h=0.0001) -1.902062e+03 adjoint -1.901713e+03 rel 1.84e-04
+[val] dU/ds along v: FD (h=1e-05) -1.901538e+03 adjoint -1.901713e+03 rel 9.22e-05
+[val] dU/dOm at the truth, central FD h=8e-03: -1.599869e+03
+[val] dU/dOm at the truth, central FD h=4e-03: -1.427611e+03
+[val] dU/dOm at the truth, central FD h=2e-03: -1.380889e+03
+[val] dU/dOm at the truth, central FD h=1e-03: -1.366895e+03
+[val] dU/dOm at the truth, central FD h=5e-04: -1.368540e+03
+[val] (whitened) U(Om) at the true phases: minimum at Om = 0.3192 (truth 0.31522); conditional sigma(Om | s_true) = 0.0009; 2 dU over +-0.04: 2577.1  (292s)
+[val] shell Fisher F_k at k = 0.05/0.1/0.2/0.4: 142.67 46.14 3.61 -0.04 -> /pscratch/sd/c/cjacobus/hyppm_runs/omega_fisher_per256_heft_abacus_g3.npy
+[val] one (U, dU/ds, dU/dOm): 2.67s; packs cached 0
+[val] -> /global/u1/c/cjacobus/LocalPM/results/omega_hmc_validate_ahb_val.json  (301s)

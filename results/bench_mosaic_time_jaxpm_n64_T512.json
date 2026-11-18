@@ -1,0 +1,12 @@
+{
+ "code": "JaxPM",
+ "a_start": 0.1,
+ "integrator": "diffrax LeapfrogMidpoint, constant steps",
+ "lpt": "2LPT",
+ "T": 512,
+ "nstep": 64,
+ "t_tile_fwd_first": 20.892865896224976,
+ "t_tile_fwd_warm": 15.998363137245178,
+ "t_ls_warm": 0.0227816104888916,
+ "gpu": "NVIDIA A100-SXM4-80GB"
+}

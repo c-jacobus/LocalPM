@@ -1,0 +1,20 @@
+=== 23:52:55 LH_HOST=1  (full log /global/u1/c/cjacobus/LocalPM/results/bench-4chunk-host-60079106-host1-LH_XFER_FAST.log)
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[build] device-resident mode: full (GPU 75 GiB); serial paint levels True, prefix recompute True
+E1020 23:56:16.546209 1317304 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 39.84GiB. [tf-allocator-allocation-error='']
+rep 0: forward 74.4 s, gradient 163.1 s
+rep 1: forward 12.2 s, gradient 20.9 s
+[checksum] g (536870910.8583883, 2761931511.4143667) m (536870911.10237837, 3185643779.2830105) ge (0.008858105109538883, 50850.308429099445)
+rep 2: forward 12.1 s, gradient 20.8 s
+[sections] b.lc_bwd 10.75 f.lc 5.97 ica.pass2_b 3.43 ica.coarse1_b 2.63 f.lp 2.24 ica.coarse2_b 1.67 b.lp 1.48 ic.coarse2 1.00 ic.p2kern 0.92 ic.coarse1 0.88 b.ext 0.38 f.own_dL 0.26 f.fold 0.16 ica.pass1_b 0.10 b.solve 0.09 f.solve 0.09 b.ic_adjoint 0.08 b.unfold 0.08
+	Maximum resident set size (kbytes): 62466688
+=== 23:59:25 LH_HOST=1  (full log /global/u1/c/cjacobus/LocalPM/results/bench-4chunk-host-60079106-host1-LH_XFER_FAST.log)
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[build] device-resident mode: full (GPU 75 GiB); serial paint levels True, prefix recompute True
+E1021 00:02:00.003698 1320370 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 39.84GiB. [tf-allocator-allocation-error='']
+rep 0: forward 55.7 s, gradient 112.2 s
+rep 1: forward 16.2 s, gradient 25.6 s
+[checksum] g (536870910.83895314, 2761931553.7939234) m (536870911.10517395, 3185643879.538455) ge (0.020638894478906877, 50850.36303421011)
+rep 2: forward 16.3 s, gradient 25.0 s
+[sections] b.lc_bwd 10.77 f.lc 5.97 ica.pass2_b 3.40 f.fold 2.69 ica.coarse1_b 2.63 f.lp 2.48 ica.coarse2_b 1.67 ica.plc 1.53 f.plc_xfer 1.52 b.lp 1.52 b.ic_adjoint 1.42 ic.coarse2 1.00 ic.p2kern 0.91 ic.coarse1 0.90 ica.pass1_b 0.76 b.unfold 0.57 b.ext 0.37 f.own_dL 0.23 b.toH 0.21 b.solve 0.09 f.solve 0.09 ica.finish_b 0.06 ic.pass1 0.06
+	Maximum resident set size (kbytes): 59788720

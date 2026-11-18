@@ -1,0 +1,42 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3001.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 7.071, mean 1.0005
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8123 vs band-limited expected 0.8078 (ratio 1.0055); evolved z=0 CIC matter: sigma 2.728 skew +23.03 max 552 frac(delta>10) 0.0075; galaxy mean 1.0005
+[musec] worker 0: 31 sims + data per round, cold MAPs of 280 its; parameters ['omega_m', 'lnA', 'h', 'c1', 'c2', 'c3', 'c4']; start [ 0.143   3.0366  0.6736  1.2481  0.4784 -0.1019 -2.004 ]; truth (data) [ 0.143   3.0366  0.6736  0.9377  0.4055 -0.2848 -2.3258]; prior sd on c [0.2 0.1 0.1 0.5]; data mean 0.9965 sigma 18.147 skew +0.48 max 357.2  (129s)
+[study] mockcold_s1002 it 10: U 11108.0 g [-58641.4  -7024.6  -9044.5  -6660.6  -2156.5  -1534.5    116.3] (109s)
+[study] mockcold_s1002 it 20: U 8230.7 g [-5.18831e+04 -5.66150e+03 -6.25210e+03 -5.85520e+03  2.05900e+02
+ -1.73000e+01  1.23600e+02] (142s)
+[study] mockcold_s1002 it 30: U 7722.3 g [-51192.4  -5429.2  -5692.1  -5645.6    571.2    182.1    122.8] (176s)
+[study] mockcold_s1002 it 40: U 7547.9 g [-51411.9  -5361.5  -5494.7  -5606.6    665.6    255.5    123.3] (210s)
+[study] mockcold_s1002 it 50: U 7495.6 g [-51289.7  -5308.5  -5399.5  -5579.6    710.6    273.     123.2] (247s)
+[study] mockcold_s1002 it 60: U 7472.9 g [-51391.7  -5295.6  -5342.3  -5563.7    728.7    281.1    123.2] (281s)
+[study] mockcold_s1002 it 70: U 7463.1 g [-51461.8  -5298.7  -5338.3  -5566.     729.7    285.4    123.2] (319s)
+[study] mockcold_s1002 it 80: U 7458.1 g [-51587.   -5308.   -5334.6  -5568.2    731.7    288.5    123.2] (354s)
+[study] mockcold_s1002 it 90: U 7455.8 g [-51657.3  -5317.8  -5342.9  -5574.8    732.4    288.6    123.3] (390s)
+[lbfgs mockcold_s1002 k0.2] it 93 f 7455.6 theta 0.0000 step 1  (400s)
+[study] mockcold_s1002 it 100: U 7455.2 g [-51642.7  -5315.6  -5341.5  -5575.4    732.9    288.4    123.3] (426s)
+[study] mockcold_s1002 it 110: U 7455.0 g [-51625.5  -5313.9  -5340.6  -5576.     733.6    288.     123.3] (463s)
+[study] mockcold_s1002 it 120: U 7455.0 g [-51635.8  -5315.7  -5343.1  -5577.3    733.1    287.9    123.3] (499s)
+[study] mockcold_s1002 it 130: U 7454.9 g [-51648.6  -5317.7  -5345.6  -5577.7    732.8    287.9    123.3] (535s)
+[study] mockcold_s1002 it 140: U 7454.9 g [-51639.5  -5316.3  -5343.7  -5577.4    733.1    287.9    123.3] (571s)
+[study] mockcold_s1002 it 150: U 7454.9 g [-51632.6  -5315.6  -5343.2  -5577.2    733.2    287.9    123.3] (606s)
+[study] mockcold_s1002 it 160: U 7454.9 g [-51640.4  -5316.5  -5344.2  -5577.2    733.2    287.9    123.3] (642s)
+[study] mockcold_s1002 it 170: U 7454.9 g [-51640.5  -5316.6  -5344.4  -5577.4    733.1    287.9    123.3] (679s)
+[study] mockcold_s1002 it 180: U 7454.9 g [-51640.8  -5316.5  -5344.2  -5577.2    733.2    287.9    123.3] (715s)
+[lbfgs mockcold_s1002 k0.2] it 186 f 7454.9 theta 0.0000 step 0.5  (738s)
+[study] mockcold_s1002 it 190: U 7454.9 g [-51634.7  -5315.8  -5343.2  -5577.2    733.2    287.9    123.3] (755s)
+[study] mockcold_s1002 it 200: U 7454.9 g [-51641.1  -5316.6  -5344.3  -5577.2    733.2    287.9    123.3] (794s)
+[study] mockcold_s1002 it 210: U 7454.9 g [-51639.2  -5316.5  -5344.3  -5577.3    733.2    287.9    123.3] (830s)
+[study] mockcold_s1002 it 220: U 7454.9 g [-51646.4  -5317.3  -5345.2  -5577.2    733.2    287.9    123.3] (866s)
+[study] mockcold_s1002 it 230: U 7454.9 g [-51626.2  -5315.2  -5343.4  -5577.2    733.2    287.9    123.3] (908s)
+[study] mockcold_s1002 it 240: U 7454.9 g [-51638.1  -5316.3  -5344.   -5577.2    733.2    287.9    123.3] (971s)
+[study] mockcold_s1002 it 250: U 7454.9 g [-51648.1  -5317.4  -5345.4  -5577.2    733.2    287.9    123.3] (1012s)
+[study] mockcold_s1002 it 260: U 7454.9 g [-51629.7  -5314.9  -5342.3  -5577.2    733.2    287.9    123.3] (1103s)
+[study] mockcold_s1002 it 270: U 7454.9 g [-51635.2  -5315.9  -5343.4  -5577.2    733.2    287.9    123.3] (1163s)
+[lbfgs mockcold_s1002 k0.2] it 279 f 7454.9 theta 0.0000 step 1  (1198s)
+[study] mockcold_s1002 it 280: U 7454.9 g [-51645.   -5317.1  -5345.2  -5577.2    733.2    287.9    123.3] (1203s)
+[lbfgs mockcold_s1002 k0.2] it 280 f 7454.9 theta 0.0000 step 1  (1203s)
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_muse.py", line 201, in <module>
+    log(f"[study] {TAGS} it {r_['it']:4d} ({r_['sec']:.0f}s): |g - g_final| / sd(g_sim) max {onp.abs((onp.asarray(r_['g']) - ref) / sdJ).max():.3f}")
+                                                                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+ValueError: operands could not be broadcast together with shapes (7,) (4,) 

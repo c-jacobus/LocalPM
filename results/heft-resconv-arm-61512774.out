@@ -1,0 +1,5 @@
+[arm _physrsd30a12] 22:49:38 RES 128 NP 4 R 7.8125 Mpc/h D0 30 RS 1.2433 EXTRA  BM 0 alpha 1.2
+[arm _physrsd30a12] exit 0 22:50:58
+[resconv] ph3003: galaxies (fit k<=0.4) T at k 0.1/0.2/0.3/0.39: 1.028 0.928 0.831 0.773 | r: 0.968 0.917 0.859 0.813  (54s)
+[resconv] matter ph3001: sigma 1.403 skew 10.58 max 113 | T 0.1/0.2/0.3/0.39 0.9859 0.9506 0.9059 0.8726 | r 0.9998 0.9987 0.9956 0.9907
+[resconv] -> /pscratch/sd/c/cjacobus/hyppm_runs/heft_resconv/conf_N128_np4_physrsd30a12.npz  (54s)

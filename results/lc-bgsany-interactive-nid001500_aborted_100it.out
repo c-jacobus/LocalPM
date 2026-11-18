@@ -1,0 +1,8 @@
+=== Thu Oct 15 10:32:36 PM PDT 2026 chunk of lcmap_bgsany_2x2x1 (REAL=1; NCH 4 NZ 2 C 256 B 24; LR lptbc; HEFT c0 1,0.3,0,0,0 f_s 0.25 sigma 4.0; devcache lite) on nid001500 ===
+[pm] dynamics: CIC (order 2), 2LPT start a = 0.1, 12 BullFrog steps -- new run
+[build] prior domain (1024, 1024, 512) cells = [2000. 2000. 1000.] Mpc/h; active 4x4x1 chunks of 256 (+24) at chunk offset (0,0,0); long-range source on 32 windows of 304^3
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 99^3 coarse windows (95^3 interior; 7 cells = 55 Mpc/h beyond the 84^3 potential window), no global solve
+[build] device-resident mode: lite (GPU 40 GiB); serial paint levels True, prefix recompute True
+[shard] 1 rank(s); box (1024, 1024, 512) = [2000. 2000. 1000.] Mpc/h; rank 0 owns x [0, 1024) + halo 97; 32 chunks per rank; spectrum k_y-slab 1024
+slurm/lc_map_bgsany_2x2x1_1node.sbatch: line 44: 776930 Terminated              ${LAUNCH-srun -n 1 -G 4} python lightcone_map_sharded.py $C $B $TAG
+=== Thu Oct 15 10:37:26 PM PDT 2026 exit 0 ===

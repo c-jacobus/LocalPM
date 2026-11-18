@@ -1,0 +1,7 @@
+job 61431909 node nid008560 Tue Nov 17 12:35:44 AM PST 2026: RES 128 run jpyb_mock_L2_k03 seed 1000 data self-mock chains 4
+response MAPs: 9 of 9  (Tue Nov 17 12:35:45 AM PST 2026)
+c0 1070 trajectories
+c1 1020 trajectories
+c2 1050 trajectories
+c3 1050 trajectories
+done Tue Nov 17 02:28:00 AM PST 2026

@@ -1,0 +1,17 @@
+[split] spline max relative error at interval midpoints: P 1.2e-08, step constants 2.5e-05, 2LPT factors 2.0e-09, RSD 3.4e-10
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8097 vs band-limited expected 0.8078 (ratio 1.0023); evolved z=0 CIC matter: sigma 2.706 skew +22.95 max 496 frac(delta>10) 0.0075; galaxy mean 1.4582
+/global/u1/c/cjacobus/LocalPM/investigations/abacus_heft_fixed.py:60: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  s = jnp.asarray(onp.fft.irfftn(onp.where(sv > 0, onp.fft.rfftn(dL) / onp.where(sv > 0, sv, 1.0), 0.0), s=M.SHAPE))
+[build] ph3000: ABSOLUTE sigma_8(delta_L) 0.8045 vs band-limited 0.8078; channel means at the truth [1.    0.    1.939 1.051 0.   ]  (51s)
+[build] ph3002: ABSOLUTE sigma_8(delta_L) 0.8104 vs band-limited 0.8078; channel means at the truth [1.    0.    1.949 1.057 0.   ]  (68s)
+[build] ph3004: ABSOLUTE sigma_8(delta_L) 0.8025 vs band-limited 0.8078; channel means at the truth [ 1.    -0.     1.936  1.048 -0.   ]  (86s)
+[build] ph3007: ABSOLUTE sigma_8(delta_L) 0.8126 vs band-limited 0.8078; channel means at the truth [ 1.    -0.     1.953  1.06   0.   ]  (104s)
+[build] ph3011: ABSOLUTE sigma_8(delta_L) 0.8063 vs band-limited 0.8078; channel means at the truth [ 1.    -0.     1.946  1.055 -0.   ]  (121s)
+[build] ph3001: ABSOLUTE sigma_8(delta_L) 0.8119 vs band-limited 0.8078; channel means at the truth [1.    0.    1.956 1.061 0.   ]  (139s)
+[build] ph3003: ABSOLUTE sigma_8(delta_L) 0.8175 vs band-limited 0.8078; channel means at the truth [ 1.    -0.     1.961  1.065 -0.   ]  (157s)
+[build] ph3005: ABSOLUTE sigma_8(delta_L) 0.8129 vs band-limited 0.8078; channel means at the truth [ 1.     0.     1.952  1.059 -0.   ]  (175s)
+[build] ph3009: ABSOLUTE sigma_8(delta_L) 0.8105 vs band-limited 0.8078; channel means at the truth [1.    0.    1.953 1.06  0.   ]  (193s)
+[build] ph3012: ABSOLUTE sigma_8(delta_L) 0.8079 vs band-limited 0.8078; channel means at the truth [1.    0.    1.943 1.053 0.   ]  (211s)
+[build] ph3013: ABSOLUTE sigma_8(delta_L) 0.8045 vs band-limited 0.8078; channel means at the truth [ 1.    -0.     1.942  1.052  0.   ]  (229s)
+[build] ph3014: ABSOLUTE sigma_8(delta_L) 0.8036 vs band-limited 0.8078; channel means at the truth [ 1.    -0.     1.939  1.051  0.   ]  (247s)
+[build] done (247s)

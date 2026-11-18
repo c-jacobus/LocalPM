@@ -1,0 +1,8 @@
+truth exit 0
+ic exit 0
+  dL = onp.fft.irfftn(dk, s=(RES,) * 3).astype(onp.float32)
+[ic] ABSOLUTE: {"sim": "abacus2g", "res": 1024, "box": 2000.0, "std_dL": 2.567408561706543, "sigma8_field": 0.8216216238202877, "sigma8_expected_bandlimited": 0.8078687977133211, "ratio": 1.0170235886642658, "sigma8_cosmology": 0.8079}
+[ic] done 216 s
+  [51/68] n 7843150303 (523 s)
+  [61/68] n 9057694677 (589 s)
+[truth] {"sim": "abacus2g", "source": "AbacusSummit_base_c000_ph000 z=0.2 field_rv_A + halo_rv_A (3%), CIC 1024^3, window deconvolved", "n_sample": 9906847883, "n_implied_over_6912cubed": 1.0000070262155933, "P_shot": 0.8075222406238697, "evolved": {"sigma": 5.756711483001709, "skew": 35.08788265769598, "max": 2621.807861328125, "frac_gt_10": 0.01465289294719696}} 683 s

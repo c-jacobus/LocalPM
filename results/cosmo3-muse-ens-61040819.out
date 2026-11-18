@@ -1,0 +1,8 @@
+job 61040819 run b12w_k0.2_aba31_pk1 data aba3000,aba3001,aba3002,aba3003,aba3004,aba3005,aba3007,aba3009,aba3011,aba3012,aba3013,aba3014,aba3015,aba3016,aba3017,aba3019,aba3020,aba3021,aba3022,aba3023,aba3025,aba3028,aba3029,aba3030,aba3031,aba3032,aba3033,aba3034,aba3035,aba3039,aba3040 node nid008328 Mon Nov  9 02:32:16 PM PST 2026
+removed stale lock r6_sim012.lock
+removed stale lock r6_sim013.lock
+removed stale lock r6_sim014.lock
+removed stale lock r6_sim015.lock
+OM_BM_SD=5,0.2,0.3,0.1,0.5
+[2026-11-09T22:39:52.979] error: *** STEP 61040819.0 ON nid008328 CANCELLED AT 2026-11-09T22:39:52 DUE to SIGNAL Terminated ***
+[2026-11-09T22:39:52.981] error: *** JOB 61040819 ON nid008328 CANCELLED AT 2026-11-09T22:39:52 DUE to SIGNAL Terminated ***

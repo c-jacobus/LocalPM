@@ -1,0 +1,12 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[run] DM_TFIELD /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/tfield_c000_mf2_n18.npz: 11 shells; T 1.0001 1.0010 1.0021 1.0027 1.0032 1.0039 1.0048 1.0058 1.0067 1.0078 1.0088
+[run]   sd of T per shell: box-to-box 0.00089 0.00030 0.00038 0.00032 0.00033 0.00032 0.00031 0.00032 0.00039 0.00032 0.00034; its noise part 0.00084 0.00044 0.00037 0.00035 0.00030 0.00029 0.00028 0.00028 0.00026 0.00026 0.00025; marginalised C 0.00044 0.00011 0.00025 0.00015 0.00023 0.00021 0.00022 0.00022 0.00034 0.00025 0.00026; clipped eigenvalues 6/11
+[run]   full cross-band covariance (15 x 15)
+[run]   DEBIASED: subtracted the train-box mean band shifts (omega_m per band +3.66e-05 -1.40e-04 -3.55e-05 +8.97e-05 +1.39e-04); marginalising the scatter only
+[run] DM_BANDCOV /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/bandcov_n18.npz: 5 bands to 0.3; per-band model-error sd (stat units of that band) 0.00-0.10: 0.59 2.73 1.85; 0.10-0.15: 1.94 3.69 0.35; 0.15-0.20: 0.45 4.53 0.47; 0.20-0.25: 3.14 4.22 5.83; 0.25-0.30: 5.32 6.55 6.27
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/interpreters/mlir.py:1167: UserWarning: A large amount of constants were captured during lowering (2.91GB total). If this is intentional, disable this warning by setting JAX_CAPTURED_CONSTANTS_WARN_BYTES=-1. To obtain a report of where these constants were encountered, set JAX_CAPTURED_CONSTANTS_REPORT_FRAMES=-1.
+  warnings.warn(message)
+[run] abacus_fieldT_k0.3_cbmf2_banddeb: U(true theta) 23872.292; truth Omega_m 0.3152 sigma_8 0.8079 h 0.6736 omega_m 0.14303 lnA 3.0366  (193s)
+[run] Laplace at the truth: Hessian eigenvalues [5.772e+05 5.499e+07 4.110e+08]; sigma omega_m 0.00009 lnA 0.0012 h 0.0004; Newton step to the U minimum [ 0.00034 -0.00173  0.00076] = [ 3.75 -1.39  1.68] sigma  (353s)
+[run] start (offset) theta [0.1426 3.0429 0.6714], U 23899.671; 12000 Metropolis steps
+[run] step 100: acc 0.32; second half omega_m 0.14340 +- 0.00005, lnA 3.0347 +- 0.0009, h 0.6743 +- 0.0003 | Omega_m 0.3154 sigma_8 0.8089; U 23861.189 (U_true 23872.292)  (1096s)

@@ -1,0 +1,19 @@
+=== run pyrs (QH_LRSRC=convf QH_PYR=1.2 QH_PYR_MERGE=0) 13:25:35
+[run] PYRAMID short range s_r 1.2: levels [[(0.6, 13), (1.43, 13), (2.4, 17)], [(2.85, 9), (4.04, 13), (5.71, 19), (6.79, 17), (9.6, 29), (11.42, 27), (13.58, 31)]] (sizes [688, 352], fine taps 43, compensation True, Pallas fine passes True); long range merged at level 1, one fine gather
+[run] CONVF: one deposit on the 352^3 padded mesh per step; short range multilevel on its 320^3 crop (fine sigmas/h [0.6, 1.4, 2.4, 2.9, 4.0], moved [5.7, 6.8, 9.6, 11.4, 13.6]); long range B_k + far(RS(m)), far = 24 Gaussians on 6 levels of the 88^3 window
+[run] GPU 0 peak 0.00 GiB of 0.0
+[run] TIMEREP forward call, compiled: 2.87 s per 4 chunks
+[run] group 1/16: dynamics 23.6 s per 4 chunks (incl. output assembly; forward call 15.9 s cumulative)
+[run] dynamics total 64 s (1.00 s per chunk, 4 in parallel); forward 610 s
+=== compare 13:37:22
+  k 0.006-0.025  P/P_Q - 1 +0.0229   1 - r 2.10e-05   (1125 modes)
+  k 0.025-0.050  P/P_Q - 1 +0.0209   1 - r 3.33e-05   (7688 modes)
+  k 0.050-0.100  P/P_Q - 1 +0.0179   1 - r 6.78e-05   (60276 modes)
+  k 0.100-0.200  P/P_Q - 1 +0.0173   1 - r 1.99e-04   (477636 modes)
+  k 0.200-0.300  P/P_Q - 1 +0.0152   1 - r 4.74e-04   (1291404 modes)
+  k 0.300-0.500  P/P_Q - 1 +0.0072   1 - r 1.17e-03   (6645256 modes)
+  k 0.500-0.750  P/P_Q - 1 -0.0160   1 - r 3.02e-03   (20103651 modes)
+  k 0.750-1.000  P/P_Q - 1 -0.0550   1 - r 7.93e-03   (39120212 modes)
+  k 1.000-1.500  P/P_Q - 1 -0.1385   1 - r 3.07e-02   (160625355 modes)
+  k 1.500-1.608  P/P_Q - 1 -0.2038   1 - r 5.81e-02   (53181330 modes)
+=== done 13:38:13

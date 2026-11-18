@@ -1,0 +1,193 @@
+=== 12:16:26 LH_ALLOC=auto LH_IC=fftfree LH_HEFT_MODE=channels  (full log /global/u1/c/cjacobus/LocalPM/results/bench-4chunk-ic-60044473-auto-fftfree-channels.log)
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[build] device-resident mode: lite (GPU 38 GiB); serial paint levels True, prefix recompute True
+E1020 12:17:51.059492  865214 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 33.96GiB. [tf-allocator-allocation-error='']
+E1020 12:17:51.057897  865205 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 33.96GiB. [tf-allocator-allocation-error='']
+E1020 12:17:51.065820  865208 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 33.96GiB. [tf-allocator-allocation-error='']
+E1020 12:17:51.065077  865211 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 33.96GiB. [tf-allocator-allocation-error='']
+jax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 33.96GiB.: while running replica 0 and partition 0 of a replicated computation (other replicas may have failed as well).
+	Maximum resident set size (kbytes): 20742828
+--- traceback tail:
+              ^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/lightcone/lightcone_hmc_mosaic.py", line 1056, in ic_groups
+    return icf["m"]["forward"](eps, keep_windows=DEVFULL, device=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/ic/fftfree_ic_chunked.py", line 340, in forward
+    return forward_dev(eps, keep_windows)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/ic/fftfree_ic_chunked.py", line 422, in forward_dev
+    dl, p1, p2f, slo = p2_f(e2w, cdw_, cpw_)
+                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/pmap.py", line 72, in wrapped
+    outs = jitted_f(*flat_global_args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 33.96GiB.: while running replica 0 and partition 0 of a replicated computation (other replicas may have failed as well).
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.
+Command exited with non-zero status 1
+	Command being timed: "python bench_lc_chunk512_full.py"
+	User time (seconds): 331.23
+	System time (seconds): 21.09
+	Percent of CPU this job got: 403%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:27.29
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 20742828
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 29539
+	Minor (reclaiming a frame) page faults: 1576513
+	Voluntary context switches: 1664832
+	Involuntary context switches: 34904
+	Swaps: 0
+	File system inputs: 1580412
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1
+=== 12:17:54 LH_ALLOC=auto LH_IC=fft LH_HEFT_MODE=channels  (full log /global/u1/c/cjacobus/LocalPM/results/bench-4chunk-ic-60044473-auto-fft-channels.log)
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[build] device-resident mode: off (GPU 38 GiB); serial paint levels True, prefix recompute True
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/compiler.py:834: UserWarning: Error writing persistent compilation cache entry for 'jit_ics': JaxRuntimeError: INTERNAL: PjRtStreamExecutorClient::SerializeExecutable proto serialization failed
+jax.errors.JaxRuntimeError: INTERNAL: Failed to allocate 1077936128 bytes for new constant
+	Maximum resident set size (kbytes): 32799704
+--- traceback tail:
+W1020 12:19:06.389044  865946 hlo_rematerialization.cc:3204] Can't reduce memory use below 34.44GiB (36981847338 bytes) by rematerialization; only reduced to 38.09GiB (40902878332 bytes), down from 38.09GiB (40902878332 bytes) originally
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/compiler.py:834: UserWarning: Error writing persistent compilation cache entry for 'jit_ics': JaxRuntimeError: INTERNAL: PjRtStreamExecutorClient::SerializeExecutable proto serialization failed
+  warnings.warn(
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/bench_lc_chunk512_full.py", line 30, in <module>
+    else Mdl["forward"](eps, keep=KEEP))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/lightcone/lightcone_hmc_mosaic.py", line 1087, in forward
+    Wg, icc = ic_groups(eps)
+              ^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/lightcone/lightcone_hmc_mosaic.py", line 1059, in ic_groups
+    dL, p1, p2 = (toH(v) for v in ics_j(to0(eps)))
+                                  ^^^^^^^^^^^^^^^
+jax.errors.JaxRuntimeError: INTERNAL: Failed to allocate 1077936128 bytes for new constant
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.
+Command exited with non-zero status 1
+	Command being timed: "python bench_lc_chunk512_full.py"
+	User time (seconds): 281.07
+	System time (seconds): 21.74
+	Percent of CPU this job got: 403%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:15.11
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 32799704
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 31
+	Minor (reclaiming a frame) page faults: 919825
+	Voluntary context switches: 1628049
+	Involuntary context switches: 19182
+	Swaps: 0
+	File system inputs: 712
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1
+=== 12:19:09 LH_ALLOC=platform LH_IC=fftfree LH_HEFT_MODE=channels  (full log /global/u1/c/cjacobus/LocalPM/results/bench-4chunk-ic-60044473-platform-fftfree-channels.log)
+[build] device-resident mode: lite (GPU 40 GiB); serial paint levels True, prefix recompute True
+E1020 12:20:25.985300  867326 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Failed to allocate request for 33.96GiB (36460051456B) on device ordinal 0
+E1020 12:20:25.990355  867329 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Failed to allocate request for 33.96GiB (36460051456B) on device ordinal 1
+E1020 12:20:25.995009  867332 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Failed to allocate request for 33.96GiB (36460051456B) on device ordinal 2
+E1020 12:20:25.999104  867335 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Failed to allocate request for 33.96GiB (36460051456B) on device ordinal 3
+jax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Failed to allocate request for 33.96GiB (36460051456B) on device ordinal 0: while running replica 0 and partition 0 of a replicated computation (other replicas may have failed as well).
+	Maximum resident set size (kbytes): 15782328
+--- traceback tail:
+              ^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/lightcone/lightcone_hmc_mosaic.py", line 1056, in ic_groups
+    return icf["m"]["forward"](eps, keep_windows=DEVFULL, device=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/ic/fftfree_ic_chunked.py", line 340, in forward
+    return forward_dev(eps, keep_windows)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/ic/fftfree_ic_chunked.py", line 422, in forward_dev
+    dl, p1, p2f, slo = p2_f(e2w, cdw_, cpw_)
+                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/pmap.py", line 72, in wrapped
+    outs = jitted_f(*flat_global_args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Failed to allocate request for 33.96GiB (36460051456B) on device ordinal 0: while running replica 0 and partition 0 of a replicated computation (other replicas may have failed as well).
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.
+Command exited with non-zero status 1
+	Command being timed: "python bench_lc_chunk512_full.py"
+	User time (seconds): 313.60
+	System time (seconds): 21.05
+	Percent of CPU this job got: 427%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:18.34
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 15782328
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 7
+	Minor (reclaiming a frame) page faults: 1401014
+	Voluntary context switches: 1725288
+	Involuntary context switches: 14338
+	Swaps: 0
+	File system inputs: 16
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1
+=== 12:20:28 LH_ALLOC=platform LH_IC=fft LH_HEFT_MODE=channels  (full log /global/u1/c/cjacobus/LocalPM/results/bench-4chunk-ic-60044473-platform-fft-channels.log)
+[build] device-resident mode: off (GPU 40 GiB); serial paint levels True, prefix recompute True
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/compiler.py:834: UserWarning: Error writing persistent compilation cache entry for 'jit_ics': JaxRuntimeError: INTERNAL: PjRtStreamExecutorClient::SerializeExecutable proto serialization failed
+E1020 12:21:50.719415  868081 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Failed to allocate request for 14.04GiB (15074329344B) on device ordinal 0
+jax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Failed to allocate request for 14.04GiB (15074329344B) on device ordinal 0
+	Maximum resident set size (kbytes): 31577176
+--- traceback tail:
+W1020 12:21:49.464340  868081 hlo_rematerialization.cc:3204] Can't reduce memory use below 28.81GiB (30939162870 bytes) by rematerialization; only reduced to 38.09GiB (40902878332 bytes), down from 38.09GiB (40902878332 bytes) originally
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/compiler.py:834: UserWarning: Error writing persistent compilation cache entry for 'jit_ics': JaxRuntimeError: INTERNAL: PjRtStreamExecutorClient::SerializeExecutable proto serialization failed
+  warnings.warn(
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/bench_lc_chunk512_full.py", line 30, in <module>
+    else Mdl["forward"](eps, keep=KEEP))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/lightcone/lightcone_hmc_mosaic.py", line 1087, in forward
+    Wg, icc = ic_groups(eps)
+              ^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/lightcone/lightcone_hmc_mosaic.py", line 1059, in ic_groups
+    dL, p1, p2 = (toH(v) for v in ics_j(to0(eps)))
+                                  ^^^^^^^^^^^^^^^
+jax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Failed to allocate request for 14.04GiB (15074329344B) on device ordinal 0
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.
+Command exited with non-zero status 1
+	Command being timed: "python bench_lc_chunk512_full.py"
+	User time (seconds): 284.98
+	System time (seconds): 21.39
+	Percent of CPU this job got: 364%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:24.08
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 31577176
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 6
+	Minor (reclaiming a frame) page faults: 911130
+	Voluntary context switches: 1660401
+	Involuntary context switches: 16876
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1

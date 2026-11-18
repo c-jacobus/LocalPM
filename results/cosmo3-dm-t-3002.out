@@ -1,0 +1,42 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+f_cluster 0.99549, n 0.99729
+Abacus ODE: D/a^n at z=99 0.9999996 (header 0.0101254/0.01^n = 0.9999996); D(z=0.2) / a^n... D(0.2)/D(99) ODE 70.0344 vs header 70.0344
+ours (DiscoDJ, all clustering): D(0.833)/D(0.01) 70.8481; D(1)/D(0.01) 78.7939; same ODE with f_c = 1: 70.8474, 78.7923
+AMP that makes delta_L(z=0) = Abacus's own linear cb field at z=0: 1.01193 (used 1.0177)
+predicted linear P_fwd / P_aba at z=0.2 with AMP 1.0177: 0.98808  (measured at k 0.02 / 0.05: 0.9913 / 0.9865)
+  of which z=0 normalisation (AMP_th/AMP)^2 0.98868, late growth 0.833 -> 1 ratio^2 0.99939
+[phases] growth: Abacus D(a_end)/D(0.01) 70.03441, ours 70.84808; IC -> delta_L factor 77.88902 (= D_ours(1)/D_ours(0.01) / 1.011618; the old fudge divided by 1.0177)
+/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_dm_fixed.py:102: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  F = onp.fft.rfftn(dL); s_ = onp.fft.irfftn(onp.where(Sv > 0, F / onp.where(Sv > 0, Sv, 1.0), 0.0), s=(RES,) * 3)
+[phases] whitened s: mean -1.08e-19, std 0.99416 (unit = the spectrum matches the IC's power), kurtosis -0.0005
+[phases] -> /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/s_ph3002_cb.npz
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[prep] Abacus ph3002 z=0.2 subsample A: 154796675 particles (0.0300 of 1728^3), shot noise V/N 0.808 (Mpc/h)^3  (44s)
+[prep] ABSOLUTE CHECK: sigma_8(delta_L at the true theta, z=0) 0.8143 vs the table's band-limited expected 0.8078; derived sigma_8(theta0) 0.8079
+[prep] ABSOLUTE CHECK evolved z=0.2 matter, Abacus: sigma 3.264 skew +28.71 max 777 frac(>10) 0.0089; forward: sigma 3.032 skew +24.36 max 660 frac(>10) 0.0087
+[prep] forward(true theta, true phases) vs Abacus matter, per shell:
+   k      P_aba      P_fwd/P_aba  r        1-r       P_err      P_err/P_aba
+   0.019    17858.9  0.9990      0.99997  2.68e-05       0.96  5.38e-05
+   0.044    12215.8  0.9981      0.99997  2.59e-05       0.64  5.26e-05
+   0.069     7141.2  0.9963      0.99995  5.44e-05       0.80  1.12e-04
+   0.094     4706.7  0.9944      0.99992  8.29e-05       0.82  1.73e-04
+   0.119     3792.3  0.9930      0.99989  1.06e-04       0.85  2.23e-04
+   0.145     2938.0  0.9923      0.99987  1.32e-04       0.82  2.77e-04
+   0.170     2142.8  0.9896      0.99982  1.80e-04       0.83  3.86e-04
+   0.195     1784.9  0.9881      0.99978  2.22e-04       0.85  4.77e-04
+   0.220     1518.9  0.9853      0.99973  2.67e-04       0.89  5.85e-04
+   0.245     1288.8  0.9826      0.99967  3.26e-04       0.93  7.23e-04
+   0.270     1137.2  0.9823      0.99964  3.56e-04       0.89  7.86e-04
+   0.295      983.4  0.9780      0.99957  4.30e-04       0.96  9.72e-04
+   0.320      916.3  0.9767      0.99954  4.65e-04       0.97  1.06e-03
+   0.421      618.2  0.9645      0.99924  7.64e-04       1.13  1.82e-03
+   0.522      461.2  0.9516      0.99883  1.17e-03       1.33  2.88e-03
+   0.622      352.8  0.9367      0.99821  1.79e-03       1.59  4.49e-03
+   0.723      280.7  0.9194      0.99720  2.80e-03       1.98  7.07e-03
+   0.823      222.5  0.9023      0.99566  4.34e-03       2.39  1.08e-02
+   0.924      178.3  0.8828      0.99343  6.57e-03       2.85  1.60e-02
+   1.024      141.2  0.8641      0.99007  9.93e-03       3.31  2.34e-02
+   1.125      112.1  0.8449      0.98560  1.44e-02       3.70  3.30e-02
+/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_dm_fixed.py:157: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  mock = m0 + onp.fft.irfftn(wn, s=(RES,) * 3)
+[prep] -> /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/data_ph3002_cbmf2.npz  (104s)

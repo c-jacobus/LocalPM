@@ -1,0 +1,109 @@
+Mon Nov  2 11:42:46 AM PST 2026
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_prior_test.py", line 13, in <module>
+    U = np.concatenate(USS); acc = np.concatenate(ACC); N = sum(map(len, XS)); nc = len(XS)
+        ^^^^^^^^^^^^^^^^^^^
+ValueError: need at least one array to concatenate
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_prior_test.py", line 13, in <module>
+    U = np.concatenate(USS); acc = np.concatenate(ACC); N = sum(map(len, XS)); nc = len(XS)
+        ^^^^^^^^^^^^^^^^^^^
+ValueError: need at least one array to concatenate
+Mon Nov  2 12:02:52 PM PST 2026
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_prior_test.py", line 13, in <module>
+    U = np.concatenate(USS); acc = np.concatenate(ACC); N = sum(map(len, XS)); nc = len(XS)
+        ^^^^^^^^^^^^^^^^^^^
+ValueError: need at least one array to concatenate
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_prior_test.py", line 13, in <module>
+    U = np.concatenate(USS); acc = np.concatenate(ACC); N = sum(map(len, XS)); nc = len(XS)
+        ^^^^^^^^^^^^^^^^^^^
+ValueError: need at least one array to concatenate
+Mon Nov  2 12:22:57 PM PST 2026
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_prior_test.py", line 13, in <module>
+    U = np.concatenate(USS); acc = np.concatenate(ACC); N = sum(map(len, XS)); nc = len(XS)
+        ^^^^^^^^^^^^^^^^^^^
+ValueError: need at least one array to concatenate
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_prior_test.py", line 13, in <module>
+    U = np.concatenate(USS); acc = np.concatenate(ACC); N = sum(map(len, XS)); nc = len(XS)
+        ^^^^^^^^^^^^^^^^^^^
+ValueError: need at least one array to concatenate
+Mon Nov  2 12:43:03 PM PST 2026
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_prior_test.py", line 13, in <module>
+    U = np.concatenate(USS); acc = np.concatenate(ACC); N = sum(map(len, XS)); nc = len(XS)
+        ^^^^^^^^^^^^^^^^^^^
+ValueError: need at least one array to concatenate
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_prior_test.py", line 13, in <module>
+    U = np.concatenate(USS); acc = np.concatenate(ACC); N = sum(map(len, XS)); nc = len(XS)
+        ^^^^^^^^^^^^^^^^^^^
+ValueError: need at least one array to concatenate
+Mon Nov  2 01:03:10 PM PST 2026
+ptc_eh: 6 chains, N 1800, acceptance 0.82, thin 326 -> 5 samples; mean U 1045824.5 (expected 1048576.0)
+  omega_m  tau   132.9 ESS      14 chi2 p 0.701 KS p 0.483 bins [1, 1, 0, 1, 1, 2, 0, 0] (expect 1); mean 0.1602 vs 0.1615
+  lnA      tau   162.7 ESS      11 chi2 p 0.189 KS p 0.579 bins [0, 2, 2, 0, 0, 2, 0, 0] (expect 1); mean 2.5194 vs 2.9996
+  h        tau    97.1 ESS      19 chi2 p 0.701 KS p 0.384 bins [0, 1, 1, 1, 2, 1, 0, 0] (expect 1); mean 0.6859 vs 0.7098
+  Omega_m  tau    79.1 ESS      23 chi2 p 0.701 KS p 0.856 bins [1, 1, 1, 0, 2, 0, 1, 0] (expect 1); mean 0.3579 vs 0.3417
+  VERDICT: not enough samples yet (min ESS 11, min p 0.189)
+ptc_camb: 6 chains, N 1800, acceptance 0.76, thin 310 -> 5 samples; mean U 1048305.6 (expected 1048576.0)
+  omega_m  tau   135.3 ESS      13 chi2 p 0.189 KS p 0.045 bins [3, 1, 1, 0, 0, 1, 0, 0] (expect 1); mean 0.1225 vs 0.1592
+  lnA      tau   154.8 ESS      12 chi2 p 0.189 KS p 0.243 bins [0, 0, 1, 0, 1, 3, 1, 0] (expect 1); mean 3.4258 vs 2.9997
+  h        tau    47.8 ESS      38 chi2 p 0.701 KS p 0.943 bins [1, 0, 2, 1, 0, 0, 1, 1] (expect 1); mean 0.7003 vs 0.7017
+  Omega_m  tau   120.0 ESS      15 chi2 p 0.395 KS p 0.208 bins [2, 1, 0, 1, 2, 0, 0, 0] (expect 1); mean 0.2641 vs 0.3398
+  VERDICT: not enough samples yet (min ESS 12, min p 0.045)
+Mon Nov  2 01:23:19 PM PST 2026
+ptc_eh: 6 chains, N 2400, acceptance 0.81, thin 401 -> 5 samples; mean U 1045681.3 (expected 1048576.0)
+  omega_m  tau   180.8 ESS      13 chi2 p 0.701 KS p 0.483 bins [1, 1, 0, 1, 1, 2, 0, 0] (expect 1); mean 0.1637 vs 0.1615
+  lnA      tau   200.3 ESS      12 chi2 p 0.189 KS p 0.579 bins [0, 2, 2, 0, 0, 2, 0, 0] (expect 1); mean 2.4673 vs 2.9996
+  h        tau   114.0 ESS      21 chi2 p 0.701 KS p 0.384 bins [0, 1, 1, 1, 2, 1, 0, 0] (expect 1); mean 0.6897 vs 0.7098
+  Omega_m  tau   128.1 ESS      19 chi2 p 0.701 KS p 0.856 bins [1, 1, 1, 0, 2, 0, 1, 0] (expect 1); mean 0.3645 vs 0.3417
+  VERDICT: not enough samples yet (min ESS 12, min p 0.189)
+ptc_camb: 6 chains, N 2500, acceptance 0.78, thin 337 -> 7 samples; mean U 1048662.4 (expected 1048576.0)
+  omega_m  tau   151.9 ESS      16 chi2 p 0.230 KS p 0.068 bins [3, 3, 2, 1, 0, 3, 0, 0] (expect 2); mean 0.1323 vs 0.1592
+  lnA      tau   168.3 ESS      15 chi2 p 0.041 KS p 0.077 bins [0, 0, 1, 2, 3, 5, 1, 0] (expect 2); mean 3.3261 vs 2.9997
+  h        tau    58.4 ESS      43 chi2 p 0.988 KS p 0.894 bins [1, 1, 2, 2, 1, 1, 2, 2] (expect 2); mean 0.7068 vs 0.7017
+  Omega_m  tau   154.2 ESS      16 chi2 p 0.154 KS p 0.055 bins [3, 4, 0, 2, 2, 0, 1, 0] (expect 2); mean 0.2769 vs 0.3398
+  VERDICT: not enough samples yet (min ESS 15, min p 0.041)
+Mon Nov  2 01:43:26 PM PST 2026
+ptc_eh: 6 chains, N 3000, acceptance 0.80, thin 447 -> 6 samples; mean U 1045575.4 (expected 1048576.0)
+  omega_m  tau   222.2 ESS      14 chi2 p 0.780 KS p 0.570 bins [1, 1, 0, 3, 1, 2, 2, 2] (expect 2); mean 0.1694 vs 0.1615
+  lnA      tau   223.0 ESS      13 chi2 p 0.230 KS p 0.011 bins [3, 3, 3, 1, 0, 2, 0, 0] (expect 2); mean 2.3903 vs 2.9996
+  h        tau   115.9 ESS      26 chi2 p 0.333 KS p 0.539 bins [0, 2, 4, 1, 2, 2, 1, 0] (expect 2); mean 0.6904 vs 0.7098
+  Omega_m  tau   163.4 ESS      18 chi2 p 0.619 KS p 0.365 bins [1, 2, 1, 0, 3, 1, 1, 3] (expect 2); mean 0.3762 vs 0.3417
+  VERDICT: not enough samples yet (min ESS 13, min p 0.011)
+ptc_camb: 6 chains, N 3100, acceptance 0.78, thin 385 -> 8 samples; mean U 1048836.1 (expected 1048576.0)
+  omega_m  tau   192.0 ESS      16 chi2 p 0.619 KS p 0.158 bins [3, 3, 1, 1, 1, 2, 1, 0] (expect 2); mean 0.1355 vs 0.1592
+  lnA      tau   187.8 ESS      17 chi2 p 0.064 KS p 0.077 bins [0, 0, 1, 4, 2, 4, 1, 0] (expect 2); mean 3.3072 vs 2.9997
+  h        tau    54.2 ESS      57 chi2 p 0.619 KS p 0.981 bins [1, 1, 2, 3, 1, 0, 3, 1] (expect 2); mean 0.7027 vs 0.7017
+  Omega_m  tau   150.6 ESS      21 chi2 p 0.619 KS p 0.425 bins [3, 1, 2, 2, 2, 0, 2, 0] (expect 2); mean 0.2863 vs 0.3398
+  VERDICT: not enough samples yet (min ESS 16, min p 0.064)
+Mon Nov  2 02:03:33 PM PST 2026
+ptc_eh: 6 chains, N 3600, acceptance 0.80, thin 546 -> 6 samples; mean U 1045510.4 (expected 1048576.0)
+  omega_m  tau   272.9 ESS      13 chi2 p 0.988 KS p 0.906 bins [1, 1, 1, 2, 2, 2, 2, 1] (expect 2); mean 0.1716 vs 0.1615
+  lnA      tau   261.6 ESS      14 chi2 p 0.041 KS p 0.020 bins [1, 5, 3, 1, 0, 2, 0, 0] (expect 2); mean 2.3533 vs 2.9996
+  h        tau   106.1 ESS      34 chi2 p 0.464 KS p 0.089 bins [1, 2, 2, 3, 3, 1, 0, 0] (expect 2); mean 0.6896 vs 0.7098
+  Omega_m  tau   195.4 ESS      18 chi2 p 0.780 KS p 0.371 bins [1, 1, 1, 1, 3, 1, 3, 1] (expect 2); mean 0.3825 vs 0.3417
+  VERDICT: not enough samples yet (min ESS 13, min p 0.020)
+ptc_camb: 6 chains, N 3900, acceptance 0.77, thin 491 -> 7 samples; mean U 1049154.2 (expected 1048576.0)
+  omega_m  tau   245.3 ESS      16 chi2 p 0.101 KS p 0.068 bins [5, 2, 1, 0, 1, 1, 0, 2] (expect 2); mean 0.1410 vs 0.1592
+  lnA      tau   186.3 ESS      21 chi2 p 0.064 KS p 0.077 bins [0, 0, 2, 1, 2, 5, 2, 0] (expect 2); mean 3.2862 vs 2.9997
+  h        tau    57.3 ESS      68 chi2 p 0.230 KS p 0.171 bins [3, 1, 4, 1, 0, 0, 1, 2] (expect 2); mean 0.7032 vs 0.7017
+  Omega_m  tau   180.8 ESS      22 chi2 p 0.619 KS p 0.872 bins [3, 1, 1, 1, 2, 1, 0, 3] (expect 2); mean 0.3008 vs 0.3398
+  VERDICT: not enough samples yet (min ESS 16, min p 0.064)
+Mon Nov  2 02:23:41 PM PST 2026
+ptc_eh: 6 chains, N 4282, acceptance 0.81, thin 616 -> 6 samples; mean U 1045493.2 (expected 1048576.0)
+  omega_m  tau   307.9 ESS      14 chi2 p 0.780 KS p 0.381 bins [1, 2, 1, 2, 2, 3, 1, 0] (expect 2); mean 0.1706 vs 0.1615
+  lnA      tau   281.3 ESS      15 chi2 p 0.230 KS p 0.013 bins [1, 3, 3, 3, 0, 2, 0, 0] (expect 2); mean 2.3550 vs 2.9996
+  h        tau   107.0 ESS      40 chi2 p 0.619 KS p 0.653 bins [0, 2, 3, 1, 3, 1, 1, 1] (expect 2); mean 0.6961 vs 0.7098
+  Omega_m  tau   212.3 ESS      20 chi2 p 0.230 KS p 0.917 bins [3, 1, 1, 1, 2, 0, 4, 0] (expect 2); mean 0.3744 vs 0.3417
+  VERDICT: not enough samples yet (min ESS 14, min p 0.013)
+ptc_camb: 6 chains, N 4508, acceptance 0.78, thin 619 -> 7 samples; mean U 1049434.4 (expected 1048576.0)
+  omega_m  tau   309.3 ESS      15 chi2 p 0.154 KS p 0.046 bins [4, 2, 3, 0, 0, 1, 0, 2] (expect 2); mean 0.1423 vs 0.1592
+  lnA      tau   230.7 ESS      20 chi2 p 0.064 KS p 0.162 bins [0, 0, 2, 1, 2, 5, 2, 0] (expect 2); mean 3.3052 vs 2.9997
+  h        tau    57.2 ESS      79 chi2 p 0.780 KS p 0.994 bins [2, 0, 3, 1, 2, 1, 1, 2] (expect 2); mean 0.7000 vs 0.7017
+  Omega_m  tau   212.9 ESS      21 chi2 p 0.464 KS p 0.128 bins [2, 3, 1, 3, 2, 0, 0, 1] (expect 2); mean 0.3064 vs 0.3398
+  VERDICT: not enough samples yet (min ESS 15, min p 0.046)

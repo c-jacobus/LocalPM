@@ -1,0 +1,46 @@
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[build] prior domain (1024, 1024, 512) cells = [2000. 2000. 1000.] Mpc/h; active 2x2x1 chunks of 512 (+32) at chunk offset (0,0,0); long-range source on 4 windows of 576^3
+[build] device-resident mode: full (GPU 75 GiB); serial paint levels True, prefix recompute True
+W1020 19:53:57.302310  916901 bfc_allocator.cc:502] Allocator (GPU_0_bfc) ran out of memory trying to allocate 34.26GiB (rounded to 36783261440)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1020 19:53:57.304432  916901 bfc_allocator.cc:513] *********************************************_**********____________________________________________
+E1020 19:53:57.304806  916901 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 34.26GiB. [tf-allocator-allocation-error='']
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/bench_lc_chunk512_full.py", line 38, in <module>
+    ge = Mdl["grad_through"](eps, ct, cache)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/lightcone/lightcone_hmc_mosaic.py", line 1199, in grad_through
+    outb = LC["bwd"](sh(P1), sh(P2), sh(DLw), pw_of(PHI, i, pw), *st, gx, *QO, sh(ob), key, cv, *fogarg())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/pmap.py", line 72, in wrapped
+    outs = jitted_f(*flat_global_args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 34.26GiB.: while running replica 0 and partition 0 of a replicated computation (other replicas may have failed as well).
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.
+Command exited with non-zero status 1
+	Command being timed: "python bench_lc_chunk512_full.py"
+	User time (seconds): 463.07
+	System time (seconds): 48.02
+	Percent of CPU this job got: 465%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:49.78
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 33616908
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 5
+	Minor (reclaiming a frame) page faults: 2134590
+	Voluntary context switches: 1699436
+	Involuntary context switches: 19545
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1

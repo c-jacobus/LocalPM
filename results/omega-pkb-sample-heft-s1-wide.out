@@ -1,0 +1,6 @@
+[pkb] seed 1: HELD c (truth) grid posterior Omega_m 0.3051 +- 0.0063; chi2 min 52.6
+[pkb]   chain 0 from 0.2: acc 0.19, Omega_m 0.4978 +- 0.1380
+[pkb]   chain 1 from 0.27: acc 0.19, Omega_m 0.4957 +- 0.1394
+[pkb]   chain 2 from 0.41: acc 0.19, Omega_m 0.4961 +- 0.1367
+[pkb]   chain 3 from 0.55: acc 0.19, Omega_m 0.4950 +- 0.1374
+[pkb] FREE c (wide prior): Omega_m 0.4962 +- 0.1379 (median 0.5157, 68% 0.3379-0.6461), R-hat 1.000; c (delta, delta2, s2, lap) [-8.082  1.93   0.807  0.275] +- [2.525 0.594 1.069 5.112] (truth [ 1.   0.3 -0.2 -2. ]); corr(Om, c) [-0.28 -0.34  0.09  0.02]  (34s)

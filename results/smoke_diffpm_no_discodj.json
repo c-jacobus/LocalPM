@@ -1,0 +1,326 @@
+{
+ "n256_c32_mf1_none_ic_cpu": {
+  "tag": "n256_c32_mf1_none_ic_cpu",
+  "config": {
+   "n_per_gpc": 256,
+   "core": 32,
+   "mesh_factor": 1,
+   "tracer": "none",
+   "with_ics": true,
+   "allocator": "platform"
+  },
+  "ran_without_discodj": true,
+  "discodj_symbols_used": [],
+  "modules_importing_discodj": {
+   "hyppm.diagnostics": [
+    "discodj.core.grids"
+   ],
+   "hyppm.driver": [
+    "discodj.core.grids",
+    "discodj.core.kernels",
+    "discodj.core.scatter_and_gather",
+    "discodj.nbody.steppers.dkd_pi_integrator"
+   ],
+   "hyppm.forcesplit": [
+    "discodj.core.scatter_and_gather"
+   ],
+   "hyppm.ic.local_2lpt": [
+    "discodj.core.grids",
+    "discodj.core.kernels",
+    "discodj.core.utils"
+   ],
+   "hyppm.inference.fisher_mass_matrix_lib": [
+    "discodj.core.grids"
+   ],
+   "hyppm.inference.heft_common": [
+    "discodj"
+   ],
+   "hyppm.inference.heft_p3_1_bias_vs_phase": [
+    "discodj.core.grids"
+   ],
+   "hyppm.inference.heft_p3_1_map": [
+    "discodj.core.grids"
+   ],
+   "hyppm.inference.heft_p3_1_map_improve": [
+    "discodj.core.grids"
+   ],
+   "hyppm.inference.heft_prior": [
+    "discodj",
+    "discodj.core.grids"
+   ],
+   "hyppm.inference.smooth_step_schedule": [
+    "discodj.nbody.steppers.dkd_pi_integrator"
+   ],
+   "hyppm.kernelsplit": [
+    "discodj.core.grids",
+    "discodj.core.kernels",
+    "discodj.core.scatter_and_gather"
+   ],
+   "hyppm.paint": [
+    "discodj.core.scatter_and_gather"
+   ],
+   "hyppm.run_no_split_jitted": [
+    "discodj.core.scatter_and_gather"
+   ],
+   "hyppm.tracer.hs_collapse_anneal": [
+    "discodj.core.grids"
+   ]
+  }
+ },
+ "n256_c32_mf1_heft_ic_cpu": {
+  "tag": "n256_c32_mf1_heft_ic_cpu",
+  "config": {
+   "n_per_gpc": 256,
+   "core": 32,
+   "mesh_factor": 1,
+   "tracer": "heft",
+   "with_ics": true,
+   "allocator": "platform"
+  },
+  "ran_without_discodj": true,
+  "discodj_symbols_used": [],
+  "modules_importing_discodj": {
+   "hyppm.diagnostics": [
+    "discodj.core.grids"
+   ],
+   "hyppm.driver": [
+    "discodj.core.grids",
+    "discodj.core.kernels",
+    "discodj.core.scatter_and_gather",
+    "discodj.nbody.steppers.dkd_pi_integrator"
+   ],
+   "hyppm.forcesplit": [
+    "discodj.core.scatter_and_gather"
+   ],
+   "hyppm.ic.local_2lpt": [
+    "discodj.core.grids",
+    "discodj.core.kernels",
+    "discodj.core.utils"
+   ],
+   "hyppm.inference.fisher_mass_matrix_lib": [
+    "discodj.core.grids"
+   ],
+   "hyppm.inference.heft_common": [
+    "discodj"
+   ],
+   "hyppm.inference.heft_p3_1_bias_vs_phase": [
+    "discodj.core.grids"
+   ],
+   "hyppm.inference.heft_p3_1_map": [
+    "discodj.core.grids"
+   ],
+   "hyppm.inference.heft_p3_1_map_improve": [
+    "discodj.core.grids"
+   ],
+   "hyppm.inference.heft_prior": [
+    "discodj",
+    "discodj.core.grids"
+   ],
+   "hyppm.inference.smooth_step_schedule": [
+    "discodj.nbody.steppers.dkd_pi_integrator"
+   ],
+   "hyppm.kernelsplit": [
+    "discodj.core.grids",
+    "discodj.core.kernels",
+    "discodj.core.scatter_and_gather"
+   ],
+   "hyppm.paint": [
+    "discodj.core.scatter_and_gather"
+   ],
+   "hyppm.run_no_split_jitted": [
+    "discodj.core.scatter_and_gather"
+   ],
+   "hyppm.tracer.hs_collapse_anneal": [
+    "discodj.core.grids"
+   ]
+  }
+ },
+ "n512_c32_mf1_heft_ic_cpu": {
+  "tag": "n512_c32_mf1_heft_ic_cpu",
+  "config": {
+   "n_per_gpc": 512,
+   "core": 32,
+   "mesh_factor": 1,
+   "tracer": "heft",
+   "with_ics": true,
+   "allocator": "platform"
+  },
+  "ran_without_discodj": true,
+  "discodj_symbols_used": [],
+  "modules_importing_discodj": {
+   "hyppm.diagnostics": [
+    "discodj.core.grids"
+   ],
+   "hyppm.driver": [
+    "discodj.core.grids",
+    "discodj.core.kernels",
+    "discodj.core.scatter_and_gather",
+    "discodj.nbody.steppers.dkd_pi_integrator"
+   ],
+   "hyppm.forcesplit": [
+    "discodj.core.scatter_and_gather"
+   ],
+   "hyppm.ic.local_2lpt": [
+    "discodj.core.grids",
+    "discodj.core.kernels",
+    "discodj.core.utils"
+   ],
+   "hyppm.inference.fisher_mass_matrix_lib": [
+    "discodj.core.grids"
+   ],
+   "hyppm.inference.heft_common": [
+    "discodj"
+   ],
+   "hyppm.inference.heft_p3_1_bias_vs_phase": [
+    "discodj.core.grids"
+   ],
+   "hyppm.inference.heft_p3_1_map": [
+    "discodj.core.grids"
+   ],
+   "hyppm.inference.heft_p3_1_map_improve": [
+    "discodj.core.grids"
+   ],
+   "hyppm.inference.heft_prior": [
+    "discodj",
+    "discodj.core.grids"
+   ],
+   "hyppm.inference.smooth_step_schedule": [
+    "discodj.nbody.steppers.dkd_pi_integrator"
+   ],
+   "hyppm.kernelsplit": [
+    "discodj.core.grids",
+    "discodj.core.kernels",
+    "discodj.core.scatter_and_gather"
+   ],
+   "hyppm.paint": [
+    "discodj.core.scatter_and_gather"
+   ],
+   "hyppm.run_no_split_jitted": [
+    "discodj.core.scatter_and_gather"
+   ],
+   "hyppm.tracer.hs_collapse_anneal": [
+    "discodj.core.grids"
+   ]
+  }
+ },
+ "n512_c32_mf1_s3_ic_cpu": {
+  "tag": "n512_c32_mf1_s3_ic_cpu",
+  "config": {
+   "n_per_gpc": 512,
+   "core": 32,
+   "mesh_factor": 1,
+   "tracer": "s3",
+   "with_ics": true,
+   "allocator": "platform"
+  },
+  "ran_without_discodj": true,
+  "discodj_symbols_used": [],
+  "modules_importing_discodj": {
+   "hyppm.diagnostics": [
+    "discodj.core.grids"
+   ],
+   "hyppm.driver": [
+    "discodj.core.grids",
+    "discodj.core.kernels",
+    "discodj.core.scatter_and_gather",
+    "discodj.nbody.steppers.dkd_pi_integrator"
+   ],
+   "hyppm.forcesplit": [
+    "discodj.core.scatter_and_gather"
+   ],
+   "hyppm.ic.local_2lpt": [
+    "discodj.core.grids",
+    "discodj.core.kernels",
+    "discodj.core.utils"
+   ],
+   "hyppm.inference.fisher_mass_matrix_lib": [
+    "discodj.core.grids"
+   ],
+   "hyppm.inference.heft_common": [
+    "discodj"
+   ],
+   "hyppm.inference.heft_p3_1_bias_vs_phase": [
+    "discodj.core.grids"
+   ],
+   "hyppm.inference.heft_p3_1_map": [
+    "discodj.core.grids"
+   ],
+   "hyppm.inference.heft_p3_1_map_improve": [
+    "discodj.core.grids"
+   ],
+   "hyppm.inference.heft_prior": [
+    "discodj",
+    "discodj.core.grids"
+   ],
+   "hyppm.inference.smooth_step_schedule": [
+    "discodj.nbody.steppers.dkd_pi_integrator"
+   ],
+   "hyppm.kernelsplit": [
+    "discodj.core.grids",
+    "discodj.core.kernels",
+    "discodj.core.scatter_and_gather"
+   ],
+   "hyppm.paint": [
+    "discodj.core.scatter_and_gather"
+   ],
+   "hyppm.run_no_split_jitted": [
+    "discodj.core.scatter_and_gather"
+   ],
+   "hyppm.tracer.hs_collapse_anneal": [
+    "discodj.core.grids"
+   ]
+  }
+ },
+ "suite_n256_c32_none": {
+  "tag": "suite_n256_c32_none",
+  "config": {
+   "n_per_gpc": 256,
+   "core": 32,
+   "tracer": "none",
+   "allocator": "platform"
+  },
+  "mode": "blocked (not importable)",
+  "ran_without_discodj": true,
+  "discodj_symbols_used": [],
+  "modules_importing_discodj": {}
+ },
+ "blocked_n256_c32_none": {
+  "tag": "blocked_n256_c32_none",
+  "config": {
+   "n_per_gpc": 256,
+   "core": 32,
+   "tracer": "none",
+   "allocator": "platform"
+  },
+  "mode": "blocked (not importable)",
+  "ran_without_discodj": true,
+  "discodj_symbols_used": [],
+  "modules_importing_discodj": {}
+ },
+ "blocked_n512_c32_heft": {
+  "tag": "blocked_n512_c32_heft",
+  "config": {
+   "n_per_gpc": 512,
+   "core": 32,
+   "tracer": "heft",
+   "allocator": "platform"
+  },
+  "mode": "blocked (not importable)",
+  "ran_without_discodj": true,
+  "discodj_symbols_used": [],
+  "modules_importing_discodj": {}
+ },
+ "blocked_n512_c32_s3": {
+  "tag": "blocked_n512_c32_s3",
+  "config": {
+   "n_per_gpc": 512,
+   "core": 32,
+   "tracer": "s3",
+   "allocator": "platform"
+  },
+  "mode": "blocked (not importable)",
+  "ran_without_discodj": true,
+  "discodj_symbols_used": [],
+  "modules_importing_discodj": {}
+ }
+}

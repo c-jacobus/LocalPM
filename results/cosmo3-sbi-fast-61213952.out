@@ -1,0 +1,9 @@
+job 61213952 node nid008597 Fri Nov 13 12:59:34 AM PST 2026: RES 256 sims g256_k03 -> x256_np2, compressor steps 2, N 1200 checkpoints 10,20,40 part 1/2, 1 workers per GPU
+g256_k03
+    311 b_
+    704 s_
+   1200 si
+    704 t_
+x256_np2
+   1200 t_
+done Fri Nov 13 02:20:44 AM PST 2026

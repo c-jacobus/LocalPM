@@ -1,0 +1,29 @@
+
+The following have been reloaded with a version change:
+  1) cray-mpich/9.1.0 => cray-mpich/9.0.1     2) cudatoolkit/13.2 => cudatoolkit/12.2     3) gcc-native/14 => gcc-native/12.3
+
+NVIDIA A100-SXM4-80GB, 81920 MiB
+NVIDIA A100-SXM4-80GB, 81920 MiB
+NVIDIA A100-SXM4-80GB, 81920 MiB
+NVIDIA A100-SXM4-80GB, 81920 MiB
+2026-11-09 16:15:13.381404: E external/local_xla/xla/stream_executor/cuda/cuda_dnn.cc:9261] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+2026-11-09 16:15:13.381449: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:607] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+2026-11-09 16:15:13.472960: E external/local_xla/xla/stream_executor/cuda/cuda_blas.cc:1515] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+[flowpm] cosmology {'w0': -1.0, 'wa': 0.0, 'H0': 100, 'h': 0.6711, 'Omega0_b': 0.049, 'Omega0_c': 0.2685, 'Omega0_m': 0.3175, 'Omega0_k': 0.0, 'Omega0_de': 0.6825, 'n_s': 0.9624, 'sigma8': 0.834}
+[flowpm] D1(a=0.1) = 0.12665, D1(1) = 1.00000
+[flowpm] ABSOLUTE CHECK linear field: std 2.6128 (unit growth, z = 0)
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/bench_flowpm_matched_ic.py", line 75, in <module>
+    t0 = time.time(); x = fwd(lin).numpy(); rec["t_forward_first"] = time.time() - t0
+  File "/global/common/software/nersc9/tensorflow/2.15.0/lib/python3.9/site-packages/tensorflow/python/util/traceback_utils.py", line 153, in error_handler
+    raise e.with_traceback(filtered_tb) from None
+  File "/global/common/software/nersc9/tensorflow/2.15.0/lib/python3.9/site-packages/tensorflow/python/eager/execute.py", line 53, in quick_execute
+    tensors = pywrap_tfe.TFE_Py_Execute(ctx._handle, device_name, op_name,
+tensorflow.python.framework.errors_impl.ResourceExhaustedError: Graph execution error:
+
+Detected at node NBody/Force/CiCPaint_2/Reshape_1/_30 defined at (most recent call last):
+<stack traces unavailable>
+SameWorkerRecvDone unable to allocate output tensor. Key: /job:localhost/replica:0/task:0/device:GPU:0;30b75aadc619d531;/job:localhost/replica:0/task:0/device:GPU:0;edge_3321_NBody/Force/CiCPaint_2/Reshape_1;0:0
+	 [[{{node NBody/Force/CiCPaint_2/Reshape_1/_30}}]]
+Hint: If you want to see a list of allocated tensors when OOM happens, add report_tensor_allocations_upon_oom to RunOptions for current allocation info. This isn't available when running in Eager mode.
+ [Op:__inference_fwd_110891]

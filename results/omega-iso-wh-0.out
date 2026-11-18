@@ -1,0 +1,21 @@
+[score] wh_t/c0/snap_00000: Om 0.3175 dU/dOm = quad +0.000e+00 + jac +0.000e+00 + lik +3.412e+02 = +3.412e+02
+[score] wh_t/c0/snap_00010: Om 0.3175 dU/dOm = quad +0.000e+00 + jac +0.000e+00 + lik +2.026e+01 = +2.026e+01
+[score] wh_t/c0/snap_00020: Om 0.3175 dU/dOm = quad +0.000e+00 + jac +0.000e+00 + lik -3.753e+02 = -3.753e+02
+[score] wh_t/c0/snap_00030: Om 0.6115 dU/dOm = quad +0.000e+00 + jac +0.000e+00 + lik -2.897e+02 = -2.897e+02
+[score] wh_t/c0/snap_00040: Om 0.3131 dU/dOm = quad +0.000e+00 + jac +0.000e+00 + lik +1.040e+02 = +1.040e+02
+[score] wh_t/c0/snap_00050: Om 0.2183 dU/dOm = quad +0.000e+00 + jac +0.000e+00 + lik +2.590e+02 = +2.590e+02
+[score] wh_t/c0/snap_00060: Om 0.2466 dU/dOm = quad +0.000e+00 + jac +0.000e+00 + lik +5.368e+02 = +5.368e+02
+[score] wh_t/c0/snap_00070: Om 0.2760 dU/dOm = quad +0.000e+00 + jac +0.000e+00 + lik +6.668e+01 = +6.668e+01
+[score] wh_t/c0/snap_00080: Om 0.2693 dU/dOm = quad +0.000e+00 + jac +0.000e+00 + lik +6.965e+02 = +6.965e+02
+[score] wh_t/c0/snap_00090: Om 0.2821 dU/dOm = quad +0.000e+00 + jac +0.000e+00 + lik +4.067e+02 = +4.067e+02
+[score] wh_t/c0/snap_00100: Om 0.3005 dU/dOm = quad +0.000e+00 + jac +0.000e+00 + lik -1.754e+02 = -1.754e+02
+[score] wh_t/c0/snap_00110: Om 0.2706 dU/dOm = quad +0.000e+00 + jac +0.000e+00 + lik +1.176e+02 = +1.176e+02
+[score] wh_t/c0/snap_00120: Om 0.2575 dU/dOm = quad +0.000e+00 + jac +0.000e+00 + lik -4.297e+02 = -4.297e+02
+[score] wh_t/c0/snap_00130: Om 0.2580 dU/dOm = quad +0.000e+00 + jac +0.000e+00 + lik +2.784e+02 = +2.784e+02
+[score] wh_t/c0/snap_00140: Om 0.2431 dU/dOm = quad +0.000e+00 + jac +0.000e+00 + lik -2.533e+02 = -2.533e+02
+[score] wh_t/c0/snap_00150: Om 0.2503 dU/dOm = quad +0.000e+00 + jac +0.000e+00 + lik +1.467e+02 = +1.467e+02
+[score] wh_t/c0/snap_00160: Om 0.2921 dU/dOm = quad +0.000e+00 + jac +0.000e+00 + lik -1.415e+02 = -1.415e+02
+[score] wh_t/c0/snap_00170: Om 0.3182 dU/dOm = quad +0.000e+00 + jac +0.000e+00 + lik -3.679e+01 = -3.679e+01
+[score] wh_t/c0/snap_00180: Om 0.2703 dU/dOm = quad +0.000e+00 + jac +0.000e+00 + lik +3.894e+02 = +3.894e+02
+[score] wh_t/c0/snap_00190: Om 0.2395 dU/dOm = quad +0.000e+00 + jac +0.000e+00 + lik -2.241e+02 = -2.241e+02
+[score] wh_t: mean over 19 non-initial snapshots +5.770e+01 +- 7.06e+01 (equilibrium: 0)

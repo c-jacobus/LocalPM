@@ -1,0 +1,6 @@
+job 61215866 node nid008497 Sat Nov 14 04:48:25 AM PST 2026: RES 256 run g256_k03 src g256_k03 mode both steps 12 N 1200 checkpoints 40,80,120 part 0/6
+    769 b_
+   1057 s_
+   1200 si
+   1057 t_
+done Sat Nov 14 04:50:12 AM PST 2026

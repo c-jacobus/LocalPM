@@ -1,0 +1,26 @@
+[ev] Om 0.2125: log evidence -943144.64; g0 1.4768 (data mean 1.2075)  (45s)
+[ev] Om 0.2250: log evidence -943142.18; g0 1.4859 (data mean 1.2075)  (66s)
+[ev] Om 0.2375: log evidence -943141.86; g0 1.4947 (data mean 1.2075)  (85s)
+[ev] Om 0.2500: log evidence -943138.34; g0 1.5032 (data mean 1.2075)  (104s)
+[ev] Om 0.2625: log evidence -943134.13; g0 1.5116 (data mean 1.2075)  (125s)
+[ev] Om 0.2750: log evidence -943130.75; g0 1.5200 (data mean 1.2075)  (146s)
+[ev] Om 0.2875: log evidence -943126.88; g0 1.5283 (data mean 1.2075)  (163s)
+[ev] Om 0.3000: log evidence -943121.74; g0 1.5367 (data mean 1.2075)  (184s)
+[ev] Om 0.3125: log evidence -943117.50; g0 1.5450 (data mean 1.2075)  (204s)
+[ev] Om 0.3250: log evidence -943114.94; g0 1.5532 (data mean 1.2075)  (221s)
+[ev] Om 0.3375: log evidence -943113.16; g0 1.5614 (data mean 1.2075)  (242s)
+[ev] Om 0.3500: log evidence -943111.20; g0 1.5695 (data mean 1.2075)  (263s)
+[ev] Om 0.3625: log evidence -943108.81; g0 1.5774 (data mean 1.2075)  (282s)
+[ev] Om 0.3750: log evidence -943106.20; g0 1.5853 (data mean 1.2075)  (301s)
+[ev] Om 0.3875: log evidence -943104.69; g0 1.5932 (data mean 1.2075)  (322s)
+[ev] Om 0.4000: log evidence -943103.87; g0 1.6010 (data mean 1.2075)  (343s)
+[ev] Om 0.4125: log evidence -943103.40; g0 1.6088 (data mean 1.2075)  (360s)
+[ev] Om 0.4250: log evidence -943102.68; g0 1.6165 (data mean 1.2075)  (381s)
+[ev] Om 0.4375: log evidence -943102.00; g0 1.6242 (data mean 1.2075)  (402s)
+[ev] Gaussian-evidence posterior: Om 0.4261 +- 0.0146; argmax 0.4375  (truth 0.3175, reported only, not used)
+[ev]   modes |k| < 0.05 (1 modes): Om 0.3111 +- 0.0655; argmax 0.2250
+[ev]   modes |k| < 0.10 (27 modes): Om 0.3619 +- 0.0586; argmax 0.4375
+[ev]   modes |k| < 0.15 (93 modes): Om 0.3812 +- 0.0493; argmax 0.4375
+[ev]   modes |k| < 0.20 (251 modes): Om 0.3981 +- 0.0381; argmax 0.4375
+[ev]   modes |k| < 0.30 (895 modes): Om 0.4135 +- 0.0264; argmax 0.4375
+[ev]   modes |k| < 0.50 (4067 modes): Om 0.4301 +- 0.0117; argmax 0.4375

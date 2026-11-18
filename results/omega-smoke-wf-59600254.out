@@ -1,0 +1,3 @@
+MISSING /pscratch/sd/c/cjacobus/hyppm_runs/omega_hmc_p256wfsmoke/chain0/state.npz
+MISSING /pscratch/sd/c/cjacobus/hyppm_runs/omega_fisher_256.npy
+smoke: p128wf rc=0, p256 validate+wf rc=1

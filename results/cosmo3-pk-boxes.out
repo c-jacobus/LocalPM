@@ -1,0 +1,480 @@
+  HOD sat: log M_min 13.259, 27004 centrals + 10768 satellites (f_sat 0.285), n 3.02e-04
+  HOD sat: log M_min 13.259, 26838 centrals + 10780 satellites (f_sat 0.287), n 3.01e-04
+  HOD sat: log M_min 13.260, 26807 centrals + 10740 satellites (f_sat 0.286), n 3.00e-04
+  HOD sat: log M_min 13.262, 26764 centrals + 10580 satellites (f_sat 0.283), n 2.99e-04
+  HOD sat: log M_min 13.258, 26724 centrals + 10740 satellites (f_sat 0.287), n 3.00e-04
+  HOD sat: log M_min 13.259, 26808 centrals + 10639 satellites (f_sat 0.284), n 3.00e-04
+  HOD sat: log M_min 13.262, 26644 centrals + 10846 satellites (f_sat 0.289), n 3.00e-04
+  HOD sat: log M_min 13.259, 26729 centrals + 10638 satellites (f_sat 0.285), n 2.99e-04
+  HOD sat: log M_min 13.259, 26772 centrals + 10522 satellites (f_sat 0.282), n 2.98e-04
+  HOD sat: log M_min 13.258, 26768 centrals + 10678 satellites (f_sat 0.285), n 3.00e-04
+  HOD sat: log M_min 13.259, 26840 centrals + 10815 satellites (f_sat 0.287), n 3.01e-04
+  HOD sat: log M_min 13.258, 26908 centrals + 10670 satellites (f_sat 0.284), n 3.01e-04
+  HOD sat: log M_min 13.261, 26676 centrals + 10888 satellites (f_sat 0.290), n 3.01e-04
+  HOD sat: log M_min 13.257, 26708 centrals + 10757 satellites (f_sat 0.287), n 3.00e-04
+  HOD sat: log M_min 13.260, 26822 centrals + 10777 satellites (f_sat 0.287), n 3.01e-04
+  HOD sat: log M_min 13.260, 26855 centrals + 10724 satellites (f_sat 0.285), n 3.01e-04
+  HOD sat: log M_min 13.259, 26874 centrals + 10821 satellites (f_sat 0.287), n 3.02e-04
+[box] ph3011: 37772 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.852 skew +20.13 max 1293
+[box] ph3025: 37618 galaxies, f_sat 0.287, ABSOLUTE sigma(delta) 12.966 skew +20.65 max 1525
+[box] ph3022: 37547 galaxies, f_sat 0.286, ABSOLUTE sigma(delta) 12.938 skew +20.50 max 1260
+  HOD sat: log M_min 13.258, 26819 centrals + 10547 satellites (f_sat 0.282), n 2.99e-04
+  HOD sat: log M_min 13.258, 26805 centrals + 10846 satellites (f_sat 0.288), n 3.01e-04
+  HOD sat: log M_min 13.259, 26739 centrals + 10575 satellites (f_sat 0.283), n 2.99e-04
+[box] ph3001: 37344 galaxies, f_sat 0.283, ABSOLUTE sigma(delta) 12.981 skew +20.53 max 1138
+  HOD sat: log M_min 13.259, 26875 centrals + 10680 satellites (f_sat 0.284), n 3.00e-04
+  HOD sat: log M_min 13.258, 26745 centrals + 10828 satellites (f_sat 0.288), n 3.01e-04
+[box] ph3000: 37464 galaxies, f_sat 0.287, ABSOLUTE sigma(delta) 12.956 skew +20.46 max 1227
+  HOD sat: log M_min 13.260, 26826 centrals + 10831 satellites (f_sat 0.288), n 3.01e-04
+  HOD sat: log M_min 13.260, 26886 centrals + 10634 satellites (f_sat 0.283), n 3.00e-04
+[box] ph3020: 37447 galaxies, f_sat 0.284, ABSOLUTE sigma(delta) 12.923 skew +20.27 max 1384
+[box] ph3003: 37490 galaxies, f_sat 0.289, ABSOLUTE sigma(delta) 12.911 skew +20.34 max 1115
+[box] ph3002: 37367 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.930 skew +20.34 max 1160
+[box] ph3015: 37446 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.931 skew +20.39 max 1105
+[box] ph3013: 37578 galaxies, f_sat 0.284, ABSOLUTE sigma(delta) 12.860 skew +20.17 max 1227
+[box] ph3014: 37655 galaxies, f_sat 0.287, ABSOLUTE sigma(delta) 12.961 skew +20.71 max 1295
+[box] ph3009: 37564 galaxies, f_sat 0.290, ABSOLUTE sigma(delta) 12.925 skew +20.51 max 1431
+[box] ph3021: 37294 galaxies, f_sat 0.282, ABSOLUTE sigma(delta) 12.954 skew +20.41 max 1144
+[box] ph3007: 37599 galaxies, f_sat 0.287, ABSOLUTE sigma(delta) 12.912 skew +20.33 max 1245
+[box] ph3028: 37695 galaxies, f_sat 0.287, ABSOLUTE sigma(delta) 12.885 skew +20.25 max 1322
+[box] ph3030: 37573 galaxies, f_sat 0.288, ABSOLUTE sigma(delta) 12.935 skew +20.36 max 1235
+[box] ph3023: 37579 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.907 skew +20.37 max 1257
+[box] ph3017: 37465 galaxies, f_sat 0.287, ABSOLUTE sigma(delta) 12.941 skew +20.46 max 1299
+[box] ph3016: 37555 galaxies, f_sat 0.284, ABSOLUTE sigma(delta) 12.873 skew +20.17 max 995
+[box] ph3012: 37651 galaxies, f_sat 0.288, ABSOLUTE sigma(delta) 12.947 skew +20.41 max 1253
+[box] ph3004: 37366 galaxies, f_sat 0.282, ABSOLUTE sigma(delta) 12.897 skew +20.14 max 1292
+[box] ph3029: 37314 galaxies, f_sat 0.283, ABSOLUTE sigma(delta) 12.948 skew +20.37 max 1298
+[box] ph3005: 37657 galaxies, f_sat 0.288, ABSOLUTE sigma(delta) 12.927 skew +20.41 max 1185
+[box] ph3019: 37520 galaxies, f_sat 0.283, ABSOLUTE sigma(delta) 12.898 skew +20.07 max 1067
+  HOD sat: log M_min 13.260, 26843 centrals + 10797 satellites (f_sat 0.287), n 3.01e-04
+  HOD sat: log M_min 13.260, 26638 centrals + 10956 satellites (f_sat 0.291), n 3.01e-04
+  HOD sat: log M_min 13.257, 26658 centrals + 10605 satellites (f_sat 0.285), n 2.98e-04
+  HOD sat: log M_min 13.260, 26722 centrals + 10765 satellites (f_sat 0.287), n 3.00e-04
+[box] ph3031: 37640 galaxies, f_sat 0.287, ABSOLUTE sigma(delta) 12.909 skew +20.37 max 1467
+  HOD sat: log M_min 13.259, 26647 centrals + 10878 satellites (f_sat 0.290), n 3.00e-04
+  HOD sat: log M_min 13.261, 26846 centrals + 10630 satellites (f_sat 0.284), n 3.00e-04
+  HOD sat: log M_min 13.259, 26925 centrals + 10724 satellites (f_sat 0.285), n 3.01e-04
+  HOD sat: log M_min 13.259, 26813 centrals + 10573 satellites (f_sat 0.283), n 2.99e-04
+[box] ph3033: 37594 galaxies, f_sat 0.291, ABSOLUTE sigma(delta) 12.903 skew +20.25 max 1104
+  HOD sat: log M_min 13.258, 26946 centrals + 10714 satellites (f_sat 0.284), n 3.01e-04
+[box] ph3039: 37263 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.982 skew +20.38 max 1232
+[box] ph3035: 37487 galaxies, f_sat 0.287, ABSOLUTE sigma(delta) 12.913 skew +20.43 max 1228
+  HOD sat: log M_min 13.260, 26709 centrals + 10960 satellites (f_sat 0.291), n 3.01e-04
+  HOD sat: log M_min 13.260, 26891 centrals + 10623 satellites (f_sat 0.283), n 3.00e-04
+  HOD sat: log M_min 13.260, 26696 centrals + 10713 satellites (f_sat 0.286), n 2.99e-04
+  HOD sat: log M_min 13.258, 26615 centrals + 10807 satellites (f_sat 0.289), n 2.99e-04
+  HOD sat: log M_min 13.259, 26852 centrals + 10641 satellites (f_sat 0.284), n 3.00e-04
+[box] ph3034: 37525 galaxies, f_sat 0.290, ABSOLUTE sigma(delta) 12.952 skew +20.43 max 1105
+  HOD sat: log M_min 13.261, 26771 centrals + 10768 satellites (f_sat 0.287), n 3.00e-04
+[box] ph3049: 37649 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.908 skew +20.53 max 1409
+  HOD sat: log M_min 13.260, 26702 centrals + 10703 satellites (f_sat 0.286), n 2.99e-04
+  HOD sat: log M_min 13.260, 26895 centrals + 10616 satellites (f_sat 0.283), n 3.00e-04
+[box] ph3032: 37476 galaxies, f_sat 0.284, ABSOLUTE sigma(delta) 12.880 skew +20.23 max 1245
+[box] ph3051: 37660 galaxies, f_sat 0.284, ABSOLUTE sigma(delta) 12.840 skew +19.94 max 1221
+  HOD sat: log M_min 13.260, 26848 centrals + 10682 satellites (f_sat 0.285), n 3.00e-04
+[box] ph3044: 37386 galaxies, f_sat 0.283, ABSOLUTE sigma(delta) 12.923 skew +20.60 max 2112
+  HOD sat: log M_min 13.258, 26603 centrals + 10903 satellites (f_sat 0.291), n 3.00e-04
+  HOD sat: log M_min 13.258, 26800 centrals + 10689 satellites (f_sat 0.285), n 3.00e-04
+  HOD sat: log M_min 13.260, 26995 centrals + 10755 satellites (f_sat 0.285), n 3.02e-04
+  HOD sat: log M_min 13.259, 26723 centrals + 10471 satellites (f_sat 0.282), n 2.98e-04
+[box] ph3040: 37514 galaxies, f_sat 0.283, ABSOLUTE sigma(delta) 12.922 skew +20.34 max 1452
+[box] ph3041: 37669 galaxies, f_sat 0.291, ABSOLUTE sigma(delta) 12.943 skew +20.41 max 1195
+  HOD sat: log M_min 13.260, 26959 centrals + 10756 satellites (f_sat 0.285), n 3.02e-04
+[box] ph3042: 37409 galaxies, f_sat 0.286, ABSOLUTE sigma(delta) 12.916 skew +20.33 max 1282
+[box] ph3047: 37422 galaxies, f_sat 0.289, ABSOLUTE sigma(delta) 12.902 skew +20.20 max 1143
+[box] ph3046: 37511 galaxies, f_sat 0.283, ABSOLUTE sigma(delta) 12.911 skew +20.20 max 1122
+  HOD sat: log M_min 13.259, 26836 centrals + 10718 satellites (f_sat 0.285), n 3.00e-04
+[box] ph3045: 37493 galaxies, f_sat 0.284, ABSOLUTE sigma(delta) 12.930 skew +20.33 max 1079
+[box] ph3043: 37405 galaxies, f_sat 0.286, ABSOLUTE sigma(delta) 12.943 skew +20.30 max 1052
+[box] ph3050: 37539 galaxies, f_sat 0.287, ABSOLUTE sigma(delta) 12.942 skew +20.46 max 1331
+[box] ph3057: 37489 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.903 skew +20.29 max 1270
+[box] ph3053: 37530 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.918 skew +20.41 max 1213
+[box] ph3052: 37506 galaxies, f_sat 0.291, ABSOLUTE sigma(delta) 12.953 skew +20.35 max 1125
+[box] ph3054: 37750 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.841 skew +20.05 max 1168
+[box] ph3061: 37194 galaxies, f_sat 0.282, ABSOLUTE sigma(delta) 12.928 skew +20.16 max 1183
+[box] ph3056: 37715 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.898 skew +20.36 max 1493
+[box] ph3062: 37554 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.839 skew +20.02 max 1184
+  HOD sat: log M_min 13.259, 26743 centrals + 10939 satellites (f_sat 0.290), n 3.01e-04
+  HOD sat: log M_min 13.260, 26621 centrals + 10841 satellites (f_sat 0.289), n 3.00e-04
+[box] ph3063: 37682 galaxies, f_sat 0.290, ABSOLUTE sigma(delta) 12.890 skew +20.20 max 1026
+  HOD sat: log M_min 13.260, 26680 centrals + 10738 satellites (f_sat 0.287), n 2.99e-04
+[box] ph3064: 37462 galaxies, f_sat 0.289, ABSOLUTE sigma(delta) 12.966 skew +20.56 max 1511
+  HOD sat: log M_min 13.263, 26794 centrals + 10820 satellites (f_sat 0.288), n 3.01e-04
+  HOD sat: log M_min 13.260, 26849 centrals + 10837 satellites (f_sat 0.288), n 3.01e-04
+  HOD sat: log M_min 13.260, 26701 centrals + 10826 satellites (f_sat 0.288), n 3.00e-04
+[box] ph3067: 37418 galaxies, f_sat 0.287, ABSOLUTE sigma(delta) 12.956 skew +20.48 max 1581
+  HOD sat: log M_min 13.259, 26817 centrals + 10630 satellites (f_sat 0.284), n 3.00e-04
+[box] ph3068: 37614 galaxies, f_sat 0.288, ABSOLUTE sigma(delta) 12.908 skew +20.20 max 1301
+  HOD sat: log M_min 13.259, 26819 centrals + 11002 satellites (f_sat 0.291), n 3.03e-04
+[box] ph3065: 37686 galaxies, f_sat 0.288, ABSOLUTE sigma(delta) 12.873 skew +20.16 max 1315
+  HOD sat: log M_min 13.259, 26788 centrals + 10680 satellites (f_sat 0.285), n 3.00e-04
+  HOD sat: log M_min 13.261, 26866 centrals + 10634 satellites (f_sat 0.284), n 3.00e-04
+  HOD sat: log M_min 13.263, 26741 centrals + 10715 satellites (f_sat 0.286), n 3.00e-04
+[box] ph3066: 37527 galaxies, f_sat 0.288, ABSOLUTE sigma(delta) 12.953 skew +20.53 max 1302
+  HOD sat: log M_min 13.259, 26661 centrals + 10825 satellites (f_sat 0.289), n 3.00e-04
+  HOD sat: log M_min 13.261, 26814 centrals + 10584 satellites (f_sat 0.283), n 2.99e-04
+[box] ph3073: 37821 galaxies, f_sat 0.291, ABSOLUTE sigma(delta) 12.887 skew +20.24 max 1158
+[box] ph3069: 37447 galaxies, f_sat 0.284, ABSOLUTE sigma(delta) 12.927 skew +20.32 max 1179
+[box] ph3077: 37468 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.901 skew +20.30 max 1195
+[box] ph3074: 37500 galaxies, f_sat 0.284, ABSOLUTE sigma(delta) 12.922 skew +20.43 max 1360
+  HOD sat: log M_min 13.260, 26733 centrals + 10773 satellites (f_sat 0.287), n 3.00e-04
+[box] ph3072: 37456 galaxies, f_sat 0.286, ABSOLUTE sigma(delta) 12.884 skew +20.23 max 1295
+[box] ph3080: 37486 galaxies, f_sat 0.289, ABSOLUTE sigma(delta) 12.980 skew +20.75 max 1302
+  HOD sat: log M_min 13.259, 26645 centrals + 10837 satellites (f_sat 0.289), n 3.00e-04
+[box] ph3075: 37398 galaxies, f_sat 0.283, ABSOLUTE sigma(delta) 12.928 skew +20.37 max 1277
+  HOD sat: log M_min 13.259, 26557 centrals + 10904 satellites (f_sat 0.291), n 3.00e-04
+[box] ph3070: 37506 galaxies, f_sat 0.287, ABSOLUTE sigma(delta) 12.888 skew +20.23 max 1289
+  HOD sat: log M_min 13.261, 26805 centrals + 10868 satellites (f_sat 0.288), n 3.01e-04
+[box] ph3088: 37482 galaxies, f_sat 0.289, ABSOLUTE sigma(delta) 12.970 skew +20.57 max 1461
+  HOD sat: log M_min 13.260, 26769 centrals + 10940 satellites (f_sat 0.290), n 3.02e-04
+  HOD sat: log M_min 13.259, 26659 centrals + 10634 satellites (f_sat 0.285), n 2.98e-04
+[box] ph3076: 37461 galaxies, f_sat 0.291, ABSOLUTE sigma(delta) 12.913 skew +20.48 max 1481
+  HOD sat: log M_min 13.258, 26689 centrals + 10803 satellites (f_sat 0.288), n 3.00e-04
+  HOD sat: log M_min 13.261, 26791 centrals + 10577 satellites (f_sat 0.283), n 2.99e-04
+  HOD sat: log M_min 13.260, 26689 centrals + 10656 satellites (f_sat 0.285), n 2.99e-04
+  HOD sat: log M_min 13.259, 26610 centrals + 10881 satellites (f_sat 0.290), n 3.00e-04
+  HOD sat: log M_min 13.259, 26872 centrals + 10763 satellites (f_sat 0.286), n 3.01e-04
+[box] ph3079: 37673 galaxies, f_sat 0.288, ABSOLUTE sigma(delta) 12.921 skew +20.56 max 1263
+[box] ph3081: 37709 galaxies, f_sat 0.290, ABSOLUTE sigma(delta) 12.920 skew +20.45 max 1109
+[box] ph3082: 37293 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.938 skew +20.27 max 1245
+[box] ph3084: 37368 galaxies, f_sat 0.283, ABSOLUTE sigma(delta) 12.941 skew +20.48 max 1202
+[box] ph3087: 37492 galaxies, f_sat 0.288, ABSOLUTE sigma(delta) 12.913 skew +20.37 max 1532
+[box] ph3083: 37345 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.944 skew +20.35 max 1422
+[box] ph3086: 37635 galaxies, f_sat 0.286, ABSOLUTE sigma(delta) 12.895 skew +20.34 max 1296
+[box] ph3085: 37491 galaxies, f_sat 0.290, ABSOLUTE sigma(delta) 12.942 skew +20.26 max 1207
+  HOD sat: log M_min 13.260, 26884 centrals + 10618 satellites (f_sat 0.283), n 3.00e-04
+[box] ph3090: 37502 galaxies, f_sat 0.283, ABSOLUTE sigma(delta) 12.896 skew +20.28 max 1331
+  HOD sat: log M_min 13.260, 26775 centrals + 10904 satellites (f_sat 0.289), n 3.01e-04
+  HOD sat: log M_min 13.258, 26568 centrals + 10894 satellites (f_sat 0.291), n 3.00e-04
+  HOD sat: log M_min 13.259, 26767 centrals + 10676 satellites (f_sat 0.285), n 3.00e-04
+  HOD sat: log M_min 13.258, 26576 centrals + 10909 satellites (f_sat 0.291), n 3.00e-04
+  HOD sat: log M_min 13.260, 26779 centrals + 10716 satellites (f_sat 0.286), n 3.00e-04
+[box] ph3091: 37462 galaxies, f_sat 0.291, ABSOLUTE sigma(delta) 12.926 skew +20.44 max 1314
+  HOD sat: log M_min 13.259, 26739 centrals + 10776 satellites (f_sat 0.287), n 3.00e-04
+  HOD sat: log M_min 13.258, 26520 centrals + 10732 satellites (f_sat 0.288), n 2.98e-04
+[box] ph3093: 37679 galaxies, f_sat 0.289, ABSOLUTE sigma(delta) 12.936 skew +20.49 max 1342
+  HOD sat: log M_min 13.258, 26759 centrals + 10713 satellites (f_sat 0.286), n 3.00e-04
+  HOD sat: log M_min 13.259, 26904 centrals + 10425 satellites (f_sat 0.279), n 2.99e-04
+  HOD sat: log M_min 13.257, 26787 centrals + 10504 satellites (f_sat 0.282), n 2.98e-04
+[box] ph3097: 37485 galaxies, f_sat 0.291, ABSOLUTE sigma(delta) 12.922 skew +20.32 max 1236
+[box] ph3094: 37443 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.918 skew +20.43 max 1175
+[box] ph3096: 37495 galaxies, f_sat 0.286, ABSOLUTE sigma(delta) 12.927 skew +20.38 max 1235
+  HOD sat: log M_min 13.258, 26887 centrals + 10703 satellites (f_sat 0.285), n 3.01e-04
+  HOD sat: log M_min 13.259, 26635 centrals + 10745 satellites (f_sat 0.287), n 2.99e-04
+[box] ph3100: 37252 galaxies, f_sat 0.288, ABSOLUTE sigma(delta) 12.905 skew +20.09 max 1146
+[box] ph3092: 37515 galaxies, f_sat 0.287, ABSOLUTE sigma(delta) 12.927 skew +20.40 max 1586
+[box] ph3099: 37329 galaxies, f_sat 0.279, ABSOLUTE sigma(delta) 12.918 skew +20.34 max 1219
+[box] ph3098: 37472 galaxies, f_sat 0.286, ABSOLUTE sigma(delta) 12.890 skew +20.39 max 1760
+  HOD sat: log M_min 13.259, 26755 centrals + 10926 satellites (f_sat 0.290), n 3.01e-04
+[box] ph3101: 37291 galaxies, f_sat 0.282, ABSOLUTE sigma(delta) 12.895 skew +20.23 max 1133
+  HOD sat: log M_min 13.258, 26793 centrals + 10554 satellites (f_sat 0.283), n 2.99e-04
+[box] ph3102: 37590 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.852 skew +20.14 max 1248
+[box] ph3104: 37380 galaxies, f_sat 0.287, ABSOLUTE sigma(delta) 12.905 skew +20.17 max 1609
+[box] ph3103: 37681 galaxies, f_sat 0.290, ABSOLUTE sigma(delta) 12.904 skew +20.32 max 1244
+[box] ph3105: 37347 galaxies, f_sat 0.283, ABSOLUTE sigma(delta) 12.913 skew +20.08 max 1066
+  HOD sat: log M_min 13.259, 26653 centrals + 10949 satellites (f_sat 0.291), n 3.01e-04
+  HOD sat: log M_min 13.257, 26885 centrals + 10578 satellites (f_sat 0.282), n 3.00e-04
+  HOD sat: log M_min 13.259, 26787 centrals + 10833 satellites (f_sat 0.288), n 3.01e-04
+  HOD sat: log M_min 13.258, 26815 centrals + 10339 satellites (f_sat 0.278), n 2.97e-04
+[box] ph3106: 37602 galaxies, f_sat 0.291, ABSOLUTE sigma(delta) 12.931 skew +20.40 max 1284
+  HOD sat: log M_min 13.258, 26614 centrals + 10922 satellites (f_sat 0.291), n 3.00e-04
+[box] ph3109: 37463 galaxies, f_sat 0.282, ABSOLUTE sigma(delta) 12.867 skew +20.06 max 1099
+  HOD sat: log M_min 13.259, 26794 centrals + 10840 satellites (f_sat 0.288), n 3.01e-04
+[box] ph3108: 37620 galaxies, f_sat 0.288, ABSOLUTE sigma(delta) 12.916 skew +20.29 max 1129
+[box] ph3116: 37154 galaxies, f_sat 0.278, ABSOLUTE sigma(delta) 12.916 skew +20.16 max 1042
+[box] ph3110: 37536 galaxies, f_sat 0.291, ABSOLUTE sigma(delta) 12.940 skew +20.44 max 1130
+[box] ph3114: 37634 galaxies, f_sat 0.288, ABSOLUTE sigma(delta) 12.900 skew +20.33 max 1198
+  HOD sat: log M_min 13.261, 26668 centrals + 10497 satellites (f_sat 0.282), n 2.97e-04
+  HOD sat: log M_min 13.259, 26822 centrals + 10790 satellites (f_sat 0.287), n 3.01e-04
+  HOD sat: log M_min 13.258, 26753 centrals + 10589 satellites (f_sat 0.284), n 2.99e-04
+  HOD sat: log M_min 13.259, 26986 centrals + 10616 satellites (f_sat 0.282), n 3.01e-04
+[box] ph3117: 37602 galaxies, f_sat 0.282, ABSOLUTE sigma(delta) 12.879 skew +20.26 max 1200
+[box] ph3111: 37165 galaxies, f_sat 0.282, ABSOLUTE sigma(delta) 12.988 skew +20.50 max 1441
+[box] ph3112: 37612 galaxies, f_sat 0.287, ABSOLUTE sigma(delta) 12.876 skew +20.08 max 1131
+[box] ph3115: 37342 galaxies, f_sat 0.284, ABSOLUTE sigma(delta) 12.957 skew +20.39 max 1104
+  HOD sat: log M_min 13.258, 26824 centrals + 10722 satellites (f_sat 0.286), n 3.00e-04
+  HOD sat: log M_min 13.260, 26716 centrals + 10784 satellites (f_sat 0.288), n 3.00e-04
+  HOD sat: log M_min 13.261, 26721 centrals + 10640 satellites (f_sat 0.285), n 2.99e-04
+  HOD sat: log M_min 13.261, 26701 centrals + 10662 satellites (f_sat 0.285), n 2.99e-04
+  HOD sat: log M_min 13.259, 26691 centrals + 10862 satellites (f_sat 0.289), n 3.00e-04
+  HOD sat: log M_min 13.259, 26889 centrals + 10773 satellites (f_sat 0.286), n 3.01e-04
+[box] ph3119: 37546 galaxies, f_sat 0.286, ABSOLUTE sigma(delta) 12.932 skew +20.57 max 1411
+[box] ph3120: 37500 galaxies, f_sat 0.288, ABSOLUTE sigma(delta) 12.904 skew +20.27 max 1121
+  HOD sat: log M_min 13.260, 26576 centrals + 10790 satellites (f_sat 0.289), n 2.99e-04
+[box] ph3123: 37363 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.936 skew +20.35 max 1381
+[box] ph3118: 37361 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.909 skew +20.21 max 1451
+[box] ph3129: 37553 galaxies, f_sat 0.289, ABSOLUTE sigma(delta) 12.894 skew +20.34 max 1557
+[box] ph3130: 37662 galaxies, f_sat 0.286, ABSOLUTE sigma(delta) 12.866 skew +20.20 max 1299
+  HOD sat: log M_min 13.258, 26909 centrals + 10626 satellites (f_sat 0.283), n 3.00e-04
+  HOD sat: log M_min 13.259, 27002 centrals + 10552 satellites (f_sat 0.281), n 3.00e-04
+[box] ph3133: 37366 galaxies, f_sat 0.289, ABSOLUTE sigma(delta) 12.961 skew +20.62 max 1441
+  HOD sat: log M_min 13.259, 26571 centrals + 10854 satellites (f_sat 0.290), n 2.99e-04
+  HOD sat: log M_min 13.261, 26842 centrals + 10924 satellites (f_sat 0.289), n 3.02e-04
+[box] ph3134: 37535 galaxies, f_sat 0.283, ABSOLUTE sigma(delta) 12.932 skew +20.44 max 1310
+  HOD sat: log M_min 13.259, 26682 centrals + 10858 satellites (f_sat 0.289), n 3.00e-04
+  HOD sat: log M_min 13.259, 26728 centrals + 10566 satellites (f_sat 0.283), n 2.98e-04
+[box] ph3121: 37554 galaxies, f_sat 0.281, ABSOLUTE sigma(delta) 12.877 skew +20.13 max 1666
+  HOD sat: log M_min 13.260, 26897 centrals + 10599 satellites (f_sat 0.283), n 3.00e-04
+[box] ph3122: 37425 galaxies, f_sat 0.290, ABSOLUTE sigma(delta) 12.945 skew +20.46 max 1236
+[box] ph3124: 37766 galaxies, f_sat 0.289, ABSOLUTE sigma(delta) 12.896 skew +20.32 max 1146
+[box] ph3125: 37540 galaxies, f_sat 0.289, ABSOLUTE sigma(delta) 12.893 skew +20.23 max 1223
+[box] ph3131: 37294 galaxies, f_sat 0.283, ABSOLUTE sigma(delta) 12.976 skew +20.56 max 1275
+  HOD sat: log M_min 13.259, 26896 centrals + 10685 satellites (f_sat 0.284), n 3.01e-04
+  HOD sat: log M_min 13.261, 26365 centrals + 10994 satellites (f_sat 0.294), n 2.99e-04
+[box] ph3132: 37496 galaxies, f_sat 0.283, ABSOLUTE sigma(delta) 12.917 skew +20.30 max 1178
+  HOD sat: log M_min 13.259, 26921 centrals + 10586 satellites (f_sat 0.282), n 3.00e-04
+  HOD sat: log M_min 13.260, 26797 centrals + 10779 satellites (f_sat 0.287), n 3.01e-04
+  HOD sat: log M_min 13.260, 26706 centrals + 10700 satellites (f_sat 0.286), n 2.99e-04
+[box] ph3138: 37359 galaxies, f_sat 0.294, ABSOLUTE sigma(delta) 12.970 skew +20.55 max 1474
+[box] ph3135: 37581 galaxies, f_sat 0.284, ABSOLUTE sigma(delta) 12.855 skew +20.29 max 1620
+[box] ph3139: 37507 galaxies, f_sat 0.282, ABSOLUTE sigma(delta) 12.927 skew +20.39 max 1306
+  HOD sat: log M_min 13.259, 26702 centrals + 10465 satellites (f_sat 0.282), n 2.97e-04
+[box] ph3136: 37576 galaxies, f_sat 0.287, ABSOLUTE sigma(delta) 12.901 skew +20.24 max 1378
+[box] ph3140: 37406 galaxies, f_sat 0.286, ABSOLUTE sigma(delta) 12.916 skew +20.22 max 1207
+[box] ph3137: 37167 galaxies, f_sat 0.282, ABSOLUTE sigma(delta) 12.993 skew +20.45 max 1181
+  HOD sat: log M_min 13.260, 26722 centrals + 10817 satellites (f_sat 0.288), n 3.00e-04
+  HOD sat: log M_min 13.260, 26888 centrals + 10886 satellites (f_sat 0.288), n 3.02e-04
+[box] ph3141: 37539 galaxies, f_sat 0.288, ABSOLUTE sigma(delta) 12.901 skew +20.40 max 1465
+  HOD sat: log M_min 13.258, 26877 centrals + 10677 satellites (f_sat 0.284), n 3.00e-04
+[box] ph3145: 37774 galaxies, f_sat 0.288, ABSOLUTE sigma(delta) 12.915 skew +20.29 max 1083
+  HOD sat: log M_min 13.259, 26592 centrals + 10851 satellites (f_sat 0.290), n 3.00e-04
+  HOD sat: log M_min 13.258, 26824 centrals + 10583 satellites (f_sat 0.283), n 2.99e-04
+  HOD sat: log M_min 13.259, 26844 centrals + 10659 satellites (f_sat 0.284), n 3.00e-04
+  HOD sat: log M_min 13.260, 26544 centrals + 10985 satellites (f_sat 0.293), n 3.00e-04
+[box] ph3142: 37554 galaxies, f_sat 0.284, ABSOLUTE sigma(delta) 12.943 skew +20.35 max 1175
+  HOD sat: log M_min 13.259, 26675 centrals + 10674 satellites (f_sat 0.286), n 2.99e-04
+[box] ph3148: 37407 galaxies, f_sat 0.283, ABSOLUTE sigma(delta) 12.920 skew +20.23 max 1239
+  HOD sat: log M_min 13.260, 26835 centrals + 10793 satellites (f_sat 0.287), n 3.01e-04
+  HOD sat: log M_min 13.260, 26489 centrals + 11109 satellites (f_sat 0.295), n 3.01e-04
+[box] ph3144: 37443 galaxies, f_sat 0.290, ABSOLUTE sigma(delta) 12.916 skew +20.32 max 1250
+[box] ph3153: 37529 galaxies, f_sat 0.293, ABSOLUTE sigma(delta) 12.987 skew +20.62 max 1477
+  HOD sat: log M_min 13.259, 26741 centrals + 10901 satellites (f_sat 0.290), n 3.01e-04
+[box] ph3149: 37349 galaxies, f_sat 0.286, ABSOLUTE sigma(delta) 12.905 skew +20.21 max 1489
+[box] ph3146: 37503 galaxies, f_sat 0.284, ABSOLUTE sigma(delta) 12.929 skew +20.41 max 1476
+[box] ph3147: 37598 galaxies, f_sat 0.295, ABSOLUTE sigma(delta) 12.997 skew +20.48 max 1114
+  HOD sat: log M_min 13.260, 26701 centrals + 10790 satellites (f_sat 0.288), n 3.00e-04
+[box] ph3151: 37628 galaxies, f_sat 0.287, ABSOLUTE sigma(delta) 12.948 skew +20.57 max 1197
+[box] ph3156: 37642 galaxies, f_sat 0.290, ABSOLUTE sigma(delta) 12.898 skew +20.24 max 1370
+  HOD sat: log M_min 13.259, 26770 centrals + 10796 satellites (f_sat 0.287), n 3.01e-04
+[box] ph3154: 37491 galaxies, f_sat 0.288, ABSOLUTE sigma(delta) 12.919 skew +20.25 max 1311
+[box] ph3157: 37566 galaxies, f_sat 0.287, ABSOLUTE sigma(delta) 12.923 skew +20.23 max 1469
+  HOD sat: log M_min 13.259, 26856 centrals + 10638 satellites (f_sat 0.284), n 3.00e-04
+  HOD sat: log M_min 13.259, 26633 centrals + 10730 satellites (f_sat 0.287), n 2.99e-04
+  HOD sat: log M_min 13.257, 26855 centrals + 10621 satellites (f_sat 0.283), n 3.00e-04
+  HOD sat: log M_min 13.260, 26731 centrals + 10684 satellites (f_sat 0.286), n 2.99e-04
+  HOD sat: log M_min 13.258, 26856 centrals + 10556 satellites (f_sat 0.282), n 2.99e-04
+  HOD sat: log M_min 13.257, 26733 centrals + 10626 satellites (f_sat 0.284), n 2.99e-04
+  HOD sat: log M_min 13.260, 26622 centrals + 10750 satellites (f_sat 0.288), n 2.99e-04
+[box] ph3161: 37415 galaxies, f_sat 0.286, ABSOLUTE sigma(delta) 12.940 skew +20.36 max 1222
+[box] ph3162: 37476 galaxies, f_sat 0.283, ABSOLUTE sigma(delta) 12.910 skew +20.36 max 1181
+  HOD sat: log M_min 13.259, 26733 centrals + 10627 satellites (f_sat 0.284), n 2.99e-04
+[box] ph3158: 37494 galaxies, f_sat 0.284, ABSOLUTE sigma(delta) 12.916 skew +20.57 max 1626
+  HOD sat: log M_min 13.260, 26725 centrals + 10597 satellites (f_sat 0.284), n 2.99e-04
+[box] ph3163: 37359 galaxies, f_sat 0.284, ABSOLUTE sigma(delta) 12.926 skew +20.39 max 1114
+[box] ph3166: 37372 galaxies, f_sat 0.288, ABSOLUTE sigma(delta) 12.972 skew +20.62 max 1178
+[box] ph3159: 37363 galaxies, f_sat 0.287, ABSOLUTE sigma(delta) 12.928 skew +20.19 max 1172
+[box] ph3160: 37412 galaxies, f_sat 0.282, ABSOLUTE sigma(delta) 12.946 skew +20.32 max 1441
+[box] ph3167: 37360 galaxies, f_sat 0.284, ABSOLUTE sigma(delta) 12.887 skew +20.15 max 1074
+[box] ph3170: 37322 galaxies, f_sat 0.284, ABSOLUTE sigma(delta) 12.965 skew +20.53 max 1263
+  HOD sat: log M_min 13.259, 26780 centrals + 10872 satellites (f_sat 0.289), n 3.01e-04
+  HOD sat: log M_min 13.258, 26747 centrals + 10832 satellites (f_sat 0.288), n 3.01e-04
+  HOD sat: log M_min 13.260, 26718 centrals + 10593 satellites (f_sat 0.284), n 2.98e-04
+[box] ph3169: 37652 galaxies, f_sat 0.289, ABSOLUTE sigma(delta) 12.921 skew +20.61 max 1408
+[box] ph3173: 37579 galaxies, f_sat 0.288, ABSOLUTE sigma(delta) 12.878 skew +20.21 max 1182
+[box] ph3172: 37311 galaxies, f_sat 0.284, ABSOLUTE sigma(delta) 12.932 skew +20.40 max 1269
+  HOD sat: log M_min 13.258, 26795 centrals + 10834 satellites (f_sat 0.288), n 3.01e-04
+  HOD sat: log M_min 13.259, 26803 centrals + 10508 satellites (f_sat 0.282), n 2.98e-04
+  HOD sat: log M_min 13.261, 26639 centrals + 10585 satellites (f_sat 0.284), n 2.98e-04
+  HOD sat: log M_min 13.259, 26841 centrals + 10675 satellites (f_sat 0.285), n 3.00e-04
+  HOD sat: log M_min 13.259, 26888 centrals + 10780 satellites (f_sat 0.286), n 3.01e-04
+[box] ph3182: 37311 galaxies, f_sat 0.282, ABSOLUTE sigma(delta) 12.947 skew +20.33 max 1079
+  HOD sat: log M_min 13.260, 26702 centrals + 10673 satellites (f_sat 0.286), n 2.99e-04
+  HOD sat: log M_min 13.258, 26938 centrals + 10666 satellites (f_sat 0.284), n 3.01e-04
+[box] ph3178: 37224 galaxies, f_sat 0.284, ABSOLUTE sigma(delta) 12.925 skew +20.27 max 1116
+  HOD sat: log M_min 13.259, 26721 centrals + 10730 satellites (f_sat 0.287), n 3.00e-04
+[box] ph3174: 37629 galaxies, f_sat 0.288, ABSOLUTE sigma(delta) 12.915 skew +20.48 max 1160
+  HOD sat: log M_min 13.258, 26854 centrals + 10375 satellites (f_sat 0.279), n 2.98e-04
+  HOD sat: log M_min 13.259, 26739 centrals + 10842 satellites (f_sat 0.288), n 3.01e-04
+[box] ph3180: 37516 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.908 skew +20.32 max 1215
+[box] ph3187: 37668 galaxies, f_sat 0.286, ABSOLUTE sigma(delta) 12.879 skew +20.20 max 1129
+  HOD sat: log M_min 13.258, 26731 centrals + 10838 satellites (f_sat 0.288), n 3.01e-04
+[box] ph3188: 37581 galaxies, f_sat 0.288, ABSOLUTE sigma(delta) 12.891 skew +20.15 max 1344
+[box] ph3183: 37375 galaxies, f_sat 0.286, ABSOLUTE sigma(delta) 12.937 skew +20.47 max 1250
+[box] ph3185: 37451 galaxies, f_sat 0.287, ABSOLUTE sigma(delta) 12.909 skew +20.24 max 1021
+  HOD sat: log M_min 13.259, 26660 centrals + 10778 satellites (f_sat 0.288), n 3.00e-04
+[box] ph3176: 37604 galaxies, f_sat 0.284, ABSOLUTE sigma(delta) 12.884 skew +20.21 max 1310
+[box] ph3175: 37229 galaxies, f_sat 0.279, ABSOLUTE sigma(delta) 12.945 skew +20.34 max 1513
+[box] ph3184: 37569 galaxies, f_sat 0.288, ABSOLUTE sigma(delta) 12.959 skew +20.53 max 1270
+  HOD sat: log M_min 13.260, 26843 centrals + 10834 satellites (f_sat 0.288), n 3.01e-04
+[box] ph3186: 37438 galaxies, f_sat 0.288, ABSOLUTE sigma(delta) 12.916 skew +20.35 max 1287
+  HOD sat: log M_min 13.259, 26790 centrals + 10747 satellites (f_sat 0.286), n 3.00e-04
+  HOD sat: log M_min 13.258, 26755 centrals + 10769 satellites (f_sat 0.287), n 3.00e-04
+  HOD sat: log M_min 13.259, 26971 centrals + 10507 satellites (f_sat 0.280), n 3.00e-04
+  HOD sat: log M_min 13.259, 26719 centrals + 10656 satellites (f_sat 0.285), n 2.99e-04
+[box] ph3194: 37677 galaxies, f_sat 0.288, ABSOLUTE sigma(delta) 12.886 skew +20.32 max 1217
+[box] ph3198: 37537 galaxies, f_sat 0.286, ABSOLUTE sigma(delta) 12.909 skew +20.39 max 1595
+  HOD sat: log M_min 13.260, 26841 centrals + 10640 satellites (f_sat 0.284), n 3.00e-04
+  HOD sat: log M_min 13.258, 26721 centrals + 10659 satellites (f_sat 0.285), n 2.99e-04
+  HOD sat: log M_min 13.259, 26924 centrals + 10563 satellites (f_sat 0.282), n 3.00e-04
+  HOD sat: log M_min 13.259, 26736 centrals + 10782 satellites (f_sat 0.287), n 3.00e-04
+[box] ph3190: 37524 galaxies, f_sat 0.287, ABSOLUTE sigma(delta) 12.897 skew +20.25 max 1184
+[box] ph3189: 37375 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.932 skew +20.33 max 1366
+[box] ph3191: 37478 galaxies, f_sat 0.280, ABSOLUTE sigma(delta) 12.822 skew +19.95 max 1094
+[box] ph3199: 37481 galaxies, f_sat 0.284, ABSOLUTE sigma(delta) 12.938 skew +20.32 max 1119
+[box] ph3195: 37487 galaxies, f_sat 0.282, ABSOLUTE sigma(delta) 12.879 skew +20.22 max 1298
+[box] ph3193: 37380 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.927 skew +20.40 max 1186
+  HOD sat: log M_min 13.259, 26730 centrals + 10626 satellites (f_sat 0.284), n 2.99e-04
+[box] ph3197: 37518 galaxies, f_sat 0.287, ABSOLUTE sigma(delta) 12.942 skew +20.29 max 1429
+  HOD sat: log M_min 13.259, 27101 centrals + 10525 satellites (f_sat 0.280), n 3.01e-04
+  HOD sat: log M_min 13.261, 26662 centrals + 10711 satellites (f_sat 0.287), n 2.99e-04
+[box] ph3202: 37356 galaxies, f_sat 0.284, ABSOLUTE sigma(delta) 12.945 skew +20.47 max 1275
+[box] ph3200: 37626 galaxies, f_sat 0.280, ABSOLUTE sigma(delta) 12.876 skew +20.13 max 1147
+[box] ph3201: 37373 galaxies, f_sat 0.287, ABSOLUTE sigma(delta) 12.910 skew +20.28 max 1567
+  HOD sat: log M_min 13.257, 26831 centrals + 10697 satellites (f_sat 0.285), n 3.00e-04
+  HOD sat: log M_min 13.259, 26919 centrals + 10833 satellites (f_sat 0.287), n 3.02e-04
+  HOD sat: log M_min 13.259, 26774 centrals + 10736 satellites (f_sat 0.286), n 3.00e-04
+[box] ph3204: 37528 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.914 skew +20.27 max 1308
+[box] ph3203: 37752 galaxies, f_sat 0.287, ABSOLUTE sigma(delta) 12.883 skew +20.27 max 1069
+  HOD sat: log M_min 13.259, 26712 centrals + 10720 satellites (f_sat 0.286), n 2.99e-04
+[box] ph3205: 37510 galaxies, f_sat 0.286, ABSOLUTE sigma(delta) 12.928 skew +20.53 max 1322
+  HOD sat: log M_min 13.258, 26639 centrals + 10933 satellites (f_sat 0.291), n 3.01e-04
+[box] ph3207: 37432 galaxies, f_sat 0.286, ABSOLUTE sigma(delta) 12.959 skew +20.35 max 1240
+  HOD sat: log M_min 13.260, 26581 centrals + 10960 satellites (f_sat 0.292), n 3.00e-04
+[box] ph3208: 37572 galaxies, f_sat 0.291, ABSOLUTE sigma(delta) 12.922 skew +20.29 max 1175
+  HOD sat: log M_min 13.259, 26470 centrals + 10952 satellites (f_sat 0.293), n 2.99e-04
+  HOD sat: log M_min 13.259, 26924 centrals + 10371 satellites (f_sat 0.278), n 2.98e-04
+  HOD sat: log M_min 13.261, 26881 centrals + 10805 satellites (f_sat 0.287), n 3.01e-04
+  HOD sat: log M_min 13.258, 26874 centrals + 10691 satellites (f_sat 0.285), n 3.01e-04
+[box] ph3206: 37541 galaxies, f_sat 0.292, ABSOLUTE sigma(delta) 12.912 skew +20.31 max 1206
+  HOD sat: log M_min 13.260, 26825 centrals + 10721 satellites (f_sat 0.286), n 3.00e-04
+[box] ph3217: 37422 galaxies, f_sat 0.293, ABSOLUTE sigma(delta) 12.932 skew +20.38 max 1420
+  HOD sat: log M_min 13.259, 26821 centrals + 10576 satellites (f_sat 0.283), n 2.99e-04
+[box] ph3216: 37565 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.896 skew +20.28 max 1067
+[box] ph3209: 37686 galaxies, f_sat 0.287, ABSOLUTE sigma(delta) 12.899 skew +20.41 max 1412
+[box] ph3211: 37295 galaxies, f_sat 0.278, ABSOLUTE sigma(delta) 12.905 skew +20.15 max 1262
+  HOD sat: log M_min 13.259, 26819 centrals + 10650 satellites (f_sat 0.284), n 3.00e-04
+  HOD sat: log M_min 13.258, 26830 centrals + 10577 satellites (f_sat 0.283), n 2.99e-04
+[box] ph3215: 37546 galaxies, f_sat 0.286, ABSOLUTE sigma(delta) 12.876 skew +20.12 max 1047
+[box] ph3213: 37397 galaxies, f_sat 0.283, ABSOLUTE sigma(delta) 12.890 skew +20.13 max 1042
+[box] ph3218: 37469 galaxies, f_sat 0.284, ABSOLUTE sigma(delta) 12.922 skew +20.36 max 1181
+[box] ph3220: 37407 galaxies, f_sat 0.283, ABSOLUTE sigma(delta) 12.913 skew +20.30 max 1209
+  HOD sat: log M_min 13.259, 26778 centrals + 10944 satellites (f_sat 0.290), n 3.02e-04
+  HOD sat: log M_min 13.260, 26767 centrals + 10665 satellites (f_sat 0.285), n 2.99e-04
+  HOD sat: log M_min 13.258, 26754 centrals + 10728 satellites (f_sat 0.286), n 3.00e-04
+  HOD sat: log M_min 13.261, 26909 centrals + 10757 satellites (f_sat 0.286), n 3.01e-04
+  HOD sat: log M_min 13.259, 26956 centrals + 10441 satellites (f_sat 0.279), n 2.99e-04
+  HOD sat: log M_min 13.256, 26678 centrals + 10509 satellites (f_sat 0.283), n 2.97e-04
+[box] ph3224: 37432 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.903 skew +20.20 max 1140
+[box] ph3227: 37722 galaxies, f_sat 0.290, ABSOLUTE sigma(delta) 12.907 skew +20.35 max 1314
+[box] ph3231: 37482 galaxies, f_sat 0.286, ABSOLUTE sigma(delta) 12.918 skew +20.21 max 1126
+  HOD sat: log M_min 13.259, 26932 centrals + 10634 satellites (f_sat 0.283), n 3.01e-04
+  HOD sat: log M_min 13.259, 26954 centrals + 10877 satellites (f_sat 0.288), n 3.03e-04
+[box] ph3222: 37666 galaxies, f_sat 0.286, ABSOLUTE sigma(delta) 12.876 skew +20.17 max 1083
+[box] ph3223: 37397 galaxies, f_sat 0.279, ABSOLUTE sigma(delta) 12.910 skew +20.30 max 1367
+  HOD sat: log M_min 13.259, 26842 centrals + 10708 satellites (f_sat 0.285), n 3.00e-04
+  HOD sat: log M_min 13.260, 26932 centrals + 10873 satellites (f_sat 0.288), n 3.02e-04
+[box] ph3229: 37187 galaxies, f_sat 0.283, ABSOLUTE sigma(delta) 12.920 skew +20.14 max 1060
+[box] ph3233: 37831 galaxies, f_sat 0.288, ABSOLUTE sigma(delta) 12.881 skew +20.36 max 1534
+  HOD sat: log M_min 13.259, 26600 centrals + 10870 satellites (f_sat 0.290), n 3.00e-04
+  HOD sat: log M_min 13.260, 26727 centrals + 10623 satellites (f_sat 0.284), n 2.99e-04
+[box] ph3230: 37566 galaxies, f_sat 0.283, ABSOLUTE sigma(delta) 12.886 skew +20.22 max 1471
+[box] ph3232: 37805 galaxies, f_sat 0.288, ABSOLUTE sigma(delta) 12.882 skew +20.32 max 1226
+[box] ph3234: 37550 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.877 skew +20.29 max 1112
+  HOD sat: log M_min 13.258, 27077 centrals + 10383 satellites (f_sat 0.277), n 3.00e-04
+[box] ph3237: 37470 galaxies, f_sat 0.290, ABSOLUTE sigma(delta) 12.949 skew +20.42 max 1211
+[box] ph3235: 37350 galaxies, f_sat 0.284, ABSOLUTE sigma(delta) 12.927 skew +20.39 max 1596
+  HOD sat: log M_min 13.260, 26860 centrals + 10719 satellites (f_sat 0.285), n 3.01e-04
+  HOD sat: log M_min 13.258, 26955 centrals + 10732 satellites (f_sat 0.285), n 3.01e-04
+[box] ph3239: 37460 galaxies, f_sat 0.277, ABSOLUTE sigma(delta) 12.852 skew +20.16 max 1609
+[box] ph3238: 37579 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.942 skew +20.38 max 1161
+[box] ph3240: 37687 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.928 skew +20.46 max 1318
+  HOD sat: log M_min 13.259, 26679 centrals + 10766 satellites (f_sat 0.288), n 3.00e-04
+[box] ph3242: 37445 galaxies, f_sat 0.288, ABSOLUTE sigma(delta) 12.939 skew +20.42 max 1128
+  HOD sat: log M_min 13.259, 26638 centrals + 10719 satellites (f_sat 0.287), n 2.99e-04
+  HOD sat: log M_min 13.259, 26749 centrals + 10710 satellites (f_sat 0.286), n 3.00e-04
+  HOD sat: log M_min 13.261, 26736 centrals + 10775 satellites (f_sat 0.287), n 3.00e-04
+  HOD sat: log M_min 13.259, 26714 centrals + 10534 satellites (f_sat 0.283), n 2.98e-04
+  HOD sat: log M_min 13.259, 26859 centrals + 10712 satellites (f_sat 0.285), n 3.01e-04
+[box] ph3241: 37357 galaxies, f_sat 0.287, ABSOLUTE sigma(delta) 12.961 skew +20.38 max 1141
+[box] ph3248: 37459 galaxies, f_sat 0.286, ABSOLUTE sigma(delta) 12.930 skew +20.52 max 1444
+  HOD sat: log M_min 13.259, 26680 centrals + 10828 satellites (f_sat 0.289), n 3.00e-04
+  HOD sat: log M_min 13.260, 26625 centrals + 10972 satellites (f_sat 0.292), n 3.01e-04
+  HOD sat: log M_min 13.259, 26813 centrals + 10757 satellites (f_sat 0.286), n 3.01e-04
+[box] ph3244: 37511 galaxies, f_sat 0.287, ABSOLUTE sigma(delta) 12.928 skew +20.31 max 1365
+  HOD sat: log M_min 13.259, 26860 centrals + 10724 satellites (f_sat 0.285), n 3.01e-04
+[box] ph3243: 37248 galaxies, f_sat 0.283, ABSOLUTE sigma(delta) 12.887 skew +20.22 max 1224
+  HOD sat: log M_min 13.259, 26776 centrals + 10714 satellites (f_sat 0.286), n 3.00e-04
+  HOD sat: log M_min 13.259, 26674 centrals + 10910 satellites (f_sat 0.290), n 3.01e-04
+[box] ph3245: 37571 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.888 skew +20.24 max 1324
+[box] ph3247: 37570 galaxies, f_sat 0.286, ABSOLUTE sigma(delta) 12.885 skew +20.23 max 1183
+[box] ph3246: 37597 galaxies, f_sat 0.292, ABSOLUTE sigma(delta) 12.878 skew +20.16 max 1445
+[box] ph3250: 37508 galaxies, f_sat 0.289, ABSOLUTE sigma(delta) 12.927 skew +20.44 max 1730
+[box] ph3251: 37584 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.883 skew +20.26 max 1249
+[box] ph3255: 37490 galaxies, f_sat 0.286, ABSOLUTE sigma(delta) 12.957 skew +20.38 max 1310
+  HOD sat: log M_min 13.258, 26651 centrals + 10880 satellites (f_sat 0.290), n 3.00e-04
+[box] ph3252: 37584 galaxies, f_sat 0.290, ABSOLUTE sigma(delta) 12.926 skew +20.30 max 1199
+  HOD sat: log M_min 13.259, 26532 centrals + 10874 satellites (f_sat 0.291), n 2.99e-04
+  HOD sat: log M_min 13.257, 27074 centrals + 10492 satellites (f_sat 0.279), n 3.01e-04
+  HOD sat: log M_min 13.260, 26745 centrals + 10720 satellites (f_sat 0.286), n 3.00e-04
+[box] ph3254: 37531 galaxies, f_sat 0.290, ABSOLUTE sigma(delta) 12.937 skew +20.39 max 1114
+[box] ph3257: 37406 galaxies, f_sat 0.291, ABSOLUTE sigma(delta) 12.965 skew +20.57 max 1383
+  HOD sat: log M_min 13.259, 26705 centrals + 10620 satellites (f_sat 0.285), n 2.99e-04
+  HOD sat: log M_min 13.259, 26833 centrals + 10695 satellites (f_sat 0.285), n 3.00e-04
+  HOD sat: log M_min 13.258, 26656 centrals + 10657 satellites (f_sat 0.286), n 2.99e-04
+  HOD sat: log M_min 13.260, 26737 centrals + 10610 satellites (f_sat 0.284), n 2.99e-04
+[box] ph3261: 37465 galaxies, f_sat 0.286, ABSOLUTE sigma(delta) 12.920 skew +20.21 max 1116
+[box] ph3256: 37566 galaxies, f_sat 0.279, ABSOLUTE sigma(delta) 12.870 skew +20.24 max 1045
+  HOD sat: log M_min 13.259, 26854 centrals + 10717 satellites (f_sat 0.285), n 3.01e-04
+  HOD sat: log M_min 13.260, 26532 centrals + 10874 satellites (f_sat 0.291), n 2.99e-04
+[box] ph3263: 37325 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.924 skew +20.11 max 1217
+[box] ph3262: 37528 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.921 skew +20.29 max 1351
+[box] ph3265: 37313 galaxies, f_sat 0.286, ABSOLUTE sigma(delta) 12.927 skew +20.37 max 1540
+[box] ph3259: 37347 galaxies, f_sat 0.284, ABSOLUTE sigma(delta) 12.957 skew +20.47 max 1390
+  HOD sat: log M_min 13.259, 26488 centrals + 10642 satellites (f_sat 0.287), n 2.97e-04
+[box] ph3266: 37571 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.907 skew +20.36 max 1291
+  HOD sat: log M_min 13.260, 26727 centrals + 10841 satellites (f_sat 0.289), n 3.01e-04
+[box] ph3260: 37406 galaxies, f_sat 0.291, ABSOLUTE sigma(delta) 12.981 skew +20.48 max 1260
+  HOD sat: log M_min 13.259, 26894 centrals + 10722 satellites (f_sat 0.285), n 3.01e-04
+[box] ph3264: 37130 galaxies, f_sat 0.287, ABSOLUTE sigma(delta) 12.976 skew +20.36 max 1077
+[box] ph3258: 37568 galaxies, f_sat 0.289, ABSOLUTE sigma(delta) 12.909 skew +20.39 max 1322
+[box] ph3267: 37616 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.885 skew +20.34 max 1260
+  HOD sat: log M_min 13.259, 26720 centrals + 10543 satellites (f_sat 0.283), n 2.98e-04
+  HOD sat: log M_min 13.260, 26655 centrals + 10782 satellites (f_sat 0.288), n 2.99e-04
+[box] ph3268: 37263 galaxies, f_sat 0.283, ABSOLUTE sigma(delta) 12.967 skew +20.40 max 1276
+[box] ph3270: 37437 galaxies, f_sat 0.288, ABSOLUTE sigma(delta) 12.993 skew +20.65 max 1387
+  HOD sat: log M_min 13.260, 26803 centrals + 10773 satellites (f_sat 0.287), n 3.01e-04
+  HOD sat: log M_min 13.259, 26896 centrals + 10575 satellites (f_sat 0.282), n 3.00e-04
+  HOD sat: log M_min 13.258, 26792 centrals + 10922 satellites (f_sat 0.290), n 3.02e-04
+  HOD sat: log M_min 13.257, 26859 centrals + 10635 satellites (f_sat 0.284), n 3.00e-04
+  HOD sat: log M_min 13.260, 26759 centrals + 10771 satellites (f_sat 0.287), n 3.00e-04
+  HOD sat: log M_min 13.260, 26555 centrals + 10915 satellites (f_sat 0.291), n 3.00e-04
+[box] ph3273: 37471 galaxies, f_sat 0.282, ABSOLUTE sigma(delta) 12.905 skew +20.24 max 1192
+  HOD sat: log M_min 13.258, 26889 centrals + 10661 satellites (f_sat 0.284), n 3.00e-04
+[box] ph3275: 37494 galaxies, f_sat 0.284, ABSOLUTE sigma(delta) 12.847 skew +20.10 max 1225
+  HOD sat: log M_min 13.258, 26433 centrals + 10736 satellites (f_sat 0.289), n 2.97e-04
+[box] ph3272: 37576 galaxies, f_sat 0.287, ABSOLUTE sigma(delta) 12.909 skew +20.40 max 1208
+[box] ph3271: 37714 galaxies, f_sat 0.290, ABSOLUTE sigma(delta) 12.924 skew +20.56 max 1493
+[box] ph3278: 37550 galaxies, f_sat 0.284, ABSOLUTE sigma(delta) 12.906 skew +20.18 max 1174
+[box] ph3274: 37530 galaxies, f_sat 0.287, ABSOLUTE sigma(delta) 12.887 skew +20.21 max 1212
+[box] ph3276: 37470 galaxies, f_sat 0.291, ABSOLUTE sigma(delta) 12.958 skew +20.42 max 1408
+  HOD sat: log M_min 13.258, 26730 centrals + 10843 satellites (f_sat 0.289), n 3.01e-04
+[box] ph3280: 37169 galaxies, f_sat 0.289, ABSOLUTE sigma(delta) 12.981 skew +20.39 max 1315
+  HOD sat: log M_min 13.257, 26781 centrals + 10651 satellites (f_sat 0.285), n 2.99e-04
+  HOD sat: log M_min 13.262, 26890 centrals + 10706 satellites (f_sat 0.285), n 3.01e-04
+  HOD sat: log M_min 13.259, 26560 centrals + 10886 satellites (f_sat 0.291), n 3.00e-04
+[box] ph3282: 37573 galaxies, f_sat 0.289, ABSOLUTE sigma(delta) 12.915 skew +20.42 max 1499
+  HOD sat: log M_min 13.258, 26700 centrals + 10875 satellites (f_sat 0.289), n 3.01e-04
+  HOD sat: log M_min 13.261, 26851 centrals + 10673 satellites (f_sat 0.284), n 3.00e-04
+[box] ph3279: 37432 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.943 skew +20.44 max 1363
+[box] ph3283: 37596 galaxies, f_sat 0.285, ABSOLUTE sigma(delta) 12.907 skew +20.31 max 1191
+  HOD sat: log M_min 13.260, 26811 centrals + 10642 satellites (f_sat 0.284), n 3.00e-04
+[box] ph3281: 37446 galaxies, f_sat 0.291, ABSOLUTE sigma(delta) 12.907 skew +20.28 max 1249
+  HOD sat: log M_min 13.258, 26832 centrals + 10813 satellites (f_sat 0.287), n 3.01e-04
+[box] ph3286: 37575 galaxies, f_sat 0.289, ABSOLUTE sigma(delta) 12.903 skew +20.29 max 1362
+[box] ph3287: 37524 galaxies, f_sat 0.284, ABSOLUTE sigma(delta) 12.923 skew +20.29 max 1087
+  HOD sat: log M_min 13.260, 26811 centrals + 10759 satellites (f_sat 0.286), n 3.01e-04
+[box] ph3288: 37453 galaxies, f_sat 0.284, ABSOLUTE sigma(delta) 12.930 skew +20.34 max 1264
+[box] ph3289: 37645 galaxies, f_sat 0.287, ABSOLUTE sigma(delta) 12.886 skew +20.11 max 1048
+  HOD sat: log M_min 13.260, 26697 centrals + 10771 satellites (f_sat 0.287), n 3.00e-04
+[box] ph3291: 37570 galaxies, f_sat 0.286, ABSOLUTE sigma(delta) 12.888 skew +20.13 max 1192
+[box] ph3290: 37468 galaxies, f_sat 0.287, ABSOLUTE sigma(delta) 12.962 skew +20.49 max 1344

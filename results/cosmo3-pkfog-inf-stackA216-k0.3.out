@@ -1,0 +1,5 @@
+[inf] stackA216 chain 0: acc 0.25, Om 0.3223 s8 0.8366 h 0.6621  (95s)
+[inf] stackA216 chain 1: acc 0.32, Om 0.3223 s8 0.8370 h 0.6624  (192s)
+[inf] stackA216 chain 2: acc 0.29, Om 0.3221 s8 0.8366 h 0.6624  (290s)
+[inf] stackA216 chain 3: acc 0.30, Om 0.3219 s8 0.8366 h 0.6630  (369s)
+[inf] stackA216 FREE k_max 0.3: Om 0.3222 +- 0.0034, s8 0.8367 +- 0.0060, h 0.6625 +- 0.0053, omega_m 0.1414 +- 0.0019, lnA 3.130 +- 0.024; R-hat(Om) 1.002, chains [0.322 0.322 0.322 0.322]; edge {'Om': 0.0, 'lns8': 0.0, 'h': 0.0}  (371s)

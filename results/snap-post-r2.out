@@ -1,0 +1,65 @@
+[snapshot] installed: a_end 0.6667 (z = 0.500), flat-sky LOS axis 1, Abacus c000 cosmology, FFT-free IC amplitude x 0.9687
+[build] prior domain (384, 384, 384) cells = [750. 750. 750.] Mpc/h; active 3x3x1 chunks of 128 (+32) at chunk offset (0,0,0); long-range source on 27 windows of 192^3
+[build] device-resident mode: lite (GPU 40 GiB); serial paint levels True, prefix recompute True
+[fields] iteration 64: matter mean 1.000, sigma(delta) 1.48 -> /pscratch/sd/c/cjacobus/hyppm_runs/snapshot_post_snap_lrg_r2
+[snapshot] installed: a_end 0.6667 (z = 0.500), flat-sky LOS axis 1, Abacus c000 cosmology, FFT-free IC amplitude x 0.9687
+[build] prior domain (384, 384, 384) cells = [750. 750. 750.] Mpc/h; active 3x3x1 chunks of 128 (+32) at chunk offset (0,0,0); long-range source on 27 windows of 192^3
+[build] device-resident mode: lite (GPU 40 GiB); serial paint levels True, prefix recompute True
+[fields] iteration 76: matter mean 1.000, sigma(delta) 1.49 -> /pscratch/sd/c/cjacobus/hyppm_runs/snapshot_post_snap_lrg_r2_b1
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/colorspacious/ciecam02.py:333: RuntimeWarning: invalid value encountered in divide
+  t = (C
+findfont: Font family ['cmtt10'] not found. Falling back to DejaVu Sans.
+findfont: Font family ['cmb10'] not found. Falling back to DejaVu Sans.
+findfont: Font family ['cmss10'] not found. Falling back to DejaVu Sans.
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/colorspacious/ciecam02.py:333: RuntimeWarning: invalid value encountered in divide
+  t = (C
+wrote /global/u1/c/cjacobus/LocalPM/results/snapshot_halo_r2_wiener_map_mean_snap_lrg_r2_2x2_rho.png (+ .pdf)
+wrote /global/u1/c/cjacobus/LocalPM/results/snapshot_halo_r2_truthfwd_wiener_mean_snap_lrg_r2_2x2_rho.png (+ .pdf)
+wrote /global/u1/c/cjacobus/LocalPM/results/snapshot_halo_r2_wiener_map_mean_snap_lrg_r2_2x2.png (+ .pdf)
+wrote /global/u1/c/cjacobus/LocalPM/results/snapshot_halo_r2_truthfwd_wiener_mean_snap_lrg_r2_2x2.png (+ .pdf)
+[rk2] Wiener (ATLAS, as solved)                  r 0.982 0.970 0.961 0.943 0.912 0.856 0.804 0.748 0.652 0.541 0.427 0.326
+[rk2] posterior mean of 2 MAP realisations       r 0.863 0.909 0.926 0.914 0.873 0.806 0.731 0.647 0.513 0.366 0.234 0.133
+[rk2] forward(true IC), production model         r 0.998 0.999 0.998 0.998 0.995 0.989 0.982 0.973 0.951 0.911 0.843 0.753
+[rk2] MAP realisation 0 (main run)               r 0.843 0.900 0.920 0.903 0.857 0.776 0.684 0.590 0.450 0.308 0.190 0.103
+[rk2] MAP realisation 1                          r 0.864 0.905 0.920 0.911 0.860 0.778 0.685 0.583 0.439 0.299 0.180 0.099
+[rk2] r between realisations          0.957 0.971 0.973 0.967 0.935 0.859 0.755 0.642 0.503 0.375 0.254 0.157
+[rk2] implied many-draw mean r        0.872 0.916 0.933 0.922 0.888 0.838 0.788 0.731 0.627 0.496 0.367 0.255
+[rk2] SLAB REGION (round-1 footing) Wiener                 r 0.988 0.968 0.959 0.946 0.907 0.851 0.796 0.733 0.635 0.524 0.404 0.311
+[rk2] SLAB REGION (round-1 footing) posterior mean         r 0.868 0.891 0.930 0.925 0.873 0.810 0.732 0.646 0.510 0.359 0.232 0.132
+[rk2] SLAB REGION (round-1 footing) MAP realisation 0      r 0.859 0.882 0.924 0.919 0.855 0.780 0.684 0.588 0.444 0.298 0.184 0.100
+[rk2] SLAB REGION (round-1 footing) forward(true IC)       r 0.998 0.999 0.999 0.998 0.995 0.990 0.983 0.974 0.954 0.915 0.850 0.767
+findfont: Font family ['cmtt10'] not found. Falling back to DejaVu Sans.
+findfont: Font family ['cmb10'] not found. Falling back to DejaVu Sans.
+findfont: Font family ['cmss10'] not found. Falling back to DejaVu Sans.
+findfont: Font family ['DejaVu Sans Mono'] not found. Falling back to DejaVu Sans.
+[snapshot] installed: a_end 0.6667 (z = 0.500), flat-sky LOS axis 1, Abacus c000 cosmology, FFT-free IC amplitude x 0.9687
+[build] prior domain (384, 384, 384) cells = [750. 750. 750.] Mpc/h; active 3x3x1 chunks of 128 (+32) at chunk offset (0,0,0); long-range source on 27 windows of 192^3
+[build] device-resident mode: lite (GPU 40 GiB); serial paint levels True, prefix recompute True
+[fields] iteration 76: matter mean 1.000, sigma(delta) 1.48 -> /pscratch/sd/c/cjacobus/hyppm_runs/snapshot_post_snap_lrg_r2_b2
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/colorspacious/ciecam02.py:333: RuntimeWarning: invalid value encountered in divide
+  t = (C
+findfont: Font family ['cmtt10'] not found. Falling back to DejaVu Sans.
+findfont: Font family ['cmb10'] not found. Falling back to DejaVu Sans.
+findfont: Font family ['cmss10'] not found. Falling back to DejaVu Sans.
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/colorspacious/ciecam02.py:333: RuntimeWarning: invalid value encountered in divide
+  t = (C
+wrote /global/u1/c/cjacobus/LocalPM/results/snapshot_halo_r2_wiener_map_mean_snap_lrg_r2_2x2_rho.png (+ .pdf)
+wrote /global/u1/c/cjacobus/LocalPM/results/snapshot_halo_r2_truthfwd_wiener_mean_snap_lrg_r2_2x2_rho.png (+ .pdf)
+wrote /global/u1/c/cjacobus/LocalPM/results/snapshot_halo_r2_wiener_map_mean_snap_lrg_r2_2x2.png (+ .pdf)
+wrote /global/u1/c/cjacobus/LocalPM/results/snapshot_halo_r2_truthfwd_wiener_mean_snap_lrg_r2_2x2.png (+ .pdf)
+[rk2] Wiener (ATLAS, as solved)                  r 0.982 0.970 0.961 0.943 0.912 0.856 0.804 0.748 0.652 0.541 0.427 0.326
+[rk2] posterior mean of 3 MAP realisations       r 0.870 0.911 0.929 0.918 0.880 0.820 0.750 0.672 0.542 0.397 0.261 0.152
+[rk2] forward(true IC), production model         r 0.998 0.999 0.998 0.998 0.995 0.989 0.982 0.973 0.951 0.911 0.843 0.753
+[rk2] MAP realisation 0 (main run)               r 0.843 0.900 0.920 0.903 0.857 0.776 0.684 0.590 0.450 0.308 0.190 0.103
+[rk2] MAP realisation 1                          r 0.864 0.905 0.920 0.911 0.860 0.778 0.685 0.583 0.439 0.299 0.180 0.099
+[rk2] MAP realisation 2                          r 0.868 0.905 0.920 0.908 0.861 0.784 0.680 0.580 0.435 0.298 0.184 0.099
+[rk2] r between realisations          0.962 0.975 0.972 0.964 0.931 0.855 0.744 0.633 0.495 0.363 0.250 0.156
+[rk2] implied many-draw mean r        0.875 0.915 0.933 0.924 0.891 0.843 0.792 0.734 0.627 0.500 0.369 0.254
+[rk2] SLAB REGION (round-1 footing) Wiener                 r 0.988 0.968 0.959 0.946 0.907 0.851 0.796 0.733 0.635 0.524 0.404 0.311
+[rk2] SLAB REGION (round-1 footing) posterior mean         r 0.874 0.894 0.932 0.927 0.878 0.822 0.748 0.667 0.534 0.387 0.254 0.151
+[rk2] SLAB REGION (round-1 footing) MAP realisation 0      r 0.859 0.882 0.924 0.919 0.855 0.780 0.684 0.588 0.444 0.298 0.184 0.100
+[rk2] SLAB REGION (round-1 footing) forward(true IC)       r 0.998 0.999 0.999 0.998 0.995 0.990 0.983 0.974 0.954 0.915 0.850 0.767
+findfont: Font family ['cmtt10'] not found. Falling back to DejaVu Sans.
+findfont: Font family ['cmb10'] not found. Falling back to DejaVu Sans.
+findfont: Font family ['cmss10'] not found. Falling back to DejaVu Sans.
+findfont: Font family ['DejaVu Sans Mono'] not found. Falling back to DejaVu Sans.

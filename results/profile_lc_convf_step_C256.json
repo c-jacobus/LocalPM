@@ -1,0 +1,21 @@
+{
+ "C": 256,
+ "B": 24,
+ "G": 8,
+ "L": 304,
+ "Lp": 320,
+ "nwin": 88,
+ "force": "convf",
+ "pm_order": 2,
+ "split: acc": 37.60480880737305,
+ "split: acc + VJP": 81.19630813598633,
+ "convf: accel": 33.887386322021484,
+ "convf: accel + VJP": 78.25970649719238,
+ "convf: deposit (NF^3)": 7.282257080078125,
+ "convf: field (lin)": 19.388437271118164,
+ "convf: field transpose": 27.305126190185547,
+ "convf: RS_raw (anti-alias + restrict)": 4.6520233154296875,
+ "convf: far": 2.4633407592773438,
+ "convf: 3-channel gather": 7.519721984863281,
+ "convf: B_k precompute (12 epochs)": 149.07336235046387
+}

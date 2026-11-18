@@ -1,0 +1,20 @@
+[snapshot] installed: a_end 0.6667 (z = 0.500), flat-sky LOS axis 1, Abacus c000 cosmology, FFT-free IC amplitude x 0.9687
+[build] prior domain (384, 384, 128) cells = [750. 750. 250.] Mpc/h; active 3x3x1 chunks of 128 (+32) at chunk offset (0,0,0); long-range source on 9 windows of 192^3
+[build] device-resident mode: full (GPU 80 GiB); serial paint levels True, prefix recompute True
+[fields] iteration 64: matter mean 1.000, sigma(delta) 1.74 -> /pscratch/sd/c/cjacobus/hyppm_runs/snapshot_post_hexp_sat_A_held
+[snapshot] installed: a_end 0.6667 (z = 0.500), flat-sky LOS axis 1, Abacus c000 cosmology, FFT-free IC amplitude x 0.9687
+[build] prior domain (384, 384, 128) cells = [750. 750. 250.] Mpc/h; active 3x3x1 chunks of 128 (+32) at chunk offset (0,0,0); long-range source on 9 windows of 192^3
+[build] device-resident mode: full (GPU 80 GiB); serial paint levels True, prefix recompute True
+[fields] iteration 64: matter mean 1.000, sigma(delta) 1.66 -> /pscratch/sd/c/cjacobus/hyppm_runs/snapshot_post_hexp_sat_C_ortho_prior
+[snapshot] installed: a_end 0.6667 (z = 0.500), flat-sky LOS axis 1, Abacus c000 cosmology, FFT-free IC amplitude x 0.9687
+[build] prior domain (384, 384, 128) cells = [750. 750. 250.] Mpc/h; active 3x3x1 chunks of 128 (+32) at chunk offset (0,0,0); long-range source on 9 windows of 192^3
+[build] device-resident mode: full (GPU 80 GiB); serial paint levels True, prefix recompute True
+[fields] iteration 64: matter mean 1.000, sigma(delta) 1.58 -> /pscratch/sd/c/cjacobus/hyppm_runs/snapshot_post_hexp_sat_B_raw_profiled
+[rkcmp] A: held at small-box calibration             r 0.946 0.951 0.941 0.913 0.866 0.809 0.725 0.648 0.538 0.413 0.297 0.198 | T 0.77 0.95 1.05 1.05 0.96 0.89 0.76 0.65 0.50 0.34 0.20 0.10
+[rkcmp] C: profiled + mean-subtracted basis + priors r 0.956 0.948 0.944 0.924 0.883 0.831 0.757 0.679 0.555 0.430 0.321 0.223 | T 0.69 0.87 0.94 0.93 0.85 0.80 0.70 0.61 0.47 0.32 0.20 0.10
+[rkcmp] B: profiled raw (isotropic prior)            r 0.942 0.942 0.938 0.912 0.869 0.815 0.733 0.656 0.540 0.423 0.305 0.203 | T 0.70 0.86 0.98 0.95 0.84 0.76 0.65 0.56 0.43 0.29 0.17 0.08
+findfont: Font family ['cmtt10'] not found. Falling back to DejaVu Sans.
+findfont: Font family ['cmb10'] not found. Falling back to DejaVu Sans.
+findfont: Font family ['cmss10'] not found. Falling back to DejaVu Sans.
+findfont: Font family ['DejaVu Sans Mono'] not found. Falling back to DejaVu Sans.
+[rkcmp] -> /global/u1/c/cjacobus/LocalPM/results/snapshot_rkcmp_heft_exp_satrich.png

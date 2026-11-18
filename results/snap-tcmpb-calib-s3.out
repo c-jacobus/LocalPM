@@ -1,0 +1,35 @@
+[snapshot] installed: a_end 0.8333 (z = 0.200), flat-sky LOS axis 1, Abacus c000 cosmology, FFT-free IC amplitude x 0.9687
+[pm] dynamics: CIC (order 2), 2LPT start a = 0.1, 12 BullFrog steps -- new run
+[pm] long range: lptbc -- from the environment / module default, now stamped
+[pm] tile: OPEN, 8-cell 2LPT ghost layer -- from the environment / module default, now stamped
+[build] prior domain (256, 256, 256) cells = [500. 500. 500.] Mpc/h; active 2x2x1 chunks of 128 (+32) at chunk offset (0,0,0); long-range source on 8 windows of 192^3; OPEN tile: 8-cell 2LPT ghost layer, mesh 208^3
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 99^3 coarse windows (95^3 interior; 19 cells = 148 Mpc/h beyond the 60^3 potential window), no global solve; WARNING: windows exceed the periodic box along [0, 1, 2] (they wrap)
+[build] device-resident mode: lite (GPU 40 GiB); serial paint levels True, prefix recompute True
+[shard] 1 rank(s); box (256, 256, 256) = [500. 500. 500.] Mpc/h; rank 0 owns x [0, 256) + halo 105; 8 chunks per rank; spectrum k_y-slab 256
+[lc] R_obs 250 Mpc/h (f_obs 0.1250); gbar(r) at 0.1/0.5/0.9 R_obs: 0.987 0.987 0.987  (176s)
+[calib] truth sigma_8 0.8088 (expected 0.8339); lightcone matter in the observed region: sigma 2.449 skew +18.36 max 242
+[lc] mock noise: unit-noise std in the footprint 1.000 (1.000 white, 0.544 CIC-deposited; LH_NOISE_CIC=0)
+/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py:306: RuntimeWarning: invalid value encountered in divide
+  gbar_x = onp.where(mask, NBAR * DX ** 3 / onp.maximum(winv, 1e-30) ** 2, 0.0).astype(onp.float32)
+[data] REAL DATA from /pscratch/sd/c/cjacobus/snapshot_bgsany_cluster_2x2x2_data.npy: 'truth' diagnostics below are against a PRIOR DRAW
+[lc] whitened response R_h(k) 4.54e-01 3.34e+00 1.13e+00 3.24e-01 3.28e-03 1.03e-04 | S/N 0.00 0.60 0.09 0.02 0.00 0.00  (194s)
+[tracer] 21 channels (10 mass hats over levels 4-13 x (central, satellite: Gauss-Hermite FoG, alpha 1.0), + O_1 matter); c0 0.70 0.70 0.70 0.70 0.70 0.70 0.70 0.70 0.70 0.70 0.30 0.30 0.30 0.30 0.30 0.30 0.30 0.30 0.30 0.30 0.10; coefficients FIXED at c0
+[tracer] coefficients SAMPLED: prior mu 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 -2.20 -1.69 -1.32 -1.01 -0.74 -0.50 -0.27 -0.04 0.18 0.41 0.00 sd 0.70 0.70 0.70 0.70 0.70 0.70 0.70 0.70 0.70 0.70 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 0.30
+[tracer] parametrisation hod; prior mu 0.50 0.00 -1.73 0.69 -0.50 sd 1.00 1.00 1.00 1.00 1.00
+  [fisher] k [0.0126, 0.0250): F = -1.1920e+02  (410s)
+  [fisher] k [0.0250, 0.0580): F = 5.7707e+03  (435s)
+  [fisher] k [0.0580, 0.1330): F = 8.0748e+02  (459s)
+  [fisher] k [0.1330, 0.3050): F = 1.1925e+01  (483s)
+  [fisher] k [0.3050, 0.7010): F = 1.2958e+01  (505s)
+  [fisher] k [0.7010, 2.7888): F = -2.2500e+00  (528s)
+[fisher] dropped 1 non-positive shell(s); interpolated from the positive ones
+/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py:877: RuntimeWarning: invalid value encountered in divide
+  gbar_x = onp.where(mask, NBAR * DX ** 3 / onp.maximum(onp.asarray(winv), 1e-30) ** 2, 0.0).astype(onp.float32)
+[data] absolute check sqrt(P_data / P_mock) per shell: 0.56 0.65 0.54 0.54 0.54 0.52 0.48 0.46 0.47 0.76  (shells 0.025 0.058 0.093 0.133 0.180 0.250 0.305 0.400 0.500 0.600 0.701)
+[setup] cached to /pscratch/sd/c/cjacobus/hyppm_runs/lightcone_map_sharded_tcmpb_calib_s3/setup_r0.npz  (533s)
+[anneal] tblur: k_max 0.050 -> 0.402 (25 stops, 60%) -> 0.4 (24 stops); freeze cap 0.4; mass 1 + F_start
+[tracer] hod normalisation: total 0.9345; reference hat shares 0.479 0.154 0.093 0.047 0.072 0.017 0.016 0.010 0.006 0.005; O_1 share 0.101
+[calib] seed 0 k_max   0.2: theta -7.0095 +28.9681 +20.1332 -19.6955 +39.1604  (f_sat lo/hi 1.000/1.000, O_1 0.827; fun -4.3155e+04)
+[calib] seed 0 k_max   0.3: theta -6.8584 +30.6468 +32.8022 -17.8097 +41.1697  (f_sat lo/hi 1.000/1.000, O_1 0.882; fun -5.5064e+04)
+[calib] seed 0 k_max  none: theta -1.7663 -0.5073 +2.0736 -0.1640 +24.3662  (f_sat lo/hi 0.773/0.949, O_1 0.989; fun -6.8447e+04)
+[calib] c_cal 0.00000,0.00000,0.00000,0.00000,0.00000,0.00000,0.00000,0.00000,0.00000,0.00000,0.00000,0.00000,0.00000,0.00000,0.00000,0.00000,0.00000,0.00000,0.00000,0.00000,0.98931

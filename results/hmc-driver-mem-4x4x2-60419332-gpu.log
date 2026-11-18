@@ -1,0 +1,86 @@
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[pm] dynamics: CIC (order 2), 2LPT start a = 0.1, 12 BullFrog steps -- stamped in this run
+[pm] long range: lptbc -- stamped in this run
+[pm] tile: OPEN, 8-cell 2LPT ghost layer -- stamped in this run
+[pm] chunk force: convf -- stamped in this run
+[build] force convf: far field 24 Gaussians on 6 levels of the 88^3 window, short range multilevel on 320^3; transpose dot-product tests rel 6.5e-07 (field), 7.4e-07 (B_k)
+[build] chunk force convf; long-range source deposits order 2
+[build] prior domain (1024, 1024, 512) cells = [2000. 2000. 1000.] Mpc/h; active 4x4x1 chunks of 256 (+24) at chunk offset (0,0,0); long-range source on 32 windows of 304^3; OPEN tile: 8-cell 2LPT ghost layer, mesh 320^3
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 115^3 coarse windows (111^3 interior; 13 cells = 102 Mpc/h beyond the 88^3 potential window), no global solve; WARNING: windows exceed the periodic box along [2] (they wrap)
+[build] device-resident mode: lite (GPU 75 GiB); serial paint levels True, prefix recompute True
+[shard] 1 rank(s); box (1024, 1024, 512) = [2000. 2000. 1000.] Mpc/h; rank 0 owns x [0, 1024) + halo 97; 32 chunks per rank; spectrum k_y-slab 1024
+[lc] R_obs 1000 Mpc/h (f_obs 0.7200); gbar(r) at 0.1/0.5/0.9 R_obs: 0.985 0.986 0.999  (252s)
+[calib] truth sigma_8 0.8332 (expected 0.8340); lightcone matter in the observed region: sigma 2.382 skew +20.97 max 648
+[lc] mock noise: unit-noise std in the footprint 1.000 (1.000 white, 0.544 CIC-deposited; LH_NOISE_CIC=0)
+[lc] whitened response R_h(k) -2.72e+01 2.05e+00 1.72e+00 7.85e-01 4.60e-02 -9.89e-05 | S/N 0.00 0.02 0.66 0.44 0.00 0.00  (378s)
+[tracer] 5 channels (0 mass hats over levels 4-13); c0 1.00 0.00 0.00 0.00 0.00; coefficients profiled, prior sd 0.5 about c0, c >= 0
+[setup] cached to /pscratch/sd/c/cjacobus/hyppm_runs/lightcone_map_sharded_hmc_drvmem_442_gpu_60419332/setup_r0.npz  (433s)
+[anneal] tblur: k_max 0.050 -> 0.402 (25 stops, 60%) -> 0.4 (24 stops); freeze cap 0.4; mass 1 + F_start
+[tracer] coefficients held at c0 at iteration 0; profiled from 60% of the schedule
+[memprobe] before the first HMC gradient: GPU 0 in use 23.44 GiB (peak 27.44, limit 75.29); largest: (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 512) 2.00, (1024, 1024, 512) 2.00
+[memprobe] after the first HMC gradient: GPU 0 in use 27.44 GiB (peak 58.45, limit 75.29); largest: (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 512) 2.00, (1024, 1024, 512) 2.00
+[hmc] start: L 8, 2 trajectories, warm-up to 50 accepts, eps 0.0100, U 268536848.9  (632s)
+W1028 02:22:15.608160  331949 bfc_allocator.cc:502] Allocator (GPU_0_bfc) ran out of memory trying to allocate 9.58GiB (rounded to 10283451648)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1028 02:22:15.613405  331949 bfc_allocator.cc:513] ****************************************************_______**********************__________********_
+E1028 02:22:15.613667  331949 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 9.58GiB. [tf-allocator-allocation-error='']
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py", line 2103, in <module>
+    main(int(sys.argv[1]), int(sys.argv[2]), sys.argv[3], seed=int(os.environ.get("LA_SEED", 0)))
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py", line 1975, in main
+    return run_hmc()
+           ^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py", line 1904, in run_hmc
+    un, gn, gTn, gx, mx, _ = UG(xn, (thn if samp_th else th) if TS["on"] else None, Wt)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py", line 1805, in UG
+    u_, g_, gg_, mm_ = U_and_grad(x_, W_)
+                       ^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py", line 811, in U_and_grad
+    gU, g, m_ = grad_of(x, W, st)
+                ^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py", line 508, in grad_of
+    ge = Mdl["grad_through"](jnp.asarray(x), gct, cache, **({} if c is None else dict(cvec=c.astype(onp.float32))))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/lightcone/lightcone_hmc_mosaic.py", line 1660, in grad_through
+    ge = icf["m"]["adjoint"](eps, gouts, icc, device=DEVC, extra=ic_extra)     # consumes gouts in place
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/ic/fftfree_ic_chunked.py", line 592, in adjoint
+    return adjoint_dev(eps, gouts, cache, xc_p, xc_2)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/ic/fftfree_ic_chunked.py", line 664, in adjoint_dev
+    ge2, gcdw, gcpw = p2_b(sh(io2[0](eps, ix(eps, w2))), sh(ioc[0](cache["cd"], wc)), sh(ioc[0](cache["cp"], wc)),
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/ic/fftfree_ic_chunked.py", line 322, in p2_b
+    return _p2_b[ns](*a)
+           ^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/pmap.py", line 72, in wrapped
+    outs = jitted_f(*flat_global_args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 9.58GiB.: while running replica 0 and partition 0 of a replicated computation (other replicas may have failed as well).
+Command exited with non-zero status 1
+	Command being timed: "python lightcone_map_sharded.py 256 24 hmc_drvmem_442_gpu_60419332"
+	User time (seconds): 1166.09
+	System time (seconds): 282.16
+	Percent of CPU this job got: 196%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 12:18.32
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 154674752
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 64306
+	Minor (reclaiming a frame) page faults: 42755215
+	Voluntary context switches: 2055927
+	Involuntary context switches: 44427
+	Swaps: 0
+	File system inputs: 6935578
+	File system outputs: 27396168
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1

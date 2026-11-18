@@ -1,0 +1,33 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3001.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 7.071, mean 1.0005
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8123 vs band-limited expected 0.8078 (ratio 1.0055); evolved z=0 CIC matter: sigma 2.728 skew +23.03 max 552 frac(delta>10) 0.0075; galaxy mean 1.0005
+[musec] worker 0: 31 sims + data per round, cold MAPs of 250 its; parameters ['omega_m', 'lnA', 'h', 'c1', 'c2', 'c3', 'c4']; start [ 0.143   3.0366  0.6736  1.2222  0.4784 -0.1019 -2.004 ]; truth (data) [ 0.143   3.0366  0.6736  0.9377  0.4055 -0.2848 -2.3258]; prior sd on c [0.2 0.1 0.1 0.5]; data mean 0.9965 sigma 18.147 skew +0.48 max 357.2  (125s)
+[jhmc] data seed 1000 at p0 [ 0.143   3.0366  0.6736  1.2222  0.4784 -0.1019 -2.004 ]; mean 0.9965 sigma 18.430 skew +0.68 max 414.6
+[jhmc] B columns |B_j| delta_j [np.float64(4.012), np.float64(5.802), np.float64(1.236), np.float64(3.507)]; curvature |s+ + s- - 2 s0| / |s+ - s-| [0.1293 0.1277 0.251  0.2088]; shift OFF (plain)
+[jhmc] fluctuation rescaling G(theta): off; arm plain
+[jstiff] k-mass it 5: lambda 27.9  (linear leapfrog bound 2/sqrt = 0.379)
+[jstiff] k-mass it 10: lambda 51.8  (linear leapfrog bound 2/sqrt = 0.278)
+[jstiff] k-mass it 15: lambda 52.2  (linear leapfrog bound 2/sqrt = 0.277)
+[jstiff] k-mass it 20: lambda 51.9  (linear leapfrog bound 2/sqrt = 0.278)
+[jstiff] k-mass it 25: lambda 52.0  (linear leapfrog bound 2/sqrt = 0.277)
+[jstiff] k-mass it 30: lambda 51.8  (linear leapfrog bound 2/sqrt = 0.278)
+[jstiff] k-mass top direction: participation ratio 8.72e-05 (~1462 cells); k power 0-0.1 0.00 0.1-0.2 0.04 0.2-0.3 0.33 0.3-0.4 0.36 0.4-0.6 0.23 0.6-9 0.04
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_muse.py", line 385, in <module>
+    wv = JS.kfilter(wacc / NH, gk, M.SHAPE) / float(jnp.mean(JS.kfilter(jnp.sum(jnp.stack([mb]), 0) * 0 + 1.0, gk, M.SHAPE)))
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/inference/joint_shear.py", line 117, in kfilter
+    return jnp.fft.irfftn(jnp.fft.rfftn(x) * f, s=shape)
+                          ~~~~~~~~~~~~~~~~~^~~
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/numpy/array_methods.py", line 609, in deferring_binary_op
+    return binary_op(*args)
+           ^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/numpy/ufunc_api.py", line 182, in __call__
+    return call(*args)
+           ^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/numpy/ufuncs.py", line 1281, in multiply
+    return lax.mul(x, y) if x.dtype != bool else lax.bitwise_and(x, y)
+           ^^^^^^^^^^^^^
+TypeError: mul got incompatible shapes for broadcasting: (256, 256, 65), (256, 256, 129).
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.

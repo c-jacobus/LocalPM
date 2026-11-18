@@ -1,0 +1,13 @@
+{
+ "m_d2": 2.392479147994107,
+ "m_s2": 1.2979096851359146,
+ "k_sd": 0.0,
+ "r_ld": 0.0,
+ "dx": 1.953125,
+ "rs": 1.2433979929054324,
+ "res": 256,
+ "seed": 0,
+ "sigma_d": 1.5467640893148855,
+ "cosmology": "AbacusSummit c000 (Eisenstein-Hu, unit growth)",
+ "note": "7.24: MEAN-SUBTRACTED basis only (O_delta2, O_s2 minus their Gaussian means); the lap-delta orthogonalisation is dropped -- at low k it makes O_lap ~ -r_ld O_delta and inflates c_delta's error 20x"
+}

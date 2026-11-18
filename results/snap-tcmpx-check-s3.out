@@ -1,0 +1,18 @@
+[snapshot] installed: a_end 0.8333 (z = 0.200), flat-sky LOS axis 1, Abacus c000 cosmology, FFT-free IC amplitude x 0.9687
+[pm] dynamics: CIC (order 2), 2LPT start a = 0.1, 12 BullFrog steps -- new run
+[pm] long range: lptbc -- from the environment / module default, now stamped
+[pm] tile: OPEN, 8-cell 2LPT ghost layer -- from the environment / module default, now stamped
+[build] prior domain (256, 256, 256) cells = [500. 500. 500.] Mpc/h; active 2x2x1 chunks of 128 (+32) at chunk offset (0,0,0); long-range source on 8 windows of 192^3; OPEN tile: 8-cell 2LPT ghost layer, mesh 208^3
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 99^3 coarse windows (95^3 interior; 19 cells = 148 Mpc/h beyond the 60^3 potential window), no global solve; WARNING: windows exceed the periodic box along [0, 1, 2] (they wrap)
+[build] device-resident mode: lite (GPU 40 GiB); serial paint levels True, prefix recompute True
+[shard] 1 rank(s); box (256, 256, 256) = [500. 500. 500.] Mpc/h; rank 0 owns x [0, 256) + halo 105; 8 chunks per rank; spectrum k_y-slab 256
+[lc] R_obs 250 Mpc/h (f_obs 0.1250); gbar(r) at 0.1/0.5/0.9 R_obs: 0.934 0.934 0.934  (230s)
+[calib] truth sigma_8 0.8088 (expected 0.8339); lightcone matter in the observed region: sigma 2.449 skew +18.36 max 242
+[lc] mock noise: unit-noise std in the footprint 1.000 (1.000 white, 0.544 CIC-deposited; LH_NOISE_CIC=0)
+/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py:306: RuntimeWarning: invalid value encountered in divide
+  gbar_x = onp.where(mask, NBAR * DX ** 3 / onp.maximum(winv, 1e-30) ** 2, 0.0).astype(onp.float32)
+[data] REAL DATA from /pscratch/sd/c/cjacobus/snapshot_bgsany_cluster_2x2x2_data.npy: 'truth' diagnostics below are against a PRIOR DRAW
+[lc] whitened response R_h(k) 4.67e-01 3.43e+00 1.16e+00 3.33e-01 3.33e-03 7.60e-05 | S/N 0.00 0.60 0.09 0.02 0.00 0.00  (246s)
+[tracer] 21 channels (10 mass hats over levels 4-13 x (central, satellite: Gauss-Hermite FoG, alpha 1.0), + O_1 matter); c0 0.70 0.70 0.70 0.70 0.70 0.70 0.70 0.70 0.70 0.70 0.30 0.30 0.30 0.30 0.30 0.30 0.30 0.30 0.30 0.30 0.10; coefficients FIXED at c0
+[check] 1 rank(s): U0 1.44314427e+06; directional FD (h=0.01) -3.55926458e+04  adjoint -3.57590798e+04  rel 4.68e-03
+[check] 1 rank(s): U0 1.44314427e+06; directional FD (h=0.003) -3.57146340e+04  adjoint -3.57590798e+04  rel 1.24e-03

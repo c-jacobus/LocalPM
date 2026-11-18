@@ -1,0 +1,5 @@
+[2026-10-08T23:46:35.052] error: *** JOB 59531714 ON nid003404 CANCELLED AT 2026-10-08T23:46:35 DUE TO TIME LIMIT ***
+[2026-10-09T00:04:41.002] error: namespace_p_join: open failed for /cray/tmp/job_container/59531714/.ns: No such file or directory
+[2026-10-09T00:04:41.003] error: namespace_g_join(59531714): No such file or directory
+[2026-10-09T00:04:42.071] error: Container 479297 in cgroup plugin has 8 processes, giving up after 1087 sec
+[2026-10-09T00:04:46.002] error: *** JOB 59531714 STEPD TERMINATED ON nid003404 AT 2026-10-09T00:04:40 DUE TO JOB NOT ENDING WITH SIGNALS ***

@@ -1,0 +1,22 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3000.npz: mean 1.0000, sigma 12.956; the true-phase model's sigma 7.021, mean 0.9935
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8049 vs band-limited expected 0.8078 (ratio 0.9964); evolved z=0 CIC matter: sigma 2.692 skew +22.46 max 480 frac(delta>10) 0.0075; galaxy mean 0.9935
+[c3] resumed at trajectory 645: theta [0.1445 3.0062 0.6627], eps 0.0215
+[c3] it  645   Om 0.3317 s8 0.7954 h 0.6645 | om 0.1465 lnA 2.976 | U 8400865.4 dH -0.073 acc 1.00 Y eps 0.0215 L 30 | stein 1.23 1.02 1.00 1.00 1.01 1.00 (407s)
+[c3] it  646   Om 0.3362 s8 0.7965 h 0.6593 | om 0.1461 lnA 2.986 | U 8400182.6 dH +1.303 acc 0.27 Y eps 0.0215 L 29 | stein 1.28 0.97 0.99 1.00 1.01 1.00 (604s)
+[c3] it  647   Om 0.3394 s8 0.7917 h 0.6585 | om 0.1472 lnA 2.965 | U 8399351.2 dH +0.175 acc 0.84 Y eps 0.0215 L 29 | stein 1.33 1.00 1.00 1.00 1.01 1.00 (807s)
+[c3] it  648   Om 0.3387 s8 0.7897 h 0.6576 | om 0.1465 lnA 2.967 | U 8398222.1 dH +0.360 acc 0.70 Y eps 0.0215 L 31 | stein 1.16 0.98 1.00 1.00 1.00 1.00 (1023s)
+[c3] it  649   Om 0.3449 s8 0.7845 h 0.6538 | om 0.1475 lnA 2.947 | U 8396913.2 dH +1.444 acc 0.24 Y eps 0.0215 L 28 | stein 0.96 0.96 0.99 1.00 1.00 1.00 (1218s)
+[c3] it  650   Om 0.3417 s8 0.7913 h 0.6490 | om 0.1439 lnA 3.004 | U 8399632.2 dH +2.338 acc 0.10 Y eps 0.0215 L 29 | stein 1.01 0.96 0.99 1.00 1.00 1.00 (1421s)
+[c3] it  651   Om 0.3472 s8 0.7901 h 0.6424 | om 0.1433 lnA 3.012 | U 8400918.3 dH +0.012 acc 0.99 Y eps 0.0215 L 29 | stein 0.92 1.01 0.99 1.00 1.00 1.00 (1622s)
+[c3] it  652   Om 0.3449 s8 0.7924 h 0.6415 | om 0.1419 lnA 3.033 | U 8405431.6 dH -0.072 acc 1.00 Y eps 0.0215 L 30 | stein 0.80 0.97 1.00 1.00 1.00 1.00 (1831s)
+[c3] it  653   Om 0.3423 s8 0.7981 h 0.6401 | om 0.1403 lnA 3.066 | U 8401853.1 dH -1.646 acc 1.00 Y eps 0.0215 L 30 | stein 1.24 0.94 0.99 0.99 1.00 1.00 (2040s)
+[c3] it  654   Om 0.3423 s8 0.7981 h 0.6401 | om 0.1403 lnA 3.066 | U 8401853.1 dH +0.452 acc 0.64 n eps 0.0215 L 31 | stein 1.24 0.94 0.99 0.99 1.00 1.00 (2257s)
+[c3] it  655   Om 0.3423 s8 0.7981 h 0.6401 | om 0.1403 lnA 3.066 | U 8401853.1 dH +5.040 acc 0.01 n eps 0.0215 L 30 | stein 1.24 0.94 0.99 0.99 1.00 1.00 (2466s)
+[c3] it  656   Om 0.3403 s8 0.7895 h 0.6501 | om 0.1438 lnA 2.999 | U 8401153.0 dH +1.216 acc 0.30 Y eps 0.0215 L 31 | stein 0.95 0.97 1.00 0.99 1.00 1.00 (2682s)
+[c3] it  657   Om 0.3403 s8 0.7895 h 0.6501 | om 0.1438 lnA 2.999 | U 8401153.0 dH +0.977 acc 0.38 n eps 0.0215 L 31 | stein 0.95 0.97 1.00 0.99 1.00 1.00 (2899s)
+[c3] it  658   Om 0.3403 s8 0.7895 h 0.6501 | om 0.1438 lnA 2.999 | U 8401153.0 dH +0.733 acc 0.48 n eps 0.0215 L 31 | stein 0.95 0.97 1.00 0.99 1.00 1.00 (3113s)
+[c3] it  659   Om 0.3403 s8 0.7895 h 0.6501 | om 0.1438 lnA 2.999 | U 8401153.0 dH +1.787 acc 0.17 n eps 0.0215 L 31 | stein 0.95 0.97 1.00 0.99 1.00 1.00 (3327s)
+[c3] it  660   Om 0.3457 s8 0.7857 h 0.6521 | om 0.1470 lnA 2.956 | U 8401475.8 dH -0.089 acc 1.00 Y eps 0.0215 L 31 | stein 1.00 0.97 1.01 1.00 1.00 1.00 (3544s)
+[c3] it  661   Om 0.3457 s8 0.7857 h 0.6521 | om 0.1470 lnA 2.956 | U 8401475.8 dH +0.354 acc 0.70 n eps 0.0215 L 31 | stein 1.00 0.97 1.01 1.00 1.00 1.00 (3758s)
+[c3] stopping before the allocation ends

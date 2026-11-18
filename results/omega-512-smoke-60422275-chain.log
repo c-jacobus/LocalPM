@@ -1,0 +1,45 @@
+[split] spline max relative error at interval midpoints: P 8.8e-09, step constants 2.0e-05, 2LPT factors 1.5e-09, RSD 1.9e-10
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8339 vs band-limited expected 0.8340 (ratio 0.9999); evolved z=0 CIC matter: sigma 3.162 skew +27.15 max 727 frac(delta>10) 0.0085; galaxy mean 1.4874
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/interpreters/mlir.py:1167: UserWarning: A large amount of constants were captured during lowering (2.69GB total). If this is intentional, disable this warning by setting JAX_CAPTURED_CONSTANTS_WARN_BYTES=-1. To obtain a report of where these constants were encountered, set JAX_CAPTURED_CONSTANTS_REPORT_FRAMES=-1.
+  warnings.warn(message)
+[run] mass: 1 + F(k) from /pscratch/sd/c/cjacobus/hyppm_runs/omega_fisher_per512_split_heft_g2.npy (OM_MASS_FISHER=1; the single probe above is not used)
+[run] mass: F(k) at k = 0.05/0.1/0.2/0.4: 1694.0 253.9 24.5 0.5; m_Om = d2U/dOm2 = 6.728e+06 (sigma(Om | s) ~ 0.0004)  (624s)
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/interpreters/mlir.py:1167: UserWarning: A large amount of constants were captured during lowering (2.16GB total). If this is intentional, disable this warning by setting JAX_CAPTURED_CONSTANTS_WARN_BYTES=-1. To obtain a report of where these constants were encountered, set JAX_CAPTURED_CONSTANTS_REPORT_FRAMES=-1.
+  warnings.warn(message)
+[stein] it 0  k 0-0.1/0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.6/>0.6: 1.0048 1.0029 0.9992 0.9986 1.0003 1.0002
+[run] it    0 Om 0.3175 U 68170758.14 dH +0.039 acc 0.96 Y eps 0.0030 L 20 (1533s)
+[stein] it 1  k 0-0.1/0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.6/>0.6: 1.0048 1.0029 0.9992 0.9986 1.0003 1.0002
+[run] it    1 Om 0.3175 U 68170758.14 dH +10.201 acc 0.00 n eps 0.0483 L 22 (1890s)
+[stein] it 2  k 0-0.1/0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.6/>0.6: 0.9434 1.0196 0.9972 0.9994 1.0002 1.0002
+[run] it    2 Om 0.3175 U 68170429.81 dH +0.019 acc 0.98 Y eps 0.0107 L 22 (2239s)
+[stein] it 3  k 0-0.1/0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.6/>0.6: 0.8374 1.0001 1.0009 0.9983 1.0000 1.0002
+[run] it    3 Om 0.3175 U 68170210.65 dH +0.174 acc 0.84 Y eps 0.0197 L 19 (2540s)
+[run] RELEASE (partial, no shear) at trajectory 4: Om 0.3175; dU/dOm at fixed coordinates +200.6, d2U/dOm2 6.741e+06 -> m_theta 6.741e+06 (sigma 0.0004); slope / sqrt(curv) +0.08 (gate 5)
+[run] relaxation over at trajectory 4: Omega_m released, dual averaging restarted
+[stein] it 4  k 0-0.1/0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.6/>0.6: 0.8374 1.0001 1.0009 0.9983 1.0000 1.0002
+[run] it    4 Om 0.3175 U 68170210.65 dH +1.419 acc 0.24 n eps 0.0286 L 16 (2965s)
+[stein] it 5  k 0-0.1/0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.6/>0.6: 0.8374 1.0001 1.0009 0.9983 1.0000 1.0002
+[run] it    5 Om 0.3175 U 68170210.65 dH +3141.079 acc 0.00 n eps 0.1000 L 19 (3266s)
+	Command being timed: "python omega_hmc_open.py run"
+	User time (seconds): 2375.87
+	System time (seconds): 1061.13
+	Percent of CPU this job got: 104%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 54:37.95
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 142174484
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 33540
+	Minor (reclaiming a frame) page faults: 119447509
+	Voluntary context switches: 2229847
+	Involuntary context switches: 49002
+	Swaps: 0
+	File system inputs: 1511550
+	File system outputs: 19955944
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

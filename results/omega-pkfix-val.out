@@ -1,0 +1,5 @@
+[pkval] likelihood at the truth: chi^2 = 31.4 for 30 numbers (approx; prior part removed at Om_true)
+[pkval] (P0_d - N - P0_model) / P0_model per bin: +0.042 -0.026 -0.003 +0.037 -0.028 +0.004 -0.066 +0.019 -0.103 -0.043 +0.011 -0.041 -0.012 -0.033 -0.003
+[pkval] U(Om) at the true phases: min at 0.3319, conditional sigma 0.0051  (180s)
+[pkval] dU/du along v: FD (h=0.0001) -6.469663e+02 adjoint -6.469663e+02 rel 1.13e-10
+[pkval] dU/du along v: FD (h=1e-05) -6.469663e+02 adjoint -6.469663e+02 rel 1.27e-08

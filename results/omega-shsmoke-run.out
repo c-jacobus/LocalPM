@@ -1,0 +1,31 @@
+[run] START shear: Om 0.2708 from /pscratch/sd/c/cjacobus/hyppm_runs/omega_hmc_shsmoke/chain0/shear_state.npz; m_theta 7.196e+04 (sigma 0.0037)  (20s)
+[run] sampling in SHEARED coordinates (s', Om): C rms 5.578e-02, theta_ref 0.2708
+[run] it    0 Om 0.2555 U 1215851.10 dH -0.429 acc 1.00 Y eps 0.0030 L 9 (122s)
+[run] it    1 Om 0.2566 U 1208635.69 dH +35.215 acc 0.00 n eps 0.0300 L 11 (149s)
+[run] it    2 Om 0.2585 U 1209115.00 dH -9.931 acc 1.00 Y eps 0.0117 L 8 (165s)
+[cg C0] iteration 10: relative residual 1.620e-01
+[cg C0] iteration 20: relative residual 8.106e-02
+[cg C0] iteration 30: relative residual 5.799e-02
+[cg C0] iteration 40: relative residual 7.109e-02
+[cg C0] iteration 50: relative residual 4.942e-02
+[cg C0] iteration 60: relative residual 3.607e-02
+[cg C0] iteration 70: relative residual 2.651e-02
+[cg C0] iteration 80: relative residual 2.218e-02
+[cg C0] iteration 90: relative residual 1.937e-02
+[cg C0] iteration 100: relative residual 1.920e-02
+[cg C0] iteration 110: relative residual 1.558e-02
+[cg C0] iteration 120: relative residual 1.632e-02
+[cg C0] iteration 130: relative residual 1.836e-02
+[cg C0] iteration 140: relative residual 1.399e-02
+[cg C0] iteration 150: relative residual 1.278e-02
+[cg C0] iteration 160: relative residual 9.499e-03
+[cg C0] iteration 170: relative residual 1.176e-02
+[cg C0] iteration 180: relative residual 9.637e-03
+[cg C0] iteration 190: relative residual 6.991e-03
+[cg C0] iteration 200: relative residual 7.909e-03
+[cg] GN theta-theta H_tt 3.4651e+05; Schur complement -1.1603e+04 (the local profile curvature; a small difference of large numbers -- CG residual 7.9e-03)
+[run] shear C refreshed at trajectory 3: rms 2.029e-01, Schur -1.160e+04
+[run] it    3 Om 0.2414 U 1203336.12 dH -20.168 acc 1.00 Y eps 0.0230 L 8 (367s)
+[run] it    4 Om 0.2393 U 1201651.60 dH +inf acc 0.00 n eps 0.0300 L 11 (405s)
+[run] it    5 Om 0.2339 U 1200864.56 dH -0.584 acc 1.00 Y eps 0.0158 L 8 (418s)
+[run] post-warm-up Om: mean 0.2339 sd 0.0000 over 1 trajectories (truth 0.3175)

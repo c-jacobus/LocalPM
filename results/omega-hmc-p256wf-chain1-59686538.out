@@ -1,0 +1,91 @@
+E1012 07:41:03.938150 1189314 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[4096000]{0} reduce(%constant.1040, %constant.1068), dimensions={1}, to_apply=%region_10.24, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=27}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1012 07:41:04.562066 1187207 slow_operation_alarm.cc:140] The operation took 1.624015751s
+Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[4096000]{0} reduce(%constant.1040, %constant.1068), dimensions={1}, to_apply=%region_10.24, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=27}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[run] resumed at trajectory 7: Om 0.4017 eps 0.0300
+[msl] warm-up to 50 accepts; now 7 accepted, w = 0.000 0.000 0.013 0.197 0.779 0.010, m_Om 1.557e+05, eps cap 0.03
+[run] it    7 Om 0.3995 U 8415634.80 dH -0.353 acc 1.00 Y eps 0.0300 L 32 w0 0.000 n_acc 8 (385s)
+[run] it    8 Om 0.3965 U 8412828.18 dH -1.285 acc 1.00 Y eps 0.0300 L 35 w0 0.000 n_acc 9 (613s)
+[run] it    9 Om 0.3898 U 8413052.83 dH -0.718 acc 1.00 Y eps 0.0300 L 27 w0 0.000 n_acc 10 (775s)
+[run] it   10 Om 0.3813 U 8409452.78 dH -0.468 acc 1.00 Y eps 0.0300 L 27 w0 0.000 n_acc 11 (938s)
+[run] it   11 Om 0.3801 U 8413730.00 dH -0.009 acc 1.00 Y eps 0.0300 L 31 w0 0.000 n_acc 12 (1116s)
+[run] it   12 Om 0.3778 U 8407753.78 dH -0.809 acc 1.00 Y eps 0.0300 L 26 w0 0.000 n_acc 13 (1276s)
+[run] it   13 Om 0.3707 U 8403093.62 dH -1.311 acc 1.00 Y eps 0.0300 L 25 w0 0.000 n_acc 14 (1426s)
+[run] it   14 Om 0.3708 U 8407642.81 dH +0.766 acc 0.46 n eps 0.0300 L 27 w0 0.000 n_acc 14 (1589s)
+[run] it   15 Om 0.3702 U 8408057.69 dH -0.388 acc 1.00 Y eps 0.0300 L 30 w0 0.000 n_acc 15 (1752s)
+[run] it   16 Om 0.3642 U 8414386.54 dH +0.020 acc 0.98 Y eps 0.0300 L 32 w0 0.000 n_acc 16 (1947s)
+[run] it   17 Om 0.3677 U 8412664.84 dH -2.540 acc 1.00 Y eps 0.0300 L 32 w0 0.000 n_acc 17 (2126s)
+[run] it   18 Om 0.3642 U 8416401.42 dH -0.354 acc 1.00 Y eps 0.0300 L 29 w0 0.000 n_acc 18 (2295s)
+[run] it   19 Om 0.3558 U 8415502.85 dH -0.507 acc 1.00 Y eps 0.0300 L 32 w0 0.000 n_acc 19 (2471s)
+[run] it   20 Om 0.3527 U 8421596.30 dH -5.587 acc 1.00 Y eps 0.0300 L 34 w0 0.000 n_acc 20 (2655s)
+[run] it   21 Om 0.3498 U 8416300.18 dH -0.897 acc 1.00 Y eps 0.0300 L 27 w0 0.000 n_acc 21 (2813s)
+[run] it   22 Om 0.3487 U 8426524.18 dH +3.451 acc 0.03 n eps 0.0300 L 30 w0 0.000 n_acc 21 (2979s)
+[run] it   23 Om 0.3455 U 8424823.51 dH -2.082 acc 1.00 Y eps 0.0300 L 32 w0 0.000 n_acc 22 (3146s)
+[run] it   24 Om 0.3432 U 8421531.73 dH -5.856 acc 1.00 Y eps 0.0300 L 26 w0 0.000 n_acc 23 (3296s)
+[run] it   25 Om 0.3424 U 8429179.98 dH +12.465 acc 0.00 n eps 0.0300 L 34 w0 0.000 n_acc 23 (3480s)
+[run] it   26 Om 0.3414 U 8431722.77 dH +15.087 acc 0.00 n eps 0.0300 L 33 w0 0.000 n_acc 23 (3654s)
+[run] it   27 Om 0.3430 U 8424997.77 dH +16.670 acc 0.00 n eps 0.0300 L 26 w0 0.000 n_acc 23 (3791s)
+[run] it   28 Om 0.3436 U 8421384.94 dH +6.552 acc 0.00 n eps 0.0300 L 32 w0 0.000 n_acc 23 (3958s)
+[run] it   29 Om 0.3426 U 8426432.36 dH +5.040 acc 0.01 n eps 0.0300 L 33 w0 0.000 n_acc 23 (4127s)
+[run] it   30 Om 0.3421 U 8424536.72 dH +6.560 acc 0.00 n eps 0.0300 L 34 w0 0.000 n_acc 23 (4303s)
+[run] it   31 Om 0.3448 U 8421883.38 dH +15.765 acc 0.00 n eps 0.0300 L 33 w0 0.000 n_acc 23 (4476s)
+[run] it   32 Om 0.3406 U 8434430.26 dH +12.263 acc 0.00 n eps 0.0300 L 31 w0 0.000 n_acc 23 (4640s)
+[run] it   33 Om 0.3401 U 8432737.78 dH -2.978 acc 1.00 Y eps 0.0300 L 28 w0 0.000 n_acc 24 (4790s)
+[run] it   34 Om 0.3393 U 8435412.92 dH +56633.053 acc 0.00 n eps 0.0300 L 31 w0 0.000 n_acc 24 (4965s)
+[run] it   35 Om 0.3386 U 8434227.62 dH +54932.702 acc 0.00 n eps 0.0300 L 30 w0 0.000 n_acc 24 (5126s)
+[run] it   36 Om 0.3379 U 8425498.29 dH +50445.329 acc 0.00 n eps 0.0300 L 27 w0 0.000 n_acc 24 (5270s)
+[run] it   37 Om 0.3349 U 8425263.75 dH -0.371 acc 1.00 Y eps 0.0050 L 33 w0 0.000 n_acc 25 (5445s)
+[run] it   38 Om 0.3328 U 8441496.98 dH -3.076 acc 1.00 Y eps 0.0112 L 25 w0 0.008 n_acc 26 (5593s)
+[run] it   39 Om 0.3331 U 8461569.59 dH +74607.087 acc 0.00 n eps 0.0245 L 24 w0 0.017 n_acc 26 (5730s)
+[run] it   40 Om 0.3335 U 8455437.60 dH -0.625 acc 1.00 Y eps 0.0042 L 35 w0 0.017 n_acc 27 (5909s)
+[run] it   41 Om 0.3321 U 8477640.41 dH -2.245 acc 1.00 Y eps 0.0093 L 30 w0 0.025 n_acc 28 (6072s)
+[run] it   42 Om 0.3329 U 8495580.30 dH +68411.991 acc 0.00 n eps 0.0200 L 25 w0 0.033 n_acc 28 (6213s)
+[run] it   43 Om 0.3316 U 8491370.67 dH -0.410 acc 1.00 Y eps 0.0036 L 26 w0 0.033 n_acc 29 (6352s)
+[run] it   44 Om 0.3324 U 8511001.09 dH +0.862 acc 0.42 n eps 0.0078 L 26 w0 0.042 n_acc 29 (6502s)
+[run] it   45 Om 0.3326 U 8509192.76 dH -0.411 acc 1.00 Y eps 0.0040 L 30 w0 0.042 n_acc 30 (6658s)
+[run] it   46 Om 0.3305 U 8527060.75 dH +0.711 acc 0.49 Y eps 0.0086 L 30 w0 0.050 n_acc 31 (6824s)
+[run] it   47 Om 0.3276 U 8538456.38 dH +0.139 acc 0.87 Y eps 0.0053 L 30 w0 0.058 n_acc 32 (6997s)
+[run] it   48 Om 0.3269 U 8557178.79 dH +0.139 acc 0.87 Y eps 0.0082 L 30 w0 0.067 n_acc 33 (7165s)
+[run] it   49 Om 0.3259 U 8574476.16 dH +3182.861 acc 0.00 n eps 0.0125 L 35 w0 0.075 n_acc 33 (7359s)
+[run] it   50 Om 0.3252 U 8580563.19 dH -0.009 acc 1.00 Y eps 0.0024 L 30 w0 0.075 n_acc 34 (7516s)
+[run] it   51 Om 0.3271 U 8591558.20 dH -3.463 acc 1.00 Y eps 0.0051 L 32 w0 0.083 n_acc 35 (7691s)
+[run] it   52 Om 0.3265 U 8607417.23 dH +8.359 acc 0.00 n eps 0.0104 L 28 w0 0.092 n_acc 35 (7846s)
+[run] it   53 Om 0.3267 U 8602824.79 dH +0.099 acc 0.91 Y eps 0.0021 L 32 w0 0.092 n_acc 36 (8009s)
+[run] it   54 Om 0.3256 U 8625545.58 dH -0.185 acc 1.00 Y eps 0.0035 L 24 w0 0.100 n_acc 37 (8143s)
+[run] it   55 Om 0.3259 U 8678893.21 dH +1.155 acc 0.32 n eps 0.0071 L 31 w0 0.161 n_acc 37 (8312s)
+[run] it   56 Om 0.3257 U 8689551.74 dH -0.105 acc 1.00 Y eps 0.0030 L 24 w0 0.161 n_acc 38 (8440s)
+[run] it   57 Om 0.3258 U 8737567.10 dH -1.313 acc 1.00 Y eps 0.0061 L 35 w0 0.222 n_acc 39 (8625s)
+[run] it   58 Om 0.3255 U 8800361.62 dH +59009.960 acc 0.00 n eps 0.0122 L 32 w0 0.284 n_acc 39 (8796s)
+[run] it   59 Om 0.3247 U 8799357.53 dH +0.081 acc 0.92 Y eps 0.0026 L 29 w0 0.284 n_acc 40 (8951s)
+[run] it   60 Om 0.3239 U 8854074.02 dH -0.722 acc 1.00 Y eps 0.0044 L 34 w0 0.345 n_acc 41 (9136s)
+[run] it   61 Om 0.3236 U 8916851.66 dH +0.004 acc 1.00 Y eps 0.0087 L 27 w0 0.406 n_acc 42 (9286s)
+[run] it   62 Om 0.3226 U 8973970.97 dH +5178131.889 acc 0.00 n eps 0.0169 L 26 w0 0.467 n_acc 42 (9430s)
+[run] it   63 Om 0.3223 U 8979332.57 dH -0.929 acc 1.00 Y eps 0.0037 L 27 w0 0.467 n_acc 43 (9572s)
+[run] it   64 Om 0.3220 U 9030134.45 dH -1.724 acc 1.00 Y eps 0.0073 L 33 w0 0.529 n_acc 44 (9752s)
+W1012 10:26:23.914839 1187207 bfc_allocator.cc:502] Allocator (GPU_0_bfc) ran out of memory trying to allocate 12.11GiB (rounded to 12999519744)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1012 10:26:23.923693 1187207 bfc_allocator.cc:513] ********************************________________________________________****************************
+E1012 10:26:23.924100 1187207 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 12.11GiB. [tf-allocator-allocation-error='']
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/omega_hmc_open.py", line 1098, in <module>
+    {"validate": validate, "run": run, "profile": profile}[sys.argv[1]]()
+  File "/global/u1/c/cjacobus/LocalPM/investigations/omega_hmc_open.py", line 961, in run
+    u, gs, gw = SAMP.grad(s, om)
+                ^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/omega_hmc_open.py", line 314, in grad
+    u, gs = (self.vgt_(s, p["sqrt_var"], p["vfac"], p["tab"], self.data, self.Tk) if self.Tk is not None
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 12.11GiB.

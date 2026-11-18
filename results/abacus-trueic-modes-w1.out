@@ -1,0 +1,45 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8097 vs band-limited expected 0.8078 (ratio 1.0023); evolved z=0 CIC matter: sigma 2.706 skew +22.95 max 496 frac(delta>10) 0.0075; galaxy mean 0.9974
+/global/u1/c/cjacobus/LocalPM/investigations/abacus_trueic_modes.py:22: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  dL = AV.load_ic(ph) * fac; s = jnp.asarray(onp.fft.irfftn(onp.where(sv > 0, onp.fft.rfftn(dL) / onp.where(sv > 0, sv, 1.0), 0.0), s=M.SHAPE))
+  HOD sat: log M_min 13.259, 26729 centrals + 10638 satellites (f_sat 0.285), n 2.99e-04
+[modes] worker 1: 1/31 (51s)
+/global/u1/c/cjacobus/LocalPM/investigations/abacus_trueic_modes.py:22: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  dL = AV.load_ic(ph) * fac; s = jnp.asarray(onp.fft.irfftn(onp.where(sv > 0, onp.fft.rfftn(dL) / onp.where(sv > 0, sv, 1.0), 0.0), s=M.SHAPE))
+  HOD sat: log M_min 13.262, 26764 centrals + 10580 satellites (f_sat 0.283), n 2.99e-04
+  HOD sat: log M_min 13.258, 26805 centrals + 10846 satellites (f_sat 0.288), n 3.01e-04
+  HOD sat: log M_min 13.259, 26875 centrals + 10680 satellites (f_sat 0.284), n 3.00e-04
+  HOD sat: log M_min 13.259, 26772 centrals + 10522 satellites (f_sat 0.282), n 2.98e-04
+  HOD sat: log M_min 13.259, 26874 centrals + 10821 satellites (f_sat 0.287), n 3.02e-04
+[modes] worker 1: 6/31 (118s)
+  HOD sat: log M_min 13.261, 26846 centrals + 10630 satellites (f_sat 0.284), n 3.00e-04
+  HOD sat: log M_min 13.257, 26658 centrals + 10605 satellites (f_sat 0.285), n 2.98e-04
+  HOD sat: log M_min 13.260, 26702 centrals + 10703 satellites (f_sat 0.286), n 2.99e-04
+  HOD sat: log M_min 13.258, 26615 centrals + 10807 satellites (f_sat 0.289), n 2.99e-04
+  HOD sat: log M_min 13.258, 26603 centrals + 10903 satellites (f_sat 0.291), n 3.00e-04
+[modes] worker 1: 11/31 (186s)
+  HOD sat: log M_min 13.258, 26800 centrals + 10689 satellites (f_sat 0.285), n 3.00e-04
+  HOD sat: log M_min 13.260, 26621 centrals + 10841 satellites (f_sat 0.289), n 3.00e-04
+  HOD sat: log M_min 13.263, 26794 centrals + 10820 satellites (f_sat 0.288), n 3.01e-04
+  HOD sat: log M_min 13.259, 26819 centrals + 11002 satellites (f_sat 0.291), n 3.03e-04
+  HOD sat: log M_min 13.259, 26788 centrals + 10680 satellites (f_sat 0.285), n 3.00e-04
+[modes] worker 1: 16/31 (252s)
+  HOD sat: log M_min 13.259, 26659 centrals + 10634 satellites (f_sat 0.285), n 2.98e-04
+  HOD sat: log M_min 13.259, 26872 centrals + 10763 satellites (f_sat 0.286), n 3.01e-04
+  HOD sat: log M_min 13.258, 26568 centrals + 10894 satellites (f_sat 0.291), n 3.00e-04
+  HOD sat: log M_min 13.260, 26779 centrals + 10716 satellites (f_sat 0.286), n 3.00e-04
+  HOD sat: log M_min 13.258, 26520 centrals + 10732 satellites (f_sat 0.288), n 2.98e-04
+[modes] worker 1: 21/31 (319s)
+  HOD sat: log M_min 13.259, 26635 centrals + 10745 satellites (f_sat 0.287), n 2.99e-04
+  HOD sat: log M_min 13.257, 26885 centrals + 10578 satellites (f_sat 0.282), n 3.00e-04
+  HOD sat: log M_min 13.259, 26794 centrals + 10840 satellites (f_sat 0.288), n 3.01e-04
+  HOD sat: log M_min 13.261, 26721 centrals + 10640 satellites (f_sat 0.285), n 2.99e-04
+  HOD sat: log M_min 13.259, 26571 centrals + 10854 satellites (f_sat 0.290), n 2.99e-04
+[modes] worker 1: 26/31 (385s)
+  HOD sat: log M_min 13.259, 26691 centrals + 10862 satellites (f_sat 0.289), n 3.00e-04
+  HOD sat: log M_min 13.260, 26576 centrals + 10790 satellites (f_sat 0.289), n 2.99e-04
+  HOD sat: log M_min 13.259, 26702 centrals + 10465 satellites (f_sat 0.282), n 2.97e-04
+  HOD sat: log M_min 13.260, 26722 centrals + 10817 satellites (f_sat 0.288), n 3.00e-04
+  HOD sat: log M_min 13.259, 26844 centrals + 10659 satellites (f_sat 0.284), n 3.00e-04
+[modes] worker 1: 31/31 (452s)
+[modes] worker 1 done (452s)

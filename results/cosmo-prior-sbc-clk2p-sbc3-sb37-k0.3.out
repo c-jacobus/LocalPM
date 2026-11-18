@@ -1,0 +1,9 @@
+[inf] prior from 26 cosmologies: eta(phi0) [ 1.299  1.355  0.558  1.222  0.694 -0.608 -1.14   0.715  0.223]; sd [0.148 0.195 0.085 0.021 0.103 0.378 2.017 0.149 0.138]
+[inf] BASEBOX target: 1 box(es), N_eff 64, 20 bins, k >= 0.06
+/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_pk.py:327: RuntimeWarning: invalid value encountered in log
+  mu = onp.concatenate([onp.log(Pm[0]), Pm[1]])[KEEP]; mu[:int(use.sum())] -= 0.5 * v[:int(use.sum())] * (JEN if os.environ.get("C3P_BASEBOX") else 1.0)
+[inf] sb37 chain 0: acc 0.11, Om 0.3408 s8 0.7378 h 0.7219  (1278s)
+[inf] sb37 chain 1: acc 0.14, Om 0.3381 s8 0.7402 h 0.7268  (2435s)
+[inf] sb37 chain 2: acc 0.15, Om 0.3394 s8 0.7386 h 0.7235  (3524s)
+[inf] sb37 chain 3: acc 0.11, Om 0.3384 s8 0.7415 h 0.7272  (4609s)
+[inf] sb37 FREE k_max 0.3: Om 0.3392 +- 0.0081, s8 0.7395 +- 0.0173, h 0.7249 +- 0.0130, omega_m 0.1782 +- 0.0046, lnA 2.508 +- 0.039; R-hat(Om) 1.012, chains [0.341 0.338 0.339 0.338]; edge {'Om': 0.0, 'lns8': 1.25e-05, 'h': 0.0, 'lnsp': 0.0, 'beta': 0.0, 'fs': 0.0}  (4615s)

@@ -1,0 +1,14 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.7967 vs band-limited expected 0.8070 (ratio 0.9872); evolved z=0 CIC matter: sigma 2.666 skew +21.49 max 277 frac(delta>10) 0.0074; galaxy mean 0.9869
+[c3] START at the TRUE phases: theta [0.143  3.0366 0.6736], U 1047801.0, sigma_8 0.8079  (156s)
+[c3] theta mass (scaled eigenvalues [ -0.9  -0.4 118.1]); hold 0
+[c3] it    0   Om 0.2341 s8 0.8156 h 0.7757 | om 0.1409 lnA 3.022 | U 1047014.6 dH -0.177 acc 1.00 Y eps 0.0300 L 51 | stein 0.92 1.03 0.99 1.01 1.00 1.00 (186s)
+[c3] it    1   Om 0.2520 s8 0.8074 h 0.7580 | om 0.1448 lnA 2.967 | U 1048443.2 dH +0.320 acc 0.73 Y eps 0.0300 L 51 | stein 0.91 0.99 0.99 0.98 1.00 1.00 (210s)
+[c3] it    2   Om 0.2926 s8 0.7910 h 0.7311 | om 0.1564 lnA 2.823 | U 1050153.1 dH +0.385 acc 0.68 Y eps 0.0300 L 50 | stein 1.01 1.02 0.99 1.01 1.01 1.00 (236s)
+[c3] it    3   Om 0.2885 s8 0.8002 h 0.7309 | om 0.1541 lnA 2.868 | U 1048206.3 dH -0.438 acc 1.00 Y eps 0.0300 L 49 | stein 1.02 1.00 0.97 0.99 1.00 1.00 (261s)
+[c3] it    4   Om 0.2941 s8 0.8021 h 0.7103 | om 0.1484 lnA 2.942 | U 1048068.9 dH -0.031 acc 1.00 Y eps 0.0300 L 48 | stein 0.89 0.98 1.00 0.99 0.99 1.00 (286s)
+[c3] it    5   Om 0.2588 s8 0.7990 h 0.7571 | om 0.1483 lnA 2.908 | U 1048546.5 dH +0.108 acc 0.90 Y eps 0.0300 L 49 | stein 1.09 0.99 1.01 0.99 1.01 1.00 (309s)
+[c3] it    6   Om 0.2441 s8 0.8123 h 0.7919 | om 0.1531 lnA 2.874 | U 1049198.9 dH +0.147 acc 0.86 Y eps 0.0300 L 50 | stein 0.98 1.01 1.01 1.00 0.99 1.00 (329s)
+[c3] it    7   Om 0.2483 s8 0.8158 h 0.7563 | om 0.1420 lnA 3.019 | U 1050498.6 dH +0.292 acc 0.75 Y eps 0.0300 L 49 | stein 1.07 1.01 1.02 0.99 1.01 1.00 (350s)
+[c3] it    8   Om 0.2409 s8 0.8178 h 0.7583 | om 0.1386 lnA 3.062 | U 1048366.8 dH -0.479 acc 1.00 Y eps 0.0300 L 48 | stein 0.94 1.03 1.01 1.02 0.99 1.00 (370s)
+[c3] it    9   Om 0.2384 s8 0.8263 h 0.7472 | om 0.1331 lnA 3.154 | U 1048204.8 dH -0.037 acc 1.00 Y eps 0.0300 L 50 | stein 1.06 1.00 0.94 1.00 1.00 1.00 (390s)

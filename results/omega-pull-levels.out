@@ -1,0 +1,27 @@
+gp_t/c0/0: Om 0.318 fixed-s total -496 (prior -142, lik d0:-113 d1:-122 d2:-72 d3:-14 d4:-9 d5:-12 c6:-13)
+gp_t/c0/25: Om 0.318 fixed-s total -358 (prior +53, lik d0:-145 d1:-149 d2:-78 d3:-17 d4:-7 d5:-7 c6:-9)
+gp_t/c0/50: Om 0.318 fixed-s total +22 (prior -86, lik d0:+91 d1:+88 d2:-11 d3:-30 d4:-14 d5:-12 c6:-5)
+gp_t/c0/75: Om 0.357 fixed-s total -733 (prior -115, lik d0:-278 d1:-258 d2:-55 d3:-16 d4:-6 d5:-8 c6:+4) | valley total -719 (prior -482, lik d0:-191 d1:-117 d2:+63 d3:+6 d4:+1 d5:-2 c6:+2)
+gp_t/c0/100: Om 0.362 fixed-s total +22 (prior +174, lik d0:-9 d1:-80 d2:-52 d3:-3 d4:-6 d5:-10 c6:+6) | valley total +336 (prior -109, lik d0:+178 d1:+187 d2:+63 d3:+14 d4:+2 d5:-2 c6:+3)
+gp_t/c0/125: Om 0.339 fixed-s total +502 (prior +311, lik d0:+89 d1:+174 d2:-49 d3:-15 d4:-2 d5:-9 c6:+2) | valley total +310 (prior -24, lik d0:+150 d1:+149 d2:+33 d3:-2 d4:+3 d5:-1 c6:+1)
+gp_w/c1/0: Om 0.352 fixed-s total -2522 (prior -23, lik d0:-931 d1:-1705 d2:-62 d3:+32 d4:+154 d5:-0 c6:+13)
+gp_w/c1/25: Om 0.352 fixed-s total -928 (prior -298, lik d0:-178 d1:-265 d2:-164 d3:-3 d4:+33 d5:-13 c6:-39)
+gp_w/c1/50: Om 0.352 fixed-s total -470 (prior -97, lik d0:-125 d1:-75 d2:-110 d3:-40 d4:+19 d5:-10 c6:-32)
+gp_w/c1/75: Om 0.364 fixed-s total -481 (prior +110, lik d0:-144 d1:-301 d2:-86 d3:-35 d4:+13 d5:-7 c6:-31) | valley total -782 (prior -981, lik d0:+121 d1:+50 d2:+56 d3:-7 d4:+0 d5:-2 c6:-19)
+gp_w/c1/100: Om 0.435 fixed-s total -202 (prior +15, lik d0:-75 d1:-3 d2:-83 d3:-42 d4:+11 d5:-5 c6:-18) | valley total +122 (prior -342, lik d0:+257 d1:+161 d2:+52 d3:+8 d4:-2 d5:-1 c6:-10)
+gp_w/c1/125: Om 0.439 fixed-s total -176 (prior +70, lik d0:-77 d1:-65 d2:-51 d3:-35 d4:+8 d5:-4 c6:-21) | valley total -25 (prior -219, lik d0:+109 d1:+60 d2:+34 d3:+6 d4:-3 d5:-1 c6:-12)
+gp_w/c2/0: Om 0.414 fixed-s total -1961 (prior +191, lik d0:-852 d1:-1554 d2:-203 d3:+324 d4:+105 d5:+13 c6:+15)
+gp_w/c2/25: Om 0.414 fixed-s total -741 (prior -138, lik d0:-198 d1:-274 d2:-160 d3:+50 d4:+23 d5:-4 c6:-39)
+gp_w/c2/50: Om 0.414 fixed-s total -388 (prior -63, lik d0:-120 d1:-96 d2:-86 d3:+11 d4:+11 d5:-7 c6:-38)
+gp_w/c2/75: Om 0.428 fixed-s total -167 (prior -96, lik d0:+61 d1:-48 d2:-59 d3:+3 d4:+10 d5:-4 c6:-33) | valley total -392 (prior -543, lik d0:+107 d1:+108 d2:-48 d3:+3 d4:+4 d5:-3 c6:-20)
+gp_w/c2/150: Om 0.438 fixed-s total +7 (prior -282, lik d0:+209 d1:+141 d2:-33 d3:-4 d4:-3 d5:-4 c6:-17) | valley total -347 (prior -612, lik d0:+126 d1:+138 d2:+22 d3:-3 d4:-6 d5:-3 c6:-11)
+gp_w/c3/0: Om 0.397 fixed-s total -1312 (prior -188, lik d0:-441 d1:-971 d2:+48 d3:+228 d4:+36 d5:-9 c6:-14)
+gp_w/c3/25: Om 0.397 fixed-s total -578 (prior -292, lik d0:-24 d1:-121 d2:-16 d3:-41 d4:-16 d5:-11 c6:-58)
+gp_w/c3/50: Om 0.397 fixed-s total -795 (prior -412, lik d0:-59 d1:-85 d2:-122 d3:-38 d4:-16 d5:-11 c6:-52)
+gp_w/c3/75: Om 0.447 fixed-s total -291 (prior -61, lik d0:+1 d1:-72 d2:-73 d3:-30 d4:-8 d5:-11 c6:-37) | valley total -296 (prior -418, lik d0:+45 d1:+61 d2:+39 d3:+2 d4:+2 d5:-2 c6:-24)
+gp_w/c3/100: Om 0.436 fixed-s total -569 (prior -155, lik d0:-120 d1:-189 d2:-17 d3:-31 d4:-9 d5:-10 c6:-38) | valley total -520 (prior -462, lik d0:+5 d1:-45 d2:+1 d3:+4 d4:+3 d5:-0 c6:-24)
+== truth start, released [fixed], n 3, Om 0.352: total -70+-293 | prior quad+jac +124+-103 | d0 -66+-90 d1 -55+-102 d2 -52+-2 d3 -11+-3 d4 -4+-1 d5 -9+-0 c6 +4+-1
+== truth start, released [valley], n 3, Om 0.352: total -24+-284 | prior quad+jac -205+-115 | d0 +46+-97 d1 +73+-78 d2 +53+-8 d3 +6+-4 d4 +2+-0 d5 -2+-0 c6 +2+-0
+== truth-free, released [fixed], n 7, Om 0.427: total -268+-69 | prior quad+jac -57+-48 | d0 -21+-43 d1 -77+-49 d2 -57+-9 d3 -25+-6 d4 +3+-3 d5 -7+-1 c6 -28+-3
+== truth-free, released [valley], n 7, Om 0.427: total -320+-105 | prior quad+jac -511+-85 | d0 +110+-28 d1 +76+-24 d2 +22+-13 d3 +2+-2 d4 -0+-1 d5 -2+-0 c6 -17+-2
+== all held (pre-release) [fixed], n 12, Om 0.370: total -877+-201 | prior quad+jac -125+-45 | d0 -258+-89 d1 -444+-169 d2 -86+-20 d3 +38+-32 d4 +27+-15 d5 -7+-2 c6 -23+-7

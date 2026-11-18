@@ -1,0 +1,3 @@
+job 60997036 run b1_k0.2_mock16fix_n63 data mock1000,mock1001,mock1002,mock1003,mock1004,mock1005,mock1006,mock1007,mock1008,mock1009,mock1010,mock1011,mock1012,mock1013,mock1014,mock1015 node nid008625 Sun Nov  8 04:55:53 AM PST 2026
+warm starts copied from /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_muse_coef_k0.2_d1000
+done Sun Nov  8 06:53:25 AM PST 2026; rounds: 0

@@ -1,0 +1,10 @@
+probe ok 0.9.0
+2026-10-09 11:33:06 scratch healthy (attempt 1); submitting
+2026-10-09 11:33:06 smoke gate 59600254
+2026-10-09 11:33:07 submitted p128L30iw job 1/1: 59600255 (afterok:59600254)
+2026-10-09 11:33:07 submitted p128wf job 1/2: 59600256 (afterok:59600254)
+2026-10-09 11:33:07 submitted p128wf job 2/2: 59600257 (afterany:59600256)
+2026-10-09 11:33:07 submitted p256L30iw job 1/2: 59600259 (afterok:59600254)
+2026-10-09 11:33:07 submitted p256L30iw job 2/2: 59600260 (afterany:59600259)
+2026-10-09 11:33:07 submitted p256wf job 1/2: 59600261 (afterok:59600254)
+2026-10-09 11:33:07 submitted p256wf job 2/2: 59600262 (afterany:59600261)

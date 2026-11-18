@@ -1,0 +1,7 @@
+job 61431735 node nid008549 Mon Nov 16 06:31:41 PM PST 2026: RES 128 run jpo_bm_mock_k03 seed 1000 data self-mock chains 4
+response MAPs: 9 of 9  (Mon Nov 16 06:31:44 PM PST 2026)
+c0 500 trajectories
+c1 470 trajectories
+c2 570 trajectories
+c3 560 trajectories
+done Mon Nov 16 08:23:50 PM PST 2026

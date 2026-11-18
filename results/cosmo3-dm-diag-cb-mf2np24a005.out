@@ -1,0 +1,5 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.6e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[diag] NP 24 a_ini 0.05 PGD band (0.35, 1.6); shells at k = 0.02 0.05 0.10 0.15 0.20 0.25 0.30 0.40 0.50
+[diag] alpha 0     P_fwd/P_aba 1.0003 0.9959 0.9960 0.9951 0.9900 0.9903 0.9866 0.9773 0.9692
+[diag]            1 - r      2.5e-05 3.3e-05 1.0e-04 1.5e-04 2.9e-04 4.0e-04 5.4e-04 9.8e-04 1.5e-03
+[diag]            T(k) leaves 0.999   0.942   0.983   0.982   0.962   0.976   0.966   0.947   0.937  of P_err

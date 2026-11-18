@@ -1,0 +1,21 @@
+=== 22:39:15 block grid 2,1,2
+[5gpc r0/4] box [500.0, 500.0, 500.0] Mpc/h, frame block grid (2, 1, 2), owned (0, 0, 0) + (128, 256, 128), local (322, 256, 322), chunks here 2, tiles C 128 B 16, NP 8, stop True, observer [250.0, 250.0, 250.0]; build 49 s
+[5gpc r0] pass 0: forward 34.9 s
+[5gpc r0] pass 0: forward 34.9 s, gradient 53.7 s; galaxy std 2.1104, finite True
+[5gpc r0] matter field (lightcone): {'std': 2.6065255445852444, 'skew': 20.05137694829155, 'max': 384.8687744140625}
+:UNKNOWN:Error received from peer  {grpc_message:"CANCELLED", grpc_status:1} [type.googleapis.com/tensorflow.DerivedStatus='']
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.83.79:62369: Failed to connect to remote host: Connection refused"}
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.83.79:62369: Failed to connect to remote host: Connection refused"}
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.83.79:62369: Failed to connect to remote host: Connection refused"}
+
+=== 22:41:49 block grid 1,2,2
+[5gpc r0/4] box [500.0, 500.0, 500.0] Mpc/h, frame block grid (1, 2, 2), owned (0, 0, 0) + (256, 128, 128), local (256, 322, 322), chunks here 2, tiles C 128 B 16, NP 8, stop True, observer [250.0, 250.0, 250.0]; build 49 s
+[5gpc r0] pass 0: forward 37.5 s
+[5gpc r0] pass 0: forward 37.5 s, gradient 54.1 s; galaxy std 2.1322, finite True
+[5gpc r0] matter field (lightcone): {'std': 2.6615062330686396, 'skew': 21.51777141435598, 'max': 403.3689270019531}
+:UNKNOWN:Error received from peer  {grpc_status:1, grpc_message:"CANCELLED"} [type.googleapis.com/tensorflow.DerivedStatus='']
+:UNKNOWN:Error received from peer  {grpc_status:1, grpc_message:"CANCELLED"} [type.googleapis.com/tensorflow.DerivedStatus='']
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.83.79:62369: Failed to connect to remote host: Connection refused"}
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.83.79:62369: Failed to connect to remote host: Connection refused"}
+
+=== done (no slab)

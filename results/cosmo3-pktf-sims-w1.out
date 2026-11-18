@@ -1,0 +1,18 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8097 vs band-limited expected 0.8078 (ratio 1.0023); evolved z=0 CIC matter: sigma 2.706 skew +22.95 max 496 frac(delta>10) 0.0075; galaxy mean 0.9974
+/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_pk.py:103: UserWarning: The balance properties of Sobol' points require n to be a power of 2.
+  U_ = qmc.Sobol(3, scramble=True, seed=20261031).random(N); PHI = LO + U_ * (HI - LO)
+[c3p] worker 1/4: 3000 sims to do (of 12000), 0 done
+[c3p] worker 1: 1/3000 (53s)
+[c3p] worker 1: 101/3000 (161s)
+[c3p] worker 1: 201/3000 (267s)
+[c3p] worker 1: 301/3000 (373s)
+[c3p] worker 1: 401/3000 (479s)
+[c3p] worker 1: 501/3000 (585s)
+[c3p] worker 1: 601/3000 (691s)
+[c3p] worker 1: 701/3000 (797s)
+[c3p] worker 1: 801/3000 (903s)
+[c3p] worker 1: 901/3000 (1008s)
+[c3p] worker 1: 1001/3000 (1113s)
+[c3p] worker 1: 1101/3000 (1219s)
+[c3p] worker 1: 1201/3000 (1327s)

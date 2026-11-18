@@ -1,0 +1,24 @@
+E1023 19:11:22.950187 1170788 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[4096000]{0} reduce(%constant.836, %constant.863), dimensions={1}, to_apply=%region_10.23, metadata={op_name="jit(U)/reduce_or" stack_frame_id=44}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1023 19:11:23.125058 1168672 slow_operation_alarm.cc:140] The operation took 1.174973159s
+Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[4096000]{0} reduce(%constant.836, %constant.863), dimensions={1}, to_apply=%region_10.23, metadata={op_name="jit(U)/reduce_or" stack_frame_id=44}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[pkchain] grid (21 points on [0.168, 0.468]): posterior mean 0.3075 sd 0.0114; argmin U at 0.3025; truth 0.3175  (107s)
+[pkchain] fine grid: posterior mean 0.3075 sd 0.0114  (169s)
+[pkchain] chain 3 traj 0: Om 0.2880 acc 0.99 eps 0.173; running mean 0.2880 sd 0.0000  (223s)
+[pkchain] chain 3 traj 50: Om 0.3140 acc 0.89 eps 1.533; running mean 0.3091 sd 0.0118  (1629s)
+[pkchain] chain 3 traj 100: Om 0.2881 acc 0.42 eps 1.765; running mean 0.3072 sd 0.0116  (3041s)
+[pkchain] chain 3 traj 150: Om 0.2911 acc 0.34 eps 1.765; running mean 0.3051 sd 0.0106  (4594s)
+[pkchain] chain 3 traj 200: Om 0.2941 acc 0.36 eps 1.765; running mean 0.3052 sd 0.0103  (6105s)
+[pkchain] chain 3 traj 219: Om 0.2981 acc 0.33 eps 1.765; running mean 0.3043 sd 0.0104  (6664s)
+[pkchain] chain 3: 160 samples after adaptation: mean 0.3043 sd 0.0104 (grid 0.3075 +- 0.0114); truth 0.3175  (6664s)

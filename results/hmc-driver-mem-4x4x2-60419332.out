@@ -1,0 +1,21 @@
+=== 01:19:38 cpu ()
+[memprobe] before the first HMC gradient: GPU 0 in use 0.42 GiB (peak 12.13, limit 75.29); largest: (28094464, 3) 0.31, (28094464,) 0.10, (6000,) 0.00, (6000,) 0.00, (6000,) 0.00, (6000,) 0.00, (6000,) 0.00, (6000,) 0.00, (6000,) 0.00, (6000,) 0.00, (4, 3, 450) 0.00, (4, 3, 450) 0.00
+[memprobe] after the first HMC gradient: GPU 0 in use 0.42 GiB (peak 26.39, limit 75.29); largest: (28094464, 3) 0.31, (28094464,) 0.10, (6000,) 0.00, (6000,) 0.00, (6000,) 0.00, (6000,) 0.00, (6000,) 0.00, (6000,) 0.00, (6000,) 0.00, (6000,) 0.00, (4, 3, 450) 0.00, (4, 3, 450) 0.00
+[hmc] start: L 8, 2 trajectories, warm-up to 50 accepts, eps 0.0100, U 268536848.8  (722s)
+traj 0 a 1.00 A dH -0.011 eps 0.0100 n_acc 1 w0 0.000 U 268538972.3 (1045s, total 1767s)
+[hmc-time] traj 0: 8 gradients 954.1 s (119.3 each), leapfrog arithmetic 27.6, before the leapfrog 18.2, diagnostics 40.0, snapshot 0.8, state save 2.3; total 1048.3 s | model sections f.plc_xfer 166.1 b.lc_bwd 86.1 f.fold 74.8 f.lc 68.5 icw.dev 55.3 ica.pass2_b 38.2 b.unfold 33.8 f.unfold 25.9 f.plc 21.0 b.fold 19.1 b.lp 12.5 ic.p2kern 11.6 f.lp 11.3 ica.coarse1_b 8.3 ica.coarse2_b 7.4 b.ext 5.6 ica.finish_b 5.2 b.toH 3.5 ic.coarse1 2.7 f.solve 2.7 ic.coarse2 2.6 f.own_dL 2.4 ic.p2win 2.1 ic.pass1 1.5 ica.pass1_b 1.2 b.ic_adjoint 0.8 ica.plc 0.6
+traj 1 a 0.00 - dH +9.71 eps 0.0500 n_acc 1 w0 0.000 U 268561455.2 (1214s, total 2984s)
+[hmc-time] traj 1: 8 gradients 983.1 s (122.9 each), leapfrog arithmetic 26.6, before the leapfrog 144.7, diagnostics 53.9, snapshot 1.3, state save 2.1; total 1217.3 s | model sections f.plc_xfer 165.5 f.fold 89.3 b.lc_bwd 85.8 f.lc 68.2 icw.dev 53.1 ica.pass2_b 37.9 b.unfold 33.2 f.unfold 31.3 f.plc 20.8 b.fold 17.9 b.lp 12.5 ic.p2kern 11.6 f.lp 11.3 ica.coarse1_b 8.3 ica.coarse2_b 7.4 b.ext 5.4 ica.finish_b 5.2 b.toH 3.5 ic.coarse1 2.7 f.solve 2.7 ic.coarse2 2.6 f.own_dL 2.4 ic.p2win 2.1 ic.pass1 1.4 ica.pass1_b 1.2 b.ic_adjoint 0.8 ica.plc 0.6
+	Maximum resident set size (kbytes): 180725400
+=== 02:10:03 gpu (LA_DRIVER_DEV=gpu)
+[memprobe] before the first HMC gradient: GPU 0 in use 23.44 GiB (peak 27.44, limit 75.29); largest: (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 512) 2.00, (1024, 1024, 512) 2.00
+[memprobe] after the first HMC gradient: GPU 0 in use 27.44 GiB (peak 58.45, limit 75.29); largest: (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 512) 2.00, (1024, 1024, 512) 2.00
+[hmc] start: L 8, 2 trajectories, warm-up to 50 accepts, eps 0.0100, U 268536848.9  (632s)
+Traceback (most recent call last):
+ValueError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 9.58GiB.: while running replica 0 and partition 0 of a replicated computation (other replicas may have failed as well).
+	Maximum resident set size (kbytes): 154674752
+=== 02:22:38 gpu_plcdev (LA_DRIVER_DEV=gpu LH_PLC_DEV=1)
+[memprobe] before the first HMC gradient: GPU 0 in use 23.44 GiB (peak 34.22, limit 75.29); largest: (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 257) 2.01, (1024, 1024, 512) 2.00, (1024, 1024, 512) 2.00
+Traceback (most recent call last):
+ValueError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 2.01GiB.
+	Maximum resident set size (kbytes): 111567784

@@ -1,0 +1,5 @@
+[rescan] scan hbs3_lrg_tsc rc 0 Tue Oct 20 08:49:43 AM PDT 2026
+[rescan] scan hbs3_sat_tsc rc 0 Tue Oct 20 08:51:41 AM PDT 2026
+[tsc] score lrg_held02_tsc (order 3, coefficients of hbs3_lrg_tsc: c 0.985418,1.309620,0.254080,-0.160088,-4.147855 f_s 0.76 sigma_1 0.5 gbar 1.231) rc 0 Tue Oct 20 08:53:03 AM PDT 2026
+[tsc] score satrich_held02_tsc (order 3, coefficients of hbs3_sat_tsc: c -0.022318,1.782075,0.933018,-0.144246,-3.373684 f_s 0.49 sigma_1 4.546271105764484 gbar 1.231) rc 0 Tue Oct 20 08:54:54 AM PDT 2026
+[rescan] done Tue Oct 20 08:54:54 AM PDT 2026

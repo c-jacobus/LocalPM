@@ -1,0 +1,110 @@
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[build] prior domain (1024, 1024, 512) cells = [2000. 2000. 1000.] Mpc/h; active 2x2x1 chunks of 512 (+32) at chunk offset (0,0,0); long-range source on 4 windows of 576^3
+[build] device-resident mode: full (GPU 75 GiB); serial paint levels True, prefix recompute True
+[memprobe] before pass 2: cuda:0 in use 12.87 GiB
+[memprobe] before pass 2: cuda:1 in use 1.37 GiB
+[memprobe] before pass 2: cuda:2 in use 1.37 GiB
+[memprobe] before pass 2: cuda:3 in use 1.37 GiB
+[memprobe]   cuda:0 (1024, 1024, 512) float32: 6.00 GiB
+[memprobe]   cuda:0 (191102976, 3) float32: 2.14 GiB
+[memprobe]   cuda:0 (396, 1, 792, 792) float32: 1.85 GiB
+[memprobe]   cuda:0 (4, 706, 706, 706) float32: 1.31 GiB
+[memprobe]   cuda:1 (4, 706, 706, 706) float32: 1.31 GiB
+[memprobe]   cuda:2 (4, 706, 706, 706) float32: 1.31 GiB
+[memprobe]   cuda:3 (4, 706, 706, 706) float32: 1.31 GiB
+[memprobe]   cuda:0 (396, 1, 396, 792) float32: 0.93 GiB
+[memprobe]   cuda:0 (576, 576, 576) float32: 0.71 GiB
+[memprobe]   cuda:0 (191102976,) float32: 0.71 GiB
+[memprobe]   cuda:0 (396, 1, 396, 396) float32: 0.46 GiB
+[memprobe]   cuda:0 (198, 1, 396, 396) float32: 0.23 GiB
+[memprobe]   cuda:0 (256, 256, 128) float32: 0.12 GiB
+[memprobe]   cuda:0 (198, 1, 198, 396) float32: 0.12 GiB
+[memprobe]   cuda:0 (4, 198, 198, 198) float32: 0.06 GiB
+[memprobe]   cuda:1 (4, 198, 198, 198) float32: 0.06 GiB
+[memprobe]   cuda:2 (4, 198, 198, 198) float32: 0.06 GiB
+[memprobe]   cuda:3 (4, 198, 198, 198) float32: 0.06 GiB
+[memprobe]   cuda:0 (198, 1, 198, 198) float32: 0.06 GiB
+[memprobe]   cuda:0 (2500,) float64: 0.00 GiB
+[memprobe]   cuda:0 (6000,) float32: 0.00 GiB
+[memprobe]   cuda:0 (288, 1) int32: 0.00 GiB
+[memprobe]   cuda:0 (4, 3, 706) int32: 0.00 GiB
+[memprobe]   cuda:0 (144, 1) int32: 0.00 GiB
+[memprobe]   cuda:0 (4, 3, 576) int32: 0.00 GiB
+[memprobe] before adjoint pass 2, group 0: cuda:0 in use 30.80 GiB
+[memprobe] before adjoint pass 2, group 0: cuda:1 in use 16.37 GiB
+[memprobe] before adjoint pass 2, group 0: cuda:2 in use 16.37 GiB
+[memprobe] before adjoint pass 2, group 0: cuda:3 in use 16.37 GiB
+[memprobe]   cuda:0 (1024, 1024, 512) float32: 14.00 GiB
+[memprobe]   cuda:0 (4, 191102976, 3) float32: 8.54 GiB
+[memprobe]   cuda:1 (4, 191102976, 3) float32: 8.54 GiB
+[memprobe]   cuda:2 (4, 191102976, 3) float32: 8.54 GiB
+[memprobe]   cuda:3 (4, 191102976, 3) float32: 8.54 GiB
+[memprobe]   cuda:0 (4, 3, 576, 576, 576) float32: 6.41 GiB
+[memprobe]   cuda:1 (4, 3, 576, 576, 576) float32: 6.41 GiB
+[memprobe]   cuda:2 (4, 3, 576, 576, 576) float32: 6.41 GiB
+[memprobe]   cuda:3 (4, 3, 576, 576, 576) float32: 6.41 GiB
+[memprobe]   cuda:0 (191102976, 3) float32: 4.27 GiB
+[memprobe]   cuda:0 (396, 1, 792, 792) float32: 3.70 GiB
+[memprobe]   cuda:0 (396, 1, 396, 792) float32: 1.85 GiB
+[memprobe]   cuda:0 (4, 576, 576, 576) float32: 1.42 GiB
+[memprobe]   cuda:1 (4, 576, 576, 576) float32: 1.42 GiB
+[memprobe]   cuda:2 (4, 576, 576, 576) float32: 1.42 GiB
+[memprobe]   cuda:3 (4, 576, 576, 576) float32: 1.42 GiB
+[memprobe]   cuda:0 (191102976,) float32: 1.42 GiB
+[memprobe]   cuda:0 (576, 576, 576) float32: 1.42 GiB
+[memprobe]   cuda:0 (396, 1, 396, 396) float32: 0.93 GiB
+[memprobe]   cuda:0 (12, 256, 256, 128) float32: 0.75 GiB
+[memprobe]   cuda:0 (198, 1, 396, 396) float32: 0.46 GiB
+[memprobe]   cuda:0 (256, 256, 128) float32: 0.38 GiB
+[memprobe]   cuda:0 (198, 1, 198, 396) float32: 0.23 GiB
+[memprobe]   cuda:0 (198, 1, 198, 198) float32: 0.12 GiB
+[memprobe]   cuda:0 (2500,) float64: 0.00 GiB
+W1020 22:26:00.147810  951258 bfc_allocator.cc:502] Allocator (GPU_0_bfc) ran out of memory trying to allocate 39.84GiB (rounded to 42779321088)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1020 22:26:00.150510  951258 bfc_allocator.cc:513] *******************************************_*****___________________________________________________
+E1020 22:26:00.150968  951258 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 39.84GiB. [tf-allocator-allocation-error='']
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/bench_lc_chunk512_full.py", line 38, in <module>
+    ge = Mdl["grad_through"](eps, ct, cache)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/lightcone/lightcone_hmc_mosaic.py", line 1280, in grad_through
+    ge = icf["m"]["adjoint"](eps, gouts, icc, device=DEVC, extra=ic_extra)     # consumes gouts in place
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/ic/fftfree_ic_chunked.py", line 514, in adjoint
+    return adjoint_dev(eps, gouts, cache, xc_p, xc_2)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/ic/fftfree_ic_chunked.py", line 586, in adjoint_dev
+    ge2, gcdw, gcpw = p2_b(sh(io2[0](eps, ix(eps, w2))), sh(ioc[0](cache["cd"], wc)), sh(ioc[0](cache["cp"], wc)),
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/pmap.py", line 72, in wrapped
+    outs = jitted_f(*flat_global_args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 39.84GiB.: while running replica 0 and partition 0 of a replicated computation (other replicas may have failed as well).
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.
+Command exited with non-zero status 1
+	Command being timed: "python bench_lc_chunk512_full.py"
+	User time (seconds): 441.38
+	System time (seconds): 68.54
+	Percent of CPU this job got: 300%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:49.52
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 41408288
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 31408
+	Minor (reclaiming a frame) page faults: 3363057
+	Voluntary context switches: 1728663
+	Involuntary context switches: 36508
+	Swaps: 0
+	File system inputs: 1674544
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1

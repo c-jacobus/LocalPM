@@ -1,0 +1,9 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[tref] theta [0.143  3.0366 0.6736]: P at k 0.094 / 0.572 = 4834.5 / 364.56  (72s)
+[tref] theta [0.128  3.0366 0.6736]: P at k 0.094 / 0.572 = 4245.3 / 288.10  (78s)
+[tref] theta [0.158  3.0366 0.6736]: P at k 0.094 / 0.572 = 5334.8 / 439.26  (84s)
+[tref] theta [0.143  2.8866 0.6736]: P at k 0.094 / 0.572 = 4164.0 / 296.56  (90s)
+[tref] theta [0.143  3.1866 0.6736]: P at k 0.094 / 0.572 = 5611.7 / 447.33  (96s)
+[tref] theta [0.143  3.0366 0.6336]: P at k 0.094 / 0.572 = 4638.1 / 344.59  (101s)
+[tref] theta [0.143  3.0366 0.7136]: P at k 0.094 / 0.572 = 5038.8 / 383.48  (107s)
+[tref] -> /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/tref_ph3000_cb_r256_mf2_np12.npz

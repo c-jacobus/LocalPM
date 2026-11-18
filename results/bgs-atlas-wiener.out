@@ -1,0 +1,17 @@
+[123] f 0.761, E(z) 1.3223; rms LOS shift 3.97 Mpc/h; real-space counts vs 118's LRG: 525724 of 2415448 halos moved
+[123] LRG z0.500: g_s 2.414 -> real-space g 2.161, beta 0.352, nbar 2.998e-04, P_exc 0 (unclipped mean -150)
+[123] display suppression: sigma_ZA 4.483 (+) sigma_Sep 0.000 = 4.483 Mpc/h
+[pcg] iter 0  resid=1.000e+00
+[pcg] iter 10  resid=6.788e-04
+[pcg] iter 20  resid=1.988e-05
+[pcg] iter 29  resid=8.417e-07  <- converged (tol=1.0e-06)
+[123-3d] saved the 3D wf on cube (278, 433, 183), 29 it; g 2.161 beta 0.352 P_exc 0
+[pcg] iter 0  resid=1.000e+00
+[pcg] iter 10  resid=7.805e-04
+[pcg] iter 20  resid=2.293e-05
+[pcg] iter 29  resid=9.700e-07  <- converged (tol=1.0e-06)
+[pcg] iter 0  resid=1.000e+00
+[pcg] iter 10  resid=7.811e-04
+[pcg] iter 20  resid=2.295e-05
+[pcg] iter 29  resid=9.718e-07  <- converged (tol=1.0e-06)
+[123] cluster cube origin (278, 433, 183) (halo at local x, z = [np.float64(126.953125), np.float64(376.953125)]), 29 it; wrote /pscratch/sd/c/cjacobus/atlas/cg_wiener/nbody_box_rsd_bgs/lrg_z0.500_maps_cluster.npz

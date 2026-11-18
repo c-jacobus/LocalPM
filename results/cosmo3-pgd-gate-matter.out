@@ -1,0 +1,4 @@
+[matter] ABSOLUTE evolved real-space field: sigma 2.727
+[matter] alpha 0.1: |S| rms 0.591 Mpc/h (record at 0.1: 0.59); P / P_untouched at k [0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.8]: [1.045 1.083 1.148 1.239 1.323 1.436]; record [1.044 1.082 1.147 1.237 1.321 1.437]
+[matter] alpha 0.05: |S| rms 0.295 Mpc/h (record at 0.1: 0.59); P / P_untouched at k [0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.8]: [1.034 1.059 1.107 1.179 1.256 1.378]
+[matter] alpha 0.015: |S| rms 0.089 Mpc/h (record at 0.1: 0.59); P / P_untouched at k [0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.8]: [1.012 1.021 1.038 1.064 1.093 1.139]

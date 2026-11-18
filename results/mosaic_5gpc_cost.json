@@ -1,0 +1,289 @@
+{
+ "cube": "5 Gpc/h, 2560^3 particles, dx 1.953 Mpc/h, z = 0",
+ "rows": [
+  {
+   "code": "ours, 1x / 8 (default, no PGD), FULL model (FFT-free ICs + N-body + crossing + HEFT painting)",
+   "tile": "C 512 + 24 buffer + 8 ghost (open, LPT boundary)",
+   "tiles": 125,
+   "t_fwd": 6.939415454864502,
+   "t_grad": 23.07819366455078,
+   "gpu_h_fwd": 0.24095192551612854,
+   "gpu_h_grad": 0.8013261689080132,
+   "wall_h_fwd_64gpu": 0.0037648738361895084
+  },
+  {
+   "code": "ours, 1x / 8 (default, no PGD), N-body only",
+   "tile": "C 512 + 24 + 8 (open)",
+   "tiles": 125,
+   "t_fwd": 2.9091570377349854,
+   "t_grad": 12.363841533660889,
+   "gpu_h_fwd": 0.10101239714357588,
+   "gpu_h_grad": 0.4293000532521142,
+   "wall_h_fwd_64gpu": 0.001578318705368373
+  },
+  {
+   "code": "ours, 1x / 8 + in-loop PGD (opt-in), FULL model",
+   "tile": "C 512 + 24 + 8",
+   "tiles": 125,
+   "t_fwd": 7.25051736831665,
+   "t_grad": 23.36140751838684,
+   "gpu_h_fwd": 0.2517540752887726,
+   "gpu_h_grad": 0.8111599832773209,
+   "wall_h_fwd_64gpu": 0.003933657426387072
+  },
+  {
+   "code": "pmwd 1x / 16 (periodic tiles + large-scale displacement)",
+   "tile": "512^3 = core 384 + 2 x 64",
+   "tiles": 343,
+   "t_fwd": 4.387972712516785,
+   "t_grad": 20.100841760635376,
+   "gpu_h_fwd": 0.418076288998127,
+   "gpu_h_grad": 1.9151635344160927,
+   "wall_h_fwd_64gpu": 0.006532442015595734
+  },
+  {
+   "code": "JaxPM 1x / 16 (periodic tiles + large-scale displacement)",
+   "tile": "512^3 = core 384 + 2 x 64",
+   "tiles": 343,
+   "t_fwd": 4.373272895812988,
+   "t_grad": 1.8464317321777344,
+   "t_grad_tile": "256^3 = core 128 + 2 x 64 (512^3 gradient does not fit)",
+   "tiles_grad": 8000,
+   "gpu_h_fwd": 0.4166757231288486,
+   "gpu_h_grad": 4.103181627061632,
+   "wall_h_fwd_64gpu": 0.006510558173888259
+  },
+  {
+   "code": "JaxPM 1x / 64 (periodic tiles + large-scale displacement)",
+   "tile": "512^3 = core 384 + 2 x 64",
+   "tiles": 343,
+   "t_fwd": 16.02114474773407,
+   "t_grad": 7.368169546127319,
+   "t_grad_tile": "256^3 = core 128 + 2 x 64 (512^3 gradient does not fit)",
+   "tiles_grad": 8000,
+   "gpu_h_fwd": 1.5264590690202182,
+   "gpu_h_grad": 16.373710102505154,
+   "wall_h_fwd_64gpu": 0.02385092295344091
+  }
+ ],
+ "accuracy_bands": "k 0.1-0.2 / 0.2-0.3 / 0.3-0.5 / 0.5-0.75: (P-1 %, 1-r)",
+ "accuracy": {
+  "ours": [
+   [
+    -0.93,
+    0.000283
+   ],
+   [
+    -2.77,
+    0.000824
+   ],
+   [
+    -6.69,
+    0.00244
+   ],
+   [
+    -13.68,
+    0.00739
+   ]
+  ],
+  "ours_pgd": [
+   [
+    -1.16,
+    0.000294
+   ],
+   [
+    -1.55,
+    0.000906
+   ],
+   [
+    -1.28,
+    0.00258
+   ],
+   [
+    -4.3,
+    0.00716
+   ]
+  ],
+  "pmwd_n16": {
+   "vs_quijote": [
+    [
+     -2.99,
+     0.000545
+    ],
+    [
+     -6.02,
+     0.00184
+    ],
+    [
+     -11.34,
+     0.00595
+    ],
+    [
+     -19.92,
+     0.0163
+    ]
+   ],
+   "stitching_vs_own_full_box": [
+    [
+     0.24,
+     5.25e-05
+    ],
+    [
+     0.31,
+     0.000174
+    ],
+    [
+     0.42,
+     0.00051
+    ],
+    [
+     0.58,
+     0.00118
+    ]
+   ]
+  },
+  "jaxpm_n16": {
+   "vs_quijote": [
+    [
+     -7.83,
+     0.00111
+    ],
+    [
+     -10.79,
+     0.00319
+    ],
+    [
+     -16.12,
+     0.00915
+    ],
+    [
+     -24.6,
+     0.025
+    ]
+   ],
+   "stitching_vs_own_full_box": [
+    [
+     0.2,
+     1.17e-05
+    ],
+    [
+     0.26,
+     3.13e-05
+    ],
+    [
+     0.34,
+     0.000102
+    ],
+    [
+     0.46,
+     0.000263
+    ]
+   ]
+  },
+  "jaxpm_n64": {
+   "vs_quijote": [
+    [
+     -1.13,
+     0.000296
+    ],
+    [
+     -2.95,
+     0.000871
+    ],
+    [
+     -7.08,
+     0.00284
+    ],
+    [
+     -15.11,
+     0.00946
+    ]
+   ],
+   "stitching_vs_own_full_box": [
+    [
+     0.22,
+     7.34e-06
+    ],
+    [
+     0.28,
+     2.05e-05
+    ],
+    [
+     0.37,
+     6.94e-05
+    ],
+    [
+     0.51,
+     0.000189
+    ]
+   ]
+  }
+ },
+ "notes": "pmwd / JaxPM exclude their global IC stage (the 2560^3 linear field and its global psi_1 for the large-scale correction need a distributed FFT); ours FULL includes its FFT-free ICs. Tiles independent: wall = GPU-h / GPUs.",
+ "pm_only": [
+  {
+   "code": "ours 1x / 8, no PGD (N-body only)",
+   "tiles": 125,
+   "steps": 8,
+   "t_fwd": 2.9091570377349854,
+   "t_grad": 12.363841533660889,
+   "evolved_per_tile": 175616000,
+   "gpu_h_fwd": 0.10101239714357588,
+   "gpu_h_grad": 0.4293000532521142,
+   "ns_per_particle_step_fwd": 2.070680517247137,
+   "particle_overhead": 1.308441162109375
+  },
+  {
+   "code": "ours 1x / 8 + in-loop PGD (N-body only)",
+   "tiles": 125,
+   "steps": 8,
+   "t_fwd": 3.3872668743133545,
+   "t_grad": 13.593982458114624,
+   "evolved_per_tile": 175616000,
+   "gpu_h_fwd": 0.11761343313588037,
+   "gpu_h_grad": 0.47201327979564667,
+   "ns_per_particle_step_fwd": 2.4109896552089176,
+   "particle_overhead": 1.308441162109375
+  },
+  {
+   "code": "pmwd 1x / 16 (LPT + PM)",
+   "tiles": 343,
+   "steps": 16,
+   "t_fwd": 4.122567176818848,
+   "t_grad": 20.100841760635376,
+   "evolved_per_tile": 134217728,
+   "gpu_h_fwd": 0.3927890393469069,
+   "gpu_h_grad": 1.9151635344160927,
+   "ns_per_particle_step_fwd": 1.919719938570097,
+   "particle_overhead": 2.744
+  },
+  {
+   "code": "JaxPM 1x / 16 (LPT + PM)",
+   "tiles": 343,
+   "steps": 16,
+   "t_fwd": 4.350877523422241,
+   "t_grad": 1.8464317321777344,
+   "evolved_per_tile": 134217728,
+   "tiles_grad": 8000,
+   "evolved_per_tile_grad": 16777216,
+   "gpu_h_fwd": 0.4145419418149524,
+   "gpu_h_grad": 4.103181627061632,
+   "ns_per_particle_step_fwd": 2.0260352284751093,
+   "particle_overhead": 2.744
+  },
+  {
+   "code": "JaxPM 1x / 64 (LPT + PM)",
+   "tiles": 343,
+   "steps": 64,
+   "t_fwd": 15.998363137245178,
+   "t_grad": 7.368169546127319,
+   "evolved_per_tile": 134217728,
+   "tiles_grad": 8000,
+   "evolved_per_tile_grad": 16777216,
+   "gpu_h_fwd": 1.5242884877986378,
+   "gpu_h_grad": 16.373710102505154,
+   "ns_per_particle_step_fwd": 1.862454593326568,
+   "particle_overhead": 2.744
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3001.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 7.071, mean 1.0005
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8123 vs band-limited expected 0.8078 (ratio 1.0055); evolved z=0 CIC matter: sigma 2.728 skew +23.03 max 552 frac(delta>10) 0.0075; galaxy mean 1.0005
+[musec] worker 0: 31 sims + data per round, cold MAPs of 200 its; parameters ['omega_m', 'lnA', 'h', 'c1', 'c2', 'c3', 'c4']; start [ 0.143   3.0366  0.6736  1.2481  0.4784 -0.1019 -2.004 ]; truth (data) [ 0.143   3.0366  0.6736  0.9377  0.4055 -0.2848 -2.3258]; prior sd on c [0.2 0.1 0.1 0.5]; data mean 0.9965 sigma 18.147 skew +0.48 max 357.2  (128s)
+[lbfgs warmup k0.2] it 40 f 7605.9 theta 0.0000 step 1  (170s)
+[lbfgs warmup k0.2] it 80 f 7466.3 theta 0.0000 step 1  (261s)
+[lbfgs warmup k0.2] it 120 f 7461.7 theta 0.0000 step 1  (348s)
+[study] warm-up MAP at the previous p done (518s)
+[study] D_warm it 10: U 7393.0 g [-49246.8  -4998.   -5022.1  -5793.4    704.7    275.7    126. ] (29s)
+[study] D_warm it 20: U 7392.5 g [-49191.6  -4988.2  -5004.5  -5787.8    710.6    275.2    125.9] (53s)
+[study] D_warm it 30: U 7392.3 g [-49236.3  -4995.7  -5016.7  -5792.4    707.     274.9    126. ] (78s)
+[study] D_warm it 40: U 7392.3 g [-49227.2  -4994.9  -5016.7  -5791.7    707.5    274.9    126. ] (102s)
+[study] D_warm it 50: U 7392.3 g [-49231.   -4995.2  -5017.   -5791.9    707.5    275.     126. ] (128s)
+[study] D_warm it 60: U 7392.3 g [-49228.3  -4994.8  -5016.2  -5791.9    707.5    275.     126. ] (158s)
+[lbfgs D_warm k0.2] it 66 f 7392.3 theta 0.0000 step 1  (173s)
+[study] D_warm it 70: U 7392.3 g [-49227.2  -4994.8  -5016.6  -5791.9    707.5    274.9    126. ] (186s)
+[study] D_warm it 80: U 7392.3 g [-49231.1  -4995.3  -5017.   -5792.2    707.4    275.     126. ] (212s)

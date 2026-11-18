@@ -1,0 +1,16 @@
+mf2 2x, $k\leq0.2$: T + T error                      Ωm  -0.5σ  σ8  +1.7σ  h  +0.3σ
+mf2 2x, $k\leq0.3$: T + T error                      Ωm  -0.8σ  σ8 +13.2σ  h  +3.4σ
+mf2 2x, $k\leq0.3$: + debiased band terms            Ωm  -0.9σ  σ8  +1.5σ  h  +1.0σ
+mf2 2x, $k\leq0.4$: + debiased band terms            Ωm  -1.4σ  σ8  +1.6σ  h  +1.6σ
+-> /global/u1/c/cjacobus/LocalPM/figures/cosmo3_dm_corner_bandjdeb_mf2.png
+mf1 1x, $k\leq0.2$: T + T error                      Ωm  +1.2σ  σ8  +4.5σ  h  +1.2σ
+mf1 1x, $k\leq0.3$: T + T error                      Ωm  +3.4σ  σ8 +16.0σ  h  +3.4σ
+mf1 1x, $k\leq0.3$: + debiased band terms            Ωm  +0.7σ  σ8  +0.9σ  h  -0.7σ
+mf1 1x, $k\leq0.4$: + debiased band terms            Ωm  +0.0σ  σ8  +1.2σ  h  +0.2σ
+-> /global/u1/c/cjacobus/LocalPM/figures/cosmo3_dm_corner_bandjdeb_mf1.png
+abacus_fieldT_k0.3_cbmf2_bandjdeb  steps 3001: ω_m  +0.9σ  lnA  -0.5σ  h  +1.0σ  Ωm  -0.9σ  σ8  +1.5σ   σ8 0.80815±0.00016
+abacus_fieldT_k0.4_cbmf2_bandjdeb  steps 3001: ω_m  +1.5σ  lnA  -1.2σ  h  +1.6σ  Ωm  -1.4σ  σ8  +1.6σ   σ8 0.80812±0.00013
+mockT_fieldT_k0.3_cbmf2_bandjdeb   steps 1501: ω_m  +0.9σ  lnA  -0.3σ  h  +0.5σ  Ωm  -0.1σ  σ8  +1.4σ   σ8 0.80813±0.00015
+abacus_fieldT_k0.3_cb_bandjdeb     steps 12001: ω_m  -0.4σ  lnA  +0.8σ  h  -0.7σ  Ωm  +0.7σ  σ8  +0.9σ   σ8 0.80809±0.00019
+abacus_fieldT_k0.4_cb_bandjdeb     steps 12001: ω_m  +0.4σ  lnA  +0.2σ  h  +0.2σ  Ωm  +0.0σ  σ8  +1.2σ   σ8 0.80817±0.00022
+mockT_fieldT_k0.3_cb_bandjdeb      steps 12001: ω_m  +0.1σ  lnA  +0.2σ  h  +0.3σ  Ωm  -0.3σ  σ8  +1.0σ   σ8 0.80811±0.00019

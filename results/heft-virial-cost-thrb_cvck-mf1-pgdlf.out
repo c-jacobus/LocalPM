@@ -1,0 +1,2 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+{"arm": "thrb_cvck", "variant": "thrb_d30_a0.9", "mf": 1, "reversible": "1", "pgdl": "f", "pgdl_a": "0.6", "compile_fwd_s": 52.50697469711304, "fwd_s": 1.0858657360076904, "compile_grad_s": 83.4964771270752, "grad_s": 3.724559783935547, "peak_GiB_after_fwd": 6.393212795257568, "peak_GiB": 12.04119324684143, "U": 54105.05564862906, "grad_rms": 0.882363700623848, "fd_rel_h0.001": 0.0008465745785433132, "fd_rel_h0.0003": 0.006142582051681833}

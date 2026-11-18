@@ -1,0 +1,8 @@
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[build] short-range force mesh dx / 2 (LH_MF=2)
+[build] force pyr: 2x mesh 672^3, pyramid levels [[(0.6, 13), (1.43, 13), (2.4, 17)], [(2.85, 9), (4.04, 13), (5.71, 19), (6.79, 17), (9.6, 29), (11.42, 27), (13.58, 31)]] (fine taps 43); long range merged at level 1 (far field 24 Gaussians on the 92^3 window); hand-adjoint dot-product test rel 4.3e-07
+[build] chunk force pyr (2x mesh); long-range source deposits order 2; PGD on (k_l 0.35, k_s 1.6, alpha default 0.015, free)
+[build] prior domain (256, 256, 256) cells = [500. 500. 500.] Mpc/h; active 1x1x1 chunks of 256 (+32) at chunk offset (0,0,0); long-range source on 1 windows of 320^3; OPEN tile: 8-cell 2LPT ghost layer, mesh 336^3
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 131^3 coarse windows (127^3 interior; 19 cells = 148 Mpc/h beyond the 92^3 potential window), no global solve; WARNING: windows exceed the periodic box along [0, 1, 2] (they wrap)
+[build] device-resident mode: lite (GPU 75 GiB); serial paint levels True, prefix recompute True
+{"C": 256, "B": 32, "MF": 2, "force": "pyr", "n_steps": 24, "a_ini": 0.05, "t_nbody_forward": 3.3479108810424805, "t_nbody_backward": 6.512369394302368, "t_nbody_gradient": 9.860280275344849, "chunks_per_gpc3": 8.0, "per_gpc3_forward": 26.783287048339844, "per_gpc3_gradient": 78.88224220275879, "gpu_peak_gib_process": 23.658085584640503, "gpu": "NVIDIA A100-SXM4-80GB", "note": "N-body only: 2LPT start + B_k precompute + steps + lightcone crossing (forward); + back_lc + prep / 2LPT VJPs (gradient). peak is the whole process's (includes the capturing production forward)."}

@@ -1,0 +1,2014 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3001.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 7.071, mean 1.0005
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8123 vs band-limited expected 0.8078 (ratio 1.0055); evolved z=0 CIC matter: sigma 2.728 skew +23.03 max 552 frac(delta>10) 0.0075; galaxy mean 1.0005
+[musec] worker 3: 63 sims + data per round, cold MAPs of 250 its; parameters ['omega_m', 'lnA', 'h', 'c1', 'c2', 'c3', 'c4']; start [ 0.1225  3.2844  0.6736  1.2481  0.4784 -0.1019 -2.004 ]; truth (data) [ 0.143   3.0366  0.6736  0.9377  0.4055 -0.2848 -2.3258]; prior sd on c [0.2 0.1 0.1 0.5]; data mean 0.9965 sigma 18.147 skew +0.48 max 357.2  (131s)
+[lbfgs r0 sim003 warm k0.2] it 10 f 7642.2 theta 0.0000 step 1  (108s)
+[lbfgs r0 sim003 warm k0.2] it 20 f 7633.4 theta 0.0000 step 1  (131s)
+[lbfgs r0 sim003 warm k0.2] it 30 f 7632.1 theta 0.0000 step 1  (152s)
+[musee] r0 sim003: U 7632.1, dU/dp(free) [-69648.2  -5335.7  -4213.3  -5759.7]  (195s; total 326s)
+[lbfgs r0 sim005 warm k0.2] it 10 f 7507.5 theta 0.0000 step 1  (30s)
+[lbfgs r0 sim005 warm k0.2] it 20 f 7487.4 theta 0.0000 step 1  (54s)
+[lbfgs r0 sim005 warm k0.2] it 30 f 7485.2 theta 0.0000 step 1  (81s)
+[musee] r0 sim005: U 7485.2, dU/dp(free) [-68328.3  -5243.5  -4032.   -5691.3]  (84s; total 410s)
+[lbfgs r0 sim011 warm k0.2] it 10 f 7557.1 theta 0.0000 step 1  (28s)
+[lbfgs r0 sim011 warm k0.2] it 20 f 7547.0 theta 0.0000 step 0.5  (55s)
+[lbfgs r0 sim011 warm k0.2] it 30 f 7545.6 theta 0.0000 step 1  (78s)
+[musee] r0 sim011: U 7545.6, dU/dp(free) [-69475.6  -5301.   -4080.5  -5702.4]  (81s; total 491s)
+[lbfgs r0 sim015 warm k0.2] it 10 f 7543.5 theta 0.0000 step 1  (30s)
+[lbfgs r0 sim015 warm k0.2] it 20 f 7529.5 theta 0.0000 step 1  (55s)
+[lbfgs r0 sim015 warm k0.2] it 30 f 7527.4 theta 0.0000 step 1  (80s)
+[musee] r0 sim015: U 7527.4, dU/dp(free) [-68103.4  -5245.5  -4177.8  -5743.7]  (84s; total 575s)
+[lbfgs r0 sim019 warm k0.2] it 10 f 7516.1 theta 0.0000 step 1  (29s)
+[lbfgs r0 sim019 warm k0.2] it 20 f 7503.3 theta 0.0000 step 1  (54s)
+[lbfgs r0 sim019 warm k0.2] it 30 f 7501.0 theta 0.0000 step 1  (79s)
+[musee] r0 sim019: U 7501.0, dU/dp(free) [-68810.   -5285.6  -4190.6  -5670.1]  (82s; total 657s)
+[lbfgs r0 sim023 warm k0.2] it 10 f 7534.2 theta 0.0000 step 1  (28s)
+[lbfgs r0 sim023 warm k0.2] it 20 f 7525.9 theta 0.0000 step 1  (53s)
+[lbfgs r0 sim023 warm k0.2] it 30 f 7524.8 theta 0.0000 step 1  (77s)
+[musee] r0 sim023: U 7524.8, dU/dp(free) [-68383.3  -5261.6  -4182.5  -5732.1]  (80s; total 737s)
+[lbfgs r0 sim027 warm k0.2] it 10 f 7575.0 theta 0.0000 step 1  (27s)
+[lbfgs r0 sim027 warm k0.2] it 20 f 7565.6 theta 0.0000 step 1  (51s)
+[lbfgs r0 sim027 warm k0.2] it 30 f 7564.3 theta 0.0000 step 1  (71s)
+[musee] r0 sim027: U 7564.3, dU/dp(free) [-69505.1  -5312.6  -4166.9  -5745.7]  (74s; total 812s)
+[lbfgs r0 sim031 k0.2] it 83 f 7494.6 theta 0.0000 step 1  (198s)
+[lbfgs r0 sim031 k0.2] it 166 f 7493.6 theta 0.0000 step 1  (380s)
+[lbfgs r0 sim031 k0.2] it 249 f 7493.6 theta 0.0000 step 0.5  (573s)
+[lbfgs r0 sim031 k0.2] it 250 f 7493.6 theta 0.0000 step 1  (576s)
+[musee] r0 sim031: U 7493.6, dU/dp(free) [-68176.8  -5225.3  -4165.   -5687.1]  (579s; total 1391s)
+[lbfgs r0 sim035 k0.2] it 83 f 7492.2 theta 0.0000 step 1  (196s)
+[lbfgs r0 sim035 k0.2] it 166 f 7491.6 theta 0.0000 step 1  (385s)
+[lbfgs r0 sim035 k0.2] it 249 f 7491.6 theta 0.0000 step 1  (616s)
+[lbfgs r0 sim035 k0.2] it 250 f 7491.6 theta 0.0000 step 1  (619s)
+[musee] r0 sim035: U 7491.6, dU/dp(free) [-69077.5  -5272.6  -4068.8  -5665. ]  (622s; total 2013s)
+[lbfgs r0 sim039 k0.2] it 83 f 7414.6 theta 0.0000 step 1  (191s)
+[lbfgs r0 sim039 k0.2] it 166 f 7412.6 theta 0.0000 step 1  (370s)
+[lbfgs r0 sim039 k0.2] it 249 f 7412.6 theta 0.0000 step 1  (592s)
+[lbfgs r0 sim039 k0.2] it 250 f 7412.6 theta 0.0000 step 1  (594s)
+[musee] r0 sim039: U 7412.6, dU/dp(free) [-68002.4  -5214.   -4088.7  -5610. ]  (597s; total 2610s)
+[lbfgs r0 sim043 k0.2] it 83 f 7506.5 theta 0.0000 step 1  (203s)
+[lbfgs r0 sim043 k0.2] it 166 f 7504.0 theta 0.0000 step 1  (386s)
+[lbfgs r0 sim043 k0.2] it 249 f 7504.0 theta 0.0000 step 1  (601s)
+[lbfgs r0 sim043 k0.2] it 250 f 7504.0 theta 0.0000 step 1  (603s)
+[musee] r0 sim043: U 7504.0, dU/dp(free) [-67958.3  -5221.3  -4122.3  -5699.2]  (606s; total 3217s)
+[lbfgs r0 sim048 k0.2] it 83 f 7505.9 theta 0.0000 step 1  (188s)
+[lbfgs r0 sim048 k0.2] it 166 f 7504.3 theta 0.0000 step 1  (370s)
+[lbfgs r0 sim048 k0.2] it 249 f 7504.3 theta 0.0000 step 1  (570s)
+[lbfgs r0 sim048 k0.2] it 250 f 7504.3 theta 0.0000 step 1  (572s)
+[musee] r0 sim048: U 7504.3, dU/dp(free) [-68864.5  -5282.1  -4144.4  -5685.4]  (575s; total 3792s)
+[lbfgs r0 sim051 k0.2] it 83 f 7543.8 theta 0.0000 step 1  (186s)
+[lbfgs r0 sim051 k0.2] it 166 f 7543.3 theta 0.0000 step 1  (402s)
+[lbfgs r0 sim051 k0.2] it 249 f 7543.3 theta 0.0000 step 1  (613s)
+[lbfgs r0 sim051 k0.2] it 250 f 7543.3 theta 0.0000 step 1  (615s)
+[musee] r0 sim051: U 7543.3, dU/dp(free) [-68994.4  -5278.2  -4159.5  -5710.9]  (618s; total 4410s)
+[lbfgs r0 sim055 k0.2] it 83 f 7348.1 theta 0.0000 step 1  (213s)
+[lbfgs r0 sim055 k0.2] it 166 f 7300.1 theta 0.0000 step 1  (390s)
+[lbfgs r0 sim055 k0.2] it 249 f 7299.9 theta 0.0000 step 1  (582s)
+[lbfgs r0 sim055 k0.2] it 250 f 7299.9 theta 0.0000 step 1  (584s)
+[musee] r0 sim055: U 7299.9, dU/dp(free) [-67018.6  -5131.9  -4004.6  -5531.5]  (587s; total 4997s)
+[lbfgs r0 sim059 k0.2] it 83 f 7384.0 theta 0.0000 step 1  (200s)
+[lbfgs r0 sim059 k0.2] it 166 f 7383.4 theta 0.0000 step 1  (378s)
+[lbfgs r0 sim059 k0.2] it 249 f 7383.4 theta 0.0000 step 1  (573s)
+[lbfgs r0 sim059 k0.2] it 250 f 7383.4 theta 0.0000 step 1  (575s)
+[musee] r0 sim059: U 7383.4, dU/dp(free) [-67230.9  -5154.1  -4077.8  -5584.1]  (578s; total 5576s)
+[lbfgs r0 mock1000 k0.2] it 83 f 7325.4 theta 0.0000 step 1  (191s)
+[lbfgs r0 mock1000 k0.2] it 166 f 7325.2 theta 0.0000 step 1  (393s)
+[lbfgs r0 mock1000 k0.2] it 249 f 7325.2 theta 0.0000 step 1  (614s)
+[lbfgs r0 mock1000 k0.2] it 250 f 7325.2 theta 0.0000 step 1  (616s)
+[musee] r0 mock1000: U 7325.2, dU/dp(free) [-68777.3  -5217.4  -4043.   -5480.7]  (619s; total 6195s)
+[lbfgs r0 mock1004 k0.2] it 83 f 7496.3 theta 0.0000 step 1  (250s)
+[lbfgs r0 mock1004 k0.2] it 166 f 7495.7 theta 0.0000 step 1  (441s)
+[lbfgs r0 mock1004 k0.2] it 249 f 7495.7 theta 0.0000 step 1  (643s)
+[lbfgs r0 mock1004 k0.2] it 250 f 7495.7 theta 0.0000 step 0.25  (649s)
+[musee] r0 mock1004: U 7495.7, dU/dp(free) [-69794.5  -5301.8  -4115.2  -5626.5]  (652s; total 6847s)
+[musee] time limit
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3001.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 7.071, mean 1.0005
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8123 vs band-limited expected 0.8078 (ratio 1.0055); evolved z=0 CIC matter: sigma 2.728 skew +23.03 max 552 frac(delta>10) 0.0075; galaxy mean 1.0005
+[musec] worker 3: 63 sims + data per round, cold MAPs of 250 its; parameters ['omega_m', 'lnA', 'h', 'c1', 'c2', 'c3', 'c4']; start [ 0.1225  3.2844  0.6736  1.2481  0.4784 -0.1019 -2.004 ]; truth (data) [ 0.143   3.0366  0.6736  0.9377  0.4055 -0.2848 -2.3258]; prior sd on c [0.2 0.1 0.1 0.5]; data mean 0.9965 sigma 18.147 skew +0.48 max 357.2  (123s)
+[lbfgs r0 mock1011 k0.2] it 83 f 7383.7 theta 0.0000 step 1  (280s)
+[lbfgs r0 mock1011 k0.2] it 166 f 7367.7 theta 0.0000 step 1  (479s)
+[lbfgs r0 mock1011 k0.2] it 249 f 7367.7 theta 0.0000 step 1  (723s)
+[lbfgs r0 mock1011 k0.2] it 250 f 7367.7 theta 0.0000 step 1  (725s)
+[lbfgs r0 mock1011 cont k0.2] it 16 f 7367.7 theta 0.0000 step 1  (65s)
+[lbfgs r0 mock1011 cont k0.2] it 32 f 7367.7 theta 0.0000 step 1  (124s)
+[lbfgs r0 mock1011 cont k0.2] it 48 f 7367.7 theta 0.0000 step 1  (172s)
+[lbfgs r0 mock1011 cont k0.2] it 50 f 7367.7 theta 0.0000 step 1  (178s)
+[musee] r0 mock1011: cold MAP 300 iterations, U 7367.70
+[musee] r0 mock1011: U 7367.7, dU/dp(free) [-69037.   -5242.2  -3981.3  -5564.2]  (947s; total 1071s)
+[lbfgs r0 mock1014 k0.2] it 83 f 7396.8 theta 0.0000 step 1  (184s)
+[lbfgs r0 mock1014 k0.2] it 166 f 7395.9 theta 0.0000 step 1  (370s)
+[lbfgs r0 mock1014 k0.2] it 249 f 7395.9 theta 0.0000 step 1  (639s)
+[lbfgs r0 mock1014 k0.2] it 250 f 7395.9 theta 0.0000 step 1  (641s)
+[lbfgs r0 mock1014 cont k0.2] it 16 f 7395.9 theta 0.0000 step 1  (51s)
+[lbfgs r0 mock1014 cont k0.2] it 32 f 7395.9 theta 0.0000 step 1  (109s)
+[lbfgs r0 mock1014 cont k0.2] it 48 f 7395.9 theta 0.0000 step 1  (177s)
+[lbfgs r0 mock1014 cont k0.2] it 50 f 7395.9 theta 0.0000 step 0.000488  (216s)
+[musee] r0 mock1014: cold MAP 300 iterations, U 7395.91
+[musee] r0 mock1014: U 7395.9, dU/dp(free) [-69035.7  -5234.   -3983.5  -5545.1]  (862s; total 1933s)
+[lbfgs r0 fd0_000 warm k0.2] it 10 f 7707.4 theta 0.0000 step 1  (26s)
+[lbfgs r0 fd0_000 warm k0.2] it 20 f 7705.0 theta 0.0000 step 1  (47s)
+[lbfgs r0 fd0_000 warm k0.2] it 30 f 7704.5 theta 0.0000 step 1  (68s)
+[musee] r0 fd0_000: U 7704.5, dU/dp(free) [-70162.7  -5393.7  -4279.   -5847.7]  (71s; total 2004s)
+[lbfgs r0 fd0_001 warm k0.2] it 10 f 7693.1 theta 0.0000 step 1  (29s)
+[lbfgs r0 fd0_001 warm k0.2] it 20 f 7691.5 theta 0.0000 step 1  (50s)
+[lbfgs r0 fd0_001 warm k0.2] it 30 f 7691.2 theta 0.0000 step 1  (73s)
+[musee] r0 fd0_001: U 7691.2, dU/dp(free) [-70303.2  -5410.4  -4430.4  -5842.7]  (76s; total 2080s)
+[lbfgs r0 fd0_003 warm k0.2] it 10 f 7951.7 theta 0.0000 step 0.5  (30s)
+[lbfgs r0 fd0_003 warm k0.2] it 20 f 7950.1 theta 0.0000 step 1  (51s)
+[lbfgs r0 fd0_003 warm k0.2] it 30 f 7949.8 theta 0.0000 step 1  (71s)
+[musee] r0 fd0_003: U 7949.8, dU/dp(free) [-72360.8  -5543.4  -4373.6  -6010.5]  (74s; total 2154s)
+[lbfgs r0 fd0_006 warm k0.2] it 10 f 7722.0 theta 0.0000 step 1  (28s)
+[lbfgs r0 fd0_006 warm k0.2] it 20 f 7719.8 theta 0.0000 step 1  (53s)
+[lbfgs r0 fd0_006 warm k0.2] it 30 f 7719.3 theta 0.0000 step 1  (74s)
+[musee] r0 fd0_006: U 7719.3, dU/dp(free) [-70882.   -5414.8  -4231.4  -5823.4]  (77s; total 2231s)
+[lbfgs r0 fd0_009 warm k0.2] it 10 f 7884.6 theta 0.0000 step 1  (29s)
+[lbfgs r0 fd0_009 warm k0.2] it 20 f 7882.9 theta 0.0000 step 1  (51s)
+[lbfgs r0 fd0_009 warm k0.2] it 30 f 7882.7 theta 0.0000 step 1  (71s)
+[musee] r0 fd0_009: U 7882.7, dU/dp(free) [-71725.4  -5492.5  -4272.7  -5955.5]  (74s; total 2305s)
+[lbfgs r0 fd1_000 warm k0.2] it 10 f 7846.2 theta 0.0000 step 1  (27s)
+[lbfgs r0 fd1_000 warm k0.2] it 20 f 7836.0 theta 0.0000 step 1  (53s)
+[lbfgs r0 fd1_000 warm k0.2] it 30 f 7833.8 theta 0.0000 step 1  (79s)
+[musee] r0 fd1_000: U 7833.8, dU/dp(free) [-70885.   -5481.4  -4408.5  -5980.8]  (82s; total 2388s)
+[lbfgs r0 fd1_003 warm k0.2] it 10 f 8085.1 theta 0.0000 step 0.5  (29s)
+[lbfgs r0 fd1_003 warm k0.2] it 20 f 8077.9 theta 0.0000 step 1  (52s)
+[lbfgs r0 fd1_003 warm k0.2] it 30 f 8076.5 theta 0.0000 step 1  (72s)
+[musee] r0 fd1_003: U 8076.5, dU/dp(free) [-72964.4  -5613.6  -4479.7  -6131.6]  (76s; total 2463s)
+[lbfgs r0 fd1_006 warm k0.2] it 10 f 7859.5 theta 0.0000 step 1  (28s)
+[lbfgs r0 fd1_006 warm k0.2] it 20 f 7851.5 theta 0.0000 step 1  (52s)
+[lbfgs r0 fd1_006 warm k0.2] it 30 f 7849.4 theta 0.0000 step 1  (74s)
+[musee] r0 fd1_006: U 7849.4, dU/dp(free) [-71396.2  -5474.4  -4323.   -5939.1]  (78s; total 2541s)
+[lbfgs r0 fd1_010 warm k0.2] it 10 f 7909.1 theta 0.0000 step 1  (27s)
+[lbfgs r0 fd1_010 warm k0.2] it 20 f 7902.3 theta 0.0000 step 1  (49s)
+[lbfgs r0 fd1_010 warm k0.2] it 30 f 7899.8 theta 0.0000 step 1  (71s)
+[musee] r0 fd1_010: U 7899.8, dU/dp(free) [-72216.3  -5526.1  -4314.2  -5995. ]  (75s; total 2616s)
+[lbfgs r0 fd2_002 warm k0.2] it 10 f 7614.3 theta 0.0000 step 1  (28s)
+[lbfgs r0 fd2_002 warm k0.2] it 20 f 7613.2 theta 0.0000 step 1  (53s)
+[lbfgs r0 fd2_002 warm k0.2] it 30 f 7612.5 theta 0.0000 step 1  (76s)
+[musee] r0 fd2_002: U 7612.5, dU/dp(free) [-69629.6  -5331.6  -4146.3  -5755.2]  (79s; total 2695s)
+[lbfgs r0 fd2_006 warm k0.2] it 10 f 7454.1 theta 0.0000 step 1  (29s)
+[lbfgs r0 fd2_006 warm k0.2] it 20 f 7453.4 theta 0.0000 step 1  (55s)
+[lbfgs r0 fd2_006 warm k0.2] it 30 f 7453.1 theta 0.0000 step 1  (77s)
+[musee] r0 fd2_006: U 7453.1, dU/dp(free) [-68472.2  -5234.8  -4122.7  -5612. ]  (80s; total 2774s)
+[lbfgs r0 fd2_010 warm k0.2] it 10 f 7508.2 theta 0.0000 step 1  (28s)
+[lbfgs r0 fd2_010 warm k0.2] it 20 f 7507.3 theta 0.0000 step 1  (53s)
+[lbfgs r0 fd2_010 warm k0.2] it 30 f 7506.8 theta 0.0000 step 1  (76s)
+[musee] r0 fd2_010: U 7506.8, dU/dp(free) [-69242.3  -5281.1  -4105.   -5665.5]  (79s; total 2853s)
+[lbfgs r0 fd3_002 warm k0.2] it 10 f 7822.1 theta 0.0000 step 1  (29s)
+[lbfgs r0 fd3_002 warm k0.2] it 20 f 7819.7 theta 0.0000 step 1  (54s)
+[lbfgs r0 fd3_002 warm k0.2] it 30 f 7818.8 theta 0.0000 step 1  (80s)
+[musee] r0 fd3_002: U 7818.8, dU/dp(free) [-70855.9  -5418.1  -4177.1  -5909.6]  (83s; total 2937s)
+[lbfgs r0 fd3_006 warm k0.2] it 10 f 7654.3 theta 0.0000 step 1  (29s)
+[lbfgs r0 fd3_006 warm k0.2] it 20 f 7652.3 theta 0.0000 step 1  (50s)
+[lbfgs r0 fd3_006 warm k0.2] it 30 f 7651.7 theta 0.0000 step 1  (71s)
+[musee] r0 fd3_006: U 7651.7, dU/dp(free) [-69885.2  -5341.   -4181.2  -5777.6]  (74s; total 3010s)
+[lbfgs r0 fd3_010 warm k0.2] it 10 f 7714.1 theta 0.0000 step 1  (28s)
+[lbfgs r0 fd3_010 warm k0.2] it 20 f 7712.1 theta 0.0000 step 1  (51s)
+[lbfgs r0 fd3_010 warm k0.2] it 30 f 7711.0 theta 0.0000 step 1  (72s)
+[musee] r0 fd3_010: U 7711.0, dU/dp(free) [-70696.1  -5395.2  -4174.6  -5833.8]  (75s; total 3085s)
+[musee] finite-difference H (free block) diag [447446.6   2654.    2616.8   4497.5] vs J diag [359672.6   1788.2   3253.2   3782.1]; asymmetry 0.008
+[musee] r0 mock1000: z/sd [-0.48  0.74  1.61  2.88]; estimate [0.1416 3.0923 0.697  1.1807] (Omega_m 0.2915 sigma_8 0.8306); pulls vs truth omega_m -0.32 lnA +1.03 h +1.00 c1 -1.48
+[musee] r0 mock1001: z/sd [-2.23 -1.38  0.44  0.37]; estimate [0.1389 3.125  0.6844 1.219 ] (Omega_m 0.2966 sigma_8 0.8287); pulls vs truth omega_m -0.90 lnA +1.63 h +0.46 c1 -0.64
+[musee] r0 mock1002: z/sd [-0.85 -0.03  0.99  2.35]; estimate [0.1402 3.1558 0.6852 1.1548] (Omega_m 0.2987 sigma_8 0.8480); pulls vs truth omega_m -0.61 lnA +2.20 h +0.50 c1 -2.06
+[musee] r0 mock1003: z/sd [0.79 2.19 2.45 3.73]; estimate [0.139  3.0705 0.7001 1.2088] (Omega_m 0.2835 sigma_8 0.8104); pulls vs truth omega_m -0.89 lnA +0.62 h +1.14 c1 -0.87
+[musee] r0 mock1004: z/sd [-2.17 -1.25  0.35  0.51]; estimate [0.1394 3.1186 0.6927 1.2139] (Omega_m 0.2904 sigma_8 0.8302); pulls vs truth omega_m -0.81 lnA +1.51 h +0.82 c1 -0.75
+[musee] r0 mock1005: z/sd [-0.08  0.98  1.22  2.69]; estimate [0.138  3.1266 0.7044 1.1842] (Omega_m 0.2780 sigma_8 0.8298); pulls vs truth omega_m -1.12 lnA +1.66 h +1.32 c1 -1.41
+[musee] r0 mock1006: z/sd [-0.29  0.59  1.4   2.5 ]; estimate [0.138  3.1458 0.6841 1.1816] (Omega_m 0.2949 sigma_8 0.8329); pulls vs truth omega_m -1.10 lnA +2.01 h +0.45 c1 -1.47
+[musee] r0 mock1007: z/sd [-1.51 -0.32  1.76  2.11]; estimate [0.1441 3.0735 0.6756 1.1955] (Omega_m 0.3157 sigma_8 0.8281); pulls vs truth omega_m +0.23 lnA +0.68 h +0.09 c1 -1.16
+[musee] r0 mock1008: z/sd [2.2  3.08 3.47 3.38]; estimate [0.1286 3.1409 0.6533 1.2744] (Omega_m 0.3014 sigma_8 0.7781); pulls vs truth omega_m -3.17 lnA +1.92 h -0.87 c1 +0.58
+[musee] r0 mock1009: z/sd [0.43 1.11 0.55 1.97]; estimate [0.1306 3.1967 0.7072 1.2015] (Omega_m 0.2612 sigma_8 0.8229); pulls vs truth omega_m -2.73 lnA +2.95 h +1.44 c1 -1.03
+[musee] r0 mock1010: z/sd [0.52 1.53 2.02 2.77]; estimate [0.1351 3.1253 0.684  1.2203] (Omega_m 0.2888 sigma_8 0.8109); pulls vs truth omega_m -1.73 lnA +1.63 h +0.45 c1 -0.61
+[musee] r0 mock1011: z/sd [-0.91  0.16  2.69  1.52]; estimate [0.1381 3.0734 0.646  1.2735] (Omega_m 0.3309 sigma_8 0.7933); pulls vs truth omega_m -1.09 lnA +0.68 h -1.19 c1 +0.56
+[musee] r0 mock1012: z/sd [-0.26  0.48  1.17  0.94]; estimate [0.1303 3.1545 0.6815 1.266 ] (Omega_m 0.2806 sigma_8 0.7987); pulls vs truth omega_m -2.79 lnA +2.17 h +0.34 c1 +0.40
+[musee] r0 mock1013: z/sd [-2.07 -1.22  1.29 -0.04]; estimate [0.1365 3.1053 0.6594 1.2754] (Omega_m 0.3141 sigma_8 0.8029); pulls vs truth omega_m -1.43 lnA +1.27 h -0.61 c1 +0.60
+[musee] r0 mock1014: z/sd [-0.91  0.35  2.65  1.83]; estimate [0.1398 3.0484 0.6598 1.2662] (Omega_m 0.3212 sigma_8 0.7950); pulls vs truth omega_m -0.70 lnA +0.22 h -0.59 c1 +0.40
+[musee] r0 mock1015: z/sd [-0.22  0.93  2.81  1.75]; estimate [0.1353 3.0683 0.6573 1.2929] (Omega_m 0.3133 sigma_8 0.7823); pulls vs truth omega_m -1.69 lnA +0.58 h -0.70 c1 +0.99
+[musee] ROUND 0: centre step / sd [ 2.   -2.    0.45 -0.7 ] -> [0.1316 3.176  0.6841 1.2165] (Omega_m 0.2812 sigma_8 0.8142); sigma [0.0045 0.0542 0.0233 0.0454]
+[lbfgs r1 sim003 warm k0.2] it 10 f 7611.4 theta 0.0000 step 1  (26s)
+[lbfgs r1 sim003 warm k0.2] it 20 f 7611.0 theta 0.0000 step 1  (49s)
+[lbfgs r1 sim003 warm k0.2] it 30 f 7611.0 theta 0.0000 step 1  (74s)
+[musee] r1 sim003: U 7611.0, dU/dp(free) [-61283.6  -5322.5  -4469.2  -5786.8]  (78s; total 3209s)
+[lbfgs r1 sim005 warm k0.2] it 10 f 7457.5 theta 0.0000 step 1  (27s)
+[lbfgs r1 sim005 warm k0.2] it 20 f 7456.9 theta 0.0000 step 1  (53s)
+[lbfgs r1 sim005 warm k0.2] it 30 f 7456.8 theta 0.0000 step 1  (73s)
+[musee] r1 sim005: U 7456.8, dU/dp(free) [-60085.6  -5221.8  -4289.7  -5702.5]  (76s; total 3285s)
+[lbfgs r1 sim010 warm k0.2] it 10 f 7435.7 theta 0.0000 step 1  (27s)
+[lbfgs r1 sim010 warm k0.2] it 20 f 7434.7 theta 0.0000 step 1  (51s)
+[lbfgs r1 sim010 warm k0.2] it 30 f 7434.5 theta 0.0000 step 1  (72s)
+[musee] r1 sim010: U 7434.5, dU/dp(free) [-60673.3  -5246.4  -4328.3  -5657.9]  (75s; total 3361s)
+[lbfgs r1 sim014 warm k0.2] it 10 f 7436.6 theta 0.0000 step 1  (29s)
+[lbfgs r1 sim014 warm k0.2] it 20 f 7435.7 theta 0.0000 step 1  (54s)
+[lbfgs r1 sim014 warm k0.2] it 30 f 7435.6 theta 0.0000 step 1  (74s)
+[musee] r1 sim014: U 7435.6, dU/dp(free) [-60229.1  -5237.7  -4436.8  -5671.6]  (77s; total 3438s)
+[lbfgs r1 sim019 warm k0.2] it 10 f 7480.7 theta 0.0000 step 1  (28s)
+[lbfgs r1 sim019 warm k0.2] it 20 f 7480.2 theta 0.0000 step 1  (52s)
+[lbfgs r1 sim019 warm k0.2] it 30 f 7480.1 theta 0.0000 step 1  (74s)
+[musee] r1 sim019: U 7480.1, dU/dp(free) [-60528.4  -5262.9  -4425.9  -5691.1]  (77s; total 3515s)
+[lbfgs r1 sim022 warm k0.2] it 10 f 7668.5 theta 0.0000 step 1  (27s)
+[lbfgs r1 sim022 warm k0.2] it 20 f 7668.1 theta 0.0000 step 1  (51s)
+[lbfgs r1 sim022 warm k0.2] it 30 f 7668.1 theta 0.0000 step 1  (74s)
+[musee] r1 sim022: U 7668.1, dU/dp(free) [-60845.3  -5300.1  -4420.2  -5864.8]  (77s; total 3592s)
+[lbfgs r1 sim027 warm k0.2] it 10 f 7538.8 theta 0.0000 step 1  (28s)
+[lbfgs r1 sim027 warm k0.2] it 20 f 7538.4 theta 0.0000 step 1  (51s)
+[lbfgs r1 sim027 warm k0.2] it 30 f 7538.3 theta 0.0000 step 1  (75s)
+[musee] r1 sim027: U 7538.3, dU/dp(free) [-61100.3  -5294.9  -4421.6  -5768. ]  (78s; total 3670s)
+[lbfgs r1 sim030 warm k0.2] it 10 f 7455.7 theta 0.0000 step 1  (26s)
+[lbfgs r1 sim030 warm k0.2] it 20 f 7455.2 theta 0.0000 step 1  (51s)
+[lbfgs r1 sim030 warm k0.2] it 30 f 7455.2 theta 0.0000 step 1  (75s)
+[musee] r1 sim030: U 7455.2, dU/dp(free) [-60253.5  -5234.6  -4411.6  -5684.7]  (78s; total 3748s)
+[lbfgs r1 sim034 warm k0.2] it 10 f 7530.5 theta 0.0000 step 0.5  (30s)
+[lbfgs r1 sim034 warm k0.2] it 20 f 7530.1 theta 0.0000 step 1  (52s)
+[lbfgs r1 sim034 warm k0.2] it 30 f 7530.1 theta 0.0000 step 1  (72s)
+[musee] r1 sim034: U 7530.1, dU/dp(free) [-61161.6  -5303.5  -4429.1  -5717.1]  (75s; total 3823s)
+[lbfgs r1 sim038 warm k0.2] it 10 f 7454.3 theta 0.0000 step 1  (27s)
+[lbfgs r1 sim038 warm k0.2] it 20 f 7454.0 theta 0.0000 step 1  (50s)
+[lbfgs r1 sim038 warm k0.2] it 30 f 7454.0 theta 0.0000 step 1  (73s)
+[musee] r1 sim038: U 7454.0, dU/dp(free) [-60277.7  -5227.4  -4394.9  -5676.9]  (77s; total 3900s)
+[lbfgs r1 sim041 warm k0.2] it 10 f 7483.5 theta 0.0000 step 1  (27s)
+[lbfgs r1 sim041 warm k0.2] it 20 f 7483.3 theta 0.0000 step 1  (51s)
+[lbfgs r1 sim041 warm k0.2] it 30 f 7483.2 theta 0.0000 step 1  (74s)
+[musee] r1 sim041: U 7483.2, dU/dp(free) [-60711.6  -5261.5  -4402.7  -5682.3]  (77s; total 3977s)
+[lbfgs r1 sim045 warm k0.2] it 10 f 7405.7 theta 0.0000 step 0.5  (29s)
+[lbfgs r1 sim045 warm k0.2] it 20 f 7405.3 theta 0.0000 step 1  (51s)
+[lbfgs r1 sim045 warm k0.2] it 30 f 7405.2 theta 0.0000 step 1  (75s)
+[musee] r1 sim045: U 7405.2, dU/dp(free) [-59611.2  -5181.6  -4335.2  -5672.7]  (78s; total 4055s)
+[lbfgs r1 sim049 warm k0.2] it 10 f 7403.1 theta 0.0000 step 1  (27s)
+[lbfgs r1 sim049 warm k0.2] it 20 f 7402.8 theta 0.0000 step 1  (52s)
+[lbfgs r1 sim049 warm k0.2] it 30 f 7402.8 theta 0.0000 step 1  (76s)
+[musee] r1 sim049: U 7402.8, dU/dp(free) [-59959.6  -5202.5  -4340.   -5611.4]  (79s; total 4135s)
+[lbfgs r1 sim053 warm k0.2] it 10 f 7398.8 theta 0.0000 step 1  (27s)
+[lbfgs r1 sim053 warm k0.2] it 20 f 7398.4 theta 0.0000 step 1  (53s)
+[lbfgs r1 sim053 warm k0.2] it 30 f 7398.4 theta 0.0000 step 1  (77s)
+[musee] r1 sim053: U 7398.4, dU/dp(free) [-59518.   -5172.   -4341.4  -5613. ]  (80s; total 4215s)
+[lbfgs r1 sim057 warm k0.2] it 10 f 7564.0 theta 0.0000 step 1  (27s)
+[lbfgs r1 sim057 warm k0.2] it 20 f 7563.7 theta 0.0000 step 1  (51s)
+[lbfgs r1 sim057 warm k0.2] it 30 f 7563.6 theta 0.0000 step 1  (77s)
+[musee] r1 sim057: U 7563.6, dU/dp(free) [-60801.2  -5267.4  -4293.   -5752.3]  (80s; total 4295s)
+[lbfgs r1 sim061 warm k0.2] it 10 f 7384.0 theta 0.0000 step 1  (28s)
+[lbfgs r1 sim061 warm k0.2] it 20 f 7383.6 theta 0.0000 step 1  (52s)
+[lbfgs r1 sim061 warm k0.2] it 30 f 7383.5 theta 0.0000 step 1  (83s)
+[musee] r1 sim061: U 7383.5, dU/dp(free) [-59851.   -5182.8  -4276.6  -5622.6]  (87s; total 4381s)
+[lbfgs r1 mock1002 warm k0.2] it 10 f 7483.8 theta 0.0000 step 1  (27s)
+[lbfgs r1 mock1002 warm k0.2] it 20 f 7481.4 theta 0.0000 step 1  (51s)
+[lbfgs r1 mock1002 warm k0.2] it 30 f 7480.8 theta 0.0000 step 1  (71s)
+[musee] r1 mock1002: U 7480.8, dU/dp(free) [-61197.6  -5295.9  -4406.4  -5669.1]  (75s; total 4456s)
+[lbfgs r1 mock1006 warm k0.2] it 10 f 7445.5 theta 0.0000 step 1  (27s)
+[lbfgs r1 mock1006 warm k0.2] it 20 f 7443.7 theta 0.0000 step 1  (51s)
+[lbfgs r1 mock1006 warm k0.2] it 30 f 7443.2 theta 0.0000 step 1  (76s)
+[musee] r1 mock1006: U 7443.2, dU/dp(free) [-60920.5  -5271.1  -4379.6  -5660.4]  (79s; total 4535s)
+[lbfgs r1 mock1010 warm k0.2] it 10 f 7412.1 theta 0.0000 step 1  (27s)
+[lbfgs r1 mock1010 warm k0.2] it 20 f 7410.3 theta 0.0000 step 1  (52s)
+[lbfgs r1 mock1010 warm k0.2] it 30 f 7409.7 theta 0.0000 step 1  (75s)
+[musee] r1 mock1010: U 7409.7, dU/dp(free) [-60451.2  -5228.4  -4341.1  -5643.8]  (79s; total 4614s)
+[lbfgs r1 mock1014 warm k0.2] it 10 f 7511.8 theta 0.0000 step 0.5  (30s)
+[lbfgs r1 mock1014 warm k0.2] it 20 f 7509.7 theta 0.0000 step 1  (53s)
+[lbfgs r1 mock1014 warm k0.2] it 30 f 7509.0 theta 0.0000 step 1  (74s)
+[musee] r1 mock1014: U 7509.0, dU/dp(free) [-61190.2  -5278.4  -4316.4  -5699.1]  (77s; total 4691s)
+[musee] r1 mock1000: z/sd [-1.4  -0.71  0.34  0.76]; estimate [0.1434 3.0841 0.6914 1.1708] (Omega_m 0.3000 sigma_8 0.8339); pulls vs truth omega_m +0.10 lnA +0.96 h +0.84 c1 -1.88
+[musee] r1 mock1001: z/sd [-3.24 -2.98 -1.24 -1.86]; estimate [0.139  3.1674 0.6718 1.1888] (Omega_m 0.3080 sigma_8 0.8433); pulls vs truth omega_m -1.01 lnA +2.65 h -0.09 c1 -1.44
+[musee] r1 mock1002: z/sd [-1.85 -1.53 -0.44  0.18]; estimate [0.1419 3.1542 0.6809 1.1409] (Omega_m 0.3060 sigma_8 0.8538); pulls vs truth omega_m -0.28 lnA +2.38 h +0.35 c1 -2.61
+[musee] r1 mock1003: z/sd [-0.23  0.7   1.42  1.69]; estimate [0.1429 3.0249 0.6992 1.2063] (Omega_m 0.2923 sigma_8 0.8095); pulls vs truth omega_m -0.03 lnA -0.24 h +1.21 c1 -1.02
+[musee] r1 mock1004: z/sd [-3.21 -2.76 -1.05 -1.7 ]; estimate [0.1401 3.1353 0.6797 1.1988] (Omega_m 0.3032 sigma_8 0.8369); pulls vs truth omega_m -0.75 lnA +2.00 h +0.29 c1 -1.20
+[musee] r1 mock1005: z/sd [-1.07 -0.47  0.13  0.58]; estimate [0.1407 3.0966 0.6983 1.1834] (Omega_m 0.2886 sigma_8 0.8288); pulls vs truth omega_m -0.58 lnA +1.21 h +1.16 c1 -1.57
+[musee] r1 mock1006: z/sd [-1.33 -0.95  0.06  0.32]; estimate [0.1403 3.1321 0.6806 1.171 ] (Omega_m 0.3030 sigma_8 0.8372); pulls vs truth omega_m -0.67 lnA +1.93 h +0.33 c1 -1.88
+[musee] r1 mock1007: z/sd [-2.47 -1.78  0.39 -0.04]; estimate [0.1451 3.0818 0.6686 1.1808] (Omega_m 0.3245 sigma_8 0.8337); pulls vs truth omega_m +0.51 lnA +0.91 h -0.23 c1 -1.64
+[musee] r1 mock1008: z/sd [1.22 1.5  2.1  1.19]; estimate [0.1325 3.0953 0.6648 1.2679] (Omega_m 0.2999 sigma_8 0.7818); pulls vs truth omega_m -2.64 lnA +1.19 h -0.42 c1 +0.48
+[musee] r1 mock1009: z/sd [-0.56 -0.39 -0.62 -0.2 ]; estimate [0.1335 3.1643 0.7024 1.2016] (Omega_m 0.2706 sigma_8 0.8232); pulls vs truth omega_m -2.39 lnA +2.58 h +1.36 c1 -1.13
+[musee] r1 mock1010: z/sd [-0.45  0.04  0.77  0.6 ]; estimate [0.1378 3.0954 0.6847 1.2173] (Omega_m 0.2940 sigma_8 0.8116); pulls vs truth omega_m -1.30 lnA +1.19 h +0.52 c1 -0.75
+[musee] r1 mock1011: z/sd [-1.86 -1.27  1.28 -0.65]; estimate [0.1395 3.0684 0.6468 1.2615] (Omega_m 0.3334 sigma_8 0.7978); pulls vs truth omega_m -0.89 lnA +0.64 h -1.26 c1 +0.33
+[musee] r1 mock1012: z/sd [-1.18 -1.01 -0.25 -1.33]; estimate [0.1316 3.1509 0.6778 1.2586] (Omega_m 0.2864 sigma_8 0.8024); pulls vs truth omega_m -2.88 lnA +2.31 h +0.20 c1 +0.26
+[musee] r1 mock1013: z/sd [-3.06 -2.75 -0.37 -2.27]; estimate [0.1367 3.1369 0.6522 1.2498] (Omega_m 0.3215 sigma_8 0.8146); pulls vs truth omega_m -1.58 lnA +2.03 h -1.01 c1 +0.04
+[musee] r1 mock1014: z/sd [-1.83 -1.12  1.23 -0.31]; estimate [0.1411 3.0551 0.6568 1.2477] (Omega_m 0.3272 sigma_8 0.8024); pulls vs truth omega_m -0.48 lnA +0.37 h -0.79 c1 -0.01
+[musee] r1 mock1015: z/sd [-1.16 -0.49  1.53 -0.38]; estimate [0.1376 3.0486 0.6588 1.2847] (Omega_m 0.3170 sigma_8 0.7849); pulls vs truth omega_m -1.37 lnA +0.24 h -0.70 c1 +0.89
+[musee] ROUND 1: centre step / sd [ 2.   -1.62 -0.25 -0.3 ] -> [0.1396 3.096  0.6787 1.204 ] (Omega_m 0.3030 sigma_8 0.8182); sigma [0.004  0.0494 0.0212 0.0411]
+[lbfgs r2 sim001 warm k0.2] it 10 f 7336.0 theta 0.0000 step 1  (26s)
+[lbfgs r2 sim001 warm k0.2] it 20 f 7335.6 theta 0.0000 step 1  (50s)
+[lbfgs r2 sim001 warm k0.2] it 30 f 7335.6 theta 0.0000 step 1  (75s)
+[musee] r2 sim001: U 7335.6, dU/dp(free) [-52984.4  -5191.   -5021.   -5602. ]  (79s; total 4796s)
+[lbfgs r2 sim005 warm k0.2] it 10 f 7429.8 theta 0.0000 step 1  (26s)
+[lbfgs r2 sim005 warm k0.2] it 20 f 7429.3 theta 0.0000 step 1  (51s)
+[lbfgs r2 sim005 warm k0.2] it 30 f 7429.2 theta 0.0000 step 1  (76s)
+[musee] r2 sim005: U 7429.2, dU/dp(free) [-53407.6  -5216.   -4846.9  -5676. ]  (79s; total 4875s)
+[lbfgs r2 sim009 warm k0.2] it 10 f 7510.2 theta 0.0000 step 1  (27s)
+[lbfgs r2 sim009 warm k0.2] it 20 f 7509.9 theta 0.0000 step 1  (52s)
+[lbfgs r2 sim009 warm k0.2] it 30 f 7509.9 theta 0.0000 step 1  (76s)
+[musee] r2 sim009: U 7509.9, dU/dp(free) [-53962.6  -5267.5  -4943.3  -5704.3]  (79s; total 4954s)
+[lbfgs r2 sim012 warm k0.2] it 10 f 7417.3 theta 0.0000 step 1  (27s)
+[lbfgs r2 sim012 warm k0.2] it 20 f 7417.1 theta 0.0000 step 1  (52s)
+[lbfgs r2 sim012 warm k0.2] it 30 f 7417.1 theta 0.0000 step 1  (76s)
+[musee] r2 sim012: U 7417.1, dU/dp(free) [-53375.2  -5216.   -4985.5  -5669.1]  (79s; total 5033s)
+[lbfgs r2 sim017 warm k0.2] it 10 f 7498.7 theta 0.0000 step 1  (27s)
+[lbfgs r2 sim017 warm k0.2] it 20 f 7498.3 theta 0.0000 step 1  (53s)
+[lbfgs r2 sim017 warm k0.2] it 30 f 7498.3 theta 0.0000 step 1  (77s)
+[musee] r2 sim017: U 7498.3, dU/dp(free) [-53825.4  -5265.3  -5039.4  -5719.8]  (81s; total 5114s)
+[lbfgs r2 sim020 warm k0.2] it 10 f 7459.7 theta 0.0000 step 1  (26s)
+[lbfgs r2 sim020 warm k0.2] it 20 f 7459.4 theta 0.0000 step 1  (49s)
+[lbfgs r2 sim020 warm k0.2] it 30 f 7459.3 theta 0.0000 step 1  (74s)
+[musee] r2 sim020: U 7459.3, dU/dp(free) [-53578.   -5226.1  -4868.5  -5707.5]  (77s; total 5191s)
+[lbfgs r2 sim024 warm k0.2] it 10 f 7476.2 theta 0.0000 step 1  (26s)
+[lbfgs r2 sim024 warm k0.2] it 20 f 7475.9 theta 0.0000 step 0.5  (52s)
+[lbfgs r2 sim024 warm k0.2] it 30 f 7475.9 theta 0.0000 step 1  (78s)
+[musee] r2 sim024: U 7475.9, dU/dp(free) [-53716.7  -5240.2  -4939.7  -5689.2]  (81s; total 5272s)
+[lbfgs r2 sim028 warm k0.2] it 10 f 7378.3 theta 0.0000 step 1  (25s)
+[lbfgs r2 sim028 warm k0.2] it 20 f 7378.0 theta 0.0000 step 1  (49s)
+[lbfgs r2 sim028 warm k0.2] it 30 f 7378.0 theta 0.0000 step 1  (70s)
+[musee] r2 sim028: U 7378.0, dU/dp(free) [-53703.7  -5221.2  -4896.2  -5593.2]  (74s; total 5346s)
+[lbfgs r2 sim032 warm k0.2] it 10 f 7433.2 theta 0.0000 step 1  (26s)
+[lbfgs r2 sim032 warm k0.2] it 20 f 7433.0 theta 0.0000 step 1  (49s)
+[lbfgs r2 sim032 warm k0.2] it 30 f 7432.9 theta 0.0000 step 1  (70s)
+[musee] r2 sim032: U 7432.9, dU/dp(free) [-53534.7  -5232.   -4965.7  -5662.1]  (73s; total 5419s)
+[lbfgs r2 sim036 warm k0.2] it 10 f 7500.8 theta 0.0000 step 1  (29s)
+[lbfgs r2 sim036 warm k0.2] it 20 f 7499.9 theta 0.0000 step 1  (55s)
+[lbfgs r2 sim036 warm k0.2] it 30 f 7499.7 theta 0.0000 step 1  (81s)
+[musee] r2 sim036: U 7499.7, dU/dp(free) [-53997.3  -5276.1  -4984.6  -5705.5]  (84s; total 5503s)
+[lbfgs r2 sim040 warm k0.2] it 10 f 7350.8 theta 0.0000 step 1  (31s)
+[lbfgs r2 sim040 warm k0.2] it 20 f 7350.2 theta 0.0000 step 1  (55s)
+[lbfgs r2 sim040 warm k0.2] it 30 f 7350.2 theta 0.0000 step 1  (79s)
+[musee] r2 sim040: U 7350.2, dU/dp(free) [-53120.4  -5194.7  -4938.9  -5598.1]  (83s; total 5586s)
+[lbfgs r2 sim044 warm k0.2] it 10 f 7459.9 theta 0.0000 step 1  (26s)
+[lbfgs r2 sim044 warm k0.2] it 20 f 7459.6 theta 0.0000 step 1  (49s)
+[lbfgs r2 sim044 warm k0.2] it 30 f 7459.5 theta 0.0000 step 1  (73s)
+[musee] r2 sim044: U 7459.5, dU/dp(free) [-53579.9  -5252.3  -4979.2  -5704.5]  (76s; total 5662s)
+[lbfgs r2 sim048 warm k0.2] it 10 f 7462.0 theta 0.0000 step 0.5  (29s)
+[lbfgs r2 sim048 warm k0.2] it 20 f 7461.6 theta 0.0000 step 1  (52s)
+[lbfgs r2 sim048 warm k0.2] it 30 f 7461.5 theta 0.0000 step 1  (73s)
+[musee] r2 sim048: U 7461.5, dU/dp(free) [-53878.7  -5269.9  -4959.8  -5698.3]  (76s; total 5738s)
+[lbfgs r2 sim052 warm k0.2] it 10 f 7434.4 theta 0.0000 step 1  (26s)
+[lbfgs r2 sim052 warm k0.2] it 20 f 7434.0 theta 0.0000 step 1  (50s)
+[lbfgs r2 sim052 warm k0.2] it 30 f 7433.9 theta 0.0000 step 1  (73s)
+[musee] r2 sim052: U 7433.9, dU/dp(free) [-54066.5  -5264.2  -4934.   -5652.7]  (76s; total 5814s)
+[lbfgs r2 sim056 warm k0.2] it 10 f 7449.8 theta 0.0000 step 1  (29s)
+[lbfgs r2 sim056 warm k0.2] it 20 f 7449.2 theta 0.0000 step 1  (54s)
+[lbfgs r2 sim056 warm k0.2] it 30 f 7449.2 theta 0.0000 step 1  (75s)
+[musee] r2 sim056: U 7449.2, dU/dp(free) [-53773.6  -5249.   -4970.2  -5682.9]  (79s; total 5892s)
+[lbfgs r2 sim060 warm k0.2] it 10 f 7473.2 theta 0.0000 step 1  (26s)
+[lbfgs r2 sim060 warm k0.2] it 20 f 7472.7 theta 0.0000 step 1  (49s)
+[lbfgs r2 sim060 warm k0.2] it 30 f 7472.6 theta 0.0000 step 1  (73s)
+[musee] r2 sim060: U 7472.6, dU/dp(free) [-53927.2  -5259.2  -4952.9  -5711.7]  (77s; total 5969s)
+[lbfgs r2 mock1001 warm k0.2] it 10 f 7689.0 theta 0.0000 step 1  (28s)
+[lbfgs r2 mock1001 warm k0.2] it 20 f 7687.0 theta 0.0000 step 1  (52s)
+[lbfgs r2 mock1001 warm k0.2] it 30 f 7686.1 theta 0.0000 step 1  (72s)
+[musee] r2 mock1001: U 7686.1, dU/dp(free) [-55269.4  -5381.9  -5062.5  -5856.7]  (75s; total 6045s)
+[lbfgs r2 mock1005 warm k0.2] it 10 f 7544.8 theta 0.0000 step 1  (26s)
+[lbfgs r2 mock1005 warm k0.2] it 20 f 7542.7 theta 0.0000 step 1  (48s)
+[lbfgs r2 mock1005 warm k0.2] it 30 f 7542.1 theta 0.0000 step 1  (68s)
+[musee] r2 mock1005: U 7542.1, dU/dp(free) [-54293.6  -5283.8  -4964.2  -5706.2]  (71s; total 6116s)
+[lbfgs r2 mock1009 warm k0.2] it 10 f 7522.3 theta 0.0000 step 1  (28s)
+[lbfgs r2 mock1009 warm k0.2] it 20 f 7520.1 theta 0.0000 step 1  (53s)
+[lbfgs r2 mock1009 warm k0.2] it 30 f 7519.3 theta 0.0000 step 1  (78s)
+[musee] r2 mock1009: U 7519.3, dU/dp(free) [-53985.4  -5268.3  -4994.2  -5754.1]  (81s; total 6197s)
+[lbfgs r2 mock1013 warm k0.2] it 10 f 7682.8 theta 0.0000 step 1  (26s)
+[lbfgs r2 mock1013 warm k0.2] it 20 f 7680.5 theta 0.0000 step 1  (49s)
+[lbfgs r2 mock1013 warm k0.2] it 30 f 7679.8 theta 0.0000 step 1  (69s)
+[musee] r2 mock1013: U 7679.8, dU/dp(free) [-55204.8  -5379.1  -5023.7  -5880.1]  (72s; total 6269s)
+[musee] r2 mock1000: z/sd [-1.83 -1.37 -0.44 -0.51]; estimate [0.1455 3.0748 0.6759 1.1765] (Omega_m 0.3184 sigma_8 0.8347); pulls vs truth omega_m +0.66 lnA +0.71 h +0.11 c1 -1.76
+[musee] r2 mock1001: z/sd [-3.6  -3.59 -2.5  -3.23]; estimate [0.1387 3.1985 0.664  1.1792] (Omega_m 0.3146 sigma_8 0.8530); pulls vs truth omega_m -1.17 lnA +3.02 h -0.46 c1 -1.69
+[musee] r2 mock1002: z/sd [-2.15 -2.25 -2.04 -1.15]; estimate [0.1421 3.1925 0.6809 1.1172] (Omega_m 0.3065 sigma_8 0.8712); pulls vs truth omega_m -0.25 lnA +2.91 h +0.35 c1 -3.22
+[musee] r2 mock1003: z/sd [-0.66  0.05  0.65  0.48]; estimate [0.1461 2.995  0.6891 1.2148] (Omega_m 0.3077 sigma_8 0.8085); pulls vs truth omega_m +0.85 lnA -0.78 h +0.75 c1 -0.82
+[musee] r2 mock1004: z/sd [-3.63 -3.54 -2.43 -3.07]; estimate [0.1398 3.1869 0.6667 1.1759] (Omega_m 0.3145 sigma_8 0.8537); pulls vs truth omega_m -0.89 lnA +2.81 h -0.34 c1 -1.78
+[musee] r2 mock1005: z/sd [-1.53 -1.28 -0.72 -0.73]; estimate [0.1427 3.1025 0.6784 1.1803] (Omega_m 0.3101 sigma_8 0.8349); pulls vs truth omega_m -0.08 lnA +1.23 h +0.23 c1 -1.67
+[musee] r2 mock1006: z/sd [-1.66 -1.64 -1.36 -0.98]; estimate [0.1414 3.1512 0.6796 1.1555] (Omega_m 0.3061 sigma_8 0.8497); pulls vs truth omega_m -0.45 lnA +2.14 h +0.29 c1 -2.28
+[musee] r2 mock1007: z/sd [-2.84 -2.46 -0.9  -1.35]; estimate [0.1455 3.1116 0.6593 1.1664] (Omega_m 0.3347 sigma_8 0.8452); pulls vs truth omega_m +0.67 lnA +1.40 h -0.69 c1 -2.01
+[musee] r2 mock1008: z/sd [ 0.93  0.77  0.96 -0.09]; estimate [0.1355 3.0782 0.6618 1.2655] (Omega_m 0.3093 sigma_8 0.7879); pulls vs truth omega_m -2.07 lnA +0.78 h -0.57 c1 +0.43
+[musee] r2 mock1009: z/sd [-0.87 -0.92 -1.26 -1.53]; estimate [0.1357 3.1327 0.6919 1.2224] (Omega_m 0.2834 sigma_8 0.8184); pulls vs truth omega_m -2.01 lnA +1.79 h +0.89 c1 -0.63
+[musee] r2 mock1010: z/sd [-0.84 -0.87 -0.66 -0.76]; estimate [0.1392 3.1261 0.6757 1.1944] (Omega_m 0.3049 sigma_8 0.8282); pulls vs truth omega_m -1.04 lnA +1.67 h +0.10 c1 -1.32
+[musee] r2 mock1011: z/sd [-2.15 -2.02 -0.44 -2.  ]; estimate [0.1395 3.1162 0.6458 1.2326] (Omega_m 0.3344 sigma_8 0.8167); pulls vs truth omega_m -0.97 lnA +1.49 h -1.35 c1 -0.38
+[musee] r2 mock1012: z/sd [-1.53 -1.69 -1.06 -2.64]; estimate [0.1332 3.1506 0.6609 1.2613] (Omega_m 0.3051 sigma_8 0.8061); pulls vs truth omega_m -2.67 lnA +2.13 h -0.62 c1 +0.32
+[musee] r2 mock1013: z/sd [-3.46 -3.53 -1.8  -3.62]; estimate [0.1366 3.1877 0.6411 1.2247] (Omega_m 0.3324 sigma_8 0.8315); pulls vs truth omega_m -1.76 lnA +2.82 h -1.58 c1 -0.57
+[musee] r2 mock1014: z/sd [-2.25 -1.9  -0.21 -1.61]; estimate [0.1422 3.084  0.6509 1.2267] (Omega_m 0.3356 sigma_8 0.8168); pulls vs truth omega_m -0.23 lnA +0.88 h -1.10 c1 -0.53
+[musee] r2 mock1015: z/sd [-1.54 -1.28  0.19 -1.71]; estimate [0.1388 3.0714 0.6504 1.2683] (Omega_m 0.3282 sigma_8 0.7972); pulls vs truth omega_m -1.14 lnA +0.65 h -1.12 c1 +0.50
+[musee] ROUND 2: centre step / sd [ 0.01  0.47 -0.65  0.02] -> [0.1396 3.1212 0.6654 1.2046] (Omega_m 0.3154 sigma_8 0.8251); sigma [0.0037 0.0536 0.0206 0.0406]
+[lbfgs r3 sim003 warm k0.2] it 10 f 7568.9 theta 0.0000 step 1  (27s)
+[lbfgs r3 sim003 warm k0.2] it 20 f 7568.8 theta 0.0000 step 1  (50s)
+[lbfgs r3 sim003 warm k0.2] it 30 f 7568.8 theta 0.0000 step 1  (75s)
+[musee] r3 sim003: U 7568.8, dU/dp(free) [-53718.7  -5311.2  -5317.1  -5770.4]  (78s; total 6378s)
+[lbfgs r3 sim007 warm k0.2] it 10 f 7537.1 theta 0.0000 step 1  (26s)
+[lbfgs r3 sim007 warm k0.2] it 20 f 7537.0 theta 0.0000 step 1  (51s)
+[lbfgs r3 sim007 warm k0.2] it 30 f 7537.0 theta 0.0000 step 1  (71s)
+[musee] r3 sim007: U 7537.0, dU/dp(free) [-53446.8  -5294.1  -5266.2  -5773.6]  (74s; total 6452s)
+[lbfgs r3 sim011 warm k0.2] it 10 f 7483.6 theta 0.0000 step 1  (27s)
+[lbfgs r3 sim011 warm k0.2] it 20 f 7483.5 theta 0.0000 step 1  (51s)
+[lbfgs r3 sim011 warm k0.2] it 30 f 7483.5 theta 0.0000 step 1  (76s)
+[musee] r3 sim011: U 7483.5, dU/dp(free) [-53507.1  -5267.2  -5180.3  -5710.4]  (79s; total 6530s)
+[lbfgs r3 sim014 warm k0.2] it 10 f 7392.3 theta 0.0000 step 1  (30s)
+[lbfgs r3 sim014 warm k0.2] it 20 f 7392.2 theta 0.0000 step 1  (55s)
+[lbfgs r3 sim014 warm k0.2] it 30 f 7392.2 theta 0.0000 step 1  (79s)
+[musee] r3 sim014: U 7392.2, dU/dp(free) [-52802.5  -5222.5  -5238.   -5649.9]  (82s; total 6613s)
+[musee] time limit
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3001.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 7.071, mean 1.0005
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8123 vs band-limited expected 0.8078 (ratio 1.0055); evolved z=0 CIC matter: sigma 2.728 skew +23.03 max 552 frac(delta>10) 0.0075; galaxy mean 1.0005
+[musec] worker 3: 63 sims + data per round, cold MAPs of 250 its; parameters ['omega_m', 'lnA', 'h', 'c1', 'c2', 'c3', 'c4']; start [ 0.1225  3.2844  0.6736  1.2481  0.4784 -0.1019 -2.004 ]; truth (data) [ 0.143   3.0366  0.6736  0.9377  0.4055 -0.2848 -2.3258]; prior sd on c [0.2 0.1 0.1 0.5]; data mean 0.9965 sigma 18.147 skew +0.48 max 357.2  (123s)
+[lbfgs r3 sim019 warm k0.2] it 10 f 7440.9 theta 0.0000 step 1  (100s)
+[lbfgs r3 sim019 warm k0.2] it 20 f 7440.9 theta 0.0000 step 1  (124s)
+[lbfgs r3 sim019 warm k0.2] it 30 f 7440.9 theta 0.0000 step 1  (148s)
+[musee] r3 sim019: U 7440.9, dU/dp(free) [-53089.8  -5252.3  -5261.2  -5673.7]  (188s; total 311s)
+[lbfgs r3 sim021 warm k0.2] it 10 f 7359.8 theta 0.0000 step 1  (27s)
+[lbfgs r3 sim021 warm k0.2] it 20 f 7359.8 theta 0.0000 step 1  (51s)
+[lbfgs r3 sim021 warm k0.2] it 30 f 7359.8 theta 0.0000 step 1  (75s)
+[musee] r3 sim021: U 7359.8, dU/dp(free) [-52704.3  -5192.7  -5157.3  -5614.6]  (78s; total 390s)
+[lbfgs r3 sim025 warm k0.2] it 10 f 7263.8 theta 0.0000 step 1  (26s)
+[lbfgs r3 sim025 warm k0.2] it 20 f 7263.7 theta 0.0000 step 1  (50s)
+[lbfgs r3 sim025 warm k0.2] it 30 f 7263.7 theta 0.0000 step 1  (74s)
+[musee] r3 sim025: U 7263.7, dU/dp(free) [-52142.3  -5161.7  -5114.6  -5532.5]  (77s; total 467s)
+[lbfgs r3 sim029 warm k0.2] it 10 f 7298.5 theta 0.0000 step 1  (27s)
+[lbfgs r3 sim029 warm k0.2] it 20 f 7298.5 theta 0.0000 step 1  (52s)
+[lbfgs r3 sim029 warm k0.2] it 30 f 7298.5 theta 0.0000 step 1  (75s)
+[musee] r3 sim029: U 7298.5, dU/dp(free) [-52241.   -5171.4  -5123.   -5565.2]  (79s; total 546s)
+[lbfgs r3 sim033 warm k0.2] it 10 f 7326.7 theta 0.0000 step 1  (26s)
+[lbfgs r3 sim033 warm k0.2] it 20 f 7326.7 theta 0.0000 step 1  (49s)
+[lbfgs r3 sim033 warm k0.2] it 30 f 7326.6 theta 0.0000 step 1  (69s)
+[musee] r3 sim033: U 7326.6, dU/dp(free) [-52386.5  -5189.   -5210.   -5588.8]  (73s; total 619s)
+[lbfgs r3 sim037 warm k0.2] it 10 f 7396.9 theta 0.0000 step 1  (26s)
+[lbfgs r3 sim037 warm k0.2] it 20 f 7396.9 theta 0.0000 step 1  (51s)
+[lbfgs r3 sim037 warm k0.2] it 30 f 7396.8 theta 0.0000 step 1  (73s)
+[musee] r3 sim037: U 7396.8, dU/dp(free) [-52613.4  -5205.1  -5209.4  -5652.7]  (76s; total 695s)
+[lbfgs r3 sim040 warm k0.2] it 10 f 7328.9 theta 0.0000 step 1  (29s)
+[lbfgs r3 sim040 warm k0.2] it 20 f 7328.8 theta 0.0000 step 1  (53s)
+[lbfgs r3 sim040 warm k0.2] it 30 f 7328.8 theta 0.0000 step 1  (78s)
+[musee] r3 sim040: U 7328.8, dU/dp(free) [-52357.1  -5185.2  -5197.4  -5598.1]  (81s; total 776s)
+[lbfgs r3 sim045 warm k0.2] it 10 f 7355.3 theta 0.0000 step 1  (26s)
+[lbfgs r3 sim045 warm k0.2] it 20 f 7355.2 theta 0.0000 step 1  (52s)
+[lbfgs r3 sim045 warm k0.2] it 30 f 7355.2 theta 0.0000 step 1  (76s)
+[musee] r3 sim045: U 7355.2, dU/dp(free) [-52234.8  -5170.6  -5133.   -5651.9]  (80s; total 856s)
+[lbfgs r3 sim049 warm k0.2] it 10 f 7359.4 theta 0.0000 step 1  (26s)
+[lbfgs r3 sim049 warm k0.2] it 20 f 7359.4 theta 0.0000 step 1  (51s)
+[lbfgs r3 sim049 warm k0.2] it 30 f 7359.4 theta 0.0000 step 1  (75s)
+[musee] r3 sim049: U 7359.4, dU/dp(free) [-52554.5  -5194.1  -5184.4  -5597.1]  (78s; total 934s)
+[lbfgs r3 sim053 warm k0.2] it 10 f 7358.8 theta 0.0000 step 1  (27s)
+[lbfgs r3 sim053 warm k0.2] it 20 f 7358.7 theta 0.0000 step 1  (51s)
+[lbfgs r3 sim053 warm k0.2] it 30 f 7358.7 theta 0.0000 step 1  (75s)
+[musee] r3 sim053: U 7358.7, dU/dp(free) [-52212.6  -5166.6  -5152.3  -5600.6]  (78s; total 1012s)
+[lbfgs r3 sim057 warm k0.2] it 10 f 7515.0 theta 0.0000 step 1  (27s)
+[lbfgs r3 sim057 warm k0.2] it 20 f 7515.0 theta 0.0000 step 1  (52s)
+[lbfgs r3 sim057 warm k0.2] it 30 f 7514.9 theta 0.0000 step 1  (75s)
+[musee] r3 sim057: U 7514.9, dU/dp(free) [-53256.7  -5258.2  -5119.9  -5736. ]  (78s; total 1089s)
+[lbfgs r3 sim060 warm k0.2] it 10 f 7451.7 theta 0.0000 step 1  (26s)
+[lbfgs r3 sim060 warm k0.2] it 20 f 7451.7 theta 0.0000 step 1  (51s)
+[lbfgs r3 sim060 warm k0.2] it 30 f 7451.7 theta 0.0000 step 1  (73s)
+[musee] r3 sim060: U 7451.7, dU/dp(free) [-53145.7  -5249.8  -5220.   -5711.2]  (76s; total 1166s)
+[lbfgs r3 mock1001 warm k0.2] it 10 f 7614.0 theta 0.0000 step 1  (26s)
+[lbfgs r3 mock1001 warm k0.2] it 20 f 7613.8 theta 0.0000 step 1  (52s)
+[lbfgs r3 mock1001 warm k0.2] it 30 f 7613.6 theta 0.0000 step 1  (77s)
+[musee] r3 mock1001: U 7613.6, dU/dp(free) [-54174.4  -5353.1  -5360.2  -5826.4]  (80s; total 1246s)
+[lbfgs r3 mock1005 warm k0.2] it 10 f 7471.0 theta 0.0000 step 1  (26s)
+[lbfgs r3 mock1005 warm k0.2] it 20 f 7470.9 theta 0.0000 step 1  (50s)
+[lbfgs r3 mock1005 warm k0.2] it 30 f 7470.8 theta 0.0000 step 1  (75s)
+[musee] r3 mock1005: U 7470.8, dU/dp(free) [-53208.   -5246.3  -5210.   -5674.1]  (78s; total 1324s)
+[lbfgs r3 mock1009 warm k0.2] it 10 f 7449.0 theta 0.0000 step 1  (26s)
+[lbfgs r3 mock1009 warm k0.2] it 20 f 7448.8 theta 0.0000 step 1  (50s)
+[lbfgs r3 mock1009 warm k0.2] it 30 f 7448.7 theta 0.0000 step 1  (73s)
+[musee] r3 mock1009: U 7448.7, dU/dp(free) [-53020.4  -5251.6  -5277.4  -5728.2]  (76s; total 1400s)
+[lbfgs r3 mock1013 warm k0.2] it 10 f 7607.2 theta 0.0000 step 1  (26s)
+[lbfgs r3 mock1013 warm k0.2] it 20 f 7607.0 theta 0.0000 step 1  (51s)
+[lbfgs r3 mock1013 warm k0.2] it 30 f 7606.9 theta 0.0000 step 1  (74s)
+[musee] r3 mock1013: U 7606.9, dU/dp(free) [-54064.3  -5344.8  -5310.7  -5849.2]  (77s; total 1477s)
+[musee] r3 mock1000: z/sd [-1.23 -0.92 -0.42 -0.01]; estimate [0.1449 3.1157 0.6677 1.1608] (Omega_m 0.3249 sigma_8 0.8468); pulls vs truth omega_m +0.50 lnA +1.42 h -0.29 c1 -2.11
+[musee] r3 mock1001: z/sd [-3.01 -3.14 -2.75 -2.72]; estimate [0.1378 3.2511 0.6673 1.1507] (Omega_m 0.3095 sigma_8 0.8722); pulls vs truth omega_m -1.43 lnA +3.86 h -0.31 c1 -2.35
+[musee] r3 mock1002: z/sd [-1.64 -1.86 -2.44 -0.68]; estimate [0.1415 3.2438 0.6878 1.0853] (Omega_m 0.2991 sigma_8 0.8930); pulls vs truth omega_m -0.42 lnA +3.73 h +0.69 c1 -3.93
+[musee] r3 mock1003: z/sd [-0.11  0.57  0.81  0.97]; estimate [0.1462 3.0136 0.681  1.2117] (Omega_m 0.3152 sigma_8 0.8139); pulls vs truth omega_m +0.86 lnA -0.41 h +0.36 c1 -0.88
+[musee] r3 mock1004: z/sd [-2.98 -2.88 -2.25 -2.49]; estimate [0.1394 3.2073 0.6668 1.1692] (Omega_m 0.3136 sigma_8 0.8608); pulls vs truth omega_m -0.99 lnA +3.07 h -0.33 c1 -1.90
+[musee] r3 mock1005: z/sd [-0.91 -0.62 -0.19 -0.19]; estimate [0.1429 3.1025 0.6671 1.1921] (Omega_m 0.3211 sigma_8 0.8324); pulls vs truth omega_m -0.04 lnA +1.18 h -0.32 c1 -1.35
+[musee] r3 mock1006: z/sd [-1.02 -1.11 -1.55 -0.45]; estimate [0.1408 3.19   0.6835 1.1349] (Omega_m 0.3013 sigma_8 0.8645); pulls vs truth omega_m -0.62 lnA +2.76 h +0.48 c1 -2.73
+[musee] r3 mock1007: z/sd [-2.25 -1.94 -0.95 -0.84]; estimate [0.1449 3.1461 0.6578 1.1523] (Omega_m 0.3349 sigma_8 0.8569); pulls vs truth omega_m +0.51 lnA +1.97 h -0.77 c1 -2.31
+[musee] r3 mock1008: z/sd [1.53 1.26 0.92 0.38]; estimate [0.1351 3.1057 0.6573 1.2568] (Omega_m 0.3127 sigma_8 0.7961); pulls vs truth omega_m -2.16 lnA +1.24 h -0.79 c1 +0.21
+[musee] r3 mock1009: z/sd [-0.5  -0.74 -1.34 -1.09]; estimate [0.1356 3.1874 0.6797 1.1934] (Omega_m 0.2936 sigma_8 0.8379); pulls vs truth omega_m -2.02 lnA +2.71 h +0.30 c1 -1.32
+[musee] r3 mock1010: z/sd [-0.17 -0.15 -0.33 -0.18]; estimate [0.1394 3.1273 0.6731 1.2   ] (Omega_m 0.3076 sigma_8 0.8287); pulls vs truth omega_m -1.00 lnA +1.63 h -0.02 c1 -1.16
+[musee] r3 mock1011: z/sd [-1.49 -1.45 -0.71 -1.46]; estimate [0.1387 3.1557 0.6516 1.2116] (Omega_m 0.3267 sigma_8 0.8312); pulls vs truth omega_m -1.18 lnA +2.14 h -1.07 c1 -0.88
+[musee] r3 mock1012: z/sd [-1.07 -1.43 -1.09 -2.24]; estimate [0.1326 3.2032 0.6487 1.2402] (Omega_m 0.3150 sigma_8 0.8211); pulls vs truth omega_m -2.86 lnA +3.00 h -1.21 c1 -0.19
+[musee] r3 mock1013: z/sd [-2.77 -2.94 -1.91 -3.09]; estimate [0.1355 3.2289 0.6431 1.2077] (Omega_m 0.3276 sigma_8 0.8442); pulls vs truth omega_m -2.07 lnA +3.46 h -1.49 c1 -0.97
+[musee] r3 mock1014: z/sd [-1.54 -1.3  -0.38 -1.08]; estimate [0.1411 3.1235 0.6527 1.2102] (Omega_m 0.3313 sigma_8 0.8292); pulls vs truth omega_m -0.51 lnA +1.56 h -1.02 c1 -0.91
+[musee] r3 mock1015: z/sd [-0.89 -0.69  0.2  -1.19]; estimate [0.1383 3.098  0.6481 1.2601] (Omega_m 0.3293 sigma_8 0.8048); pulls vs truth omega_m -1.29 lnA +1.10 h -1.24 c1 +0.29
+[musee] ROUND 3: centre step / sd [-0.06  0.53  0.08 -0.19] -> [0.1394 3.1509 0.6669 1.1967] (Omega_m 0.3134 sigma_8 0.8369); sigma [0.0037 0.0556 0.0205 0.0414]
+[lbfgs r4 sim000 warm k0.2] it 10 f 7304.9 theta 0.0000 step 1  (29s)
+[lbfgs r4 sim000 warm k0.2] it 20 f 7304.8 theta 0.0000 step 1  (52s)
+[lbfgs r4 sim000 warm k0.2] it 30 f 7304.7 theta 0.0000 step 1  (77s)
+[musee] r4 sim000: U 7304.7, dU/dp(free) [-52033.4  -5142.6  -5149.2  -5656. ]  (81s; total 1584s)
+[lbfgs r4 sim004 warm k0.2] it 10 f 7435.0 theta 0.0000 step 1  (27s)
+[lbfgs r4 sim004 warm k0.2] it 20 f 7434.9 theta 0.0000 step 1  (51s)
+[lbfgs r4 sim004 warm k0.2] it 30 f 7434.9 theta 0.0000 step 1  (72s)
+[musee] r4 sim004: U 7434.9, dU/dp(free) [-53014.5  -5218.6  -5193.4  -5744.1]  (75s; total 1658s)
+[lbfgs r4 sim008 warm k0.2] it 10 f 7405.6 theta 0.0000 step 1  (26s)
+[lbfgs r4 sim008 warm k0.2] it 20 f 7405.5 theta 0.0000 step 1  (51s)
+[lbfgs r4 sim008 warm k0.2] it 30 f 7405.5 theta 0.0000 step 0.25  (79s)
+[musee] r4 sim008: U 7405.5, dU/dp(free) [-52581.4  -5185.9  -5089.3  -5740.8]  (82s; total 1740s)
+[lbfgs r4 sim013 warm k0.2] it 10 f 7346.6 theta 0.0000 step 1  (26s)
+[lbfgs r4 sim013 warm k0.2] it 20 f 7346.5 theta 0.0000 step 1  (52s)
+[lbfgs r4 sim013 warm k0.2] it 30 f 7346.5 theta 0.0000 step 1  (71s)
+[musee] r4 sim013: U 7346.5, dU/dp(free) [-52605.8  -5178.6  -5165.9  -5671.3]  (74s; total 1815s)
+[lbfgs r4 sim017 warm k0.2] it 10 f 7455.4 theta 0.0000 step 1  (29s)
+[lbfgs r4 sim017 warm k0.2] it 20 f 7455.2 theta 0.0000 step 1  (54s)
+[lbfgs r4 sim017 warm k0.2] it 30 f 7455.2 theta 0.0000 step 1  (78s)
+[musee] r4 sim017: U 7455.2, dU/dp(free) [-53014.4  -5228.5  -5244.2  -5769.5]  (82s; total 1896s)
+[lbfgs r4 sim020 warm k0.2] it 10 f 7413.3 theta 0.0000 step 1  (26s)
+[lbfgs r4 sim020 warm k0.2] it 20 f 7413.1 theta 0.0000 step 1  (51s)
+[lbfgs r4 sim020 warm k0.2] it 30 f 7413.1 theta 0.0000 step 1  (76s)
+[musee] r4 sim020: U 7413.1, dU/dp(free) [-52748.1  -5190.   -5073.   -5755.1]  (80s; total 1976s)
+[lbfgs r4 sim024 warm k0.2] it 10 f 7434.6 theta 0.0000 step 1  (27s)
+[lbfgs r4 sim024 warm k0.2] it 20 f 7434.4 theta 0.0000 step 1  (53s)
+[lbfgs r4 sim024 warm k0.2] it 30 f 7434.4 theta 0.0000 step 1  (78s)
+[musee] r4 sim024: U 7434.4, dU/dp(free) [-52923.7  -5206.2  -5146.7  -5738.3]  (81s; total 2057s)
+[lbfgs r4 sim028 warm k0.2] it 10 f 7332.6 theta 0.0000 step 1  (27s)
+[lbfgs r4 sim028 warm k0.2] it 20 f 7332.5 theta 0.0000 step 1  (54s)
+[lbfgs r4 sim028 warm k0.2] it 30 f 7332.5 theta 0.0000 step 1  (76s)
+[musee] r4 sim028: U 7332.5, dU/dp(free) [-52900.8  -5186.4  -5098.3  -5639.1]  (79s; total 2136s)
+[lbfgs r4 sim032 warm k0.2] it 10 f 7389.7 theta 0.0000 step 1  (26s)
+[lbfgs r4 sim032 warm k0.2] it 20 f 7389.6 theta 0.0000 step 1  (48s)
+[lbfgs r4 sim032 warm k0.2] it 30 f 7389.5 theta 0.0000 step 1  (72s)
+[musee] r4 sim032: U 7389.5, dU/dp(free) [-52716.6  -5197.2  -5180.   -5711.1]  (75s; total 2211s)
+[lbfgs r4 sim036 warm k0.2] it 10 f 7456.1 theta 0.0000 step 1  (28s)
+[lbfgs r4 sim036 warm k0.2] it 20 f 7455.9 theta 0.0000 step 1  (54s)
+[lbfgs r4 sim036 warm k0.2] it 30 f 7455.8 theta 0.0000 step 1  (75s)
+[musee] r4 sim036: U 7455.8, dU/dp(free) [-53170.8  -5242.7  -5205.8  -5756.5]  (78s; total 2289s)
+[lbfgs r4 sim040 warm k0.2] it 10 f 7306.5 theta 0.0000 step 1  (31s)
+[lbfgs r4 sim040 warm k0.2] it 20 f 7306.2 theta 0.0000 step 1  (56s)
+[lbfgs r4 sim040 warm k0.2] it 30 f 7306.2 theta 0.0000 step 1  (83s)
+[musee] r4 sim040: U 7306.2, dU/dp(free) [-52334.3  -5161.4  -5136.   -5647.2]  (86s; total 2375s)
+[lbfgs r4 sim045 warm k0.2] it 10 f 7333.3 theta 0.0000 step 1  (28s)
+[lbfgs r4 sim045 warm k0.2] it 20 f 7333.1 theta 0.0000 step 1  (52s)
+[lbfgs r4 sim045 warm k0.2] it 30 f 7333.1 theta 0.0000 step 1  (79s)
+[musee] r4 sim045: U 7333.1, dU/dp(free) [-52206.3  -5145.4  -5069.1  -5701.4]  (82s; total 2457s)
+[lbfgs r4 sim049 warm k0.2] it 10 f 7333.9 theta 0.0000 step 1  (26s)
+[lbfgs r4 sim049 warm k0.2] it 20 f 7333.8 theta 0.0000 step 1  (51s)
+[lbfgs r4 sim049 warm k0.2] it 30 f 7333.8 theta 0.0000 step 1  (76s)
+[musee] r4 sim049: U 7333.8, dU/dp(free) [-52514.6  -5167.7  -5115.8  -5643. ]  (79s; total 2536s)
+[lbfgs r4 sim053 warm k0.2] it 10 f 7335.9 theta 0.0000 step 1  (27s)
+[lbfgs r4 sim053 warm k0.2] it 20 f 7335.8 theta 0.0000 step 1  (52s)
+[lbfgs r4 sim053 warm k0.2] it 30 f 7335.7 theta 0.0000 step 1  (76s)
+[musee] r4 sim053: U 7335.7, dU/dp(free) [-52179.1  -5140.9  -5086.4  -5648.8]  (79s; total 2615s)
+[lbfgs r4 sim057 warm k0.2] it 10 f 7494.7 theta 0.0000 step 1  (27s)
+[lbfgs r4 sim057 warm k0.2] it 20 f 7494.5 theta 0.0000 step 1  (51s)
+[lbfgs r4 sim057 warm k0.2] it 30 f 7494.5 theta 0.0000 step 1  (75s)
+[musee] r4 sim057: U 7494.5, dU/dp(free) [-53243.5  -5234.1  -5055.6  -5787.8]  (78s; total 2693s)
+[lbfgs r4 sim061 warm k0.2] it 10 f 7319.4 theta 0.0000 step 1  (27s)
+[lbfgs r4 sim061 warm k0.2] it 20 f 7319.3 theta 0.0000 step 1  (52s)
+[lbfgs r4 sim061 warm k0.2] it 30 f 7319.3 theta 0.0000 step 1  (76s)
+[musee] r4 sim061: U 7319.3, dU/dp(free) [-52468.2  -5149.6  -4990.5  -5659.6]  (80s; total 2773s)
+[lbfgs r4 mock1002 warm k0.2] it 10 f 7363.1 theta 0.0000 step 0.5  (31s)
+[lbfgs r4 mock1002 warm k0.2] it 20 f 7362.8 theta 0.0000 step 1  (54s)
+[lbfgs r4 mock1002 warm k0.2] it 30 f 7362.8 theta 0.0000 step 1  (77s)
+[musee] r4 mock1002: U 7362.8, dU/dp(free) [-52977.4  -5207.6  -5186.7  -5670. ]  (81s; total 2854s)
+[lbfgs r4 mock1006 warm k0.2] it 10 f 7326.3 theta 0.0000 step 1  (26s)
+[lbfgs r4 mock1006 warm k0.2] it 20 f 7325.9 theta 0.0000 step 1  (51s)
+[lbfgs r4 mock1006 warm k0.2] it 30 f 7325.9 theta 0.0000 step 1  (75s)
+[musee] r4 mock1006: U 7325.9, dU/dp(free) [-52719.8  -5178.1  -5136.5  -5658.9]  (78s; total 2932s)
+[lbfgs r4 mock1010 warm k0.2] it 10 f 7293.5 theta 0.0000 step 0.5  (30s)
+[lbfgs r4 mock1010 warm k0.2] it 20 f 7293.2 theta 0.0000 step 1  (55s)
+[lbfgs r4 mock1010 warm k0.2] it 30 f 7293.1 theta 0.0000 step 1  (79s)
+[musee] r4 mock1010: U 7293.1, dU/dp(free) [-52352.   -5139.1  -5068.   -5642.7]  (82s; total 3014s)
+[lbfgs r4 mock1014 warm k0.2] it 10 f 7389.4 theta 0.0000 step 1  (27s)
+[lbfgs r4 mock1014 warm k0.2] it 20 f 7389.1 theta 0.0000 step 1  (53s)
+[lbfgs r4 mock1014 warm k0.2] it 30 f 7389.0 theta 0.0000 step 1  (77s)
+[musee] r4 mock1014: U 7389.0, dU/dp(free) [-53000.6  -5187.2  -5062.   -5696.6]  (82s; total 3096s)
+[lbfgs r4 fd0_002 warm k0.2] it 10 f 7708.8 theta 0.0000 step 1  (26s)
+[lbfgs r4 fd0_002 warm k0.2] it 20 f 7707.3 theta 0.0000 step 1  (53s)
+[lbfgs r4 fd0_002 warm k0.2] it 30 f 7707.1 theta 0.0000 step 1  (77s)
+[musee] r4 fd0_002: U 7707.1, dU/dp(free) [-55024.3  -5406.7  -5268.8  -5964. ]  (80s; total 3176s)
+[lbfgs r4 fd0_006 warm k0.2] it 10 f 7554.3 theta 0.0000 step 1  (27s)
+[lbfgs r4 fd0_006 warm k0.2] it 20 f 7553.0 theta 0.0000 step 1  (54s)
+[lbfgs r4 fd0_006 warm k0.2] it 30 f 7552.8 theta 0.0000 step 1  (75s)
+[musee] r4 fd0_006: U 7552.8, dU/dp(free) [-54160.5  -5312.2  -5193.4  -5824. ]  (77s; total 3254s)
+[lbfgs r4 fd0_010 warm k0.2] it 10 f 7608.8 theta 0.0000 step 1  (28s)
+[lbfgs r4 fd0_010 warm k0.2] it 20 f 7607.4 theta 0.0000 step 1  (52s)
+[lbfgs r4 fd0_010 warm k0.2] it 30 f 7607.3 theta 0.0000 step 1  (76s)
+[musee] r4 fd0_010: U 7607.3, dU/dp(free) [-54776.7  -5362.4  -5227.4  -5877.8]  (79s; total 3332s)
+[lbfgs r4 fd1_002 warm k0.2] it 10 f 7917.8 theta 0.0000 step 1  (27s)
+[lbfgs r4 fd1_002 warm k0.2] it 20 f 7907.8 theta 0.0000 step 1  (52s)
+[lbfgs r4 fd1_002 warm k0.2] it 30 f 7905.8 theta 0.0000 step 1  (77s)
+[musee] r4 fd1_002: U 7905.8, dU/dp(free) [-55928.6  -5546.   -5485.4  -6169.9]  (81s; total 3413s)
+[lbfgs r4 fd1_006 warm k0.2] it 10 f 7760.3 theta 0.0000 step 1  (29s)
+[lbfgs r4 fd1_006 warm k0.2] it 20 f 7753.2 theta 0.0000 step 1  (55s)
+[lbfgs r4 fd1_006 warm k0.2] it 30 f 7751.6 theta 0.0000 step 1  (77s)
+[musee] r4 fd1_006: U 7751.6, dU/dp(free) [-55116.6  -5445.8  -5384.8  -6014.9]  (80s; total 3494s)
+[lbfgs r4 fd1_010 warm k0.2] it 10 f 7811.1 theta 0.0000 step 1  (29s)
+[lbfgs r4 fd1_010 warm k0.2] it 20 f 7803.1 theta 0.0000 step 1  (56s)
+[lbfgs r4 fd1_010 warm k0.2] it 30 f 7801.4 theta 0.0000 step 1  (80s)
+[musee] r4 fd1_010: U 7801.4, dU/dp(free) [-55698.7  -5491.2  -5414.3  -6066.1]  (83s; total 3577s)
+[lbfgs r4 fd2_002 warm k0.2] it 10 f 7530.5 theta 0.0000 step 1  (29s)
+[lbfgs r4 fd2_002 warm k0.2] it 20 f 7530.0 theta 0.0000 step 1  (53s)
+[lbfgs r4 fd2_002 warm k0.2] it 30 f 7529.8 theta 0.0000 step 1  (77s)
+[musee] r4 fd2_002: U 7529.8, dU/dp(free) [-53685.5  -5293.6  -5200.3  -5830.3]  (80s; total 3657s)
+[lbfgs r4 fd2_006 warm k0.2] it 10 f 7375.2 theta 0.0000 step 1  (28s)
+[lbfgs r4 fd2_006 warm k0.2] it 20 f 7374.6 theta 0.0000 step 1  (51s)
+[lbfgs r4 fd2_006 warm k0.2] it 30 f 7374.5 theta 0.0000 step 1  (72s)
+[musee] r4 fd2_006: U 7374.5, dU/dp(free) [-52852.4  -5198.   -5118.4  -5688.3]  (75s; total 3732s)
+[lbfgs r4 fd2_010 warm k0.2] it 10 f 7428.5 theta 0.0000 step 1  (31s)
+[lbfgs r4 fd2_010 warm k0.2] it 20 f 7428.1 theta 0.0000 step 1  (56s)
+[lbfgs r4 fd2_010 warm k0.2] it 30 f 7428.0 theta 0.0000 step 1  (77s)
+[musee] r4 fd2_010: U 7428.0, dU/dp(free) [-53455.3  -5246.6  -5146.9  -5740.2]  (80s; total 3812s)
+[lbfgs r4 fd3_002 warm k0.2] it 10 f 7728.1 theta 0.0000 step 1  (28s)
+[lbfgs r4 fd3_002 warm k0.2] it 20 f 7726.8 theta 0.0000 step 1  (53s)
+[lbfgs r4 fd3_002 warm k0.2] it 30 f 7726.4 theta 0.0000 step 1  (73s)
+[musee] r4 fd3_002: U 7726.4, dU/dp(free) [-54777.4  -5399.4  -5285.9  -5998.8]  (77s; total 3889s)
+[lbfgs r4 fd3_008 warm k0.2] it 10 f 7665.3 theta 0.0000 step 1  (27s)
+[lbfgs r4 fd3_008 warm k0.2] it 20 f 7664.3 theta 0.0000 step 1  (53s)
+[lbfgs r4 fd3_008 warm k0.2] it 30 f 7664.0 theta 0.0000 step 1  (76s)
+[musee] r4 fd3_008: U 7664.0, dU/dp(free) [-53972.2  -5332.7  -5247.3  -5968.5]  (79s; total 3968s)
+[lbfgs r4 fd3_010 warm k0.2] it 10 f 7624.6 theta 0.0000 step 1  (27s)
+[lbfgs r4 fd3_010 warm k0.2] it 20 f 7623.0 theta 0.0000 step 1  (52s)
+[lbfgs r4 fd3_010 warm k0.2] it 30 f 7622.6 theta 0.0000 step 1  (73s)
+[musee] r4 fd3_010: U 7622.6, dU/dp(free) [-54565.2  -5353.4  -5231.   -5907.2]  (76s; total 4044s)
+[musee] finite-difference H (free block) diag [265375.6   2792.3   5447.5   5021.4] vs J diag [212472.2   1770.9   3343.    3736.4]; asymmetry 0.007
+[musee] r4 mock1000: z/sd [-0.18  0.6   1.15  1.3 ]; estimate [0.15   3.0601 0.677  1.1737] (Omega_m 0.3272 sigma_8 0.8481); pulls vs truth omega_m +1.15 lnA +0.27 h +0.10 c1 -1.80
+[musee] r4 mock1001: z/sd [-1.87 -1.61 -1.26 -1.39]; estimate [0.1496 3.0074 0.7023 1.2262] (Omega_m 0.3034 sigma_8 0.8318); pulls vs truth omega_m +1.09 lnA -0.34 h +0.80 c1 -0.53
+[musee] r4 mock1002: z/sd [-0.49 -0.33 -0.94  0.66]; estimate [0.1516 3.0524 0.7182 1.1406] (Omega_m 0.2939 sigma_8 0.8634); pulls vs truth omega_m +1.41 lnA +0.18 h +1.24 c1 -2.61
+[musee] r4 mock1003: z/sd [1.01 2.01 2.12 2.22]; estimate [0.1496 2.9825 0.691  1.212 ] (Omega_m 0.3133 sigma_8 0.8182); pulls vs truth omega_m +1.08 lnA -0.63 h +0.48 c1 -0.88
+[musee] r4 mock1004: z/sd [-1.87 -1.46 -0.95 -1.21]; estimate [0.1507 2.9931 0.7004 1.2299] (Omega_m 0.3072 sigma_8 0.8298); pulls vs truth omega_m +1.26 lnA -0.51 h +0.75 c1 -0.44
+[musee] r4 mock1005: z/sd [0.16 0.79 1.1  1.05]; estimate [0.1466 3.0564 0.6777 1.2009] (Omega_m 0.3191 sigma_8 0.8323); pulls vs truth omega_m +0.58 lnA +0.23 h +0.12 c1 -1.14
+[musee] r4 mock1006: z/sd [ 0.07  0.38 -0.07  0.84]; estimate [0.1483 3.0401 0.7061 1.1795] (Omega_m 0.2974 sigma_8 0.8408); pulls vs truth omega_m +0.86 lnA +0.04 h +0.91 c1 -1.66
+[musee] r4 mock1007: z/sd [-1.14 -0.42  0.55  0.49]; estimate [0.151  3.0848 0.6693 1.1654] (Omega_m 0.3370 sigma_8 0.8603); pulls vs truth omega_m +1.31 lnA +0.56 h -0.12 c1 -2.00
+[musee] r4 mock1008: z/sd [2.63 2.77 2.38 1.68]; estimate [0.1291 3.1681 0.6432 1.2501] (Omega_m 0.3120 sigma_8 0.7883); pulls vs truth omega_m -2.29 lnA +1.53 h -0.85 c1 +0.05
+[musee] r4 mock1009: z/sd [0.7  0.85 0.1  0.23]; estimate [0.1418 2.9998 0.7072 1.2577] (Omega_m 0.2836 sigma_8 0.7966); pulls vs truth omega_m -0.20 lnA -0.43 h +0.94 c1 +0.23
+[musee] r4 mock1010: z/sd [0.87 1.3  1.11 1.1 ]; estimate [0.1426 3.0534 0.6829 1.2231] (Omega_m 0.3057 sigma_8 0.8154); pulls vs truth omega_m -0.07 lnA +0.19 h +0.26 c1 -0.61
+[musee] r4 mock1011: z/sd [-0.4   0.02  0.75 -0.15]; estimate [0.1414 3.105  0.6557 1.2311] (Omega_m 0.3287 sigma_8 0.8233); pulls vs truth omega_m -0.27 lnA +0.80 h -0.50 c1 -0.41
+[musee] r4 mock1012: z/sd [ 0.07  0.21  0.52 -0.84]; estimate [0.1354 3.0821 0.6604 1.2907] (Omega_m 0.3104 sigma_8 0.7888); pulls vs truth omega_m -1.25 lnA +0.53 h -0.37 c1 +1.03
+[musee] r4 mock1013: z/sd [-1.72 -1.49 -0.44 -1.8 ]; estimate [0.1416 3.0942 0.6578 1.2556] (Omega_m 0.3273 sigma_8 0.8208); pulls vs truth omega_m -0.23 lnA +0.67 h -0.44 c1 +0.18
+[musee] r4 mock1014: z/sd [-0.54  0.16  1.21  0.22]; estimate [0.1446 3.0825 0.6542 1.2244] (Omega_m 0.3379 sigma_8 0.8277); pulls vs truth omega_m +0.26 lnA +0.53 h -0.54 c1 -0.57
+[musee] r4 mock1015: z/sd [0.17 0.72 1.56 0.08]; estimate [0.1386 3.0877 0.647  1.2666] (Omega_m 0.3311 sigma_8 0.8017); pulls vs truth omega_m -0.72 lnA +0.59 h -0.74 c1 +0.45
+[musee] ROUND 4: centre step / sd [ 1.02 -1.08  0.29  0.69] -> [0.1456 3.0583 0.6774 1.2253] (Omega_m 0.3173 sigma_8 0.8288); sigma [0.0061 0.086  0.0359 0.0412]
+[lbfgs r5 sim000 warm k0.2] it 10 f 7316.3 theta 0.0000 step 1  (29s)
+[lbfgs r5 sim000 warm k0.2] it 20 f 7316.0 theta 0.0000 step 1  (54s)
+[lbfgs r5 sim000 warm k0.2] it 30 f 7315.9 theta 0.0000 step 1  (77s)
+[musee] r5 sim000: U 7315.9, dU/dp(free) [-48724.2  -5189.   -5276.5  -5591.5]  (81s; total 4141s)
+[lbfgs r5 sim004 warm k0.2] it 10 f 7445.0 theta 0.0000 step 0.5  (29s)
+[lbfgs r5 sim004 warm k0.2] it 20 f 7444.7 theta 0.0000 step 1  (52s)
+[lbfgs r5 sim004 warm k0.2] it 30 f 7444.7 theta 0.0000 step 1  (77s)
+[musee] r5 sim004: U 7444.7, dU/dp(free) [-49642.7  -5267.   -5328.2  -5677.3]  (80s; total 4221s)
+[lbfgs r5 sim008 warm k0.2] it 10 f 7416.9 theta 0.0000 step 1  (26s)
+[lbfgs r5 sim008 warm k0.2] it 20 f 7416.7 theta 0.0000 step 1  (49s)
+[lbfgs r5 sim008 warm k0.2] it 30 f 7416.6 theta 0.0000 step 1  (72s)
+[musee] r5 sim008: U 7416.6, dU/dp(free) [-49246.9  -5234.   -5228.5  -5673.7]  (76s; total 4297s)
+[lbfgs r5 sim012 warm k0.2] it 10 f 7382.3 theta 0.0000 step 1  (26s)
+[lbfgs r5 sim012 warm k0.2] it 20 f 7382.1 theta 0.0000 step 1  (52s)
+[lbfgs r5 sim012 warm k0.2] it 30 f 7382.1 theta 0.0000 step 1  (100s)
+[musee] r5 sim012: U 7382.1, dU/dp(free) [-49219.2  -5228.3  -5331.7  -5649.8]  (104s; total 4400s)
+[lbfgs r5 sim019 warm k0.2] it 10 f 7427.1 theta 0.0000 step 1  (26s)
+[lbfgs r5 sim019 warm k0.2] it 20 f 7426.8 theta 0.0000 step 1  (50s)
+[lbfgs r5 sim019 warm k0.2] it 30 f 7426.8 theta 0.0000 step 1  (70s)
+[musee] r5 sim019: U 7426.8, dU/dp(free) [-49677.3  -5272.3  -5324.2  -5654.4]  (74s; total 4474s)
+[lbfgs r5 sim023 warm k0.2] it 10 f 7443.8 theta 0.0000 step 1  (29s)
+[lbfgs r5 sim023 warm k0.2] it 20 f 7443.5 theta 0.0000 step 1  (52s)
+[lbfgs r5 sim023 warm k0.2] it 30 f 7443.5 theta 0.0000 step 1  (75s)
+[musee] r5 sim023: U 7443.5, dU/dp(free) [-49315.8  -5258.6  -5322.8  -5717.2]  (78s; total 4552s)
+[lbfgs r5 sim027 warm k0.2] it 10 f 7477.6 theta 0.0000 step 1  (30s)
+[lbfgs r5 sim027 warm k0.2] it 20 f 7477.3 theta 0.0000 step 1  (54s)
+[lbfgs r5 sim027 warm k0.2] it 30 f 7477.3 theta 0.0000 step 1  (78s)
+[musee] r5 sim027: U 7477.3, dU/dp(free) [-50092.3  -5299.8  -5301.2  -5729.7]  (81s; total 4633s)
+[lbfgs r5 sim031 warm k0.2] it 10 f 7419.6 theta 0.0000 step 1  (28s)
+[lbfgs r5 sim031 warm k0.2] it 20 f 7419.3 theta 0.0000 step 1  (54s)
+[lbfgs r5 sim031 warm k0.2] it 30 f 7419.3 theta 0.0000 step 1  (76s)
+[musee] r5 sim031: U 7419.3, dU/dp(free) [-49219.3  -5224.7  -5289.1  -5684.1]  (79s; total 4712s)
+[lbfgs r5 sim035 warm k0.2] it 10 f 7412.7 theta 0.0000 step 1  (27s)
+[lbfgs r5 sim035 warm k0.2] it 20 f 7412.4 theta 0.0000 step 1  (49s)
+[lbfgs r5 sim035 warm k0.2] it 30 f 7412.4 theta 0.0000 step 1  (69s)
+[musee] r5 sim035: U 7412.4, dU/dp(free) [-49767.1  -5265.8  -5249.5  -5661.7]  (72s; total 4784s)
+[lbfgs r5 sim039 warm k0.2] it 10 f 7328.7 theta 0.0000 step 1  (29s)
+[lbfgs r5 sim039 warm k0.2] it 20 f 7328.3 theta 0.0000 step 1  (55s)
+[lbfgs r5 sim039 warm k0.2] it 30 f 7328.2 theta 0.0000 step 1  (78s)
+[musee] r5 sim039: U 7328.2, dU/dp(free) [-48974.4  -5206.8  -5241.1  -5598.4]  (81s; total 4865s)
+[lbfgs r5 sim042 warm k0.2] it 10 f 7402.8 theta 0.0000 step 1  (28s)
+[lbfgs r5 sim042 warm k0.2] it 20 f 7402.4 theta 0.0000 step 1  (52s)
+[lbfgs r5 sim042 warm k0.2] it 30 f 7402.3 theta 0.0000 step 1  (76s)
+[musee] r5 sim042: U 7402.3, dU/dp(free) [-49621.2  -5270.8  -5305.6  -5657.5]  (79s; total 4945s)
+[lbfgs r5 sim046 warm k0.2] it 10 f 7322.3 theta 0.0000 step 1  (27s)
+[lbfgs r5 sim046 warm k0.2] it 20 f 7322.1 theta 0.0000 step 1  (50s)
+[lbfgs r5 sim046 warm k0.2] it 30 f 7322.0 theta 0.0000 step 1  (76s)
+[musee] r5 sim046: U 7322.0, dU/dp(free) [-49047.3  -5189.5  -5178.8  -5574.6]  (79s; total 5024s)
+[lbfgs r5 sim051 warm k0.2] it 10 f 7466.0 theta 0.0000 step 1  (28s)
+[lbfgs r5 sim051 warm k0.2] it 20 f 7465.7 theta 0.0000 step 1  (52s)
+[lbfgs r5 sim051 warm k0.2] it 30 f 7465.7 theta 0.0000 step 1  (75s)
+[musee] r5 sim051: U 7465.7, dU/dp(free) [-49813.8  -5277.6  -5300.6  -5704.7]  (78s; total 5102s)
+[lbfgs r5 sim054 warm k0.2] it 10 f 7380.5 theta 0.0000 step 1  (28s)
+[lbfgs r5 sim054 warm k0.2] it 20 f 7380.1 theta 0.0000 step 1  (52s)
+[lbfgs r5 sim054 warm k0.2] it 30 f 7380.0 theta 0.0000 step 1  (75s)
+[musee] r5 sim054: U 7380.0, dU/dp(free) [-49229.6  -5236.7  -5269.   -5648.4]  (78s; total 5181s)
+[lbfgs r5 sim058 warm k0.2] it 10 f 7319.1 theta 0.0000 step 1  (34s)
+[lbfgs r5 sim058 warm k0.2] it 20 f 7318.7 theta 0.0000 step 1  (60s)
+[lbfgs r5 sim058 warm k0.2] it 30 f 7318.6 theta 0.0000 step 1  (85s)
+[musee] r5 sim058: U 7318.6, dU/dp(free) [-49098.3  -5205.9  -5226.5  -5567.9]  (89s; total 5270s)
+[lbfgs r5 sim062 warm k0.2] it 10 f 7445.3 theta 0.0000 step 0.5  (33s)
+[lbfgs r5 sim062 warm k0.2] it 20 f 7444.6 theta 0.0000 step 1  (57s)
+[lbfgs r5 sim062 warm k0.2] it 30 f 7444.5 theta 0.0000 step 1  (79s)
+[musee] r5 sim062: U 7444.5, dU/dp(free) [-50087.   -5297.7  -5316.4  -5682.3]  (82s; total 5352s)
+[lbfgs r5 mock1004 warm k0.2] it 10 f 7441.0 theta 0.0000 step 1  (28s)
+[lbfgs r5 mock1004 warm k0.2] it 20 f 7440.7 theta 0.0000 step 1  (53s)
+[lbfgs r5 mock1004 warm k0.2] it 30 f 7440.7 theta 0.0000 step 1  (79s)
+[musee] r5 mock1004: U 7440.7, dU/dp(free) [-49779.4  -5272.1  -5305.2  -5675.8]  (82s; total 5434s)
+[lbfgs r5 mock1008 warm k0.2] it 10 f 7166.2 theta 0.0000 step 1  (28s)
+[lbfgs r5 mock1008 warm k0.2] it 20 f 7165.7 theta 0.0000 step 1  (53s)
+[lbfgs r5 mock1008 warm k0.2] it 30 f 7165.6 theta 0.0000 step 1  (75s)
+[musee] r5 mock1008: U 7165.6, dU/dp(free) [-47831.8  -5093.9  -5116.   -5502.7]  (79s; total 5512s)
+[lbfgs r5 mock1012 warm k0.2] it 10 f 7352.5 theta 0.0000 step 1  (29s)
+[lbfgs r5 mock1012 warm k0.2] it 20 f 7351.9 theta 0.0000 step 1  (52s)
+[lbfgs r5 mock1012 warm k0.2] it 30 f 7351.8 theta 0.0000 step 1  (75s)
+[musee] r5 mock1012: U 7351.8, dU/dp(free) [-48915.   -5206.2  -5241.7  -5654.5]  (78s; total 5591s)
+[musee] r5 mock1000: z/sd [0.82 1.27 1.33 1.94]; estimate [0.1516 3.0279 0.6831 1.1817] (Omega_m 0.3250 sigma_8 0.8431); pulls vs truth omega_m +1.60 lnA -0.11 h +0.28 c1 -1.63
+[musee] r5 mock1001: z/sd [-0.88 -0.84 -0.89 -0.69]; estimate [0.1496 3.0121 0.6953 1.2272] (Omega_m 0.3095 sigma_8 0.8316); pulls vs truth omega_m +1.22 lnA -0.30 h +0.65 c1 -0.51
+[musee] r5 mock1002: z/sd [ 0.44  0.34 -0.56  1.32]; estimate [0.1523 3.0494 0.7114 1.1434] (Omega_m 0.3009 sigma_8 0.8632); pulls vs truth omega_m +1.72 lnA +0.15 h +1.14 c1 -2.58
+[musee] r5 mock1003: z/sd [1.96 2.77 2.64 2.91]; estimate [0.1534 2.9025 0.7011 1.2385] (Omega_m 0.3120 sigma_8 0.8036); pulls vs truth omega_m +1.92 lnA -1.62 h +0.83 c1 -0.24
+[musee] r5 mock1004: z/sd [-0.91 -0.73 -0.63 -0.52]; estimate [0.1508 3.0018 0.6937 1.2271] (Omega_m 0.3133 sigma_8 0.8317); pulls vs truth omega_m +1.43 lnA -0.42 h +0.61 c1 -0.52
+[musee] r5 mock1005: z/sd [1.1  1.46 1.36 1.7 ]; estimate [0.1492 3.0097 0.6853 1.2122] (Omega_m 0.3176 sigma_8 0.8260); pulls vs truth omega_m +1.14 lnA -0.33 h +0.35 c1 -0.88
+[musee] r5 mock1006: z/sd [1.01 1.1  0.37 1.52]; estimate [0.1503 3.0039 0.7065 1.1924] (Omega_m 0.3012 sigma_8 0.8344); pulls vs truth omega_m +1.36 lnA -0.39 h +0.99 c1 -1.37
+[musee] r5 mock1007: z/sd [-0.17  0.29  0.9   1.16]; estimate [0.1517 3.073  0.6672 1.1705] (Omega_m 0.3408 sigma_8 0.8574); pulls vs truth omega_m +1.61 lnA +0.44 h -0.19 c1 -1.91
+[musee] r5 mock1008: z/sd [3.57 3.44 2.75 2.36]; estimate [0.1346 3.0646 0.662  1.2761] (Omega_m 0.3070 sigma_8 0.7786); pulls vs truth omega_m -1.57 lnA +0.34 h -0.35 c1 +0.69
+[musee] r5 mock1009: z/sd [1.62 1.47 0.35 0.91]; estimate [0.1445 2.9647 0.7118 1.2618] (Omega_m 0.2852 sigma_8 0.7953); pulls vs truth omega_m +0.28 lnA -0.87 h +1.15 c1 +0.34
+[musee] r5 mock1010: z/sd [1.83 2.   1.48 1.78]; estimate [0.1458 2.9936 0.6911 1.2397] (Omega_m 0.3053 sigma_8 0.8071); pulls vs truth omega_m +0.52 lnA -0.52 h +0.53 c1 -0.21
+[musee] r5 mock1011: z/sd [0.55 0.71 1.09 0.54]; estimate [0.1432 3.0796 0.6573 1.2358] (Omega_m 0.3314 sigma_8 0.8213); pulls vs truth omega_m +0.03 lnA +0.52 h -0.49 c1 -0.30
+[musee] r5 mock1012: z/sd [ 1.08  0.81  0.51 -0.16]; estimate [0.1373 3.0634 0.6683 1.2841] (Omega_m 0.3074 sigma_8 0.7921); pulls vs truth omega_m -1.06 lnA +0.32 h -0.16 c1 +0.89
+[musee] r5 mock1013: z/sd [-0.71 -0.75 -0.18 -1.09]; estimate [0.1418 3.0989 0.6541 1.2519] (Omega_m 0.3315 sigma_8 0.8225); pulls vs truth omega_m -0.22 lnA +0.75 h -0.59 c1 +0.10
+[musee] r5 mock1014: z/sd [0.48 0.86 1.45 0.86]; estimate [0.1459 3.0545 0.6585 1.2326] (Omega_m 0.3365 sigma_8 0.8229); pulls vs truth omega_m +0.54 lnA +0.22 h -0.46 c1 -0.38
+[musee] r5 mock1015: z/sd [1.13 1.44 1.89 0.77]; estimate [0.1416 3.0324 0.656  1.28  ] (Omega_m 0.3291 sigma_8 0.7953); pulls vs truth omega_m -0.26 lnA -0.05 h -0.53 c1 +0.79
+[musee] ROUND 5: centre step / sd [ 0.36 -0.34  0.2   0.22] -> [0.1475 3.0302 0.6842 1.2342] (Omega_m 0.3152 sigma_8 0.8274); sigma [0.0054 0.083  0.0332 0.0406]
+[lbfgs r6 sim001 warm k0.2] it 10 f 7300.6 theta 0.0000 step 1  (26s)
+[lbfgs r6 sim001 warm k0.2] it 20 f 7300.6 theta 0.0000 step 1  (50s)
+[lbfgs r6 sim001 warm k0.2] it 30 f 7300.6 theta 0.0000 step 1  (71s)
+[musee] r6 sim001: U 7300.6, dU/dp(free) [-47992.   -5211.3  -5310.8  -5569.6]  (75s; total 5761s)
+[lbfgs r6 sim004 warm k0.2] it 10 f 7446.8 theta 0.0000 step 1  (26s)
+[lbfgs r6 sim004 warm k0.2] it 20 f 7446.8 theta 0.0000 step 1  (51s)
+[lbfgs r6 sim004 warm k0.2] it 30 f 7446.8 theta 0.0000 step 1  (71s)
+[musee] r6 sim004: U 7446.8, dU/dp(free) [-48785.4  -5277.9  -5290.6  -5665.1]  (74s; total 5835s)
+[lbfgs r6 sim008 warm k0.2] it 10 f 7419.4 theta 0.0000 step 0.5  (28s)
+[lbfgs r6 sim008 warm k0.2] it 20 f 7419.4 theta 0.0000 step 1  (53s)
+[lbfgs r6 sim008 warm k0.2] it 30 f 7419.4 theta 0.0000 step 1  (76s)
+[musee] r6 sim008: U 7419.4, dU/dp(free) [-48427.3  -5248.   -5194.4  -5662.1]  (79s; total 5914s)
+[lbfgs r6 sim012 warm k0.2] it 10 f 7384.7 theta 0.0000 step 1  (29s)
+[lbfgs r6 sim012 warm k0.2] it 20 f 7384.7 theta 0.0000 step 1  (51s)
+[lbfgs r6 sim012 warm k0.2] it 30 f 7384.6 theta 0.0000 step 1  (74s)
+[musee] r6 sim012: U 7384.6, dU/dp(free) [-48379.3  -5240.4  -5292.8  -5638. ]  (78s; total 5991s)
+[lbfgs r6 sim016 warm k0.2] it 10 f 7390.4 theta 0.0000 step 1  (29s)
+[lbfgs r6 sim016 warm k0.2] it 20 f 7390.3 theta 0.0000 step 1  (56s)
+[lbfgs r6 sim016 warm k0.2] it 30 f 7390.3 theta 0.0000 step 1  (80s)
+[musee] r6 sim016: U 7390.3, dU/dp(free) [-48901.9  -5276.9  -5224.6  -5634.3]  (84s; total 6075s)
+[lbfgs r6 sim020 warm k0.2] it 10 f 7423.6 theta 0.0000 step 1  (26s)
+[lbfgs r6 sim020 warm k0.2] it 20 f 7423.6 theta 0.0000 step 1  (49s)
+[lbfgs r6 sim020 warm k0.2] it 30 f 7423.6 theta 0.0000 step 1  (72s)
+[musee] r6 sim020: U 7423.6, dU/dp(free) [-48545.3  -5250.8  -5187.5  -5676.3]  (75s; total 6150s)
+[lbfgs r6 sim024 warm k0.2] it 10 f 7443.1 theta 0.0000 step 1  (26s)
+[lbfgs r6 sim024 warm k0.2] it 20 f 7443.1 theta 0.0000 step 1  (52s)
+[lbfgs r6 sim024 warm k0.2] it 30 f 7443.1 theta 0.0000 step 1  (73s)
+[musee] r6 sim024: U 7443.1, dU/dp(free) [-48686.8  -5265.   -5252.6  -5660.2]  (76s; total 6226s)
+[lbfgs r6 sim028 warm k0.2] it 10 f 7344.6 theta 0.0000 step 1  (26s)
+[lbfgs r6 sim028 warm k0.2] it 20 f 7344.5 theta 0.0000 step 1  (48s)
+[lbfgs r6 sim028 warm k0.2] it 30 f 7344.5 theta 0.0000 step 1  (72s)
+[musee] r6 sim028: U 7344.5, dU/dp(free) [-48678.4  -5244.9  -5203.   -5563. ]  (75s; total 6301s)
+[lbfgs r6 sim032 warm k0.2] it 10 f 7398.2 theta 0.0000 step 1  (26s)
+[lbfgs r6 sim032 warm k0.2] it 20 f 7398.2 theta 0.0000 step 1  (50s)
+[lbfgs r6 sim032 warm k0.2] it 30 f 7398.1 theta 0.0000 step 0.5  (73s)
+[musee] r6 sim032: U 7398.1, dU/dp(free) [-48504.4  -5256.   -5279.1  -5631.9]  (76s; total 6378s)
+[lbfgs r6 sim036 warm k0.2] it 10 f 7466.5 theta 0.0000 step 1  (29s)
+[lbfgs r6 sim036 warm k0.2] it 20 f 7466.4 theta 0.0000 step 1  (54s)
+[lbfgs r6 sim036 warm k0.2] it 30 f 7466.4 theta 0.0000 step 1  (74s)
+[musee] r6 sim036: U 7466.4, dU/dp(free) [-48927.6  -5302.3  -5307.3  -5677.9]  (77s; total 6455s)
+[lbfgs r6 sim040 warm k0.2] it 10 f 7314.8 theta 0.0000 step 1  (34s)
+[lbfgs r6 sim040 warm k0.2] it 20 f 7314.7 theta 0.0000 step 1  (59s)
+[lbfgs r6 sim040 warm k0.2] it 30 f 7314.7 theta 0.0000 step 1  (82s)
+[musee] r6 sim040: U 7314.7, dU/dp(free) [-48121.2  -5217.8  -5243.2  -5567. ]  (86s; total 6541s)
+[lbfgs r6 sim044 warm k0.2] it 10 f 7424.1 theta 0.0000 step 1  (26s)
+[lbfgs r6 sim044 warm k0.2] it 20 f 7424.1 theta 0.0000 step 1  (51s)
+[lbfgs r6 sim044 warm k0.2] it 30 f 7424.1 theta 0.0000 step 1  (76s)
+[musee] r6 sim044: U 7424.1, dU/dp(free) [-48531.8  -5276.2  -5294.3  -5673.2]  (79s; total 6620s)
+[musee] time limit
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3001.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 7.071, mean 1.0005
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8123 vs band-limited expected 0.8078 (ratio 1.0055); evolved z=0 CIC matter: sigma 2.728 skew +23.03 max 552 frac(delta>10) 0.0075; galaxy mean 1.0005
+[musec] worker 3: 63 sims + data per round, cold MAPs of 250 its; parameters ['omega_m', 'lnA', 'h', 'c1', 'c2', 'c3', 'c4']; start [ 0.1225  3.2844  0.6736  1.2481  0.4784 -0.1019 -2.004 ]; truth (data) [ 0.143   3.0366  0.6736  0.9377  0.4055 -0.2848 -2.3258]; prior sd on c [0.2 0.1 0.1 0.5]; data mean 0.9965 sigma 18.147 skew +0.48 max 357.2  (124s)
+[lbfgs r6 sim051 warm k0.2] it 10 f 7468.0 theta 0.0000 step 1  (103s)
+[lbfgs r6 sim051 warm k0.2] it 20 f 7468.0 theta 0.0000 step 1  (129s)
+[lbfgs r6 sim051 warm k0.2] it 30 f 7468.0 theta 0.0000 step 1  (152s)
+[musee] r6 sim051: U 7468.0, dU/dp(free) [-48956.3  -5289.8  -5268.6  -5692.7]  (193s; total 317s)
+[lbfgs r6 sim055 warm k0.2] it 10 f 7213.5 theta 0.0000 step 1  (29s)
+[lbfgs r6 sim055 warm k0.2] it 20 f 7213.4 theta 0.0000 step 1  (53s)
+[lbfgs r6 sim055 warm k0.2] it 30 f 7213.4 theta 0.0000 step 1  (74s)
+[musee] r6 sim055: U 7213.4, dU/dp(free) [-47405.2  -5132.6  -5087.7  -5501.5]  (77s; total 394s)
+[lbfgs r6 sim059 warm k0.2] it 10 f 7300.7 theta 0.0000 step 1  (29s)
+[lbfgs r6 sim059 warm k0.2] it 20 f 7300.7 theta 0.0000 step 1  (61s)
+[lbfgs r6 sim059 warm k0.2] it 30 f 7300.7 theta 0.0000 step 1  (83s)
+[musee] r6 sim059: U 7300.7, dU/dp(free) [-47648.9  -5160.2  -5139.   -5559.2]  (86s; total 480s)
+[lbfgs r6 mock1000 warm k0.2] it 10 f 7234.8 theta 0.0000 step 1  (28s)
+[lbfgs r6 mock1000 warm k0.2] it 20 f 7234.7 theta 0.0000 step 1  (50s)
+[lbfgs r6 mock1000 warm k0.2] it 30 f 7234.7 theta 0.0000 step 1  (73s)
+[musee] r6 mock1000: U 7234.7, dU/dp(free) [-47997.7  -5178.4  -5141.1  -5487.9]  (76s; total 556s)
+[lbfgs r6 mock1004 warm k0.2] it 10 f 7406.5 theta 0.0000 step 1  (29s)
+[lbfgs r6 mock1004 warm k0.2] it 20 f 7406.5 theta 0.0000 step 1  (54s)
+[lbfgs r6 mock1004 warm k0.2] it 30 f 7406.5 theta 0.0000 step 1  (74s)
+[musee] r6 mock1004: U 7406.5, dU/dp(free) [-48738.   -5264.6  -5248.4  -5635.4]  (77s; total 633s)
+[lbfgs r6 mock1008 warm k0.2] it 10 f 7133.0 theta 0.0000 step 1  (27s)
+[lbfgs r6 mock1008 warm k0.2] it 20 f 7133.0 theta 0.0000 step 1  (52s)
+[lbfgs r6 mock1008 warm k0.2] it 30 f 7133.0 theta 0.0000 step 1  (76s)
+[musee] r6 mock1008: U 7133.0, dU/dp(free) [-46840.9  -5087.5  -5063.   -5463.1]  (79s; total 712s)
+[lbfgs r6 mock1012 warm k0.2] it 10 f 7318.0 theta 0.0000 step 1  (28s)
+[lbfgs r6 mock1012 warm k0.2] it 20 f 7318.0 theta 0.0000 step 1  (53s)
+[lbfgs r6 mock1012 warm k0.2] it 30 f 7318.0 theta 0.0000 step 1  (76s)
+[musee] r6 mock1012: U 7318.0, dU/dp(free) [-47874.2  -5195.2  -5184.1  -5612.8]  (79s; total 791s)
+[musee] r6 mock1000: z/sd [1.27 1.75 1.75 2.41]; estimate [0.1539 2.9842 0.693  1.1923] (Omega_m 0.3204 sigma_8 0.8367); pulls vs truth omega_m +2.09 lnA -0.63 h +0.60 c1 -1.37
+[musee] r6 mock1001: z/sd [-0.46 -0.42 -0.49 -0.21]; estimate [0.1505 3.0063 0.6957 1.2257] (Omega_m 0.3110 sigma_8 0.8332); pulls vs truth omega_m +1.45 lnA -0.37 h +0.68 c1 -0.55
+[musee] r6 mock1002: z/sd [0.89 0.87 0.06 1.81]; estimate [0.1536 3.0235 0.7121 1.1544] (Omega_m 0.3029 sigma_8 0.8576); pulls vs truth omega_m +2.04 lnA -0.16 h +1.19 c1 -2.29
+[musee] r6 mock1003: z/sd [2.41 3.22 3.05 3.36]; estimate [0.1556 2.8609 0.7112 1.2481] (Omega_m 0.3076 sigma_8 0.7980); pulls vs truth omega_m +2.42 lnA -2.12 h +1.16 c1 -0.00
+[musee] r6 mock1004: z/sd [-0.45 -0.26 -0.2  -0.04]; estimate [0.1518 2.9852 0.6964 1.2307] (Omega_m 0.3131 sigma_8 0.8300); pulls vs truth omega_m +1.70 lnA -0.62 h +0.70 c1 -0.43
+[musee] r6 mock1005: z/sd [1.59 1.98 1.78 2.18]; estimate [0.1516 2.957  0.6977 1.2261] (Omega_m 0.3114 sigma_8 0.8177); pulls vs truth omega_m +1.65 lnA -0.96 h +0.74 c1 -0.54
+[musee] r6 mock1006: z/sd [1.43 1.55 0.86 1.99]; estimate [0.1519 2.9796 0.7095 1.1987] (Omega_m 0.3018 sigma_8 0.8315); pulls vs truth omega_m +1.71 lnA -0.69 h +1.11 c1 -1.21
+[musee] r6 mock1007: z/sd [0.28 0.72 1.27 1.62]; estimate [0.1528 3.0581 0.671  1.1716] (Omega_m 0.3394 sigma_8 0.8570); pulls vs truth omega_m +1.90 lnA +0.26 h -0.08 c1 -1.87
+[musee] r6 mock1008: z/sd [3.97 3.88 3.18 2.83]; estimate [0.1377 3.0116 0.6741 1.2863] (Omega_m 0.3030 sigma_8 0.7750); pulls vs truth omega_m -1.03 lnA -0.30 h +0.02 c1 +0.94
+[musee] r6 mock1009: z/sd [2.05 1.95 0.78 1.39]; estimate [0.1471 2.9164 0.7221 1.2731] (Omega_m 0.2822 sigma_8 0.7895); pulls vs truth omega_m +0.79 lnA -1.45 h +1.50 c1 +0.61
+[musee] r6 mock1010: z/sd [2.25 2.43 1.87 2.24]; estimate [0.148  2.9588 0.6995 1.2456] (Omega_m 0.3024 sigma_8 0.8042); pulls vs truth omega_m +0.95 lnA -0.94 h +0.80 c1 -0.06
+[musee] r6 mock1011: z/sd [0.97 1.17 1.6  1.02]; estimate [0.1449 3.0524 0.6611 1.2424] (Omega_m 0.3315 sigma_8 0.8187); pulls vs truth omega_m +0.36 lnA +0.19 h -0.38 c1 -0.14
+[musee] r6 mock1012: z/sd [1.56 1.36 0.97 0.34]; estimate [0.1399 3.008  0.6802 1.2991] (Omega_m 0.3024 sigma_8 0.7848); pulls vs truth omega_m -0.60 lnA -0.35 h +0.20 c1 +1.25
+[musee] r6 mock1013: z/sd [-0.27 -0.29  0.25 -0.61]; estimate [0.1431 3.083  0.657  1.2539] (Omega_m 0.3314 sigma_8 0.8221); pulls vs truth omega_m +0.01 lnA +0.56 h -0.51 c1 +0.14
+[musee] r6 mock1014: z/sd [0.86 1.28 1.9  1.33]; estimate [0.1478 3.0305 0.6628 1.2356] (Omega_m 0.3364 sigma_8 0.8221); pulls vs truth omega_m +0.92 lnA -0.07 h -0.33 c1 -0.30
+[musee] r6 mock1015: z/sd [1.57 1.92 2.34 1.23]; estimate [0.1438 2.9916 0.6648 1.2901] (Omega_m 0.3253 sigma_8 0.7906); pulls vs truth omega_m +0.15 lnA -0.54 h -0.27 c1 +1.03
+[musee] ROUND 6: centre step / sd [ 0.33 -0.38  0.31  0.12] -> [0.1492 2.9989 0.6943 1.239 ] (Omega_m 0.3096 sigma_8 0.8244); sigma [0.0052 0.0829 0.0324 0.0408]
+[lbfgs r7 sim003 warm k0.2] it 10 f 7567.6 theta 0.0000 step 1  (27s)
+[lbfgs r7 sim003 warm k0.2] it 20 f 7567.6 theta 0.0000 step 1  (54s)
+[lbfgs r7 sim003 warm k0.2] it 30 f 7567.6 theta 0.0000 step 1  (73s)
+[musee] r7 sim003: U 7567.6, dU/dp(free) [-48918.9  -5357.8  -5207.9  -5736.2]  (77s; total 959s)
+[lbfgs r7 sim007 warm k0.2] it 10 f 7531.8 theta 0.0000 step 1  (28s)
+[lbfgs r7 sim007 warm k0.2] it 20 f 7531.8 theta 0.0000 step 1  (52s)
+[lbfgs r7 sim007 warm k0.2] it 30 f 7531.8 theta 0.0000 step 1  (76s)
+[musee] r7 sim007: U 7531.8, dU/dp(free) [-48637.   -5337.4  -5171.1  -5735.4]  (79s; total 1037s)
+[lbfgs r7 sim011 warm k0.2] it 10 f 7480.5 theta 0.0000 step 1  (27s)
+[lbfgs r7 sim011 warm k0.2] it 20 f 7480.5 theta 0.0000 step 1  (49s)
+[lbfgs r7 sim011 warm k0.2] it 30 f 7480.5 theta 0.0000 step 1  (70s)
+[musee] r7 sim011: U 7480.5, dU/dp(free) [-48723.4  -5312.1  -5082.3  -5674.5]  (73s; total 1110s)
+[lbfgs r7 sim013 warm k0.2] it 10 f 7361.3 theta 0.0000 step 1  (27s)
+[lbfgs r7 sim013 warm k0.2] it 20 f 7361.3 theta 0.0000 step 1  (55s)
+[lbfgs r7 sim013 warm k0.2] it 30 f 7361.3 theta 0.0000 step 1  (76s)
+[musee] r7 sim013: U 7361.3, dU/dp(free) [-47875.6  -5244.3  -5121.2  -5584. ]  (79s; total 1190s)
+[lbfgs r7 sim017 warm k0.2] it 10 f 7472.0 theta 0.0000 step 1  (31s)
+[lbfgs r7 sim017 warm k0.2] it 20 f 7472.0 theta 0.0000 step 1  (54s)
+[lbfgs r7 sim017 warm k0.2] it 30 f 7472.0 theta 0.0000 step 1  (74s)
+[musee] r7 sim017: U 7472.0, dU/dp(free) [-48270.   -5299.8  -5209.   -5682.5]  (77s; total 1267s)
+[lbfgs r7 sim021 warm k0.2] it 10 f 7356.6 theta 0.0000 step 1  (30s)
+[lbfgs r7 sim021 warm k0.2] it 20 f 7356.6 theta 0.0000 step 1  (55s)
+[lbfgs r7 sim021 warm k0.2] it 30 f 7356.6 theta 0.0000 step 1  (76s)
+[musee] r7 sim021: U 7356.6, dU/dp(free) [-47975.4  -5236.4  -5060.4  -5579.9]  (79s; total 1346s)
+[lbfgs r7 sim026 warm k0.2] it 10 f 7369.4 theta 0.0000 step 1  (28s)
+[lbfgs r7 sim026 warm k0.2] it 20 f 7369.4 theta 0.0000 step 1  (51s)
+[lbfgs r7 sim026 warm k0.2] it 30 f 7369.4 theta 0.0000 step 1  (76s)
+[musee] r7 sim026: U 7369.4, dU/dp(free) [-47824.6  -5242.6  -5123.   -5593.6]  (79s; total 1424s)
+[lbfgs r7 sim029 warm k0.2] it 10 f 7291.1 theta 0.0000 step 1  (27s)
+[lbfgs r7 sim029 warm k0.2] it 20 f 7291.0 theta 0.0000 step 1  (52s)
+[lbfgs r7 sim029 warm k0.2] it 30 f 7291.0 theta 0.0000 step 1  (76s)
+[musee] r7 sim029: U 7291.0, dU/dp(free) [-47544.6  -5213.4  -5027.1  -5527.5]  (79s; total 1503s)
+[lbfgs r7 sim032 warm k0.2] it 10 f 7405.5 theta 0.0000 step 1  (26s)
+[lbfgs r7 sim032 warm k0.2] it 20 f 7405.5 theta 0.0000 step 1  (52s)
+[lbfgs r7 sim032 warm k0.2] it 30 f 7405.5 theta 0.0000 step 1  (76s)
+[musee] r7 sim032: U 7405.5, dU/dp(free) [-48011.1  -5267.7  -5144.3  -5625.5]  (79s; total 1582s)
+[lbfgs r7 sim036 warm k0.2] it 10 f 7474.1 theta 0.0000 step 1  (28s)
+[lbfgs r7 sim036 warm k0.2] it 20 f 7474.0 theta 0.0000 step 1  (53s)
+[lbfgs r7 sim036 warm k0.2] it 30 f 7474.0 theta 0.0000 step 1  (78s)
+[musee] r7 sim036: U 7474.0, dU/dp(free) [-48430.9  -5314.1  -5170.3  -5672. ]  (81s; total 1663s)
+[lbfgs r7 sim040 warm k0.2] it 10 f 7322.3 theta 0.0000 step 1  (29s)
+[lbfgs r7 sim040 warm k0.2] it 20 f 7322.3 theta 0.0000 step 1  (54s)
+[lbfgs r7 sim040 warm k0.2] it 30 f 7322.3 theta 0.0000 step 1  (77s)
+[musee] r7 sim040: U 7322.3, dU/dp(free) [-47613.6  -5229.1  -5119.5  -5560.8]  (80s; total 1743s)
+[lbfgs r7 sim045 warm k0.2] it 10 f 7346.6 theta 0.0000 step 1  (26s)
+[lbfgs r7 sim045 warm k0.2] it 20 f 7346.6 theta 0.0000 step 1  (51s)
+[lbfgs r7 sim045 warm k0.2] it 30 f 7346.6 theta 0.0000 step 1  (75s)
+[musee] r7 sim045: U 7346.6, dU/dp(free) [-47509.1  -5212.9  -5050.4  -5611.1]  (78s; total 1821s)
+[lbfgs r7 sim049 warm k0.2] it 10 f 7355.7 theta 0.0000 step 1  (26s)
+[lbfgs r7 sim049 warm k0.2] it 20 f 7355.7 theta 0.0000 step 1  (51s)
+[lbfgs r7 sim049 warm k0.2] it 30 f 7355.7 theta 0.0000 step 1  (73s)
+[musee] r7 sim049: U 7355.7, dU/dp(free) [-47870.9  -5240.   -5074.6  -5561.8]  (76s; total 1898s)
+[lbfgs r7 sim052 warm k0.2] it 10 f 7408.6 theta 0.0000 step 1  (26s)
+[lbfgs r7 sim052 warm k0.2] it 20 f 7408.6 theta 0.0000 step 1  (50s)
+[lbfgs r7 sim052 warm k0.2] it 30 f 7408.6 theta 0.0000 step 1  (72s)
+[musee] r7 sim052: U 7408.6, dU/dp(free) [-48472.   -5299.   -5123.8  -5616.3]  (75s; total 1973s)
+[lbfgs r7 sim056 warm k0.2] it 10 f 7422.7 theta 0.0000 step 1  (28s)
+[lbfgs r7 sim056 warm k0.2] it 20 f 7422.7 theta 0.0000 step 1  (54s)
+[lbfgs r7 sim056 warm k0.2] it 30 f 7422.7 theta 0.0000 step 1  (77s)
+[musee] r7 sim056: U 7422.7, dU/dp(free) [-48204.1  -5283.2  -5149.   -5646.7]  (80s; total 2053s)
+[lbfgs r7 sim060 warm k0.2] it 10 f 7448.3 theta 0.0000 step 1  (26s)
+[lbfgs r7 sim060 warm k0.2] it 20 f 7448.3 theta 0.0000 step 1  (51s)
+[lbfgs r7 sim060 warm k0.2] it 30 f 7448.3 theta 0.0000 step 1  (71s)
+[musee] r7 sim060: U 7448.3, dU/dp(free) [-48354.8  -5294.5  -5136.8  -5675.1]  (74s; total 2127s)
+[lbfgs r7 mock1001 warm k0.2] it 10 f 7422.8 theta 0.0000 step 1  (29s)
+[lbfgs r7 mock1001 warm k0.2] it 20 f 7422.8 theta 0.0000 step 1  (54s)
+[lbfgs r7 mock1001 warm k0.2] it 30 f 7422.8 theta 0.0000 step 0.5  (82s)
+[musee] r7 mock1001: U 7422.8, dU/dp(free) [-48207.   -5278.1  -5115.1  -5632.9]  (85s; total 2211s)
+[lbfgs r7 mock1006 warm k0.2] it 10 f 7246.4 theta 0.0000 step 1  (27s)
+[lbfgs r7 mock1006 warm k0.2] it 20 f 7246.4 theta 0.0000 step 1  (52s)
+[lbfgs r7 mock1006 warm k0.2] it 30 f 7246.4 theta 0.0000 step 1  (78s)
+[musee] r7 mock1006: U 7246.4, dU/dp(free) [-47410.   -5194.5  -5040.5  -5501.2]  (81s; total 2293s)
+[lbfgs r7 mock1011 warm k0.2] it 10 f 7283.0 theta 0.0000 step 1  (27s)
+[lbfgs r7 mock1011 warm k0.2] it 20 f 7283.0 theta 0.0000 step 1  (51s)
+[lbfgs r7 mock1011 warm k0.2] it 30 f 7283.0 theta 0.0000 step 1  (78s)
+[musee] r7 mock1011: U 7283.0, dU/dp(free) [-47608.9  -5209.9  -4999.8  -5559.6]  (82s; total 2374s)
+[musee] r7 mock1000: z/sd [1.37 1.85 1.93 2.52]; estimate [0.1557 2.9476 0.704  1.1985] (Omega_m 0.3142 sigma_8 0.8318); pulls vs truth omega_m +2.58 lnA -1.07 h +0.96 c1 -1.19
+[musee] r7 mock1001: z/sd [-0.38 -0.32 -0.17 -0.1 ]; estimate [0.1508 3.0061 0.693  1.2259] (Omega_m 0.3140 sigma_8 0.8335); pulls vs truth omega_m +1.58 lnA -0.37 h +0.61 c1 -0.53
+[musee] r7 mock1002: z/sd [0.94 0.97 0.49 1.92]; estimate [0.1539 3.0223 0.7074 1.157 ] (Omega_m 0.3075 sigma_8 0.8572); pulls vs truth omega_m +2.22 lnA -0.17 h +1.07 c1 -2.19
+[musee] r7 mock1003: z/sd [2.48 3.3  3.27 3.45]; estimate [0.1575 2.8226 0.7226 1.2546] (Omega_m 0.3017 sigma_8 0.7930); pulls vs truth omega_m +2.95 lnA -2.57 h +1.55 c1 +0.16
+[musee] r7 mock1004: z/sd [-0.38 -0.17  0.04  0.06]; estimate [0.1526 2.9748 0.6979 1.2324] (Omega_m 0.3133 sigma_8 0.8290); pulls vs truth omega_m +1.94 lnA -0.74 h +0.77 c1 -0.38
+[musee] r7 mock1005: z/sd [1.67 2.02 1.81 2.27]; estimate [0.1537 2.92   0.7116 1.2287] (Omega_m 0.3034 sigma_8 0.8146); pulls vs truth omega_m +2.16 lnA -1.40 h +1.20 c1 -0.47
+[musee] r7 mock1006: z/sd [1.48 1.63 1.25 2.09]; estimate [0.1525 2.9735 0.7077 1.2005] (Omega_m 0.3045 sigma_8 0.8311); pulls vs truth omega_m +1.94 lnA -0.76 h +1.08 c1 -1.15
+[musee] r7 mock1007: z/sd [0.35 0.82 1.58 1.73]; estimate [0.1539 3.0406 0.6742 1.1753] (Omega_m 0.3386 sigma_8 0.8547); pulls vs truth omega_m +2.21 lnA +0.05 h +0.02 c1 -1.75
+[musee] r7 mock1008: z/sd [4.   3.95 3.44 2.93]; estimate [0.1403 2.9641 0.687  1.2941] (Omega_m 0.2973 sigma_8 0.7712); pulls vs truth omega_m -0.55 lnA -0.87 h +0.42 c1 +1.11
+[musee] r7 mock1009: z/sd [2.14 2.05 0.95 1.51]; estimate [0.1489 2.884  0.7316 1.2778] (Omega_m 0.2782 sigma_8 0.7860); pulls vs truth omega_m +1.19 lnA -1.83 h +1.83 c1 +0.72
+[musee] r7 mock1010: z/sd [2.32 2.53 2.13 2.36]; estimate [0.1497 2.9256 0.7079 1.2517] (Omega_m 0.2988 sigma_8 0.8003); pulls vs truth omega_m +1.37 lnA -1.33 h +1.08 c1 +0.09
+[musee] r7 mock1011: z/sd [1.01 1.27 2.02 1.12]; estimate [0.1458 3.0389 0.6609 1.247 ] (Omega_m 0.3338 sigma_8 0.8168); pulls vs truth omega_m +0.56 lnA +0.03 h -0.40 c1 -0.03
+[musee] r7 mock1012: z/sd [1.63 1.44 1.05 0.45]; estimate [0.1423 2.9648 0.6941 1.3041] (Omega_m 0.2953 sigma_8 0.7816); pulls vs truth omega_m -0.15 lnA -0.86 h +0.65 c1 +1.35
+[musee] r7 mock1013: z/sd [-0.2  -0.2   0.51 -0.5 ]; estimate [0.1441 3.0678 0.6597 1.2564] (Omega_m 0.3310 sigma_8 0.8209); pulls vs truth omega_m +0.21 lnA +0.37 h -0.44 c1 +0.20
+[musee] r7 mock1014: z/sd [0.93 1.41 2.3  1.44]; estimate [0.1491 3.0038 0.667  1.2435] (Omega_m 0.3352 sigma_8 0.8178); pulls vs truth omega_m +1.23 lnA -0.39 h -0.21 c1 -0.11
+[musee] r7 mock1015: z/sd [1.61 1.97 2.59 1.33]; estimate [0.1455 2.9634 0.6724 1.2934] (Omega_m 0.3219 sigma_8 0.7888); pulls vs truth omega_m +0.51 lnA -0.88 h -0.04 c1 +1.09
+[musee] ROUND 7: centre step / sd [ 0.21 -0.36  0.05  0.15] -> [0.1503 2.9692 0.696  1.2452] (Omega_m 0.3102 sigma_8 0.8169); sigma [0.0049 0.0833 0.0317 0.0415]
+[lbfgs r8 sim003 warm k0.2] it 10 f 7585.3 theta 0.0000 step 1  (27s)
+[lbfgs r8 sim003 warm k0.2] it 20 f 7585.2 theta 0.0000 step 1  (50s)
+[lbfgs r8 sim003 warm k0.2] it 30 f 7585.2 theta 0.0000 step 1  (70s)
+[musee] r8 sim003: U 7585.2, dU/dp(free) [-48534.4  -5378.8  -5238.2  -5706.8]  (73s; total 2543s)
+[lbfgs r8 sim006 warm k0.2] it 10 f 7344.9 theta 0.0000 step 1  (31s)
+[lbfgs r8 sim006 warm k0.2] it 20 f 7344.8 theta 0.0000 step 1  (56s)
+[lbfgs r8 sim006 warm k0.2] it 30 f 7344.8 theta 0.0000 step 1  (79s)
+[musee] r8 sim006: U 7344.8, dU/dp(free) [-47456.7  -5244.1  -5062.3  -5516.8]  (82s; total 2624s)
+[lbfgs r8 sim011 warm k0.2] it 10 f 7497.2 theta 0.0000 step 1  (27s)
+[lbfgs r8 sim011 warm k0.2] it 20 f 7497.1 theta 0.0000 step 1  (52s)
+[lbfgs r8 sim011 warm k0.2] it 30 f 7497.1 theta 0.0000 step 1  (75s)
+[musee] r8 sim011: U 7497.1, dU/dp(free) [-48334.9  -5332.2  -5112.3  -5645.3]  (78s; total 2703s)
+[lbfgs r8 sim014 warm k0.2] it 10 f 7407.3 theta 0.0000 step 1  (30s)
+[lbfgs r8 sim014 warm k0.2] it 20 f 7407.2 theta 0.0000 step 1  (55s)
+[lbfgs r8 sim014 warm k0.2] it 30 f 7407.2 theta 0.0000 step 1  (75s)
+[musee] r8 sim014: U 7407.2, dU/dp(free) [-47689.4  -5288.9  -5171.4  -5586.3]  (78s; total 2781s)
+[lbfgs r8 sim019 warm k0.2] it 10 f 7451.8 theta 0.0000 step 1  (29s)
+[lbfgs r8 sim019 warm k0.2] it 20 f 7451.7 theta 0.0000 step 1  (52s)
+[lbfgs r8 sim019 warm k0.2] it 30 f 7451.7 theta 0.0000 step 1  (74s)
+[musee] r8 sim019: U 7451.7, dU/dp(free) [-47947.8  -5316.1  -5177.9  -5604.9]  (78s; total 2858s)
+[lbfgs r8 sim023 warm k0.2] it 10 f 7465.5 theta 0.0000 step 1  (26s)
+[lbfgs r8 sim023 warm k0.2] it 20 f 7465.5 theta 0.0000 step 1  (51s)
+[lbfgs r8 sim023 warm k0.2] it 30 f 7465.5 theta 0.0000 step 1  (79s)
+[musee] r8 sim023: U 7465.5, dU/dp(free) [-47574.7  -5301.   -5191.4  -5664.3]  (82s; total 2940s)
+[lbfgs r8 sim026 warm k0.2] it 10 f 7386.0 theta 0.0000 step 1  (28s)
+[lbfgs r8 sim026 warm k0.2] it 20 f 7386.0 theta 0.0000 step 1  (54s)
+[lbfgs r8 sim026 warm k0.2] it 30 f 7386.0 theta 0.0000 step 1  (77s)
+[musee] r8 sim026: U 7386.0, dU/dp(free) [-47436.9  -5261.5  -5151.3  -5564.5]  (80s; total 3021s)
+[lbfgs r8 sim030 warm k0.2] it 10 f 7424.9 theta 0.0000 step 1  (26s)
+[lbfgs r8 sim030 warm k0.2] it 20 f 7424.9 theta 0.0000 step 1  (52s)
+[lbfgs r8 sim030 warm k0.2] it 30 f 7424.8 theta 0.0000 step 1  (73s)
+[musee] r8 sim030: U 7424.8, dU/dp(free) [-47686.9  -5286.1  -5157.5  -5601. ]  (76s; total 3097s)
+[lbfgs r8 sim034 warm k0.2] it 10 f 7494.3 theta 0.0000 step 1  (27s)
+[lbfgs r8 sim034 warm k0.2] it 20 f 7494.2 theta 0.0000 step 1  (50s)
+[lbfgs r8 sim034 warm k0.2] it 30 f 7494.2 theta 0.0000 step 1  (70s)
+[musee] r8 sim034: U 7494.2, dU/dp(free) [-48354.   -5353.5  -5201.7  -5632.7]  (73s; total 3170s)
+[lbfgs r8 sim038 warm k0.2] it 10 f 7428.5 theta 0.0000 step 1  (28s)
+[lbfgs r8 sim038 warm k0.2] it 20 f 7428.4 theta 0.0000 step 1  (53s)
+[lbfgs r8 sim038 warm k0.2] it 30 f 7428.4 theta 0.0000 step 1  (76s)
+[musee] r8 sim038: U 7428.4, dU/dp(free) [-47733.   -5284.2  -5135.8  -5601.7]  (79s; total 3249s)
+[lbfgs r8 sim041 warm k0.2] it 10 f 7448.4 theta 0.0000 step 1  (27s)
+[lbfgs r8 sim041 warm k0.2] it 20 f 7448.4 theta 0.0000 step 1  (52s)
+[lbfgs r8 sim041 warm k0.2] it 30 f 7448.3 theta 0.0000 step 1  (78s)
+[musee] r8 sim041: U 7448.3, dU/dp(free) [-48076.6  -5317.7  -5155.4  -5598.9]  (81s; total 3331s)
+[lbfgs r8 sim045 warm k0.2] it 10 f 7360.8 theta 0.0000 step 1  (27s)
+[lbfgs r8 sim045 warm k0.2] it 20 f 7360.7 theta 0.0000 step 1  (56s)
+[lbfgs r8 sim045 warm k0.2] it 30 f 7360.7 theta 0.0000 step 1  (78s)
+[musee] r8 sim045: U 7360.7, dU/dp(free) [-47105.7  -5229.5  -5076.7  -5579.3]  (82s; total 3412s)
+[lbfgs r8 sim049 warm k0.2] it 10 f 7372.3 theta 0.0000 step 1  (28s)
+[lbfgs r8 sim049 warm k0.2] it 20 f 7372.3 theta 0.0000 step 1  (52s)
+[lbfgs r8 sim049 warm k0.2] it 30 f 7372.3 theta 0.0000 step 1  (77s)
+[musee] r8 sim049: U 7372.3, dU/dp(free) [-47497.8  -5260.7  -5104.1  -5532.7]  (80s; total 3493s)
+[lbfgs r8 sim053 warm k0.2] it 10 f 7368.0 theta 0.0000 step 1  (26s)
+[lbfgs r8 sim053 warm k0.2] it 20 f 7368.0 theta 0.0000 step 1  (50s)
+[lbfgs r8 sim053 warm k0.2] it 30 f 7368.0 theta 0.0000 step 1  (77s)
+[musee] r8 sim053: U 7368.0, dU/dp(free) [-47132.3  -5229.7  -5090.7  -5533.1]  (81s; total 3574s)
+[lbfgs r8 sim057 warm k0.2] it 10 f 7519.1 theta 0.0000 step 1  (27s)
+[lbfgs r8 sim057 warm k0.2] it 20 f 7519.1 theta 0.0000 step 1  (57s)
+[lbfgs r8 sim057 warm k0.2] it 30 f 7519.1 theta 0.0000 step 1  (82s)
+[musee] r8 sim057: U 7519.1, dU/dp(free) [-48083.5  -5321.2  -5074.9  -5663.2]  (85s; total 3658s)
+[lbfgs r8 sim061 warm k0.2] it 10 f 7352.6 theta 0.0000 step 1  (26s)
+[lbfgs r8 sim061 warm k0.2] it 20 f 7352.6 theta 0.0000 step 1  (51s)
+[lbfgs r8 sim061 warm k0.2] it 30 f 7352.6 theta 0.0000 step 1  (75s)
+[musee] r8 sim061: U 7352.6, dU/dp(free) [-47368.1  -5236.9  -5023.4  -5545.3]  (78s; total 3736s)
+[lbfgs r8 mock1002 warm k0.2] it 10 f 7348.0 theta 0.0000 step 1  (29s)
+[lbfgs r8 mock1002 warm k0.2] it 20 f 7347.8 theta 0.0000 step 1  (54s)
+[lbfgs r8 mock1002 warm k0.2] it 30 f 7347.8 theta 0.0000 step 1  (78s)
+[musee] r8 mock1002: U 7347.8, dU/dp(free) [-47507.5  -5275.5  -5147.7  -5522.5]  (82s; total 3818s)
+[lbfgs r8 mock1006 warm k0.2] it 10 f 7310.2 theta 0.0000 step 1  (27s)
+[lbfgs r8 mock1006 warm k0.2] it 20 f 7310.0 theta 0.0000 step 1  (52s)
+[lbfgs r8 mock1006 warm k0.2] it 30 f 7310.0 theta 0.0000 step 1  (77s)
+[musee] r8 mock1006: U 7310.0, dU/dp(free) [-47260.6  -5243.2  -5102.9  -5510.2]  (80s; total 3898s)
+[lbfgs r8 mock1010 warm k0.2] it 10 f 7276.9 theta 0.0000 step 1  (27s)
+[lbfgs r8 mock1010 warm k0.2] it 20 f 7276.6 theta 0.0000 step 1  (52s)
+[lbfgs r8 mock1010 warm k0.2] it 30 f 7276.6 theta 0.0000 step 1  (76s)
+[musee] r8 mock1010: U 7276.6, dU/dp(free) [-46906.9  -5205.7  -5058.8  -5495. ]  (79s; total 3977s)
+[lbfgs r8 mock1014 warm k0.2] it 10 f 7372.4 theta 0.0000 step 1  (26s)
+[lbfgs r8 mock1014 warm k0.2] it 20 f 7372.2 theta 0.0000 step 1  (51s)
+[lbfgs r8 mock1014 warm k0.2] it 30 f 7372.1 theta 0.0000 step 1  (74s)
+[musee] r8 mock1014: U 7372.1, dU/dp(free) [-47513.2  -5257.6  -5056.   -5550. ]  (77s; total 4055s)
+[musee] r8 mock1000: z/sd [0.81 1.16 1.27 1.88]; estimate [0.1558 2.9484 0.7014 1.1988] (Omega_m 0.3167 sigma_8 0.8319); pulls vs truth omega_m +2.64 lnA -1.04 h +0.88 c1 -1.19
+[musee] r8 mock1001: z/sd [-0.94 -1.02 -0.85 -0.76]; estimate [0.1504 3.0214 0.6875 1.221 ] (Omega_m 0.3182 sigma_8 0.8367); pulls vs truth omega_m +1.53 lnA -0.18 h +0.44 c1 -0.66
+[musee] r8 mock1002: z/sd [ 0.35  0.2  -0.23  1.25]; estimate [0.1535 3.0422 0.7011 1.1497] (Omega_m 0.3123 sigma_8 0.8623); pulls vs truth omega_m +2.16 lnA +0.07 h +0.87 c1 -2.39
+[musee] r8 mock1003: z/sd [1.93 2.61 2.66 2.82]; estimate [0.1579 2.8172 0.7202 1.2581] (Omega_m 0.3044 sigma_8 0.7914); pulls vs truth omega_m +3.06 lnA -2.57 h +1.47 c1 +0.24
+[musee] r8 mock1004: z/sd [-0.95 -0.9  -0.66 -0.61]; estimate [0.1522 2.9919 0.692  1.2266] (Omega_m 0.3177 sigma_8 0.8328); pulls vs truth omega_m +1.89 lnA -0.52 h +0.58 c1 -0.52
+[musee] r8 mock1005: z/sd [1.1  1.3  1.11 1.61]; estimate [0.1536 2.9275 0.708  1.2261] (Omega_m 0.3065 sigma_8 0.8164); pulls vs truth omega_m +2.18 lnA -1.28 h +1.09 c1 -0.53
+[musee] r8 mock1006: z/sd [0.93 0.94 0.62 1.45]; estimate [0.1526 2.9765 0.704  1.2008] (Omega_m 0.3079 sigma_8 0.8314); pulls vs truth omega_m +1.97 lnA -0.71 h +0.96 c1 -1.15
+[musee] r8 mock1007: z/sd [-0.25  0.07  0.89  1.08]; estimate [0.1537 3.0562 0.6685 1.1688] (Omega_m 0.3439 sigma_8 0.8589); pulls vs truth omega_m +2.21 lnA +0.23 h -0.16 c1 -1.92
+[musee] r8 mock1008: z/sd [3.47 3.26 2.78 2.3 ]; estimate [0.1406 2.9578 0.686  1.297 ] (Omega_m 0.2989 sigma_8 0.7699); pulls vs truth omega_m -0.49 lnA -0.93 h +0.39 c1 +1.19
+[musee] r8 mock1009: z/sd [1.58 1.31 0.21 0.86]; estimate [0.1488 2.8959 0.7278 1.2721] (Omega_m 0.2809 sigma_8 0.7895); pulls vs truth omega_m +1.19 lnA -1.65 h +1.71 c1 +0.58
+[musee] r8 mock1010: z/sd [1.76 1.81 1.46 1.71]; estimate [0.1498 2.9311 0.7043 1.2499] (Omega_m 0.3019 sigma_8 0.8017); pulls vs truth omega_m +1.39 lnA -1.24 h +0.97 c1 +0.04
+[musee] r8 mock1011: z/sd [0.43 0.53 1.32 0.46]; estimate [0.1457 3.0512 0.6561 1.2421] (Omega_m 0.3384 sigma_8 0.8199); pulls vs truth omega_m +0.55 lnA +0.17 h -0.55 c1 -0.15
+[musee] r8 mock1012: z/sd [ 1.05  0.7   0.34 -0.2 ]; estimate [0.1423 2.9768 0.6899 1.2981] (Omega_m 0.2989 sigma_8 0.7852); pulls vs truth omega_m -0.16 lnA -0.70 h +0.52 c1 +1.21
+[musee] r8 mock1013: z/sd [-0.76 -0.89 -0.14 -1.15]; estimate [0.1439 3.0787 0.6547 1.2528] (Omega_m 0.3357 sigma_8 0.8232); pulls vs truth omega_m +0.18 lnA +0.49 h -0.60 c1 +0.11
+[musee] r8 mock1014: z/sd [0.33 0.61 1.51 0.78]; estimate [0.1487 3.0289 0.6609 1.2317] (Omega_m 0.3404 sigma_8 0.8246); pulls vs truth omega_m +1.17 lnA -0.09 h -0.40 c1 -0.40
+[musee] r8 mock1015: z/sd [1.05 1.27 1.93 0.68]; estimate [0.1456 2.9677 0.669  1.292 ] (Omega_m 0.3253 sigma_8 0.7899); pulls vs truth omega_m +0.54 lnA -0.81 h -0.14 c1 +1.06
+[musee] ROUND 8: centre step / sd [-0.04  0.09 -0.16 -0.2 ] -> [0.1501 2.9767 0.691  1.2369] (Omega_m 0.3144 sigma_8 0.8179); sigma [0.0048 0.0852 0.0316 0.0412]
+[lbfgs r9 sim003 warm k0.2] it 10 f 7582.0 theta 0.0000 step 1  (28s)
+[lbfgs r9 sim003 warm k0.2] it 20 f 7582.0 theta 0.0000 step 1  (58s)
+[lbfgs r9 sim003 warm k0.2] it 30 f 7582.0 theta 0.0000 step 1  (79s)
+[musee] r9 sim003: U 7582.0, dU/dp(free) [-48331.4  -5369.6  -5335.2  -5711.3]  (82s; total 4162s)
+[lbfgs r9 sim007 warm k0.2] it 10 f 7542.6 theta 0.0000 step 1  (28s)
+[lbfgs r9 sim007 warm k0.2] it 20 f 7542.6 theta 0.0000 step 1  (51s)
+[lbfgs r9 sim007 warm k0.2] it 30 f 7542.6 theta 0.0000 step 1  (75s)
+[musee] r9 sim007: U 7542.6, dU/dp(free) [-48051.3  -5349.1  -5295.6  -5707.7]  (78s; total 4241s)
+[lbfgs r9 sim011 warm k0.2] it 10 f 7494.2 theta 0.0000 step 1  (28s)
+[lbfgs r9 sim011 warm k0.2] it 20 f 7494.2 theta 0.0000 step 1  (53s)
+[lbfgs r9 sim011 warm k0.2] it 30 f 7494.2 theta 0.0000 step 1  (72s)
+[musee] r9 sim011: U 7494.2, dU/dp(free) [-48131.7  -5323.3  -5207.6  -5650.1]  (76s; total 4316s)
+[lbfgs r9 sim015 warm k0.2] it 10 f 7473.3 theta 0.0000 step 1  (27s)
+[lbfgs r9 sim015 warm k0.2] it 20 f 7473.3 theta 0.0000 step 1  (51s)
+[lbfgs r9 sim015 warm k0.2] it 30 f 7473.3 theta 0.0000 step 1  (78s)
+[musee] r9 sim015: U 7473.3, dU/dp(free) [-47316.5  -5283.4  -5262.2  -5679.1]  (81s; total 4397s)
+[lbfgs r9 sim018 warm k0.2] it 10 f 7353.5 theta 0.0000 step 1  (28s)
+[lbfgs r9 sim018 warm k0.2] it 20 f 7353.5 theta 0.0000 step 0.125  (56s)
+[lbfgs r9 sim018 warm k0.2] it 30 f 7353.5 theta 0.0000 step 1  (77s)
+[musee] r9 sim018: U 7353.5, dU/dp(free) [-46928.6  -5220.9  -5221.3  -5549.6]  (80s; total 4477s)
+[lbfgs r9 sim022 warm k0.2] it 10 f 7624.5 theta 0.0000 step 1  (30s)
+[lbfgs r9 sim022 warm k0.2] it 20 f 7624.5 theta 0.0000 step 1  (54s)
+[lbfgs r9 sim022 warm k0.2] it 30 f 7624.5 theta 0.0000 step 1  (77s)
+[musee] r9 sim022: U 7624.5, dU/dp(free) [-47935.   -5346.6  -5291.4  -5777.5]  (80s; total 4557s)
+[lbfgs r9 sim026 warm k0.2] it 10 f 7382.9 theta 0.0000 step 1  (28s)
+[lbfgs r9 sim026 warm k0.2] it 20 f 7382.8 theta 0.0000 step 1  (53s)
+[lbfgs r9 sim026 warm k0.2] it 30 f 7382.8 theta 0.0000 step 1  (77s)
+[musee] r9 sim026: U 7382.8, dU/dp(free) [-47258.5  -5254.   -5241.5  -5568.9]  (80s; total 4636s)
+[lbfgs r9 sim031 warm k0.2] it 10 f 7441.9 theta 0.0000 step 1  (29s)
+[lbfgs r9 sim031 warm k0.2] it 20 f 7441.9 theta 0.0000 step 1  (53s)
+[lbfgs r9 sim031 warm k0.2] it 30 f 7441.9 theta 0.0000 step 1  (75s)
+[musee] r9 sim031: U 7441.9, dU/dp(free) [-47309.6  -5261.7  -5249.6  -5641. ]  (78s; total 4715s)
+[lbfgs r9 sim034 warm k0.2] it 10 f 7490.9 theta 0.0000 step 1  (26s)
+[lbfgs r9 sim034 warm k0.2] it 20 f 7490.9 theta 0.0000 step 1  (51s)
+[lbfgs r9 sim034 warm k0.2] it 30 f 7490.9 theta 0.0000 step 1  (75s)
+[musee] r9 sim034: U 7490.9, dU/dp(free) [-48165.4  -5346.9  -5303.8  -5637.5]  (79s; total 4793s)
+[lbfgs r9 sim037 warm k0.2] it 10 f 7405.9 theta 0.0000 step 1  (27s)
+[lbfgs r9 sim037 warm k0.2] it 20 f 7405.9 theta 0.0000 step 1  (51s)
+[lbfgs r9 sim037 warm k0.2] it 30 f 7405.9 theta 0.0000 step 0.5  (80s)
+[musee] r9 sim037: U 7405.9, dU/dp(free) [-47322.2  -5263.   -5233.8  -5592.5]  (83s; total 4877s)
+[lbfgs r9 sim041 warm k0.2] it 10 f 7445.5 theta 0.0000 step 1  (26s)
+[lbfgs r9 sim041 warm k0.2] it 20 f 7445.5 theta 0.0000 step 1  (49s)
+[lbfgs r9 sim041 warm k0.2] it 30 f 7445.5 theta 0.0000 step 1  (70s)
+[musee] r9 sim041: U 7445.5, dU/dp(free) [-47887.3  -5309.5  -5246.3  -5603.7]  (73s; total 4950s)
+[lbfgs r9 sim045 warm k0.2] it 10 f 7357.6 theta 0.0000 step 1  (27s)
+[lbfgs r9 sim045 warm k0.2] it 20 f 7357.6 theta 0.0000 step 1  (52s)
+[lbfgs r9 sim045 warm k0.2] it 30 f 7357.6 theta 0.0000 step 1  (77s)
+[musee] r9 sim045: U 7357.6, dU/dp(free) [-46926.2  -5222.8  -5168.3  -5584.8]  (80s; total 5029s)
+[lbfgs r9 sim049 warm k0.2] it 10 f 7369.3 theta 0.0000 step 1  (27s)
+[lbfgs r9 sim049 warm k0.2] it 20 f 7369.3 theta 0.0000 step 1  (52s)
+[lbfgs r9 sim049 warm k0.2] it 30 f 7369.3 theta 0.0000 step 1  (77s)
+[musee] r9 sim049: U 7369.3, dU/dp(free) [-47304.2  -5253.2  -5202.9  -5537.9]  (80s; total 5110s)
+[lbfgs r9 sim053 warm k0.2] it 10 f 7365.5 theta 0.0000 step 1  (27s)
+[lbfgs r9 sim053 warm k0.2] it 20 f 7365.5 theta 0.0000 step 1  (52s)
+[lbfgs r9 sim053 warm k0.2] it 30 f 7365.4 theta 0.0000 step 1  (77s)
+[musee] r9 sim053: U 7365.4, dU/dp(free) [-46945.5  -5222.2  -5183.6  -5538.1]  (80s; total 5189s)
+[lbfgs r9 sim057 warm k0.2] it 10 f 7516.0 theta 0.0000 step 1  (26s)
+[lbfgs r9 sim057 warm k0.2] it 20 f 7516.0 theta 0.0000 step 1  (51s)
+[lbfgs r9 sim057 warm k0.2] it 30 f 7516.0 theta 0.0000 step 1  (74s)
+[musee] r9 sim057: U 7516.0, dU/dp(free) [-47889.   -5313.7  -5167.3  -5668.2]  (77s; total 5267s)
+[lbfgs r9 sim061 warm k0.2] it 10 f 7350.0 theta 0.0000 step 1  (29s)
+[lbfgs r9 sim061 warm k0.2] it 20 f 7350.0 theta 0.0000 step 1  (51s)
+[lbfgs r9 sim061 warm k0.2] it 30 f 7350.0 theta 0.0000 step 1  (76s)
+[musee] r9 sim061: U 7350.0, dU/dp(free) [-47184.7  -5229.3  -5109.8  -5551.1]  (79s; total 5346s)
+[lbfgs r9 mock1002 warm k0.2] it 10 f 7389.1 theta 0.0000 step 1  (26s)
+[lbfgs r9 mock1002 warm k0.2] it 20 f 7389.0 theta 0.0000 step 1  (52s)
+[lbfgs r9 mock1002 warm k0.2] it 30 f 7389.0 theta 0.0000 step 1  (75s)
+[musee] r9 mock1002: U 7389.0, dU/dp(free) [-47515.9  -5291.5  -5276.3  -5563.1]  (79s; total 5425s)
+[lbfgs r9 mock1006 warm k0.2] it 10 f 7351.1 theta 0.0000 step 1  (27s)
+[lbfgs r9 mock1006 warm k0.2] it 20 f 7351.1 theta 0.0000 step 1  (50s)
+[lbfgs r9 mock1006 warm k0.2] it 30 f 7351.0 theta 0.0000 step 1  (72s)
+[musee] r9 mock1006: U 7351.0, dU/dp(free) [-47265.2  -5258.   -5226.1  -5551.5]  (75s; total 5500s)
+[lbfgs r9 mock1010 warm k0.2] it 10 f 7317.6 theta 0.0000 step 1  (28s)
+[lbfgs r9 mock1010 warm k0.2] it 20 f 7317.5 theta 0.0000 step 1  (50s)
+[lbfgs r9 mock1010 warm k0.2] it 30 f 7317.5 theta 0.0000 step 1  (70s)
+[musee] r9 mock1010: U 7317.5, dU/dp(free) [-46923.1  -5221.3  -5177.9  -5535.4]  (73s; total 5573s)
+[lbfgs r9 mock1014 warm k0.2] it 10 f 7413.3 theta 0.0000 step 1  (27s)
+[lbfgs r9 mock1014 warm k0.2] it 20 f 7413.2 theta 0.0000 step 1  (51s)
+[lbfgs r9 mock1014 warm k0.2] it 30 f 7413.2 theta 0.0000 step 1  (71s)
+[musee] r9 mock1014: U 7413.2, dU/dp(free) [-47507.6  -5269.7  -5171.9  -5589.4]  (74s; total 5648s)
+[musee] r9 mock1000: z/sd [0.31 0.61 0.84 1.29]; estimate [0.1549 2.9759 0.6905 1.1925] (Omega_m 0.3248 sigma_8 0.8364); pulls vs truth omega_m +2.39 lnA -0.71 h +0.53 c1 -1.35
+[musee] r9 mock1001: z/sd [-1.43 -1.58 -1.4  -1.38]; estimate [0.15   3.0327 0.6838 1.2176] (Omega_m 0.3207 sigma_8 0.8385); pulls vs truth omega_m +1.40 lnA -0.05 h +0.32 c1 -0.74
+[musee] r9 mock1002: z/sd [-0.13 -0.37 -0.89  0.64]; estimate [0.1534 3.0489 0.7007 1.1447] (Omega_m 0.3124 sigma_8 0.8645); pulls vs truth omega_m +2.10 lnA +0.14 h +0.85 c1 -2.52
+[musee] r9 mock1003: z/sd [1.42 2.03 2.12 2.22]; estimate [0.1569 2.8473 0.7103 1.2489] (Omega_m 0.3110 sigma_8 0.7973); pulls vs truth omega_m +2.81 lnA -2.23 h +1.16 c1 +0.02
+[musee] r9 mock1004: z/sd [-1.43 -1.42 -1.14 -1.22]; estimate [0.1517 3.0005 0.6875 1.2259] (Omega_m 0.3209 sigma_8 0.8332); pulls vs truth omega_m +1.76 lnA -0.43 h +0.44 c1 -0.54
+[musee] r9 mock1005: z/sd [0.61 0.76 0.72 1.02]; estimate [0.1525 2.9557 0.6961 1.221 ] (Omega_m 0.3147 sigma_8 0.8204); pulls vs truth omega_m +1.92 lnA -0.95 h +0.71 c1 -0.66
+[musee] r9 mock1006: z/sd [0.47 0.41 0.05 0.84]; estimate [0.1521 2.9841 0.7011 1.1993] (Omega_m 0.3095 sigma_8 0.8321); pulls vs truth omega_m +1.85 lnA -0.62 h +0.87 c1 -1.19
+[musee] r9 mock1007: z/sd [-0.72 -0.45  0.37  0.47]; estimate [0.1531 3.0664 0.6637 1.168 ] (Omega_m 0.3477 sigma_8 0.8593); pulls vs truth omega_m +2.05 lnA +0.35 h -0.31 c1 -1.95
+[musee] r9 mock1008: z/sd [3.03 2.77 2.36 1.73]; estimate [0.1397 2.9787 0.6762 1.2942] (Omega_m 0.3056 sigma_8 0.7716); pulls vs truth omega_m -0.67 lnA -0.68 h +0.08 c1 +1.12
+[musee] r9 mock1009: z/sd [ 1.09  0.77 -0.23  0.25]; estimate [0.1479 2.9186 0.7185 1.2681] (Omega_m 0.2864 sigma_8 0.7924); pulls vs truth omega_m +0.98 lnA -1.39 h +1.41 c1 +0.49
+[musee] r9 mock1010: z/sd [1.28 1.26 0.94 1.11]; estimate [0.149  2.9522 0.6966 1.2446] (Omega_m 0.3070 sigma_8 0.8050); pulls vs truth omega_m +1.21 lnA -0.99 h +0.72 c1 -0.08
+[musee] r9 mock1011: z/sd [-0.01  0.02  0.76 -0.15]; estimate [0.1452 3.056  0.6536 1.2424] (Omega_m 0.3400 sigma_8 0.8192); pulls vs truth omega_m +0.45 lnA +0.23 h -0.63 c1 -0.14
+[musee] r9 mock1012: z/sd [ 0.59  0.2  -0.01 -0.82]; estimate [0.1411 2.996  0.6794 1.2991] (Omega_m 0.3058 sigma_8 0.7852); pulls vs truth omega_m -0.38 lnA -0.48 h +0.18 c1 +1.24
+[musee] r9 mock1013: z/sd [-1.25 -1.47 -0.71 -1.79]; estimate [0.143  3.099  0.6486 1.2476] (Omega_m 0.3400 sigma_8 0.8259); pulls vs truth omega_m -0.00 lnA +0.73 h -0.79 c1 -0.01
+[musee] r9 mock1014: z/sd [-0.11  0.14  1.06  0.2 ]; estimate [0.1483 3.0333 0.6564 1.234 ] (Omega_m 0.3441 sigma_8 0.8232); pulls vs truth omega_m +1.06 lnA -0.04 h -0.54 c1 -0.34
+[musee] r9 mock1015: z/sd [0.58 0.72 1.4  0.07]; estimate [0.1447 2.9908 0.6609 1.2867] (Omega_m 0.3311 sigma_8 0.7927); pulls vs truth omega_m +0.33 lnA -0.54 h -0.40 c1 +0.94
+[musee] ROUND 9: centre step / sd [-0.13  0.2  -0.17  0.03] -> [0.1495 2.9934 0.6857 1.2382] (Omega_m 0.3179 sigma_8 0.8207); sigma [0.0049 0.0851 0.0318 0.0411]
+[lbfgs r10 sim001 warm k0.2] it 10 f 7313.6 theta 0.0000 step 1  (26s)
+[lbfgs r10 sim001 warm k0.2] it 20 f 7313.6 theta 0.0000 step 1  (50s)
+[lbfgs r10 sim001 warm k0.2] it 30 f 7313.6 theta 0.0000 step 1  (74s)
+[musee] r10 sim001: U 7313.6, dU/dp(free) [-47026.8  -5230.   -5382.9  -5540.8]  (77s; total 5756s)
+[lbfgs r10 sim004 warm k0.2] it 10 f 7459.7 theta 0.0000 step 1  (26s)
+[lbfgs r10 sim004 warm k0.2] it 20 f 7459.7 theta 0.0000 step 1  (52s)
+[lbfgs r10 sim004 warm k0.2] it 30 f 7459.7 theta 0.0000 step 1  (75s)
+[musee] r10 sim004: U 7459.7, dU/dp(free) [-47810.9  -5297.9  -5367.3  -5635.7]  (79s; total 5835s)
+[lbfgs r10 sim008 warm k0.2] it 10 f 7432.4 theta 0.0000 step 1  (26s)
+[lbfgs r10 sim008 warm k0.2] it 20 f 7432.4 theta 0.0000 step 1  (49s)
+[lbfgs r10 sim008 warm k0.2] it 30 f 7432.4 theta 0.0000 step 1  (73s)
+[musee] r10 sim008: U 7432.4, dU/dp(free) [-47436.8  -5266.   -5272.   -5632.3]  (76s; total 5911s)
+[lbfgs r10 sim012 warm k0.2] it 10 f 7396.9 theta 0.0000 step 1  (26s)
+[lbfgs r10 sim012 warm k0.2] it 20 f 7396.9 theta 0.0000 step 1  (50s)
+[lbfgs r10 sim012 warm k0.2] it 30 f 7396.9 theta 0.0000 step 1  (73s)
+[musee] r10 sim012: U 7396.9, dU/dp(free) [-47400.5  -5259.   -5367.4  -5608.4]  (77s; total 5987s)
+[lbfgs r10 sim016 warm k0.2] it 10 f 7403.5 theta 0.0000 step 1  (28s)
+[lbfgs r10 sim016 warm k0.2] it 20 f 7403.5 theta 0.0000 step 1  (51s)
+[lbfgs r10 sim016 warm k0.2] it 30 f 7403.5 theta 0.0000 step 1  (78s)
+[musee] r10 sim016: U 7403.5, dU/dp(free) [-47913.1  -5295.9  -5302.2  -5605.4]  (81s; total 6069s)
+[lbfgs r10 sim020 warm k0.2] it 10 f 7435.8 theta 0.0000 step 1  (26s)
+[lbfgs r10 sim020 warm k0.2] it 20 f 7435.8 theta 0.0000 step 0.5  (53s)
+[lbfgs r10 sim020 warm k0.2] it 30 f 7435.7 theta 0.0000 step 1  (74s)
+[musee] r10 sim020: U 7435.7, dU/dp(free) [-47550.2  -5267.9  -5263.4  -5645.5]  (78s; total 6146s)
+[lbfgs r10 sim024 warm k0.2] it 10 f 7454.3 theta 0.0000 step 1  (26s)
+[lbfgs r10 sim024 warm k0.2] it 20 f 7454.3 theta 0.0000 step 1  (51s)
+[lbfgs r10 sim024 warm k0.2] it 30 f 7454.3 theta 0.0000 step 1  (77s)
+[musee] r10 sim024: U 7454.3, dU/dp(free) [-47688.3  -5282.2  -5327.3  -5629.7]  (81s; total 6227s)
+[lbfgs r10 sim028 warm k0.2] it 10 f 7357.0 theta 0.0000 step 1  (26s)
+[lbfgs r10 sim028 warm k0.2] it 20 f 7357.0 theta 0.0000 step 1  (53s)
+[lbfgs r10 sim028 warm k0.2] it 30 f 7357.0 theta 0.0000 step 0.5  (83s)
+[musee] r10 sim028: U 7357.0, dU/dp(free) [-47681.3  -5262.   -5277.7  -5534.6]  (87s; total 6314s)
+[lbfgs r10 sim034 warm k0.2] it 10 f 7482.8 theta 0.0000 step 1  (26s)
+[lbfgs r10 sim034 warm k0.2] it 20 f 7482.8 theta 0.0000 step 1  (54s)
+[lbfgs r10 sim034 warm k0.2] it 30 f 7482.8 theta 0.0000 step 1  (81s)
+[musee] r10 sim034: U 7482.8, dU/dp(free) [-48256.7  -5342.8  -5394.3  -5640.2]  (84s; total 6398s)
+[lbfgs r10 sim038 warm k0.2] it 10 f 7417.3 theta 0.0000 step 1  (28s)
+[lbfgs r10 sim038 warm k0.2] it 20 f 7417.2 theta 0.0000 step 1  (56s)
+[lbfgs r10 sim038 warm k0.2] it 30 f 7417.2 theta 0.0000 step 1  (76s)
+[musee] r10 sim038: U 7417.2, dU/dp(free) [-47650.4  -5272.   -5300.9  -5608.7]  (79s; total 6477s)
+[lbfgs r10 sim042 warm k0.2] it 10 f 7418.4 theta 0.0000 step 1  (27s)
+[lbfgs r10 sim042 warm k0.2] it 20 f 7418.4 theta 0.0000 step 1  (53s)
+[lbfgs r10 sim042 warm k0.2] it 30 f 7418.4 theta 0.0000 step 1  (73s)
+[musee] r10 sim042: U 7418.4, dU/dp(free) [-47786.6  -5304.   -5352.4  -5618. ]  (76s; total 6553s)
+[lbfgs r10 sim046 warm k0.2] it 10 f 7336.0 theta 0.0000 step 1  (26s)
+[lbfgs r10 sim046 warm k0.2] it 20 f 7335.9 theta 0.0000 step 0.5  (56s)
+[lbfgs r10 sim046 warm k0.2] it 30 f 7335.9 theta 0.0000 step 0.5  (85s)
+[musee] r10 sim046: U 7335.9, dU/dp(free) [-47216.7  -5218.7  -5223.   -5534. ]  (89s; total 6641s)
+[musee] time limit
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3001.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 7.071, mean 1.0005
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8123 vs band-limited expected 0.8078 (ratio 1.0055); evolved z=0 CIC matter: sigma 2.728 skew +23.03 max 552 frac(delta>10) 0.0075; galaxy mean 1.0005
+[musec] worker 3: 63 sims + data per round, cold MAPs of 250 its; parameters ['omega_m', 'lnA', 'h', 'c1', 'c2', 'c3', 'c4']; start [ 0.1225  3.2844  0.6736  1.2481  0.4784 -0.1019 -2.004 ]; truth (data) [ 0.143   3.0366  0.6736  0.9377  0.4055 -0.2848 -2.3258]; prior sd on c [0.2 0.1 0.1 0.5]; data mean 0.9965 sigma 18.147 skew +0.48 max 357.2  (125s)
+[lbfgs r10 sim051 warm k0.2] it 10 f 7481.6 theta 0.0000 step 1  (102s)
+[lbfgs r10 sim051 warm k0.2] it 20 f 7481.6 theta 0.0000 step 1  (126s)
+[lbfgs r10 sim051 warm k0.2] it 30 f 7481.6 theta 0.0000 step 1  (149s)
+[musee] r10 sim051: U 7481.6, dU/dp(free) [-47968.3  -5309.   -5345.9  -5663.9]  (190s; total 315s)
+[lbfgs r10 sim055 warm k0.2] it 10 f 7224.3 theta 0.0000 step 1  (29s)
+[lbfgs r10 sim055 warm k0.2] it 20 f 7224.3 theta 0.0000 step 1  (55s)
+[lbfgs r10 sim055 warm k0.2] it 30 f 7224.3 theta 0.0000 step 1  (78s)
+[musee] r10 sim055: U 7224.3, dU/dp(free) [-46431.3  -5150.4  -5163.4  -5472.5]  (81s; total 396s)
+[lbfgs r10 sim059 warm k0.2] it 10 f 7312.1 theta 0.0000 step 1  (28s)
+[lbfgs r10 sim059 warm k0.2] it 20 f 7312.1 theta 0.0000 step 1  (53s)
+[lbfgs r10 sim059 warm k0.2] it 30 f 7312.0 theta 0.0000 step 1  (79s)
+[musee] r10 sim059: U 7312.0, dU/dp(free) [-46680.4  -5179.   -5215.1  -5530.4]  (82s; total 479s)
+[lbfgs r10 sim062 warm k0.2] it 10 f 7459.8 theta 0.0000 step 1  (30s)
+[lbfgs r10 sim062 warm k0.2] it 20 f 7459.8 theta 0.0000 step 1  (53s)
+[lbfgs r10 sim062 warm k0.2] it 30 f 7459.8 theta 0.0000 step 1  (87s)
+[musee] r10 sim062: U 7459.8, dU/dp(free) [-48224.1  -5328.3  -5359.1  -5641.4]  (90s; total 568s)
+[lbfgs r10 mock1004 warm k0.2] it 10 f 7476.4 theta 0.0000 step 1  (28s)
+[lbfgs r10 mock1004 warm k0.2] it 20 f 7476.4 theta 0.0000 step 1  (55s)
+[lbfgs r10 mock1004 warm k0.2] it 30 f 7476.3 theta 0.0000 step 1  (78s)
+[musee] r10 mock1004: U 7476.3, dU/dp(free) [-48017.2  -5315.2  -5358.6  -5650.9]  (82s; total 650s)
+[lbfgs r10 mock1008 warm k0.2] it 10 f 7201.0 theta 0.0000 step 1  (28s)
+[lbfgs r10 mock1008 warm k0.2] it 20 f 7200.9 theta 0.0000 step 1  (52s)
+[lbfgs r10 mock1008 warm k0.2] it 30 f 7200.9 theta 0.0000 step 1  (73s)
+[musee] r10 mock1008: U 7200.9, dU/dp(free) [-46121.   -5133.7  -5167.7  -5476.3]  (76s; total 726s)
+[lbfgs r10 mock1012 warm k0.2] it 10 f 7387.1 theta 0.0000 step 1  (28s)
+[lbfgs r10 mock1012 warm k0.2] it 20 f 7387.1 theta 0.0000 step 1  (51s)
+[lbfgs r10 mock1012 warm k0.2] it 30 f 7387.1 theta 0.0000 step 1  (71s)
+[musee] r10 mock1012: U 7387.1, dU/dp(free) [-47161.7  -5245.7  -5294.7  -5628.7]  (74s; total 800s)
+[lbfgs r10 mock1016 k0.2] it 83 f 7265.2 theta 0.0000 step 1  (199s)
+[lbfgs r10 mock1016 k0.2] it 166 f 7264.4 theta 0.0000 step 1  (386s)
+[lbfgs r10 mock1016 k0.2] it 249 f 7264.4 theta 0.0000 step 1  (603s)
+[lbfgs r10 mock1016 k0.2] it 250 f 7264.4 theta 0.0000 step 1  (605s)
+[lbfgs r10 mock1016 cont k0.2] it 16 f 7264.4 theta 0.0000 step 1  (51s)
+[lbfgs r10 mock1016 cont k0.2] line search failed at iteration 27
+[musee] r10 mock1016: cold MAP 300 iterations, U 7264.35
+[musee] r10 mock1016: U 7264.4, dU/dp(free) [-46968.4  -5204.5  -5219.1  -5500.4]  (864s; total 1664s)
+[lbfgs r10 mock1022 k0.2] it 83 f 7441.2 theta 0.0000 step 1  (184s)
+[lbfgs r10 mock1022 k0.2] it 166 f 7436.5 theta 0.0000 step 1  (357s)
+[lbfgs r10 mock1022 k0.2] it 249 f 7436.4 theta 0.0000 step 1  (563s)
+[lbfgs r10 mock1022 k0.2] it 250 f 7436.4 theta 0.0000 step 1  (565s)
+[lbfgs r10 mock1022 cont k0.2] it 16 f 7436.4 theta 0.0000 step 1  (55s)
+[lbfgs r10 mock1022 cont k0.2] it 32 f 7436.4 theta 0.0000 step 1  (107s)
+[lbfgs r10 mock1022 cont k0.2] it 48 f 7436.4 theta 0.0000 step 1  (165s)
+[lbfgs r10 mock1022 cont k0.2] it 50 f 7436.4 theta 0.0000 step 0.5  (171s)
+[musee] r10 mock1022: cold MAP 300 iterations, U 7436.45
+[musee] r10 mock1022: U 7436.4, dU/dp(free) [-46796.9  -5240.1  -5378.5  -5682.5]  (742s; total 2405s)
+[lbfgs r10 mock1024 k0.2] it 83 f 7391.9 theta 0.0000 step 1  (194s)
+[lbfgs r10 mock1024 k0.2] it 166 f 7389.5 theta 0.0000 step 1  (391s)
+[lbfgs r10 mock1024 k0.2] it 249 f 7389.5 theta 0.0000 step 1  (570s)
+[lbfgs r10 mock1024 k0.2] it 250 f 7389.5 theta 0.0000 step 1  (572s)
+[lbfgs r10 mock1024 cont k0.2] it 16 f 7389.5 theta 0.0000 step 1  (59s)
+[lbfgs r10 mock1024 cont k0.2] it 32 f 7389.5 theta 0.0000 step 1  (105s)
+[lbfgs r10 mock1024 cont k0.2] it 48 f 7389.5 theta 0.0000 step 0.5  (158s)
+[lbfgs r10 mock1024 cont k0.2] it 50 f 7389.5 theta 0.0000 step 1  (162s)
+[musee] r10 mock1024: cold MAP 300 iterations, U 7389.48
+[musee] r10 mock1024: U 7389.5, dU/dp(free) [-47434.8  -5246.2  -5189.9  -5589.6]  (739s; total 3145s)
+[lbfgs r10 mock1028 k0.2] it 83 f 7328.5 theta 0.0000 step 1  (182s)
+[lbfgs r10 mock1028 k0.2] it 166 f 7327.6 theta 0.0000 step 1  (364s)
+[lbfgs r10 mock1028 k0.2] it 249 f 7327.6 theta 0.0000 step 1  (615s)
+[lbfgs r10 mock1028 k0.2] it 250 f 7327.6 theta 0.0000 step 0.0625  (624s)
+[lbfgs r10 mock1028 cont k0.2] it 16 f 7327.6 theta 0.0000 step 1  (58s)
+[lbfgs r10 mock1028 cont k0.2] it 32 f 7327.6 theta 0.0000 step 1  (108s)
+[lbfgs r10 mock1028 cont k0.2] it 48 f 7327.6 theta 0.0000 step 1  (172s)
+[lbfgs r10 mock1028 cont k0.2] it 50 f 7327.6 theta 0.0000 step 1  (176s)
+[musee] r10 mock1028: cold MAP 300 iterations, U 7327.63
+[musee] r10 mock1028: U 7327.6, dU/dp(free) [-46760.6  -5193.8  -5264.   -5572.6]  (805s; total 3949s)
+[lbfgs r10 fd0_001 warm k0.2] it 10 f 7524.4 theta 0.0000 step 1  (27s)
+[lbfgs r10 fd0_001 warm k0.2] it 20 f 7523.6 theta 0.0000 step 1  (52s)
+[lbfgs r10 fd0_001 warm k0.2] it 30 f 7523.5 theta 0.0000 step 1  (73s)
+[musee] r10 fd0_001: U 7523.5, dU/dp(free) [-48285.6  -5366.   -5517.9  -5704.6]  (76s; total 4026s)
+[lbfgs r10 fd0_003 warm k0.2] it 10 f 7791.8 theta 0.0000 step 1  (26s)
+[lbfgs r10 fd0_003 warm k0.2] it 20 f 7791.2 theta 0.0000 step 1  (48s)
+[lbfgs r10 fd0_003 warm k0.2] it 30 f 7791.1 theta 0.0000 step 1  (73s)
+[musee] r10 fd0_003: U 7791.1, dU/dp(free) [-49708.7  -5504.8  -5562.   -5884.1]  (77s; total 4103s)
+[lbfgs r10 fd0_006 warm k0.2] it 10 f 7552.7 theta 0.0000 step 1  (27s)
+[lbfgs r10 fd0_006 warm k0.2] it 20 f 7551.3 theta 0.0000 step 1  (54s)
+[lbfgs r10 fd0_006 warm k0.2] it 30 f 7551.1 theta 0.0000 step 1  (74s)
+[musee] r10 fd0_006: U 7551.1, dU/dp(free) [-48666.2  -5372.7  -5368.4  -5693. ]  (78s; total 4180s)
+[lbfgs r10 fd0_009 warm k0.2] it 10 f 7701.3 theta 0.0000 step 1  (26s)
+[lbfgs r10 fd0_009 warm k0.2] it 20 f 7700.7 theta 0.0000 step 1  (49s)
+[lbfgs r10 fd0_009 warm k0.2] it 30 f 7700.6 theta 0.0000 step 1  (74s)
+[musee] r10 fd0_009: U 7700.6, dU/dp(free) [-49188.7  -5448.8  -5477.9  -5808.5]  (77s; total 4257s)
+[lbfgs r10 fd0_012 warm k0.2] it 10 f 7613.7 theta 0.0000 step 0.5  (31s)
+[lbfgs r10 fd0_012 warm k0.2] it 20 f 7613.2 theta 0.0000 step 1  (53s)
+[lbfgs r10 fd0_012 warm k0.2] it 30 f 7613.1 theta 0.0000 step 1  (76s)
+[musee] r10 fd0_012: U 7613.1, dU/dp(free) [-48688.3  -5399.5  -5508.   -5778.2]  (79s; total 4337s)
+[lbfgs r10 fd0_015 warm k0.2] it 10 f 7684.9 theta 0.0000 step 1  (29s)
+[lbfgs r10 fd0_015 warm k0.2] it 20 f 7684.1 theta 0.0000 step 1  (53s)
+[lbfgs r10 fd0_015 warm k0.2] it 30 f 7684.0 theta 0.0000 step 1  (74s)
+[musee] r10 fd0_015: U 7684.0, dU/dp(free) [-48717.7  -5420.8  -5483.7  -5852.8]  (78s; total 4415s)
+[lbfgs r10 fd0_018 warm k0.2] it 10 f 7562.6 theta 0.0000 step 1  (28s)
+[lbfgs r10 fd0_018 warm k0.2] it 20 f 7561.9 theta 0.0000 step 1  (51s)
+[lbfgs r10 fd0_018 warm k0.2] it 30 f 7561.8 theta 0.0000 step 1  (72s)
+[musee] r10 fd0_018: U 7561.8, dU/dp(free) [-48348.1  -5360.8  -5446.9  -5721.9]  (75s; total 4490s)
+[lbfgs r10 fd0_021 warm k0.2] it 10 f 7577.0 theta 0.0000 step 1  (26s)
+[lbfgs r10 fd0_021 warm k0.2] it 20 f 7576.4 theta 0.0000 step 1  (50s)
+[lbfgs r10 fd0_021 warm k0.2] it 30 f 7576.3 theta 0.0000 step 1  (74s)
+[musee] r10 fd0_021: U 7576.3, dU/dp(free) [-48791.8  -5384.1  -5403.4  -5724.7]  (77s; total 4567s)
+[lbfgs r10 fd1_001 warm k0.2] it 10 f 7758.1 theta 0.0000 step 1  (29s)
+[lbfgs r10 fd1_001 warm k0.2] it 20 f 7751.3 theta 0.0000 step 1  (54s)
+[lbfgs r10 fd1_001 warm k0.2] it 30 f 7750.3 theta 0.0000 step 1  (75s)
+[musee] r10 fd1_001: U 7750.3, dU/dp(free) [-49253.1  -5511.5  -5725.9  -5909.2]  (78s; total 4645s)
+[lbfgs r10 fd1_005 warm k0.2] it 10 f 7857.2 theta 0.0000 step 1  (28s)
+[lbfgs r10 fd1_005 warm k0.2] it 20 f 7850.0 theta 0.0000 step 1  (55s)
+[lbfgs r10 fd1_005 warm k0.2] it 30 f 7848.6 theta 0.0000 step 1  (75s)
+[musee] r10 fd1_005: U 7848.6, dU/dp(free) [-49680.8  -5558.2  -5620.7  -5994.5]  (78s; total 4724s)
+[lbfgs r10 fd1_009 warm k0.2] it 10 f 7943.4 theta 0.0000 step 0.5  (31s)
+[lbfgs r10 fd1_009 warm k0.2] it 20 f 7937.9 theta 0.0000 step 1  (53s)
+[lbfgs r10 fd1_009 warm k0.2] it 30 f 7936.8 theta 0.0000 step 1  (77s)
+[musee] r10 fd1_009: U 7936.8, dU/dp(free) [-50197.9  -5601.2  -5689.9  -6023.1]  (80s; total 4803s)
+[lbfgs r10 fd1_013 warm k0.2] it 10 f 7821.6 theta 0.0000 step 0.5  (31s)
+[lbfgs r10 fd1_013 warm k0.2] it 20 f 7815.9 theta 0.0000 step 1  (53s)
+[lbfgs r10 fd1_013 warm k0.2] it 30 f 7815.1 theta 0.0000 step 1  (74s)
+[musee] r10 fd1_013: U 7815.1, dU/dp(free) [-49705.8  -5537.9  -5669.   -5933.4]  (77s; total 4880s)
+[lbfgs r10 fd1_017 warm k0.2] it 10 f 7938.4 theta 0.0000 step 1  (28s)
+[lbfgs r10 fd1_017 warm k0.2] it 20 f 7931.7 theta 0.0000 step 1  (53s)
+[lbfgs r10 fd1_017 warm k0.2] it 30 f 7930.5 theta 0.0000 step 1  (74s)
+[musee] r10 fd1_017: U 7930.5, dU/dp(free) [-50085.6  -5598.2  -5771.6  -6044.4]  (77s; total 4957s)
+[lbfgs r10 fd1_021 warm k0.2] it 10 f 7809.5 theta 0.0000 step 1  (27s)
+[lbfgs r10 fd1_021 warm k0.2] it 20 f 7803.6 theta 0.0000 step 1  (52s)
+[lbfgs r10 fd1_021 warm k0.2] it 30 f 7802.8 theta 0.0000 step 1  (77s)
+[musee] r10 fd1_021: U 7802.8, dU/dp(free) [-49796.6  -5528.6  -5598.9  -5926. ]  (80s; total 5037s)
+[lbfgs r10 fd2_000 warm k0.2] it 10 f 7395.9 theta 0.0000 step 1  (27s)
+[lbfgs r10 fd2_000 warm k0.2] it 20 f 7395.5 theta 0.0000 step 1  (52s)
+[lbfgs r10 fd2_000 warm k0.2] it 30 f 7395.4 theta 0.0000 step 1  (77s)
+[musee] r10 fd2_000: U 7395.4, dU/dp(free) [-47197.2  -5261.9  -5382.9  -5608.6]  (80s; total 5116s)
+[lbfgs r10 fd2_004 warm k0.2] it 10 f 7525.0 theta 0.0000 step 1  (27s)
+[lbfgs r10 fd2_004 warm k0.2] it 20 f 7524.6 theta 0.0000 step 1  (53s)
+[lbfgs r10 fd2_004 warm k0.2] it 30 f 7524.6 theta 0.0000 step 1  (76s)
+[musee] r10 fd2_004: U 7524.6, dU/dp(free) [-48090.4  -5340.2  -5436.7  -5693.2]  (79s; total 5195s)
+[lbfgs r10 fd2_009 warm k0.2] it 10 f 7551.7 theta 0.0000 step 1  (26s)
+[lbfgs r10 fd2_009 warm k0.2] it 20 f 7551.4 theta 0.0000 step 1  (51s)
+[lbfgs r10 fd2_009 warm k0.2] it 30 f 7551.3 theta 0.0000 step 1  (75s)
+[musee] r10 fd2_009: U 7551.3, dU/dp(free) [-48173.   -5352.1  -5412.8  -5700.5]  (78s; total 5273s)
+[lbfgs r10 fd2_013 warm k0.2] it 10 f 7431.1 theta 0.0000 step 1  (27s)
+[lbfgs r10 fd2_013 warm k0.2] it 20 f 7430.8 theta 0.0000 step 1  (52s)
+[lbfgs r10 fd2_013 warm k0.2] it 30 f 7430.7 theta 0.0000 step 1  (74s)
+[musee] r10 fd2_013: U 7430.7, dU/dp(free) [-47667.6  -5290.9  -5395.2  -5616.8]  (77s; total 5350s)
+[lbfgs r10 fd2_017 warm k0.2] it 10 f 7543.4 theta 0.0000 step 1  (27s)
+[lbfgs r10 fd2_017 warm k0.2] it 20 f 7542.9 theta 0.0000 step 1  (51s)
+[lbfgs r10 fd2_017 warm k0.2] it 30 f 7542.8 theta 0.0000 step 1  (73s)
+[musee] r10 fd2_017: U 7542.8, dU/dp(free) [-48072.3  -5349.6  -5487.4  -5717.3]  (76s; total 5426s)
+[lbfgs r10 fd2_020 warm k0.2] it 10 f 7501.0 theta 0.0000 step 1  (26s)
+[lbfgs r10 fd2_020 warm k0.2] it 20 f 7500.6 theta 0.0000 step 1  (51s)
+[lbfgs r10 fd2_020 warm k0.2] it 30 f 7500.5 theta 0.0000 step 1  (75s)
+[musee] r10 fd2_020: U 7500.5, dU/dp(free) [-47821.4  -5309.6  -5331.6  -5704.3]  (78s; total 5503s)
+[lbfgs r10 fd3_000 warm k0.2] it 10 f 7582.1 theta 0.0000 step 0.5  (29s)
+[lbfgs r10 fd3_000 warm k0.2] it 20 f 7580.9 theta 0.0000 step 1  (53s)
+[lbfgs r10 fd3_000 warm k0.2] it 30 f 7580.7 theta 0.0000 step 1  (73s)
+[musee] r10 fd3_000: U 7580.7, dU/dp(free) [-48143.   -5365.1  -5475.1  -5765.7]  (76s; total 5580s)
+[lbfgs r10 fd3_004 warm k0.2] it 10 f 7711.5 theta 0.0000 step 0.5  (30s)
+[lbfgs r10 fd3_004 warm k0.2] it 20 f 7710.5 theta 0.0000 step 1  (54s)
+[lbfgs r10 fd3_004 warm k0.2] it 30 f 7710.4 theta 0.0000 step 1  (75s)
+[musee] r10 fd3_004: U 7710.4, dU/dp(free) [-49030.1  -5442.2  -5525.8  -5848.5]  (78s; total 5657s)
+[lbfgs r10 fd3_008 warm k0.2] it 10 f 7687.2 theta 0.0000 step 1  (27s)
+[lbfgs r10 fd3_008 warm k0.2] it 20 f 7686.3 theta 0.0000 step 1  (51s)
+[lbfgs r10 fd3_008 warm k0.2] it 30 f 7686.1 theta 0.0000 step 1  (75s)
+[musee] r10 fd3_008: U 7686.1, dU/dp(free) [-48647.5  -5411.3  -5433.8  -5850.8]  (78s; total 5735s)
+[lbfgs r10 fd3_013 warm k0.2] it 10 f 7614.2 theta 0.0000 step 1  (27s)
+[lbfgs r10 fd3_013 warm k0.2] it 20 f 7613.4 theta 0.0000 step 1  (52s)
+[lbfgs r10 fd3_013 warm k0.2] it 30 f 7613.2 theta 0.0000 step 1  (76s)
+[musee] r10 fd3_013: U 7613.2, dU/dp(free) [-48607.8  -5394.2  -5488.4  -5769.7]  (79s; total 5814s)
+[lbfgs r10 fd3_017 warm k0.2] it 10 f 7731.0 theta 0.0000 step 0.5  (32s)
+[lbfgs r10 fd3_017 warm k0.2] it 20 f 7729.9 theta 0.0000 step 1  (55s)
+[lbfgs r10 fd3_017 warm k0.2] it 30 f 7729.7 theta 0.0000 step 1  (78s)
+[musee] r10 fd3_017: U 7729.7, dU/dp(free) [-49016.6  -5453.3  -5579.9  -5875.3]  (82s; total 5896s)
+[lbfgs r10 fd3_021 warm k0.2] it 10 f 7612.3 theta 0.0000 step 1  (27s)
+[lbfgs r10 fd3_021 warm k0.2] it 20 f 7611.3 theta 0.0000 step 1  (52s)
+[lbfgs r10 fd3_021 warm k0.2] it 30 f 7611.2 theta 0.0000 step 1  (73s)
+[musee] r10 fd3_021: U 7611.2, dU/dp(free) [-48714.4  -5386.4  -5422.8  -5767.8]  (76s; total 5972s)
+[musee] finite-difference H (free block) diag [216759.4   2899.8   5349.5   4762.6] vs J diag [178015.9   1855.4   3011.9   3544.1]; asymmetry 0.008
+[musee] r10 mock1000: z/sd [0.65 1.02 1.19 1.7 ]; estimate [0.1542 3.0017 0.6825 1.1857] (Omega_m 0.3311 sigma_8 0.8421); pulls vs truth omega_m +1.54 lnA -0.37 h +0.21 c1 -1.65
+[musee] r10 mock1001: z/sd [-1.09 -1.19 -1.17 -0.96]; estimate [0.1538 2.9633 0.7018 1.2335] (Omega_m 0.3122 sigma_8 0.8302); pulls vs truth omega_m +1.49 lnA -0.79 h +0.68 c1 -0.39
+[musee] r10 mock1002: z/sd [ 0.26  0.11 -0.58  1.07]; estimate [0.1559 2.9953 0.7166 1.1567] (Omega_m 0.3036 sigma_8 0.8563); pulls vs truth omega_m +1.78 lnA -0.44 h +1.04 c1 -2.42
+[musee] r10 mock1003: z/sd [1.78 2.48 2.49 2.65]; estimate [0.1546 2.918  0.6954 1.2257] (Omega_m 0.3198 sigma_8 0.8130); pulls vs truth omega_m +1.60 lnA -1.27 h +0.53 c1 -0.59
+[musee] r10 mock1004: z/sd [-1.09 -1.01 -0.82 -0.79]; estimate [0.1556 2.9379 0.7027 1.2403] (Omega_m 0.3150 sigma_8 0.8268); pulls vs truth omega_m +1.73 lnA -1.06 h +0.71 c1 -0.21
+[musee] r10 mock1005: z/sd [0.96 1.22 1.17 1.46]; estimate [0.1511 2.9882 0.6855 1.2149] (Omega_m 0.3215 sigma_8 0.8250); pulls vs truth omega_m +1.11 lnA -0.52 h +0.29 c1 -0.88
+[musee] r10 mock1006: z/sd [0.8  0.8  0.26 1.27]; estimate [0.1526 2.9857 0.7051 1.1921] (Omega_m 0.3069 sigma_8 0.8356); pulls vs truth omega_m +1.32 lnA -0.55 h +0.76 c1 -1.48
+[musee] r10 mock1007: z/sd [-0.34  0.03  0.73  0.91]; estimate [0.1543 3.0446 0.6635 1.1784] (Omega_m 0.3505 sigma_8 0.8546); pulls vs truth omega_m +1.56 lnA +0.09 h -0.24 c1 -1.85
+[musee] r10 mock1008: z/sd [3.4  3.2  2.65 2.14]; estimate [0.1299 3.1295 0.6364 1.2647] (Omega_m 0.3209 sigma_8 0.7757); pulls vs truth omega_m -1.80 lnA +0.99 h -0.90 c1 +0.44
+[musee] r10 mock1009: z/sd [1.45 1.21 0.17 0.67]; estimate [0.146  2.9476 0.7142 1.2599] (Omega_m 0.2863 sigma_8 0.7954); pulls vs truth omega_m +0.41 lnA -0.95 h +0.98 c1 +0.31
+[musee] r10 mock1010: z/sd [1.65 1.71 1.3  1.53]; estimate [0.1458 3.0054 0.6834 1.2333] (Omega_m 0.3123 sigma_8 0.8099); pulls vs truth omega_m +0.39 lnA -0.33 h +0.24 c1 -0.39
+[musee] r10 mock1011: z/sd [0.4  0.5  1.03 0.29]; estimate [0.1432 3.0738 0.6446 1.2462] (Omega_m 0.3447 sigma_8 0.8151); pulls vs truth omega_m +0.02 lnA +0.40 h -0.70 c1 -0.05
+[musee] r10 mock1012: z/sd [ 0.94  0.6   0.34 -0.42]; estimate [0.1372 3.0468 0.6631 1.2945] (Omega_m 0.3120 sigma_8 0.7837); pulls vs truth omega_m -0.81 lnA +0.11 h -0.25 c1 +1.23
+[musee] r10 mock1013: z/sd [-0.9  -1.06 -0.41 -1.36]; estimate [0.1434 3.0717 0.6481 1.2641] (Omega_m 0.3414 sigma_8 0.8161); pulls vs truth omega_m +0.05 lnA +0.37 h -0.62 c1 +0.42
+[musee] r10 mock1014: z/sd [0.27 0.6  1.36 0.62]; estimate [0.1468 3.0528 0.6459 1.2364] (Omega_m 0.3519 sigma_8 0.8218); pulls vs truth omega_m +0.52 lnA +0.17 h -0.67 c1 -0.31
+[musee] r10 mock1015: z/sd [0.96 1.18 1.73 0.5 ]; estimate [0.1407 3.0507 0.6406 1.2801] (Omega_m 0.3429 sigma_8 0.7941); pulls vs truth omega_m -0.32 lnA +0.15 h -0.80 c1 +0.85
+[musee] r10 mock1016: z/sd [1.39 1.56 1.72 1.74]; estimate [0.1447 3.0826 0.6525 1.2052] (Omega_m 0.3398 sigma_8 0.8275); pulls vs truth omega_m +0.23 lnA +0.49 h -0.51 c1 -1.14
+[musee] r10 mock1017: z/sd [-0.27 -0.44 -0.36 -0.2 ]; estimate [0.1477 3.0551 0.6725 1.215 ] (Omega_m 0.3265 sigma_8 0.8348); pulls vs truth omega_m +0.64 lnA +0.20 h -0.03 c1 -0.88
+[musee] r10 mock1018: z/sd [0.44 1.03 2.6  1.1 ]; estimate [0.1428 3.136  0.5999 1.2312] (Omega_m 0.3967 sigma_8 0.8237); pulls vs truth omega_m -0.04 lnA +1.06 h -1.79 c1 -0.45
+[musee] r10 mock1019: z/sd [2.82 2.9  2.23 1.9 ]; estimate [0.1397 2.9852 0.6799 1.2838] (Omega_m 0.3022 sigma_8 0.7751); pulls vs truth omega_m -0.46 lnA -0.55 h +0.15 c1 +0.95
+[musee] r10 mock1020: z/sd [ 0.47  0.4  -0.92 -0.55]; estimate [0.1556 2.7485 0.773  1.3212] (Omega_m 0.2604 sigma_8 0.7685); pulls vs truth omega_m +1.74 lnA -3.08 h +2.41 c1 +1.94
+[musee] r10 mock1021: z/sd [2.72 2.27 0.18 1.39]; estimate [0.1452 2.8855 0.7508 1.2711] (Omega_m 0.2575 sigma_8 0.7755); pulls vs truth omega_m +0.30 lnA -1.62 h +1.87 c1 +0.61
+[musee] r10 mock1022: z/sd [ 1.8   0.73 -1.19 -1.32]; estimate [0.1316 2.9652 0.7174 1.3526] (Omega_m 0.2557 sigma_8 0.7394); pulls vs truth omega_m -1.58 lnA -0.76 h +1.06 c1 +2.77
+[musee] r10 mock1023: z/sd [1.8  1.28 0.77 0.24]; estimate [0.1316 3.1194 0.6476 1.2759] (Omega_m 0.3139 sigma_8 0.7827); pulls vs truth omega_m -1.57 lnA +0.89 h -0.63 c1 +0.74
+[musee] r10 mock1024: z/sd [0.29 0.59 2.25 0.24]; estimate [0.1356 3.1988 0.5776 1.2548] (Omega_m 0.4066 sigma_8 0.8107); pulls vs truth omega_m -1.02 lnA +1.74 h -2.33 c1 +0.18
+[musee] r10 mock1025: z/sd [1.32 1.55 2.26 1.39]; estimate [0.1393 3.1378 0.6183 1.229 ] (Omega_m 0.3644 sigma_8 0.8162); pulls vs truth omega_m -0.51 lnA +1.08 h -1.34 c1 -0.51
+[musee] r10 mock1026: z/sd [ 0.26  0.28  1.21 -0.18]; estimate [0.1375 3.1406 0.6135 1.2616] (Omega_m 0.3654 sigma_8 0.8077); pulls vs truth omega_m -0.76 lnA +1.11 h -1.46 c1 +0.36
+[musee] r10 mock1027: z/sd [1.11 0.97 0.51 0.19]; estimate [0.1428 2.9835 0.6866 1.2823] (Omega_m 0.3028 sigma_8 0.7891); pulls vs truth omega_m -0.04 lnA -0.57 h +0.32 c1 +0.91
+[musee] r10 mock1028: z/sd [1.89 1.81 0.9  0.52]; estimate [0.1429 2.9036 0.7096 1.3194] (Omega_m 0.2837 sigma_8 0.7640); pulls vs truth omega_m -0.02 lnA -1.42 h +0.87 c1 +1.89
+[musee] r10 mock1029: z/sd [1.58 1.48 0.9  0.68]; estimate [0.1424 2.9809 0.6878 1.2795] (Omega_m 0.3009 sigma_8 0.7866); pulls vs truth omega_m -0.09 lnA -0.60 h +0.34 c1 +0.83
+[musee] r10 mock1030: z/sd [-0.94 -0.79 -0.27 -0.91]; estimate [0.1516 2.9627 0.6815 1.2649] (Omega_m 0.3265 sigma_8 0.8156); pulls vs truth omega_m +1.19 lnA -0.79 h +0.19 c1 +0.45
+[musee] r10 mock1031: z/sd [ 0.19  0.2  -0.12  0.12]; estimate [0.1517 2.9406 0.7065 1.2463] (Omega_m 0.3039 sigma_8 0.8137); pulls vs truth omega_m +1.19 lnA -1.03 h +0.80 c1 -0.05
+[musee] ROUND 10: centre step / sd [-0.63  0.06 -0.09  0.33] -> [0.1449 2.9985 0.682  1.2506] (Omega_m 0.3116 sigma_8 0.8029); sigma [0.0072 0.0934 0.0413 0.0377]
+[lbfgs r11 sim002 warm k0.2] it 10 f 7541.9 theta 0.0000 step 1  (26s)
+[lbfgs r11 sim002 warm k0.2] it 20 f 7541.7 theta 0.0000 step 1  (50s)
+[lbfgs r11 sim002 warm k0.2] it 30 f 7541.6 theta 0.0000 step 1  (73s)
+[musee] r11 sim002: U 7541.6, dU/dp(free) [-51274.1  -5365.3  -5208.9  -5614.1]  (77s; total 6141s)
+[lbfgs r11 sim006 warm k0.2] it 10 f 7377.1 theta 0.0000 step 1  (30s)
+[lbfgs r11 sim006 warm k0.2] it 20 f 7376.8 theta 0.0000 step 1  (55s)
+[lbfgs r11 sim006 warm k0.2] it 30 f 7376.8 theta 0.0000 step 1  (78s)
+[musee] r11 sim006: U 7376.8, dU/dp(free) [-50415.   -5263.2  -5128.1  -5474.1]  (81s; total 6222s)
+[lbfgs r11 sim010 warm k0.2] it 10 f 7441.0 theta 0.0000 step 1  (31s)
+[lbfgs r11 sim010 warm k0.2] it 20 f 7440.8 theta 0.0000 step 1  (55s)
+[lbfgs r11 sim010 warm k0.2] it 30 f 7440.8 theta 0.0000 step 1  (76s)
+[musee] r11 sim010: U 7440.8, dU/dp(free) [-51013.   -5315.5  -5151.7  -5531.5]  (79s; total 6301s)
+[lbfgs r11 sim014 warm k0.2] it 10 f 7441.1 theta 0.0000 step 1  (27s)
+[lbfgs r11 sim014 warm k0.2] it 20 f 7440.8 theta 0.0000 step 1  (52s)
+[lbfgs r11 sim014 warm k0.2] it 30 f 7440.8 theta 0.0000 step 1  (73s)
+[musee] r11 sim014: U 7440.8, dU/dp(free) [-50646.9  -5306.2  -5244.3  -5542.9]  (76s; total 6377s)
+[lbfgs r11 sim018 warm k0.2] it 10 f 7388.0 theta 0.0000 step 1  (28s)
+[lbfgs r11 sim018 warm k0.2] it 20 f 7387.9 theta 0.0000 step 1  (52s)
+[lbfgs r11 sim018 warm k0.2] it 30 f 7387.8 theta 0.0000 step 1  (72s)
+[musee] r11 sim018: U 7387.8, dU/dp(free) [-50054.   -5248.7  -5208.   -5500.7]  (75s; total 6452s)
+[lbfgs r11 sim021 warm k0.2] it 10 f 7406.0 theta 0.0000 step 1  (27s)
+[lbfgs r11 sim021 warm k0.2] it 20 f 7405.8 theta 0.0000 step 1  (53s)
+[lbfgs r11 sim021 warm k0.2] it 30 f 7405.8 theta 0.0000 step 1  (76s)
+[musee] r11 sim021: U 7405.8, dU/dp(free) [-50537.4  -5274.6  -5166.3  -5508.3]  (79s; total 6531s)
+[lbfgs r11 sim025 warm k0.2] it 10 f 7311.1 theta 0.0000 step 1  (27s)
+[lbfgs r11 sim025 warm k0.2] it 20 f 7310.9 theta 0.0000 step 1  (51s)
+[lbfgs r11 sim025 warm k0.2] it 30 f 7310.9 theta 0.0000 step 1  (76s)
+[musee] r11 sim025: U 7310.9, dU/dp(free) [-50000.   -5243.2  -5126.   -5426.3]  (79s; total 6610s)
+[musee] time limit
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3001.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 7.071, mean 1.0005
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8123 vs band-limited expected 0.8078 (ratio 1.0055); evolved z=0 CIC matter: sigma 2.728 skew +23.03 max 552 frac(delta>10) 0.0075; galaxy mean 1.0005
+[musec] worker 3: 63 sims + data per round, cold MAPs of 250 its; parameters ['omega_m', 'lnA', 'h', 'c1', 'c2', 'c3', 'c4']; start [ 0.1225  3.2844  0.6736  1.2481  0.4784 -0.1019 -2.004 ]; truth (data) [ 0.143   3.0366  0.6736  0.9377  0.4055 -0.2848 -2.3258]; prior sd on c [0.2 0.1 0.1 0.5]; data mean 0.9965 sigma 18.147 skew +0.48 max 357.2  (133s)
+[lbfgs r11 sim031 warm k0.2] it 10 f 7477.4 theta 0.0000 step 1  (106s)
+[lbfgs r11 sim031 warm k0.2] it 20 f 7477.3 theta 0.0000 step 1  (128s)
+[lbfgs r11 sim031 warm k0.2] it 30 f 7477.3 theta 0.0000 step 1  (148s)
+[musee] r11 sim031: U 7477.3, dU/dp(free) [-50457.9  -5289.2  -5233.5  -5591.4]  (194s; total 327s)
+[lbfgs r11 sim035 warm k0.2] it 10 f 7472.8 theta 0.0000 step 1  (27s)
+[lbfgs r11 sim035 warm k0.2] it 20 f 7472.6 theta 0.0000 step 1  (53s)
+[lbfgs r11 sim035 warm k0.2] it 30 f 7472.6 theta 0.0000 step 1  (77s)
+[musee] r11 sim035: U 7472.6, dU/dp(free) [-51018.   -5328.6  -5180.5  -5570.6]  (80s; total 407s)
+[lbfgs r11 sim039 warm k0.2] it 10 f 7389.6 theta 0.0000 step 1  (27s)
+[lbfgs r11 sim039 warm k0.2] it 20 f 7389.4 theta 0.0000 step 1  (52s)
+[lbfgs r11 sim039 warm k0.2] it 30 f 7389.4 theta 0.0000 step 1  (71s)
+[musee] r11 sim039: U 7389.4, dU/dp(free) [-50220.9  -5270.7  -5178.4  -5510.8]  (75s; total 482s)
+[lbfgs r11 sim043 warm k0.2] it 10 f 7487.3 theta 0.0000 step 1  (27s)
+[lbfgs r11 sim043 warm k0.2] it 20 f 7487.0 theta 0.0000 step 1  (53s)
+[lbfgs r11 sim043 warm k0.2] it 30 f 7487.0 theta 0.0000 step 1  (77s)
+[musee] r11 sim043: U 7487.0, dU/dp(free) [-50297.7  -5291.3  -5209.4  -5601.5]  (81s; total 563s)
+[lbfgs r11 sim047 warm k0.2] it 10 f 7406.7 theta 0.0000 step 1  (27s)
+[lbfgs r11 sim047 warm k0.2] it 20 f 7406.5 theta 0.0000 step 1  (50s)
+[lbfgs r11 sim047 warm k0.2] it 30 f 7406.5 theta 0.0000 step 1  (70s)
+[musee] r11 sim047: U 7406.5, dU/dp(free) [-50083.9  -5262.2  -5213.7  -5535.5]  (73s; total 636s)
+[lbfgs r11 sim051 warm k0.2] it 10 f 7527.6 theta 0.0000 step 1  (27s)
+[lbfgs r11 sim051 warm k0.2] it 20 f 7527.5 theta 0.0000 step 1  (50s)
+[lbfgs r11 sim051 warm k0.2] it 30 f 7527.4 theta 0.0000 step 1  (71s)
+[musee] r11 sim051: U 7527.4, dU/dp(free) [-51064.2  -5342.2  -5243.6  -5614.8]  (74s; total 710s)
+[lbfgs r11 sim053 warm k0.2] it 10 f 7399.9 theta 0.0000 step 1  (27s)
+[lbfgs r11 sim053 warm k0.2] it 20 f 7399.8 theta 0.0000 step 1  (51s)
+[lbfgs r11 sim053 warm k0.2] it 30 f 7399.8 theta 0.0000 step 1  (81s)
+[musee] r11 sim053: U 7399.8, dU/dp(free) [-50048.8  -5247.4  -5162.1  -5489.3]  (84s; total 794s)
+[lbfgs r11 sim059 warm k0.2] it 10 f 7355.2 theta 0.0000 step 1  (29s)
+[lbfgs r11 sim059 warm k0.2] it 20 f 7355.1 theta 0.0000 step 1  (54s)
+[lbfgs r11 sim059 warm k0.2] it 30 f 7355.1 theta 0.0000 step 1  (80s)
+[musee] r11 sim059: U 7355.1, dU/dp(free) [-49682.2  -5210.3  -5115.4  -5481.9]  (83s; total 877s)
+[lbfgs r11 mock1000 warm k0.2] it 10 f 7451.9 theta 0.0000 step 1  (28s)
+[lbfgs r11 mock1000 warm k0.2] it 20 f 7451.8 theta 0.0000 step 1  (52s)
+[lbfgs r11 mock1000 warm k0.2] it 30 f 7451.8 theta 0.0000 step 1  (74s)
+[musee] r11 mock1000: U 7451.8, dU/dp(free) [-51060.1  -5329.6  -5209.8  -5526.7]  (77s; total 954s)
+[lbfgs r11 mock1003 warm k0.2] it 10 f 7385.7 theta 0.0000 step 1  (29s)
+[lbfgs r11 mock1003 warm k0.2] it 20 f 7385.5 theta 0.0000 step 1  (53s)
+[lbfgs r11 mock1003 warm k0.2] it 30 f 7385.5 theta 0.0000 step 1  (109s)
+[musee] r11 mock1003: U 7385.5, dU/dp(free) [-50537.1  -5267.7  -5146.3  -5472.9]  (112s; total 1066s)
+[lbfgs r11 mock1008 warm k0.2] it 10 f 7344.4 theta 0.0000 step 1  (27s)
+[lbfgs r11 mock1008 warm k0.2] it 20 f 7344.2 theta 0.0000 step 1  (50s)
+[lbfgs r11 mock1008 warm k0.2] it 30 f 7344.2 theta 0.0000 step 1  (74s)
+[musee] r11 mock1008: U 7344.2, dU/dp(free) [-49825.   -5236.8  -5131.9  -5501.4]  (78s; total 1143s)
+[lbfgs r11 mock1012 warm k0.2] it 10 f 7533.5 theta 0.0000 step 1  (28s)
+[lbfgs r11 mock1012 warm k0.2] it 20 f 7533.3 theta 0.0000 step 1  (52s)
+[lbfgs r11 mock1012 warm k0.2] it 30 f 7533.3 theta 0.0000 step 1  (73s)
+[musee] r11 mock1012: U 7533.3, dU/dp(free) [-50936.3  -5346.6  -5251.5  -5649.7]  (77s; total 1220s)
+[lbfgs r11 mock1016 warm k0.2] it 10 f 7411.4 theta 0.0000 step 1  (29s)
+[lbfgs r11 mock1016 warm k0.2] it 20 f 7411.2 theta 0.0000 step 1  (53s)
+[lbfgs r11 mock1016 warm k0.2] it 30 f 7411.2 theta 0.0000 step 1  (76s)
+[musee] r11 mock1016: U 7411.2, dU/dp(free) [-50710.4  -5304.7  -5177.2  -5523.8]  (79s; total 1299s)
+[lbfgs r11 mock1020 warm k0.2] it 10 f 7579.5 theta 0.0000 step 1  (28s)
+[lbfgs r11 mock1020 warm k0.2] it 20 f 7579.3 theta 0.0000 step 1  (50s)
+[lbfgs r11 mock1020 warm k0.2] it 30 f 7579.3 theta 0.0000 step 1  (71s)
+[musee] r11 mock1020: U 7579.3, dU/dp(free) [-51126.7  -5358.4  -5338.3  -5660.8]  (75s; total 1374s)
+[lbfgs r11 mock1024 warm k0.2] it 10 f 7537.5 theta 0.0000 step 1  (27s)
+[lbfgs r11 mock1024 warm k0.2] it 20 f 7537.1 theta 0.0000 step 1  (53s)
+[lbfgs r11 mock1024 warm k0.2] it 30 f 7537.0 theta 0.0000 step 1  (75s)
+[musee] r11 mock1024: U 7537.0, dU/dp(free) [-51227.4  -5347.9  -5139.3  -5613.4]  (79s; total 1453s)
+[lbfgs r11 mock1028 warm k0.2] it 10 f 7472.9 theta 0.0000 step 1  (27s)
+[lbfgs r11 mock1028 warm k0.2] it 20 f 7472.7 theta 0.0000 step 1  (48s)
+[lbfgs r11 mock1028 warm k0.2] it 30 f 7472.7 theta 0.0000 step 1  (70s)
+[musee] r11 mock1028: U 7472.7, dU/dp(free) [-50479.3  -5295.1  -5228.   -5596.5]  (73s; total 1526s)
+[musee] r11 mock1000: z/sd [-0.98 -0.6  -0.    0.46]; estimate [0.1564 2.9702 0.6888 1.1932] (Omega_m 0.3297 sigma_8 0.8396); pulls vs truth omega_m +1.69 lnA -0.66 h +0.34 c1 -1.49
+[musee] r11 mock1001: z/sd [-2.71 -2.84 -2.35 -2.24]; estimate [0.1576 2.9125 0.7132 1.2422] (Omega_m 0.3098 sigma_8 0.8272); pulls vs truth omega_m +1.84 lnA -1.23 h +0.90 c1 -0.16
+[musee] r11 mock1002: z/sd [-1.35 -1.53 -1.78 -0.2 ]; estimate [0.1579 2.9682 0.7223 1.1631] (Omega_m 0.3026 sigma_8 0.8542); pulls vs truth omega_m +1.87 lnA -0.68 h +1.10 c1 -2.31
+[musee] r11 mock1003: z/sd [0.18 0.83 1.14 1.37]; estimate [0.1549 2.9122 0.6981 1.2285] (Omega_m 0.3177 sigma_8 0.8123); pulls vs truth omega_m +1.49 lnA -1.24 h +0.55 c1 -0.53
+[musee] r11 mock1004: z/sd [-2.7  -2.69 -2.11 -2.1 ]; estimate [0.1591 2.8908 0.7155 1.2471] (Omega_m 0.3107 sigma_8 0.8243); pulls vs truth omega_m +2.02 lnA -1.45 h +0.95 c1 -0.03
+[musee] r11 mock1005: z/sd [-0.66 -0.46 -0.17  0.19]; estimate [0.1526 2.9717 0.6913 1.2157] (Omega_m 0.3192 sigma_8 0.8258); pulls vs truth omega_m +1.20 lnA -0.64 h +0.40 c1 -0.88
+[musee] r11 mock1006: z/sd [-0.83 -0.88 -1.02 -0.  ]; estimate [0.1541 2.9675 0.71   1.195 ] (Omega_m 0.3057 sigma_8 0.8355); pulls vs truth omega_m +1.39 lnA -0.69 h +0.82 c1 -1.44
+[musee] r11 mock1007: z/sd [-2.   -1.67 -0.49 -0.37]; estimate [0.1571 3.0116 0.6701 1.1842] (Omega_m 0.3498 sigma_8 0.8536); pulls vs truth omega_m +1.77 lnA -0.25 h -0.08 c1 -1.73
+[musee] r11 mock1008: z/sd [1.77 1.54 1.4  0.89]; estimate [0.1276 3.1692 0.6248 1.2595] (Omega_m 0.3270 sigma_8 0.7769); pulls vs truth omega_m -1.94 lnA +1.32 h -1.10 c1 +0.31
+[musee] r11 mock1009: z/sd [-0.17 -0.46 -1.15 -0.61]; estimate [0.1471 2.9344 0.7192 1.2611] (Omega_m 0.2844 sigma_8 0.7959); pulls vs truth omega_m +0.52 lnA -1.01 h +1.03 c1 +0.35
+[musee] r11 mock1010: z/sd [0.03 0.07 0.07 0.27]; estimate [0.1462 3.0014 0.6834 1.236 ] (Omega_m 0.3131 sigma_8 0.8099); pulls vs truth omega_m +0.40 lnA -0.35 h +0.22 c1 -0.33
+[musee] r11 mock1011: z/sd [-1.24 -1.18 -0.14 -0.99]; estimate [0.1443 3.0669 0.6431 1.2485] (Omega_m 0.3489 sigma_8 0.8164); pulls vs truth omega_m +0.16 lnA +0.30 h -0.69 c1 +0.01
+[musee] r11 mock1012: z/sd [-0.71 -1.   -0.75 -1.64]; estimate [0.1391 3.0246 0.6653 1.2995] (Omega_m 0.3143 sigma_8 0.7841); pulls vs truth omega_m -0.49 lnA -0.12 h -0.19 c1 +1.39
+[musee] r11 mock1013: z/sd [-2.52 -2.7  -1.55 -2.65]; estimate [0.1465 3.0324 0.6552 1.272 ] (Omega_m 0.3412 sigma_8 0.8152); pulls vs truth omega_m +0.44 lnA -0.04 h -0.42 c1 +0.65
+[musee] r11 mock1014: z/sd [-1.38 -1.06  0.21 -0.63]; estimate [0.1486 3.0333 0.6476 1.241 ] (Omega_m 0.3543 sigma_8 0.8219); pulls vs truth omega_m +0.70 lnA -0.03 h -0.59 c1 -0.19
+[musee] r11 mock1015: z/sd [-0.67 -0.5   0.51 -0.77]; estimate [0.1413 3.0499 0.6387 1.281 ] (Omega_m 0.3463 sigma_8 0.7956); pulls vs truth omega_m -0.22 lnA +0.13 h -0.79 c1 +0.89
+[musee] r11 mock1016: z/sd [-0.2  -0.03  0.59  0.51]; estimate [0.1453 3.0731 0.6518 1.2112] (Omega_m 0.3420 sigma_8 0.8259); pulls vs truth omega_m +0.28 lnA +0.36 h -0.49 c1 -1.00
+[musee] r11 mock1017: z/sd [-1.93 -2.14 -1.61 -1.48]; estimate [0.1506 3.0226 0.6805 1.2174] (Omega_m 0.3253 sigma_8 0.8360); pulls vs truth omega_m +0.96 lnA -0.14 h +0.16 c1 -0.83
+[musee] r11 mock1018: z/sd [-1.2  -0.62  1.51 -0.17]; estimate [0.1435 3.1324 0.5949 1.236 ] (Omega_m 0.4056 sigma_8 0.8236); pulls vs truth omega_m +0.06 lnA +0.95 h -1.78 c1 -0.33
+[musee] r11 mock1019: z/sd [1.2  1.22 0.89 0.7 ]; estimate [0.1389 3.0088 0.6757 1.2754] (Omega_m 0.3042 sigma_8 0.7795); pulls vs truth omega_m -0.52 lnA -0.28 h +0.05 c1 +0.74
+[musee] r11 mock1020: z/sd [-1.13 -1.27 -2.31 -1.83]; estimate [0.1585 2.7072 0.7879 1.3247] (Omega_m 0.2554 sigma_8 0.7666); pulls vs truth omega_m +1.95 lnA -3.27 h +2.58 c1 +2.08
+[musee] r11 mock1021: z/sd [ 1.11  0.62 -1.19  0.17]; estimate [0.145  2.8937 0.7522 1.2656] (Omega_m 0.2563 sigma_8 0.7782); pulls vs truth omega_m +0.25 lnA -1.42 h +1.78 c1 +0.48
+[musee] r11 mock1022: z/sd [ 0.23 -0.84 -2.36 -2.54]; estimate [0.132  2.961  0.7181 1.3536] (Omega_m 0.2560 sigma_8 0.7400); pulls vs truth omega_m -1.38 lnA -0.75 h +1.01 c1 +2.86
+[musee] r11 mock1023: z/sd [ 0.19 -0.32 -0.32 -0.98]; estimate [0.1313 3.1303 0.6409 1.2766] (Omega_m 0.3198 sigma_8 0.7837); pulls vs truth omega_m -1.47 lnA +0.93 h -0.74 c1 +0.77
+[musee] r11 mock1024: z/sd [-1.36 -1.03  1.27 -1.02]; estimate [0.1366 3.1918 0.5712 1.262 ] (Omega_m 0.4187 sigma_8 0.8098); pulls vs truth omega_m -0.81 lnA +1.54 h -2.31 c1 +0.38
+[musee] r11 mock1025: z/sd [-0.26 -0.06  1.1   0.16]; estimate [0.1394 3.1386 0.6152 1.2325] (Omega_m 0.3682 sigma_8 0.8157); pulls vs truth omega_m -0.46 lnA +1.01 h -1.32 c1 -0.42
+[musee] r11 mock1026: z/sd [-1.43 -1.44 -0.   -1.45]; estimate [0.1393 3.1324 0.6133 1.2595] (Omega_m 0.3703 sigma_8 0.8121); pulls vs truth omega_m -0.47 lnA +0.95 h -1.36 c1 +0.31
+[musee] r11 mock1027: z/sd [-0.45 -0.59 -0.66 -1.03]; estimate [0.1443 2.9571 0.6923 1.2897] (Omega_m 0.3011 sigma_8 0.7867); pulls vs truth omega_m +0.17 lnA -0.79 h +0.42 c1 +1.13
+[musee] r11 mock1028: z/sd [ 0.31  0.19 -0.33 -0.73]; estimate [0.1425 2.9087 0.7077 1.3206] (Omega_m 0.2846 sigma_8 0.7642); pulls vs truth omega_m -0.06 lnA -1.27 h +0.77 c1 +1.97
+[musee] r11 mock1029: z/sd [-0.02 -0.14 -0.28 -0.56]; estimate [0.1425 2.9833 0.6853 1.2809] (Omega_m 0.3034 sigma_8 0.7873); pulls vs truth omega_m -0.07 lnA -0.53 h +0.26 c1 +0.89
+[musee] r11 mock1030: z/sd [-2.57 -2.48 -1.52 -2.19]; estimate [0.1549 2.9255 0.6906 1.2686] (Omega_m 0.3248 sigma_8 0.8156); pulls vs truth omega_m +1.49 lnA -1.10 h +0.38 c1 +0.56
+[musee] r11 mock1031: z/sd [-1.4  -1.43 -1.35 -1.15]; estimate [0.1539 2.9079 0.7146 1.253 ] (Omega_m 0.3015 sigma_8 0.8115); pulls vs truth omega_m +1.37 lnA -1.28 h +0.93 c1 +0.13
+[musee] ROUND 11: centre step / sd [ 0.11 -0.06  0.05  0.15] -> [0.1458 2.9923 0.6843 1.2562] (Omega_m 0.3112 sigma_8 0.8045); sigma [0.0079 0.1007 0.0442 0.0368]
+[lbfgs r12 sim003 warm k0.2] it 10 f 7615.2 theta 0.0000 step 1  (29s)
+[lbfgs r12 sim003 warm k0.2] it 20 f 7615.2 theta 0.0000 step 1  (55s)
+[lbfgs r12 sim003 warm k0.2] it 30 f 7615.2 theta 0.0000 step 1  (79s)
+[musee] r12 sim003: U 7615.2, dU/dp(free) [-51124.3  -5403.1  -5316.8  -5661.9]  (83s; total 1706s)
+[lbfgs r12 sim007 warm k0.2] it 10 f 7574.2 theta 0.0000 step 1  (26s)
+[lbfgs r12 sim007 warm k0.2] it 20 f 7574.2 theta 0.0000 step 1  (48s)
+[lbfgs r12 sim007 warm k0.2] it 30 f 7574.2 theta 0.0000 step 1  (70s)
+[musee] r12 sim007: U 7574.2, dU/dp(free) [-50812.   -5380.4  -5271.8  -5657.2]  (73s; total 1779s)
+[lbfgs r12 sim009 warm k0.2] it 10 f 7524.7 theta 0.0000 step 1  (29s)
+[lbfgs r12 sim009 warm k0.2] it 20 f 7524.7 theta 0.0000 step 1  (53s)
+[lbfgs r12 sim009 warm k0.2] it 30 f 7524.7 theta 0.0000 step 1  (76s)
+[musee] r12 sim009: U 7524.7, dU/dp(free) [-50544.4  -5344.2  -5232.4  -5589.4]  (79s; total 1858s)
+[lbfgs r12 sim013 warm k0.2] it 10 f 7402.7 theta 0.0000 step 1  (28s)
+[lbfgs r12 sim013 warm k0.2] it 20 f 7402.7 theta 0.0000 step 1  (55s)
+[lbfgs r12 sim013 warm k0.2] it 30 f 7402.7 theta 0.0000 step 1  (79s)
+[musee] r12 sim013: U 7402.7, dU/dp(free) [-50000.3  -5284.1  -5223.5  -5508.3]  (82s; total 1940s)
+[lbfgs r12 sim017 warm k0.2] it 10 f 7513.9 theta 0.0000 step 1  (27s)
+[lbfgs r12 sim017 warm k0.2] it 20 f 7513.9 theta 0.0000 step 1  (51s)
+[lbfgs r12 sim017 warm k0.2] it 30 f 7513.9 theta 0.0000 step 1  (73s)
+[musee] r12 sim017: U 7513.9, dU/dp(free) [-50426.2  -5341.6  -5312.9  -5604. ]  (76s; total 2016s)
+[lbfgs r12 sim021 warm k0.2] it 10 f 7401.3 theta 0.0000 step 1  (28s)
+[lbfgs r12 sim021 warm k0.2] it 20 f 7401.3 theta 0.0000 step 1  (51s)
+[lbfgs r12 sim021 warm k0.2] it 30 f 7401.3 theta 0.0000 step 1  (76s)
+[musee] r12 sim021: U 7401.3, dU/dp(free) [-50109.8  -5277.7  -5161.9  -5507.2]  (80s; total 2096s)
+[lbfgs r12 sim024 warm k0.2] it 10 f 7491.5 theta 0.0000 step 1  (26s)
+[lbfgs r12 sim024 warm k0.2] it 20 f 7491.5 theta 0.0000 step 1  (51s)
+[lbfgs r12 sim024 warm k0.2] it 30 f 7491.5 theta 0.0000 step 1  (76s)
+[musee] r12 sim024: U 7491.5, dU/dp(free) [-50315.3  -5315.7  -5218.1  -5576.3]  (79s; total 2175s)
+[lbfgs r12 sim028 warm k0.2] it 10 f 7396.7 theta 0.0000 step 1  (26s)
+[lbfgs r12 sim028 warm k0.2] it 20 f 7396.7 theta 0.0000 step 1  (52s)
+[lbfgs r12 sim028 warm k0.2] it 30 f 7396.7 theta 0.0000 step 1  (75s)
+[musee] r12 sim028: U 7396.7, dU/dp(free) [-50306.1  -5296.2  -5172.2  -5484.4]  (78s; total 2254s)
+[lbfgs r12 sim032 warm k0.2] it 10 f 7447.5 theta 0.0000 step 1  (27s)
+[lbfgs r12 sim032 warm k0.2] it 20 f 7447.5 theta 0.0000 step 1  (52s)
+[lbfgs r12 sim032 warm k0.2] it 30 f 7447.5 theta 0.0000 step 1  (75s)
+[musee] r12 sim032: U 7447.5, dU/dp(free) [-50146.   -5309.2  -5248.6  -5549.4]  (78s; total 2332s)
+[lbfgs r12 sim036 warm k0.2] it 10 f 7517.0 theta 0.0000 step 1  (27s)
+[lbfgs r12 sim036 warm k0.2] it 20 f 7517.0 theta 0.0000 step 0.5  (53s)
+[lbfgs r12 sim036 warm k0.2] it 30 f 7517.0 theta 0.0000 step 1  (76s)
+[musee] r12 sim036: U 7517.0, dU/dp(free) [-50584.8  -5356.4  -5277.1  -5595.7]  (80s; total 2412s)
+[lbfgs r12 sim040 warm k0.2] it 10 f 7364.8 theta 0.0000 step 1  (30s)
+[lbfgs r12 sim040 warm k0.2] it 20 f 7364.8 theta 0.0000 step 1  (54s)
+[lbfgs r12 sim040 warm k0.2] it 30 f 7364.8 theta 0.0000 step 1  (76s)
+[musee] r12 sim040: U 7364.8, dU/dp(free) [-49740.1  -5269.4  -5214.   -5485.4]  (79s; total 2491s)
+[lbfgs r12 sim044 warm k0.2] it 10 f 7478.0 theta 0.0000 step 1  (28s)
+[lbfgs r12 sim044 warm k0.2] it 20 f 7478.0 theta 0.0000 step 1  (52s)
+[lbfgs r12 sim044 warm k0.2] it 30 f 7478.0 theta 0.0000 step 1  (75s)
+[musee] r12 sim044: U 7478.0, dU/dp(free) [-50205.9  -5332.5  -5266.3  -5592.5]  (78s; total 2569s)
+[lbfgs r12 sim048 warm k0.2] it 10 f 7478.2 theta 0.0000 step 1  (27s)
+[lbfgs r12 sim048 warm k0.2] it 20 f 7478.2 theta 0.0000 step 1  (50s)
+[lbfgs r12 sim048 warm k0.2] it 30 f 7478.2 theta 0.0000 step 1  (74s)
+[musee] r12 sim048: U 7478.2, dU/dp(free) [-50473.4  -5347.6  -5245.1  -5583.4]  (78s; total 2647s)
+[lbfgs r12 sim051 warm k0.2] it 10 f 7522.5 theta 0.0000 step 1  (27s)
+[lbfgs r12 sim051 warm k0.2] it 20 f 7522.5 theta 0.0000 step 1  (51s)
+[lbfgs r12 sim051 warm k0.2] it 30 f 7522.5 theta 0.0000 step 1  (77s)
+[musee] r12 sim051: U 7522.5, dU/dp(free) [-50624.   -5344.8  -5239.8  -5613.1]  (80s; total 2726s)
+[lbfgs r12 sim055 warm k0.2] it 10 f 7262.5 theta 0.0000 step 1  (26s)
+[lbfgs r12 sim055 warm k0.2] it 20 f 7262.5 theta 0.0000 step 1  (51s)
+[lbfgs r12 sim055 warm k0.2] it 30 f 7262.5 theta 0.0000 step 0.5  (78s)
+[musee] r12 sim055: U 7262.5, dU/dp(free) [-49022.5  -5185.9  -5058.4  -5422.4]  (82s; total 2808s)
+[lbfgs r12 sim059 warm k0.2] it 10 f 7350.4 theta 0.0000 step 1  (27s)
+[lbfgs r12 sim059 warm k0.2] it 20 f 7350.4 theta 0.0000 step 1  (52s)
+[lbfgs r12 sim059 warm k0.2] it 30 f 7350.4 theta 0.0000 step 1  (76s)
+[musee] r12 sim059: U 7350.4, dU/dp(free) [-49264.8  -5213.6  -5113.3  -5480.2]  (79s; total 2887s)
+[lbfgs r12 mock1000 warm k0.2] it 10 f 7398.5 theta 0.0000 step 1  (26s)
+[lbfgs r12 mock1000 warm k0.2] it 20 f 7398.5 theta 0.0000 step 1  (52s)
+[lbfgs r12 mock1000 warm k0.2] it 30 f 7398.5 theta 0.0000 step 1  (73s)
+[musee] r12 mock1000: U 7398.5, dU/dp(free) [-50354.8  -5303.2  -5174.8  -5486. ]  (76s; total 2963s)
+[lbfgs r12 mock1004 warm k0.2] it 10 f 7571.7 theta 0.0000 step 1  (27s)
+[lbfgs r12 mock1004 warm k0.2] it 20 f 7571.7 theta 0.0000 step 1  (54s)
+[lbfgs r12 mock1004 warm k0.2] it 30 f 7571.7 theta 0.0000 step 1  (75s)
+[musee] r12 mock1004: U 7571.7, dU/dp(free) [-51098.   -5391.1  -5286.8  -5632.8]  (78s; total 3042s)
+[lbfgs r12 mock1008 warm k0.2] it 10 f 7291.8 theta 0.0000 step 1  (27s)
+[lbfgs r12 mock1008 warm k0.2] it 20 f 7291.7 theta 0.0000 step 1  (52s)
+[lbfgs r12 mock1008 warm k0.2] it 30 f 7291.7 theta 0.0000 step 1  (72s)
+[musee] r12 mock1008: U 7291.7, dU/dp(free) [-49114.   -5207.7  -5092.5  -5458.1]  (75s; total 3117s)
+[lbfgs r12 mock1012 warm k0.2] it 10 f 7479.5 theta 0.0000 step 1  (28s)
+[lbfgs r12 mock1012 warm k0.2] it 20 f 7479.5 theta 0.0000 step 1  (52s)
+[lbfgs r12 mock1012 warm k0.2] it 30 f 7479.5 theta 0.0000 step 1  (75s)
+[musee] r12 mock1012: U 7479.5, dU/dp(free) [-50222.2  -5319.   -5215.7  -5606.7]  (78s; total 3196s)
+[lbfgs r12 mock1016 warm k0.2] it 10 f 7358.2 theta 0.0000 step 1  (29s)
+[lbfgs r12 mock1016 warm k0.2] it 20 f 7358.1 theta 0.0000 step 1  (54s)
+[lbfgs r12 mock1016 warm k0.2] it 30 f 7358.1 theta 0.0000 step 1  (75s)
+[musee] r12 mock1016: U 7358.1, dU/dp(free) [-50017.3  -5279.6  -5143.6  -5483.5]  (78s; total 3274s)
+[lbfgs r12 mock1020 warm k0.2] it 10 f 7525.1 theta 0.0000 step 1  (26s)
+[lbfgs r12 mock1020 warm k0.2] it 20 f 7525.1 theta 0.0000 step 1  (52s)
+[lbfgs r12 mock1020 warm k0.2] it 30 f 7525.1 theta 0.0000 step 1  (73s)
+[musee] r12 mock1020: U 7525.1, dU/dp(free) [-50408.   -5331.   -5302.2  -5619.3]  (76s; total 3350s)
+[lbfgs r12 mock1024 warm k0.2] it 10 f 7483.4 theta 0.0000 step 1  (27s)
+[lbfgs r12 mock1024 warm k0.2] it 20 f 7483.4 theta 0.0000 step 1  (51s)
+[lbfgs r12 mock1024 warm k0.2] it 30 f 7483.4 theta 0.0000 step 1  (75s)
+[musee] r12 mock1024: U 7483.4, dU/dp(free) [-50515.1  -5320.8  -5103.9  -5571.7]  (79s; total 3428s)
+[lbfgs r12 mock1028 warm k0.2] it 10 f 7419.3 theta 0.0000 step 1  (27s)
+[lbfgs r12 mock1028 warm k0.2] it 20 f 7419.3 theta 0.0000 step 1  (51s)
+[lbfgs r12 mock1028 warm k0.2] it 30 f 7419.3 theta 0.0000 step 1  (74s)
+[musee] r12 mock1028: U 7419.3, dU/dp(free) [-49770.3  -5267.4  -5189.1  -5554.8]  (78s; total 3506s)
+[musee] r12 mock1000: z/sd [-0.37  0.08  0.56  1.13]; estimate [0.1556 2.9787 0.687  1.1924] (Omega_m 0.3298 sigma_8 0.8396); pulls vs truth omega_m +1.63 lnA -0.59 h +0.31 c1 -1.50
+[musee] r12 mock1001: z/sd [-2.08 -2.11 -1.71 -1.51]; estimate [0.1563 2.9329 0.7069 1.2388] (Omega_m 0.3128 sigma_8 0.8288); pulls vs truth omega_m +1.71 lnA -1.05 h +0.77 c1 -0.25
+[musee] r12 mock1002: z/sd [-0.74 -0.84 -1.16  0.51]; estimate [0.1568 2.9876 0.7161 1.1593] (Omega_m 0.3057 sigma_8 0.8563); pulls vs truth omega_m +1.77 lnA -0.50 h +0.98 c1 -2.40
+[musee] r12 mock1003: z/sd [0.8  1.53 1.76 2.06]; estimate [0.1543 2.9163 0.6967 1.2293] (Omega_m 0.3180 sigma_8 0.8115); pulls vs truth omega_m +1.46 lnA -1.22 h +0.53 c1 -0.51
+[musee] r12 mock1004: z/sd [-2.04 -1.94 -1.46 -1.37]; estimate [0.1577 2.9085 0.7099 1.2455] (Omega_m 0.3129 sigma_8 0.8248); pulls vs truth omega_m +1.89 lnA -1.30 h +0.83 c1 -0.07
+[musee] r12 mock1005: z/sd [-0.01  0.29  0.47  0.91]; estimate [0.152  2.9734 0.6906 1.2172] (Omega_m 0.3188 sigma_8 0.8242); pulls vs truth omega_m +1.17 lnA -0.64 h +0.39 c1 -0.83
+[musee] r12 mock1006: z/sd [-0.2  -0.18 -0.4   0.69]; estimate [0.153  2.9825 0.7052 1.1933] (Omega_m 0.3077 sigma_8 0.8361); pulls vs truth omega_m +1.29 lnA -0.55 h +0.73 c1 -1.48
+[musee] r12 mock1007: z/sd [-1.36 -0.95  0.13  0.33]; estimate [0.1559 3.0259 0.666  1.1832] (Omega_m 0.3515 sigma_8 0.8536); pulls vs truth omega_m +1.66 lnA -0.11 h -0.18 c1 -1.75
+[musee] r12 mock1008: z/sd [2.42 2.28 2.05 1.6 ]; estimate [0.1275 3.1647 0.6254 1.2624] (Omega_m 0.3261 sigma_8 0.7747); pulls vs truth omega_m -2.00 lnA +1.30 h -1.11 c1 +0.39
+[musee] r12 mock1009: z/sd [ 0.46  0.26 -0.54  0.12]; estimate [0.1465 2.9423 0.717  1.2596] (Omega_m 0.2850 sigma_8 0.7959); pulls vs truth omega_m +0.45 lnA -0.95 h +1.00 c1 +0.31
+[musee] r12 mock1010: z/sd [0.69 0.82 0.74 0.99]; estimate [0.1457 3.004  0.6817 1.2379] (Omega_m 0.3135 sigma_8 0.8081); pulls vs truth omega_m +0.34 lnA -0.33 h +0.19 c1 -0.27
+[musee] r12 mock1011: z/sd [-0.63 -0.49  0.47 -0.28]; estimate [0.1434 3.0806 0.6389 1.2459] (Omega_m 0.3513 sigma_8 0.8170); pulls vs truth omega_m +0.05 lnA +0.45 h -0.80 c1 -0.06
+[musee] r12 mock1012: z/sd [-0.07 -0.28 -0.18 -0.92]; estimate [0.1385 3.0311 0.6644 1.298 ] (Omega_m 0.3138 sigma_8 0.7838); pulls vs truth omega_m -0.58 lnA -0.06 h -0.21 c1 +1.35
+[musee] r12 mock1013: z/sd [-1.88 -1.97 -0.92 -1.93]; estimate [0.1453 3.0479 0.6505 1.2704] (Omega_m 0.3432 sigma_8 0.8150); pulls vs truth omega_m +0.29 lnA +0.11 h -0.53 c1 +0.60
+[musee] r12 mock1014: z/sd [-0.75 -0.35  0.83  0.05]; estimate [0.1476 3.0436 0.6442 1.2413] (Omega_m 0.3557 sigma_8 0.8210); pulls vs truth omega_m +0.60 lnA +0.07 h -0.68 c1 -0.18
+[musee] r12 mock1015: z/sd [-0.05  0.21  1.12 -0.07]; estimate [0.1407 3.0554 0.6372 1.2808] (Omega_m 0.3466 sigma_8 0.7949); pulls vs truth omega_m -0.30 lnA +0.19 h -0.84 c1 +0.88
+[musee] r12 mock1016: z/sd [0.39 0.62 1.13 1.17]; estimate [0.1446 3.0829 0.65   1.2088] (Omega_m 0.3423 sigma_8 0.8266); pulls vs truth omega_m +0.21 lnA +0.47 h -0.54 c1 -1.06
+[musee] r12 mock1017: z/sd [-1.28 -1.4  -1.   -0.76]; estimate [0.1497 3.0324 0.6776 1.2172] (Omega_m 0.3259 sigma_8 0.8352); pulls vs truth omega_m +0.86 lnA -0.04 h +0.09 c1 -0.83
+[musee] r12 mock1018: z/sd [-0.57  0.08  2.11  0.52]; estimate [0.1427 3.1418 0.5925 1.2352] (Omega_m 0.4064 sigma_8 0.8230); pulls vs truth omega_m -0.05 lnA +1.06 h -1.87 c1 -0.35
+[musee] r12 mock1019: z/sd [1.8  1.89 1.43 1.36]; estimate [0.1387 3.0081 0.6767 1.2757] (Omega_m 0.3029 sigma_8 0.7787); pulls vs truth omega_m -0.56 lnA -0.29 h +0.07 c1 +0.75
+[musee] r12 mock1020: z/sd [-0.49 -0.56 -1.74 -1.14]; estimate [0.1574 2.7196 0.7849 1.3238] (Omega_m 0.2555 sigma_8 0.7665); pulls vs truth omega_m +1.86 lnA -3.21 h +2.56 c1 +2.05
+[musee] r12 mock1021: z/sd [ 1.72  1.29 -0.61  0.83]; estimate [0.1444 2.9006 0.75   1.2654] (Omega_m 0.2567 sigma_8 0.7780); pulls vs truth omega_m +0.18 lnA -1.38 h +1.76 c1 +0.47
+[musee] r12 mock1022: z/sd [ 0.86 -0.12 -1.72 -1.83]; estimate [0.1314 2.9689 0.7149 1.3535] (Omega_m 0.2571 sigma_8 0.7393); pulls vs truth omega_m -1.51 lnA -0.69 h +0.95 c1 +2.85
+[musee] r12 mock1023: z/sd [ 0.8   0.35  0.25 -0.3 ]; estimate [0.1307 3.1396 0.6387 1.2748] (Omega_m 0.3203 sigma_8 0.7836); pulls vs truth omega_m -1.60 lnA +1.04 h -0.80 c1 +0.72
+[musee] r12 mock1024: z/sd [-0.73 -0.33  1.85 -0.33]; estimate [0.1358 3.2001 0.5697 1.261 ] (Omega_m 0.4186 sigma_8 0.8091); pulls vs truth omega_m -0.93 lnA +1.65 h -2.39 c1 +0.35
+[musee] r12 mock1025: z/sd [0.36 0.63 1.65 0.84]; estimate [0.1389 3.142  0.6153 1.2321] (Omega_m 0.3669 sigma_8 0.8151); pulls vs truth omega_m -0.53 lnA +1.07 h -1.34 c1 -0.43
+[musee] r12 mock1026: z/sd [-0.76 -0.68  0.63 -0.72]; estimate [0.1384 3.1389 0.6116 1.26  ] (Omega_m 0.3701 sigma_8 0.8104); pulls vs truth omega_m -0.59 lnA +1.04 h -1.43 c1 +0.32
+[musee] r12 mock1027: z/sd [ 0.16  0.07 -0.15 -0.35]; estimate [0.1438 2.9647 0.6922 1.2866] (Omega_m 0.3002 sigma_8 0.7875); pulls vs truth omega_m +0.10 lnA -0.73 h +0.43 c1 +1.04
+[musee] r12 mock1028: z/sd [ 0.95  0.9   0.31 -0.04]; estimate [0.1416 2.9185 0.704  1.3213] (Omega_m 0.2857 sigma_8 0.7632); pulls vs truth omega_m -0.18 lnA -1.20 h +0.70 c1 +1.98
+[musee] r12 mock1029: z/sd [0.59 0.59 0.46 0.18]; estimate [0.1421 2.9908 0.6803 1.2808] (Omega_m 0.3069 sigma_8 0.7873); pulls vs truth omega_m -0.13 lnA -0.46 h +0.15 c1 +0.88
+[musee] r12 mock1030: z/sd [-1.92 -1.74 -0.88 -1.46]; estimate [0.1536 2.9421 0.6853 1.267 ] (Omega_m 0.3270 sigma_8 0.8159); pulls vs truth omega_m +1.36 lnA -0.96 h +0.27 c1 +0.51
+[musee] r12 mock1031: z/sd [-0.78 -0.74 -0.79 -0.47]; estimate [0.1531 2.9187 0.7122 1.2513] (Omega_m 0.3018 sigma_8 0.8118); pulls vs truth omega_m +1.30 lnA -1.19 h +0.89 c1 +0.09
+[musee] ROUND 12: centre step / sd [-0.11  0.05 -0.08 -0.02] -> [0.1449 2.9974 0.681  1.2555] (Omega_m 0.3125 sigma_8 0.8022); sigma [0.0077 0.0988 0.0435 0.037 ]
+[lbfgs r13 sim001 warm k0.2] it 10 f 7360.7 theta 0.0000 step 1  (26s)
+[lbfgs r13 sim001 warm k0.2] it 20 f 7360.7 theta 0.0000 step 1  (51s)
+[lbfgs r13 sim001 warm k0.2] it 30 f 7360.7 theta 0.0000 step 1  (73s)
+[musee] r13 sim001: U 7360.7, dU/dp(free) [-50034.   -5266.3  -5317.7  -5484.2]  (76s; total 3674s)
+[lbfgs r13 sim005 warm k0.2] it 10 f 7450.0 theta 0.0000 step 1  (29s)
+[lbfgs r13 sim005 warm k0.2] it 20 f 7450.0 theta 0.0000 step 1  (53s)
+[lbfgs r13 sim005 warm k0.2] it 30 f 7450.0 theta 0.0000 step 1  (78s)
+[musee] r13 sim005: U 7450.0, dU/dp(free) [-50432.6  -5294.   -5167.4  -5553.9]  (81s; total 3755s)
+[lbfgs r13 sim009 warm k0.2] it 10 f 7529.9 theta 0.0000 step 1  (27s)
+[lbfgs r13 sim009 warm k0.2] it 20 f 7529.9 theta 0.0000 step 1  (53s)
+[lbfgs r13 sim009 warm k0.2] it 30 f 7529.9 theta 0.0000 step 1  (80s)
+[musee] r13 sim009: U 7529.9, dU/dp(free) [-50957.   -5346.2  -5266.7  -5581.7]  (83s; total 3839s)
+[lbfgs r13 sim013 warm k0.2] it 10 f 7407.8 theta 0.0000 step 1  (27s)
+[lbfgs r13 sim013 warm k0.2] it 20 f 7407.8 theta 0.0000 step 1  (53s)
+[lbfgs r13 sim013 warm k0.2] it 30 f 7407.8 theta 0.0000 step 1  (77s)
+[musee] r13 sim013: U 7407.8, dU/dp(free) [-50402.9  -5285.1  -5256.8  -5500.8]  (81s; total 3919s)
+[lbfgs r13 sim017 warm k0.2] it 10 f 7518.9 theta 0.0000 step 1  (26s)
+[lbfgs r13 sim017 warm k0.2] it 20 f 7518.9 theta 0.0000 step 1  (51s)
+[lbfgs r13 sim017 warm k0.2] it 30 f 7518.9 theta 0.0000 step 1  (77s)
+[musee] r13 sim017: U 7518.9, dU/dp(free) [-50846.2  -5343.9  -5347.   -5596. ]  (80s; total 3999s)
+[lbfgs r13 sim021 warm k0.2] it 10 f 7406.5 theta 0.0000 step 1  (27s)
+[lbfgs r13 sim021 warm k0.2] it 20 f 7406.5 theta 0.0000 step 1  (52s)
+[lbfgs r13 sim021 warm k0.2] it 30 f 7406.5 theta 0.0000 step 1  (77s)
+[musee] r13 sim021: U 7406.5, dU/dp(free) [-50519.8  -5279.4  -5195.   -5499.5]  (80s; total 4080s)
+[lbfgs r13 sim025 warm k0.2] it 10 f 7311.6 theta 0.0000 step 1  (30s)
+[lbfgs r13 sim025 warm k0.2] it 20 f 7311.5 theta 0.0000 step 1  (53s)
+[lbfgs r13 sim025 warm k0.2] it 30 f 7311.5 theta 0.0000 step 1  (75s)
+[musee] r13 sim025: U 7311.5, dU/dp(free) [-49977.3  -5247.5  -5154.1  -5417.4]  (78s; total 4158s)
+[lbfgs r13 sim029 warm k0.2] it 10 f 7339.2 theta 0.0000 step 1  (27s)
+[lbfgs r13 sim029 warm k0.2] it 20 f 7339.2 theta 0.0000 step 0.5  (54s)
+[lbfgs r13 sim029 warm k0.2] it 30 f 7339.2 theta 0.0000 step 0.0312  (84s)
+[musee] r13 sim029: U 7339.2, dU/dp(free) [-50077.9  -5257.4  -5158.3  -5446.3]  (87s; total 4245s)
+[lbfgs r13 sim034 warm k0.2] it 10 f 7530.5 theta 0.0000 step 1  (26s)
+[lbfgs r13 sim034 warm k0.2] it 20 f 7530.5 theta 0.0000 step 1  (50s)
+[lbfgs r13 sim034 warm k0.2] it 30 f 7530.5 theta 0.0000 step 1  (70s)
+[musee] r13 sim034: U 7530.5, dU/dp(free) [-51356.7  -5381.2  -5320.3  -5582.8]  (73s; total 4318s)
+[lbfgs r13 sim038 warm k0.2] it 10 f 7462.1 theta 0.0000 step 1  (30s)
+[lbfgs r13 sim038 warm k0.2] it 20 f 7462.1 theta 0.0000 step 1  (53s)
+[lbfgs r13 sim038 warm k0.2] it 30 f 7462.1 theta 0.0000 step 1  (78s)
+[musee] r13 sim038: U 7462.1, dU/dp(free) [-50698.4  -5308.5  -5227.4  -5549.1]  (82s; total 4400s)
+[lbfgs r13 sim040 warm k0.2] it 10 f 7370.0 theta 0.0000 step 1  (29s)
+[lbfgs r13 sim040 warm k0.2] it 20 f 7370.0 theta 0.0000 step 1  (55s)
+[lbfgs r13 sim040 warm k0.2] it 30 f 7370.0 theta 0.0000 step 1  (79s)
+[musee] r13 sim040: U 7370.0, dU/dp(free) [-50153.5  -5271.4  -5245.6  -5477.6]  (82s; total 4483s)
+[lbfgs r13 sim045 warm k0.2] it 10 f 7394.0 theta 0.0000 step 1  (27s)
+[lbfgs r13 sim045 warm k0.2] it 20 f 7394.0 theta 0.0000 step 1  (52s)
+[lbfgs r13 sim045 warm k0.2] it 30 f 7394.0 theta 0.0000 step 0.5  (84s)
+[musee] r13 sim045: U 7394.0, dU/dp(free) [-50036.7  -5255.3  -5175.5  -5527.7]  (87s; total 4570s)
+[lbfgs r13 sim049 warm k0.2] it 10 f 7407.2 theta 0.0000 step 1  (33s)
+[lbfgs r13 sim049 warm k0.2] it 20 f 7407.2 theta 0.0000 step 1  (57s)
+[lbfgs r13 sim049 warm k0.2] it 30 f 7407.2 theta 0.0000 step 1  (82s)
+[musee] r13 sim049: U 7407.2, dU/dp(free) [-50430.2  -5285.6  -5216.9  -5482.2]  (85s; total 4655s)
+[lbfgs r13 sim053 warm k0.2] it 10 f 7400.3 theta 0.0000 step 0.5  (29s)
+[lbfgs r13 sim053 warm k0.2] it 20 f 7400.3 theta 0.0000 step 0.5  (53s)
+[lbfgs r13 sim053 warm k0.2] it 30 f 7400.3 theta 0.0000 step 1  (77s)
+[musee] r13 sim053: U 7400.3, dU/dp(free) [-50046.   -5254.   -5192.5  -5481. ]  (81s; total 4736s)
+[lbfgs r13 sim057 warm k0.2] it 10 f 7551.2 theta 0.0000 step 1  (27s)
+[lbfgs r13 sim057 warm k0.2] it 20 f 7551.2 theta 0.0000 step 1  (51s)
+[lbfgs r13 sim057 warm k0.2] it 30 f 7551.2 theta 0.0000 step 1  (72s)
+[musee] r13 sim057: U 7551.2, dU/dp(free) [-51045.2  -5344.9  -5164.2  -5608.9]  (75s; total 4811s)
+[lbfgs r13 sim061 warm k0.2] it 10 f 7385.5 theta 0.0000 step 1  (26s)
+[lbfgs r13 sim061 warm k0.2] it 20 f 7385.5 theta 0.0000 step 1  (52s)
+[lbfgs r13 sim061 warm k0.2] it 30 f 7385.5 theta 0.0000 step 1  (76s)
+[musee] r13 sim061: U 7385.5, dU/dp(free) [-50295.   -5260.   -5109.1  -5493.7]  (79s; total 4890s)
+[lbfgs r13 mock1002 warm k0.2] it 10 f 7482.9 theta 0.0000 step 1  (27s)
+[lbfgs r13 mock1002 warm k0.2] it 20 f 7482.9 theta 0.0000 step 1  (51s)
+[lbfgs r13 mock1002 warm k0.2] it 30 f 7482.9 theta 0.0000 step 1  (73s)
+[musee] r13 mock1002: U 7482.9, dU/dp(free) [-51120.1  -5368.   -5337.1  -5543.5]  (76s; total 4966s)
+[lbfgs r13 mock1006 warm k0.2] it 10 f 7444.2 theta 0.0000 step 1  (27s)
+[lbfgs r13 mock1006 warm k0.2] it 20 f 7444.1 theta 0.0000 step 1  (51s)
+[lbfgs r13 mock1006 warm k0.2] it 30 f 7444.1 theta 0.0000 step 0.5  (80s)
+[musee] r13 mock1006: U 7444.1, dU/dp(free) [-50880.9  -5338.8  -5292.9  -5532.7]  (84s; total 5050s)
+[lbfgs r13 mock1010 warm k0.2] it 10 f 7409.2 theta 0.0000 step 1  (27s)
+[lbfgs r13 mock1010 warm k0.2] it 20 f 7409.2 theta 0.0000 step 1  (50s)
+[lbfgs r13 mock1010 warm k0.2] it 30 f 7409.2 theta 0.0000 step 1  (75s)
+[musee] r13 mock1010: U 7409.2, dU/dp(free) [-50495.1  -5297.1  -5229.9  -5516.1]  (78s; total 5128s)
+[lbfgs r13 mock1014 warm k0.2] it 10 f 7506.0 theta 0.0000 step 1  (27s)
+[lbfgs r13 mock1014 warm k0.2] it 20 f 7506.0 theta 0.0000 step 1  (49s)
+[lbfgs r13 mock1014 warm k0.2] it 30 f 7506.0 theta 0.0000 step 1  (74s)
+[musee] r13 mock1014: U 7506.0, dU/dp(free) [-51113.3  -5345.2  -5222.5  -5569.9]  (78s; total 5206s)
+[lbfgs r13 mock1018 warm k0.2] it 10 f 7476.7 theta 0.0000 step 1  (26s)
+[lbfgs r13 mock1018 warm k0.2] it 20 f 7476.7 theta 0.0000 step 1  (51s)
+[lbfgs r13 mock1018 warm k0.2] it 30 f 7476.7 theta 0.0000 step 1  (74s)
+[musee] r13 mock1018: U 7476.7, dU/dp(free) [-51040.4  -5327.8  -5152.8  -5542.5]  (77s; total 5283s)
+[lbfgs r13 mock1022 warm k0.2] it 10 f 7563.1 theta 0.0000 step 1  (26s)
+[lbfgs r13 mock1022 warm k0.2] it 20 f 7563.0 theta 0.0000 step 1  (49s)
+[lbfgs r13 mock1022 warm k0.2] it 30 f 7563.0 theta 0.0000 step 1  (71s)
+[musee] r13 mock1022: U 7563.0, dU/dp(free) [-50403.3  -5337.6  -5368.5  -5681.1]  (74s; total 5357s)
+[lbfgs r13 mock1025 warm k0.2] it 10 f 7426.8 theta 0.0000 step 1  (26s)
+[lbfgs r13 mock1025 warm k0.2] it 20 f 7426.8 theta 0.0000 step 1  (49s)
+[lbfgs r13 mock1025 warm k0.2] it 30 f 7426.8 theta 0.0000 step 1  (74s)
+[musee] r13 mock1025: U 7426.8, dU/dp(free) [-50620.5  -5302.7  -5173.1  -5523.4]  (78s; total 5435s)
+[lbfgs r13 mock1029 warm k0.2] it 10 f 7475.5 theta 0.0000 step 1  (27s)
+[lbfgs r13 mock1029 warm k0.2] it 20 f 7475.5 theta 0.0000 step 1  (50s)
+[lbfgs r13 mock1029 warm k0.2] it 30 f 7475.5 theta 0.0000 step 1  (73s)
+[musee] r13 mock1029: U 7475.5, dU/dp(free) [-50533.8  -5308.1  -5252.5  -5565.3]  (77s; total 5511s)
+[musee] r13 mock1000: z/sd [-0.78 -0.43  0.06  0.65]; estimate [0.1556 2.9805 0.6873 1.192 ] (Omega_m 0.3294 sigma_8 0.8403); pulls vs truth omega_m +1.58 lnA -0.55 h +0.31 c1 -1.52
+[musee] r13 mock1001: z/sd [-2.5  -2.65 -2.29 -2.02]; estimate [0.1572 2.9201 0.7134 1.2392] (Omega_m 0.3089 sigma_8 0.8287); pulls vs truth omega_m +1.77 lnA -1.15 h +0.90 c1 -0.24
+[musee] r13 mock1002: z/sd [-1.16 -1.37 -1.76  0.02]; estimate [0.1576 2.9746 0.7234 1.1589] (Omega_m 0.3012 sigma_8 0.8562); pulls vs truth omega_m +1.83 lnA -0.61 h +1.12 c1 -2.42
+[musee] r13 mock1003: z/sd [0.4  1.02 1.23 1.59]; estimate [0.1541 2.9207 0.6965 1.228 ] (Omega_m 0.3177 sigma_8 0.8125); pulls vs truth omega_m +1.39 lnA -1.15 h +0.52 c1 -0.54
+[musee] r13 mock1004: z/sd [-2.47 -2.47 -2.   -1.87]; estimate [0.1586 2.8961 0.7152 1.2465] (Omega_m 0.3100 sigma_8 0.8245); pulls vs truth omega_m +1.95 lnA -1.39 h +0.94 c1 -0.04
+[musee] r13 mock1005: z/sd [-0.46 -0.28 -0.07  0.41]; estimate [0.152  2.9798 0.6898 1.2148] (Omega_m 0.3194 sigma_8 0.8264); pulls vs truth omega_m +1.12 lnA -0.56 h +0.36 c1 -0.90
+[musee] r13 mock1006: z/sd [-0.62 -0.7  -0.97  0.21]; estimate [0.1537 2.973  0.7105 1.1932] (Omega_m 0.3044 sigma_8 0.8363); pulls vs truth omega_m +1.34 lnA -0.63 h +0.83 c1 -1.49
+[musee] r13 mock1007: z/sd [-1.77 -1.45 -0.39 -0.16]; estimate [0.1565 3.0165 0.6699 1.1846] (Omega_m 0.3487 sigma_8 0.8533); pulls vs truth omega_m +1.69 lnA -0.20 h -0.08 c1 -1.72
+[musee] r13 mock1008: z/sd [1.96 1.68 1.43 1.09]; estimate [0.127  3.1802 0.6235 1.2566] (Omega_m 0.3266 sigma_8 0.7776); pulls vs truth omega_m -2.01 lnA +1.42 h -1.13 c1 +0.23
+[musee] r13 mock1009: z/sd [ 0.06 -0.23 -1.01 -0.36]; estimate [0.1465 2.9403 0.718  1.2613] (Omega_m 0.2843 sigma_8 0.7955); pulls vs truth omega_m +0.44 lnA -0.95 h +1.00 c1 +0.36
+[musee] r13 mock1010: z/sd [0.24 0.26 0.15 0.49]; estimate [0.1457 3.0089 0.6825 1.2345] (Omega_m 0.3128 sigma_8 0.8104); pulls vs truth omega_m +0.33 lnA -0.27 h +0.20 c1 -0.37
+[musee] r13 mock1011: z/sd [-1.05 -1.02 -0.11 -0.78]; estimate [0.1439 3.0744 0.6432 1.2455] (Omega_m 0.3478 sigma_8 0.8178); pulls vs truth omega_m +0.11 lnA +0.37 h -0.68 c1 -0.07
+[musee] r13 mock1012: z/sd [-0.51 -0.84 -0.7  -1.43]; estimate [0.1384 3.0391 0.6634 1.295 ] (Omega_m 0.3144 sigma_8 0.7859); pulls vs truth omega_m -0.58 lnA +0.02 h -0.23 c1 +1.27
+[musee] r13 mock1013: z/sd [-2.31 -2.51 -1.48 -2.43]; estimate [0.146  3.0394 0.6552 1.2696] (Omega_m 0.3402 sigma_8 0.8162); pulls vs truth omega_m +0.38 lnA +0.03 h -0.42 c1 +0.58
+[musee] r13 mock1014: z/sd [-1.14 -0.85  0.29 -0.43]; estimate [0.1479 3.0388 0.6474 1.2419] (Omega_m 0.3528 sigma_8 0.8210); pulls vs truth omega_m +0.61 lnA +0.02 h -0.59 c1 -0.17
+[musee] r13 mock1015: z/sd [-0.48 -0.33  0.57 -0.56]; estimate [0.1408 3.0589 0.6379 1.2782] (Omega_m 0.3459 sigma_8 0.7968); pulls vs truth omega_m -0.28 lnA +0.22 h -0.80 c1 +0.82
+[musee] r13 mock1016: z/sd [-0.    0.13  0.6   0.7 ]; estimate [0.1446 3.0825 0.6516 1.2087] (Omega_m 0.3406 sigma_8 0.8269); pulls vs truth omega_m +0.20 lnA +0.45 h -0.49 c1 -1.07
+[musee] r13 mock1017: z/sd [-1.71 -1.94 -1.51 -1.25]; estimate [0.15   3.0308 0.6794 1.2158] (Omega_m 0.3251 sigma_8 0.8366); pulls vs truth omega_m +0.88 lnA -0.06 h +0.13 c1 -0.87
+[musee] r13 mock1018: z/sd [-0.98 -0.45  1.53  0.04]; estimate [0.1428 3.1415 0.5948 1.2336] (Omega_m 0.4038 sigma_8 0.8244); pulls vs truth omega_m -0.02 lnA +1.04 h -1.78 c1 -0.39
+[musee] r13 mock1019: z/sd [1.41 1.41 0.97 0.9 ]; estimate [0.1381 3.0166 0.6743 1.2757] (Omega_m 0.3038 sigma_8 0.7789); pulls vs truth omega_m -0.62 lnA -0.20 h +0.02 c1 +0.75
+[musee] r13 mock1020: z/sd [-0.91 -1.06 -2.2  -1.6 ]; estimate [0.1577 2.7171 0.7862 1.3236] (Omega_m 0.2552 sigma_8 0.7671); pulls vs truth omega_m +1.84 lnA -3.16 h +2.54 c1 +2.05
+[musee] r13 mock1021: z/sd [ 1.32  0.79 -1.12  0.37]; estimate [0.1444 2.8999 0.7522 1.265 ] (Omega_m 0.2552 sigma_8 0.7781); pulls vs truth omega_m +0.17 lnA -1.35 h +1.77 c1 +0.46
+[musee] r13 mock1022: z/sd [ 0.44 -0.67 -2.32 -2.32]; estimate [0.1315 2.9703 0.7184 1.3494] (Omega_m 0.2548 sigma_8 0.7411); pulls vs truth omega_m -1.44 lnA -0.66 h +1.01 c1 +2.75
+[musee] r13 mock1023: z/sd [ 0.44 -0.11 -0.27 -0.76]; estimate [0.1305 3.1383 0.6412 1.275 ] (Omega_m 0.3175 sigma_8 0.7832); pulls vs truth omega_m -1.56 lnA +1.00 h -0.73 c1 +0.73
+[musee] r13 mock1024: z/sd [-1.11 -0.84  1.26 -0.8 ]; estimate [0.1358 3.2019 0.5718 1.2589] (Omega_m 0.4153 sigma_8 0.8105); pulls vs truth omega_m -0.91 lnA +1.63 h -2.29 c1 +0.29
+[musee] r13 mock1025: z/sd [-0.04  0.13  1.17  0.37]; estimate [0.1385 3.1489 0.6136 1.2315] (Omega_m 0.3680 sigma_8 0.8157); pulls vs truth omega_m -0.56 lnA +1.11 h -1.35 c1 -0.45
+[musee] r13 mock1026: z/sd [-1.2  -1.24  0.06 -1.22]; estimate [0.1386 3.1423 0.6125 1.257 ] (Omega_m 0.3693 sigma_8 0.8127); pulls vs truth omega_m -0.56 lnA +1.04 h -1.38 c1 +0.24
+[musee] r13 mock1027: z/sd [-0.27 -0.46 -0.61 -0.83]; estimate [0.1435 2.9748 0.6892 1.2843] (Omega_m 0.3021 sigma_8 0.7894); pulls vs truth omega_m +0.06 lnA -0.61 h +0.35 c1 +0.98
+[musee] r13 mock1028: z/sd [ 0.55  0.41 -0.25 -0.51]; estimate [0.1419 2.9132 0.7081 1.3211] (Omega_m 0.2829 sigma_8 0.7632); pulls vs truth omega_m -0.15 lnA -1.22 h +0.78 c1 +1.98
+[musee] r13 mock1029: z/sd [ 0.15  0.   -0.25 -0.35]; estimate [0.1424 2.9871 0.6865 1.2775] (Omega_m 0.3022 sigma_8 0.7890); pulls vs truth omega_m -0.08 lnA -0.49 h +0.29 c1 +0.80
+[musee] r13 mock1030: z/sd [-2.35 -2.27 -1.43 -1.96]; estimate [0.1544 2.9313 0.6906 1.2672] (Omega_m 0.3237 sigma_8 0.8162); pulls vs truth omega_m +1.43 lnA -1.04 h +0.38 c1 +0.52
+[musee] r13 mock1031: z/sd [-1.18 -1.24 -1.27 -0.93]; estimate [0.1533 2.9163 0.714  1.2511] (Omega_m 0.3007 sigma_8 0.8122); pulls vs truth omega_m +1.29 lnA -1.19 h +0.91 c1 +0.08
+[musee] ROUND 13: centre step / sd [ 0.03  0.01  0.08 -0.04] -> [0.1452 2.998  0.6845 1.2539] (Omega_m 0.3098 sigma_8 0.8043); sigma [0.008  0.1012 0.0444 0.0369]
+[lbfgs r14 sim002 warm k0.2] it 10 f 7538.4 theta 0.0000 step 1  (29s)
+[lbfgs r14 sim002 warm k0.2] it 20 f 7538.4 theta 0.0000 step 1  (55s)
+[lbfgs r14 sim002 warm k0.2] it 30 f 7538.4 theta 0.0000 step 1  (75s)
+[musee] r14 sim002: U 7538.4, dU/dp(free) [-51244.9  -5366.8  -5169.2  -5617.3]  (78s; total 5651s)
+[lbfgs r14 sim005 warm k0.2] it 10 f 7446.5 theta 0.0000 step 1  (28s)
+[lbfgs r14 sim005 warm k0.2] it 20 f 7446.5 theta 0.0000 step 1  (53s)
+[lbfgs r14 sim005 warm k0.2] it 30 f 7446.5 theta 0.0000 step 1  (76s)
+[musee] r14 sim005: U 7446.5, dU/dp(free) [-50412.   -5289.   -5094.6  -5565.7]  (79s; total 5730s)
+[lbfgs r14 sim009 warm k0.2] it 10 f 7526.6 theta 0.0000 step 1  (26s)
+[lbfgs r14 sim009 warm k0.2] it 20 f 7526.6 theta 0.0000 step 1  (50s)
+[lbfgs r14 sim009 warm k0.2] it 30 f 7526.6 theta 0.0000 step 1  (73s)
+[musee] r14 sim009: U 7526.6, dU/dp(free) [-50942.2  -5342.2  -5195.7  -5593.8]  (76s; total 5806s)
+[lbfgs r14 sim013 warm k0.2] it 10 f 7404.3 theta 0.0000 step 1  (26s)
+[lbfgs r14 sim013 warm k0.2] it 20 f 7404.3 theta 0.0000 step 1  (51s)
+[lbfgs r14 sim013 warm k0.2] it 30 f 7404.3 theta 0.0000 step 1  (74s)
+[musee] r14 sim013: U 7404.3, dU/dp(free) [-50386.7  -5281.4  -5187.   -5512.5]  (78s; total 5884s)
+[lbfgs r14 sim017 warm k0.2] it 10 f 7515.6 theta 0.0000 step 1  (26s)
+[lbfgs r14 sim017 warm k0.2] it 20 f 7515.6 theta 0.0000 step 1  (49s)
+[lbfgs r14 sim017 warm k0.2] it 30 f 7515.6 theta 0.0000 step 1  (75s)
+[musee] r14 sim017: U 7515.6, dU/dp(free) [-50808.   -5337.9  -5275.6  -5608.2]  (79s; total 5962s)
+[lbfgs r14 sim020 warm k0.2] it 10 f 7477.8 theta 0.0000 step 1  (29s)
+[lbfgs r14 sim020 warm k0.2] it 20 f 7477.8 theta 0.0000 step 1  (52s)
+[lbfgs r14 sim020 warm k0.2] it 30 f 7477.8 theta 0.0000 step 1  (75s)
+[musee] r14 sim020: U 7477.8, dU/dp(free) [-50573.2  -5299.   -5115.2  -5597.9]  (78s; total 6040s)
+[lbfgs r14 sim024 warm k0.2] it 10 f 7493.1 theta 0.0000 step 1  (28s)
+[lbfgs r14 sim024 warm k0.2] it 20 f 7493.1 theta 0.0000 step 1  (53s)
+[lbfgs r14 sim024 warm k0.2] it 30 f 7493.1 theta 0.0000 step 0.5  (78s)
+[musee] r14 sim024: U 7493.1, dU/dp(free) [-50696.9  -5311.7  -5179.4  -5580.3]  (82s; total 6122s)
+[lbfgs r14 sim028 warm k0.2] it 10 f 7398.3 theta 0.0000 step 1  (27s)
+[lbfgs r14 sim028 warm k0.2] it 20 f 7398.3 theta 0.0000 step 1  (49s)
+[lbfgs r14 sim028 warm k0.2] it 30 f 7398.3 theta 0.0000 step 1  (69s)
+[musee] r14 sim028: U 7398.3, dU/dp(free) [-50699.2  -5294.1  -5137.1  -5488.3]  (72s; total 6194s)
+[lbfgs r14 sim032 warm k0.2] it 10 f 7449.3 theta 0.0000 step 1  (27s)
+[lbfgs r14 sim032 warm k0.2] it 20 f 7449.3 theta 0.0000 step 1  (52s)
+[lbfgs r14 sim032 warm k0.2] it 30 f 7449.3 theta 0.0000 step 1  (77s)
+[musee] r14 sim032: U 7449.3, dU/dp(free) [-50531.5  -5306.1  -5211.1  -5553.6]  (80s; total 6275s)
+[lbfgs r14 sim036 warm k0.2] it 10 f 7518.6 theta 0.0000 step 1  (29s)
+[lbfgs r14 sim036 warm k0.2] it 20 f 7518.6 theta 0.0000 step 1  (57s)
+[lbfgs r14 sim036 warm k0.2] it 30 f 7518.6 theta 0.0000 step 1  (77s)
+[musee] r14 sim036: U 7518.6, dU/dp(free) [-50977.2  -5354.   -5240.6  -5600. ]  (80s; total 6355s)
+[lbfgs r14 sim040 warm k0.2] it 10 f 7366.6 theta 0.0000 step 1  (30s)
+[lbfgs r14 sim040 warm k0.2] it 20 f 7366.6 theta 0.0000 step 1  (53s)
+[lbfgs r14 sim040 warm k0.2] it 30 f 7366.6 theta 0.0000 step 1  (75s)
+[musee] r14 sim040: U 7366.6, dU/dp(free) [-50129.   -5267.5  -5179.9  -5490. ]  (79s; total 6433s)
+[lbfgs r14 sim044 warm k0.2] it 10 f 7479.7 theta 0.0000 step 1  (48s)
+[lbfgs r14 sim044 warm k0.2] it 20 f 7479.7 theta 0.0000 step 0.25  (84s)
+[lbfgs r14 sim044 warm k0.2] it 30 f 7479.7 theta 0.0000 step 1  (110s)
+[musee] r14 sim044: U 7479.7, dU/dp(free) [-50588.8  -5328.9  -5228.7  -5596.8]  (114s; total 6547s)
+[lbfgs r14 sim049 warm k0.2] it 10 f 7403.3 theta 0.0000 step 1  (27s)
+[lbfgs r14 sim049 warm k0.2] it 20 f 7403.3 theta 0.0000 step 0.5  (52s)
+[lbfgs r14 sim049 warm k0.2] it 30 f 7403.3 theta 0.0000 step 0.0156  (93s)
+[musee] r14 sim049: U 7403.3, dU/dp(free) [-50409.5  -5280.9  -5144.2  -5493.7]  (96s; total 6643s)
+[musee] time limit
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3001.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 7.071, mean 1.0005
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8123 vs band-limited expected 0.8078 (ratio 1.0055); evolved z=0 CIC matter: sigma 2.728 skew +23.03 max 552 frac(delta>10) 0.0075; galaxy mean 1.0005
+[musec] worker 3: 63 sims + data per round, cold MAPs of 250 its; parameters ['omega_m', 'lnA', 'h', 'c1', 'c2', 'c3', 'c4']; start [ 0.1225  3.2844  0.6736  1.2481  0.4784 -0.1019 -2.004 ]; truth (data) [ 0.143   3.0366  0.6736  0.9377  0.4055 -0.2848 -2.3258]; prior sd on c [0.2 0.1 0.1 0.5]; data mean 0.9965 sigma 18.147 skew +0.48 max 357.2  (124s)
+[lbfgs r14 sim054 warm k0.2] it 10 f 7432.2 theta 0.0000 step 1  (102s)
+[lbfgs r14 sim054 warm k0.2] it 20 f 7432.2 theta 0.0000 step 1  (127s)
+[lbfgs r14 sim054 warm k0.2] it 30 f 7432.2 theta 0.0000 step 1  (150s)
+[musee] r14 sim054: U 7432.2, dU/dp(free) [-50388.3  -5296.3  -5171.7  -5556.2]  (191s; total 316s)
+[lbfgs r14 sim058 warm k0.2] it 10 f 7371.1 theta 0.0000 step 1  (31s)
+[lbfgs r14 sim058 warm k0.2] it 20 f 7371.1 theta 0.0000 step 1  (56s)
+[lbfgs r14 sim058 warm k0.2] it 30 f 7371.1 theta 0.0000 step 1  (78s)
+[musee] r14 sim058: U 7371.1, dU/dp(free) [-50268.5  -5265.8  -5117.3  -5479.1]  (82s; total 397s)
+[lbfgs r14 sim062 warm k0.2] it 10 f 7502.0 theta 0.0000 step 1  (30s)
+[lbfgs r14 sim062 warm k0.2] it 20 f 7501.9 theta 0.0000 step 1  (54s)
+[lbfgs r14 sim062 warm k0.2] it 30 f 7501.9 theta 0.0000 step 1  (77s)
+[musee] r14 sim062: U 7501.9, dU/dp(free) [-51276.8  -5360.4  -5213.5  -5593.7]  (81s; total 478s)
+[lbfgs r14 mock1003 warm k0.2] it 10 f 7345.3 theta 0.0000 step 1  (27s)
+[lbfgs r14 mock1003 warm k0.2] it 20 f 7345.3 theta 0.0000 step 1  (53s)
+[lbfgs r14 mock1003 warm k0.2] it 30 f 7345.3 theta 0.0000 step 1  (75s)
+[musee] r14 mock1003: U 7345.3, dU/dp(free) [-50291.4  -5245.   -5079.6  -5443.9]  (78s; total 556s)
+[lbfgs r14 mock1007 warm k0.2] it 10 f 7447.3 theta 0.0000 step 1  (29s)
+[lbfgs r14 mock1007 warm k0.2] it 20 f 7447.2 theta 0.0000 step 1  (54s)
+[lbfgs r14 mock1007 warm k0.2] it 30 f 7447.2 theta 0.0000 step 1  (76s)
+[musee] r14 mock1007: U 7447.2, dU/dp(free) [-51261.1  -5351.3  -5165.3  -5545.6]  (79s; total 634s)
+[lbfgs r14 mock1011 warm k0.2] it 10 f 7456.3 theta 0.0000 step 1  (26s)
+[lbfgs r14 mock1011 warm k0.2] it 20 f 7456.3 theta 0.0000 step 1  (51s)
+[lbfgs r14 mock1011 warm k0.2] it 30 f 7456.3 theta 0.0000 step 1  (75s)
+[musee] r14 mock1011: U 7456.3, dU/dp(free) [-50946.5  -5332.7  -5147.5  -5582.8]  (79s; total 713s)
+[lbfgs r14 mock1014 warm k0.2] it 10 f 7482.2 theta 0.0000 step 1  (27s)
+[lbfgs r14 mock1014 warm k0.2] it 20 f 7482.2 theta 0.0000 step 1  (51s)
+[lbfgs r14 mock1014 warm k0.2] it 30 f 7482.2 theta 0.0000 step 1  (71s)
+[musee] r14 mock1014: U 7482.2, dU/dp(free) [-50989.2  -5324.8  -5125.5  -5561.5]  (74s; total 787s)
+[lbfgs r14 mock1017 warm k0.2] it 10 f 7531.5 theta 0.0000 step 1  (27s)
+[lbfgs r14 mock1017 warm k0.2] it 20 f 7531.5 theta 0.0000 step 1  (52s)
+[lbfgs r14 mock1017 warm k0.2] it 30 f 7531.5 theta 0.0000 step 1  (73s)
+[musee] r14 mock1017: U 7531.5, dU/dp(free) [-51240.4  -5373.9  -5233.1  -5611.3]  (77s; total 864s)
+[lbfgs r14 mock1021 warm k0.2] it 10 f 7383.4 theta 0.0000 step 1  (28s)
+[lbfgs r14 mock1021 warm k0.2] it 20 f 7383.4 theta 0.0000 step 1  (52s)
+[lbfgs r14 mock1021 warm k0.2] it 30 f 7383.4 theta 0.0000 step 1  (77s)
+[musee] r14 mock1021: U 7383.4, dU/dp(free) [-49871.3  -5252.8  -5205.8  -5514.9]  (80s; total 944s)
+[lbfgs r14 mock1025 warm k0.2] it 10 f 7403.3 theta 0.0000 step 1  (27s)
+[lbfgs r14 mock1025 warm k0.2] it 20 f 7403.3 theta 0.0000 step 1  (53s)
+[lbfgs r14 mock1025 warm k0.2] it 30 f 7403.2 theta 0.0000 step 1  (76s)
+[musee] r14 mock1025: U 7403.2, dU/dp(free) [-50491.   -5283.1  -5082.3  -5515.6]  (79s; total 1023s)
+[lbfgs r14 mock1030 warm k0.2] it 10 f 7598.1 theta 0.0000 step 1  (29s)
+[lbfgs r14 mock1030 warm k0.2] it 20 f 7598.1 theta 0.0000 step 1  (54s)
+[lbfgs r14 mock1030 warm k0.2] it 30 f 7598.1 theta 0.0000 step 1  (78s)
+[musee] r14 mock1030: U 7598.1, dU/dp(free) [-51521.1  -5387.5  -5223.8  -5652.7]  (81s; total 1104s)
+[musee] r14 mock1000: z/sd [-0.55 -0.1   0.45  0.99]; estimate [0.1558 2.98   0.6878 1.1903] (Omega_m 0.3293 sigma_8 0.8409); pulls vs truth omega_m +1.63 lnA -0.57 h +0.33 c1 -1.56
+[musee] r14 mock1001: z/sd [-2.26 -2.29 -1.81 -1.67]; estimate [0.1565 2.9313 0.7078 1.2387] (Omega_m 0.3124 sigma_8 0.8292); pulls vs truth omega_m +1.72 lnA -1.06 h +0.78 c1 -0.25
+[musee] r14 mock1002: z/sd [-0.9  -0.98 -1.19  0.38]; estimate [0.1567 2.9884 0.7154 1.1598] (Omega_m 0.3063 sigma_8 0.8564); pulls vs truth omega_m +1.75 lnA -0.49 h +0.95 c1 -2.38
+[musee] r14 mock1003: z/sd [0.64 1.35 1.62 1.92]; estimate [0.1542 2.9219 0.697  1.2258] (Omega_m 0.3173 sigma_8 0.8133); pulls vs truth omega_m +1.42 lnA -1.16 h +0.54 c1 -0.60
+[musee] r14 mock1004: z/sd [-2.22 -2.11 -1.55 -1.52]; estimate [0.1581 2.904  0.7113 1.2461] (Omega_m 0.3124 sigma_8 0.8249); pulls vs truth omega_m +1.92 lnA -1.34 h +0.86 c1 -0.05
+[musee] r14 mock1005: z/sd [-0.2   0.1   0.34  0.76]; estimate [0.1523 2.9719 0.6924 1.2158] (Omega_m 0.3176 sigma_8 0.8251); pulls vs truth omega_m +1.18 lnA -0.65 h +0.43 c1 -0.87
+[musee] r14 mock1006: z/sd [-0.36 -0.32 -0.45  0.55]; estimate [0.153  2.983  0.7049 1.1936] (Omega_m 0.3079 sigma_8 0.8362); pulls vs truth omega_m +1.28 lnA -0.54 h +0.72 c1 -1.47
+[musee] r14 mock1007: z/sd [-1.52 -1.1   0.07  0.19]; estimate [0.1562 3.022  0.667  1.1839] (Omega_m 0.3511 sigma_8 0.8535); pulls vs truth omega_m +1.68 lnA -0.15 h -0.15 c1 -1.73
+[musee] r14 mock1008: z/sd [2.2  2.05 1.88 1.43]; estimate [0.1272 3.1769 0.6242 1.2563] (Omega_m 0.3265 sigma_8 0.7777); pulls vs truth omega_m -2.02 lnA +1.41 h -1.13 c1 +0.22
+[musee] r14 mock1009: z/sd [ 0.31  0.14 -0.59 -0.02]; estimate [0.1466 2.9386 0.7181 1.2615] (Omega_m 0.2842 sigma_8 0.7950); pulls vs truth omega_m +0.45 lnA -0.99 h +1.02 c1 +0.36
+[musee] r14 mock1010: z/sd [0.48 0.61 0.57 0.82]; estimate [0.1457 3.01   0.6819 1.2336] (Omega_m 0.3132 sigma_8 0.8106); pulls vs truth omega_m +0.34 lnA -0.27 h +0.19 c1 -0.39
+[musee] r14 mock1011: z/sd [-0.82 -0.67  0.39 -0.45]; estimate [0.1435 3.0831 0.6383 1.2451] (Omega_m 0.3521 sigma_8 0.8180); pulls vs truth omega_m +0.05 lnA +0.47 h -0.81 c1 -0.08
+[musee] r14 mock1012: z/sd [-0.26 -0.46 -0.27 -1.08]; estimate [0.1388 3.0288 0.6657 1.2976] (Omega_m 0.3133 sigma_8 0.7844); pulls vs truth omega_m -0.54 lnA -0.08 h -0.18 c1 +1.33
+[musee] r14 mock1013: z/sd [-2.07 -2.15 -1.01 -2.08]; estimate [0.1456 3.0452 0.6515 1.27  ] (Omega_m 0.3432 sigma_8 0.8158); pulls vs truth omega_m +0.33 lnA +0.09 h -0.51 c1 +0.59
+[musee] r14 mock1014: z/sd [-0.92 -0.49  0.79 -0.08]; estimate [0.1479 3.0405 0.6446 1.2424] (Omega_m 0.3559 sigma_8 0.8208); pulls vs truth omega_m +0.62 lnA +0.04 h -0.66 c1 -0.15
+[musee] r14 mock1015: z/sd [-0.22  0.06  1.05 -0.22]; estimate [0.1407 3.0562 0.6371 1.2806] (Omega_m 0.3467 sigma_8 0.7953); pulls vs truth omega_m -0.29 lnA +0.20 h -0.83 c1 +0.88
+[musee] r14 mock1016: z/sd [0.21 0.45 1.03 1.02]; estimate [0.1446 3.0857 0.65   1.2072] (Omega_m 0.3423 sigma_8 0.8277); pulls vs truth omega_m +0.20 lnA +0.49 h -0.54 c1 -1.10
+[musee] r14 mock1017: z/sd [-1.48 -1.62 -1.16 -0.93]; estimate [0.15   3.0335 0.6792 1.2139] (Omega_m 0.3251 sigma_8 0.8373); pulls vs truth omega_m +0.89 lnA -0.03 h +0.13 c1 -0.92
+[musee] r14 mock1018: z/sd [-0.74 -0.09  2.04  0.37]; estimate [0.1426 3.1439 0.592  1.2349] (Omega_m 0.4070 sigma_8 0.8235); pulls vs truth omega_m -0.05 lnA +1.08 h -1.87 c1 -0.36
+[musee] r14 mock1019: z/sd [1.63 1.74 1.36 1.22]; estimate [0.1386 3.0108 0.6765 1.2748] (Omega_m 0.3028 sigma_8 0.7793); pulls vs truth omega_m -0.57 lnA -0.26 h +0.07 c1 +0.72
+[musee] r14 mock1020: z/sd [-0.65 -0.73 -1.88 -1.27]; estimate [0.1577 2.7179 0.7874 1.3216] (Omega_m 0.2544 sigma_8 0.7675); pulls vs truth omega_m +1.87 lnA -3.21 h +2.60 c1 +1.98
+[musee] r14 mock1021: z/sd [ 1.57  1.17 -0.67  0.71]; estimate [0.1442 2.9014 0.7502 1.266 ] (Omega_m 0.2562 sigma_8 0.7775); pulls vs truth omega_m +0.15 lnA -1.36 h +1.75 c1 +0.48
+[musee] r14 mock1022: z/sd [ 0.68 -0.28 -1.79 -1.96]; estimate [0.1313 2.9729 0.7141 1.3516] (Omega_m 0.2575 sigma_8 0.7404); pulls vs truth omega_m -1.50 lnA -0.64 h +0.93 c1 +2.79
+[musee] r14 mock1023: z/sd [ 0.64  0.18  0.14 -0.45]; estimate [0.1302 3.1484 0.6372 1.2724] (Omega_m 0.3207 sigma_8 0.7845); pulls vs truth omega_m -1.64 lnA +1.13 h -0.83 c1 +0.65
+[musee] r14 mock1024: z/sd [-0.9  -0.49  1.76 -0.47]; estimate [0.1357 3.2048 0.5689 1.2593] (Omega_m 0.4193 sigma_8 0.8102); pulls vs truth omega_m -0.93 lnA +1.69 h -2.39 c1 +0.30
+[musee] r14 mock1025: z/sd [0.19 0.47 1.57 0.7 ]; estimate [0.1389 3.1444 0.6153 1.231 ] (Omega_m 0.3668 sigma_8 0.8158); pulls vs truth omega_m -0.53 lnA +1.08 h -1.33 c1 -0.46
+[musee] r14 mock1026: z/sd [-0.96 -0.89  0.5  -0.88]; estimate [0.1386 3.1408 0.6121 1.2576] (Omega_m 0.3700 sigma_8 0.8122); pulls vs truth omega_m -0.56 lnA +1.05 h -1.41 c1 +0.26
+[musee] r14 mock1027: z/sd [-0.03 -0.13 -0.32 -0.51]; estimate [0.1441 2.964  0.6946 1.2838] (Omega_m 0.2987 sigma_8 0.7891); pulls vs truth omega_m +0.14 lnA -0.73 h +0.48 c1 +0.96
+[musee] r14 mock1028: z/sd [ 0.77  0.73  0.2  -0.2 ]; estimate [0.1413 2.9249 0.7033 1.3194] (Omega_m 0.2857 sigma_8 0.7641); pulls vs truth omega_m -0.22 lnA -1.13 h +0.68 c1 +1.92
+[musee] r14 mock1029: z/sd [0.42 0.43 0.38 0.03]; estimate [0.1418 2.9954 0.6795 1.2801] (Omega_m 0.3071 sigma_8 0.7878); pulls vs truth omega_m -0.16 lnA -0.42 h +0.13 c1 +0.86
+[musee] r14 mock1030: z/sd [-2.1  -1.93 -0.99 -1.64]; estimate [0.1537 2.9424 0.6859 1.2663] (Omega_m 0.3267 sigma_8 0.8167); pulls vs truth omega_m +1.37 lnA -0.95 h +0.28 c1 +0.49
+[musee] r14 mock1031: z/sd [-0.94 -0.9  -0.9  -0.62]; estimate [0.1531 2.9171 0.7137 1.2514] (Omega_m 0.3007 sigma_8 0.8118); pulls vs truth omega_m +1.29 lnA -1.20 h +0.92 c1 +0.09
+[musee] ROUND 14: centre step / sd [-0.    0.05 -0.09 -0.  ] -> [0.1451 3.0027 0.6807 1.2539] (Omega_m 0.3132 sigma_8 0.8051); sigma [0.0078 0.0993 0.0437 0.0371]
+[lbfgs r15 sim003 warm k0.2] it 10 f 7613.3 theta 0.0000 step 1  (29s)
+[lbfgs r15 sim003 warm k0.2] it 20 f 7613.3 theta 0.0000 step 1  (54s)
+[lbfgs r15 sim003 warm k0.2] it 30 f 7613.3 theta 0.0000 step 1  (77s)
+[musee] r15 sim003: U 7613.3, dU/dp(free) [-51327.   -5398.   -5362.1  -5662.2]  (81s; total 1221s)
+[lbfgs r15 sim006 warm k0.2] it 10 f 7370.7 theta 0.0000 step 1  (34s)
+[lbfgs r15 sim006 warm k0.2] it 20 f 7370.7 theta 0.0000 step 0.5  (57s)
+[lbfgs r15 sim006 warm k0.2] it 30 f 7370.7 theta 0.0000 step 1  (82s)
+[musee] r15 sim006: U 7370.7, dU/dp(free) [-50185.9  -5260.8  -5164.2  -5472.8]  (86s; total 1307s)
+[lbfgs r15 sim010 warm k0.2] it 10 f 7434.5 theta 0.0000 step 1  (27s)
+[lbfgs r15 sim010 warm k0.2] it 20 f 7434.5 theta 0.0000 step 1  (60s)
+[lbfgs r15 sim010 warm k0.2] it 30 f 7434.5 theta 0.0000 step 1  (87s)
+[musee] r15 sim010: U 7434.5, dU/dp(free) [-50794.9  -5314.5  -5190.7  -5530.8]  (90s; total 1397s)
+[lbfgs r15 sim014 warm k0.2] it 10 f 7434.5 theta 0.0000 step 1  (27s)
+[lbfgs r15 sim014 warm k0.2] it 20 f 7434.5 theta 0.0000 step 1  (52s)
+[lbfgs r15 sim014 warm k0.2] it 30 f 7434.5 theta 0.0000 step 1  (81s)
+[musee] r15 sim014: U 7434.5, dU/dp(free) [-50437.1  -5306.5  -5285.1  -5542.5]  (84s; total 1481s)
+[lbfgs r15 sim018 warm k0.2] it 10 f 7381.8 theta 0.0000 step 1  (27s)
+[lbfgs r15 sim018 warm k0.2] it 20 f 7381.8 theta 0.0000 step 1  (51s)
+[lbfgs r15 sim018 warm k0.2] it 30 f 7381.8 theta 0.0000 step 1  (75s)
+[musee] r15 sim018: U 7381.8, dU/dp(free) [-49833.5  -5247.   -5245.6  -5500.2]  (78s; total 1559s)
+[lbfgs r15 sim021 warm k0.2] it 10 f 7399.5 theta 0.0000 step 1  (27s)
+[lbfgs r15 sim021 warm k0.2] it 20 f 7399.5 theta 0.0000 step 1  (52s)
+[lbfgs r15 sim021 warm k0.2] it 30 f 7399.5 theta 0.0000 step 1  (80s)
+[musee] r15 sim021: U 7399.5, dU/dp(free) [-50324.9  -5274.5  -5206.5  -5507.8]  (84s; total 1643s)
+[lbfgs r15 sim025 warm k0.2] it 10 f 7304.4 theta 0.0000 step 1  (27s)
+[lbfgs r15 sim025 warm k0.2] it 20 f 7304.4 theta 0.0000 step 1  (51s)
+[lbfgs r15 sim025 warm k0.2] it 30 f 7304.4 theta 0.0000 step 1  (90s)
+[musee] r15 sim025: U 7304.4, dU/dp(free) [-49776.   -5241.6  -5164.5  -5425.1]  (94s; total 1736s)
+[lbfgs r15 sim031 warm k0.2] it 10 f 7471.0 theta 0.0000 step 1  (29s)
+[lbfgs r15 sim031 warm k0.2] it 20 f 7471.0 theta 0.0000 step 1  (54s)
+[lbfgs r15 sim031 warm k0.2] it 30 f 7471.0 theta 0.0000 step 1  (77s)
+[musee] r15 sim031: U 7471.0, dU/dp(free) [-50242.9  -5288.3  -5272.1  -5590.8]  (80s; total 1816s)
+[lbfgs r15 sim034 warm k0.2] it 10 f 7523.2 theta 0.0000 step 1  (28s)
+[lbfgs r15 sim034 warm k0.2] it 20 f 7523.2 theta 0.0000 step 1  (53s)
+[lbfgs r15 sim034 warm k0.2] it 30 f 7523.2 theta 0.0000 step 1  (86s)
+[musee] r15 sim034: U 7523.2, dU/dp(free) [-51143.5  -5374.4  -5330.6  -5590.6]  (90s; total 1906s)
+[lbfgs r15 sim039 warm k0.2] it 10 f 7382.9 theta 0.0000 step 1  (28s)
+[lbfgs r15 sim039 warm k0.2] it 20 f 7382.9 theta 0.0000 step 1  (50s)
+[lbfgs r15 sim039 warm k0.2] it 30 f 7382.9 theta 0.0000 step 1  (73s)
+[musee] r15 sim039: U 7382.9, dU/dp(free) [-49996.2  -5269.   -5217.4  -5509.8]  (76s; total 1982s)
+[lbfgs r15 sim043 warm k0.2] it 10 f 7481.1 theta 0.0000 step 1  (27s)
+[lbfgs r15 sim043 warm k0.2] it 20 f 7481.1 theta 0.0000 step 1  (51s)
+[lbfgs r15 sim043 warm k0.2] it 30 f 7481.1 theta 0.0000 step 1  (72s)
+[musee] r15 sim043: U 7481.1, dU/dp(free) [-50070.7  -5289.5  -5247.2  -5600.8]  (75s; total 2057s)
+[lbfgs r15 sim047 warm k0.2] it 10 f 7400.3 theta 0.0000 step 1  (29s)
+[lbfgs r15 sim047 warm k0.2] it 20 f 7400.3 theta 0.0000 step 1  (53s)
+[lbfgs r15 sim047 warm k0.2] it 30 f 7400.3 theta 0.0000 step 1  (85s)
+[musee] r15 sim047: U 7400.3, dU/dp(free) [-49868.8  -5261.5  -5252.1  -5535.1]  (88s; total 2145s)
+[lbfgs r15 sim051 warm k0.2] it 10 f 7520.9 theta 0.0000 step 1  (28s)
+[lbfgs r15 sim051 warm k0.2] it 20 f 7520.9 theta 0.0000 step 1  (53s)
+[lbfgs r15 sim051 warm k0.2] it 30 f 7520.9 theta 0.0000 step 1  (86s)
+[musee] r15 sim051: U 7520.9, dU/dp(free) [-50838.5  -5340.8  -5282.5  -5613.7]  (89s; total 2234s)
+[lbfgs r15 sim055 warm k0.2] it 10 f 7261.0 theta 0.0000 step 1  (28s)
+[lbfgs r15 sim055 warm k0.2] it 20 f 7261.0 theta 0.0000 step 1  (51s)
+[lbfgs r15 sim055 warm k0.2] it 30 f 7261.0 theta 0.0000 step 1  (72s)
+[musee] r15 sim055: U 7261.0, dU/dp(free) [-49219.8  -5181.2  -5098.6  -5423.4]  (75s; total 2309s)
+[lbfgs r15 sim059 warm k0.2] it 10 f 7349.0 theta 0.0000 step 1  (27s)
+[lbfgs r15 sim059 warm k0.2] it 20 f 7349.0 theta 0.0000 step 1  (56s)
+[lbfgs r15 sim059 warm k0.2] it 30 f 7349.0 theta 0.0000 step 1  (83s)
+[musee] r15 sim059: U 7349.0, dU/dp(free) [-49472.1  -5209.4  -5152.3  -5481. ]  (86s; total 2395s)
+[lbfgs r15 mock1000 warm k0.2] it 10 f 7407.0 theta 0.0000 step 1  (27s)
+[lbfgs r15 mock1000 warm k0.2] it 20 f 7406.9 theta 0.0000 step 1  (55s)
+[lbfgs r15 mock1000 warm k0.2] it 30 f 7406.9 theta 0.0000 step 1  (75s)
+[musee] r15 mock1000: U 7406.9, dU/dp(free) [-50611.1  -5307.   -5231.7  -5498. ]  (78s; total 2474s)
+[lbfgs r15 mock1002 warm k0.2] it 10 f 7454.7 theta 0.0000 step 1  (27s)
+[lbfgs r15 mock1002 warm k0.2] it 20 f 7454.7 theta 0.0000 step 1  (49s)
+[lbfgs r15 mock1002 warm k0.2] it 30 f 7454.7 theta 0.0000 step 1  (74s)
+[musee] r15 mock1002: U 7454.7, dU/dp(free) [-50774.8  -5346.5  -5331.9  -5534.7]  (77s; total 2551s)
+[lbfgs r15 mock1006 warm k0.2] it 10 f 7416.1 theta 0.0000 step 1  (27s)
+[lbfgs r15 mock1006 warm k0.2] it 20 f 7416.1 theta 0.0000 step 1  (51s)
+[lbfgs r15 mock1006 warm k0.2] it 30 f 7416.1 theta 0.0000 step 1  (79s)
+[musee] r15 mock1006: U 7416.1, dU/dp(free) [-50537.7  -5317.8  -5288.3  -5523.4]  (82s; total 2633s)
+[lbfgs r15 mock1010 warm k0.2] it 10 f 7381.5 theta 0.0000 step 1  (28s)
+[lbfgs r15 mock1010 warm k0.2] it 20 f 7381.5 theta 0.0000 step 1  (54s)
+[lbfgs r15 mock1010 warm k0.2] it 30 f 7381.5 theta 0.0000 step 1  (78s)
+[musee] r15 mock1010: U 7381.5, dU/dp(free) [-50160.6  -5276.6  -5225.   -5507.3]  (81s; total 2715s)
+[lbfgs r15 mock1014 warm k0.2] it 10 f 7477.9 theta 0.0000 step 1  (26s)
+[lbfgs r15 mock1014 warm k0.2] it 20 f 7477.9 theta 0.0000 step 1  (49s)
+[lbfgs r15 mock1014 warm k0.2] it 30 f 7477.9 theta 0.0000 step 1  (72s)
+[musee] r15 mock1014: U 7477.9, dU/dp(free) [-50782.5  -5326.5  -5222.   -5561.8]  (75s; total 2790s)
+[lbfgs r15 mock1018 warm k0.2] it 10 f 7448.6 theta 0.0000 step 1  (27s)
+[lbfgs r15 mock1018 warm k0.2] it 20 f 7448.6 theta 0.0000 step 0.125  (56s)
+[lbfgs r15 mock1018 warm k0.2] it 30 f 7448.6 theta 0.0000 step 1  (85s)
+[musee] r15 mock1018: U 7448.6, dU/dp(free) [-50704.   -5308.9  -5152.9  -5534.6]  (88s; total 2879s)
+[lbfgs r15 mock1022 warm k0.2] it 10 f 7535.4 theta 0.0000 step 1  (29s)
+[lbfgs r15 mock1022 warm k0.2] it 20 f 7535.4 theta 0.0000 step 1  (53s)
+[lbfgs r15 mock1022 warm k0.2] it 30 f 7535.4 theta 0.0000 step 1  (76s)
+[musee] r15 mock1022: U 7535.4, dU/dp(free) [-50071.8  -5317.6  -5364.8  -5672.6]  (80s; total 2958s)
+[lbfgs r15 mock1026 warm k0.2] it 10 f 7496.6 theta 0.0000 step 1  (27s)
+[lbfgs r15 mock1026 warm k0.2] it 20 f 7496.6 theta 0.0000 step 1  (51s)
+[lbfgs r15 mock1026 warm k0.2] it 30 f 7496.6 theta 0.0000 step 1  (75s)
+[musee] r15 mock1026: U 7496.6, dU/dp(free) [-50797.5  -5341.9  -5231.8  -5608. ]  (80s; total 3038s)
+[lbfgs r15 mock1030 warm k0.2] it 10 f 7593.9 theta 0.0000 step 1  (27s)
+[lbfgs r15 mock1030 warm k0.2] it 20 f 7593.9 theta 0.0000 step 1  (48s)
+[lbfgs r15 mock1030 warm k0.2] it 30 f 7593.9 theta 0.0000 step 1  (71s)
+[musee] r15 mock1030: U 7593.9, dU/dp(free) [-51322.3  -5388.2  -5317.7  -5652.1]  (74s; total 3112s)
+[musee] r15 mock1000: z/sd [-0.48 -0.11  0.31  0.94]; estimate [0.1549 2.9909 0.6856 1.1897] (Omega_m 0.3295 sigma_8 0.8413); pulls vs truth omega_m +1.49 lnA -0.45 h +0.27 c1 -1.58
+[musee] r15 mock1001: z/sd [-2.2  -2.31 -2.01 -1.72]; estimate [0.1565 2.9272 0.7118 1.239 ] (Omega_m 0.3088 sigma_8 0.8286); pulls vs truth omega_m +1.69 lnA -1.08 h +0.86 c1 -0.25
+[musee] r15 mock1002: z/sd [-0.84 -1.02 -1.48  0.31]; estimate [0.157  2.9799 0.7225 1.1592] (Omega_m 0.3007 sigma_8 0.8558); pulls vs truth omega_m +1.76 lnA -0.56 h +1.11 c1 -2.41
+[musee] r15 mock1003: z/sd [0.69 1.33 1.47 1.87]; estimate [0.1535 2.9309 0.6951 1.2249] (Omega_m 0.3178 sigma_8 0.8140); pulls vs truth omega_m +1.32 lnA -1.05 h +0.49 c1 -0.63
+[musee] r15 mock1004: z/sd [-2.18 -2.16 -1.76 -1.57]; estimate [0.1579 2.9058 0.714  1.2436] (Omega_m 0.3097 sigma_8 0.8258); pulls vs truth omega_m +1.87 lnA -1.29 h +0.91 c1 -0.12
+[musee] r15 mock1005: z/sd [-0.17  0.05  0.2   0.7 ]; estimate [0.1513 2.9896 0.6878 1.213 ] (Omega_m 0.3198 sigma_8 0.8270); pulls vs truth omega_m +1.04 lnA -0.47 h +0.32 c1 -0.95
+[musee] r15 mock1006: z/sd [-0.31 -0.36 -0.7   0.51]; estimate [0.1531 2.98   0.7095 1.192 ] (Omega_m 0.3041 sigma_8 0.8365); pulls vs truth omega_m +1.26 lnA -0.56 h +0.81 c1 -1.52
+[musee] r15 mock1007: z/sd [-1.47 -1.13 -0.15  0.13]; estimate [0.1558 3.0263 0.6684 1.1822] (Omega_m 0.3487 sigma_8 0.8543); pulls vs truth omega_m +1.61 lnA -0.10 h -0.12 c1 -1.79
+[musee] r15 mock1008: z/sd [2.28 2.04 1.71 1.39]; estimate [0.1265 3.1848 0.623  1.2561] (Omega_m 0.3260 sigma_8 0.7769); pulls vs truth omega_m -2.08 lnA +1.47 h -1.14 c1 +0.22
+[musee] r15 mock1009: z/sd [ 0.34  0.09 -0.75 -0.08]; estimate [0.146  2.9491 0.7163 1.2591] (Omega_m 0.2845 sigma_8 0.7963); pulls vs truth omega_m +0.37 lnA -0.87 h +0.96 c1 +0.30
+[musee] r15 mock1010: z/sd [0.53 0.59 0.43 0.78]; estimate [0.1451 3.0163 0.681  1.2332] (Omega_m 0.3130 sigma_8 0.8107); pulls vs truth omega_m +0.27 lnA -0.20 h +0.17 c1 -0.40
+[musee] r15 mock1011: z/sd [-0.75 -0.69  0.13 -0.49]; estimate [0.1433 3.0809 0.643  1.2438] (Omega_m 0.3467 sigma_8 0.8181); pulls vs truth omega_m +0.04 lnA +0.44 h -0.69 c1 -0.12
+[musee] r15 mock1012: z/sd [-0.2  -0.51 -0.45 -1.14]; estimate [0.1376 3.0485 0.6618 1.2937] (Omega_m 0.3141 sigma_8 0.7857); pulls vs truth omega_m -0.69 lnA +0.12 h -0.27 c1 +1.24
+[musee] r15 mock1013: z/sd [-2.01 -2.18 -1.24 -2.13]; estimate [0.1453 3.0483 0.6543 1.2674] (Omega_m 0.3395 sigma_8 0.8167); pulls vs truth omega_m +0.29 lnA +0.12 h -0.44 c1 +0.52
+[musee] r15 mock1014: z/sd [-0.86 -0.56  0.48 -0.15]; estimate [0.1473 3.0496 0.6467 1.2375] (Omega_m 0.3522 sigma_8 0.8229); pulls vs truth omega_m +0.54 lnA +0.13 h -0.61 c1 -0.29
+[musee] r15 mock1015: z/sd [-0.17  0.02  0.84 -0.27]; estimate [0.1402 3.0641 0.6372 1.2781] (Omega_m 0.3454 sigma_8 0.7962); pulls vs truth omega_m -0.35 lnA +0.27 h -0.82 c1 +0.82
+[musee] r15 mock1016: z/sd [0.27 0.4  0.79 0.97]; estimate [0.1441 3.0945 0.6504 1.2039] (Omega_m 0.3405 sigma_8 0.8291); pulls vs truth omega_m +0.13 lnA +0.57 h -0.52 c1 -1.20
+[musee] r15 mock1017: z/sd [-1.42 -1.64 -1.3  -0.98]; estimate [0.1493 3.0418 0.6782 1.2127] (Omega_m 0.3246 sigma_8 0.8378); pulls vs truth omega_m +0.79 lnA +0.05 h +0.10 c1 -0.96
+[musee] r15 mock1018: z/sd [-0.68 -0.15  1.72  0.31]; estimate [0.1422 3.1518 0.5945 1.2297] (Omega_m 0.4022 sigma_8 0.8258); pulls vs truth omega_m -0.11 lnA +1.14 h -1.79 c1 -0.50
+[musee] r15 mock1019: z/sd [1.69 1.69 1.18 1.16]; estimate [0.1376 3.0264 0.6734 1.2717] (Omega_m 0.3035 sigma_8 0.7803); pulls vs truth omega_m -0.68 lnA -0.10 h -0.00 c1 +0.64
+[musee] r15 mock1020: z/sd [-0.62 -0.74 -1.91 -1.32]; estimate [0.157  2.7273 0.7835 1.3226] (Omega_m 0.2557 sigma_8 0.7676); pulls vs truth omega_m +1.75 lnA -3.06 h +2.48 c1 +2.02
+[musee] r15 mock1021: z/sd [ 1.64  1.15 -0.82  0.65]; estimate [0.1437 2.9057 0.7504 1.2663] (Omega_m 0.2552 sigma_8 0.7769); pulls vs truth omega_m +0.08 lnA -1.30 h +1.73 c1 +0.49
+[musee] r15 mock1022: z/sd [ 0.73 -0.35 -2.07 -2.03]; estimate [0.1311 2.976  0.7178 1.348 ] (Omega_m 0.2544 sigma_8 0.7412); pulls vs truth omega_m -1.50 lnA -0.60 h +1.00 c1 +2.71
+[musee] r15 mock1023: z/sd [ 0.71  0.17 -0.09 -0.5 ]; estimate [0.1301 3.1466 0.641  1.2718] (Omega_m 0.3166 sigma_8 0.7842); pulls vs truth omega_m -1.63 lnA +1.09 h -0.74 c1 +0.64
+[musee] r15 mock1024: z/sd [-0.8  -0.52  1.46 -0.53]; estimate [0.135  3.2114 0.5716 1.2564] (Omega_m 0.4133 sigma_8 0.8108); pulls vs truth omega_m -1.01 lnA +1.73 h -2.30 c1 +0.22
+[musee] r15 mock1025: z/sd [0.25 0.43 1.38 0.65]; estimate [0.138  3.1578 0.6131 1.2282] (Omega_m 0.3672 sigma_8 0.8167); pulls vs truth omega_m -0.63 lnA +1.20 h -1.37 c1 -0.54
+[musee] r15 mock1026: z/sd [-0.89 -0.91  0.31 -0.93]; estimate [0.1379 3.1499 0.6117 1.2559] (Omega_m 0.3684 sigma_8 0.8125); pulls vs truth omega_m -0.65 lnA +1.12 h -1.40 c1 +0.21
+[musee] r15 mock1027: z/sd [ 0.02 -0.14 -0.37 -0.56]; estimate [0.1427 2.9858 0.6872 1.2825] (Omega_m 0.3021 sigma_8 0.7897); pulls vs truth omega_m -0.04 lnA -0.50 h +0.31 c1 +0.94
+[musee] r15 mock1028: z/sd [ 0.82  0.68 -0.08 -0.25]; estimate [0.1414 2.9233 0.7078 1.3163] (Omega_m 0.2823 sigma_8 0.7651); pulls vs truth omega_m -0.20 lnA -1.12 h +0.77 c1 +1.85
+[musee] r15 mock1029: z/sd [ 0.48  0.37  0.03 -0.04]; estimate [0.142  2.9902 0.6865 1.2773] (Omega_m 0.3013 sigma_8 0.7884); pulls vs truth omega_m -0.13 lnA -0.46 h +0.29 c1 +0.79
+[musee] r15 mock1030: z/sd [-2.07 -1.98 -1.23 -1.68]; estimate [0.1537 2.9426 0.6894 1.2636] (Omega_m 0.3234 sigma_8 0.8178); pulls vs truth omega_m +1.34 lnA -0.93 h +0.36 c1 +0.42
+[musee] r15 mock1031: z/sd [-0.92 -0.96 -1.06 -0.66]; estimate [0.1527 2.9284 0.7122 1.2471] (Omega_m 0.3010 sigma_8 0.8143); pulls vs truth omega_m +1.21 lnA -1.07 h +0.87 c1 -0.03
+[musee] ROUND 15: centre step / sd [-0.07  0.01  0.06 -0.06] -> [0.1446 3.0036 0.6833 1.2515] (Omega_m 0.3097 sigma_8 0.8039); sigma [0.008  0.101  0.0443 0.0368]
+[musee] worker 3 done (3179s)

@@ -1,0 +1,4 @@
+[start] masked-PCG Wiener CR at Om 0.2708: k / t(k) / p_res(k) / S/N per mode f t^2/(f p_res + sig^2): 0.016 178 445 35.39  0.031 153 892 17.55  0.060 105 1.81e+03 4.92  0.116 50.8 3.1e+03 0.73  0.223 10.6 2.19e+03 0.04  0.431 -0.0104 806 0.00  0.834 -0.0078 218 0.00  1.611 -0.000567 24.4 0.00; g0 1.455 (data mean 1.478); noise 447.4; PCG 1 / 1 iterations, residual 6.8e-16 / 7.0e-16
+[sv] start wfcr_pcg at Om 0.2708: U 6153088.6
+[sv] relaxed at Om 0.2708: U 6153088.6; mass per log bin 0 0 0 0 0 0 0 0 0 0 0 0
+W1015 22:20:22.067979  757876 hlo_rematerialization.cc:3204] Can't reduce memory use below 19.03GiB (20434963164 bytes) by rematerialization; only reduced to 21.04GiB (22586716256 bytes), down from 23.14GiB (24850073352 bytes) originally

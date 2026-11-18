@@ -1,0 +1,54 @@
+job 61298666 node nid008629 Sat Nov 14 10:03:03 PM PST 2026: run jhaba3001w_k03 data /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_sbi_aba128/sim_03001.npz table /pscratch/sd/c/cjacobus/hyppm_runs/noise_tab/tab_white.npz
+b3: 70 phase-1 trajectories left
+b1: 70 phase-1 trajectories left
+b2: 70 phase-1 trajectories left
+b0: 70 phase-1 trajectories left
+
+b0: 520 trajectories (phase 2), 410 from t = 110
+  acc 0.85  box exits 0.00  eps 0.0086  U drift -1.31 sd  position in box omega_m 0.33 lnA 0.76 h 0.80 b1 0.39 c_d2 0.51 c_s2 0.52 c_lap 0.51
+  PASS  b0 acceptance 0.85 in [0.5, 0.95]
+  PASS  b0 box exits 0.00 < 0.05
+  PASS  b0 step 0.0086 > 0.008 (not collapsed)
+  PASS  b0 cosmology + b1 off the walls 
+  FAIL  b0 U stationary (drift -1.31 sd between halves)
+  PASS  b0 coefficients within 6 prior sd of the table mean ([0.6 1.  0.8])
+
+b1: 520 trajectories (phase 2), 410 from t = 110
+  acc 0.70  box exits 0.00  eps 0.0121  U drift -0.69 sd  position in box omega_m 0.30 lnA 0.84 h 0.63 b1 0.39 c_d2 0.52 c_s2 0.52 c_lap 0.52
+  PASS  b1 acceptance 0.70 in [0.5, 0.95]
+  PASS  b1 box exits 0.00 < 0.05
+  PASS  b1 step 0.0121 > 0.008 (not collapsed)
+  PASS  b1 cosmology + b1 off the walls 
+  PASS  b1 U stationary (drift -0.69 sd between halves)
+  PASS  b1 coefficients within 6 prior sd of the table mean ([1.1 1.  1.3])
+
+b2: 520 trajectories (phase 2), 410 from t = 110
+  acc 0.80  box exits 0.00  eps 0.0088  U drift -0.77 sd  position in box omega_m 0.27 lnA 0.83 h 0.76 b1 0.36 c_d2 0.50 c_s2 0.51 c_lap 0.51
+  PASS  b2 acceptance 0.80 in [0.5, 0.95]
+  PASS  b2 box exits 0.00 < 0.05
+  PASS  b2 step 0.0088 > 0.008 (not collapsed)
+  PASS  b2 cosmology + b1 off the walls 
+  PASS  b2 U stationary (drift -0.77 sd between halves)
+  PASS  b2 coefficients within 6 prior sd of the table mean ([0.2 0.8 0.7])
+
+b3: 530 trajectories (phase 2), 420 from t = 110
+  acc 0.73  box exits 0.00  eps 0.0104  U drift +0.06 sd  position in box omega_m 0.29 lnA 0.83 h 0.64 b1 0.37 c_d2 0.51 c_s2 0.51 c_lap 0.51
+  PASS  b3 acceptance 0.73 in [0.5, 0.95]
+  PASS  b3 box exits 0.00 < 0.05
+  PASS  b3 step 0.0104 > 0.008 (not collapsed)
+  PASS  b3 cosmology + b1 off the walls 
+  PASS  b3 U stationary (drift +0.06 sd between halves)
+  PASS  b3 coefficients within 6 prior sd of the table mean ([0.8 0.9 0.8])
+
+pooled 4 chains x 410 trajectories (truth: Abacus cosmology, table coefficients)
+        omega_m       lnA         h        b1      c_d2      c_s2     c_lap   Omega_m   sigma_8
+truth    0.1424    3.0364    0.6736    1.0998    0.6272   -0.2715   -6.0219    0.3138    0.8076
+mean     0.1329    3.3331    0.7298    1.1703    0.6370   -0.2185   -5.6449    0.2499    0.8985
+sd       0.0017    0.0322    0.0175    0.0085    0.0058    0.0179    0.1542    0.0117    0.0059
+pull      -5.47     +9.22     +3.22     +8.33     +1.70     +2.97     +2.45     -5.47    +15.48
+R-hat     2.457     4.346    13.676     2.681     3.006     2.042     2.652    10.210     2.722
+  FAIL  split-R-hat of cosmology + b1 < 1.1 (max 13.68)
+  FAIL  |pull| of Omega_m, sigma_8, h < 2.5 ([-5.47 15.48  3.22])   [Abacus: a FAIL here with every sampler check passing is a MODEL result, see 9.140]
+
+jhaba3001w_k03: 3 check(s) failed  -> results/cosmo3_jh2p_check_jhaba3001w_k03.json
+done Sat Nov 14 11:26:09 PM PST 2026

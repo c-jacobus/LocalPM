@@ -1,0 +1,18 @@
+[split] spline max relative error at interval midpoints: P 8.8e-09, step constants 2.0e-05, 2LPT factors 1.5e-09, RSD 1.9e-10
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8218 vs band-limited expected 0.8331 (ratio 0.9864); evolved z=0 CIC matter: sigma 3.071 skew +24.51 max 412 frac(delta>10) 0.0085; galaxy mean 1.4839
+[sbi] worker 3: 1/736 (19s)
+[sbi] worker 3: 51/736 (37s)
+[sbi] worker 3: 101/736 (55s)
+[sbi] worker 3: 151/736 (74s)
+[sbi] worker 3: 201/736 (92s)
+[sbi] worker 3: 251/736 (111s)
+[sbi] worker 3: 301/736 (138s)
+[sbi] worker 3: 351/736 (166s)
+[sbi] worker 3: 401/736 (194s)
+[sbi] worker 3: 451/736 (222s)
+[sbi] worker 3: 501/736 (251s)
+[sbi] worker 3: 551/736 (279s)
+[sbi] worker 3: 601/736 (308s)
+[sbi] worker 3: 651/736 (336s)
+[sbi] worker 3: 701/736 (364s)
+[sbi] sims done (384s)

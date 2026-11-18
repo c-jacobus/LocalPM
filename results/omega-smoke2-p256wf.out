@@ -1,0 +1,11 @@
+/global/u1/c/cjacobus/LocalPM/investigations/omega_hmc_open.py:357: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  e_cr = onp.fft.irfftn(onp.where(km > 0, S_e * Rg / dg * Dh + onp.sqrt(Ng / dg) * onp.fft.rfftn(xi), 0.0), s=SHAPE)
+[start] Wiener CR at Om 0.2708: whitened response R(k) 8.57e+00 1.64e+01 5.58e+00 9.70e-02 -1.18e-03 | S/N 0.06 0.14 0.04 0.00 0.00
+[run] START wfcr: Om 0.2708 (prior draw on [0.22, 0.43]); std(delta_L) 2.4722 vs the truth's 2.5998; U 9906142.1 vs U(truth) 9431855.7  (64s)
+[run] mass: F(k) at k = 0.05/0.1/0.2/0.4: -2957.2 1467.6 5.7 -8.8; m_Om = d2U/dOm2 = 1.653e+06 (sigma(Om | s) ~ 0.0008)  (133s)
+[msl] level curvatures H_l at k = 0.05/0.1/0.2/0.4 (l = 0..5): 1.0 1468.6 6.7 1.0; 1.0 312.2 1.0 1.0; 1.0 12.4 1.0 1.0; 1.0 1.0 1.0 1.0; 1.0 1.0 1.0 1.0; 1.0 1.0 1.0 1.0  (236s)
+[msl] warm-up to 10 accepts; now 0 accepted, w = 0.000 0.000 0.001 0.010 0.100 0.889, m_Om 3.277e+05, eps cap 0.05
+[run] it    0 Om 0.2778 U 8376825.70 dH -0.371 acc 1.00 Y eps 0.0200 L 4 w0 0.000 n_acc 1 (393s)
+[run] it    1 Om 0.2795 U 8379030.84 dH -98.285 acc 1.00 Y eps 0.0500 L 5 w0 0.000 n_acc 2 (479s)
+[run] it    2 Om 0.2939 U 8394218.55 dH -38.920 acc 1.00 Y eps 0.0500 L 4 w0 0.000 n_acc 3 (540s)
+[run] it    3 Om 0.2942 U 8402800.77 dH -68.128 acc 1.00 Y eps 0.0500 L 4 w0 0.000 n_acc 4 (587s)

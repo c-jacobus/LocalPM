@@ -1,0 +1,42 @@
+  HOD bgs: log M_min 13.164, 34823 centrals + 2645 satellites (f_sat 0.071), n 3.00e-04
+  HOD sat: log M_min 13.260, 26826 centrals + 10831 satellites (f_sat 0.288), n 3.01e-04
+[ph3005] RES 512 (dx 0.977): targets built, 546747 modes to k = 0.8  (20s)
+[ph3005] operators on gpu, 134217728 particles  (42s)
+[ph3005] proxies ready  (50s)
+[ph3005] references ready  (58s)
+[ph3005] HEFT + sigma(L3), beta 2: g range 0.020..13730.99, 100 bins  (335s)
+E1101 11:30:05.965673  918375 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Failed to allocate request for 5.00GiB (5368709120B) on device ordinal 0
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/abacus_fog_oos.py", line 470, in <module>
+    box(sys.argv[2])
+  File "/global/u1/c/cjacobus/LocalPM/investigations/abacus_fog_oos.py", line 198, in box
+    Zs = to_sel(dep5(idx))                                       # (5, n_sel)
+                ^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/abacus_fog_oos.py", line 159, in dep5
+    return jnp.stack([deposit_plain(pos, w[:, n_][:, None], RES, BOX, worder=AV.WORDER) for n_ in range(5)])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/numpy/lax_numpy.py", line 4441, in stack
+    return concatenate(new_arrays, axis=axis, dtype=dtype)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/numpy/lax_numpy.py", line 4615, in concatenate
+    arrays_out = [lax.concatenate(arrays_out[i:i+k], axis)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/lax/lax.py", line 1979, in concatenate
+    return concatenate_p.bind(*operands, dimension=dimension)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/core.py", line 632, in bind
+    return self._true_bind(*args, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/core.py", line 648, in _true_bind
+    return self.bind_with_trace(prev_trace, args, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/core.py", line 660, in bind_with_trace
+    return trace.process_primitive(self, args, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/core.py", line 1205, in process_primitive
+    return primitive.impl(*args, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/dispatch.py", line 91, in apply_primitive
+    outs = fun(*args)
+           ^^^^^^^^^^
+ValueError: RESOURCE_EXHAUSTED: Failed to allocate request for 5.00GiB (5368709120B) on device ordinal 0

@@ -1,0 +1,17 @@
+truth: 406625 FoF haloes with >= 20 particles (M >= 1.31e+13); n(>=) = 4.07e-04  (11s)
+HOD sat: {'log_Mmin': 13.817475014453619, 'n_gal': 99954, 'f_sat': 0.26503191468075316, 'n_cen': 73463}
+HOD bgs: {'log_Mmin': 13.730957111346601, 'n_gal': 99742, 'f_sat': 0.06544885805377874, 'n_cen': 93214}
+truth fields ready  (15s)
+HEFT operators ready; std of delta_L 1.741  (21s)
+[ours_prod_convf_c512] disp rms 10.11; DM P 0.3-0.4 0.948 1-r 1.6e-03 | sat: band 0.620 r(0.3-0.4) 0.845 | bgs: band 0.589 r(0.3-0.4) 0.752  (12s)
+[pmwd_m1_n16_nojit] disp rms 10.00; DM P 0.3-0.4 0.903 1-r 3.9e-03 | sat: band 0.623 r(0.3-0.4) 0.844 | bgs: band 0.594 r(0.3-0.4) 0.750  (10s)
+[pmwd_m1_n63] disp rms 10.00; DM P 0.3-0.4 0.916 1-r 4.0e-03 | sat: band 0.623 r(0.3-0.4) 0.844 | bgs: band 0.594 r(0.3-0.4) 0.750  (10s)
+[jaxpm_n64] disp rms 10.06; DM P 0.3-0.4 0.943 1-r 1.9e-03 | sat: band 0.620 r(0.3-0.4) 0.845 | bgs: band 0.588 r(0.3-0.4) 0.753  (10s)
+[fastpm_b1_n16] disp rms 10.08; DM P 0.3-0.4 0.945 1-r 1.7e-03 | sat: band 0.619 r(0.3-0.4) 0.845 | bgs: band 0.588 r(0.3-0.4) 0.753  (10s)
+[fastpm_b2_n10] disp rms 10.21; DM P 0.3-0.4 0.976 1-r 2.0e-03 | sat: band 0.619 r(0.3-0.4) 0.845 | bgs: band 0.589 r(0.3-0.4) 0.753  (10s)
+[fastpm_cola_b1_n16_lcdm] disp rms 10.09; DM P 0.3-0.4 0.955 1-r 1.7e-03 | sat: band 0.619 r(0.3-0.4) 0.845 | bgs: band 0.588 r(0.3-0.4) 0.753  (10s)
+[fastpm_cola_b2_n10_lcdm] disp rms 10.25; DM P 0.3-0.4 1.006 1-r 1.6e-03 | sat: band 0.619 r(0.3-0.4) 0.845 | bgs: band 0.589 r(0.3-0.4) 0.753  (10s)
+[map2map_zdep] disp rms 10.13; DM P 0.3-0.4 1.004 1-r 1.3e-04 | sat: band 0.617 r(0.3-0.4) 0.846 | bgs: band 0.590 r(0.3-0.4) 0.752  (10s)
+[lnca_apex_20260806] disp rms 10.51; DM P 0.3-0.4 0.995 1-r 5.0e-03 | sat: band 0.624 r(0.3-0.4) 0.843 | bgs: band 0.583 r(0.3-0.4) 0.756  (10s)
+done (121s)
+	Maximum resident set size (kbytes): 12410092

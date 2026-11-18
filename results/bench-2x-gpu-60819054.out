@@ -1,0 +1,16 @@
+== pmwd_m2_n16
+E1104 14:01:31.691646 1475941 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 40.52GiB. [tf-allocator-allocation-error='']
+pmwd gradient failed: JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 40.52GiB.
+{"code": "pmwd", "mesh": "2x (1024^3)", "nstep": 16, "a_start": 0.015625, "lpt": "2LPT", "integrator": "FastPM KDK", "outer_jit": false, "D1_pmwd": 0.7892460934528911, "t_forward": 4.667714834213257, "t_forward_first": 8.711012840270996, "t_lpt": 0.07525467872619629, "t_grad": null, "t_grad_first": null, "gpu_peak_fwd_gib": 35.78376650810242, "gpu_peak_gib": 37.28388047218323, "analysis_s": 5.6690
+== pmwd_m2_n24
+E1104 14:01:43.008863 1475942 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 40.52GiB. [tf-allocator-allocation-error='']
+pmwd gradient failed: JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 40.52GiB.
+{"code": "pmwd", "mesh": "2x (1024^3)", "nstep": 24, "a_start": 0.015625, "lpt": "2LPT", "integrator": "FastPM KDK", "outer_jit": false, "D1_pmwd": 0.7892460934528911, "t_forward": 6.810674667358398, "t_forward_first": 11.224194288253784, "t_lpt": 0.07539677619934082, "t_grad": null, "t_grad_first": null, "gpu_peak_fwd_gib": 35.78374123573303, "gpu_peak_gib": 37.283857107162476, "analysis_s": 5.58
+== jaxpm_m2_n16
+Traceback (most recent call last):
+    raise TypeError(f"cannot reshape array of shape {arr.shape} (size {arr.size}) "
+TypeError: cannot reshape array of shape (134217728, 3) (size 402653184) into shape (1024, 1024, 1024, 3) (size 3221225472)
+== jaxpm_m2_n24
+Traceback (most recent call last):
+    raise TypeError(f"cannot reshape array of shape {arr.shape} (size {arr.size}) "
+TypeError: cannot reshape array of shape (134217728, 3) (size 402653184) into shape (1024, 1024, 1024, 3) (size 3221225472)

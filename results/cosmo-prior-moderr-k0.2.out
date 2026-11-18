@@ -1,0 +1,7 @@
+k_max 0.2: 26 boxes, 12 bins. Eigenvalues of M in units of the data's variance at N_eff 64, largest 6: [-0.011 -0.736 -0.8   -0.878 -0.965 -0.985]; their bootstrap sd [0.002 0.146 0.133 0.139 0.166 0.152]; kept 0 modes
+mean residual in data sigma at N_eff 64, P0: [ 0.13 -0.19  0.18 -0.13  0.05 -0.01]
+  its error [0.04 0.05 0.05 0.05 0.06 0.02]
+P2: [ 0.16 -0.05  0.46 -0.27 -0.23  0.19]
+  its error [0.1  0.09 0.08 0.09 0.12 0.07]; k [0.069 0.094 0.119 0.145 0.17  0.195]
+sqrt(diag M) / data sigma at N_eff 64, P0: [0. 0. 0. 0. 0. 0.], P2: [0. 0. 0. 0. 0. 0.]; extra chi^2-units over 20 bins at N_eff 256: 0.0
+leverage median 0.0123 vs 1 / 64 = 0.0156; whitened residual chi^2 at the best fit, median over boxes 1.2 / 12 bins, 9 parameters; e over boxes: 1.345 +- 0.147

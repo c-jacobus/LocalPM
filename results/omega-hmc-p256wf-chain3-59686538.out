@@ -1,0 +1,39 @@
+E1012 07:41:03.623838 1189313 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[4096000]{0} reduce(%constant.1040, %constant.1068), dimensions={1}, to_apply=%region_10.24, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=27}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1012 07:41:04.508373 1187209 slow_operation_alarm.cc:140] The operation took 1.884723474s
+Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[4096000]{0} reduce(%constant.1040, %constant.1068), dimensions={1}, to_apply=%region_10.24, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=27}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[run] resumed at trajectory 15: Om 0.3828 eps 0.0300
+[msl] warm-up to 50 accepts; now 13 accepted, w = 0.000 0.000 0.088 0.782 0.120 0.010, m_Om 1.727e+05, eps cap 0.03
+[run] it   15 Om 0.3698 U 8414746.45 dH +0.016 acc 0.98 Y eps 0.0300 L 28 w0 0.000 n_acc 14 (356s)
+[run] it   16 Om 0.3572 U 8404984.68 dH -0.121 acc 1.00 Y eps 0.0300 L 34 w0 0.000 n_acc 15 (591s)
+[run] it   17 Om 0.3453 U 8408874.70 dH -0.234 acc 1.00 Y eps 0.0300 L 30 w0 0.000 n_acc 16 (778s)
+[run] it   18 Om 0.3350 U 8405708.62 dH -0.176 acc 1.00 Y eps 0.0300 L 24 w0 0.000 n_acc 17 (940s)
+[run] it   19 Om 0.3249 U 8410249.09 dH -0.227 acc 1.00 Y eps 0.0300 L 26 w0 0.000 n_acc 18 (1114s)
+[run] it   20 Om 0.3216 U 8414418.98 dH -0.426 acc 1.00 Y eps 0.0300 L 24 w0 0.000 n_acc 19 (1274s)
+W1012 08:04:52.831040 1187209 bfc_allocator.cc:502] Allocator (GPU_0_bfc) ran out of memory trying to allocate 12.11GiB (rounded to 12999519744)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1012 08:04:52.834972 1187209 bfc_allocator.cc:513] *****************_________________________________________________**********************************
+E1012 08:04:52.835469 1187209 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 12.11GiB. [tf-allocator-allocation-error='']
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/omega_hmc_open.py", line 1098, in <module>
+    {"validate": validate, "run": run, "profile": profile}[sys.argv[1]]()
+  File "/global/u1/c/cjacobus/LocalPM/investigations/omega_hmc_open.py", line 961, in run
+    u, gs, gw = SAMP.grad(s, om)
+                ^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/omega_hmc_open.py", line 314, in grad
+    u, gs = (self.vgt_(s, p["sqrt_var"], p["vfac"], p["tab"], self.data, self.Tk) if self.Tk is not None
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 12.11GiB.

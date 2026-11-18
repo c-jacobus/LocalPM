@@ -1,0 +1,34 @@
+[sv] start truth at Om 0.3175: U 1050433.5
+[sv] relaxed at Om 0.3175: U 1050433.5; mass per log bin 0 0 0 0 0 0 0 0 0 0 0 0
+[cg C0] iteration 10: relative residual 1.494e-01
+[cg C0] iteration 20: relative residual 6.929e-02
+[cg C0] iteration 30: relative residual 4.958e-02
+[cg C0] iteration 40: relative residual 3.595e-02
+[cg C0] iteration 50: relative residual 2.483e-02
+[cg C0] iteration 60: relative residual 2.006e-02
+[cg C0] iteration 70: relative residual 1.630e-02
+[cg C0] iteration 80: relative residual 1.297e-02
+[cg C0] iteration 90: relative residual 1.238e-02
+[cg C0] iteration 100: relative residual 1.107e-02
+[cg C0] iteration 110: relative residual 7.620e-03
+[cg C0] iteration 120: relative residual 6.568e-03
+[cg C0] iteration 130: relative residual 7.260e-03
+[cg C0] iteration 140: relative residual 6.165e-03
+[cg C0] iteration 150: relative residual 5.107e-03
+[cg C0] iteration 160: relative residual 4.864e-03
+[cg C0] iteration 170: relative residual 4.727e-03
+[cg C0] iteration 180: relative residual 3.840e-03
+[cg C0] iteration 190: relative residual 4.017e-03
+[cg C0] iteration 200: relative residual 3.692e-03
+[cg] GN theta-theta H_tt 1.9744e+04; Schur complement 1.3226e+04 (the local profile curvature; a small difference of large numbers -- CG residual 3.7e-03)
+[cg] dot test: <u,Hv> 1.065692e+03 <v,Hu> 1.059371e+03 rel asym 2.94e-06; <u,Hu> 2.1532e+06 <v,Hv> 2.1490e+06
+[sv] C: rms 1.026e-02 per unit Om; inside/outside the footprint rms 2.603e-02 / 4.837e-03; |C_k|^2 per log bin 4.79e+04 2.59e+05 9.89e+04 6.98e+04 3.52e+04 2.62e+04 1.52e+04 2.81e+03 2.08e+02 7.94e+00 1.78e-01 6.36e-03
+[check] dU/ds' along v: FD (h=0.0001) -5.967942e+02 chain rule -5.961566e+02 rel 1.07e-03
+[check] dU/ds' along v: FD (h=1e-05) -5.960779e+02 chain rule -5.961566e+02 rel 1.32e-04
+[check] dU/dtheta0: FD (h=0.002) -4.634221e+02 chain rule -4.628846e+02 rel 1.16e-03
+[check] dU/dtheta0: FD (h=0.001) -4.630685e+02 chain rule -4.628846e+02 rel 3.97e-04
+[check] dU/dtheta0: FD (h=0.0005) -4.627004e+02 chain rule -4.628846e+02 rel 3.98e-04
+[sv] d2U/dOm2: fixed s (unsheared) 1.9347e+04 (sigma 0.0072); fixed s' (sheared) 1.3744e+04 (sigma 0.0085)
+[sv] U(Om) - min at fixed s' (sheared): 0.287:29 0.292:25 0.297:21 0.302:17 0.307:14 0.312:11 0.318:8 0.323:6 0.328:4 0.333:3 0.338:2 0.343:1 0.348:0
+[sv] U(Om) - min at fixed s (unsheared): 0.287:13 0.292:10 0.297:7 0.302:4 0.307:3 0.312:1 0.318:0 0.323:0 0.328:0 0.333:1 0.338:2 0.343:3 0.348:5
+[sv] -> /global/u1/c/cjacobus/LocalPM/results/omega_shearval_pc_t.json, /pscratch/sd/c/cjacobus/hyppm_runs/omega_hmc_pc_t/chain1/shear_state.npz  (432s)

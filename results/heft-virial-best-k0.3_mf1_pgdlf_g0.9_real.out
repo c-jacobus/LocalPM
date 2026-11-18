@@ -1,0 +1,10 @@
+/global/u1/c/cjacobus/LocalPM/investigations/heft_virial_analyse.py:134: RuntimeWarning: invalid value encountered in divide
+  y = Rcells / Ccells / PSHOT; kk = KC[:, None] * onp.sqrt(MUC); sel = (KC[:, None] >= 0.1) & (KC[:, None] <= KCUT) & onp.ones((1, NMU), bool)
+
+=== k_max 0.3: in-loop-PGD 1x forward, 12 boxes; field: noise from 5 train / scored on 7 test (fold A), selection on fold B; VF 1.30
+family CV pick            dU_A held-out            (oracle)  rho .1-.2 .2-.3 .3-.4    a01 |           P(k) s8           P(k) Om |          field s8          field Om   (alpha profiled; pulls)
+none   none                          +0          none    +0   0.637  0.618    nan  +0.00 |     -1.8*(0.0211)     +0.8 (0.0051) |     +7.7 (0.0005)     +6.4 (0.0006)
+       (held at the pick)                                                                 |     -1.8*(0.0211)     +0.8 (0.0051) |     +7.7 (0.0005)     +6.4 (0.0006)
+  per-bin P(k) pull rms (all 12 boxes, CV pick; >1 = beyond the stochastic scatter x VF) at k = [0.019, 0.044, 0.069, 0.094, 0.119, 0.145, 0.17, 0.195, 0.22, 0.245, 0.27, 0.295]
+  none   P0 [1.06, 0.92, 1.08, 1.35, 1.26, 1.27, 1.32, 1.14, 0.9, 1.01, 1.7, 2.01]
+         P2 [0.91, 0.87, 0.7, 0.96, 0.92, 1.02, 0.83, 1.03, 1.08, 1.13, 1.16, 0.96]

@@ -1,0 +1,8 @@
+[pkchain] likelihood: FIELD (the joint chains target, phases held at the truth)
+[pkchain] grid (21 points on [0.168, 0.468]): posterior mean 0.3175 sd 0.0000; argmin U at 0.3175; truth 0.3175  (262s)
+[pkchain] fine grid: posterior mean 0.3189 sd 0.0014  (390s)
+[pkchain] chain 0 traj 0: Om 0.3184 acc 1.00 eps 0.174; running mean 0.3184 sd 0.0000  (473s)
+[pkchain] chain 0 traj 50: Om 0.3199 acc 0.91 eps 1.308; running mean 0.3189 sd 0.0011  (1338s)
+[pkchain] chain 0 traj 100: Om 0.3190 acc 0.85 eps 1.308; running mean 0.3190 sd 0.0013  (2097s)
+[pkchain] chain 0 traj 149: Om 0.3176 acc 0.88 eps 1.308; running mean 0.3188 sd 0.0014  (3254s)
+[pkchain] chain 0: 110 samples after adaptation: mean 0.3188 sd 0.0014 (grid 0.3189 +- 0.0014); truth 0.3175  (3254s)

@@ -1,0 +1,21 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[run] DM_TFIELD /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/tfield_c000_mf2_n18.npz: 11 shells; T 1.0001 1.0010 1.0021 1.0027 1.0032 1.0039 1.0048 1.0058 1.0067 1.0078 1.0088
+[run]   sd of T per shell: box-to-box 0.00089 0.00030 0.00038 0.00032 0.00033 0.00032 0.00031 0.00032 0.00039 0.00032 0.00034; its noise part 0.00084 0.00044 0.00037 0.00035 0.00030 0.00029 0.00028 0.00028 0.00026 0.00026 0.00025; marginalised C 0.00044 0.00011 0.00025 0.00015 0.00023 0.00021 0.00022 0.00022 0.00034 0.00025 0.00026; clipped eigenvalues 6/11
+[run] mockT: dT/sd +0.12 +0.28 -1.00 +0.80 -0.29 +0.57 +1.43 +0.51 -0.38 +0.66 -1.14
+[run]   full cross-band covariance (15 x 15)
+[run] DM_BANDCOV /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/bandcov_n18.npz: 5 bands to 0.3; per-band model-error sd (stat units of that band) 0.00-0.10: 0.59 2.73 1.85; 0.10-0.15: 1.94 3.69 0.35; 0.15-0.20: 0.45 4.53 0.47; 0.20-0.25: 3.14 4.22 5.83; 0.25-0.30: 5.32 6.55 6.27
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/interpreters/mlir.py:1167: UserWarning: A large amount of constants were captured during lowering (2.91GB total). If this is intentional, disable this warning by setting JAX_CAPTURED_CONSTANTS_WARN_BYTES=-1. To obtain a report of where these constants were encountered, set JAX_CAPTURED_CONSTANTS_REPORT_FRAMES=-1.
+  warnings.warn(message)
+[run] mockT_fieldT_k0.3_cbmf2_bandfull: U(true theta) 23792.998; truth Omega_m 0.3152 sigma_8 0.8079 h 0.6736 omega_m 0.14303 lnA 3.0366  (228s)
+[run] Laplace at the truth: Hessian eigenvalues [6.040e+05 3.460e+07 4.235e+08]; sigma omega_m 0.00009 lnA 0.0012 h 0.0005; Newton step to the U minimum [ 8.0e-05 -5.7e-04  1.9e-04] = [ 0.86 -0.47  0.42] sigma  (582s)
+[run] start (offset) theta [0.1426 3.0427 0.6713], U 23810.030; 8000 Metropolis steps
+[run] step 100: acc 0.33; second half omega_m 0.14310 +- 0.00004, lnA 3.0364 +- 0.0010, h 0.6735 +- 0.0003 | Omega_m 0.3154 sigma_8 0.8081; U 23793.401 (U_true 23792.998)  (1777s)
+[run] step 200: acc 0.34; second half omega_m 0.14312 +- 0.00010, lnA 3.0365 +- 0.0013, h 0.6737 +- 0.0005 | Omega_m 0.3154 sigma_8 0.8083; U 23793.104 (U_true 23792.998)  (2958s)
+[run] step 300: acc 0.33; second half omega_m 0.14309 +- 0.00008, lnA 3.0365 +- 0.0011, h 0.6737 +- 0.0004 | Omega_m 0.3153 sigma_8 0.8081; U 23794.098 (U_true 23792.998)  (4137s)
+[run] step 400: acc 0.32; second half omega_m 0.14310 +- 0.00006, lnA 3.0360 +- 0.0009, h 0.6738 +- 0.0003 | Omega_m 0.3152 sigma_8 0.8080; U 23792.765 (U_true 23792.998)  (5312s)
+[run] step 500: acc 0.33; second half omega_m 0.14311 +- 0.00007, lnA 3.0359 +- 0.0010, h 0.6739 +- 0.0004 | Omega_m 0.3152 sigma_8 0.8080; U 23793.034 (U_true 23792.998)  (6487s)
+[run] step 600: acc 0.36; second half omega_m 0.14312 +- 0.00009, lnA 3.0358 +- 0.0012, h 0.6739 +- 0.0004 | Omega_m 0.3152 sigma_8 0.8081; U 23794.096 (U_true 23792.998)  (7660s)
+[run] step 700: acc 0.35; second half omega_m 0.14311 +- 0.00010, lnA 3.0360 +- 0.0013, h 0.6739 +- 0.0005 | Omega_m 0.3152 sigma_8 0.8080; U 23794.750 (U_true 23792.998)  (9085s)
+[run] step 800: acc 0.34; second half omega_m 0.14308 +- 0.00011, lnA 3.0363 +- 0.0014, h 0.6737 +- 0.0005 | Omega_m 0.3152 sigma_8 0.8080; U 23793.032 (U_true 23792.998)  (10352s)
+[run] time limit at step 803
+[run] DONE mockT_fieldT_k0.3_cbmf2_bandfull: omega_m 0.14308 +- 0.00011 (truth 0.14303, pull +0.50); lnA 3.03630 +- 0.00140 (truth 3.03665, pull -0.25); h 0.67373 +- 0.00054 (truth 0.67360, pull +0.25); Omega_m 0.31522 +- 0.00031 (truth 0.31522, pull -0.02); sigma_8 0.80803 +- 0.00029 (truth 0.80790, pull +0.46)  (10376s)

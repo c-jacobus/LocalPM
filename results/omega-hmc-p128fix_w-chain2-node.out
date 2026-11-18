@@ -1,0 +1,275 @@
+[run] START shear: Om 0.4144 from /pscratch/sd/c/cjacobus/hyppm_runs/omega_hmc_p128shwN/chain2/shear_state.npz; m_theta 3.371e+04 (sigma 0.0054)  (23s)
+[run] sampling in SHEARED coordinates (s', Om): C rms 5.463e-02, theta_ref 0.4144
+[run] it    0 Om 0.4193 U 1218371.43 dH -0.204 acc 1.00 Y eps 0.0030 L 28 (146s)
+[run] it    1 Om 0.4349 U 1213148.38 dH +1727.133 acc 0.00 n eps 0.0300 L 34 (242s)
+[run] it    2 Om 0.4440 U 1208482.07 dH -17.583 acc 1.00 Y eps 0.0117 L 30 (269s)
+[run] it    3 Om 0.4444 U 1203387.13 dH -8.158 acc 1.00 Y eps 0.0230 L 25 (292s)
+[run] it    4 Om 0.4465 U 1202105.43 dH +45.293 acc 0.00 n eps 0.0300 L 29 (317s)
+[run] it    5 Om 0.4488 U 1201227.60 dH -0.496 acc 1.00 Y eps 0.0068 L 34 (348s)
+[run] it    6 Om 0.4484 U 1201437.37 dH +21.272 acc 0.00 n eps 0.0163 L 32 (376s)
+[run] it    7 Om 0.4487 U 1200674.03 dH +4.451 acc 0.01 n eps 0.0018 L 34 (405s)
+[run] it    8 Om 0.4489 U 1202086.10 dH +9.216 acc 0.00 n eps 0.0002 L 27 (428s)
+[run] it    9 Om 0.4489 U 1202430.44 dH +10.584 acc 0.00 n eps 0.0000 L 33 (457s)
+[cg C0] iteration 10: relative residual 1.800e-01
+[cg C0] iteration 20: relative residual 7.869e-02
+[cg C0] iteration 30: relative residual 4.977e-02
+[cg C0] iteration 40: relative residual 3.462e-02
+[cg C0] iteration 50: relative residual 3.354e-02
+[cg C0] iteration 60: relative residual 2.673e-02
+[cg C0] iteration 70: relative residual 2.357e-02
+[cg C0] iteration 80: relative residual 1.779e-02
+[cg C0] iteration 90: relative residual 1.508e-02
+[cg C0] iteration 100: relative residual 1.204e-02
+[cg C0] iteration 110: relative residual 1.089e-02
+[cg C0] iteration 120: relative residual 1.027e-02
+[cg C0] iteration 130: relative residual 7.695e-03
+[cg C0] iteration 140: relative residual 6.903e-03
+[cg C0] iteration 150: relative residual 6.389e-03
+[cg C0] iteration 160: relative residual 5.304e-03
+[cg C0] iteration 170: relative residual 4.433e-03
+[cg C0] iteration 180: relative residual 4.657e-03
+[cg C0] iteration 190: relative residual 4.105e-03
+[cg C0] iteration 200: relative residual 3.272e-03
+[cg] GN theta-theta H_tt 1.5524e+05; Schur complement 2.8126e+04 (the local profile curvature; a small difference of large numbers -- CG residual 3.3e-03)
+[run] shear C refreshed at trajectory 10: rms 4.892e-02, Schur 2.813e+04
+[run] it   10 Om 0.4486 U 1203237.48 dH +9.380 acc 0.00 n eps 0.0000 L 28 (648s)
+[run] it   11 Om 0.4487 U 1202755.50 dH +5.912 acc 0.00 n eps 0.0000 L 28 (673s)
+[run] it   12 Om 0.4488 U 1202389.77 dH +7.006 acc 0.00 n eps 0.0000 L 33 (701s)
+[run] it   13 Om 0.4486 U 1202269.72 dH +8.297 acc 0.00 n eps 0.0000 L 24 (723s)
+[run] it   14 Om 0.4487 U 1202282.73 dH +6.575 acc 0.00 n eps 0.0000 L 29 (748s)
+[run] it   15 Om 0.4489 U 1202388.90 dH +7.189 acc 0.00 n eps 0.0000 L 26 (771s)
+[run] it   16 Om 0.4489 U 1202369.93 dH +8.813 acc 0.00 n eps 0.0000 L 33 (800s)
+[run] it   17 Om 0.4484 U 1203108.28 dH +9.568 acc 0.00 n eps 0.0000 L 31 (826s)
+[run] it   18 Om 0.4483 U 1202751.28 dH +4.137 acc 0.02 n eps 0.0000 L 25 (848s)
+[run] it   19 Om 0.4488 U 1202226.97 dH +3.276 acc 0.04 n eps 0.0000 L 29 (874s)
+[cg C0] iteration 10: relative residual 1.872e-01
+[cg C0] iteration 20: relative residual 7.643e-02
+[cg C0] iteration 30: relative residual 4.834e-02
+[cg C0] iteration 40: relative residual 3.667e-02
+[cg C0] iteration 50: relative residual 3.391e-02
+[cg C0] iteration 60: relative residual 2.830e-02
+[cg C0] iteration 70: relative residual 2.269e-02
+[cg C0] iteration 80: relative residual 1.755e-02
+[cg C0] iteration 90: relative residual 1.495e-02
+[cg C0] iteration 100: relative residual 1.228e-02
+[cg C0] iteration 110: relative residual 1.055e-02
+[cg C0] iteration 120: relative residual 9.595e-03
+[cg C0] iteration 130: relative residual 7.403e-03
+[cg C0] iteration 140: relative residual 6.664e-03
+[cg C0] iteration 150: relative residual 6.629e-03
+[cg C0] iteration 160: relative residual 5.954e-03
+[cg C0] iteration 170: relative residual 5.206e-03
+[cg C0] iteration 180: relative residual 4.670e-03
+[cg C0] iteration 190: relative residual 4.532e-03
+[cg C0] iteration 200: relative residual 4.021e-03
+[cg] GN theta-theta H_tt 1.5586e+05; Schur complement 2.7852e+04 (the local profile curvature; a small difference of large numbers -- CG residual 4.0e-03)
+[run] shear C refreshed at trajectory 20: rms 4.916e-02, Schur 2.785e+04
+[run] it   20 Om 0.4487 U 1201963.85 dH +8.244 acc 0.00 n eps 0.0000 L 27 (1028s)
+[run] it   21 Om 0.4488 U 1202006.39 dH +7.362 acc 0.00 n eps 0.0000 L 33 (1056s)
+[run] it   22 Om 0.4487 U 1202034.68 dH +8.514 acc 0.00 n eps 0.0000 L 29 (1082s)
+[run] it   23 Om 0.4486 U 1203691.68 dH +7.657 acc 0.00 n eps 0.0000 L 25 (1104s)
+[run] it   24 Om 0.4483 U 1203588.62 dH +6.407 acc 0.00 n eps 0.0000 L 31 (1131s)
+[run] it   25 Om 0.4487 U 1203483.95 dH +3.108 acc 0.04 n eps 0.0000 L 27 (1155s)
+[run] it   26 Om 0.4484 U 1202962.88 dH +7.629 acc 0.00 n eps 0.0000 L 26 (1178s)
+[run] it   27 Om 0.4490 U 1201734.39 dH +4.289 acc 0.01 n eps 0.0000 L 32 (1205s)
+[run] it   28 Om 0.4489 U 1202104.76 dH +10.189 acc 0.00 n eps 0.0000 L 30 (1231s)
+[run] it   29 Om 0.4490 U 1201928.32 dH +9.391 acc 0.00 n eps 0.0000 L 33 (1259s)
+[cg C0] iteration 10: relative residual 1.861e-01
+[cg C0] iteration 20: relative residual 8.459e-02
+[cg C0] iteration 30: relative residual 5.128e-02
+[cg C0] iteration 40: relative residual 3.847e-02
+[cg C0] iteration 50: relative residual 3.357e-02
+[cg C0] iteration 60: relative residual 2.812e-02
+[cg C0] iteration 70: relative residual 2.282e-02
+[cg C0] iteration 80: relative residual 1.929e-02
+[cg C0] iteration 90: relative residual 1.697e-02
+[cg C0] iteration 100: relative residual 1.272e-02
+[cg C0] iteration 110: relative residual 1.221e-02
+[cg C0] iteration 120: relative residual 1.105e-02
+[cg C0] iteration 130: relative residual 8.887e-03
+[cg C0] iteration 140: relative residual 7.736e-03
+[cg C0] iteration 150: relative residual 5.786e-03
+[cg C0] iteration 160: relative residual 6.161e-03
+[cg C0] iteration 170: relative residual 6.146e-03
+[cg C0] iteration 180: relative residual 5.268e-03
+[cg C0] iteration 190: relative residual 4.703e-03
+[cg C0] iteration 200: relative residual 4.163e-03
+[cg] GN theta-theta H_tt 1.5600e+05; Schur complement 2.7797e+04 (the local profile curvature; a small difference of large numbers -- CG residual 4.2e-03)
+[run] shear C refreshed at trajectory 30: rms 4.933e-02, Schur 2.780e+04
+[run] it   30 Om 0.4486 U 1203075.24 dH +9.910 acc 0.00 n eps 0.0000 L 32 (1417s)
+[run] it   31 Om 0.4479 U 1202137.48 dH +5.902 acc 0.00 n eps 0.0000 L 26 (1440s)
+[run] it   32 Om 0.4489 U 1201420.65 dH +0.000 acc 1.00 Y eps 0.0000 L 35 (1470s)
+[run] it   33 Om 0.4489 U 1202081.03 dH +9.097 acc 0.00 n eps 0.0000 L 25 (1492s)
+[run] it   34 Om 0.4490 U 1202603.46 dH +8.955 acc 0.00 n eps 0.0000 L 27 (1516s)
+[run] it   35 Om 0.4485 U 1202880.92 dH +9.772 acc 0.00 n eps 0.0000 L 26 (1540s)
+[run] it   36 Om 0.4488 U 1201929.23 dH +5.400 acc 0.00 n eps 0.0000 L 26 (1563s)
+[run] it   37 Om 0.4482 U 1202280.14 dH +8.288 acc 0.00 n eps 0.0000 L 34 (1592s)
+[run] it   38 Om 0.4483 U 1202174.60 dH +2.435 acc 0.09 n eps 0.0000 L 27 (1615s)
+[run] it   39 Om 0.4484 U 1201869.81 dH +3.437 acc 0.03 n eps 0.0000 L 33 (1644s)
+[cg C0] iteration 10: relative residual 1.676e-01
+[cg C0] iteration 20: relative residual 8.092e-02
+[cg C0] iteration 30: relative residual 4.719e-02
+[cg C0] iteration 40: relative residual 3.518e-02
+[cg C0] iteration 50: relative residual 2.783e-02
+[cg C0] iteration 60: relative residual 2.409e-02
+[cg C0] iteration 70: relative residual 1.997e-02
+[cg C0] iteration 80: relative residual 1.488e-02
+[cg C0] iteration 90: relative residual 1.193e-02
+[cg C0] iteration 100: relative residual 1.072e-02
+[cg C0] iteration 110: relative residual 8.619e-03
+[cg C0] iteration 120: relative residual 8.136e-03
+[cg C0] iteration 130: relative residual 5.292e-03
+[cg C0] iteration 140: relative residual 5.828e-03
+[cg C0] iteration 150: relative residual 5.169e-03
+[cg C0] iteration 160: relative residual 4.415e-03
+[cg C0] iteration 170: relative residual 4.270e-03
+[cg C0] iteration 180: relative residual 3.740e-03
+[cg C0] iteration 190: relative residual 3.765e-03
+[cg C0] iteration 200: relative residual 3.060e-03
+[cg] GN theta-theta H_tt 1.5696e+05; Schur complement 2.6801e+04 (the local profile curvature; a small difference of large numbers -- CG residual 3.1e-03)
+[run] shear C refreshed at trajectory 40: rms 4.895e-02, Schur 2.680e+04
+[run] it   40 Om 0.4485 U 1201554.29 dH +3.893 acc 0.02 n eps 0.0000 L 27 (1798s)
+[run] it   41 Om 0.4485 U 1202817.58 dH +5.382 acc 0.00 n eps 0.0000 L 26 (1821s)
+[run] it   42 Om 0.4485 U 1202603.32 dH +5.255 acc 0.01 n eps 0.0000 L 25 (1843s)
+[run] it   43 Om 0.4489 U 1201623.90 dH +4.802 acc 0.01 n eps 0.0000 L 34 (1872s)
+[run] it   44 Om 0.4487 U 1201583.17 dH +9.685 acc 0.00 n eps 0.0000 L 30 (1898s)
+[run] it   45 Om 0.4490 U 1201154.54 dH +7.285 acc 0.00 n eps 0.0000 L 27 (1922s)
+[run] it   46 Om 0.4489 U 1201935.01 dH +10.052 acc 0.00 n eps 0.0000 L 27 (1945s)
+[run] it   47 Om 0.4488 U 1202303.91 dH +8.974 acc 0.00 n eps 0.0000 L 31 (1972s)
+[run] it   48 Om 0.4490 U 1201829.69 dH +7.967 acc 0.00 n eps 0.0000 L 24 (1993s)
+[run] it   49 Om 0.4488 U 1202355.60 dH +10.226 acc 0.00 n eps 0.0000 L 27 (2017s)
+[run] it   50 Om 0.4483 U 1203528.32 dH +8.251 acc 0.00 n eps 0.0000 L 30 (2043s)
+[run] it   51 Om 0.4486 U 1201337.78 dH +3.299 acc 0.04 Y eps 0.0000 L 33 (2072s)
+[run] it   52 Om 0.4486 U 1202011.40 dH +6.491 acc 0.00 n eps 0.0000 L 27 (2096s)
+[run] it   53 Om 0.4489 U 1201340.90 dH +6.693 acc 0.00 n eps 0.0000 L 25 (2118s)
+[run] it   54 Om 0.4489 U 1201858.45 dH +9.733 acc 0.00 n eps 0.0000 L 34 (2147s)
+[run] it   55 Om 0.4489 U 1203231.92 dH +9.213 acc 0.00 n eps 0.0000 L 33 (2175s)
+[run] it   56 Om 0.4483 U 1204430.97 dH +9.413 acc 0.00 n eps 0.0000 L 33 (2204s)
+[run] it   57 Om 0.4490 U 1203416.53 dH +2.838 acc 0.06 n eps 0.0000 L 26 (2226s)
+[run] it   58 Om 0.4486 U 1203470.40 dH +9.890 acc 0.00 n eps 0.0000 L 35 (2256s)
+[run] it   59 Om 0.4481 U 1202972.33 dH +6.483 acc 0.00 n eps 0.0000 L 29 (2282s)
+[run] it   60 Om 0.4484 U 1202590.04 dH +0.765 acc 0.47 n eps 0.0000 L 32 (2310s)
+[run] it   61 Om 0.4485 U 1202492.40 dH +4.098 acc 0.02 n eps 0.0000 L 33 (2338s)
+[run] it   62 Om 0.4489 U 1202198.65 dH +4.800 acc 0.01 n eps 0.0000 L 28 (2362s)
+[run] it   63 Om 0.4488 U 1202359.50 dH +9.245 acc 0.00 n eps 0.0000 L 33 (2391s)
+[run] it   64 Om 0.4483 U 1203294.46 dH +7.974 acc 0.00 n eps 0.0000 L 29 (2416s)
+[run] it   65 Om 0.4489 U 1202574.29 dH +3.125 acc 0.04 n eps 0.0000 L 27 (2440s)
+[run] it   66 Om 0.4485 U 1203490.32 dH +9.044 acc 0.00 n eps 0.0000 L 26 (2462s)
+[run] it   67 Om 0.4483 U 1203421.37 dH +5.407 acc 0.00 n eps 0.0000 L 30 (2488s)
+[run] it   68 Om 0.4477 U 1202164.68 dH +3.390 acc 0.03 n eps 0.0000 L 28 (2512s)
+[run] it   69 Om 0.4487 U 1202414.65 dH +0.000 acc 1.00 Y eps 0.0000 L 32 (2540s)
+[run] it   70 Om 0.4485 U 1201802.95 dH +7.483 acc 0.00 n eps 0.0000 L 35 (2570s)
+[run] it   71 Om 0.4486 U 1203274.59 dH +5.570 acc 0.00 n eps 0.0000 L 31 (2597s)
+[run] it   72 Om 0.4487 U 1202577.47 dH +6.445 acc 0.00 n eps 0.0000 L 31 (2624s)
+[run] it   73 Om 0.4480 U 1201931.70 dH +6.815 acc 0.00 n eps 0.0000 L 34 (2653s)
+[run] it   74 Om 0.4480 U 1202235.69 dH +0.000 acc 1.00 Y eps 0.0000 L 27 (2677s)
+[run] it   75 Om 0.4485 U 1200566.64 dH +0.410 acc 0.66 Y eps 0.0000 L 28 (2702s)
+[run] it   76 Om 0.4480 U 1201574.89 dH +5.639 acc 0.00 n eps 0.0000 L 24 (2723s)
+[run] it   77 Om 0.4475 U 1202919.88 dH +0.345 acc 0.71 n eps 0.0000 L 25 (2745s)
+[run] it   78 Om 0.4485 U 1200865.34 dH +0.000 acc 1.00 Y eps 0.0000 L 24 (2767s)
+[run] it   79 Om 0.4470 U 1202798.47 dH +5.140 acc 0.01 n eps 0.0000 L 24 (2789s)
+[run] it   80 Om 0.4477 U 1202754.73 dH +0.000 acc 1.00 Y eps 0.0000 L 35 (2818s)
+[run] it   81 Om 0.4486 U 1201596.45 dH +0.000 acc 1.00 Y eps 0.0000 L 24 (2840s)
+[run] it   82 Om 0.4485 U 1202372.20 dH +6.083 acc 0.00 n eps 0.0000 L 26 (2863s)
+[run] it   83 Om 0.4486 U 1201618.89 dH +5.147 acc 0.01 n eps 0.0000 L 28 (2887s)
+[run] it   84 Om 0.4487 U 1200942.94 dH +5.725 acc 0.00 n eps 0.0000 L 34 (2916s)
+[run] it   85 Om 0.4488 U 1202941.58 dH +7.065 acc 0.00 n eps 0.0000 L 25 (2938s)
+[run] it   86 Om 0.4484 U 1202692.18 dH +7.871 acc 0.00 n eps 0.0000 L 28 (2963s)
+[run] it   87 Om 0.4479 U 1203367.35 dH +4.486 acc 0.01 n eps 0.0000 L 31 (2990s)
+[run] it   88 Om 0.4485 U 1203378.84 dH +0.000 acc 1.00 Y eps 0.0000 L 24 (3010s)
+[run] it   89 Om 0.4480 U 1203206.55 dH +4.992 acc 0.01 n eps 0.0000 L 31 (3037s)
+[run] it   90 Om 0.4482 U 1202313.77 dH +0.197 acc 0.82 Y eps 0.0000 L 31 (3064s)
+[run] it   91 Om 0.4485 U 1201755.14 dH +2.062 acc 0.13 n eps 0.0000 L 33 (3092s)
+[run] it   92 Om 0.4490 U 1203356.09 dH +4.880 acc 0.01 n eps 0.0000 L 27 (3116s)
+[run] it   93 Om 0.4488 U 1204363.36 dH +10.331 acc 0.00 n eps 0.0000 L 34 (3145s)
+[run] it   94 Om 0.4483 U 1204335.79 dH +8.625 acc 0.00 n eps 0.0000 L 27 (3168s)
+[run] it   95 Om 0.4463 U 1204055.03 dH +3.298 acc 0.04 n eps 0.0000 L 28 (3193s)
+[run] it   96 Om 0.4476 U 1199833.35 dH +0.000 acc 1.00 Y eps 0.0000 L 31 (3219s)
+[run] it   97 Om 0.4480 U 1201085.58 dH +0.000 acc 1.00 Y eps 0.0000 L 25 (3242s)
+[run] it   98 Om 0.4478 U 1200926.18 dH +0.000 acc 1.00 Y eps 0.0000 L 29 (3267s)
+[run] it   99 Om 0.4484 U 1203000.47 dH +0.000 acc 1.00 Y eps 0.0000 L 30 (3293s)
+[run] it  100 Om 0.4479 U 1203875.50 dH +3.659 acc 0.03 n eps 0.0000 L 27 (3316s)
+[run] it  101 Om 0.4487 U 1202403.72 dH +0.000 acc 1.00 Y eps 0.0000 L 32 (3344s)
+[run] it  102 Om 0.4480 U 1203670.14 dH +6.867 acc 0.00 n eps 0.0000 L 26 (3366s)
+[run] it  103 Om 0.4484 U 1203195.56 dH +0.000 acc 1.00 Y eps 0.0000 L 31 (3392s)
+[run] it  104 Om 0.4488 U 1203441.14 dH +4.146 acc 0.02 n eps 0.0000 L 25 (3414s)
+[run] it  105 Om 0.4483 U 1203725.53 dH +8.287 acc 0.00 n eps 0.0000 L 35 (3444s)
+[run] it  106 Om 0.4468 U 1202986.46 dH +3.043 acc 0.05 n eps 0.0000 L 33 (3473s)
+[run] it  107 Om 0.4465 U 1202768.57 dH +0.000 acc 1.00 Y eps 0.0000 L 24 (3494s)
+[run] it  108 Om 0.4475 U 1202602.05 dH +0.000 acc 1.00 Y eps 0.0000 L 27 (3518s)
+[run] it  109 Om 0.4483 U 1202077.71 dH +0.000 acc 1.00 Y eps 0.0000 L 28 (3543s)
+[run] it  110 Om 0.4490 U 1200599.60 dH +2.802 acc 0.06 n eps 0.0000 L 26 (3565s)
+[run] it  111 Om 0.4487 U 1201422.45 dH +10.311 acc 0.00 n eps 0.0000 L 27 (3589s)
+[run] it  112 Om 0.4482 U 1202270.80 dH +7.505 acc 0.00 n eps 0.0000 L 25 (3611s)
+[run] it  113 Om 0.4478 U 1202728.03 dH +2.196 acc 0.11 n eps 0.0000 L 34 (3640s)
+[run] it  114 Om 0.4482 U 1201403.85 dH +0.000 acc 1.00 Y eps 0.0000 L 33 (3668s)
+[run] it  115 Om 0.4478 U 1202475.58 dH +1.628 acc 0.20 n eps 0.0000 L 31 (3694s)
+[run] it  116 Om 0.4471 U 1202386.50 dH +0.000 acc 1.00 Y eps 0.0000 L 30 (3720s)
+[run] it  117 Om 0.4477 U 1202519.83 dH +0.000 acc 1.00 Y eps 0.0000 L 29 (3746s)
+[run] it  118 Om 0.4483 U 1201339.92 dH +0.000 acc 1.00 Y eps 0.0000 L 29 (3771s)
+[run] it  119 Om 0.4487 U 1201246.53 dH +3.287 acc 0.04 n eps 0.0000 L 25 (3794s)
+[run] it  120 Om 0.4473 U 1203044.21 dH +6.846 acc 0.00 n eps 0.0000 L 30 (3820s)
+[run] it  121 Om 0.4482 U 1200667.34 dH +0.000 acc 1.00 Y eps 0.0000 L 30 (3846s)
+[run] it  122 Om 0.4470 U 1201130.89 dH +1.748 acc 0.17 n eps 0.0000 L 32 (3873s)
+[run] it  123 Om 0.4488 U 1202508.96 dH +0.000 acc 1.00 Y eps 0.0000 L 35 (3903s)
+[run] it  124 Om 0.4484 U 1203033.47 dH +7.908 acc 0.00 n eps 0.0000 L 28 (3927s)
+[run] it  125 Om 0.4481 U 1201967.17 dH +4.675 acc 0.01 n eps 0.0000 L 28 (3951s)
+[run] it  126 Om 0.4470 U 1204641.09 dH +1.413 acc 0.24 Y eps 0.0000 L 31 (3978s)
+[run] it  127 Om 0.4484 U 1201471.13 dH +0.000 acc 1.00 Y eps 0.0000 L 35 (4008s)
+[run] it  128 Om 0.4471 U 1204164.45 dH +4.009 acc 0.02 n eps 0.0000 L 27 (4032s)
+[run] it  129 Om 0.4484 U 1203642.65 dH +0.000 acc 1.00 Y eps 0.0000 L 27 (4056s)
+[run] it  130 Om 0.4489 U 1202785.25 dH +4.147 acc 0.02 n eps 0.0000 L 25 (4078s)
+[run] it  131 Om 0.4481 U 1202659.84 dH +9.130 acc 0.00 n eps 0.0000 L 27 (4102s)
+[run] it  132 Om 0.4487 U 1202009.34 dH +1.305 acc 0.27 n eps 0.0000 L 24 (4124s)
+[run] it  133 Om 0.4466 U 1204156.27 dH +7.123 acc 0.00 n eps 0.0000 L 35 (4154s)
+[run] it  134 Om 0.4481 U 1202861.51 dH +0.000 acc 1.00 Y eps 0.0000 L 34 (4183s)
+[run] it  135 Om 0.4490 U 1201127.98 dH +0.921 acc 0.40 n eps 0.0000 L 27 (4207s)
+[run] it  136 Om 0.4487 U 1202110.76 dH +10.142 acc 0.00 n eps 0.0000 L 34 (4236s)
+[run] it  137 Om 0.4486 U 1202468.47 dH +6.789 acc 0.00 n eps 0.0000 L 26 (4259s)
+[run] it  138 Om 0.4480 U 1202485.95 dH +6.365 acc 0.00 n eps 0.0000 L 30 (4285s)
+[run] it  139 Om 0.4488 U 1201462.90 dH +0.351 acc 0.70 n eps 0.0000 L 32 (4312s)
+[run] it  140 Om 0.4488 U 1201869.00 dH +8.343 acc 0.00 n eps 0.0000 L 30 (4338s)
+[run] it  141 Om 0.4486 U 1202745.54 dH +8.724 acc 0.00 n eps 0.0000 L 24 (4359s)
+[run] it  142 Om 0.4477 U 1202241.90 dH +5.783 acc 0.00 n eps 0.0000 L 32 (4387s)
+[run] it  143 Om 0.4489 U 1200974.33 dH +0.000 acc 1.00 Y eps 0.0000 L 33 (4415s)
+[run] it  144 Om 0.4489 U 1202935.05 dH +9.460 acc 0.00 n eps 0.0000 L 24 (4437s)
+[run] it  145 Om 0.4482 U 1203041.36 dH +9.585 acc 0.00 n eps 0.0000 L 31 (4464s)
+[run] it  146 Om 0.4485 U 1202007.21 dH +1.635 acc 0.19 n eps 0.0000 L 27 (4487s)
+[run] it  147 Om 0.4487 U 1202521.44 dH +5.080 acc 0.01 n eps 0.0000 L 33 (4516s)
+[run] it  148 Om 0.4480 U 1202774.76 dH +7.591 acc 0.00 n eps 0.0000 L 24 (4537s)
+[run] it  149 Om 0.4487 U 1203071.19 dH +0.059 acc 0.94 Y eps 0.0000 L 30 (4563s)
+[run] it  150 Om 0.4476 U 1202887.20 dH +7.399 acc 0.00 n eps 0.0000 L 26 (4586s)
+[run] it  151 Om 0.4488 U 1202327.48 dH +0.000 acc 1.00 Y eps 0.0000 L 33 (4614s)
+[run] it  152 Om 0.4478 U 1202899.00 dH +8.576 acc 0.00 n eps 0.0000 L 32 (4642s)
+[run] it  153 Om 0.4484 U 1202405.74 dH +0.000 acc 1.00 Y eps 0.0000 L 24 (4664s)
+[run] it  154 Om 0.4470 U 1203009.69 dH +4.027 acc 0.02 n eps 0.0000 L 28 (4688s)
+[run] it  155 Om 0.4488 U 1200699.67 dH +0.000 acc 1.00 Y eps 0.0000 L 32 (4716s)
+[run] it  156 Om 0.4486 U 1200843.92 dH +8.112 acc 0.00 n eps 0.0000 L 34 (4745s)
+[run] it  157 Om 0.4479 U 1202772.85 dH +6.349 acc 0.00 n eps 0.0000 L 29 (4771s)
+[run] it  158 Om 0.4485 U 1201606.16 dH +0.000 acc 1.00 Y eps 0.0000 L 26 (4793s)
+[run] it  159 Om 0.4490 U 1201237.53 dH +5.040 acc 0.01 n eps 0.0000 L 34 (4822s)
+[run] it  160 Om 0.4487 U 1202130.03 dH +10.372 acc 0.00 n eps 0.0000 L 27 (4846s)
+[run] it  161 Om 0.4488 U 1202047.58 dH +7.545 acc 0.00 n eps 0.0000 L 28 (4870s)
+[run] it  162 Om 0.4489 U 1201780.28 dH +8.536 acc 0.00 n eps 0.0000 L 26 (4893s)
+[run] it  163 Om 0.4488 U 1202071.02 dH +9.376 acc 0.00 n eps 0.0000 L 25 (4916s)
+[run] it  164 Om 0.4488 U 1201979.87 dH +8.574 acc 0.00 n eps 0.0000 L 33 (4944s)
+[run] it  165 Om 0.4476 U 1202462.28 dH +8.008 acc 0.00 n eps 0.0000 L 26 (4967s)
+[run] it  166 Om 0.4483 U 1201136.32 dH +0.000 acc 1.00 Y eps 0.0000 L 33 (4995s)
+[run] it  167 Om 0.4481 U 1201798.39 dH +2.620 acc 0.07 Y eps 0.0000 L 32 (5023s)
+[run] it  168 Om 0.4481 U 1201599.53 dH +1.175 acc 0.31 n eps 0.0000 L 34 (5053s)
+[run] it  169 Om 0.4477 U 1201553.47 dH +1.070 acc 0.34 n eps 0.0000 L 31 (5079s)
+[run] it  170 Om 0.4474 U 1201241.16 dH +0.000 acc 1.00 Y eps 0.0000 L 35 (5109s)
+[run] it  171 Om 0.4467 U 1201229.83 dH +0.000 acc 1.00 Y eps 0.0000 L 32 (5137s)
+[run] it  172 Om 0.4489 U 1200612.30 dH +0.000 acc 1.00 Y eps 0.0000 L 33 (5166s)
+[run] it  173 Om 0.4483 U 1203451.64 dH +9.649 acc 0.00 n eps 0.0000 L 26 (5188s)
+[run] it  174 Om 0.4483 U 1202645.32 dH +2.913 acc 0.05 n eps 0.0000 L 28 (5213s)
+[run] it  175 Om 0.4475 U 1202156.08 dH +3.426 acc 0.03 n eps 0.0000 L 28 (5237s)
+[run] it  176 Om 0.4477 U 1202023.93 dH +0.000 acc 1.00 Y eps 0.0000 L 34 (5266s)
+[run] it  177 Om 0.4489 U 1201187.78 dH +0.000 acc 1.00 Y eps 0.0000 L 29 (5292s)
+[run] it  178 Om 0.4483 U 1202930.71 dH +9.161 acc 0.00 n eps 0.0000 L 31 (5319s)
+[run] it  179 Om 0.4490 U 1201390.69 dH +2.977 acc 0.05 n eps 0.0000 L 27 (5342s)
+[run] it  180 Om 0.4486 U 1202713.26 dH +10.216 acc 0.00 n eps 0.0000 L 25 (5364s)
+[run] it  181 Om 0.4468 U 1204072.80 dH +6.459 acc 0.00 n eps 0.0000 L 24 (5385s)
+[run] it  182 Om 0.4489 U 1200225.60 dH +0.000 acc 1.00 Y eps 0.0000 L 32 (5413s)
+[run] stopping before the allocation ends
+[run] post-warm-up Om: mean 0.4482 sd 0.0006 over 133 trajectories (truth 0.3175)

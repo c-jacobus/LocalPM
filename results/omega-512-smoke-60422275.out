@@ -1,0 +1,36 @@
+=== 02:16:31 (1) gradient
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8339 vs band-limited expected 0.8340 (ratio 0.9999); evolved z=0 CIC matter: sigma 3.162 skew +27.15 max 727 frac(delta>10) 0.0085; galaxy mean 1.4874
+[revcheck] RES 512 REV 1 F32 1: grad 15.37 s, U 75565649.7135, dU/dOm -2712696.852, peak 0.0 GiB; finite-difference rel ds_h0.001 4.6e-07, ds_h0.0001 5.0e-06, dom_h0.001 1.2e-04, dom_h0.0003 2.6e-04
+	Maximum resident set size (kbytes): 59735572
+=== 02:26:34 (2) validate -> Fisher
+[val] ABSOLUTE: sigma_8 0.8339 vs band-limited 0.8340 (ratio 1.000); galaxy field in the footprint mean 1.487 sigma(delta) 5.066 skew +16.62 max 563.5  (287s)
+[val] dU/ds along v: FD (h=0.0001) 2.278270e+04 adjoint 2.325641e+04 rel 2.08e-02
+[val] dU/ds along v: FD (h=1e-05) 2.155497e+04 adjoint 2.325641e+04 rel 7.89e-02
+[val] dU/dOm at the truth, central FD h=8e-03: -2.757078e+04
+[val] dU/dOm at the truth, central FD h=4e-03: -1.001007e+04
+[val] dU/dOm at the truth, central FD h=2e-03: -5.637997e+03
+[val] dU/dOm at the truth, central FD h=1e-03: -4.491733e+03
+[val] dU/dOm at the truth, central FD h=5e-04: -4.188544e+03
+[val] (whitened) U(Om) at the true phases: minimum at Om = 0.3208 (truth 0.3175); conditional sigma(Om | s_true) = 0.0001; 2 dU over +-0.04: 239944.2  (783s)
+[val] shell Fisher F_k at k = 0.05/0.1/0.2/0.4: 1693.42 254.05 24.50 0.51 -> /pscratch/sd/c/cjacobus/hyppm_runs/omega_fisher_per512_split_heft_g2.npy
+[val] one (U, dU/ds, dU/dOm): 14.42s; packs cached 0
+[val] -> /global/u1/c/cjacobus/LocalPM/results/omega_hmc_validate_val512.json  (834s)
+	Maximum resident set size (kbytes): 72891940
+=== 02:40:33 (3) chain
+[run] mass: 1 + F(k) from /pscratch/sd/c/cjacobus/hyppm_runs/omega_fisher_per512_split_heft_g2.npy (OM_MASS_FISHER=1; the single probe above is not used)
+[run] mass: F(k) at k = 0.05/0.1/0.2/0.4: 1694.0 253.9 24.5 0.5; m_Om = d2U/dOm2 = 6.728e+06 (sigma(Om | s) ~ 0.0004)  (624s)
+[stein] it 0  k 0-0.1/0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.6/>0.6: 1.0048 1.0029 0.9992 0.9986 1.0003 1.0002
+[run] it    0 Om 0.3175 U 68170758.14 dH +0.039 acc 0.96 Y eps 0.0030 L 20 (1533s)
+[stein] it 1  k 0-0.1/0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.6/>0.6: 1.0048 1.0029 0.9992 0.9986 1.0003 1.0002
+[run] it    1 Om 0.3175 U 68170758.14 dH +10.201 acc 0.00 n eps 0.0483 L 22 (1890s)
+[stein] it 2  k 0-0.1/0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.6/>0.6: 0.9434 1.0196 0.9972 0.9994 1.0002 1.0002
+[run] it    2 Om 0.3175 U 68170429.81 dH +0.019 acc 0.98 Y eps 0.0107 L 22 (2239s)
+[stein] it 3  k 0-0.1/0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.6/>0.6: 0.8374 1.0001 1.0009 0.9983 1.0000 1.0002
+[run] it    3 Om 0.3175 U 68170210.65 dH +0.174 acc 0.84 Y eps 0.0197 L 19 (2540s)
+[run] RELEASE (partial, no shear) at trajectory 4: Om 0.3175; dU/dOm at fixed coordinates +200.6, d2U/dOm2 6.741e+06 -> m_theta 6.741e+06 (sigma 0.0004); slope / sqrt(curv) +0.08 (gate 5)
+[run] relaxation over at trajectory 4: Omega_m released, dual averaging restarted
+[stein] it 4  k 0-0.1/0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.6/>0.6: 0.8374 1.0001 1.0009 0.9983 1.0000 1.0002
+[run] it    4 Om 0.3175 U 68170210.65 dH +1.419 acc 0.24 n eps 0.0286 L 16 (2965s)
+[stein] it 5  k 0-0.1/0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.6/>0.6: 0.8374 1.0001 1.0009 0.9983 1.0000 1.0002
+[run] it    5 Om 0.3175 U 68170210.65 dH +3141.079 acc 0.00 n eps 0.1000 L 19 (3266s)
+	Maximum resident set size (kbytes): 142174484

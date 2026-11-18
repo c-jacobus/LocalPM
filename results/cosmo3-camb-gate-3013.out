@@ -1,0 +1,16 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/abacus_heft_fixed_a1.0177/data_ph3013_sat.npz: mean 1.0000, sigma 12.860; the true-phase model's sigma 7.077, mean 0.9987
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8036 vs band-limited expected 0.8078 (ratio 0.9947); evolved z=0 CIC matter: sigma 2.694 skew +22.37 max 480 frac(delta>10) 0.0075; galaxy mean 0.9987
+[gate] ABSOLUTE theta_true: omega_m 0.14303, ln 10^10 A_s 3.0366 (CAMB's A_s at c000: 3.0364), h 0.6736; sigma_8 back 0.80790 (0.8079)
+[gate] (1) (omega_m 0.1430142, lnA 3.0364, h 0.6736): ln P vs the scipy spline of cosmo3_pk, max |diff| 7.11e-15; sigma_8 0.80775 vs 0.80775
+[gate] (1) (omega_m 0.1123, lnA 3.5, h 0.68): ln P vs the scipy spline of cosmo3_pk, max |diff| 7.11e-15; sigma_8 0.83559 vs 0.83559
+[gate] (1) (omega_m 0.1234, lnA 3.2, h 0.72): ln P vs the scipy spline of cosmo3_pk, max |diff| 7.11e-15; sigma_8 0.78822 vs 0.78822
+[gate] (1) (omega_m 0.161, lnA 2.9, h 0.63): ln P vs the scipy spline of cosmo3_pk, max |diff| 7.11e-15; sigma_8 0.80698 vs 0.80698
+[gate] (2) P_CAMB / P_EH at the truth, k bands [0.02, 0.05, 0.08, 0.11, 0.15, 0.2, 0.3, 0.4, 0.6, 1.0, 2.0]: [1.0157 1.0045 0.9724 0.9991 0.9967 1.0064 1.0112 1.0147 1.0127 1.0044]
+/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_camb_gate.py:17: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  s = onp.asarray(PO.s_true); Fs = onp.fft.rfftn(s); AMPR = 1.0177 / float(os.environ.get("C3_AMP_CAMB", 1.0165)); Fn = onp.where(pos, Fs * sE / onp.where(sC > 0, sC, 1.0) * AMPR, 0.0); sn = onp.fft.irfftn(Fn, s=M.SHAPE); N3 = M.RES ** 3
+[gate] (3) ABSOLUTE whitened power of the true phases per band (1 = the prior), EH: [0.982 0.962 0.915 0.972 1.015 1.    1.009 1.013 1.012 0.992]
+[gate] (3) CAMB: [0.97  0.96  0.943 0.975 1.021 0.996 1.    1.001 1.001 0.99 ]
+[gate] (3) sum s^2 / 2: EH 8305358, CAMB 8286581, a typical draw 8388608
+[gate] wrote /pscratch/sd/c/cjacobus/hyppm_runs/abacus_heft_fixed_a1.0177/data_ph3013_sat_camb.npz
+[gate] done (86s)

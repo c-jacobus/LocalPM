@@ -1,0 +1,4 @@
+RES 128: peak GPU memory 9691 MiB
+RES 160: peak GPU memory 17209 MiB
+RES 192: peak GPU memory 27483 MiB
+RES 224: peak GPU memory 36059 MiB

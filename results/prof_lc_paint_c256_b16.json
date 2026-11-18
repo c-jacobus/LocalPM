@@ -1,0 +1,15 @@
+{
+ "paint forward (paint_heft)": 0.09441447257995605,
+ "paint VJP (bwd_paint, as the backward)": 0.12440133094787598,
+ "RSD shift pos_rsd": 0.008506536483764648,
+ "RSD shift VJP": 0.011267900466918945,
+ "FoG width fog_sigma": 0.028490543365478516,
+ "FoG width VJP (incl. its recompute)": 0.06371521949768066,
+ "HEFT weights (operators x growth)": 0.003161907196044922,
+ "HEFT weights VJP (incl. its recompute)": 0.006749153137207031,
+ "one deposit (L^3, order as painting)": 0.01143956184387207,
+ "one deposit VJP (pos + weight)": 0.011161565780639648,
+ "C": 256,
+ "B": 16,
+ "gpu": "NVIDIA A100-SXM4-80GB"
+}

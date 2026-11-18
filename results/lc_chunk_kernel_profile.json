@@ -1,0 +1,32 @@
+{
+ "date": "2026-10-07",
+ "hardware": "1 x A100-SXM4-80GB (interactive node nid200396), float32, warm, XLA_PYTHON_CLIENT_ALLOCATOR=platform",
+ "model": "lightcone_hmc_mosaic.make_lc_chunk, LH_NP=16, ladder tracer unless noted; ICs = periodic C^3 FFT 2LPT windowed to L",
+ "scripts": ["investigations/bench_lc_chunk_components.py", "investigations/bench_lc_pm_kernels.py",
+             "investigations/bench_lc_scatter_layout.py", "investigations/bench_lc_scan_padding.py",
+             "investigations/bench_lc_chunk_nopad.py"],
+ "C128_B32_L192": {
+  "chunk_fwd_ms": 848, "dynamics_lc_ms": 731, "crossing_select_ms_est": 260, "paint_ladder_fwd_ms": 102,
+  "paint_heft_channels_fwd_ms": 173, "chunk_bwd_ms": 1200, "back_lc_ms": 1130, "paint_vjp_ladder_ms": 112,
+  "per_step_ms": {"tsc_scatter": 9.5, "short_range_potential": 7.0, "tsc_gather_3ch": 11.0, "tsc_gather_3ch_range_across_runs": [8.8, 11.8],
+                  "long_range_window": 3.0, "full_step": 26.8, "acc_vjp": 62.1},
+  "crossing_f_eval_ms": {"norm_plus_interp": 10.9, "norm_only": 0.4, "interp_only": 3.0},
+  "ladder_weight_support_frac": {"gt_1e-6_max": [0.137, 0.186], "gt_1e-3_max": [0.024, 0.068]},
+  "scan_padding": {"n": 7077888, "chunk_2^21_padding_frac": 0.185, "scatter_ms": {"2^21": 10.30, "n/4": 2.89},
+                   "gather_3ch_ms": {"2^21": 8.74, "n/4": 7.64},
+                   "chunk_fwd_ms": {"production": 848, "no_padding": 686},
+                   "chunk_bwd_ms": {"production": 1200, "no_padding": 817},
+                   "max_rel_diff": {"grad_p1": 1.4e-5, "galaxy_field": 3.1e-6}},
+  "layout_standalone_ms": {"gather_3ch_separate": 8.8, "gather_interleaved_L3x3": 5.2, "gather_interleaved_L3x4": 6.5,
+                           "scatter_3ch_separate": 22.4, "scatter_3ch_interleaved_L3x3": 10.1,
+                           "scatter_3ch_interleaved_L3x4": 29.9, "gather_multi_vjp": 31.1}
+ },
+ "C256_B32_L320": {"chunk_fwd_ms": {"production": 3098, "no_padding": 3007},
+                   "chunk_bwd_ms": {"production": 3825, "no_padding": 3659}, "chunk_2^21_padding_frac": 0.024},
+ "negative_results": {
+  "sort_particles_by_cell": "TSC scatter 9.6 -> 15.2-18.1 ms (more atomic contention); gather unchanged",
+  "cic_scatter_naive": "12.2-12.5 ms vs TSC 8.7-9.6 (both WITH the 2^21 padding: inconclusive, not a speed lever)",
+  "interleaved_L3x4_layout": "scatter 29.9 ms, worse than three separate scatters",
+  "short_range_per_term_crop": "per-term timings 1.0-5.9 ms, not additive with the fused 7.0 ms total: no conclusion"
+ }
+}

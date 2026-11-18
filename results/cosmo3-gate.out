@@ -1,0 +1,17 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/abacus_heft_fixed_a1.0177/data_ph3003_sat.npz: mean 1.0000, sigma 12.911; the true-phase model's sigma 7.193, mean 1.0066
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8165 vs band-limited expected 0.8078 (ratio 1.0108); evolved z=0 CIC matter: sigma 2.747 skew +23.61 max 492 frac(delta>10) 0.0076; galaxy mean 1.0066
+[gate] ABSOLUTE fiducial: 10^10 A_s 19.7731 (this model's, no radiation; CLASS c000 20.83 is the same convention only if D had radiation), ln 2.9843; omega_m 0.14303, h 0.6736; sigma_8 0.80790; g 0.7879
+[gate] (1) fiducial S_k^2 vs the table: max |ratio - 1| 6.79e-04
+[gate] (1b) against DiscoDJ's own 1000-node table AT ITS NODES, k 0.01-2 (D(1) 1.000000): max |ratio - 1| 7.99e-15: the (1) difference is that table's interpolation if this is ~0
+[gate] (2) (Om 0.28, s8 0.8, h 0.7): theta [0.1372 3.0136 0.7   ]; S_k^2 vs a direct DiscoDJ build, max |ratio - 1| 7.19e-04; sigma_8 back 0.80000
+[gate] (2) (Om 0.36, s8 0.85, h 0.62): theta [0.1384 3.1751 0.62  ]; S_k^2 vs a direct DiscoDJ build, max |ratio - 1| 7.10e-04; sigma_8 back 0.85000
+[gate] (2) (Om 0.31, s8 0.75, h 0.75): theta [0.1744 2.4935 0.75  ]; S_k^2 vs a direct DiscoDJ build, max |ratio - 1| 5.25e-04; sigma_8 back 0.75000
+[gate] (3) U at the fiducial theta vs the 1-D harness: 8323609.5557 / 8323609.4194; dU/dtheta [-19163.95  -1061.85   1948.26]
+[gate] (3) dU/domega_m, h 0.001: FD -19209.300 adjoint -19163.947 rel 2.4e-03
+[gate] (3) dU/domega_m, h 0.0003: FD -19181.645 adjoint -19163.947 rel 9.2e-04
+[gate] (3) dU/dln1e10As, h 0.003: FD -1062.596 adjoint -1061.853 rel 7.0e-04
+[gate] (3) dU/dln1e10As, h 0.001: FD -1062.274 adjoint -1061.853 rel 4.0e-04
+[gate] (3) dU/dh, h 0.003: FD 1951.040 adjoint 1948.256 rel 1.4e-03
+[gate] (3) dU/dh, h 0.001: FD 1949.849 adjoint 1948.256 rel 8.2e-04
+[gate] done (189s)

@@ -1,0 +1,20 @@
+== pmwd16
+{"code": "pmwd", "mesh": "1x (512^3)", "nstep": 16, "a_start": 0.015625, "lpt": "2LPT", "integrator": "FastPM KDK", "outer_jit": false, "D1_pmwd": 0.7892460934528911, "t_forward": 4.8315019607543945, 
+== pmwd63
+{"code": "pmwd", "mesh": "1x (512^3)", "nstep": 63, "a_start": 0.015625, "lpt": "2LPT", "integrator": "FastPM KDK", "outer_jit": true, "D1_pmwd": 0.7892460934528911, "t_forward": 10.14687991142273, "t
+== jaxpm64
+jaxpm gradient failed: JaxRuntimeError: RESOURCE_EXHAUSTED: Failed to allocate request for 384.00GiB (412316918832B) on device ordinal 0
+{"code": "JaxPM", "mesh": "1x (512^3)", "nstep": 64, "a_start": 0.1, "lpt": "2LPT", "integrator": "diffrax LeapfrogMidpoint, constant steps", "t_forward": 15.93308687210083, "t_forward_first": 22.9268
+== map2map
+{"code": "map2map (zdep emulator)", "mesh": "U-Net, 64 crops of 128^3 + 48 pad", "nstep": 0, "a_start": null, "lpt": "ZA input", "integrator": "NbodyD2DStyledVNet (Jamieson+ 2024), float16 autocast", 
+total 12582980
+drwxrwx--- 2 cjacobus cjacobus       4096 Nov  3 13:34 .
+drwxrwx--- 4 cjacobus cjacobus       4096 Nov  3 13:34 ..
+-rw-rw---- 1 cjacobus cjacobus 1610612864 Nov  3 13:28 pos_fastpm_b1_n16.npy
+-rw-rw---- 1 cjacobus cjacobus 1610612864 Nov  3 13:29 pos_fastpm_b2_n10.npy
+-rw-rw---- 1 cjacobus cjacobus 1610612864 Nov  3 13:31 pos_fastpm_cola_b1_n16_lcdm.npy
+-rw-rw---- 1 cjacobus cjacobus 1610612864 Nov  3 13:32 pos_fastpm_cola_b2_n10_lcdm.npy
+-rw-rw---- 1 cjacobus cjacobus 1610612864 Nov  3 13:30 pos_jaxpm_n64.npy
+-rw-rw---- 1 cjacobus cjacobus 1610612864 Nov  3 13:30 pos_map2map_zdep.npy
+-rw-rw---- 1 cjacobus cjacobus 1610612864 Nov  3 13:30 pos_pmwd_m1_n16_nojit.npy
+-rw-rw---- 1 cjacobus cjacobus 1610612864 Nov  3 13:34 pos_pmwd_m1_n63.npy

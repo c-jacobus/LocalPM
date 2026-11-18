@@ -1,0 +1,38 @@
+[run] START shear: Om 0.3516 from /pscratch/sd/c/cjacobus/hyppm_runs/omega_hmc_p128shw/chain1/shear_state.npz; m_theta 1.000e+04 (sigma 0.0100)  (20s)
+[run] sampling in SHEARED coordinates (s', Om): C rms 1.605e-01, theta_ref 0.3516
+[run] it    0 Om 0.3194 U 1211435.17 dH -4.453 acc 1.00 Y eps 0.0030 L 31 (179s)
+[run] it    1 Om 0.3228 U 1210933.54 dH +inf acc 0.00 n eps 0.0300 L 24 (232s)
+[run] it    2 Om 0.3218 U 1210940.11 dH +inf acc 0.00 n eps 0.0117 L 33 (324s)
+[run] it    3 Om 0.3161 U 1209185.19 dH -0.192 acc 1.00 Y eps 0.0016 L 28 (356s)
+[run] it    4 Om 0.2963 U 1208666.88 dH -0.561 acc 1.00 Y eps 0.0031 L 26 (401s)
+[run] it    5 Om 0.2950 U 1208785.92 dH +inf acc 0.00 n eps 0.0068 L 31 (519s)
+[run] it    6 Om 0.2931 U 1207483.92 dH -0.034 acc 1.00 Y eps 0.0008 L 31 (577s)
+[run] it    7 Om 0.2847 U 1207039.60 dH +0.162 acc 0.85 Y eps 0.0018 L 32 (633s)
+[run] it    8 Om 0.2547 U 1204251.61 dH -0.122 acc 1.00 Y eps 0.0028 L 35 (691s)
+[run] it    9 Om 0.2554 U 1203194.95 dH +inf acc 0.00 n eps 0.0073 L 27 (737s)
+[run] it   10 Om 0.2539 U 1201127.01 dH -0.004 acc 1.00 Y eps 0.0008 L 27 (769s)
+[run] it   11 Om 0.2415 U 1199849.13 dH +0.017 acc 0.98 Y eps 0.0020 L 31 (830s)
+[run] it   12 Om 0.2413 U 1199656.95 dH +inf acc 0.00 n eps 0.0050 L 26 (902s)
+[run] it   13 Om 0.2404 U 1202587.13 dH -0.010 acc 1.00 Y eps 0.0006 L 25 (938s)
+[run] it   14 Om 0.2351 U 1201571.39 dH -0.069 acc 1.00 Y eps 0.0015 L 27 (977s)
+[run] it   15 Om 0.2356 U 1201234.82 dH +inf acc 0.00 n eps 0.0038 L 30 (1031s)
+[run] it   16 Om 0.2348 U 1202378.03 dH +0.024 acc 0.98 Y eps 0.0004 L 32 (1092s)
+[run] it   17 Om 0.2332 U 1200613.17 dH +0.016 acc 0.98 Y eps 0.0011 L 32 (1155s)
+[run] it   18 Om 0.2333 U 1202428.65 dH +0.184 acc 0.83 n eps 0.0026 L 29 (1210s)
+[run] it   19 Om 0.2330 U 1202251.73 dH +inf acc 0.00 n eps 0.0040 L 32 (1261s)
+[run] it   20 Om 0.2311 U 1202648.96 dH +0.008 acc 0.99 Y eps 0.0005 L 34 (1326s)
+[run] it   21 Om 0.2275 U 1202297.89 dH -0.004 acc 1.00 Y eps 0.0012 L 27 (1381s)
+[run] it   22 Om 0.2028 U 1198131.64 dH -0.160 acc 1.00 Y eps 0.0030 L 30 (1439s)
+[run] it   23 Om 0.2027 U 1198173.19 dH +inf acc 0.00 n eps 0.0074 L 32 (1451s)
+[run] it   24 Om 0.2032 U 1197089.64 dH +inf acc 0.00 n eps 0.0010 L 26 (1496s)
+[cg C0] iteration 10: relative residual 2.175e-01
+[cg C0] iteration 20: relative residual 9.240e-02
+[cg C0] iteration 30: relative residual 5.634e-02
+[cg C0] iteration 40: relative residual 4.352e-02
+[cg C0] iteration 50: relative residual 3.036e-02
+[cg C0] iteration 60: relative residual 2.964e-02
+[cg C0] iteration 70: relative residual 2.632e-02
+[cg C0] iteration 80: relative residual 2.548e-02
+[cg C0] iteration 90: relative residual 1.930e-02
+[cg C0] iteration 100: relative residual 1.968e-02
+[cg C0] iteration 110: relative residual 1.774e-02

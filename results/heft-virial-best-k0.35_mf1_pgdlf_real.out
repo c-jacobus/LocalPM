@@ -1,0 +1,8 @@
+
+=== k_max 0.35: in-loop-PGD 1x forward, 12 boxes; field: noise from 5 train / scored on 7 test (fold A), selection on fold B; VF 1.29
+family CV pick            dU_A held-out            (oracle)  rho .1-.2 .2-.3 .3-.4    a01 |           P(k) s8           P(k) Om |          field s8          field Om   (alpha profiled; pulls)
+none   none                          +0          none    +0   0.639  0.618  0.600  -0.04 |     -0.9 (0.0179)     +0.3 (0.0049) |     +8.7 (0.0003)     +9.3 (0.0004)
+       (held at the pick)                                                                 |     -0.9 (0.0179)     +0.3 (0.0049) |     +8.7 (0.0003)     +9.3 (0.0004)
+  per-bin P(k) pull rms (all 12 boxes, CV pick; >1 = beyond the stochastic scatter x VF) at k = [0.019, 0.044, 0.069, 0.094, 0.119, 0.145, 0.17, 0.195, 0.22, 0.245, 0.27, 0.295, 0.32, 0.346]
+  none   P0 [1.07, 0.9, 1.09, 1.31, 1.25, 1.29, 1.32, 1.13, 0.97, 1.01, 1.72, 2.01, 1.04, 1.28]
+         P2 [0.93, 0.87, 0.71, 0.95, 0.9, 1.02, 0.83, 1.03, 1.07, 1.15, 1.19, 0.95, 1.09, 0.91]

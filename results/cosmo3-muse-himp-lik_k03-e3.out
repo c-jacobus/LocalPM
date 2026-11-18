@@ -1,0 +1,18 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3001.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 7.071, mean 1.0005
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8123 vs band-limited expected 0.8078 (ratio 1.0055); evolved z=0 CIC matter: sigma 2.728 skew +23.03 max 552 frac(delta>10) 0.0075; galaxy mean 1.0005
+[musec] worker 0: 31 sims + data per round, cold MAPs of 250 its; parameters ['omega_m', 'lnA', 'h', 'c1', 'c2', 'c3', 'c4']; start [ 0.143   3.0366  0.6736  1.2222  0.4784 -0.1019 -2.004 ]; truth (data) [ 0.143   3.0366  0.6736  0.9377  0.4055 -0.2848 -2.3258]; prior sd on c [0.2 0.1 0.1 0.5]; data mean 0.9965 sigma 18.147 skew +0.48 max 357.2  (120s)
+[himp]   CG it 0: rel res 1.69e+00  qAq/qq 9.378
+[himp]   CG it 25: rel res 2.23e-01  qAq/qq 5.733
+[himp]   CG it 50: rel res 9.41e-02  qAq/qq 3.876
+[himp]   CG it 75: rel res 6.54e-02  qAq/qq 2.908
+[himp]   CG it 100: rel res 4.64e-02  qAq/qq 2.837
+[himp]   CG it 125: rel res 3.51e-02  qAq/qq 2.809
+[himp]   CG it 150: rel res 2.79e-02  qAq/qq 2.577
+[himp]   CG it 175: rel res 2.37e-02  qAq/qq 2.556
+[himp]   CG it 200: rel res 1.97e-02  qAq/qq 2.552
+[himp]   CG it 225: rel res 1.66e-02  qAq/qq 2.546
+[himp]   CG it 250: rel res 1.47e-02  qAq/qq 2.409
+[himp]   CG it 275: rel res 1.37e-02  qAq/qq 2.327
+[himp] sim000 row omega_m: CG 300 its rel res 1.3e-02 |v| 3.88e+04; frozen [8322120.7  939631.4 1036154.3  637344.2] implicit [-1228048.4  -182808.3  -262679.2   -83331.3]  (1329s)
+[himp]   CG it 0: rel res 1.08e+00  qAq/qq 16.74

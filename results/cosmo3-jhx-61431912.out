@@ -1,0 +1,7 @@
+job 61431912 node nid008581 Mon Nov 16 09:01:20 PM PST 2026: RES 128 run jpyb_aba_L1_k03 seed 1000 data /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_sbi_aba128/sim_03001.npz chains 4
+response MAPs: 9 of 9  (Mon Nov 16 09:14:38 PM PST 2026)
+c0 250 trajectories
+c1 250 trajectories
+c2 260 trajectories
+c3 250 trajectories
+done Mon Nov 16 10:53:37 PM PST 2026

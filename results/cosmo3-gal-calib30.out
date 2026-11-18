@@ -1,0 +1,165 @@
+== stage 1 phases Thu Nov  5 09:20:39 AM PST 2026
+[phases] -> /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/s_ph3023_cb.npz
+[phases] -> /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/s_ph3029_cb.npz
+[phases] -> /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/s_ph3032_cb.npz
+[phases] -> /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/s_ph3035_cb.npz
+[phases] -> /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/s_ph3025_cb.npz
+[phases] -> /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/s_ph3030_cb.npz
+[phases] -> /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/s_ph3033_cb.npz
+[phases] -> /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/s_ph3039_cb.npz
+[phases] -> /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/s_ph3028_cb.npz
+[phases] -> /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/s_ph3031_cb.npz
+[phases] -> /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/s_ph3034_cb.npz
+[phases] -> /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/s_ph3040_cb.npz
+== stage 2 galprep Thu Nov  5 09:22:50 AM PST 2026
+[galprep] s3 ph3029: coefficients [ 0.8921 -0.093   0.8158  0.0211  1.311   1.1284  0.2311]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.032 0.066 0.135 0.217  (115s)
+[galprep] s3 ph3021: coefficients [ 0.8748 -0.0914  0.5015  0.0295  1.3999  1.3228  0.2103]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.030 0.066 0.143 0.218  (115s)
+[galprep] s3 ph3034: coefficients [0.7818 0.1129 0.043  0.1188 1.1025 2.0546 0.24  ]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.028 0.061 0.142 0.219  (120s)
+[galprep] s3 ph3015: coefficients [ 0.8989 -0.1564  0.5926 -0.0303  1.4435  1.3823  0.2664]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.026 0.067 0.139 0.226  (120s)
+[galprep] heft ph3029: coefficients [ 1.2628  0.5014 -0.2332 -1.6641]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.123 0.198 0.303 0.414  (88s)
+[galprep] heft ph3034: coefficients [ 1.2516  0.4834 -0.2582 -1.5609]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.105 0.183 0.321 0.418  (90s)
+[galprep] heft ph3021: coefficients [ 1.2533  0.496  -0.1954 -1.873 ]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.106 0.200 0.328 0.418  (94s)
+[galprep] heft ph3015: coefficients [ 1.2654  0.5005 -0.2003 -1.6608]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.088 0.198 0.314 0.418  (92s)
+[galprep] s3 ph3030: coefficients [ 0.8257  0.1193 -0.3492  0.065   1.1622  2.3633  0.2257]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.036 0.065 0.142 0.223  (120s)
+[galprep] s3 ph3035: coefficients [ 0.8152  0.1017 -0.328   0.0763  1.126   2.5202  0.2383]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.032 0.058 0.142 0.222  (124s)
+[galprep] s3 ph3022: coefficients [ 0.8776  0.009   0.2229 -0.0306  1.3247  1.6165  0.272 ]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.034 0.063 0.139 0.220  (125s)
+[galprep] s3 ph3016: coefficients [ 0.9107 -0.1571  0.2172 -0.0266  1.4476  1.3782  0.2509]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.030 0.063 0.145 0.227  (124s)
+[galprep] heft ph3030: coefficients [ 1.2397  0.4837 -0.2089 -1.6879]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.141 0.205 0.337 0.424  (77s)
+[galprep] heft ph3035: coefficients [ 1.2469  0.5016 -0.2074 -1.7473]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.111 0.172 0.325 0.424  (76s)
+[galprep] heft ph3022: coefficients [ 1.2746  0.4999 -0.2254 -1.4914]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.117 0.180 0.309 0.414  (79s)
+[galprep] heft ph3016: coefficients [ 1.2462  0.4503 -0.186  -1.71  ]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.115 0.193 0.336 0.446  (79s)
+[galprep] s3 ph3031: coefficients [ 0.8922 -0.0335  0.3644 -0.0174  1.383   1.2022  0.2309]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.030 0.064 0.136 0.216  (122s)
+[galprep] s3 ph3039: coefficients [ 0.896  -0.06    0.2865  0.0223  1.3074  1.5604  0.2147]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.041 0.063 0.141 0.220  (131s)
+[galprep] s3 ph3017: coefficients [ 9.0150e-01 -9.0600e-02  3.6600e-01 -8.0000e-04  1.3231e+00  1.6406e+00
+[galprep] s3 ph3023: coefficients [0.8424 0.0497 0.3796 0.0796 1.176  1.7681 0.2015]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.038 0.060 0.139 0.223  (129s)
+[galprep] heft ph3031: coefficients [ 1.256   0.4697 -0.1641 -1.6184]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.113 0.193 0.317 0.417  (79s)
+[galprep] heft ph3039: coefficients [ 1.2438  0.4779 -0.1661 -1.9072]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.143 0.190 0.328 0.430  (77s)
+[galprep] heft ph3017: coefficients [ 1.2418  0.4882 -0.1638 -1.8475]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.119 0.193 0.336 0.431  (80s)
+[galprep] heft ph3023: coefficients [ 1.2613  0.4997 -0.1962 -1.6836]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.140 0.194 0.318 0.422  (80s)
+[galprep] s3 ph3032: coefficients [ 0.9164 -0.1682  0.6916 -0.0134  1.4395  1.1409  0.2157]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.031 0.066 0.149 0.227  (126s)
+[galprep] s3 ph3040: coefficients [ 0.8853 -0.0763  0.5141  0.0137  1.3601  1.4171  0.2099]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.033 0.063 0.142 0.218  (126s)
+[galprep] s3 ph3019: coefficients [ 0.8253 -0.011   0.3264  0.024   1.3499  1.3046  0.2763]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.031 0.060 0.139 0.230  (123s)
+[galprep] s3 ph3025: coefficients [8.3680e-01 1.6000e-03 3.1410e-01 3.5900e-02 1.2941e+00 1.6615e+00
+[galprep] heft ph3032: coefficients [ 1.2315  0.4831 -0.1362 -2.1091]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.121 0.201 0.342 0.434  (86s)
+[galprep] heft ph3040: coefficients [ 1.2523  0.5048 -0.1763 -1.7918]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.111 0.204 0.322 0.424  (84s)
+[galprep] heft ph3019: coefficients [ 1.2452  0.4989 -0.1397 -1.9562]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.106 0.184 0.320 0.424  (84s)
+[galprep] heft ph3025: coefficients [ 1.2583  0.5117 -0.1623 -1.863 ]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.117 0.199 0.309 0.411  (86s)
+[galprep] s3 ph3033: coefficients [ 8.6520e-01 -3.9000e-03 -3.5600e-02  7.0000e-04  1.2955e+00  1.7944e+00
+[galprep] s3 ph3020: coefficients [0.7796 0.1174 0.1336 0.1099 1.1278 1.8481 0.2532]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.038 0.074 0.146 0.226  (107s)
+[galprep] s3 ph3028: coefficients [ 0.9282 -0.3015  0.7629 -0.0336  1.5607  1.1437  0.2419]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.030 0.067 0.145 0.221  (108s)
+[galprep] heft ph3033: coefficients [ 1.2355  0.4585 -0.1386 -1.7188]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.119 0.178 0.325 0.433  (72s)
+[galprep] heft ph3020: coefficients [ 1.2566  0.4824 -0.2014 -1.7332]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.127 0.211 0.328 0.425  (71s)
+[galprep] heft ph3028: coefficients [ 1.251   0.4808 -0.2115 -1.6618]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.112 0.201 0.324 0.420  (71s)
+== stage 3 noise Thu Nov  5 09:40:40 AM PST 2026
+heft 30 train boxes; N at k 0.05/0.2: [2176, 2194]
+s3 30 train boxes; N at k 0.05/0.2: [2033, 1993]
+== stage 4 galcal Thu Nov  5 09:40:41 AM PST 2026
+[galcal] s3 ph3011 k<=0.3: beta / sd(noise) -0.18 +0.18 +0.88 | -1.12 +2.67 -0.21 | +0.39 +2.74 -0.66
+[galcal] s3 ph3031 k<=0.3: beta / sd(noise) +0.95 -0.45 +1.71 | +0.91 +1.60 +1.04 | +4.77 -0.96 +2.63
+[galcal] s3 ph3001 k<=0.3: beta / sd(noise) -1.15 +1.30 -0.17 | -0.15 +1.27 +1.42 | +2.23 +0.35 +1.40
+[galcal] s3 ph3020 k<=0.3: beta / sd(noise) -0.39 +0.27 +0.76 | -0.26 +1.41 +1.47 | +4.61 -2.55 +5.34
+[galcal] heft ph3011 k<=0.3: beta / sd(noise) +2.31 -1.43 +1.21 | +2.58 +1.66 -2.47 | +2.81 +3.51 -4.13
+[galcal] heft ph3031 k<=0.3: beta / sd(noise) +3.33 -1.72 +1.29 | +3.80 +1.42 -2.41 | +5.40 +3.29 -4.96
+[galcal] heft ph3001 k<=0.3: beta / sd(noise) +0.87 +0.64 -0.70 | +4.35 +0.14 -0.47 | +5.90 +2.00 -3.29
+[galcal] heft ph3020 k<=0.3: beta / sd(noise) +3.11 -1.78 +1.48 | +5.39 -0.70 -0.28 | +7.12 -0.69 -0.05
+[galcal] s3 ph3012 k<=0.3: beta / sd(noise) +0.99 -0.68 +2.84 | +2.10 +0.94 +1.55 | +5.40 -0.81 +3.29
+[galcal] s3 ph3021 k<=0.3: beta / sd(noise) +0.43 -0.27 +1.43 | -0.15 +2.10 +0.77 | +2.14 +1.49 +0.56
+[galcal] s3 ph3000 k<=0.3: beta / sd(noise) -0.06 -0.29 +2.06 | -2.07 +3.73 -0.94 | +2.97 -0.20 +2.31
+[galcal] s3 ph3032 k<=0.3: beta / sd(noise) -0.45 +0.05 +0.95 | -0.89 +1.37 +1.80 | +2.55 +0.07 +1.93
+[galcal] heft ph3012 k<=0.3: beta / sd(noise) +2.01 -1.51 +2.06 | +5.55 -0.22 -0.74 | +5.71 +2.14 -2.32
+[galcal] heft ph3021 k<=0.3: beta / sd(noise) +1.08 -0.72 +0.73 | +4.56 +0.56 -1.33 | +6.86 +1.69 -2.79
+[galcal] heft ph3032 k<=0.3: beta / sd(noise) +0.31 +0.49 -0.54 | +3.51 +1.06 -1.31 | +4.77 +2.12 -2.75
+[galcal] heft ph3000 k<=0.3: beta / sd(noise) +2.14 -1.39 +2.22 | +4.61 +0.37 -1.08 | +7.97 -1.40 -0.08
+[galcal] s3 ph3013 k<=0.3: beta / sd(noise) -0.29 +0.05 +1.05 | +0.74 +0.29 +2.17 | +4.78 -2.72 +4.60
+[galcal] s3 ph3022 k<=0.3: beta / sd(noise) -1.40 +1.32 +0.04 | -3.40 +5.64 -3.00 | +1.05 +2.73 -0.31
+[galcal] s3 ph3033 k<=0.3: beta / sd(noise) -2.77 +3.53 -2.46 | +0.08 +2.81 -0.90 | +3.70 +0.41 +1.40
+[galcal] s3 ph3002 k<=0.3: beta / sd(noise) -1.41 +1.82 -0.41 | -1.41 +4.45 -1.37 | +3.14 +0.03 +2.84
+[galcal] heft ph3013 k<=0.3: beta / sd(noise) +1.38 -0.51 +0.41 | +5.12 -1.48 +0.76 | +7.63 -0.70 -0.36
+[galcal] heft ph3022 k<=0.3: beta / sd(noise) +0.72 -0.36 +0.44 | +2.73 +1.52 -2.22 | +4.02 +2.93 -3.14
+[galcal] heft ph3033 k<=0.3: beta / sd(noise) -1.11 +2.84 -2.92 | +3.82 +3.38 -5.15 | +4.94 +5.45 -6.88
+[galcal] heft ph3002 k<=0.3: beta / sd(noise) +1.80 +0.11 -0.34 | +2.85 +2.59 -3.26 | +5.60 +1.65 -2.23
+[galcal] s3 ph3014 k<=0.3: beta / sd(noise) -3.63 +3.73 -3.14 | -3.05 +4.39 -1.73 | +2.53 +0.19 +1.54
+[galcal] s3 ph3023 k<=0.3: beta / sd(noise) -0.54 +0.23 +0.91 | +0.30 +0.23 +2.86 | +5.03 -2.75 +5.69
+[galcal] s3 ph3034 k<=0.3: beta / sd(noise) -3.54 +3.16 -1.60 | +0.01 +1.46 +1.11 | +4.72 -2.73 +5.64
+[galcal] s3 ph3003 k<=0.3: beta / sd(noise) -0.05 -0.13 +1.25 | -2.91 +3.84 +0.31 | +2.82 -0.21 +2.15
+[galcal] heft ph3014 k<=0.3: beta / sd(noise) -1.19 +2.64 -3.11 | +4.14 +2.15 -3.26 | +7.80 +1.07 -3.04
+[galcal] heft ph3023 k<=0.3: beta / sd(noise) +1.59 -1.10 +0.88 | +5.33 -2.29 +1.35 | +8.57 -2.18 +0.72
+[galcal] heft ph3034 k<=0.3: beta / sd(noise) -0.60 +1.50 -1.06 | +5.28 -0.90 +0.51 | +6.63 +0.20 +0.10
+[galcal] heft ph3003 k<=0.3: beta / sd(noise) +3.80 -1.94 +1.85 | +4.37 +1.41 -1.55 | +6.84 +1.22 -2.91
+[galcal] s3 ph3015 k<=0.3: beta / sd(noise) -0.62 +0.56 +0.49 | -3.33 +4.76 -1.96 | +3.75 -1.11 +3.24
+[galcal] s3 ph3025 k<=0.3: beta / sd(noise) +0.36 -0.47 +1.16 | -0.19 +1.39 +0.95 | +5.31 -2.90 +4.27
+[galcal] s3 ph3035 k<=0.3: beta / sd(noise) -3.13 +3.28 -2.34 | -0.45 +2.64 -0.35 | +3.17 +0.15 +1.36
+[galcal] s3 ph3004 k<=0.3: beta / sd(noise) -1.39 +1.53 +0.38 | -0.03 +2.59 -0.07 | +4.65 -0.97 +2.28
+[galcal] heft ph3015 k<=0.3: beta / sd(noise) +2.58 -1.16 +0.82 | +2.85 +1.86 -2.40 | +7.36 -0.53 -0.66
+[galcal] heft ph3025 k<=0.3: beta / sd(noise) +1.95 -1.73 +1.60 | +4.68 -1.51 +1.09 | +8.81 -3.65 +2.40
+[galcal] heft ph3035 k<=0.3: beta / sd(noise) -0.26 +1.86 -1.95 | +7.50 -1.44 -0.30 | +8.37 -0.15 -2.31
+[galcal] heft ph3004 k<=0.3: beta / sd(noise) -0.89 +1.19 -0.52 | +3.02 +2.60 -3.67 | +5.89 +2.34 -3.85
+[galcal] s3 ph3016 k<=0.3: beta / sd(noise) -1.37 +1.32 -0.38 | -0.92 +1.78 +0.63 | +0.80 +2.03 +0.08
+[galcal] s3 ph3028 k<=0.3: beta / sd(noise) -2.93 +2.42 -1.50 | -5.02 +5.84 -2.94 | -0.75 +2.62 -0.42
+[galcal] s3 ph3039 k<=0.3: beta / sd(noise) -1.67 +1.11 +0.90 | +0.53 +0.37 +2.08 | +2.67 -0.03 +1.75
+[galcal] s3 ph3005 k<=0.3: beta / sd(noise) -3.74 +3.61 -2.22 | -1.41 +2.87 +0.12 | +3.37 -0.96 +2.70
+[galcal] heft ph3016 k<=0.3: beta / sd(noise) +1.00 +0.34 -0.71 | +3.03 +1.53 -2.10 | +2.30 +6.15 -6.46
+[galcal] heft ph3028 k<=0.3: beta / sd(noise) -0.69 +1.25 -1.43 | +0.43 +3.34 -3.86 | +3.12 +3.53 -4.79
+[galcal] heft ph3039 k<=0.3: beta / sd(noise) +0.26 +0.30 +0.51 | +3.70 -0.00 +0.04 | +4.64 +2.28 -2.97
+[galcal] heft ph3005 k<=0.3: beta / sd(noise) -0.39 +1.82 -1.70 | +5.14 +0.31 -0.73 | +8.56 -0.62 -0.93
+[galcal] s3 ph3017 k<=0.3: beta / sd(noise) -2.31 +1.49 +0.06 | -4.15 +3.79 -0.75 | -1.65 +3.31 -1.17
+[galcal] s3 ph3029 k<=0.3: beta / sd(noise) -0.48 -0.22 +1.67 | -3.66 +4.74 -3.13 | +3.19 -1.58 +2.40
+[galcal] s3 ph3040 k<=0.3: beta / sd(noise) -0.79 +0.79 +0.12 | -0.46 +1.69 +0.71 | +3.28 -1.08 +2.66
+[galcal] s3 ph3007 k<=0.3: beta / sd(noise) -1.21 +0.59 +0.77 | -0.25 +0.22 +1.79 | +2.58 -0.99 +2.80
+[galcal] heft ph3017 k<=0.3: beta / sd(noise) -0.79 +0.93 -0.57 | +2.57 +1.26 -2.39 | +4.05 +2.78 -4.44
+[galcal] heft ph3029 k<=0.3: beta / sd(noise) +2.11 -2.13 +2.33 | +3.49 +1.14 -2.75 | +7.08 -1.15 -1.03
+[galcal] heft ph3040 k<=0.3: beta / sd(noise) +0.55 -0.04 -0.47 | +4.49 -0.47 -1.51 | +5.84 +0.23 -2.95
+[galcal] heft ph3007 k<=0.3: beta / sd(noise) -0.43 -0.03 +0.43 | +5.92 -2.95 +2.03 | +7.45 -1.60 +0.84
+[galcal] s3 ph3019 k<=0.3: beta / sd(noise) -2.03 +2.04 -0.94 | -2.56 +4.08 -1.73 | +2.67 +0.28 +2.23
+[galcal] s3 ph3030 k<=0.3: beta / sd(noise) -1.68 +1.69 -0.96 | -1.54 +2.10 -0.42 | +4.22 -2.37 +3.25
+[galcal] s3 ph3009 k<=0.3: beta / sd(noise) -2.21 +2.06 -0.68 | +1.11 -0.32 +2.58 | +4.24 -1.19 +3.71
+[galcal] heft ph3019 k<=0.3: beta / sd(noise) -0.97 +1.68 -1.51 | +1.58 +2.54 -3.07 | +4.79 +1.97 -1.93
+[galcal] heft ph3030 k<=0.3: beta / sd(noise) -0.38 +1.36 -1.62 | +1.43 +1.47 -2.11 | +5.68 +0.54 -1.68
+[galcal] heft ph3009 k<=0.3: beta / sd(noise) +0.55 +0.92 -0.86 | +8.14 -3.27 +1.89 | +10.12 -1.86 +0.95
+== stage 5 LOO bandcov Thu Nov  5 10:13:26 AM PST 2026
+_s3_s330 k<=0.3: 30 boxes; mean / noise sd (omega_m per band) -1.26 -1.14 +3.05; scatter / noise 1.35 1.76 1.72
+-> bandcovj_s3_s330_k0.3_n30.npz
+_heft_heft30 k<=0.3: 30 boxes; mean / noise sd (omega_m per band) +0.82 +4.05 +6.23; scatter / noise 1.43 1.69 1.98
+-> bandcovj_heft_heft30_k0.3_n30.npz
+== stage 6 LOO Laplace Thu Nov  5 10:13:44 AM PST 2026
+LOO s3 ph3001: [-0.00124  0.00309 -0.00259] = [-0.55  0.11 -0.23] sigma  (295s)
+LOO s3 ph3011: [-0.00448  0.06222 -0.02628] = [-1.74  1.93 -2.01] sigma  (296s)
+LOO s3 ph3031: [ 0.00233 -0.01485  0.00604] = [ 1.32 -0.7   0.72] sigma  (306s)
+LOO s3 ph3020: [ 0.00138 -0.0212   0.01187] = [ 0.76 -1.02  1.46] sigma  (310s)
+LOO heft ph3001: [ 1.00e-05  9.44e-03 -3.08e-03] = [ 0.    0.36 -0.31] sigma  (182s)
+LOO heft ph3011: [0. 0. 0.] = [0. 0. 0.] sigma  (186s)
+LOO heft ph3031: [ 0.00653  0.01131 -0.01234] = [ 2.56  0.51 -1.48] sigma  (176s)
+LOO heft ph3020: [ 0.0015  -0.01275  0.00335] = [ 0.76 -0.69  0.49] sigma  (178s)
+LOO s3 ph3000: [ 0.00888 -0.1148   0.05161] = [ 1.43 -1.33  1.41] sigma  (268s)
+LOO s3 ph3012: [ 0.00337 -0.01065  0.00904] = [ 1.95 -0.5   1.07] sigma  (268s)
+LOO s3 ph3032: [ 0.00157 -0.01976  0.00794] = [ 0.75 -0.75  0.74] sigma  (268s)
+LOO s3 ph3021: [ 0.00038  0.01154 -0.00402] = [ 0.2   0.47 -0.42] sigma  (269s)
+LOO heft ph3000: [ 0.00514 -0.05959  0.0251 ] = [ 1.23 -0.73  0.72] sigma  (167s)
+LOO heft ph3012: [ 0.00269  0.00525 -0.00056] = [ 1.11  0.2  -0.05] sigma  (168s)
+LOO heft ph3032: [-0.00185  0.01079  0.00124] = [-0.87  0.42  0.12] sigma  (170s)
+LOO heft ph3021: [ 0.0031   0.00787 -0.00636] = [ 1.43  0.33 -0.68] sigma  (168s)
+LOO s3 ph3002: [0.00093 0.01133 0.00457] = [0.41 0.47 0.47] sigma  (263s)
+LOO s3 ph3033: [ 0.00022  0.02823 -0.0122 ] = [ 0.1   1.1  -1.17] sigma  (259s)
+LOO s3 ph3013: [ 0.02506 -0.3206   0.13764] = [ 4.58 -4.8   4.74] sigma  (265s)
+LOO s3 ph3022: [-0.00324  0.06148 -0.02313] = [-1.43  2.29 -2.06] sigma  (264s)
+LOO heft ph3002: [ 6.000e-05  1.284e-02 -2.110e-03] = [ 0.02  0.51 -0.22] sigma  (205s)
+LOO heft ph3013: [0. 0. 0.] = [0. 0. 0.] sigma  (200s)
+LOO heft ph3033: [ 0.00368  0.04377 -0.02369] = [ 1.48  1.82 -2.6 ] sigma  (201s)
+LOO heft ph3022: [-0.00184  0.01837 -0.00372] = [-0.74  0.77 -0.41] sigma  (194s)
+LOO s3 ph3023: [ 0.00416 -0.03796  0.02071] = [ 2.26 -1.78  2.5 ] sigma  (298s)
+LOO s3 ph3034: [ 0.00164 -0.02951  0.01668] = [ 0.83 -1.32  1.92] sigma  (301s)
+LOO s3 ph3003: [ 0.0015  -0.01994  0.01184] = [ 0.72 -0.78  1.14] sigma  (318s)
+LOO s3 ph3014: [ 0.00064  0.00485 -0.00207] = [ 0.33  0.24 -0.26] sigma  (324s)
+LOO heft ph3023: [ 0.00456 -0.03125  0.0058 ] = [ 1.95 -1.23  0.55] sigma  (177s)
+LOO heft ph3034: [-0.00226  0.01051  0.00446] = [-0.51  0.48  0.56] sigma  (180s)
+LOO heft ph3003: [ 0.0014   0.01349 -0.00447] = [ 0.68  0.55 -0.45] sigma  (181s)
+LOO heft ph3014: [ 0.00456  0.00326 -0.00151] = [ 2.05  0.16 -0.23] sigma  (184s)
+LOO s3 ph3004: [ 0.0028  -0.02435  0.00939] = [ 1.07 -0.69  0.64] sigma  (309s)
+LOO s3 ph3025: [ 0.01349 -0.18866  0.07679] = [ 3.59 -3.53  3.33] sigma  (341s)
+LOO s3 ph3035: [ 0.00131  0.0069  -0.00524] = [ 0.46  0.19 -0.36] sigma  (337s)
+LOO s3 ph3015: [1.33e-03 8.00e-05 3.29e-03] = [0.69 0.   0.37] sigma  (324s)
+LOO heft ph3004: [-0.00256  0.07512 -0.03497] = [-0.93  2.02 -2.19] sigma  (203s)
+LOO heft ph3025: [-0.01655 -0.67673  0.30434] = [-3.72 -8.23  8.32] sigma  (204s)
+LOO heft ph3035: [ 0.00514 -0.00918 -0.007  ] = [ 1.62 -0.2  -0.37] sigma  (206s)
+LOO heft ph3015: [ 0.00641  0.01047 -0.00469] = [ 2.09  0.36 -0.42] sigma  (207s)
+LOO s3 ph3005: [ 0.00054 -0.00903  0.00461] = [ 0.29 -0.41  0.54] sigma  (306s)

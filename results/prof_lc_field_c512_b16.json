@@ -1,0 +1,20 @@
+{
+ "sr_pot (short-range potential)": 0.05432629585266113,
+ "sr_der x 3 (its derivatives)": 0.010317802429199219,
+ "far(RS(m)) (restrict + far field)": 0.012516021728515625,
+ "field_parts (pot + far)": 0.06877565383911133,
+ "field_from (derivs + prolong)": 0.014491558074951172,
+ "field_lin (all)": 0.0791466236114502,
+ "field_lin_T (all)": 0.10865545272827148,
+ "T: sum_a -sr_der(Gc_a)": 0.010348320007324219,
+ "T: sum_a D4(embed(Gc_a))": 0.004179716110229492,
+ "T: embed + Lagrange restrict": 0.005625486373901367,
+ "T: far": 0.00522923469543457,
+ "gather VJP (XLA: scatter + position term)": 0.09885811805725098,
+ "  its 3-channel atomic scatter alone (XLA)": 0.05856442451477051,
+ "  its position term alone (XLA gather_pos_vjp)": 0.058361053466796875,
+ "C": 512,
+ "B": 16,
+ "sr_pallas": "0",
+ "gpu": "NVIDIA A100-SXM4-80GB"
+}

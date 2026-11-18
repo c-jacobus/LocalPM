@@ -1,0 +1,20 @@
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[build] short-range force mesh dx / 1 (LH_MF=1)
+[build] force convf: far field 26 Gaussians on 6 levels of the 156^3 window, short range multilevel on 592^3; transpose dot-product tests rel 2.6e-06 (field), 4.6e-07 (B_k)
+[build] chunk force convf; long-range source deposits order 2; PGD on (k_l 0.35, k_s 1.6, alpha default 0.015, free)
+[build] prior domain (512, 512, 512) cells = [1000. 1000. 1000.] Mpc/h; active 1x1x1 chunks of 512 (+32) at chunk offset (0,0,0); long-range source on 1 windows of 576^3; OPEN tile: 8-cell 2LPT ghost layer, mesh 592^3
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 195^3 coarse windows (191^3 interior; 19 cells = 148 Mpc/h beyond the 156^3 potential window), no global solve; WARNING: windows exceed the periodic box along [0, 1, 2] (they wrap)
+[build] device-resident mode: lite (GPU 75 GiB); serial paint levels True, prefix recompute True
+W1104 14:59:17.886319  245948 bfc_allocator.cc:502] Allocator (GPU_0_bfc) ran out of memory trying to allocate 31.40GiB (rounded to 33719390464)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1104 14:59:17.888184  245948 bfc_allocator.cc:513] *********************************************__************_________________________________________
+E1104 14:59:17.888565  245948 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 31.40GiB. [tf-allocator-allocation-error='']
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/bench_lc_nbody_only.py", line 72, in <module>
+    r = bwd(p1, p2, FL, q, obs, x, pi, st, Bk, gxl, gpl); jax.block_until_ready(r)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 31.40GiB.
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.

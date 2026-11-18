@@ -1,0 +1,24 @@
+=== Sun Oct  4 08:15:58 PM PDT 2026 stage calib on nid008217 ===
+[model] super-box 1000 Mpc/h 256^3 (cube at 64..192), chunk NL=154 (+13), ghost 128^3, N_s=8 steps x 275 substeps (Option A, tau=0.01797), a_end=0.6667; devices [CudaDevice(id=0), CudaDevice(id=1), CudaDevice(id=2), CudaDevice(id=3)]
+[calib] forward at the true ICs 22s
+[calib] ABSOLUTE: evolved matter in the cube (ours, CIC 3.9 Mpc/h) sigma 0.944 skew +10.12 max 136 | Abacus truth (NGP) sigma 1.917 skew +13.10 max 237
+[calib] forward(true IC) matter vs Abacus matter: k0.02-0.05 r 0.999 A 0.99  k0.05-0.10 r 0.997 A 0.97  k0.10-0.15 r 0.990 A 0.92  k0.15-0.20 r 0.976 A 0.88  k0.20-0.30 r 0.947 A 0.79  k0.30-0.40 r 0.890 A 0.67  k0.40-0.50 r 0.812 A 0.55  k0.50-0.60 r 0.717 A 0.45  k0.60-0.80 r 0.565 A 0.33
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/abacus_lrg_cube_map.py", line 554, in <module>
+    {"prep": prep, "calib": calib, "map": mapstage, "figure": figure}[STAGE]()
+  File "/global/u1/c/cjacobus/LocalPM/investigations/abacus_lrg_cube_map.py", line 306, in calib
+    basis = M["basis_of"](M["ext"](sig))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/abacus_lrg_cube_map.py", line 238, in basis_of
+    return build_los_svd_basis(sg, DX, n_cells=n_cells, n_modes=5)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/paint.py", line 256, in build_los_svd_basis
+    hist, _ = onp.histogram(s, bins=onp.concatenate(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/numpy/lib/_histograms_impl.py", line 792, in histogram
+    bin_edges, uniform_bins = _get_bin_edges(a, bins, range, weights)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/numpy/lib/_histograms_impl.py", line 430, in _get_bin_edges
+    raise ValueError(
+ValueError: `bins` must increase monotonically, when an array
+stage calib failed

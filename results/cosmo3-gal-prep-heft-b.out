@@ -1,0 +1,5 @@
+[galprep] heft ph3009: coefficients [ 1.2515  0.4853 -0.2261 -1.564 ]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.118 0.177 0.313 0.422  (83s)
+[galprep] heft ph3011: coefficients [ 1.2529  0.4795 -0.1709 -1.6995]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.115 0.202 0.320 0.431  (77s)
+[galprep] heft ph3012: coefficients [ 1.237   0.4598 -0.2142 -1.8978]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.108 0.183 0.328 0.439  (72s)
+[galprep] heft ph3013: coefficients [ 1.2546  0.4779 -0.2757 -1.5607]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.116 0.197 0.333 0.430  (75s)
+[galprep] heft ph3014: coefficients [ 1.2473  0.4972 -0.1373 -2.0314]; residual / data power at k 0.05 / 0.1 / 0.2 / 0.3: 0.125 0.193 0.324 0.425  (76s)

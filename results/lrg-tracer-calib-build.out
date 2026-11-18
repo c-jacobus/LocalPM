@@ -1,0 +1,36 @@
+[ph3000] sigma_8(delta_L) 0.8177, band-limited expected 0.8078 (ratio 1.012); cosmology sigma_8 0.8079  (14s)
+[ph3000] evolved matter z=0.5: sigma 1.964 skew +22.18 max 289 (cosmology floor 1.88)  (31s)
+[ph3000] model operators built (36 fields)  (56s)
+[ph3000] CompaSO: 6235638 haloes (m_p 2.109e+09), 49203089 subsample particles  (63s)
+  LRG: 37738 most massive haloes (log10 M >= 13.017), centrals only, n 3.019e-04
+[ph3000] saved /pscratch/sd/c/cjacobus/hyppm_runs/abacus_tracer_val_z0p5/ph3000.npz  (69s)
+[ph3001] sigma_8(delta_L) 0.8253, band-limited expected 0.8078 (ratio 1.022); cosmology sigma_8 0.8079  (5s)
+[ph3001] evolved matter z=0.5: sigma 2.003 skew +23.90 max 445 (cosmology floor 1.88)  (9s)
+[ph3001] model operators built (36 fields)  (31s)
+[ph3001] CompaSO: 6217778 haloes (m_p 2.109e+09), 49270890 subsample particles  (36s)
+  LRG: 37738 most massive haloes (log10 M >= 13.019), centrals only, n 3.019e-04
+[ph3001] saved /pscratch/sd/c/cjacobus/hyppm_runs/abacus_tracer_val_z0p5/ph3001.npz  (42s)
+[ph3002] sigma_8(delta_L) 0.8237, band-limited expected 0.8078 (ratio 1.020); cosmology sigma_8 0.8079  (5s)
+[ph3002] evolved matter z=0.5: sigma 2.006 skew +24.94 max 420 (cosmology floor 1.88)  (9s)
+[ph3002] model operators built (36 fields)  (31s)
+[ph3002] CompaSO: 6227146 haloes (m_p 2.109e+09), 49257277 subsample particles  (35s)
+  LRG: 37738 most massive haloes (log10 M >= 13.016), centrals only, n 3.019e-04
+[ph3002] saved /pscratch/sd/c/cjacobus/hyppm_runs/abacus_tracer_val_z0p5/ph3002.npz  (41s)
+[ph3003] sigma_8(delta_L) 0.8310, band-limited expected 0.8078 (ratio 1.029); cosmology sigma_8 0.8079  (5s)
+[ph3003] evolved matter z=0.5: sigma 2.004 skew +23.04 max 308 (cosmology floor 1.88)  (9s)
+[ph3003] model operators built (36 fields)  (31s)
+[ph3003] CompaSO: 6217655 haloes (m_p 2.109e+09), 49268989 subsample particles  (36s)
+  LRG: 37738 most massive haloes (log10 M >= 13.020), centrals only, n 3.019e-04
+[ph3003] saved /pscratch/sd/c/cjacobus/hyppm_runs/abacus_tracer_val_z0p5/ph3003.npz  (42s)
+[ph3004] sigma_8(delta_L) 0.8157, band-limited expected 0.8078 (ratio 1.010); cosmology sigma_8 0.8079  (5s)
+[ph3004] evolved matter z=0.5: sigma 1.960 skew +23.47 max 381 (cosmology floor 1.88)  (9s)
+[ph3004] model operators built (36 fields)  (31s)
+[ph3004] CompaSO: 6242333 haloes (m_p 2.109e+09), 49192358 subsample particles  (36s)
+  LRG: 37738 most massive haloes (log10 M >= 13.020), centrals only, n 3.019e-04
+[ph3004] saved /pscratch/sd/c/cjacobus/hyppm_runs/abacus_tracer_val_z0p5/ph3004.npz  (42s)
+[ph3005] sigma_8(delta_L) 0.8263, band-limited expected 0.8078 (ratio 1.023); cosmology sigma_8 0.8079  (5s)
+[ph3005] evolved matter z=0.5: sigma 1.994 skew +23.67 max 318 (cosmology floor 1.88)  (9s)
+[ph3005] model operators built (36 fields)  (31s)
+[ph3005] CompaSO: 6226278 haloes (m_p 2.109e+09), 49216878 subsample particles  (36s)
+  LRG: 37738 most massive haloes (log10 M >= 13.018), centrals only, n 3.019e-04
+[ph3005] saved /pscratch/sd/c/cjacobus/hyppm_runs/abacus_tracer_val_z0p5/ph3005.npz  (42s)

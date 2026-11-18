@@ -1,0 +1,72 @@
+[model] super-box 1000 Mpc/h 256^3 (cube at 64..192), chunk NL=154 (+13), ghost 128^3, N_s=8 steps x 275 substeps (Option A, tau=0.01797), a_end=0.6667; devices [CudaDevice(id=0)]
+[map] bias c=['1.007', '0.725', '0.180', '-0.413', '-7.233'] c0=-1.003 sigma0=100 km/s held (calib.json); b_eff D = 1.332; band k 0.201 -> 0.500 over 90 its, 150 its, L-BFGS m=10, start s = 0
+[map] first value+grad 63s (compile)
+[map] value+grad 2.5s; gradient check: FD -1.005762e+02 vs AD -1.004721e+02 (rel 1.03e-03)
+[map] it   4 kmax 0.201 U 1.25499e+04 nll 6.59743e+03 step 0.125 (49s) | matter vs truth r: 0.93 0.94 0.88 0.74 0.48 0.23 0.11 0.06 0.02 | A: 0.68 0.90 0.90 0.81 0.66 0.53 0.45 0.38 0.29 | s amp/prior by shell: 0.16 0.25 0.34 0.26
+[map] it   9 kmax 0.211 U 1.16208e+04 nll 6.78254e+03 step 0.125 (132s) | matter vs truth r: 0.95 0.94 0.89 0.81 0.61 0.34 0.19 0.11 0.06 | A: 0.86 0.85 0.77 0.64 0.45 0.29 0.21 0.16 0.11 | s amp/prior by shell: 0.28 0.31 0.31 0.23
+[map] it  14 kmax 0.222 U 1.17448e+04 nll 6.21053e+03 step 0.03125 (197s) | matter vs truth r: 0.96 0.94 0.90 0.81 0.65 0.39 0.24 0.14 0.07 | A: 0.96 0.97 0.84 0.70 0.50 0.33 0.24 0.18 0.12 | s amp/prior by shell: 0.38 0.36 0.35 0.24
+[map] it  19 kmax 0.234 U 1.22664e+04 nll 5.86600e+03 step 0.0625 (270s) | matter vs truth r: 0.96 0.95 0.91 0.84 0.69 0.46 0.29 0.19 0.10 | A: 0.98 0.96 0.85 0.72 0.52 0.34 0.25 0.18 0.12 | s amp/prior by shell: 0.39 0.37 0.36 0.25
+[map] it  24 kmax 0.246 U 1.32476e+04 nll 6.74416e+03 step 0.03125 (340s) | matter vs truth r: 0.97 0.95 0.91 0.85 0.72 0.49 0.32 0.21 0.12 | A: 0.96 0.92 0.82 0.69 0.51 0.33 0.24 0.17 0.11 | s amp/prior by shell: 0.47 0.37 0.34 0.25
+[map] it  29 kmax 0.259 U 1.47516e+04 nll 7.25676e+03 step 0.03125 (419s) | matter vs truth r: 0.97 0.95 0.91 0.85 0.73 0.51 0.33 0.22 0.12 | A: 0.99 0.93 0.84 0.73 0.56 0.38 0.28 0.21 0.14 | s amp/prior by shell: 0.55 0.38 0.35 0.26
+[map] it  34 kmax 0.272 U 1.64075e+04 nll 8.28547e+03 step 0.03125 (494s) | matter vs truth r: 0.97 0.95 0.91 0.86 0.74 0.53 0.36 0.24 0.14 | A: 0.98 0.92 0.83 0.73 0.56 0.38 0.28 0.20 0.13 | s amp/prior by shell: 0.63 0.39 0.35 0.27
+[map] it  39 kmax 0.287 U 1.83954e+04 nll 9.36062e+03 step 0.03125 (580s) | matter vs truth r: 0.97 0.95 0.91 0.86 0.75 0.55 0.38 0.26 0.15 | A: 0.98 0.92 0.84 0.74 0.58 0.40 0.29 0.22 0.14 | s amp/prior by shell: 0.70 0.40 0.35 0.27
+[map] it  44 kmax 0.301 U 2.05988e+04 nll 1.07344e+04 step 0.03125 (668s) | matter vs truth r: 0.97 0.95 0.91 0.86 0.76 0.57 0.40 0.28 0.16 | A: 0.98 0.91 0.84 0.74 0.59 0.41 0.30 0.22 0.15 | s amp/prior by shell: 0.75 0.40 0.35 0.28
+[map] it  49 kmax 0.317 U 2.31918e+04 nll 1.26661e+04 step 0.015625 (764s) | matter vs truth r: 0.97 0.95 0.91 0.86 0.76 0.58 0.41 0.28 0.17 | A: 0.98 0.91 0.84 0.75 0.60 0.42 0.30 0.23 0.15 | s amp/prior by shell: 0.80 0.40 0.35 0.28
+[map] it  54 kmax 0.334 U 2.62657e+04 nll 1.40783e+04 step 0.015625 (863s) | matter vs truth r: 0.96 0.95 0.91 0.86 0.76 0.59 0.43 0.30 0.18 | A: 0.98 0.92 0.85 0.76 0.62 0.45 0.33 0.24 0.16 | s amp/prior by shell: 0.88 0.42 0.36 0.29
+[map] it  59 kmax 0.351 U 2.97627e+04 nll 1.65710e+04 step 0.0078125 (964s) | matter vs truth r: 0.97 0.95 0.91 0.86 0.76 0.60 0.44 0.31 0.19 | A: 0.97 0.92 0.85 0.77 0.63 0.46 0.34 0.25 0.17 | s amp/prior by shell: 0.93 0.42 0.36 0.30
+[map] it  64 kmax 0.369 U 3.37262e+04 nll 1.94651e+04 step 0.015625 (1067s) | matter vs truth r: 0.96 0.95 0.91 0.86 0.77 0.61 0.45 0.32 0.21 | A: 0.98 0.92 0.86 0.77 0.64 0.47 0.35 0.26 0.18 | s amp/prior by shell: 0.97 0.42 0.36 0.30
+[map] it  69 kmax 0.388 U 3.84879e+04 nll 2.31130e+04 step 0.00390625 (1170s) | matter vs truth r: 0.96 0.95 0.91 0.86 0.77 0.62 0.46 0.34 0.21 | A: 0.97 0.92 0.86 0.78 0.65 0.48 0.36 0.27 0.18 | s amp/prior by shell: 1.02 0.43 0.36 0.31
+[map] it  74 kmax 0.408 U 4.39963e+04 nll 2.67290e+04 step 0.0078125 (1284s) | matter vs truth r: 0.96 0.95 0.91 0.86 0.77 0.62 0.47 0.35 0.22 | A: 0.97 0.92 0.86 0.78 0.67 0.50 0.38 0.29 0.19 | s amp/prior by shell: 1.07 0.44 0.37 0.31
+[map] it  79 kmax 0.430 U 5.05268e+04 nll 3.08382e+04 step 0.0078125 (1390s) | matter vs truth r: 0.96 0.95 0.91 0.86 0.77 0.63 0.48 0.36 0.24 | A: 0.98 0.93 0.87 0.80 0.68 0.53 0.40 0.31 0.21 | s amp/prior by shell: 1.13 0.45 0.37 0.32
+[map] it  84 kmax 0.452 U 5.80048e+04 nll 3.66626e+04 step 0.00195312 (1514s) | matter vs truth r: 0.96 0.95 0.91 0.85 0.77 0.63 0.49 0.36 0.24 | A: 0.97 0.93 0.88 0.80 0.69 0.54 0.41 0.32 0.22 | s amp/prior by shell: 1.17 0.45 0.38 0.33
+[map] it  89 kmax 0.475 U 6.67711e+04 nll 4.38093e+04 step 0.00390625 (1625s) | matter vs truth r: 0.96 0.95 0.91 0.85 0.77 0.63 0.49 0.37 0.25 | A: 0.98 0.94 0.88 0.81 0.70 0.56 0.43 0.33 0.23 | s amp/prior by shell: 1.20 0.46 0.38 0.33
+[map] it  94 kmax 0.500 U 7.69799e+04 nll 5.11191e+04 step 0.0078125 (1746s) | matter vs truth r: 0.96 0.95 0.91 0.85 0.77 0.63 0.50 0.38 0.26 | A: 0.98 0.94 0.89 0.82 0.72 0.58 0.45 0.35 0.24 | s amp/prior by shell: 1.24 0.47 0.38 0.34
+[map] it  99 kmax 0.500 U 7.68333e+04 nll 5.05598e+04 step 0.00390625 (1864s) | matter vs truth r: 0.96 0.94 0.91 0.85 0.77 0.63 0.50 0.38 0.26 | A: 0.98 0.94 0.89 0.82 0.72 0.58 0.45 0.35 0.24 | s amp/prior by shell: 1.25 0.47 0.38 0.34
+[map] it 103: line search failed; resetting history
+[map] it 104: line search failed; resetting history
+[map] it 105: line search failed; resetting history
+[map] it 106: line search failed; resetting history
+[map] it 107: line search failed; resetting history
+[map] it 108: line search failed; resetting history
+[map] it 109: line search failed; resetting history
+[map] it 110: line search failed; resetting history
+[map] it 111: line search failed; resetting history
+[map] it 112: line search failed; resetting history
+[map] it 113: line search failed; resetting history
+[map] it 114: line search failed; resetting history
+[map] it 115: line search failed; resetting history
+[map] it 116: line search failed; resetting history
+[map] it 117: line search failed; resetting history
+[map] it 118: line search failed; resetting history
+[map] it 119: line search failed; resetting history
+[map] it 120: line search failed; resetting history
+[map] it 121: line search failed; resetting history
+[map] it 122: line search failed; resetting history
+[map] it 123: line search failed; resetting history
+[map] it 124: line search failed; resetting history
+[map] it 125: line search failed; resetting history
+[map] it 126: line search failed; resetting history
+[map] it 127: line search failed; resetting history
+[map] it 128: line search failed; resetting history
+[map] it 129: line search failed; resetting history
+[map] it 130: line search failed; resetting history
+[map] it 131: line search failed; resetting history
+[map] it 132: line search failed; resetting history
+[map] it 133: line search failed; resetting history
+[map] it 134: line search failed; resetting history
+[map] it 135: line search failed; resetting history
+[map] it 136: line search failed; resetting history
+[map] it 137: line search failed; resetting history
+[map] it 138: line search failed; resetting history
+[map] it 139: line search failed; resetting history
+[map] it 140: line search failed; resetting history
+[map] it 141: line search failed; resetting history
+[map] it 142: line search failed; resetting history
+[map] it 143: line search failed; resetting history
+[map] it 144: line search failed; resetting history
+[map] it 145: line search failed; resetting history
+[map] it 146: line search failed; resetting history
+[map] it 147: line search failed; resetting history
+[map] it 148: line search failed; resetting history
+[map] it 149: line search failed; resetting history
+[map] done, 3128s; wrote /pscratch/sd/c/cjacobus/hyppm_runs/abacus_lrg_cube_map/map_k05/map_*.npy and results/abacus_lrg_cube_map_k05.json

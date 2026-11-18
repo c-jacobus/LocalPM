@@ -1,0 +1,9 @@
+  dL = AV.load_ic(ph) * fac; s = jnp.asarray(onp.fft.irfftn(onp.where(sv > 0, onp.fft.rfftn(dL) / onp.where(sv > 0, sv, 1.0), 0.0), s=M.SHAPE)); spos, ops, pL = state(s, p["sqrt_var"], p["vfac"], p["tab"])
+f_s = 0 vs the deposited channels: max |diff| / rms per channel [7.16544532e-15 7.22718839e-15 7.99541661e-15 9.75082456e-15
+ 2.38068094e-14]
+channel 1: (sampled x O0*) / |O0|^2 vs K: k 0.1-0.2: 0.8927 / 0.8932; k 0.2-0.3: 0.7999 / 0.7994; k 0.3-0.4: 0.7466 / 0.7460; | |sampled - conv|^2 / |conv|^2, k .1-.3: 7.748e-04
+channel delta: (sampled x O0*) / |O0|^2 vs K: k 0.1-0.2: 0.8928 / 0.8926; k 0.2-0.3: 0.7994 / 0.8001; k 0.3-0.4: 0.7480 / 0.7468; | |sampled - conv|^2 / |conv|^2, k .1-.3: 1.475e-03
+channel d2: (sampled x O0*) / |O0|^2 vs K: k 0.1-0.2: 0.8918 / 0.8914; k 0.2-0.3: 0.7998 / 0.7994; k 0.3-0.4: 0.7469 / 0.7463; | |sampled - conv|^2 / |conv|^2, k .1-.3: 1.488e-03
+channel s2: (sampled x O0*) / |O0|^2 vs K: k 0.1-0.2: 0.8927 / 0.8931; k 0.2-0.3: 0.7999 / 0.8000; k 0.3-0.4: 0.7464 / 0.7461; | |sampled - conv|^2 / |conv|^2, k .1-.3: 1.085e-03
+channel lap: (sampled x O0*) / |O0|^2 vs K: k 0.1-0.2: 0.8707 / 0.8775; k 0.2-0.3: 0.7907 / 0.7940; k 0.3-0.4: 0.7441 / 0.7448; | |sampled - conv|^2 / |conv|^2, k .1-.3: 1.230e-01
+channel weights: mean, rms, max |w|: [(1.0, 0.0, 1.0), (0.0, 1.393, 7.4), (1.939, 2.74, 54.7), (1.051, 0.666, 8.9), (-0.0, 0.572, 3.0)]

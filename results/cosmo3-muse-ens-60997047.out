@@ -1,0 +1,8 @@
+job 60997047 run b12_k0.2_aba31_n63 data aba3000,aba3001,aba3002,aba3003,aba3004,aba3005,aba3007,aba3009,aba3011,aba3012,aba3013,aba3014,aba3015,aba3016,aba3017,aba3019,aba3020,aba3021,aba3022,aba3023,aba3025,aba3028,aba3029,aba3030,aba3031,aba3032,aba3033,aba3034,aba3035,aba3039,aba3040 node nid008612 Sun Nov  8 07:09:02 PM PST 2026
+removed stale lock r4_sim024.lock
+removed stale lock r4_sim025.lock
+removed stale lock r4_sim026.lock
+removed stale lock r4_sim027.lock
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+[2026-11-09T04:28:18.675] error: *** STEP 60997047.0 ON nid008612 CANCELLED AT 2026-11-09T04:28:18 DUE to SIGNAL Terminated ***
+[2026-11-09T04:28:18.677] error: *** JOB 60997047 ON nid008612 CANCELLED AT 2026-11-09T04:28:18 DUE to SIGNAL Terminated ***

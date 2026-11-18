@@ -1,0 +1,13 @@
+[snapshot] installed: a_end 0.6667 (z = 0.500), flat-sky LOS axis 1, Abacus c000 cosmology, FFT-free IC amplitude x 0.9687
+[build] prior domain (384, 384, 384) cells = [750. 750. 750.] Mpc/h; active 3x3x1 chunks of 128 (+32) at chunk offset (0,0,0); long-range source on 27 windows of 192^3
+[build] device-resident mode: lite (GPU 40 GiB); serial paint levels True, prefix recompute True
+[shard] 1 rank(s); box (384, 384, 384) = [750. 750. 750.] Mpc/h; rank 0 owns x [0, 384) + halo 105; 27 chunks per rank; spectrum k_y-slab 384
+[lc] R_obs 375 Mpc/h (f_obs 0.2963); gbar(r) at 0.1/0.5/0.9 R_obs: 1.231 1.231 1.231  (203s)
+[calib] truth sigma_8 0.8069 (expected 0.8340); lightcone matter in the observed region: sigma 1.588 skew +20.25 max 286
+/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py:246: RuntimeWarning: invalid value encountered in divide
+  gbar_x = onp.where(mask, NBAR * DX ** 3 / onp.maximum(winv, 1e-30) ** 2, 0.0).astype(onp.float32)
+[data] REAL DATA from /pscratch/sd/c/cjacobus/snapshot_lrg_cluster_3x3x3_data.npy: 'truth' diagnostics below are against a PRIOR DRAW
+[lc] whitened response R_h(k) 1.11e+00 1.29e+00 7.63e-01 2.64e-01 1.08e-02 -1.80e-05 | S/N 0.00 0.21 0.21 0.08 0.00 0.00  (239s)
+[tracer] 5 channels (0 mass hats over levels 4-13); c0 0.96 0.75 0.37 -0.30 -3.15; coefficients FIXED at c0
+[check] 1 rank(s): U0 1.12483794e+07; directional FD (h=0.01) -3.38968670e+04  adjoint -3.40093111e+04  rel 3.32e-03
+[check] 1 rank(s): U0 1.12483794e+07; directional FD (h=0.003) -3.40717760e+04  adjoint -3.40093111e+04  rel 1.83e-03

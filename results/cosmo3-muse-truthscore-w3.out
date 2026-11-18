@@ -1,0 +1,41 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3001.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 7.071, mean 1.0005
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8123 vs band-limited expected 0.8078 (ratio 1.0055); evolved z=0 CIC matter: sigma 2.728 skew +23.03 max 552 frac(delta>10) 0.0075; galaxy mean 1.0005
+[musec] worker 3: 63 sims + data per round, cold MAPs of 0 its; parameters ['omega_m', 'lnA', 'h', 'c1', 'c2', 'c3', 'c4']; start [ 0.143   3.0366  0.6736  1.2222  0.4784 -0.1019 -2.004 ]; truth (data) [ 0.143   3.0366  0.6736  0.9377  0.4055 -0.2848 -2.3258]; prior sd on c [0.2 0.1 0.1 0.5]; data mean 0.9965 sigma 18.147 skew +0.48 max 357.2  (137s)
+[musee] r0 sim001: U 8393135.9, dU/dp(free) [530.9 189.1 168.7  65.5]  (123s; total 261s)
+[musee] r0 sim007: U 8398050.0, dU/dp(free) [266.6 133.8 430.  -19.6]  (6s; total 267s)
+[musee] r0 sim011: U 8398218.2, dU/dp(free) [-1961.    -77.    305.5  -178.1]  (6s; total 273s)
+[musee] r0 sim015: U 8399559.6, dU/dp(free) [-2074.4  -455.6  -909.6  -267.1]  (6s; total 279s)
+[musee] r0 sim019: U 8394048.0, dU/dp(free) [725.8 292.9 737.  149.6]  (6s; total 285s)
+[musee] r0 sim023: U 8392930.2, dU/dp(free) [293.4  75.3 411.8  69.5]  (6s; total 292s)
+[musee] r0 sim027: U 8393440.3, dU/dp(free) [-1940.9   -91.    104.   -223.9]  (6s; total 298s)
+[musee] r0 sim030: U 8396586.8, dU/dp(free) [-491.7  168.   700.    70.1]  (6s; total 304s)
+[musee] r0 sim035: U 8399475.7, dU/dp(free) [116.6 -67.8  97.5  27.2]  (6s; total 310s)
+[musee] r0 sim039: U 8398313.7, dU/dp(free) [1825.7  193.7  179.5  112. ]  (6s; total 317s)
+[musee] r0 sim043: U 8399791.1, dU/dp(free) [ 185.1 -249.8 -448.2  -67.9]  (7s; total 323s)
+[musee] r0 sim046: U 8394374.9, dU/dp(free) [1365.8  166.5  260.6   37.9]  (6s; total 330s)
+[musee] r0 sim051: U 8395267.2, dU/dp(free) [ 202.   193.3  417.3 -181.1]  (6s; total 336s)
+[musee] r0 sim055: U 8395130.2, dU/dp(free) [-113.7 -283.3 -559.3  -49.2]  (7s; total 343s)
+[musee] r0 sim059: U 8398010.4, dU/dp(free) [2041.   417.7  840.1  190.3]  (6s; total 349s)
+[musee] r0 mock1000: U 8393520.9, dU/dp(free) [-363.7  -38.9   94.7  -57.9]  (6s; total 355s)
+[musee] r0 mock1003: U 8399638.0, dU/dp(free) [3143.9  682.5 1266.   396.9]  (6s; total 361s)
+[musee] r0 mock1008: U 8402155.8, dU/dp(free) [ 114.3 -227.7 -679.3  -89.3]  (6s; total 368s)
+[musee] r0 mock1012: U 8397983.1, dU/dp(free) [153.3 206.9 272.7 228.1]  (6s; total 374s)
+[musee] r0 mock1000: z/sd [-0.2  -0.12  0.26 -0.3 ]; estimate [0.1181 3.5057 0.506  1.1689] (Omega_m 0.4612 sigma_8 0.8225); pulls vs truth omega_m -0.77 lnA +0.85 h -0.94 c1 -0.29
+[musee] r0 mock1001: z/sd [-0.81 -0.33  0.31 -0.59]; estimate [0.1433 3.1914 0.546  1.2379] (Omega_m 0.4807 sigma_8 0.8268); pulls vs truth omega_m +0.01 lnA +0.28 h -0.72 c1 +0.08
+[musee] r0 mock1002: z/sd [-0.35  0.02 -0.01  0.89]; estimate [0.1955 2.467  0.8313 1.1865] (Omega_m 0.2829 sigma_8 0.7993); pulls vs truth omega_m +1.62 lnA -1.04 h +0.89 c1 -0.19
+[musee] r0 mock1003: z/sd [1.89 2.89 3.26 2.53]; estimate [0.166  1.3913 0.6605 2.2731] (Omega_m 0.3804 sigma_8 0.3928); pulls vs truth omega_m +0.71 lnA -2.99 h -0.07 c1 +5.64
+[musee] r0 mock1004: z/sd [-0.31  0.6   1.26 -0.04]; estimate [0.1685 2.2557 0.6404 1.7026] (Omega_m 0.4110 sigma_8 0.6059); pulls vs truth omega_m +0.79 lnA -1.42 h -0.19 c1 +2.58
+[musee] r0 mock1005: z/sd [-0.7  -0.06  0.52  0.29]; estimate [0.166  2.9138 0.6103 1.2342] (Omega_m 0.4457 sigma_8 0.8215); pulls vs truth omega_m +0.71 lnA -0.22 h -0.36 c1 +0.06
+[musee] r0 mock1006: z/sd [-0.1   0.35  0.76 -0.29]; estimate [0.1433 2.7313 0.6069 1.5223] (Omega_m 0.3891 sigma_8 0.6768); pulls vs truth omega_m +0.01 lnA -0.56 h -0.38 c1 +1.61
+[musee] r0 mock1007: z/sd [-0.61  0.01  0.53  0.58]; estimate [0.1693 2.9004 0.6231 1.2051] (Omega_m 0.4360 sigma_8 0.8318); pulls vs truth omega_m +0.81 lnA -0.25 h -0.28 c1 -0.09
+[musee] r0 mock1008: z/sd [ 0.08 -0.91 -1.73 -0.5 ]; estimate [0.1263 3.6914 0.7885 0.731 ] (Omega_m 0.2031 sigma_8 1.0427); pulls vs truth omega_m -0.52 lnA +1.19 h +0.65 c1 -2.64
+[musee] r0 mock1009: z/sd [ 0.1  -0.89 -1.76 -0.45]; estimate [0.1313 3.6001 0.8165 0.7446] (Omega_m 0.1970 sigma_8 1.0360); pulls vs truth omega_m -0.36 lnA +1.03 h +0.81 c1 -2.56
+[musee] r0 mock1010: z/sd [-0.44  1.07  2.23  0.98]; estimate [0.1867 2.0475 0.5625 1.7964] (Omega_m 0.5903 sigma_8 0.5558); pulls vs truth omega_m +1.35 lnA -1.80 h -0.63 c1 +3.08
+[musee] r0 mock1011: z/sd [-0.29  0.32  0.96 -0.3 ]; estimate [0.1417 2.8208 0.5482 1.5169] (Omega_m 0.4717 sigma_8 0.6826); pulls vs truth omega_m -0.04 lnA -0.39 h -0.71 c1 +1.58
+[musee] r0 mock1012: z/sd [0.11 0.91 0.71 1.48]; estimate [0.241  1.2002 1.0415 1.6817] (Omega_m 0.2222 sigma_8 0.4950); pulls vs truth omega_m +3.03 lnA -3.34 h +2.07 c1 +2.47
+[musee] r0 mock1013: z/sd [-0.55 -0.02  0.39  0.34]; estimate [0.1689 2.8178 0.6583 1.2452] (Omega_m 0.3898 sigma_8 0.8102); pulls vs truth omega_m +0.80 lnA -0.40 h -0.09 c1 +0.12
+[musee] r0 mock1014: z/sd [-1.14 -0.91 -1.51 -1.15]; estimate [0.2414 1.5783 1.1944 1.3375] (Omega_m 0.1692 sigma_8 0.5273); pulls vs truth omega_m +3.04 lnA -2.65 h +2.94 c1 +0.62
+[musee] r0 mock1015: z/sd [-0.85 -0.26  0.17 -0.54]; estimate [0.1724 2.6353 0.6989 1.3554] (Omega_m 0.3529 sigma_8 0.7627); pulls vs truth omega_m +0.91 lnA -0.73 h +0.14 c1 +0.72
+[musee] ROUND 0: centre step / sd [ 0.76 -0.78  0.2   0.8 ] -> [0.1675 2.6093 0.7083 1.3712] (Omega_m 0.3338 sigma_8 0.7408); sigma [0.0323 0.5497 0.1774 0.1863]
+[musee] worker 3 done (401s)

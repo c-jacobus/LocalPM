@@ -1,0 +1,21 @@
+=== Fri Oct  2 04:17:48 AM PDT 2026 chunk of lcmap_4x4x1_sharded (NCH 8 NZ 2, 90 its) on 4 nodes ===
+[dist] rank 2/4: 4 local / 16 global devices
+[dist] rank 1/4: 4 local / 16 global devices
+[dist] rank 3/4: 4 local / 16 global devices
+[dist] rank 0/4: 4 local / 16 global devices
+[build] prior domain (2048, 2048, 512) cells = [4000. 4000. 1000.] Mpc/h; active 8x8x1 chunks of 256 (+32) at chunk offset (0,0,0); long-range source on 32 windows of 320^3
+[build] prior domain (2048, 2048, 512) cells = [4000. 4000. 1000.] Mpc/h; active 8x8x1 chunks of 256 (+32) at chunk offset (0,0,0); long-range source on 32 windows of 320^3
+[build] prior domain (2048, 2048, 512) cells = [4000. 4000. 1000.] Mpc/h; active 8x8x1 chunks of 256 (+32) at chunk offset (0,0,0); long-range source on 32 windows of 320^3
+[build] prior domain (2048, 2048, 512) cells = [4000. 4000. 1000.] Mpc/h; active 8x8x1 chunks of 256 (+32) at chunk offset (0,0,0); long-range source on 32 windows of 320^3
+[build] device-resident mode: lite (GPU 40 GiB); serial paint levels True, prefix recompute True
+[shard] 4 rank(s); box (2048, 2048, 512) = [4000. 4000. 1000.] Mpc/h; rank 0 owns x [0, 512) + halo 105; 32 chunks per rank; spectrum k_y-slab 512
+[calib] (cached setup) truth sigma_8 0.8337 (expected 0.8340); evolved matter skew +21.85 max 583  (77s)
+[anneal] resume: kept 9 movie frames and 22 history records
+[anneal] tblur: k_max 0.050 -> 0.402 (25 stops, 60%) -> 0.4 (24 stops); freeze cap 0.4; mass 1 + F_start
+[anneal] resumed at iteration 22
+[anneal] prior centre replayed to stop 9
+    obs r +0.89 +0.83 +0.69 +0.44 +0.14 +0.03 +0.00 +0.00 -0.00 -0.00 | A 0.98 0.93 0.78 0.59 0.44 0.31 0.22 0.14 0.07 0.01   (observed region, shells 0.025 0.058 0.093 0.133 0.180 0.250 0.305 0.400 0.500 0.600 0.701)
+    real r +0.92 +0.86 +0.66 +0.32 +0.07 +0.01 +0.00 -0.00 -0.00 +0.00 | A 0.94 0.90 0.81 0.79 0.89 0.96 0.99 1.00 1.00 1.00 | kurt -0.00 | A outside 0.99 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+[anneal] start: stop k_max 0.182 U 2071412.6 r +0.73 +0.63 +0.18 +0.00 -0.00 (919s)
+[2026-10-02T15:18:07.552] error: *** STEP 59116505.0 ON nid001408 CANCELLED AT 2026-10-02T15:18:07 DUE TO TIME LIMIT ***
+[2026-10-02T15:18:07.553] error: *** JOB 59116505 ON nid001408 CANCELLED AT 2026-10-02T15:18:07 DUE TO TIME LIMIT ***

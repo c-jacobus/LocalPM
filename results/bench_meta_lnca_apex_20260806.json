@@ -1,0 +1,49 @@
+{
+ "code": "LNCA (KALEIDO, Jacobus+ 2026)",
+ "mesh": "comoving 512^3 lattice, 64 chunks of 128^3 core + 24 crust (176^3 input)",
+ "nstep": 32,
+ "a_start": 0.0078125,
+ "lpt": "ZA baseline + learned residual (COLA-frame integrator)",
+ "integrator": "COLANetWithICInit, KAN cellular automaton, 32 substeps",
+ "model": "/global/homes/c/cjacobus/KALEIDO/Models/evo_kan_apex_evo_20260806.pkl",
+ "checkpoint_date": "2026-08-06 (newest apex)",
+ "n_params_note": "~4e3 learned parameters (paper); S=3 V=3 T=0 hidden 52",
+ "t_forward": 639.9136810302734,
+ "t_forward_note": "64 x one warm 176^3 chunk forward (lnca_grad_probe.json); the run as executed (Infer_KAN_CA.py, incl. the first chunk's compile and host assembly) took 673 s for the 64 chunks (tqdm) / 728 s wall",
+ "t_forward_as_run": 673.0,
+ "t_wall_as_run": 727.9,
+ "t_grad": 2079.2188568115234,
+ "t_grad_note": "64 x one chunk's jax.vjp wrt its input displacement (32.5 s, peak 53.7 GiB); per-chunk VJP finite",
+ "probe": {
+  "128": {
+   "n_in": 176,
+   "core_cells": 2097152,
+   "t_forward": 9.998651266098022,
+   "t_vjp": 32.487794637680054,
+   "peak_gib": 53.69855332374573,
+   "grad_finite": true,
+   "n_substeps": 32
+  },
+  "64": {
+   "n_in": 112,
+   "core_cells": 262144,
+   "t_forward": 2.5195953845977783,
+   "t_vjp": 7.906455039978027,
+   "peak_gib": 53.69855332374573,
+   "grad_finite": true,
+   "n_substeps": 32
+  },
+  "32": {
+   "n_in": 80,
+   "core_cells": 32768,
+   "t_forward": 0.936687707901001,
+   "t_vjp": 2.9758503437042236,
+   "peak_gib": 53.69855332374573,
+   "grad_finite": true,
+   "n_substeps": 32
+  }
+ },
+ "hardware": "1 A100-80GB",
+ "input": "Quijote fiducial #0 disp_IC (the same Zel'dovich field as the shared delta_L)",
+ "training": "Quijote LH 1 Gpc/h 512^3 (fiducial #0 is out of sample)"
+}

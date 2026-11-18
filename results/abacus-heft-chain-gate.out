@@ -1,0 +1,11 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/abacus_heft_fixed_a1.0177/data_ph3001_sat.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 8.317, mean 1.2003
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8109 vs band-limited expected 0.8078 (ratio 1.0039); evolved z=0 CIC matter: sigma 2.727 skew +22.94 max 558 frac(delta>10) 0.0076; galaxy mean 1.2003
+[gate] (1) quadratic 32442.3142 direct 32442.3142 (diff +4.78e-08); dof at level 3 ~ 32768: chi^2 / dof 0.990; channel means [ 1.     -0.      1.9516  1.0589  0.    ]
+[gate] (2) U - prior 16222.0372 vs the definition 16222.0372 (diff -1.92e-08)
+[gate] (3) x | data, true phases: [ 1.262  0.481 -0.15  -1.316] +- [0.008 0.008 0.021 0.193]; prior [ 1.248  0.478 -0.102 -2.004] +- [0.2 0.1 0.1 0.5]
+[gate] (4) dU/ds along v, h 0.01: FD -1914.280 analytic -1901.713 rel 6.6e-03
+[gate] (4) dU/ds along v, h 0.003: FD -1909.052 analytic -1901.713 rel 3.9e-03
+[gate] (4) dU/dOm, h 0.001: FD -1366.895 analytic -1373.474 rel 4.8e-03
+[gate] (4) dU/dOm, h 0.0003: FD -1371.968 analytic -1373.474 rel 1.1e-03
+[gate] (5) U(Om) at the true phases, marginal, level 3: minimum 0.3180, conditional sigma 0.0009 (truth 0.31522)

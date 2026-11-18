@@ -1,0 +1,28 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3001.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 7.071, mean 1.0005
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8123 vs band-limited expected 0.8078 (ratio 1.0055); evolved z=0 CIC matter: sigma 2.728 skew +23.03 max 552 frac(delta>10) 0.0075; galaxy mean 1.0005
+[musec] worker 0: 64 sims + data per round, cold MAPs of 250 its; parameters ['omega_m', 'lnA', 'h', 'c1', 'c2', 'c3', 'c4']; start [ 0.143   3.0366  0.6736  1.2222  0.4784 -0.1019 -2.004 ]; truth (data) [ 0.143   3.0366  0.6736  0.9377  0.4055 -0.2848 -2.3258]; prior sd on c [0.2 0.1 0.1 0.5]; data mean 0.9965 sigma 18.147 skew +0.48 max 357.2  (128s)
+[pkfisher] sim 0 done (178s)
+[pkfisher] sim 4 done (191s)
+[pkfisher] sim 8 done (203s)
+[pkfisher] sim 12 done (215s)
+[pkfisher] sim 16 done (227s)
+[pkfisher] sim 20 done (240s)
+[pkfisher] sim 24 done (252s)
+[pkfisher] sim 28 done (264s)
+[pkfisher] sim 32 done (276s)
+[pkfisher] sim 37 done (289s)
+[pkfisher] sim 41 done (301s)
+[pkfisher] sim 45 done (313s)
+[pkfisher] sim 49 done (326s)
+[pkfisher] sim 53 done (338s)
+[pkfisher] sim 57 done (350s)
+[pkfisher] sim 61 done (362s)
+[pkfisher] P0+P2  k <= 0.15 (12 bandpowers, 64 sims): sigma omega_m 0.0154 lnA 0.2443 h 0.0679 c1 0.1436
+[pkfisher] P0     k <= 0.15 (6 bandpowers, 64 sims): sigma omega_m 0.0170 lnA 0.2741 h 0.0798 c1 0.1993
+[pkfisher] P0+P2  k <= 0.20 (16 bandpowers, 64 sims): sigma omega_m 0.0129 lnA 0.1859 h 0.0652 c1 0.0935
+[pkfisher] P0     k <= 0.20 (8 bandpowers, 64 sims): sigma omega_m 0.0140 lnA 0.2488 h 0.0749 c1 0.1957
+[pkfisher] P0+P2  k <= 0.25 (20 bandpowers, 64 sims): sigma omega_m 0.0123 lnA 0.1739 h 0.0666 c1 0.0549
+[pkfisher] P0     k <= 0.25 (10 bandpowers, 64 sims): sigma omega_m 0.0133 lnA 0.2413 h 0.0756 c1 0.1927
+[pkfisher] P0+P2  k <= 0.30 (22 bandpowers, 64 sims): sigma omega_m 0.0124 lnA 0.1683 h 0.0659 c1 0.0459
+[pkfisher] P0     k <= 0.30 (11 bandpowers, 64 sims): sigma omega_m 0.0134 lnA 0.2427 h 0.0761 c1 0.1911

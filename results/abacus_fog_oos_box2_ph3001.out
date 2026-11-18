@@ -1,0 +1,15 @@
+[ph3001] operators ready on gpu  (9s)
+[ph3001] proxies ready  (13s)
+  C_O_1: max |device - cached| / max = 2.70e-06
+  C_O_delta: max |device - cached| / max = 4.81e-06
+  C_O_delta2: max |device - cached| / max = 1.26e-05
+  C_O_s2: max |device - cached| / max = 6.88e-06
+  C_O_lap: max |device - cached| / max = 1.92e-05
+[ph3001] references ready  (20s)
+[ph3001] HEFT + sigma(L3), beta 1.5, cap 2.5: g range 0.020..42.52, 100 bins  (123s)
+[ph3001] HEFT + sigma(L3), beta 1.5, cap 3: g range 0.020..90.02, 100 bins  (226s)
+[ph3001] HEFT + sigma(L3), beta 2, cap 2: g range 0.020..54.60, 100 bins  (329s)
+[ph3001] HEFT + sigma(L3), beta 2, cap 2.5: g range 0.020..148.41, 100 bins  (432s)
+[ph3001] HEFT + sigma(E2), beta 1, cap 3: g range 0.091..20.09, 100 bins  (534s)
+[ph3001] HEFT + sigma(E2), beta 1.5, cap 2.5: g range 0.027..42.52, 100 bins  (639s)
+[ph3001] saved /pscratch/sd/c/cjacobus/hyppm_runs/abacus_fog_mass/ph3001_oos.npz (11 width models)  (646s)

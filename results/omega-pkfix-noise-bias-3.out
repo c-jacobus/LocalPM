@@ -1,0 +1,5 @@
+[bias] noise 0: min 0.3120 sigma 0.0142  (139s)
+[bias] noise 1: min 0.2943 sigma 0.0150  (166s)
+[bias] noise 2: min 0.3385 sigma 0.0122  (194s)
+[bias] noise 3: min 0.3123 sigma 0.0140  (221s)
+[bias] 4 noise realisations: mean of minima 0.3143 +- 0.0091 (sd 0.0182); truth 0.3175

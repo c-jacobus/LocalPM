@@ -1,0 +1,6 @@
+job 60997039 run b1_k0.2_mock16fix_n63 data mock1000,mock1001,mock1002,mock1003,mock1004,mock1005,mock1006,mock1007,mock1008,mock1009,mock1010,mock1011,mock1012,mock1013,mock1014,mock1015 node nid008397 Sun Nov  8 06:47:41 PM PST 2026
+removed stale lock r6_sim048.lock
+removed stale lock r6_sim049.lock
+removed stale lock r6_sim050.lock
+removed stale lock r6_sim051.lock
+done Sun Nov  8 08:38:55 PM PST 2026; rounds: 10

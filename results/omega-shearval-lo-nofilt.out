@@ -1,0 +1,58 @@
+[start] masked-PCG Wiener CR at Om 0.2708: k / t(k) / p_res(k) / S/N per mode f t^2/(f p_res + sig^2): 0.028 137 1.9e+03 3.43  0.050 97 1.17e+03 1.98  0.090 68.5 2.1e+03 0.83  0.162 25.1 2.62e+03 0.10  0.292 3.86 1.32e+03 0.00  0.526 0.238 493 0.00  0.948 -0.0385 144 0.00  1.707 -0.00759 17.6 0.00; g0 1.350 (data mean 1.498); noise 447.4; PCG 28 / 28 iterations, residual 9.7e-06 / 8.3e-06
+[sv] start wfcr_pcg at Om 0.2708: U 1219018.6
+[lbfgs relax] it 50 f 413953.0 theta 0.2708 step 1  (68s)
+[lbfgs relax] it 100 f 256093.0 theta 0.2708 step 1  (97s)
+[lbfgs relax] it 150 f 206519.7 theta 0.2708 step 1  (133s)
+[lbfgs relax] it 200 f 186538.0 theta 0.2708 step 1  (164s)
+[lbfgs relax] it 250 f 176399.1 theta 0.2708 step 1  (196s)
+[lbfgs relax] it 300 f 170144.3 theta 0.2708 step 1  (225s)
+[lbfgs relax] it 350 f 163387.5 theta 0.2708 step 1  (259s)
+[lbfgs relax] it 400 f 156184.4 theta 0.2708 step 1  (287s)
+[lbfgs relax] it 450 f 153407.4 theta 0.2708 step 1  (314s)
+[lbfgs relax] it 500 f 151454.8 theta 0.2708 step 1  (341s)
+[lbfgs relax] it 550 f 150157.0 theta 0.2708 step 1  (366s)
+[lbfgs relax] it 600 f 148790.1 theta 0.2708 step 1  (395s)
+[lbfgs relax] it 650 f 147856.1 theta 0.2708 step 0.25  (422s)
+[lbfgs relax] it 700 f 147188.0 theta 0.2708 step 1  (449s)
+[lbfgs relax] it 750 f 146472.2 theta 0.2708 step 1  (477s)
+[lbfgs relax] it 800 f 145858.6 theta 0.2708 step 1  (504s)
+[lbfgs relax] it 850 f 145305.4 theta 0.2708 step 1  (531s)
+[lbfgs relax] it 900 f 144710.7 theta 0.2708 step 1  (558s)
+[lbfgs relax] it 950 f 144138.2 theta 0.2708 step 1  (585s)
+[lbfgs relax] it 1000 f 143572.0 theta 0.2708 step 1  (612s)
+[sv] relaxed at Om 0.2708: U 143572.0; mass per log bin 0 0 0 0 0 0 0 0 0 0 0 0
+[lbfgs C0+] it 50 f 143523.6 theta 0.2808 step 1  (34s)
+[lbfgs C0+] it 100 f 143062.8 theta 0.2808 step 1  (59s)
+[lbfgs C0+] it 150 f 142651.6 theta 0.2808 step 1  (88s)
+[lbfgs C0+] it 200 f 142284.0 theta 0.2808 step 1  (113s)
+[lbfgs C0+] it 250 f 141898.3 theta 0.2808 step 1  (138s)
+[lbfgs C0+] it 300 f 141537.8 theta 0.2808 step 1  (163s)
+[lbfgs C0-] it 50 f 143100.2 theta 0.2608 step 1  (36s)
+[lbfgs C0-] it 100 f 142847.3 theta 0.2608 step 1  (62s)
+[lbfgs C0-] it 150 f 142588.2 theta 0.2608 step 1  (89s)
+[lbfgs C0-] it 200 f 142314.5 theta 0.2608 step 1  (114s)
+[lbfgs C0-] it 250 f 142033.0 theta 0.2608 step 1  (139s)
+[lbfgs C0-] it 300 f 141799.0 theta 0.2608 step 1  (165s)
+[sv] C: rms 1.048e+00 per unit Om; inside/outside the footprint rms 2.600e+00 / 5.371e-01; |C_k|^2 per log bin 9.46e+04 8.69e+05 1.24e+06 2.07e+06 3.37e+06 3.74e+07 5.44e+07 2.68e+07 1.60e+07 2.19e+06 3.73e+05 1.63e+05
+[check] dU/ds' along v: FD (h=0.0001) 1.154447e+03 chain rule 1.187234e+03 rel 2.84e-02
+[check] dU/ds' along v: FD (h=1e-05) 1.187348e+03 chain rule 1.187234e+03 rel 9.62e-05
+[check] dU/dtheta0: FD (h=0.002) -2.598811e+04 chain rule -1.769679e+04 rel 3.19e-01
+[check] dU/dtheta0: FD (h=0.001) -1.923328e+04 chain rule -1.769679e+04 rel 7.99e-02
+[check] dU/dtheta0: FD (h=0.0005) -1.851085e+04 chain rule -1.769679e+04 rel 4.40e-02
+[sv] d2U/dOm2: fixed s (unsheared) 1.2475e+07 (sigma 0.0003); fixed s' (sheared) 1.6487e+07 (sigma 0.0002)
+[sv] U(Om) - min at fixed s' (sheared): 0.241:2767 0.246:2115 0.251:1468 0.256:921 0.261:561 0.266:225 0.271:0 0.276:117 0.281:159 0.286:208 0.291:488 0.296:730 0.301:1135
+[sv] U(Om) - min at fixed s (unsheared): 0.241:1103 0.246:1110 0.251:967 0.256:628 0.261:282 0.266:46 0.271:0 0.276:258 0.281:767 0.286:1420 0.291:1967 0.296:2324 0.301:2555
+[lbfgs joint] it 50 f 143293.5 theta 0.2709 step 1  (55s)
+[lbfgs joint] it 100 f 143000.1 theta 0.2711 step 1  (97s)
+[lbfgs joint] it 150 f 142730.7 theta 0.2714 step 1  (138s)
+[lbfgs joint] it 200 f 142404.2 theta 0.2720 step 1  (181s)
+[lbfgs joint] it 250 f 142163.5 theta 0.2727 step 1  (223s)
+[lbfgs joint] it 300 f 141897.7 theta 0.2734 step 1  (264s)
+[lbfgs joint] it 350 f 141629.7 theta 0.2743 step 1  (306s)
+[lbfgs joint] it 400 f 141425.2 theta 0.2750 step 1  (349s)
+[lbfgs joint] it 450 f 141244.2 theta 0.2756 step 1  (390s)
+[lbfgs joint] it 500 f 141023.8 theta 0.2758 step 1  (433s)
+[lbfgs joint] it 550 f 140817.3 theta 0.2757 step 1  (473s)
+[lbfgs joint] it 600 f 140678.0 theta 0.2756 step 1  (516s)
+[sv] joint burn-in: Om 0.2708 -> 0.2756, U 140678.0  (1532s)
+[sv] -> /global/u1/c/cjacobus/LocalPM/results/omega_shearval_sv_lo_nof.json, /pscratch/sd/c/cjacobus/hyppm_runs/omega_hmc_sv_lo_nof/chain0/shear_state.npz  (1532s)

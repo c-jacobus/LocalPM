@@ -1,0 +1,779 @@
+{
+ "date": "2026-11-04",
+ "note": "2x force mesh, 24 steps from a = 0.05, CIC, C = 256 + 24, 8-cell ghosts; times = in-process compiled repeat of one group (QH_TIMEREP), A100-80GB",
+ "hr1024": {
+  "conv+ml (recorded spec)": {
+   "t_compiled_s": 4.92,
+   "per_chunks": 4,
+   "bands": [
+    {
+     "k_lo": 0.006,
+     "k_hi": 0.025,
+     "P_minus_1": 0.0003,
+     "one_minus_r": 1.11e-07
+    },
+    {
+     "k_lo": 0.025,
+     "k_hi": 0.05,
+     "P_minus_1": 0.0002,
+     "one_minus_r": 7.83e-07
+    },
+    {
+     "k_lo": 0.05,
+     "k_hi": 0.1,
+     "P_minus_1": -0.0006,
+     "one_minus_r": 3.74e-06
+    },
+    {
+     "k_lo": 0.1,
+     "k_hi": 0.2,
+     "P_minus_1": -0.0023,
+     "one_minus_r": 2.4e-05
+    },
+    {
+     "k_lo": 0.2,
+     "k_hi": 0.3,
+     "P_minus_1": -0.0035,
+     "one_minus_r": 8.48e-05
+    },
+    {
+     "k_lo": 0.3,
+     "k_hi": 0.5,
+     "P_minus_1": -0.0072,
+     "one_minus_r": 0.000289
+    },
+    {
+     "k_lo": 0.5,
+     "k_hi": 0.75,
+     "P_minus_1": -0.0186,
+     "one_minus_r": 0.000868
+    },
+    {
+     "k_lo": 0.75,
+     "k_hi": 1.0,
+     "P_minus_1": -0.0369,
+     "one_minus_r": 0.00193
+    },
+    {
+     "k_lo": 1.0,
+     "k_hi": 1.5,
+     "P_minus_1": -0.0715,
+     "one_minus_r": 0.00478
+    },
+    {
+     "k_lo": 1.5,
+     "k_hi": 2.0,
+     "P_minus_1": -0.1242,
+     "one_minus_r": 0.0112
+    },
+    {
+     "k_lo": 2.0,
+     "k_hi": 3.217,
+     "P_minus_1": -0.2412,
+     "one_minus_r": 0.0372
+    }
+   ]
+  },
+  "conv+ml + HYPPM_SR_PALLAS": {
+   "t_compiled_s": 4.09,
+   "per_chunks": 4,
+   "bands": [
+    {
+     "k_lo": 0.006,
+     "k_hi": 0.025,
+     "P_minus_1": 0.0003,
+     "one_minus_r": 1.11e-07
+    },
+    {
+     "k_lo": 0.025,
+     "k_hi": 0.05,
+     "P_minus_1": 0.0002,
+     "one_minus_r": 7.83e-07
+    },
+    {
+     "k_lo": 0.05,
+     "k_hi": 0.1,
+     "P_minus_1": -0.0006,
+     "one_minus_r": 3.74e-06
+    },
+    {
+     "k_lo": 0.1,
+     "k_hi": 0.2,
+     "P_minus_1": -0.0023,
+     "one_minus_r": 2.4e-05
+    },
+    {
+     "k_lo": 0.2,
+     "k_hi": 0.3,
+     "P_minus_1": -0.0035,
+     "one_minus_r": 8.48e-05
+    },
+    {
+     "k_lo": 0.3,
+     "k_hi": 0.5,
+     "P_minus_1": -0.0072,
+     "one_minus_r": 0.000289
+    },
+    {
+     "k_lo": 0.5,
+     "k_hi": 0.75,
+     "P_minus_1": -0.0186,
+     "one_minus_r": 0.000868
+    },
+    {
+     "k_lo": 0.75,
+     "k_hi": 1.0,
+     "P_minus_1": -0.0369,
+     "one_minus_r": 0.00193
+    },
+    {
+     "k_lo": 1.0,
+     "k_hi": 1.5,
+     "P_minus_1": -0.0715,
+     "one_minus_r": 0.00478
+    },
+    {
+     "k_lo": 1.5,
+     "k_hi": 2.0,
+     "P_minus_1": -0.1242,
+     "one_minus_r": 0.0112
+    },
+    {
+     "k_lo": 2.0,
+     "k_hi": 3.217,
+     "P_minus_1": -0.2412,
+     "one_minus_r": 0.0372
+    }
+   ]
+  },
+  "pyramid SR, LR unmerged (QH_PYR=1.2 QH_PYR_MERGE=0)": {
+   "t_compiled_s": 3.19,
+   "per_chunks": 4,
+   "bands": [
+    {
+     "k_lo": 0.006,
+     "k_hi": 0.025,
+     "P_minus_1": 0.0003,
+     "one_minus_r": 1.11e-07
+    },
+    {
+     "k_lo": 0.025,
+     "k_hi": 0.05,
+     "P_minus_1": 0.0003,
+     "one_minus_r": 7.82e-07
+    },
+    {
+     "k_lo": 0.05,
+     "k_hi": 0.1,
+     "P_minus_1": -0.0005,
+     "one_minus_r": 3.74e-06
+    },
+    {
+     "k_lo": 0.1,
+     "k_hi": 0.2,
+     "P_minus_1": -0.0022,
+     "one_minus_r": 2.4e-05
+    },
+    {
+     "k_lo": 0.2,
+     "k_hi": 0.3,
+     "P_minus_1": -0.0032,
+     "one_minus_r": 8.48e-05
+    },
+    {
+     "k_lo": 0.3,
+     "k_hi": 0.5,
+     "P_minus_1": -0.0069,
+     "one_minus_r": 0.000289
+    },
+    {
+     "k_lo": 0.5,
+     "k_hi": 0.75,
+     "P_minus_1": -0.0183,
+     "one_minus_r": 0.000866
+    },
+    {
+     "k_lo": 0.75,
+     "k_hi": 1.0,
+     "P_minus_1": -0.0366,
+     "one_minus_r": 0.00193
+    },
+    {
+     "k_lo": 1.0,
+     "k_hi": 1.5,
+     "P_minus_1": -0.0712,
+     "one_minus_r": 0.00478
+    },
+    {
+     "k_lo": 1.5,
+     "k_hi": 2.0,
+     "P_minus_1": -0.124,
+     "one_minus_r": 0.0112
+    },
+    {
+     "k_lo": 2.0,
+     "k_hi": 3.217,
+     "P_minus_1": -0.2409,
+     "one_minus_r": 0.0371
+    }
+   ]
+  },
+  "pyramid SR + LR merged, one gather (QH_PYR=1.2)": {
+   "t_compiled_s": 3.04,
+   "per_chunks": 4,
+   "bands": [
+    {
+     "k_lo": 0.006,
+     "k_hi": 0.025,
+     "P_minus_1": 0.0003,
+     "one_minus_r": 1.11e-07
+    },
+    {
+     "k_lo": 0.025,
+     "k_hi": 0.05,
+     "P_minus_1": 0.0004,
+     "one_minus_r": 7.86e-07
+    },
+    {
+     "k_lo": 0.05,
+     "k_hi": 0.1,
+     "P_minus_1": 0.0001,
+     "one_minus_r": 3.75e-06
+    },
+    {
+     "k_lo": 0.1,
+     "k_hi": 0.2,
+     "P_minus_1": -0.0004,
+     "one_minus_r": 2.4e-05
+    },
+    {
+     "k_lo": 0.2,
+     "k_hi": 0.3,
+     "P_minus_1": -0.0008,
+     "one_minus_r": 8.35e-05
+    },
+    {
+     "k_lo": 0.3,
+     "k_hi": 0.5,
+     "P_minus_1": -0.0046,
+     "one_minus_r": 0.000282
+    },
+    {
+     "k_lo": 0.5,
+     "k_hi": 0.75,
+     "P_minus_1": -0.016,
+     "one_minus_r": 0.000849
+    },
+    {
+     "k_lo": 0.75,
+     "k_hi": 1.0,
+     "P_minus_1": -0.0344,
+     "one_minus_r": 0.0019
+    },
+    {
+     "k_lo": 1.0,
+     "k_hi": 1.5,
+     "P_minus_1": -0.0692,
+     "one_minus_r": 0.00471
+    },
+    {
+     "k_lo": 1.5,
+     "k_hi": 2.0,
+     "P_minus_1": -0.1224,
+     "one_minus_r": 0.011
+    },
+    {
+     "k_lo": 2.0,
+     "k_hi": 3.217,
+     "P_minus_1": -0.24,
+     "one_minus_r": 0.0368
+    }
+   ]
+  }
+ },
+ "fid512": {
+  "conv+ml": {
+   "t_compiled_s": 4.8,
+   "per_chunks": 1,
+   "bands": [
+    {
+     "k_lo": 0.006,
+     "k_hi": 0.025,
+     "P_minus_1": 0.0008,
+     "one_minus_r": 9.62e-07
+    },
+    {
+     "k_lo": 0.025,
+     "k_hi": 0.05,
+     "P_minus_1": 0.0003,
+     "one_minus_r": 7.48e-06
+    },
+    {
+     "k_lo": 0.05,
+     "k_hi": 0.1,
+     "P_minus_1": -0.0006,
+     "one_minus_r": 5.67e-05
+    },
+    {
+     "k_lo": 0.1,
+     "k_hi": 0.2,
+     "P_minus_1": -0.0005,
+     "one_minus_r": 0.000388
+    },
+    {
+     "k_lo": 0.2,
+     "k_hi": 0.3,
+     "P_minus_1": -0.0034,
+     "one_minus_r": 0.00118
+    },
+    {
+     "k_lo": 0.3,
+     "k_hi": 0.5,
+     "P_minus_1": -0.0129,
+     "one_minus_r": 0.00301
+    },
+    {
+     "k_lo": 0.5,
+     "k_hi": 0.75,
+     "P_minus_1": -0.0356,
+     "one_minus_r": 0.00727
+    },
+    {
+     "k_lo": 0.75,
+     "k_hi": 1.0,
+     "P_minus_1": -0.0725,
+     "one_minus_r": 0.0156
+    },
+    {
+     "k_lo": 1.0,
+     "k_hi": 1.5,
+     "P_minus_1": -0.1612,
+     "one_minus_r": 0.0418
+    },
+    {
+     "k_lo": 1.5,
+     "k_hi": 1.608,
+     "P_minus_1": -0.2386,
+     "one_minus_r": 0.0694
+    }
+   ]
+  },
+  "conv+ml + HYPPM_SR_PALLAS": {
+   "t_compiled_s": 3.97,
+   "per_chunks": 1,
+   "bands": [
+    {
+     "k_lo": 0.006,
+     "k_hi": 0.025,
+     "P_minus_1": 0.0008,
+     "one_minus_r": 9.62e-07
+    },
+    {
+     "k_lo": 0.025,
+     "k_hi": 0.05,
+     "P_minus_1": 0.0003,
+     "one_minus_r": 7.48e-06
+    },
+    {
+     "k_lo": 0.05,
+     "k_hi": 0.1,
+     "P_minus_1": -0.0006,
+     "one_minus_r": 5.67e-05
+    },
+    {
+     "k_lo": 0.1,
+     "k_hi": 0.2,
+     "P_minus_1": -0.0005,
+     "one_minus_r": 0.000388
+    },
+    {
+     "k_lo": 0.2,
+     "k_hi": 0.3,
+     "P_minus_1": -0.0034,
+     "one_minus_r": 0.00118
+    },
+    {
+     "k_lo": 0.3,
+     "k_hi": 0.5,
+     "P_minus_1": -0.0129,
+     "one_minus_r": 0.00301
+    },
+    {
+     "k_lo": 0.5,
+     "k_hi": 0.75,
+     "P_minus_1": -0.0356,
+     "one_minus_r": 0.00727
+    },
+    {
+     "k_lo": 0.75,
+     "k_hi": 1.0,
+     "P_minus_1": -0.0725,
+     "one_minus_r": 0.0156
+    },
+    {
+     "k_lo": 1.0,
+     "k_hi": 1.5,
+     "P_minus_1": -0.1612,
+     "one_minus_r": 0.0418
+    },
+    {
+     "k_lo": 1.5,
+     "k_hi": 1.608,
+     "P_minus_1": -0.2386,
+     "one_minus_r": 0.0694
+    }
+   ]
+  },
+  "convf at 2x (per-epoch B_k, two gathers)": {
+   "t_compiled_s": 4.91,
+   "per_chunks": 1,
+   "bands": [
+    {
+     "k_lo": 0.006,
+     "k_hi": 0.025,
+     "P_minus_1": 0.0008,
+     "one_minus_r": 9.62e-07
+    },
+    {
+     "k_lo": 0.025,
+     "k_hi": 0.05,
+     "P_minus_1": 0.0003,
+     "one_minus_r": 7.48e-06
+    },
+    {
+     "k_lo": 0.05,
+     "k_hi": 0.1,
+     "P_minus_1": -0.0006,
+     "one_minus_r": 5.67e-05
+    },
+    {
+     "k_lo": 0.1,
+     "k_hi": 0.2,
+     "P_minus_1": -0.0005,
+     "one_minus_r": 0.000388
+    },
+    {
+     "k_lo": 0.2,
+     "k_hi": 0.3,
+     "P_minus_1": -0.0034,
+     "one_minus_r": 0.00118
+    },
+    {
+     "k_lo": 0.3,
+     "k_hi": 0.5,
+     "P_minus_1": -0.0129,
+     "one_minus_r": 0.00301
+    },
+    {
+     "k_lo": 0.5,
+     "k_hi": 0.75,
+     "P_minus_1": -0.0356,
+     "one_minus_r": 0.00727
+    },
+    {
+     "k_lo": 0.75,
+     "k_hi": 1.0,
+     "P_minus_1": -0.0725,
+     "one_minus_r": 0.0156
+    },
+    {
+     "k_lo": 1.0,
+     "k_hi": 1.5,
+     "P_minus_1": -0.1612,
+     "one_minus_r": 0.0418
+    },
+    {
+     "k_lo": 1.5,
+     "k_hi": 1.608,
+     "P_minus_1": -0.2386,
+     "one_minus_r": 0.0694
+    }
+   ]
+  },
+  "pyramid SR, LR unmerged": {
+   "t_compiled_s": 3.09,
+   "per_chunks": 1,
+   "bands": [
+    {
+     "k_lo": 0.006,
+     "k_hi": 0.025,
+     "P_minus_1": 0.0009,
+     "one_minus_r": 9.62e-07
+    },
+    {
+     "k_lo": 0.025,
+     "k_hi": 0.05,
+     "P_minus_1": 0.0004,
+     "one_minus_r": 7.47e-06
+    },
+    {
+     "k_lo": 0.05,
+     "k_hi": 0.1,
+     "P_minus_1": -0.0004,
+     "one_minus_r": 5.67e-05
+    },
+    {
+     "k_lo": 0.1,
+     "k_hi": 0.2,
+     "P_minus_1": -0.0002,
+     "one_minus_r": 0.000387
+    },
+    {
+     "k_lo": 0.2,
+     "k_hi": 0.3,
+     "P_minus_1": -0.0031,
+     "one_minus_r": 0.00117
+    },
+    {
+     "k_lo": 0.3,
+     "k_hi": 0.5,
+     "P_minus_1": -0.0126,
+     "one_minus_r": 0.003
+    },
+    {
+     "k_lo": 0.5,
+     "k_hi": 0.75,
+     "P_minus_1": -0.0353,
+     "one_minus_r": 0.00723
+    },
+    {
+     "k_lo": 0.75,
+     "k_hi": 1.0,
+     "P_minus_1": -0.0721,
+     "one_minus_r": 0.0155
+    },
+    {
+     "k_lo": 1.0,
+     "k_hi": 1.5,
+     "P_minus_1": -0.1609,
+     "one_minus_r": 0.0416
+    },
+    {
+     "k_lo": 1.5,
+     "k_hi": 1.608,
+     "P_minus_1": -0.2383,
+     "one_minus_r": 0.0691
+    }
+   ]
+  },
+  "pyramid SR + LR merged": {
+   "t_compiled_s": 2.96,
+   "per_chunks": 1,
+   "bands": [
+    {
+     "k_lo": 0.006,
+     "k_hi": 0.025,
+     "P_minus_1": 0.0012,
+     "one_minus_r": 9.62e-07
+    },
+    {
+     "k_lo": 0.025,
+     "k_hi": 0.05,
+     "P_minus_1": 0.0013,
+     "one_minus_r": 7.43e-06
+    },
+    {
+     "k_lo": 0.05,
+     "k_hi": 0.1,
+     "P_minus_1": 0.0016,
+     "one_minus_r": 5.61e-05
+    },
+    {
+     "k_lo": 0.1,
+     "k_hi": 0.2,
+     "P_minus_1": 0.0018,
+     "one_minus_r": 0.000376
+    },
+    {
+     "k_lo": 0.2,
+     "k_hi": 0.3,
+     "P_minus_1": -0.0018,
+     "one_minus_r": 0.00114
+    },
+    {
+     "k_lo": 0.3,
+     "k_hi": 0.5,
+     "P_minus_1": -0.0113,
+     "one_minus_r": 0.00292
+    },
+    {
+     "k_lo": 0.5,
+     "k_hi": 0.75,
+     "P_minus_1": -0.034,
+     "one_minus_r": 0.00706
+    },
+    {
+     "k_lo": 0.75,
+     "k_hi": 1.0,
+     "P_minus_1": -0.071,
+     "one_minus_r": 0.0152
+    },
+    {
+     "k_lo": 1.0,
+     "k_hi": 1.5,
+     "P_minus_1": -0.1601,
+     "one_minus_r": 0.0409
+    },
+    {
+     "k_lo": 1.5,
+     "k_hi": 1.608,
+     "P_minus_1": -0.2378,
+     "one_minus_r": 0.0682
+    }
+   ]
+  },
+  "pyramid merged, XLA fine passes": {
+   "t_compiled_s": 3.69,
+   "per_chunks": 1,
+   "bands": [
+    {
+     "k_lo": 0.006,
+     "k_hi": 0.025,
+     "P_minus_1": 0.0012,
+     "one_minus_r": 9.62e-07
+    },
+    {
+     "k_lo": 0.025,
+     "k_hi": 0.05,
+     "P_minus_1": 0.0013,
+     "one_minus_r": 7.43e-06
+    },
+    {
+     "k_lo": 0.05,
+     "k_hi": 0.1,
+     "P_minus_1": 0.0016,
+     "one_minus_r": 5.61e-05
+    },
+    {
+     "k_lo": 0.1,
+     "k_hi": 0.2,
+     "P_minus_1": 0.0018,
+     "one_minus_r": 0.000376
+    },
+    {
+     "k_lo": 0.2,
+     "k_hi": 0.3,
+     "P_minus_1": -0.0018,
+     "one_minus_r": 0.00114
+    },
+    {
+     "k_lo": 0.3,
+     "k_hi": 0.5,
+     "P_minus_1": -0.0113,
+     "one_minus_r": 0.00292
+    },
+    {
+     "k_lo": 0.5,
+     "k_hi": 0.75,
+     "P_minus_1": -0.034,
+     "one_minus_r": 0.00706
+    },
+    {
+     "k_lo": 0.75,
+     "k_hi": 1.0,
+     "P_minus_1": -0.071,
+     "one_minus_r": 0.0152
+    },
+    {
+     "k_lo": 1.0,
+     "k_hi": 1.5,
+     "P_minus_1": -0.1601,
+     "one_minus_r": 0.0409
+    },
+    {
+     "k_lo": 1.5,
+     "k_hi": 1.608,
+     "P_minus_1": -0.2378,
+     "one_minus_r": 0.0682
+    }
+   ]
+  },
+  "pyramid merged, LR sourced from the fine deposit": {
+   "t_compiled_s": 4.61,
+   "per_chunks": 1,
+   "bands": [
+    {
+     "k_lo": 0.006,
+     "k_hi": 0.025,
+     "P_minus_1": 0.0013,
+     "one_minus_r": 9.55e-07
+    },
+    {
+     "k_lo": 0.025,
+     "k_hi": 0.05,
+     "P_minus_1": 0.0014,
+     "one_minus_r": 7.43e-06
+    },
+    {
+     "k_lo": 0.05,
+     "k_hi": 0.1,
+     "P_minus_1": 0.0015,
+     "one_minus_r": 5.61e-05
+    },
+    {
+     "k_lo": 0.1,
+     "k_hi": 0.2,
+     "P_minus_1": 0.0017,
+     "one_minus_r": 0.000377
+    },
+    {
+     "k_lo": 0.2,
+     "k_hi": 0.3,
+     "P_minus_1": -0.0018,
+     "one_minus_r": 0.00114
+    },
+    {
+     "k_lo": 0.3,
+     "k_hi": 0.5,
+     "P_minus_1": -0.0113,
+     "one_minus_r": 0.00293
+    },
+    {
+     "k_lo": 0.5,
+     "k_hi": 0.75,
+     "P_minus_1": -0.0341,
+     "one_minus_r": 0.00707
+    },
+    {
+     "k_lo": 0.75,
+     "k_hi": 1.0,
+     "P_minus_1": -0.0711,
+     "one_minus_r": 0.0152
+    },
+    {
+     "k_lo": 1.0,
+     "k_hi": 1.5,
+     "P_minus_1": -0.1602,
+     "one_minus_r": 0.041
+    },
+    {
+     "k_lo": 1.5,
+     "k_hi": 1.608,
+     "P_minus_1": -0.2378,
+     "one_minus_r": 0.0682
+    }
+   ]
+  }
+ },
+ "step_profile_ms_C256_2x": {
+  "old": {
+   "deposit_sr_mesh": 21.342039108276367,
+   "sr_force_allfine": 397.9759216308594,
+   "sr_force_multilevel": 144.96588706970215,
+   "gather_sr": 33.62679481506348,
+   "conv_lr_correction": 18.49651336669922,
+   "lr_force_window": 2.2411346435546875,
+   "gather_lr": 10.07390022277832,
+   "step_total_multilevel": 230.74626922607422
+  },
+  "new": {
+   "deposit_fine": 18.06187629699707,
+   "lr_deposit_and_far": 14.47296142578125,
+   "pyramid_potential_with_lr": 68.55130195617676,
+   "fine_derivative": 14.569520950317383,
+   "gather_fine_3ch": 33.10680389404297,
+   "step_total": 148.76246452331543,
+   "step_fused_one_jit": 137.27498054504395
+  }
+ }
+}

@@ -1,0 +1,5 @@
+job 61068127 run lik_k04_conv data mock1000 node nid008689 Mon Nov  9 08:36:09 PM PST 2026
+removed stale lock r0_sim004.lock
+removed stale lock r0_sim005.lock
+OM_BM_SD=5,0.2,0.1,0.1,0.5
+done Mon Nov  9 09:52:28 PM PST 2026; rounds: 1

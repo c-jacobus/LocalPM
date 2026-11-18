@@ -1,0 +1,27 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3001.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 7.071, mean 1.0005
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8123 vs band-limited expected 0.8078 (ratio 1.0055); evolved z=0 CIC matter: sigma 2.728 skew +23.03 max 552 frac(delta>10) 0.0075; galaxy mean 1.0005
+[musec] worker 0: 31 sims + data per round, cold MAPs of 300 its; parameters ['omega_m', 'lnA', 'h', 'c1', 'c2', 'c3', 'c4']; start [ 0.143   3.0366  0.6736  1.2481  0.4784 -0.1019 -2.004 ]; truth (data) [ 0.143   3.0366  0.6736  0.9377  0.4055 -0.2848 -2.3258]; prior sd on c [0.2 0.1 0.1 0.5]; data mean 0.9965 sigma 18.147 skew +0.48 max 357.2  (127s)
+[study] B_cold_masked it 10: U 12263.8 g [-59345.2  -6842.5  -8575.6  -7121.9  -1896.3  -1377.4    124. ] (99s)
+[study] B_cold_masked it 20: U 8656.2 g [-4.9908e+04 -5.3573e+03 -5.9938e+03 -6.1857e+03  7.9000e+00 -2.3650e+02
+  1.2740e+02] (127s)
+[study] B_cold_masked it 30: U 7833.3 g [-47681.3  -4978.4  -5256.8  -5808.5    478.1     94.1    124.7] (150s)
+[study] B_cold_masked it 40: U 7582.4 g [-49081.2  -5129.1  -5374.9  -5877.2    549.3    193.1    125.6] (174s)
+[study] B_cold_masked it 50: U 7477.2 g [-48726.2  -5022.2  -5177.3  -5815.     639.4    236.1    125.5] (199s)
+[study] B_cold_masked it 60: U 7428.1 g [-48938.5  -4998.8  -5089.4  -5795.5    679.2    259.6    125.7] (225s)
+[study] B_cold_masked it 70: U 7411.1 g [-49128.   -4997.8  -5050.1  -5791.4    690.7    268.9    125.9] (248s)
+[study] B_cold_masked it 80: U 7400.8 g [-48963.6  -4958.5  -4972.6  -5771.4    712.8    272.7    125.8] (272s)
+[study] B_cold_masked it 90: U 7395.7 g [-49176.2  -4991.4  -5018.3  -5791.4    705.3    273.4    125.9] (296s)
+[study] B_cold_masked it 100: U 7393.9 g [-49295.3  -4999.8  -5018.1  -5795.3    704.6    273.6    126. ] (320s)
+[lbfgs B_cold_masked k0.2] it 100 f 7393.9 theta 0.0000 step 1  (320s)
+[study] B_cold_masked it 110: U 7393.2 g [-49248.7  -4995.8  -5014.9  -5789.7    707.6    274.4    125.9] (343s)
+[study] B_cold_masked it 120: U 7393.0 g [-49223.3  -4993.   -5011.9  -5788.6    708.4    274.7    125.9] (365s)
+[study] B_cold_masked it 130: U 7393.0 g [-49230.9  -4995.1  -5015.9  -5789.9    707.8    274.6    125.9] (388s)
+[study] B_cold_masked it 140: U 7392.9 g [-49239.7  -4996.4  -5017.3  -5791.2    707.4    274.5    125.9] (413s)
+[study] B_cold_masked it 150: U 7392.9 g [-49237.9  -4996.1  -5017.1  -5791.4    707.5    274.4    125.9] (438s)
+[study] B_cold_masked it 160: U 7392.9 g [-49244.7  -4996.8  -5018.1  -5791.4    707.5    274.4    126. ] (465s)
+[study] B_cold_masked it 170: U 7392.9 g [-49242.5  -4996.4  -5017.3  -5791.3    707.6    274.4    126. ] (489s)
+[study] B_cold_masked it 180: U 7392.9 g [-49245.5  -4996.9  -5017.8  -5791.2    707.6    274.4    126. ] (512s)
+[study] B_cold_masked it 190: U 7392.9 g [-49241.9  -4996.3  -5016.9  -5791.2    707.6    274.4    126. ] (538s)
+[study] B_cold_masked it 200: U 7392.9 g [-49245.3  -4996.7  -5017.5  -5791.2    707.6    274.4    126. ] (564s)
+[lbfgs B_cold_masked k0.2] it 200 f 7392.9 theta 0.0000 step 1  (564s)

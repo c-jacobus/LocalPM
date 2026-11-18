@@ -1,0 +1,39 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3001.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 7.071, mean 1.0005
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8123 vs band-limited expected 0.8078 (ratio 1.0055); evolved z=0 CIC matter: sigma 2.728 skew +23.03 max 552 frac(delta>10) 0.0075; galaxy mean 1.0005
+[musec] worker 0: 31 sims + data per round, cold MAPs of 250 its; parameters ['omega_m', 'lnA', 'h', 'c1', 'c2', 'c3', 'c4']; start [ 0.143   3.0366  0.6736  1.2222  0.4784 -0.1019 -2.004 ]; truth (data) [ 0.143   3.0366  0.6736  0.9377  0.4055 -0.2848 -2.3258]; prior sd on c [0.2 0.1 0.1 0.5]; data mean 0.9965 sigma 18.147 skew +0.48 max 357.2  (119s)
+[lbfgs fdconv sim001 base k0.4] it 116 f 60842.6 theta 0.0000 step 1  (281s)
+[lbfgs fdconv sim001 base k0.4] it 232 f 60842.6 theta 0.0000 step 0.5  (578s)
+[lbfgs fdconv sim001 base k0.4] it 348 f 60842.6 theta 0.0000 step 1  (933s)
+[lbfgs fdconv sim001 base k0.4] it 350 f 60842.6 theta 0.0000 step 1  (939s)
+[fdconv] sim001 base: U 60842.7 -> 60842.6  (1017s)
+[lbfgs fdconv sim001 d0 k0.4] it 116 f 62149.8 theta 0.0000 step 1  (270s)
+[lbfgs fdconv sim001 d0 k0.4] it 232 f 62149.5 theta 0.0000 step 1  (543s)
+[lbfgs fdconv sim001 d0 k0.4] it 348 f 62149.4 theta 0.0000 step 1  (851s)
+[lbfgs fdconv sim001 d0 k0.4] it 350 f 62149.4 theta 0.0000 step 1  (857s)
+[fdconv] sim001 d0: U 62530.9 -> 62149.4  (861s)
+[lbfgs fdconv sim001 d1 k0.4] it 116 f 62844.7 theta 0.0000 step 1  (279s)
+[lbfgs fdconv sim001 d1 k0.4] it 232 f 62843.6 theta 0.0000 step 1  (540s)
+[lbfgs fdconv sim001 d1 k0.4] it 348 f 62843.3 theta 0.0000 step 1  (802s)
+[lbfgs fdconv sim001 d1 k0.4] it 350 f 62843.3 theta 0.0000 step 1  (808s)
+[fdconv] sim001 d1: U 65089.1 -> 62843.3  (812s)
+[lbfgs fdconv sim001 d2 k0.4] it 116 f 61051.9 theta 0.0000 step 1  (300s)
+[lbfgs fdconv sim001 d2 k0.4] it 232 f 61051.7 theta 0.0000 step 1  (571s)
+[lbfgs fdconv sim001 d2 k0.4] it 348 f 61051.6 theta 0.0000 step 0.5  (856s)
+[lbfgs fdconv sim001 d2 k0.4] it 350 f 61051.6 theta 0.0000 step 1  (862s)
+[fdconv] sim001 d2: U 61163.8 -> 61051.6  (867s)
+[lbfgs fdconv sim001 d3 k0.4] it 116 f 61985.9 theta 0.0000 step 1  (297s)
+[lbfgs fdconv sim001 d3 k0.4] it 232 f 61985.4 theta 0.0000 step 1  (562s)
+[lbfgs fdconv sim001 d3 k0.4] it 348 f 61985.2 theta 0.0000 step 1  (848s)
+[lbfgs fdconv sim001 d3 k0.4] it 350 f 61985.2 theta 0.0000 step 1  (854s)
+[fdconv] sim001 d3: U 62054.8 -> 61985.2  (858s)
+[fdconv] sim001 its    0: H diag [16030530.8   340439.5  1102880.2    69520.1]
+[fdconv] sim001 its   10: H diag [1287719.2   14187.7   27595.1   22974.6]
+[fdconv] sim001 its   20: H diag [1140303.6   10733.2   20600.    18091.9]
+[fdconv] sim001 its   30: H diag [1041829.4    8616.4   15908.    16511.4]
+[fdconv] sim001 its   50: H diag [940325.5   7187.9  11716.3  15216. ]
+[fdconv] sim001 its   80: H diag [924181.    6366.7  11930.5  14518. ]
+[fdconv] sim001 its  120: H diag [924127.6   6402.7  11148.2  14216.4]
+[fdconv] sim001 its  180: H diag [947545.3   6303.   12182.1  14039.7]
+[fdconv] sim001 its  250: H diag [861722.5   6092.   10059.6  13913.8]
+[fdconv] sim001 its  350: H diag [901205.2   5915.4   9345.7  13870.1]

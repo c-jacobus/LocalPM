@@ -1,0 +1,17 @@
+[alloc] WARNING: the JAX backend is already initialised; LH_ALLOC=bfc cannot take effect
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[snapshot] installed: a_end 0.6667 (z = 0.500), flat-sky LOS axis 1, Abacus c000 cosmology, FFT-free IC amplitude x 0.9687
+[res] F 2: dx 0.97656 Mpc/h, C 256, B 64, grid (768, 768, 768), PM order 3, IC fft
+[build] prior domain (768, 768, 768) cells = [750. 750. 750.] Mpc/h; active 3x3x1 chunks of 256 (+64) at chunk offset (0,0,0); long-range source on 27 windows of 384^3; periodic local box
+[build] device-resident mode: off (GPU 80 GiB); serial paint levels True, prefix recompute True
+/global/u1/c/cjacobus/LocalPM/investigations/heft_matter_res.py:52: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  dt = onp.fft.irfftn(A2 * F ** 3, s=(n2,) * 3); del A1, A2
+[res] true delta_L on the grid: std 2.5449 (1x 2.5475)  (55s)
+/global/u1/c/cjacobus/LocalPM/investigations/heft_matter_res.py:66: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  et = onp.fft.irfftn(onp.where(km > 0, onp.fft.rfftn(dt) / onp.where(Kk > 0, Kk, 1.0), 0.0), s=shape).astype(onp.float32)
+[res] IC round trip corr 0.99996, std ratio 1.0005  (213s)
+[res] evolved real-space matter: sigma 3.415 skew +31.53 max 1127.3  (397s)
+[res] k     0.024  0.041  0.064  0.089  0.113  0.138  0.163  0.188  0.227  0.277  0.326  0.376  0.454  0.553  0.653  0.752
+[res] r     0.988  0.996  0.998  0.996  0.994  0.992  0.987  0.984  0.976  0.965  0.949  0.931  0.896  0.841  0.778  0.712
+[res] 1-r2  0.024  0.007  0.005  0.007  0.012  0.016  0.026  0.031  0.047  0.070  0.100  0.133  0.197  0.292  0.395  0.493
+[res] -> /global/u1/c/cjacobus/LocalPM/results/heft_matter_res_tsc_f2_fftic.json  (401s)

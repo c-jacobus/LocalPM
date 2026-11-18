@@ -1,0 +1,13 @@
+[run] resumed at trajectory 37: Om 0.4144 eps 0.0394
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/omega_hmc_open.py", line 1714, in <module>
+    {"validate": validate, "run": run, "profile": profile, "shearval": shearval, "evidence": evidence, "pt": pt}[sys.argv[1]]()
+  File "/global/u1/c/cjacobus/LocalPM/investigations/omega_hmc_open.py", line 817, in run
+    C0 = onp.load(C_cur) if (C_cur.exists() and st_path.exists()) else z_ss["C"]
+         ^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py", line 483, in load
+    return format.read_array(fid, allow_pickle=allow_pickle,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/numpy/lib/_format_impl.py", line 874, in read_array
+    raise ValueError(
+ValueError: Failed to read all data for array. Expected (128, 128, 128) = 2097152 elements, could only read 1048560 elements. (file seems not fully written?)

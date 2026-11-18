@@ -1,0 +1,6 @@
+job 61240397 node nid008320 Sat Nov 14 11:52:19 AM PST 2026: RES 128 run g128c_k03 src g128c_k03 mode comp steps 12 N 2400 checkpoints 0 part 0/1
+      1 lo
+   1655 s_
+   2400 si
+   2037 t_
+done Sat Nov 14 01:45:29 PM PST 2026

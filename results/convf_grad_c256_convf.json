@@ -1,0 +1,23 @@
+{
+ "mode": "convf",
+ "C": 256,
+ "B": 24,
+ "G": 8,
+ "L": 304,
+ "Lp": 320,
+ "n_particles": 28094464,
+ "gpu": "NVIDIA A100-SXM4-40GB",
+ "forward_compiled_s": 0.6117353439331055,
+ "gradient_compiled_s": 2.07643461227417,
+ "forward_first_s": 41.3489875793457,
+ "gradient_first_s": 2.127000093460083,
+ "gpu_peak_GiB": 9.476560115814209,
+ "reversibility_rms_mpch": 3.790382470469922e-05,
+ "adjoint_dir": 3108.0625264605796,
+ "fd": {
+  "0.02": 3089.8032238241285,
+  "0.01": 3140.613615012262,
+  "0.005": 3020.0221498264
+ },
+ "grad_need_GiB_compile": 7.966020245105028
+}

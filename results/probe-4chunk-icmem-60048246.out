@@ -1,0 +1,32 @@
+[build] prior domain (1024, 1024, 512) cells = [2000. 2000. 1000.] Mpc/h; active 2x2x1 chunks of 512 (+32) at chunk offset (0,0,0); long-range source on 4 windows of 576^3
+[build] device-resident mode: lite (GPU 40 GiB); serial paint levels True, prefix recompute True
+[memprobe] before pass 2: cuda:0 in use 0.00 GiB
+[memprobe] before pass 2: cuda:1 in use 0.00 GiB
+[memprobe] before pass 2: cuda:2 in use 0.00 GiB
+[memprobe] before pass 2: cuda:3 in use 0.00 GiB
+[memprobe]   cuda:0 (1024, 1024, 512) float32: 8.00 GiB
+[memprobe]   cuda:0 (191102976, 3) float32: 2.14 GiB
+[memprobe]   cuda:0 (396, 1, 792, 792) float32: 1.85 GiB
+[memprobe]   cuda:0 (4, 706, 706, 706) float32: 1.31 GiB
+[memprobe]   cuda:1 (4, 706, 706, 706) float32: 1.31 GiB
+[memprobe]   cuda:2 (4, 706, 706, 706) float32: 1.31 GiB
+[memprobe]   cuda:3 (4, 706, 706, 706) float32: 1.31 GiB
+[memprobe]   cuda:0 (396, 1, 396, 792) float32: 0.93 GiB
+[memprobe]   cuda:0 (576, 576, 576) float32: 0.71 GiB
+[memprobe]   cuda:0 (191102976,) float32: 0.71 GiB
+[memprobe]   cuda:0 (396, 1, 396, 396) float32: 0.46 GiB
+[memprobe]   cuda:0 (198, 1, 396, 396) float32: 0.23 GiB
+[memprobe]   cuda:0 (256, 256, 128) float32: 0.12 GiB
+[memprobe]   cuda:0 (198, 1, 198, 396) float32: 0.12 GiB
+[memprobe]   cuda:0 (4, 198, 198, 198) float32: 0.06 GiB
+[memprobe]   cuda:1 (4, 198, 198, 198) float32: 0.06 GiB
+[memprobe]   cuda:2 (4, 198, 198, 198) float32: 0.06 GiB
+[memprobe]   cuda:3 (4, 198, 198, 198) float32: 0.06 GiB
+[memprobe]   cuda:0 (198, 1, 198, 198) float32: 0.06 GiB
+[memprobe]   cuda:0 (2500,) float64: 0.00 GiB
+[memprobe]   cuda:0 (6000,) float32: 0.00 GiB
+[memprobe]   cuda:0 (288, 1) int32: 0.00 GiB
+[memprobe]   cuda:0 (4, 3, 706) int32: 0.00 GiB
+[memprobe]   cuda:0 (144, 1) int32: 0.00 GiB
+[memprobe]   cuda:0 (4, 3, 576) int32: 0.00 GiB
+jax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Failed to allocate request for 33.96GiB (36460051456B) on device ordinal 0: while running replica 0 and partition 0 of a replicated computation (other replicas may have failed as well).

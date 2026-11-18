@@ -1,0 +1,33 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3001.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 7.071, mean 1.0005
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8123 vs band-limited expected 0.8078 (ratio 1.0055); evolved z=0 CIC matter: sigma 2.728 skew +23.03 max 552 frac(delta>10) 0.0075; galaxy mean 1.0005
+[musec] worker 0: 31 sims + data per round, cold MAPs of 210 its; parameters ['omega_m', 'lnA', 'h', 'c1', 'c2', 'c3', 'c4']; start [ 0.143   3.0366  0.6736  1.2481  0.4784 -0.1019 -2.004 ]; truth (data) [ 0.143   3.0366  0.6736  0.9377  0.4055 -0.2848 -2.3258]; prior sd on c [0.2 0.1 0.1 0.5]; data mean 0.9965 sigma 18.147 skew +0.48 max 357.2  (130s)
+[study] simcold_s5 it 10: U 11316.1 g [-62776.4  -7532.2  -9496.7  -7071.5  -2452.8  -1651.1    121.4] (109s)
+[study] simcold_s5 it 20: U 8423.9 g [-49838.7  -5481.9  -6059.6  -5751.2    177.7   -140.     120.5] (143s)
+[study] simcold_s5 it 30: U 7806.1 g [-50473.2  -5389.7  -5609.9  -5684.9    559.6    132.8    121.9] (179s)
+[study] simcold_s5 it 40: U 7601.3 g [-50912.1  -5381.5  -5539.1  -5661.3    691.     226.4    122.3] (215s)
+[study] simcold_s5 it 50: U 7506.5 g [-50970.8  -5368.5  -5496.7  -5672.1    743.7    261.1    122.6] (252s)
+[study] simcold_s5 it 60: U 7470.1 g [-50774.5  -5264.5  -5285.4  -5632.8    789.5    273.5    122.5] (288s)
+[study] simcold_s5 it 70: U 7451.7 g [-50836.2  -5234.8  -5174.   -5596.6    815.5    287.3    122.5] (324s)
+[lbfgs simcold_s5 k0.2] it 70 f 7451.7 theta 0.0000 step 1  (324s)
+[study] simcold_s5 it 80: U 7444.1 g [-50990.5  -5244.4  -5167.8  -5594.8    813.8    292.9    122.5] (360s)
+[study] simcold_s5 it 90: U 7441.9 g [-51046.4  -5253.1  -5175.7  -5597.8    813.7    293.4    122.5] (396s)
+[study] simcold_s5 it 100: U 7441.2 g [-51020.7  -5248.9  -5169.   -5596.9    815.2    293.7    122.5] (432s)
+[study] simcold_s5 it 110: U 7441.0 g [-51010.9  -5249.4  -5171.2  -5599.4    815.2    293.5    122.5] (467s)
+[study] simcold_s5 it 120: U 7440.9 g [-51031.7  -5254.3  -5180.1  -5601.9    814.4    293.3    122.6] (501s)
+[study] simcold_s5 it 130: U 7440.8 g [-51038.6  -5255.3  -5181.5  -5603.1    814.2    293.2    122.6] (536s)
+[study] simcold_s5 it 140: U 7440.8 g [-51031.6  -5254.1  -5179.7  -5602.8    814.5    293.2    122.6] (576s)
+[lbfgs simcold_s5 k0.2] it 140 f 7440.8 theta 0.0000 step 1  (576s)
+[study] simcold_s5 it 150: U 7440.8 g [-51035.9  -5254.4  -5179.9  -5602.8    814.5    293.2    122.6] (615s)
+[study] simcold_s5 it 160: U 7440.8 g [-51032.9  -5254.3  -5179.9  -5602.8    814.5    293.2    122.6] (652s)
+[study] simcold_s5 it 170: U 7440.8 g [-51032.4  -5254.1  -5179.4  -5602.7    814.5    293.2    122.6] (691s)
+[study] simcold_s5 it 180: U 7440.8 g [-51027.2  -5253.7  -5179.5  -5602.7    814.5    293.2    122.6] (747s)
+[study] simcold_s5 it 190: U 7440.8 g [-51036.6  -5254.7  -5180.5  -5602.7    814.5    293.2    122.6] (792s)
+[study] simcold_s5 it 200: U 7440.8 g [-51043.9  -5255.7  -5181.8  -5602.7    814.5    293.2    122.6] (900s)
+[study] simcold_s5 it 210: U 7440.8 g [-51039.7  -5255.1  -5180.9  -5602.6    814.6    293.3    122.6] (940s)
+[lbfgs simcold_s5 k0.2] it 210 f 7440.8 theta 0.0000 step 1  (940s)
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_muse.py", line 201, in <module>
+    log(f"[study] {TAGS} it {r_['it']:4d} ({r_['sec']:.0f}s): |g - g_final| / sd(g_sim) max {onp.abs((onp.asarray(r_['g']) - ref) / sdJ).max():.3f}")
+                                                                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+ValueError: operands could not be broadcast together with shapes (7,) (4,) 

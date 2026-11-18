@@ -1,0 +1,30 @@
+[snapshot] installed: a_end 0.6667 (z = 0.500), flat-sky LOS axis 1, Abacus c000 cosmology, FFT-free IC amplitude x 0.9687
+[build] prior domain (384, 384, 384) cells = [750. 750. 750.] Mpc/h; active 3x3x1 chunks of 128 (+32) at chunk offset (0,0,0); long-range source on 27 windows of 192^3
+[build] device-resident mode: full (GPU 80 GiB); serial paint levels True, prefix recompute True
+/global/u1/c/cjacobus/LocalPM/investigations/snapshot_halo_post.py:348: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  et = onp.fft.irfftn(onp.where(km > 0, onp.fft.rfftn(dt) / onp.where(Kk > 0, Kk, 1.0), 0.0), s=shape).astype(onp.float32)
+[stoch] IC round trip corr 0.99974, std ratio 0.9997; eps_true std 1.183
+[stoch] k 0.025-0.058: P_resid/noise  0.797 -> s -0.203 | P_data/noise 18.830 P_model/noise 17.776 | C 1.007 r_raw 0.979
+[stoch] k 0.058-0.093: P_resid/noise  0.809 -> s -0.191 | P_data/noise 11.801 P_model/noise 11.269 | C 0.988 r_raw 0.965
+[stoch] k 0.093-0.133: P_resid/noise  0.824 -> s -0.176 | P_data/noise  8.025 P_model/noise  7.059 | C 1.010 r_raw 0.947
+[stoch] k 0.133-0.180: P_resid/noise  0.846 -> s -0.154 | P_data/noise  5.849 P_model/noise  4.770 | C 1.024 r_raw 0.925
+[stoch] k 0.180-0.250: P_resid/noise  0.852 -> s -0.148 | P_data/noise  3.992 P_model/noise  2.950 | C 1.032 r_raw 0.887
+[stoch] k 0.250-0.305: P_resid/noise  0.891 -> s -0.109 | P_data/noise  3.072 P_model/noise  1.980 | C 1.051 r_raw 0.844
+[stoch] k 0.305-0.400: P_resid/noise  0.891 -> s -0.109 | P_data/noise  2.374 P_model/noise  1.330 | C 1.057 r_raw 0.791
+[stoch] k 0.400-0.500: P_resid/noise  0.931 -> s -0.069 | P_data/noise  1.909 P_model/noise  0.888 | C 1.051 r_raw 0.717
+[stoch] k 0.500-0.600: P_resid/noise  0.970 -> s -0.030 | P_data/noise  1.641 P_model/noise  0.642 | C 1.023 r_raw 0.640
+[stoch] k 0.600-0.701: P_resid/noise  1.000 -> s -0.000 | P_data/noise  1.469 P_model/noise  0.472 | C 0.997 r_raw 0.565
+[stoch] small-scale redraw 1/3 done
+[stoch] small-scale redraw 2/3 done
+[stoch] small-scale redraw 3/3 done
+[stoch] k 0.025-0.058: residual / noise: true ICs 0.797, true <= 0.4 + prior draws above 0.919 -> s -0.081
+[stoch] k 0.058-0.093: residual / noise: true ICs 0.809, true <= 0.4 + prior draws above 0.861 -> s -0.139
+[stoch] k 0.093-0.133: residual / noise: true ICs 0.824, true <= 0.4 + prior draws above 0.882 -> s -0.118
+[stoch] k 0.133-0.180: residual / noise: true ICs 0.846, true <= 0.4 + prior draws above 0.902 -> s -0.098
+[stoch] k 0.180-0.250: residual / noise: true ICs 0.852, true <= 0.4 + prior draws above 0.928 -> s -0.072
+[stoch] k 0.250-0.305: residual / noise: true ICs 0.891, true <= 0.4 + prior draws above 1.003 -> s +0.003
+[stoch] k 0.305-0.400: residual / noise: true ICs 0.891, true <= 0.4 + prior draws above 1.106 -> s +0.106
+[stoch] k 0.400-0.500: residual / noise: true ICs 0.931, true <= 0.4 + prior draws above 1.298 -> s +0.298
+[stoch] k 0.500-0.600: residual / noise: true ICs 0.970, true <= 0.4 + prior draws above 1.391 -> s +0.391
+[stoch] k 0.600-0.701: residual / noise: true ICs 1.000, true <= 0.4 + prior draws above 1.405 -> s +0.405
+[stoch] -> /global/u1/c/cjacobus/LocalPM/results/tracer_stoch_satrich_fitA_onA.json, true-IC fields -> /pscratch/sd/c/cjacobus/hyppm_runs/snapshot_post_satrich_fitA_onA

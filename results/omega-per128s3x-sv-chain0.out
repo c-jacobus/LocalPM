@@ -1,0 +1,46 @@
+E1024 00:59:34.999713 1329918 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[4096000]{0} reduce(%constant.1492, %constant.1608), dimensions={1}, to_apply=%region_9.22, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=26}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1024 00:59:35.331718 1327794 slow_operation_alarm.cc:140] The operation took 1.332131246s
+Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[4096000]{0} reduce(%constant.1492, %constant.1608), dimensions={1}, to_apply=%region_9.22, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=26}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[start] masked-PCG Wiener CR at Om 0.2708: k / t(k) / p_res(k) / S/N per mode f t^2/(f p_res + sig^2): 0.028 151 532 23.17  0.050 97 1.17e+03 5.80  0.090 66.4 1.75e+03 2.00  0.162 26.8 2.11e+03 0.28  0.292 4.56 1.2e+03 0.01  0.526 0.188 430 0.00  0.948 -0.00737 95.5 0.00  1.707 -0.000971 5.6 0.00; g0 1.239 (data mean 1.295); noise 447.4; PCG 1 / 1 iterations, residual 6.5e-16 / 6.7e-16
+[sv] start wfcr_pcg at Om 0.2708: U 1118691.7
+[sv] relaxed at Om 0.2708: U 1118691.7; mass per log bin 0 0 0 0 0 0 0 0 0 0 0 0
+[cg C0] iteration 10: relative residual 6.439e-02
+[cg C0] iteration 20: relative residual 2.677e-02
+[cg C0] iteration 30: relative residual 2.289e-02
+[cg C0] iteration 40: relative residual 9.610e-03
+[cg C0] iteration 50: relative residual 6.517e-03
+[cg C0] iteration 60: relative residual 4.302e-03
+[cg C0] iteration 70: relative residual 2.549e-03
+[cg C0] iteration 80: relative residual 2.528e-03
+[cg C0] iteration 90: relative residual 1.171e-03
+[cg C0] iteration 100: relative residual 5.728e-04
+[cg] GN theta-theta H_tt 7.5291e+05; Schur complement 1.2075e+04 (the local profile curvature; a small difference of large numbers -- CG residual 5.7e-04)
+[cg] dot test: <u,Hv> -2.925026e+04 <v,Hu> -2.925026e+04 rel asym 1.15e-09; <u,Hu> 2.4952e+06 <v,Hv> 2.5228e+06
+/global/u1/c/cjacobus/LocalPM/investigations/omega_hmc_open.py:1767: RuntimeWarning: Mean of empty slice
+  f"{onp.sqrt((cn[~fp] ** 2).mean()):.3e}; |C_k|^2 per log bin " + " ".join(f"{v:.2e}" for v in cspec))
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+[sv] C: rms 6.023e-02 per unit Om; inside/outside the footprint rms 6.023e-02 / nan; |C_k|^2 per log bin 7.06e+06 3.12e+06 1.79e+06 3.71e+05 9.31e+05 1.09e+06 5.36e+05 1.02e+05 9.50e+03 2.80e+02 2.79e+00 4.37e-02
+/global/u1/c/cjacobus/LocalPM/investigations/omega_hmc_open.py:1769: RuntimeWarning: Mean of empty slice
+  C_rms_out=float(onp.sqrt((cn[~fp] ** 2).mean())))
+[check] dU/ds' along v: FD (h=0.0001) 2.968801e+02 chain rule 2.968824e+02 rel 7.83e-06
+[check] dU/ds' along v: FD (h=1e-05) 2.968824e+02 chain rule 2.968824e+02 rel 1.07e-07
+[check] dU/dtheta0: FD (h=0.002) -7.571243e+03 chain rule -7.573362e+03 rel 2.80e-04
+[check] dU/dtheta0: FD (h=0.001) -7.572540e+03 chain rule -7.573362e+03 rel 1.09e-04
+[check] dU/dtheta0: FD (h=0.0005) -7.572891e+03 chain rule -7.573362e+03 rel 6.22e-05
+[sv] d2U/dOm2: fixed s (unsheared) 2.6292e+05 (sigma 0.0020); fixed s' (sheared) -1.3280e+05 (sigma 999999999999999.8750)
+[sv] U(Om) - min at fixed s' (sheared): 0.241:442 0.246:426 0.251:405 0.256:380 0.261:351 0.266:318 0.271:282 0.276:242 0.281:200 0.286:154 0.291:105 0.296:54 0.301:0
+[sv] U(Om) - min at fixed s (unsheared): 0.241:1194 0.246:1056 0.251:926 0.256:804 0.261:689 0.266:581 0.271:480 0.276:386 0.281:298 0.286:215 0.291:139 0.296:67 0.301:0
+[sv] -> /global/u1/c/cjacobus/LocalPM/results/omega_shearval_per128s3x.json, /pscratch/sd/c/cjacobus/hyppm_runs/omega_hmc_per128s3x/chain0/shear_state.npz  (998s)

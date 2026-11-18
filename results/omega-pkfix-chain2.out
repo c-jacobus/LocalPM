@@ -1,0 +1,22 @@
+E1023 17:26:39.472359 1097237 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[4096000]{0} reduce(%constant.1492, %constant.1608), dimensions={1}, to_apply=%region_9.22, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=26}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1023 17:26:39.805108 1095117 slow_operation_alarm.cc:140] The operation took 1.332866307s
+Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[4096000]{0} reduce(%constant.1492, %constant.1608), dimensions={1}, to_apply=%region_9.22, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=26}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[pkchain] grid (21 points on [0.168, 0.468]): posterior mean 0.3097 sd 0.0129; argmin U at 0.3025; truth 0.3175  (172s)
+[pkchain] fine grid: posterior mean 0.3097 sd 0.0129  (236s)
+[pkchain] chain 2 traj 0: Om 0.2919 acc 1.00 eps 0.174; running mean 0.2919 sd 0.0000  (317s)
+[pkchain] chain 2 traj 50: Om 0.2896 acc 0.92 eps 0.880; running mean 0.3108 sd 0.0152  (1636s)
+[pkchain] chain 2 traj 100: Om 0.2923 acc 0.95 eps 0.880; running mean 0.3111 sd 0.0126  (3078s)
+[pkchain] chain 2 traj 149: Om 0.3052 acc 0.95 eps 0.880; running mean 0.3099 sd 0.0116  (4491s)
+[pkchain] chain 2: 120 samples after adaptation: mean 0.3099 sd 0.0116 (grid 0.3097 +- 0.0129); truth 0.3175  (4491s)

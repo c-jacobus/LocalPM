@@ -1,0 +1,38 @@
+=== 17:10:56 LH_ALLOC=auto LH_IC=fftfree LH_HEFT_MODE=channels  (full log /global/u1/c/cjacobus/LocalPM/results/bench-4chunk-ic-60050518-auto-fftfree-channels.log)
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[build] device-resident mode: full (GPU 75 GiB); serial paint levels True, prefix recompute True
+rep 0: forward 129.1 s, gradient 0.0 s
+rep 1: forward 30.9 s, gradient 0.0 s
+rep 2: forward 29.0 s, gradient 0.0 s
+[sections] f.plc 10.49 f.lc 7.45 f.icwin 3.78 f.lp 2.54 ic.coarse2 1.00 ic.p2kern 0.90 ic.coarse1 0.89 f.own_dL 0.69 f.unfold 0.59 ic.pass1 0.15 f.solve 0.09 f.misc 0.05
+IC absolute check: sigma_8 0.8336 vs band-limited expected 0.8340 (ratio 0.9996); P_field/P_target [0.0-0.1] 0.998 [0.1-0.3] 0.999 [0.3-0.6] 1.000 [0.6-1.2] 0.999
+	Maximum resident set size (kbytes): 99205816
+=== 17:15:27 LH_ALLOC=auto LH_IC=fftfree LH_HEFT_MODE=combined  (full log /global/u1/c/cjacobus/LocalPM/results/bench-4chunk-ic-60050518-auto-fftfree-combined.log)
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[build] device-resident mode: full (GPU 75 GiB); serial paint levels True, prefix recompute True
+rep 0: forward 69.3 s, gradient 0.0 s
+rep 1: forward 17.9 s, gradient 0.0 s
+rep 2: forward 17.5 s, gradient 0.0 s
+[sections] f.lc 6.00 f.lp 2.48 f.fold 2.35 f.plc 1.73 ic.coarse2 1.00 ic.p2kern 0.90 ic.coarse1 0.88 f.own_dL 0.69 f.unfold 0.58 ic.pass1 0.14 f.solve 0.09
+IC absolute check: sigma_8 0.8336 vs band-limited expected 0.8340 (ratio 0.9996); P_field/P_target [0.0-0.1] 0.998 [0.1-0.3] 0.999 [0.3-0.6] 1.000 [0.6-1.2] 0.999
+	Maximum resident set size (kbytes): 53673440
+=== 17:18:26 LH_ALLOC=auto LH_IC=fft LH_HEFT_MODE=channels  (full log /global/u1/c/cjacobus/LocalPM/results/bench-4chunk-ic-60050518-auto-fft-channels.log)
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[build] device-resident mode: off (GPU 75 GiB); serial paint levels True, prefix recompute True
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/compiler.py:834: UserWarning: Error writing persistent compilation cache entry for 'jit_ics': JaxRuntimeError: INTERNAL: PjRtStreamExecutorClient::SerializeExecutable proto serialization failed
+rep 0: forward 90.2 s, gradient 0.0 s
+rep 1: forward 39.5 s, gradient 0.0 s
+rep 2: forward 40.1 s, gradient 0.0 s
+[sections] f.plc 10.97 f.ic_coarse 9.61 f.lc 8.96 f.icwin 4.81 f.lp 3.96 f.unfold 1.00 f.own_dL 0.28 f.solve 0.09 f.misc 0.05
+IC absolute check: sigma_8 0.8337 vs band-limited expected 0.8340 (ratio 0.9997); P_field/P_target [0.0-0.1] 0.998 [0.1-0.3] 0.999 [0.3-0.6] 1.001 [0.6-1.2] 1.000
+	Maximum resident set size (kbytes): 145621540
+=== 17:22:36 LH_ALLOC=auto LH_IC=fft LH_HEFT_MODE=combined  (full log /global/u1/c/cjacobus/LocalPM/results/bench-4chunk-ic-60050518-auto-fft-combined.log)
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[build] device-resident mode: off (GPU 75 GiB); serial paint levels True, prefix recompute True
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/compiler.py:834: UserWarning: Error writing persistent compilation cache entry for 'jit_ics': JaxRuntimeError: INTERNAL: PjRtStreamExecutorClient::SerializeExecutable proto serialization failed
+rep 0: forward 68.9 s, gradient 0.0 s
+rep 1: forward 29.1 s, gradient 0.0 s
+rep 2: forward 26.1 s, gradient 0.0 s
+[sections] f.lc 7.74 f.ic_coarse 7.66 f.lp 4.05 f.plc 2.73 f.icwin 2.21 f.unfold 0.84 f.own_dL 0.28 f.solve 0.09
+IC absolute check: sigma_8 0.8337 vs band-limited expected 0.8340 (ratio 0.9997); P_field/P_target [0.0-0.1] 0.998 [0.1-0.3] 0.999 [0.3-0.6] 1.001 [0.6-1.2] 1.000
+	Maximum resident set size (kbytes): 105263276

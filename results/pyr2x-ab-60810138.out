@@ -1,0 +1,16 @@
+=== run convml (QH_LRSRC=conv QH_NEAR=ml) 12:03:58
+[run] TIMEREP forward call, compiled: 4.89 s per 4 chunks
+[run] group 1/16: dynamics 47.3 s per 4 chunks (incl. output assembly; forward call 37.6 s cumulative)
+[run] dynamics total 115 s (1.80 s per chunk, 4 in parallel); forward 624 s
+=== compare 12:15:57
+  k 0.006-0.025  P/P_Q - 1 +0.0228   1 - r 2.10e-05   (1125 modes)
+  k 0.025-0.050  P/P_Q - 1 +0.0208   1 - r 3.33e-05   (7688 modes)
+  k 0.050-0.100  P/P_Q - 1 +0.0177   1 - r 6.77e-05   (60276 modes)
+  k 0.100-0.200  P/P_Q - 1 +0.0170   1 - r 1.99e-04   (477636 modes)
+  k 0.200-0.300  P/P_Q - 1 +0.0150   1 - r 4.72e-04   (1291404 modes)
+  k 0.300-0.500  P/P_Q - 1 +0.0069   1 - r 1.16e-03   (6645256 modes)
+  k 0.500-0.750  P/P_Q - 1 -0.0164   1 - r 3.02e-03   (20103651 modes)
+  k 0.750-1.000  P/P_Q - 1 -0.0553   1 - r 7.92e-03   (39120212 modes)
+  k 1.000-1.500  P/P_Q - 1 -0.1388   1 - r 3.07e-02   (160625355 modes)
+  k 1.500-1.608  P/P_Q - 1 -0.2041   1 - r 5.81e-02   (53181330 modes)
+=== done 12:16:48

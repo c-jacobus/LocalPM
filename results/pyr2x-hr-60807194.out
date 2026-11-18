@@ -1,0 +1,17 @@
+=== run pyr2x_convml_pallas (QH_LRSRC=conv QH_NEAR=ml HYPPM_SR_PALLAS=1) 10:48:54
+[run] TIMEREP forward call, compiled: 4.09 s per 4 chunks
+[run] group 1/16: dynamics 47.5 s per 4 chunks (incl. output assembly; forward call 38.5 s cumulative)
+[run] dynamics total 105 s (1.63 s per chunk, 4 in parallel); forward 608 s
+=== compare 11:00:39
+  k 0.006-0.025  P/P_Q - 1 +0.0003   1 - r 1.11e-07   (142 modes)
+  k 0.025-0.050  P/P_Q - 1 +0.0002   1 - r 7.83e-07   (1000 modes)
+  k 0.050-0.100  P/P_Q - 1 -0.0006   1 - r 3.74e-06   (7688 modes)
+  k 0.100-0.200  P/P_Q - 1 -0.0023   1 - r 2.40e-05   (60276 modes)
+  k 0.200-0.300  P/P_Q - 1 -0.0035   1 - r 8.48e-05   (162396 modes)
+  k 0.300-0.500  P/P_Q - 1 -0.0072   1 - r 2.89e-04   (833868 modes)
+  k 0.500-0.750  P/P_Q - 1 -0.0186   1 - r 8.68e-04   (2518912 modes)
+  k 0.750-1.000  P/P_Q - 1 -0.0369   1 - r 1.93e-03   (4899120 modes)
+  k 1.000-1.500  P/P_Q - 1 -0.0715   1 - r 4.78e-03   (20103651 modes)
+  k 1.500-2.000  P/P_Q - 1 -0.1242   1 - r 1.12e-02   (39120212 modes)
+  k 2.000-3.217  P/P_Q - 1 -0.2412   1 - r 3.72e-02   (213806685 modes)
+=== done 11:01:30

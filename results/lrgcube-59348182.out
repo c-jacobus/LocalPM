@@ -1,0 +1,9 @@
+=== Sun Oct  4 08:34:20 PM PDT 2026 stage map on nid008220 ===
+[model] super-box 1000 Mpc/h 256^3 (cube at 64..192), chunk NL=154 (+13), ghost 128^3, N_s=8 steps x 275 substeps (Option A, tau=0.01797), a_end=0.6667; devices [CudaDevice(id=0), CudaDevice(id=1), CudaDevice(id=2), CudaDevice(id=3)]
+[map] bias c=['1.007', '0.725', '0.180', '-0.413', '-7.233'] c0=-1.003 sigma0=100 km/s held (calib.json); b_eff D = 1.332; band k 0.201 -> 0.804 over 90 its, 150 its, L-BFGS m=10, start s = 0
+[map] first value+grad 62s (compile)
+[map] value+grad 2.3s; gradient check: FD -1.005762e+02 vs AD -1.004721e+02 (rel 1.03e-03)
+[map] it   4 kmax 0.201 U 1.57738e+04 nll 1.29915e+04 step 0.03125 (70s) | matter vs truth r: 0.94 0.90 0.73 0.50 0.24 0.07 0.01 0.01 -0.00 | A: 1.00 0.98 0.76 0.61 0.46 0.36 0.30 0.24 0.17 | s amp/prior by shell: 0.37 0.36 0.35 0.16
+[map] it   9 kmax 0.217 U 1.69777e+04 nll 1.04173e+04 step 0.03125 (165s) | matter vs truth r: 0.87 0.90 0.84 0.67 0.41 0.20 0.10 0.05 0.03 | A: 0.76 1.05 0.99 0.85 0.69 0.56 0.47 0.39 0.28 | s amp/prior by shell: 0.41 0.31 0.43 0.27
+[map] it  14 kmax 0.235 U 1.72621e+04 nll 1.20223e+04 step 0.015625 (246s) | matter vs truth r: 0.89 0.91 0.87 0.77 0.54 0.30 0.17 0.10 0.05 | A: 0.63 0.81 0.83 0.71 0.54 0.41 0.33 0.26 0.19 | s amp/prior by shell: 0.24 0.25 0.32 0.25
+[2026-10-05T03:40:43.433] error: *** JOB 59348182 ON nid008220 CANCELLED AT 2026-10-05T03:40:43 DUE to SIGNAL Terminated ***

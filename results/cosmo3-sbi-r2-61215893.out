@@ -1,0 +1,10 @@
+job 61215893 node nid008484 Fri Nov 13 10:42:00 AM PST 2026: tag r2a prep /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_sbi_x128_np2/r2a_prep.txt N 300 RES 128
+/pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_sbi_r2a_0 300
+/pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_sbi_r2a_1 300
+/pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_sbi_r2a_2 300
+/pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_sbi_r2a_3 300
+/pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_sbi_r2a_4 300
+/pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_sbi_r2a_5 300
+/pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_sbi_r2a_6 300
+/pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_sbi_r2a_7 300
+done Fri Nov 13 10:45:37 AM PST 2026

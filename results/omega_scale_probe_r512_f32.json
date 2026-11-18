@@ -1,0 +1,12 @@
+{
+ "res": 512,
+ "box": 1000.0,
+ "precision": "32",
+ "t_setup": 417.73338747024536,
+ "grad_compiled_gib": {
+  "temp": 68.93467788398266,
+  "args": 2.0000000074505806,
+  "out": 1.000000037252903
+ },
+ "error": "JaxRuntimeError('RESOURCE_EXHAUSTED: Failed to allocate request for 68.93GiB (74018046768B) on device ordinal 0')"
+}

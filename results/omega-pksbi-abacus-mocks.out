@@ -1,0 +1,4 @@
+[split] spline max relative error at interval midpoints: P 1.2e-08, step constants 2.5e-05, 2LPT factors 2.0e-09, RSD 3.4e-10
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8097 vs band-limited expected 0.8078 (ratio 1.0023); evolved z=0 CIC matter: sigma 2.706 skew +22.95 max 496 frac(delta>10) 0.0075; galaxy mean 1.0938
+[sbi] 8 mocks at Omega_m 0.31522 (96s)
+[sbi] mocks done (96s)

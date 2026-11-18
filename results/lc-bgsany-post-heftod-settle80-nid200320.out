@@ -1,0 +1,73 @@
+=== Tue Oct 20 07:58:49 PM PDT 2026 post-processing lcmap_bgsany_2x2x1_heft_od_settle80 on nid200320 ===
+summary -> /global/u1/c/cjacobus/LocalPM/results/lcmap_bgsany_2x2x1_heft_od_settle80_summary.txt
+saved /global/u1/c/cjacobus/LocalPM/results/lc_convergence_lcmap_bgsany_2x2x1_heft_od_settle80.png
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/colorspacious/ciecam02.py:333: RuntimeWarning: invalid value encountered in divide
+  t = (C
+saved /global/u1/c/cjacobus/LocalPM/results/desi_bgs_vs_model_lcmap_bgsany_2x2x1_heft_od_settle80.png (frame 30, iteration 79, r = 0.469)
+  IC slab, footprint, R    0- 150 Mpc/h: |delta_L/sigma| > 3 in 0.03% of pixels, excess kurtosis -0.13, std 0.83
+  IC slab, footprint, R  150- 300 Mpc/h: |delta_L/sigma| > 3 in 0.31% of pixels, excess kurtosis +0.22, std 0.95
+  IC slab, footprint, R  300- 600 Mpc/h: |delta_L/sigma| > 3 in 0.13% of pixels, excess kurtosis +0.04, std 0.93
+  IC slab, footprint, R  600-1000 Mpc/h: |delta_L/sigma| > 3 in 0.21% of pixels, excess kurtosis +0.00, std 0.98
+saved /global/u1/c/cjacobus/LocalPM/results/four_panel_lcmap_bgsany_2x2x1_heft_od_settle80.png (frame 30, iteration 79, galaxy pixel r = 0.469)
+[     0s] lcmap_bgsany_2x2x1_heft_od_settle80: state iteration 80, shape (1024, 1024, 512)
+[    72s] windows built; footprint fraction 0.1665 outside 0.6113
+ERROR:2026-10-20 20:00:13,981:jax._src.xla_bridge:491: Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 489, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax_plugins/xla_cuda12/__init__.py", line 328, in initialize
+    _check_cuda_versions(raise_on_first_error=True)
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax_plugins/xla_cuda12/__init__.py", line 285, in _check_cuda_versions
+    local_device_count = cuda_versions.cuda_device_count()
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[    79s] null field drawn
+[   126s] moments(x) done
+[   169s] moments(null) done
+[   309s] smoothed moments(x) done
+[   449s] smoothed moments(null) done
+[   457s] spectra(x) done
+[   463s] spectra(null) done
+[   498s] quadrupole(x) done
+[   530s] quadrupole(null) done
+
+=== lcmap_bgsany_2x2x1_heft_od_settle80 (iteration 80): one-point statistics of the whitened ICs x (prior: N(0,1) iid) ===
+zone           field            N     mean     var    skew   exkurt       >3s       >4s       >5s
+all            x        536870912  -0.0000  0.9997  -0.000    0.000  2.70e-03  6.31e-05  5.59e-07
+all            null     536870912  -0.0000  1.0000  -0.000    0.000  2.70e-03  6.38e-05  5.89e-07
+footprint      x         89391034  -0.0002  0.9989   0.000   -0.000  2.70e-03  6.18e-05  5.26e-07
+footprint      null      89391034   0.0001  1.0000  -0.000    0.001  2.71e-03  6.47e-05  6.15e-07
+outside        x        328187959   0.0001  0.9999   0.000    0.000  2.71e-03  6.34e-05  6.16e-07
+outside        null     328187959  -0.0000  0.9999  -0.000    0.000  2.70e-03  6.37e-05  6.19e-07
+fp_R0-150      x           229601   0.0042  0.9982  -0.006    0.013  2.84e-03  8.71e-05  0.00e+00
+fp_R0-150      null        229601   0.0016  0.9960   0.006   -0.009  2.58e-03  7.40e-05  0.00e+00
+fp_R150-300    x          2461397   0.0003  0.9969  -0.001    0.003  2.72e-03  6.30e-05  0.00e+00
+fp_R150-300    null       2461397   0.0019  1.0008  -0.000    0.004  2.71e-03  6.66e-05  1.22e-06
+fp_R300-600    x         20664533  -0.0005  0.9980  -0.000    0.001  2.71e-03  6.06e-05  5.81e-07
+fp_R300-600    null      20664533   0.0006  0.9997   0.000   -0.000  2.71e-03  6.33e-05  7.74e-07
+fp_R600-1000   x         65881287  -0.0002  0.9992   0.001   -0.001  2.70e-03  6.21e-05  5.31e-07
+fp_R600-1000   null      65881287  -0.0001  1.0001  -0.000    0.001  2.71e-03  6.51e-05  5.46e-07
+Gaussian tails: 2.70e-03 6.33e-05 5.73e-07
+
+=== excess kurtosis after smoothing (x | null) ===
+zone                R=4 x    null     R=16 x    null
+all                 0.018  -0.002      0.011   0.000
+footprint           0.040  -0.005     -0.076  -0.008
+outside             0.000  -0.002     -0.004   0.006
+fp_R0-150           0.111  -0.064     -0.333   0.538
+fp_R150-300         0.096   0.031      0.002  -0.172
+fp_R300-600         0.076  -0.021     -0.050  -0.065
+fp_R600-1000        0.023  -0.001     -0.099   0.018
+
+=== Fourier, shells 0.038 0.073 0.111 0.155 0.212 0.276 0.349 0.447 0.548 0.649 ===
+A_inside            1.002  0.998  0.981  0.941  0.886  0.866  0.922  0.977  0.994  0.998
+A_outside           1.019  1.003  0.998  0.999  1.000  1.000  1.001  1.000  0.999  1.000
+P2_over_P0_x        0.019  0.002 -0.023  0.003  0.008  0.020  0.048  0.022  0.001 -0.002
+P2_over_P0_null     0.000 -0.026  0.038  0.002 -0.020 -0.005  0.002 -0.002 -0.006 -0.001
+[   530s] done -> /global/u1/c/cjacobus/LocalPM/results/ic_gauss_lcmap_bgsany_2x2x1_heft_od_settle80.json
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/colorspacious/ciecam02.py:333: RuntimeWarning: invalid value encountered in divide
+  t = (C
+saved /pscratch/sd/c/cjacobus/hyppm_movies/anneal_six_panel_ms_msl_movie_lcmap_bgsany_2x2x1_heft_od_settle80_frame030.png
+saved /pscratch/sd/c/cjacobus/hyppm_movies/anneal_six_panel_ms_msl_movie_lcmap_bgsany_2x2x1_heft_od_settle80.mp4 (31 frames)
+s  1502224 Oct 20 20:07 /pscratch/sd/c/cjacobus/hyppm_movies/anneal_six_panel_ms_msl_movie_lcmap_bgsany_2x2x1_heft_od_settle80_frame030.pdf
+s  2443822 Oct 20 20:07 /pscratch/sd/c/cjacobus/hyppm_movies/anneal_six_panel_ms_msl_movie_lcmap_bgsany_2x2x1_heft_od_settle80_frame030.png
+s 13556212 Oct 20 20:08 /pscratch/sd/c/cjacobus/hyppm_movies/anneal_six_panel_ms_msl_movie_lcmap_bgsany_2x2x1_heft_od_settle80.mp4
+=== Tue Oct 20 08:08:13 PM PDT 2026 post-processing done ===

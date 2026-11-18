@@ -1,0 +1,11 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[hv] pass grid: worker 1/3, 12 boxes, 1 theta, 117 variants; MF 1; table /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_pk_sat/camb_table_cb.npz
+[hv] ABSOLUTE ph3001: sigma_8 0.8079; depth D_4 at particles: mean 30.40, frac > 0 0.704, p50 / p90 / p99 of positive [ 26.16 112.34 303.37] Mpc^2; implied sigma at alpha 0.6, p99: 6.03 Mpc/h
+[hv] truth ph3001: state 109s incl. 117 variants (145s total)
+[hv] ABSOLUTE ph3004: sigma_8 0.8079; depth D_4 at particles: mean 29.24, frac > 0 0.705, p50 / p90 / p99 of positive [ 25.65 107.93 280.47] Mpc^2; implied sigma at alpha 0.6, p99: 5.80 Mpc/h
+[hv] truth ph3004: state 30s incl. 117 variants (175s total)
+[hv] ABSOLUTE ph3009: sigma_8 0.8079; depth D_4 at particles: mean 30.31, frac > 0 0.703, p50 / p90 / p99 of positive [ 26.3  112.75 291.82] Mpc^2; implied sigma at alpha 0.6, p99: 5.92 Mpc/h
+[hv] truth ph3009: state 29s incl. 117 variants (205s total)
+[hv] ABSOLUTE ph3013: sigma_8 0.8079; depth D_4 at particles: mean 29.54, frac > 0 0.704, p50 / p90 / p99 of positive [ 25.63 109.73 287.07] Mpc^2; implied sigma at alpha 0.6, p99: 5.87 Mpc/h
+[hv] truth ph3013: state 28s incl. 117 variants (233s total)
+[hv] worker 1 done (233s)

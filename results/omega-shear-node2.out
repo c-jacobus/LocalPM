@@ -1,0 +1,1 @@
+omega_shear_node2.sh: line 19: 2108746 Terminated              env CUDA_VISIBLE_DEVICES=$g OM_CHAIN=$c OM_TAG=p128shwN OM_SHEAR_STATE=$R/omega_hmc_p128shwN/chain$c/shear_state.npz $COMMON $RUN python omega_hmc_open.py run > $L/omega-hmc-p128shwN-chain$c-node.out 2>&1

@@ -1,0 +1,24 @@
+{
+ "C": 512,
+ "B": 32,
+ "L": 576,
+ "n": 191102976,
+ "ms": {
+  "gather_tsc_prod": 192.6750659942627,
+  "gather_cic_prod": 62.7213478088379,
+  "gather_tsc_block": 89.70670700073242,
+  "scatter1_tsc_prod": 98.80447387695312,
+  "scatter1_cic_prod": 37.12153434753418,
+  "scatter1_tsc_block": 92.65546798706055,
+  "gvjp_mesh_tsc_prod": 242.2036647796631,
+  "gvjp_mesh_cic_prod": 90.26246070861816,
+  "gvjp_mesh_tsc_block": 170.88747024536133,
+  "gvjp_full_tsc_prod": 289.6050453186035,
+  "gvjp_full_cic_prod": 115.76046943664551,
+  "gvjp_full_tsc_block_scat0": 348.02727699279785,
+  "gvjp_full_tsc_block_scat1": 292.81320571899414,
+  "svjp1_tsc_prod": 168.87426376342773,
+  "svjp1_cic_prod": 52.745676040649414,
+  "svjp1_tsc_block": 82.64651298522949
+ }
+}

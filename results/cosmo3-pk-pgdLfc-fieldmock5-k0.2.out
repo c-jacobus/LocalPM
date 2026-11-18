@@ -1,0 +1,5 @@
+[inf] fieldmock5 chain 0: acc 0.24, Om 0.3091 s8 0.8021 h 0.6593  (57s)
+[inf] fieldmock5 chain 1: acc 0.23, Om 0.3130 s8 0.8086 h 0.6595  (112s)
+[inf] fieldmock5 chain 2: acc 0.23, Om 0.3115 s8 0.8045 h 0.6565  (168s)
+[inf] fieldmock5 chain 3: acc 0.24, Om 0.3102 s8 0.7969 h 0.6626  (222s)
+[inf] fieldmock5 FREE k_max 0.2: Om 0.3110 +- 0.0399, s8 0.8030 +- 0.0485, h 0.6595 +- 0.0619, omega_m 0.1344 +- 0.0200, lnA 3.153 +- 0.256; R-hat(Om) 1.001, chains [0.309 0.313 0.312 0.31 ]; edge {'Om': 0.0, 'lns8': 0.0032625, 'h': 0.0087875, 'ln_alpha': 0.00035}  (223s)

@@ -1,0 +1,11 @@
+[ph3005] RES 256 (dx 1.953): targets cached, 546747 modes to k = 0.8  (3s)
+[ph3005] operators on gpu, 16777216 particles  (6s)
+[ph3005] proxies ready  (9s)
+  C_O_1: max |device - cached| / max = 2.50e-06
+  C_O_delta: max |device - cached| / max = 4.04e-06
+  C_O_delta2: max |device - cached| / max = 1.05e-05
+  C_O_s2: max |device - cached| / max = 4.94e-06
+  C_O_lap: max |device - cached| / max = 1.80e-05
+[ph3005] references ready  (20s)
+[ph3005] HEFT + sigma(P8), vir 1: g range 0.020..17.82, 100 bins  (97s)
+[ph3005] saved /pscratch/sd/c/cjacobus/hyppm_runs/abacus_fog_mass/ph3005_oos.npz (12 width models)  (107s)

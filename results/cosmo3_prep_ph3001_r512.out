@@ -1,0 +1,4 @@
+[split] Omega_m table: 125 nodes on [0.090, 0.710] in 127s -> /pscratch/sd/c/cjacobus/hyppm_runs/omega_split_table_r512_b500_np12_a0.1_0.0900_0.7100_h0.005_abacus_c000_aend0.833333.npz
+[split] spline max relative error at interval midpoints: P 1.8e-08, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+<stdin>:9: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+[prep 2x] data sigma 34.009 skew +50.15 max 7083 mean 1.000000; s mean -1.0e-20 std 0.9927 -> /pscratch/sd/c/cjacobus/hyppm_runs/abacus_heft_fixed_a1.0177/data_ph3001_sat_r512.npz

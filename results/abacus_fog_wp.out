@@ -1,0 +1,120 @@
+[wp] train ['3000', '3002', '3004', '3007', '3011'] test ['3001', '3003', '3005', '3009']; K_FIT 0.4; kernel families ['gauss', 'wp', 'gamma'] + wp_hod
+[wp] modes loaded; absolute checks pass on all 9 boxes  (16s)
+[wp] bgs split: per-operator damped fraction b_i/(a_i+b_i) O_1 -0.150 O_delta +0.549 O_delta2 -0.531 O_s2 -3.866 O_lap +0.499
+[wp] bgs: HOD f_sat 0.072 -> p_hod 0.037; train chi2 (no FoG) 1.063118e+01
+[wp] bgs HEFT    [] train chi2/noFoG 1.00000; test pooled P_err/P_shot 0.708 0.675 0.679 0.663 0.628 0.632 0.630 0.632 0.626 0.632 0.639 0.667
+                  r(k) 0.984 0.981 0.971 0.959 0.939 0.911 0.882 0.854 0.816 0.769 0.730 0.674
+                  stoch fit k<=0.4: b0 -0.363 b2 -0.035 a01 -0.147 +- 0.055 (boxes -0.05 -0.23 -0.06 -0.25)
+                  k 0.10-0.15: P_err/P_shot by mu bin 0.630 0.593 0.607 0.637 0.673  (mu^2 slope +0.073)
+                  k 0.15-0.20: P_err/P_shot by mu bin 0.617 0.629 0.626 0.644 0.647  (mu^2 slope +0.042)
+                  k 0.20-0.25: P_err/P_shot by mu bin 0.623 0.624 0.626 0.644 0.633  (mu^2 slope +0.020)
+                  k 0.25-0.30: P_err/P_shot by mu bin 0.627 0.634 0.635 0.630 0.632  (mu^2 slope +0.004)
+                  k 0.30-0.40: P_err/P_shot by mu bin 0.631 0.639 0.627 0.616 0.617  (mu^2 slope -0.027)
+                  k 0.40-0.50: P_err/P_shot by mu bin 0.636 0.641 0.635 0.622 0.624  (mu^2 slope -0.018)
+[wp] bgs gauss   [f_s 0.044 sigma 18.281] train chi2/noFoG 0.99934; test pooled P_err/P_shot 0.771 0.704 0.693 0.665 0.627 0.631 0.629 0.631 0.626 0.632 0.639 0.667
+                  r(k) 0.984 0.981 0.971 0.959 0.940 0.911 0.882 0.854 0.817 0.770 0.730 0.675
+                  stoch fit k<=0.4: b0 -0.363 b2 -0.040 a01 -0.136 +- 0.056 (boxes -0.03 -0.23 -0.05 -0.24)
+                  k 0.10-0.15: P_err/P_shot by mu bin 0.629 0.593 0.607 0.637 0.671  (mu^2 slope +0.071)
+                  k 0.15-0.20: P_err/P_shot by mu bin 0.616 0.628 0.625 0.641 0.644  (mu^2 slope +0.038)
+                  k 0.20-0.25: P_err/P_shot by mu bin 0.623 0.624 0.625 0.643 0.631  (mu^2 slope +0.018)
+                  k 0.25-0.30: P_err/P_shot by mu bin 0.627 0.634 0.634 0.629 0.632  (mu^2 slope +0.004)
+                  k 0.30-0.40: P_err/P_shot by mu bin 0.629 0.639 0.627 0.616 0.618  (mu^2 slope -0.025)
+                  k 0.40-0.50: P_err/P_shot by mu bin 0.634 0.640 0.635 0.623 0.626  (mu^2 slope -0.015)
+[wp] bgs wp      [sigma_eff 15.621 p 0.008] train chi2/noFoG 0.99942; test pooled P_err/P_shot 0.763 0.695 0.688 0.665 0.628 0.631 0.629 0.631 0.626 0.632 0.640 0.667
+                  r(k) 0.984 0.981 0.971 0.959 0.940 0.911 0.882 0.854 0.817 0.770 0.730 0.674
+                  stoch fit k<=0.4: b0 -0.363 b2 -0.042 a01 -0.133 +- 0.056 (boxes -0.03 -0.23 -0.04 -0.24)
+                  k 0.10-0.15: P_err/P_shot by mu bin 0.629 0.593 0.607 0.637 0.675  (mu^2 slope +0.076)
+                  k 0.15-0.20: P_err/P_shot by mu bin 0.616 0.629 0.625 0.642 0.645  (mu^2 slope +0.040)
+                  k 0.20-0.25: P_err/P_shot by mu bin 0.623 0.624 0.625 0.643 0.631  (mu^2 slope +0.018)
+                  k 0.25-0.30: P_err/P_shot by mu bin 0.627 0.634 0.634 0.629 0.632  (mu^2 slope +0.003)
+                  k 0.30-0.40: P_err/P_shot by mu bin 0.629 0.639 0.627 0.616 0.618  (mu^2 slope -0.024)
+                  k 0.40-0.50: P_err/P_shot by mu bin 0.635 0.640 0.635 0.623 0.627  (mu^2 slope -0.014)
+[wp] bgs gamma   [f_s 0.045 sigma_s 19.493 p_s 6.608] train chi2/noFoG 0.99934; test pooled P_err/P_shot 0.772 0.704 0.692 0.665 0.627 0.631 0.629 0.631 0.626 0.632 0.639 0.667
+                  r(k) 0.984 0.981 0.971 0.959 0.940 0.911 0.882 0.854 0.817 0.770 0.730 0.675
+                  stoch fit k<=0.4: b0 -0.363 b2 -0.040 a01 -0.136 +- 0.056 (boxes -0.03 -0.23 -0.05 -0.24)
+                  k 0.10-0.15: P_err/P_shot by mu bin 0.629 0.593 0.607 0.637 0.671  (mu^2 slope +0.071)
+                  k 0.15-0.20: P_err/P_shot by mu bin 0.616 0.628 0.625 0.641 0.644  (mu^2 slope +0.038)
+                  k 0.20-0.25: P_err/P_shot by mu bin 0.623 0.624 0.625 0.643 0.631  (mu^2 slope +0.018)
+                  k 0.25-0.30: P_err/P_shot by mu bin 0.627 0.634 0.634 0.629 0.632  (mu^2 slope +0.003)
+                  k 0.30-0.40: P_err/P_shot by mu bin 0.629 0.639 0.627 0.616 0.618  (mu^2 slope -0.025)
+                  k 0.40-0.50: P_err/P_shot by mu bin 0.634 0.640 0.635 0.623 0.626  (mu^2 slope -0.015)
+[wp] bgs wp_hod  [sigma_eff 1.154 p 0.037] train chi2/noFoG 0.99981; test pooled P_err/P_shot 0.732 0.686 0.687 0.666 0.630 0.632 0.630 0.631 0.626 0.632 0.641 0.669
+                  r(k) 0.984 0.981 0.971 0.959 0.939 0.911 0.882 0.854 0.816 0.769 0.730 0.674
+                  stoch fit k<=0.4: b0 -0.363 b2 -0.045 a01 -0.130 +- 0.057 (boxes -0.03 -0.22 -0.03 -0.23)
+                  k 0.10-0.15: P_err/P_shot by mu bin 0.630 0.593 0.607 0.639 0.679  (mu^2 slope +0.080)
+                  k 0.15-0.20: P_err/P_shot by mu bin 0.616 0.629 0.625 0.644 0.647  (mu^2 slope +0.043)
+                  k 0.20-0.25: P_err/P_shot by mu bin 0.623 0.624 0.626 0.644 0.631  (mu^2 slope +0.019)
+                  k 0.25-0.30: P_err/P_shot by mu bin 0.627 0.634 0.634 0.629 0.632  (mu^2 slope +0.003)
+                  k 0.30-0.40: P_err/P_shot by mu bin 0.630 0.639 0.627 0.616 0.618  (mu^2 slope -0.024)
+                  k 0.40-0.50: P_err/P_shot by mu bin 0.635 0.640 0.635 0.623 0.628  (mu^2 slope -0.012)
+[wp] bgs split   [sigma_s 10.065] train chi2/noFoG 0.99807; test pooled P_err/P_shot 0.722 0.682 0.683 0.663 0.627 0.631 0.629 0.630 0.625 0.631 0.639 0.667
+                  r(k) 0.984 0.981 0.971 0.959 0.940 0.911 0.882 0.855 0.817 0.770 0.731 0.675
+                  stoch fit k<=0.4: b0 -0.364 b2 -0.034 a01 -0.152 +- 0.058 (boxes -0.05 -0.23 -0.06 -0.27)
+                  k 0.10-0.15: P_err/P_shot by mu bin 0.625 0.590 0.605 0.637 0.679  (mu^2 slope +0.084)
+                  k 0.15-0.20: P_err/P_shot by mu bin 0.612 0.626 0.625 0.642 0.649  (mu^2 slope +0.049)
+                  k 0.20-0.25: P_err/P_shot by mu bin 0.621 0.622 0.625 0.643 0.633  (mu^2 slope +0.023)
+                  k 0.25-0.30: P_err/P_shot by mu bin 0.625 0.633 0.634 0.627 0.632  (mu^2 slope +0.005)
+                  k 0.30-0.40: P_err/P_shot by mu bin 0.631 0.638 0.626 0.614 0.616  (mu^2 slope -0.028)
+                  k 0.40-0.50: P_err/P_shot by mu bin 0.636 0.639 0.633 0.621 0.624  (mu^2 slope -0.018)
+[wp] sat split: per-operator damped fraction b_i/(a_i+b_i) O_1 -0.378 O_delta +0.532 O_delta2 +0.503 O_s2 -0.243 O_lap +0.335
+[wp] sat: HOD f_sat 0.285 -> p_hod 0.166; train chi2 (no FoG) 1.228981e+01
+[wp] sat HEFT    [] train chi2/noFoG 1.00000; test pooled P_err/P_shot 0.925 0.799 0.686 0.691 0.671 0.694 0.713 0.728 0.741 0.751 0.756 0.778
+                  r(k) 0.987 0.986 0.980 0.971 0.953 0.928 0.899 0.871 0.828 0.777 0.734 0.675
+                  stoch fit k<=0.4: b0 -0.307 b2 +0.149 a01 +0.671 +- 0.038 (boxes +0.71 +0.65 +0.75 +0.58)
+                  k 0.10-0.15: P_err/P_shot by mu bin 0.674 0.656 0.652 0.669 0.705  (mu^2 slope +0.045)
+                  k 0.15-0.20: P_err/P_shot by mu bin 0.709 0.676 0.665 0.705 0.717  (mu^2 slope +0.039)
+                  k 0.20-0.25: P_err/P_shot by mu bin 0.703 0.686 0.683 0.730 0.763  (mu^2 slope +0.095)
+                  k 0.25-0.30: P_err/P_shot by mu bin 0.706 0.692 0.703 0.750 0.789  (mu^2 slope +0.118)
+                  k 0.30-0.40: P_err/P_shot by mu bin 0.727 0.700 0.741 0.766 0.769  (mu^2 slope +0.071)
+                  k 0.40-0.50: P_err/P_shot by mu bin 0.754 0.735 0.759 0.766 0.743  (mu^2 slope +0.002)
+[wp] sat gauss   [f_s 0.286 sigma 8.685] train chi2/noFoG 0.96552; test pooled P_err/P_shot 0.786 0.697 0.653 0.651 0.660 0.678 0.694 0.701 0.712 0.723 0.731 0.757
+                  r(k) 0.988 0.986 0.980 0.971 0.953 0.930 0.902 0.876 0.835 0.786 0.745 0.686
+                  stoch fit k<=0.4: b0 -0.325 b2 +0.125 a01 +0.482 +- 0.064 (boxes +0.60 +0.37 +0.58 +0.37)
+                  k 0.10-0.15: P_err/P_shot by mu bin 0.652 0.628 0.647 0.665 0.706  (mu^2 slope +0.075)
+                  k 0.15-0.20: P_err/P_shot by mu bin 0.668 0.652 0.662 0.703 0.705  (mu^2 slope +0.069)
+                  k 0.20-0.25: P_err/P_shot by mu bin 0.667 0.675 0.679 0.717 0.730  (mu^2 slope +0.085)
+                  k 0.25-0.30: P_err/P_shot by mu bin 0.665 0.681 0.697 0.724 0.742  (mu^2 slope +0.092)
+                  k 0.30-0.40: P_err/P_shot by mu bin 0.684 0.693 0.726 0.731 0.724  (mu^2 slope +0.047)
+                  k 0.40-0.50: P_err/P_shot by mu bin 0.708 0.727 0.736 0.730 0.713  (mu^2 slope -0.002)
+[wp] sat wp      [sigma_eff 5.895 p 0.135] train chi2/noFoG 0.96570; test pooled P_err/P_shot 0.810 0.709 0.653 0.650 0.659 0.678 0.694 0.702 0.712 0.724 0.733 0.762
+                  r(k) 0.988 0.986 0.980 0.971 0.953 0.930 0.902 0.876 0.835 0.786 0.745 0.686
+                  stoch fit k<=0.4: b0 -0.325 b2 +0.125 a01 +0.486 +- 0.065 (boxes +0.61 +0.37 +0.59 +0.37)
+                  k 0.10-0.15: P_err/P_shot by mu bin 0.655 0.628 0.645 0.663 0.704  (mu^2 slope +0.071)
+                  k 0.15-0.20: P_err/P_shot by mu bin 0.669 0.652 0.661 0.702 0.706  (mu^2 slope +0.069)
+                  k 0.20-0.25: P_err/P_shot by mu bin 0.667 0.675 0.679 0.717 0.731  (mu^2 slope +0.086)
+                  k 0.25-0.30: P_err/P_shot by mu bin 0.664 0.681 0.698 0.724 0.742  (mu^2 slope +0.093)
+                  k 0.30-0.40: P_err/P_shot by mu bin 0.684 0.693 0.726 0.731 0.725  (mu^2 slope +0.047)
+                  k 0.40-0.50: P_err/P_shot by mu bin 0.708 0.727 0.736 0.730 0.717  (mu^2 slope +0.002)
+[wp] sat gamma   [f_s 0.305 sigma_s 8.809 p_s 3.745] train chi2/noFoG 0.96550; test pooled P_err/P_shot 0.792 0.701 0.654 0.651 0.660 0.678 0.694 0.701 0.712 0.723 0.731 0.758
+                  r(k) 0.988 0.986 0.980 0.971 0.953 0.930 0.902 0.876 0.835 0.786 0.745 0.686
+                  stoch fit k<=0.4: b0 -0.325 b2 +0.125 a01 +0.482 +- 0.064 (boxes +0.60 +0.37 +0.58 +0.37)
+                  k 0.10-0.15: P_err/P_shot by mu bin 0.653 0.628 0.647 0.665 0.705  (mu^2 slope +0.074)
+                  k 0.15-0.20: P_err/P_shot by mu bin 0.668 0.652 0.661 0.703 0.705  (mu^2 slope +0.069)
+                  k 0.20-0.25: P_err/P_shot by mu bin 0.667 0.675 0.679 0.717 0.730  (mu^2 slope +0.085)
+                  k 0.25-0.30: P_err/P_shot by mu bin 0.664 0.681 0.697 0.724 0.742  (mu^2 slope +0.092)
+                  k 0.30-0.40: P_err/P_shot by mu bin 0.684 0.693 0.726 0.731 0.724  (mu^2 slope +0.047)
+                  k 0.40-0.50: P_err/P_shot by mu bin 0.708 0.727 0.736 0.730 0.713  (mu^2 slope -0.002)
+[wp] sat wp_hod  [sigma_eff 5.189 p 0.166] train chi2/noFoG 0.96585; test pooled P_err/P_shot 0.791 0.699 0.652 0.650 0.659 0.678 0.694 0.702 0.712 0.724 0.734 0.764
+                  r(k) 0.988 0.986 0.980 0.971 0.953 0.930 0.902 0.876 0.835 0.786 0.745 0.685
+                  stoch fit k<=0.4: b0 -0.325 b2 +0.125 a01 +0.494 +- 0.067 (boxes +0.62 +0.38 +0.60 +0.38)
+                  k 0.10-0.15: P_err/P_shot by mu bin 0.652 0.627 0.646 0.664 0.707  (mu^2 slope +0.076)
+                  k 0.15-0.20: P_err/P_shot by mu bin 0.668 0.652 0.661 0.704 0.707  (mu^2 slope +0.071)
+                  k 0.20-0.25: P_err/P_shot by mu bin 0.667 0.675 0.679 0.718 0.731  (mu^2 slope +0.086)
+                  k 0.25-0.30: P_err/P_shot by mu bin 0.665 0.681 0.698 0.724 0.742  (mu^2 slope +0.093)
+                  k 0.30-0.40: P_err/P_shot by mu bin 0.684 0.693 0.726 0.731 0.725  (mu^2 slope +0.048)
+                  k 0.40-0.50: P_err/P_shot by mu bin 0.708 0.727 0.736 0.730 0.720  (mu^2 slope +0.006)
+[wp] sat split   [sigma_s 8.709] train chi2/noFoG 0.96077; test pooled P_err/P_shot 0.728 0.650 0.629 0.647 0.659 0.676 0.691 0.698 0.708 0.720 0.730 0.759
+                  r(k) 0.987 0.986 0.980 0.971 0.953 0.930 0.902 0.876 0.836 0.787 0.746 0.687
+                  stoch fit k<=0.4: b0 -0.328 b2 +0.132 a01 +0.451 +- 0.065 (boxes +0.57 +0.34 +0.55 +0.34)
+                  k 0.10-0.15: P_err/P_shot by mu bin 0.653 0.628 0.648 0.666 0.702  (mu^2 slope +0.071)
+                  k 0.15-0.20: P_err/P_shot by mu bin 0.664 0.651 0.662 0.702 0.702  (mu^2 slope +0.068)
+                  k 0.20-0.25: P_err/P_shot by mu bin 0.664 0.676 0.680 0.715 0.721  (mu^2 slope +0.075)
+                  k 0.25-0.30: P_err/P_shot by mu bin 0.659 0.680 0.696 0.721 0.734  (mu^2 slope +0.087)
+                  k 0.30-0.40: P_err/P_shot by mu bin 0.678 0.692 0.724 0.726 0.718  (mu^2 slope +0.044)
+                  k 0.40-0.50: P_err/P_shot by mu bin 0.701 0.727 0.735 0.726 0.710  (mu^2 slope -0.001)
+findfont: Font family ['cmtt10'] not found. Falling back to DejaVu Sans.
+findfont: Font family ['cmb10'] not found. Falling back to DejaVu Sans.
+findfont: Font family ['cmss10'] not found. Falling back to DejaVu Sans.
+findfont: Font family ['DejaVu Sans Mono'] not found. Falling back to DejaVu Sans.
+[wp] -> /global/u1/c/cjacobus/LocalPM/figures/abacus_fog_wp_kernels.png, /global/u1/c/cjacobus/LocalPM/figures/abacus_fog_wp_aniso.png
+[wp] done (25s)

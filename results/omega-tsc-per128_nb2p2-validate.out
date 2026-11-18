@@ -1,0 +1,27 @@
+E1019 20:04:32.703917  546175 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[4096000]{0} reduce(%constant.1040, %constant.1068), dimensions={1}, to_apply=%region_10.24, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=27}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1019 20:04:33.578947  544046 slow_operation_alarm.cc:140] The operation took 1.875141833s
+Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[4096000]{0} reduce(%constant.1040, %constant.1068), dimensions={1}, to_apply=%region_10.24, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=27}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[val] ABSOLUTE: sigma_8 0.8218 vs band-limited 0.8331 (ratio 0.986); galaxy field in the footprint mean 1.483 sigma(delta) 5.787 skew +18.20 max 431.7  (27s)
+[val] dU/ds along v: FD (h=0.0001) 6.419845e+02 adjoint 6.434123e+02 rel 2.22e-03
+[val] dU/ds along v: FD (h=1e-05) 6.433847e+02 adjoint 6.434123e+02 rel 4.30e-05
+[val] dU/dOm at the truth, central FD h=8e-03: -8.988959e+02
+[val] dU/dOm at the truth, central FD h=4e-03: -8.454055e+02
+[val] dU/dOm at the truth, central FD h=2e-03: -8.326395e+02
+[val] dU/dOm at the truth, central FD h=1e-03: -8.327485e+02
+[val] dU/dOm at the truth, central FD h=5e-04: -8.357918e+02
+[val] (whitened) U(Om) at the true phases: minimum at Om = 0.3206 (truth 0.3175); conditional sigma(Om | s_true) = 0.0012; 2 dU over +-0.04: 1345.3  (186s)
+[val] shell Fisher F_k at k = 0.05/0.1/0.2/0.4: 1217.18 223.65 14.20 1.17 -> /pscratch/sd/c/cjacobus/hyppm_runs/omega_fisher_per128_nb2p2_g2.npy
+[val] one (U, dU/ds, dU/dOm): 4.40s; packs cached 50
+[val] -> /global/u1/c/cjacobus/LocalPM/results/omega_hmc_validate_tscper128_nb2p2.json  (196s)

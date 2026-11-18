@@ -1,0 +1,24 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[run] heft_pk_k0.3_ph3013_pk30loo: 22 bandpowers; covariance from 29 train boxes; sd / P0 at k 0.05/0.25: 0.0228 0.0075
+[run] heft_pk_k0.3_ph3013_pk30loo: U(true theta) 39.471; truth Omega_m 0.3152 sigma_8 0.8079 h 0.6736 omega_m 0.14303 lnA 3.0366  (122s)
+[run] proposal: diagonal [0.002 0.02  0.008] (Hessian eigenvalues [   374.78078473   3539.12300396 218841.7539284 ])
+[run] Laplace at the truth: Hessian eigenvalues [   374.781   3539.123 218841.754]; sigma omega_m 0.00200 lnA 0.0200 h 0.0080; Newton step to the U minimum [ 0.00955 -0.01175 -0.02121] = [ 4.78 -0.59 -2.65] sigma  (305s)
+[run] start (truth) theta [0.143  3.0366 0.6736], U 39.471; 20000 Metropolis steps
+E1105 12:15:02.664411  242899 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Failed to allocate request for 3.53GiB (3790225456B) on device ordinal 0
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_dm_fixed.py", line 612, in <module>
+    up = f(prop)
+         ^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_dm_fixed.py", line 584, in <lambda>
+    f = lambda t_: float(Uj(jnp.asarray(t_)))
+                         ^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_dm_fixed.py", line 412, in U_of
+    P, _pd, _k = pk_parts(s, onp.asarray(th), data_, KMAX); x, c2, ld, _r = pk_fit(P, dvec.reshape(Pd.shape), Ci)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_dm_fixed.py", line 377, in pk_parts
+    Gk, dk = gal_parts(s_, th, data_); Fd = onp.fft.rfftn(data_ - 1.0); fix = Fd - dk          # g = fix + x . Gf
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_dm_fixed.py", line 273, in gal_parts
+    Sv, vf, tb = T3.pack(jnp.asarray(th)); G = GCH(s_, Sv, vf, tb); Gf, dd = SPF(G, jnp.asarray(data_))
+                                               ^^^^^^^^^^^^^^^^^^^
+ValueError: RESOURCE_EXHAUSTED: Failed to allocate request for 3.53GiB (3790225456B) on device ordinal 0

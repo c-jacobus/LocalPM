@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_pk.py", line 53, in <module>
+    Mh, hx, hv, ps, pn, sp, sv, mp = AV.halo_catalog(ph)
+                                     ^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/abacus_tracer_validation.py", line 84, in halo_catalog
+    cat = CompaSOHaloCatalog(f"{ABA}/small/AbacusSummit_small_c000_ph{ph}/halos/z{Z:.3f}",
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/abacusnbody/data/compaso_halo_catalog.py", line 211, in __init__
+    ) = self._setup_file_paths(
+        ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/abacusnbody/data/compaso_halo_catalog.py", line 327, in _setup_file_paths
+    raise FileNotFoundError(f'Path "{p}" does not exist!')
+FileNotFoundError: Path "/global/cfs/cdirs/desi/public/cosmosim/AbacusSummit/small/AbacusSummit_small_c000_ph3405/halos/z0.200" does not exist!

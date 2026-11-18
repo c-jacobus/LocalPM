@@ -1,0 +1,25 @@
+== fogf DKF 1 start 23:32:43
+boxes 12
+data exit 0
+fixedscan exit 0 23:49:10
+eval fogf dkf1 k0.3 exit 0
+eval fogf dkf1 k0.2 exit 0
+== fogf DKF 4 start 23:50:36
+boxes 12
+data exit 0
+fixedscan exit 0 00:06:58
+eval fogf dkf4 k0.3 exit 0
+eval fogf dkf4 k0.2 exit 0
+== s3 DKF 1 start 00:08:17
+boxes 12
+data exit 0
+fixedscan exit 0 00:29:24
+eval s3 dkf1 k0.3 exit 0
+eval s3 dkf1 k0.2 exit 0
+== s3 DKF 4 start 00:34:53
+boxes 12
+data exit 0
+fixedscan exit 0 00:56:39
+eval s3 dkf4 k0.3 exit 0
+eval s3 dkf4 k0.2 exit 0
+dkf pipeline done Tue Nov  3 01:01:30 AM PST 2026

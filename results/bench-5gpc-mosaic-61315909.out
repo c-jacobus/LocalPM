@@ -1,0 +1,49 @@
+=== 19:33:48 STOP=1 NZ=1 OBSZ=1.5 GRAD=0
+[dist] rank 0/5: 4 local / 20 global devices
+[dist] rank 3/5: 4 local / 20 global devices
+[dist] rank 2/5: 4 local / 20 global devices
+[dist] rank 4/5: 4 local / 20 global devices
+[dist] rank 1/5: 4 local / 20 global devices
+[5gpc r2/5] box [5000.0, 5000.0, 1000.0] Mpc/h, slab x 1024..1536, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 1500.0]; build 80 s
+[5gpc r4/5] box [5000.0, 5000.0, 1000.0] Mpc/h, slab x 2048..2560, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 1500.0]; build 80 s
+[5gpc r3/5] box [5000.0, 5000.0, 1000.0] Mpc/h, slab x 1536..2048, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 1500.0]; build 80 s
+[5gpc r1/5] box [5000.0, 5000.0, 1000.0] Mpc/h, slab x 512..1024, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 1500.0]; build 81 s
+[build] memory layout at MF 1: lean (cache parked, 3-call backward) -- plans (GiB) fwd 30.0, bwd 52.1 | split 33.3 / 35.5 / 23.9; resident layout needs 102.9, lean 50.0 (incl. inputs 4.5, other caches 36.4, margin 2.0, + BFC allowance 8.0 on both) vs device 75.3 -- BFC: the fused backward's temporary is 0.76 of the free pool (> 0.72), lean layout
+[5gpc r0/5] box [5000.0, 5000.0, 1000.0] Mpc/h, slab x 0..512, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 1500.0]; build 92 s
+[5gpc r0] pass 0: forward 315.9 s
+[5gpc r1] pass 0: forward 318.5 s
+[5gpc r2] pass 0: forward 318.5 s
+[5gpc r0] pass 0: forward 315.9 s, gradient nan s; galaxy std 1.3939, finite True
+[5gpc r3] pass 0: forward 320.9 s
+[5gpc r2] pass 0: forward 318.5 s, gradient nan s; galaxy std 1.6774, finite True
+[5gpc r1] pass 0: forward 318.5 s, gradient nan s; galaxy std 1.5960, finite True
+[5gpc r4] pass 0: forward 322.3 s
+[5gpc r3] pass 0: forward 320.9 s, gradient nan s; galaxy std 1.5932, finite True
+[5gpc r4] pass 0: forward 322.3 s, gradient nan s; galaxy std 1.3915, finite True
+[5gpc r0] matter field (lightcone): {'std': 1.2347953826648554, 'skew': 11.129304708219617, 'max': 267.8407287597656}
+[5gpc r2] matter field (lightcone): {'std': 1.7625145908907167, 'skew': 17.194078227917142, 'max': 560.9794311523438}
+[5gpc r1] matter field (lightcone): {'std': 1.5953514373112143, 'skew': 15.481742846267315, 'max': 396.7340087890625}
+[5gpc r3] matter field (lightcone): {'std': 1.5883170422547823, 'skew': 15.085937471337004, 'max': 358.88507080078125}
+[5gpc r4] matter field (lightcone): {'std': 1.2335112319423926, 'skew': 11.10601124580985, 'max': 273.7391052246094}
+[5gpc r4] pass 1: forward 66.7 s
+[5gpc r0] pass 1: forward 67.4 s
+[5gpc r3] pass 1: forward 67.5 s
+[5gpc r1] pass 1: forward 67.7 s
+[5gpc r2] pass 1: forward 68.9 s
+[5gpc r4] pass 1: forward 66.7 s, gradient nan s; galaxy std 1.3915, finite True
+[5gpc r3] pass 1: forward 67.5 s, gradient nan s; galaxy std 1.5932, finite True
+[5gpc r0] pass 1: forward 67.4 s, gradient nan s; galaxy std 1.3939, finite True
+[5gpc r1] pass 1: forward 67.7 s, gradient nan s; galaxy std 1.5960, finite True
+[5gpc r2] pass 1: forward 68.9 s, gradient nan s; galaxy std 1.6774, finite True
+[5gpc r4] matter field (lightcone): {'std': 1.2335112297058615, 'skew': 11.106011358165757, 'max': 273.7390441894531}
+[5gpc r3] matter field (lightcone): {'std': 1.5883170356964909, 'skew': 15.085936657265057, 'max': 358.8849792480469}
+[5gpc r0] matter field (lightcone): {'std': 1.2347953847985913, 'skew': 11.129304553403953, 'max': 267.8406982421875}
+[5gpc r1] matter field (lightcone): {'std': 1.5953514361298045, 'skew': 15.481742603414016, 'max': 396.73516845703125}
+[5gpc] rank 0 done in 525 s
+[5gpc r2] matter field (lightcone): {'std': 1.7625145984455652, 'skew': 17.19407812235689, 'max': 560.977783203125}
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.185:64325: Failed to connect to remote host: Connection refused"}
+:UNKNOWN:Error received from peer  {grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.185:64325: Failed to connect to remote host: Connection refused", grpc_status:14}
+:UNKNOWN:Error received from peer  {grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.185:64325: Failed to connect to remote host: Connection refused", grpc_status:14}
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.185:64325: Failed to connect to remote host: Connection refused"}
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.185:64325: Failed to connect to remote host: Connection refused"}
+=== 19:42:56 exit 0

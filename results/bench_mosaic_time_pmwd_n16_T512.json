@@ -1,0 +1,14 @@
+{
+ "code": "pmwd",
+ "a_start": 0.015625,
+ "integrator": "FastPM KDK",
+ "lpt": "2LPT",
+ "D1_pmwd": 0.7892460934528911,
+ "T": 512,
+ "nstep": 16,
+ "t_tile_fwd_first": 6.646646738052368,
+ "t_tile_fwd_warm": 4.122567176818848,
+ "t_ls_warm": 0.265405535697937,
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "t_tile_grad_warm": 20.100841760635376
+}

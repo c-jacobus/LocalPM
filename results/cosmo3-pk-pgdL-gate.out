@@ -1,0 +1,10 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8097 vs band-limited expected 0.8078 (ratio 1.0023); evolved z=0 CIC matter: sigma 2.706 skew +22.95 max 496 frac(delta>10) 0.0075; galaxy mean 0.9974
+[gate] one sim 50s; channel means [ 1.     -0.      1.9502  1.0572  0.     -0.    ]
+[gate] k [0.019 0.044 0.069 0.094 0.119 0.145 0.17  0.195 0.22  0.245 0.27  0.295
+ 0.32  0.346]
+[gate] P0 design / mock [0.693 1.081 1.023 0.961 0.98  0.96  0.971 0.974 1.004 0.969 0.97  0.972
+ 0.985 0.977]
+[gate] P2 design, mock [ 1723. 21282.  8462.  3120.  6289.  2503.   -25.   288. -1106. -1769.
+ -2860. -2844. -3305. -3028.] / [ 3420. 33052. 11144.  9694.  1860.  1255.   715. -1166. -2520. -3109.
+ -3077. -2991. -3393. -3535.]

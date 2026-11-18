@@ -1,0 +1,11 @@
+[grad] caches cleared; GPU 9917 MiB
+[grad] U(truth) 8398345.1 (1/2 |u|^2 8287191.7); dU/dtheta [-37633.94  -2557.19   -333.97]; GPU 40439 MiB
+[grad] dU/domega_m, h 0.0003: FD -37640.541 adjoint -37633.938 rel 1.8e-04
+[grad] dU/domega_m, h 0.0001: FD -37634.665 adjoint -37633.938 rel 1.9e-05
+[grad] dU/dln1e10As, h 0.001: FD -2557.193 adjoint -2557.189 rel 1.6e-06
+[grad] dU/dln1e10As, h 0.0003: FD -2557.190 adjoint -2557.189 rel 1.3e-07
+[grad] dU/dh, h 0.001: FD -334.243 adjoint -333.966 rel 8.3e-04
+[grad] dU/dh, h 0.0003: FD -333.991 adjoint -333.966 rel 7.6e-05
+[grad] dU/du . v, h 0.003: FD -1856.55 adjoint -1857.55 rel 5.4e-04
+[grad] dU/du . v, h 0.001: FD -1857.41 adjoint -1857.55 rel 7.7e-05
+[grad] 22.40 s per gradient; GPU 40439 MiB (451s total)

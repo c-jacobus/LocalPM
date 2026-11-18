@@ -1,0 +1,27 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3001.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 7.071, mean 1.0005
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8123 vs band-limited expected 0.8078 (ratio 1.0055); evolved z=0 CIC matter: sigma 2.728 skew +23.03 max 552 frac(delta>10) 0.0075; galaxy mean 1.0005
+[musec] worker 0: 31 sims + data per round, cold MAPs of 150 its; parameters ['omega_m', 'lnA', 'h', 'c1', 'c2', 'c3', 'c4']; start [ 0.143   3.0366  0.6736  1.2481  0.4784 -0.1019 -2.004 ]; truth (data) [ 0.143   3.0366  0.6736  0.9377  0.4055 -0.2848 -2.3258]; prior sd on c [0.2 0.1 0.1 0.5]; data mean 0.9965 sigma 18.147 skew +0.48 max 357.2  (133s)
+[study] coldcheck_s1 it 10: U 11284.8 g [-55759.6  -7208.1  -9046.3  -6777.5  -2384.1  -1673.9    115.8] (114s)
+[study] coldcheck_s1 it 20: U 8262.5 g [-46819.5  -5534.8  -6127.7  -5811.4    192.    -107.7    122.5] (149s)
+[study] coldcheck_s1 it 30: U 7600.9 g [-45671.8  -5204.9  -5391.7  -5647.9    669.3    190.     122.2] (183s)
+[study] coldcheck_s1 it 40: U 7408.6 g [-46584.2  -5290.   -5432.7  -5681.9    703.5    270.5    123.1] (216s)
+[study] coldcheck_s1 it 50: U 7349.6 g [-45959.   -5157.7  -5270.3  -5636.8    777.5    281.5    122.8] (251s)
+[lbfgs coldcheck_s1 k0.2] it 50 f 7349.6 theta 0.0000 step 1  (251s)
+[study] coldcheck_s1 it 60: U 7316.3 g [-46132.   -5139.2  -5203.   -5638.1    801.2    294.8    123.2] (285s)
+[study] coldcheck_s1 it 70: U 7304.4 g [-46349.5  -5145.2  -5169.   -5641.1    804.3    301.4    123.4] (318s)
+[study] coldcheck_s1 it 80: U 7300.5 g [-46407.3  -5154.4  -5177.5  -5649.9    804.2    302.1    123.4] (352s)
+[study] coldcheck_s1 it 90: U 7299.2 g [-46459.4  -5159.8  -5181.1  -5653.2    804.3    301.6    123.5] (386s)
+[study] coldcheck_s1 it 100: U 7298.9 g [-46456.8  -5160.4  -5182.4  -5652.6    804.7    302.     123.5] (420s)
+[lbfgs coldcheck_s1 k0.2] it 100 f 7298.9 theta 0.0000 step 1  (420s)
+[study] coldcheck_s1 it 110: U 7298.8 g [-46435.3  -5158.4  -5180.6  -5651.5    805.2    302.2    123.4] (453s)
+[study] coldcheck_s1 it 120: U 7298.7 g [-46446.6  -5160.4  -5183.7  -5652.5    804.6    302.2    123.4] (486s)
+[study] coldcheck_s1 it 130: U 7298.7 g [-46440.6  -5159.9  -5183.3  -5652.4    804.8    302.2    123.4] (519s)
+[study] coldcheck_s1 it 140: U 7298.7 g [-46441.   -5159.8  -5183.2  -5652.3    804.9    302.1    123.4] (553s)
+[study] coldcheck_s1 it 150: U 7298.7 g [-46438.7  -5159.6  -5183.   -5652.5    804.9    302.1    123.4] (586s)
+[lbfgs coldcheck_s1 k0.2] it 150 f 7298.7 theta 0.0000 step 1  (586s)
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_muse.py", line 201, in <module>
+    log(f"[study] {TAGS} it {r_['it']:4d} ({r_['sec']:.0f}s): |g - g_final| / sd(g_sim) max {onp.abs((onp.asarray(r_['g']) - ref) / sdJ).max():.3f}")
+                                                                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+ValueError: operands could not be broadcast together with shapes (7,) (4,) 

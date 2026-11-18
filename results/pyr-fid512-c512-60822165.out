@@ -1,0 +1,13 @@
+[run] PYRAMID short range s_r 1.2: levels [[(0.6, 13), (1.43, 13), (2.4, 17)], [(2.85, 9), (4.04, 13), (5.71, 19), (6.79, 17), (9.6, 29), (11.42, 27), (13.58, 31)]] (sizes [1200, 608], fine taps 43, compensation True, Pallas fine passes True); long range merged at level 1, one fine gather
+[run] TIMEREP forward call, compiled: 8.24 s per 1 chunks
+[run] dynamics total 58 s (58.37 s per chunk, 1 in parallel); forward 114 s
+  k 0.006-0.025  P/P_Q - 1 +0.0009   1 - r 7.99e-07   (142 modes)
+  k 0.025-0.050  P/P_Q - 1 +0.0013   1 - r 6.71e-06   (1000 modes)
+  k 0.050-0.100  P/P_Q - 1 +0.0015   1 - r 4.86e-05   (7688 modes)
+  k 0.100-0.200  P/P_Q - 1 -0.0007   1 - r 3.07e-04   (60276 modes)
+  k 0.200-0.300  P/P_Q - 1 -0.0082   1 - r 8.97e-04   (162396 modes)
+  k 0.300-0.500  P/P_Q - 1 -0.0244   1 - r 2.43e-03   (833868 modes)
+  k 0.500-0.750  P/P_Q - 1 -0.0559   1 - r 6.41e-03   (2518912 modes)
+  k 0.750-1.000  P/P_Q - 1 -0.0980   1 - r 1.42e-02   (4899120 modes)
+  k 1.000-1.500  P/P_Q - 1 -0.1830   1 - r 3.81e-02   (20103651 modes)
+  k 1.500-1.608  P/P_Q - 1 -0.2537   1 - r 6.29e-02   (6652977 modes)

@@ -1,0 +1,32 @@
+ERROR:2026-11-01 10:43:34,491:jax._src.xla_bridge:491: Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()
+Traceback (most recent call last):
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 489, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax_plugins/xla_cuda12/__init__.py", line 328, in initialize
+    _check_cuda_versions(raise_on_first_error=True)
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax_plugins/xla_cuda12/__init__.py", line 285, in _check_cuda_versions
+    local_device_count = cuda_versions.cuda_device_count()
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: jaxlib/cuda/versions_helpers.cc:113: operation cuInit(0) failed: CUDA_ERROR_NO_DEVICE
+[ph3001] RES 256: 154796675 Abacus particles; D_A rms 4.168, D_F rms 3.541 Mpc/h  (25s)
+  residual D_A - D_F(q): mean -0.0001, rms 2.388; corr(D_A, D_F) 0.8199  (36s)
+[ph3001] proxies ready  (106s)
+  by L3       : p        -1.61   -1.06   -0.78   -0.57   -0.39   -0.23   -0.08    0.08    0.23    0.39    0.57    0.78    1.05    1.61
+               resid rms    0.490   0.661   0.815   0.971   1.142   1.325   1.528   1.766   2.030   2.345   2.715   3.183   3.842   5.212   (mean -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 +0.00 +0.00 +0.00 +0.00)
+               rms D_A      3.079   3.248   3.366   3.473   3.577   3.681   3.792   3.925   4.072   4.251   4.468   4.765   5.222   6.249
+               rms D_F      2.940   3.084   3.171   3.247   3.312   3.373   3.432   3.498   3.566   3.644   3.724   3.819   3.947   4.100
+               7.55 width   0.018   0.041   0.062   0.085   0.111   0.142   0.179   0.224   0.283   0.361   0.472   0.645   0.973   2.244
+  by E2       : p        -1.10   -0.60   -0.31   -0.07    0.14    0.34    0.54    0.74    0.96    1.19    1.45    1.76    2.17    2.95
+               resid rms    0.366   0.495   0.612   0.733   0.866   1.013   1.184   1.387   1.628   1.928   2.325   2.896   3.768   6.252   (mean -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 +0.00 +0.00 +0.00 +0.01 -0.00)
+               rms D_A      2.964   3.078   3.151   3.228   3.301   3.388   3.488   3.624   3.786   3.989   4.291   4.723   5.433   7.512
+               rms D_F      2.876   2.990   3.051   3.108   3.153   3.205   3.256   3.328   3.403   3.490   3.630   3.811   4.130   5.037
+  by sPM      : p         0.29    0.40    0.48    0.56    0.64    0.74    0.85    1.00    1.17    1.38    1.65    2.01    2.58    4.09
+               resid rms    0.859   0.934   1.001   1.073   1.181   1.335   1.494   1.694   1.905   2.164   2.477   2.932   3.633   5.618   (mean -0.00 +0.00 -0.00 -0.00 -0.00 -0.00 +0.00 -0.00 -0.00 +0.00 -0.00 +0.00 -0.00 +0.01)
+               rms D_A      2.832   2.995   3.125   3.246   3.390   3.511   3.621   3.749   3.910   4.080   4.328   4.718   5.353   7.304
+               rms D_F      2.701   2.822   2.924   3.018   3.129   3.204   3.265   3.327   3.414   3.487   3.612   3.818   4.178   5.325
+  by phi_depth: p       -15.89  -10.42   -6.49   -2.81    0.94    4.96    9.45   14.65   20.90   28.79   39.30   54.88   82.93  188.81
+               resid rms    0.536   0.703   0.836   0.959   1.085   1.219   1.379   1.547   1.760   2.016   2.377   2.823   3.653   6.029   (mean -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 +0.00 +0.00 -0.00 +0.01 -0.00)
+               rms D_A      2.874   2.996   3.103   3.201   3.306   3.408   3.521   3.658   3.832   4.059   4.339   4.734   5.431   7.475
+               rms D_F      2.760   2.862   2.945   3.014   3.087   3.150   3.212   3.292   3.395   3.523   3.666   3.884   4.244   5.226
+               sqrt(d/3)    0.000   0.000   0.000   0.000   0.561   1.286   1.775   2.210   2.639   3.098   3.619   4.277   5.258   7.933
+-> results/abacus_missing_velocity_ph3001.json  (139s)

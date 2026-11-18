@@ -1,0 +1,50 @@
+=== Wed Oct  7 02:50:18 PM PDT 2026 HMC chunk of lchmc_desi_bgs_hod on nid008624 ===
+[build] prior domain (1024, 1024, 128) cells = [2000. 2000.  250.] Mpc/h; active 8x8x1 chunks of 128 (+32) at chunk offset (0,0,0); long-range source on 64 windows of 192^3
+[build] device-resident mode: full (GPU 80 GiB); serial paint levels True, prefix recompute True
+[shard] 1 rank(s); box (1024, 1024, 128) = [2000. 2000.  250.] Mpc/h; rank 0 owns x [0, 1024) + halo 105; 64 chunks per rank; spectrum k_y-slab 1024
+[lc] R_obs 1000 Mpc/h (f_obs 0.4279); gbar(r) at 0.1/0.5/0.9 R_obs: 1.155 1.105 0.972  (454s)
+[calib] truth sigma_8 0.8332 (expected 0.8339); lightcone matter in the observed region: sigma 2.003 skew +22.78 max 429
+/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py:251: RuntimeWarning: invalid value encountered in divide
+  gbar_x = onp.where(mask, NBAR * DX ** 3 / onp.maximum(winv, 1e-30) ** 2, 0.0).astype(onp.float32)
+[data] REAL DATA from /pscratch/sd/c/cjacobus/desi_bgs_slab2x2x025_data.npy: 'truth' diagnostics below are against a PRIOR DRAW
+[lc] whitened response R_h(k) 4.82e+01 2.10e+00 1.48e+00 7.00e-01 4.42e-02 3.03e-06 | S/N 0.28 0.06 0.34 0.26 0.00 0.00  (571s)
+[tracer] 21 channels (10 mass hats over levels 4-13 x (central, satellite: Gauss-Hermite FoG, alpha 1.0), + O_1 matter); c0 0.70 0.70 0.70 0.70 0.70 0.70 0.70 0.70 0.70 0.70 0.30 0.30 0.30 0.30 0.30 0.30 0.30 0.30 0.30 0.30 0.10; coefficients profiled, prior sigma 0.5 about c0, c >= 0
+[tracer] coefficients SAMPLED: prior mu 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 -2.20 -1.69 -1.32 -1.01 -0.74 -0.50 -0.27 -0.04 0.18 0.41 0.00 sd 0.70 0.70 0.70 0.70 0.70 0.70 0.70 0.70 0.70 0.70 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 0.30
+[tracer] parametrisation hod; prior mu -0.11 0.91 -1.68 0.27 1.26 sd 1.00 1.00 0.05 0.05 0.05
+/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py:788: RuntimeWarning: invalid value encountered in divide
+  gbar_x = onp.where(mask, NBAR * DX ** 3 / onp.maximum(onp.asarray(winv), 1e-30) ** 2, 0.0).astype(onp.float32)
+[data] absolute check sqrt(P_data / P_mock) per shell: 0.90 0.85 0.84 0.82 0.83 0.82 0.82 0.81 0.80 0.54  (shells 0.025 0.058 0.093 0.133 0.180 0.250 0.305 0.400 0.500 0.600 0.701)
+[setup] cached to /pscratch/sd/c/cjacobus/hyppm_runs/lightcone_map_sharded_lchmc_desi_bgs_hod/setup_r0.npz  (626s)
+[anneal] tblur: k_max 0.050 -> 0.402 (25 stops, 60%) -> 0.4 (24 stops); freeze cap 0.4; mass 1 + F_start
+[tracer] coefficients held at c0 at iteration 0; profiled from 60% of the schedule
+    obs r -0.03 +0.03 -0.01 -0.00 +0.00 +0.00 +0.00 +0.00 -0.00 +0.00 | A 0.61 0.63 0.51 0.37 0.21 0.11 0.05 0.02 0.02 0.01   (observed region, shells 0.025 0.058 0.093 0.133 0.180 0.250 0.305 0.400 0.500 0.600 0.701)
+    real r -0.03 +0.02 +0.00 +0.01 +0.00 +0.00 -0.00 +0.00 +0.00 -0.00 | A 0.96 0.99 0.97 0.99 1.00 1.00 1.00 1.00 1.00 1.00 | kurt +0.00 | A outside 0.99 1.01 1.01 1.01 1.00 1.00 1.00 1.00 1.00 1.00
+    data r +0.52 +0.55 +0.41 +0.27 +0.12 +0.05 +0.02 +0.00 +0.00 +0.00 | A 0.96 1.03 0.98 0.96 0.89 0.84 0.78 0.71 0.65 0.35   (model galaxies vs DESI data, footprint)
+[anneal] start: stop k_max 0.050 U 10006.9 r -0.01 +0.00 -0.00 +0.00 -0.00 (965s)
+[hmc] start state from /pscratch/sd/c/cjacobus/hyppm_runs/desi_bgs_hod_map_endpoint_it31.npy
+[hmc] resumed at trajectory 17 (14 accepted)
+[tracer] stochastic noise term ON: s(k) 0.068 0.068 0.069 0.072 0.077 0.089 0.121 0.157 0.161 at k 0.038 0.073 0.111 0.155 0.212 0.276 0.349 0.447 0.548; A_coll(c_ref) 0.6304
+[hmc] theta mass (Fisher + prior) diagonal 1.36e+04 3.95e+03 469 436 4.44e+03
+[hmc] start: L 6, 400 trajectories, warm-up to 25 accepts, eps 0.0434, U 67089335.2  (1210s)
+    real r -0.02 +0.01 -0.01 +0.01 +0.00 -0.00 +0.00 +0.00 +0.00 -0.00 | A 0.97 0.94 0.90 0.85 0.82 0.83 0.89 0.97 0.99 1.00 | kurt +0.01 | A outside 1.00 1.01 1.00 1.01 1.00 1.00 1.00 1.00 1.00 1.00
+traj 17 a 0.39 - dH +0.941 eps 0.0434 n_acc 14 w0 0.033 U 67089335.2 (1045s, total 2255s) | c 1.108 0.748 0.549 0.437 0.378 0.353 0.356 0.386 0.450 0.562 0.055 0.050 0.049 0.052 0.061 0.076 0.103 0.150 0.236 0.396 0.150
+    real r -0.02 +0.01 -0.01 +0.01 +0.00 -0.00 +0.00 +0.00 +0.00 -0.00 | A 0.97 0.94 0.90 0.85 0.82 0.83 0.89 0.97 0.99 1.00 | kurt +0.01 | A outside 1.00 1.01 1.00 1.01 1.00 1.00 1.00 1.00 1.00 1.00
+traj 18 a 1.00 A dH -0.0431 eps 0.0127 n_acc 15 w0 0.033 U 67089673.1 (1022s, total 3278s) | c 1.108 0.748 0.549 0.437 0.378 0.353 0.356 0.386 0.450 0.562 0.055 0.050 0.049 0.052 0.061 0.076 0.103 0.150 0.236 0.396 0.150
+    real r -0.02 +0.01 -0.01 +0.01 +0.00 -0.00 +0.00 +0.00 +0.00 -0.00 | A 0.97 0.94 0.90 0.85 0.82 0.83 0.89 0.97 0.99 1.00 | kurt +0.01 | A outside 1.00 1.01 1.00 1.01 1.00 1.00 1.00 1.00 1.00 1.00
+traj 19 a 1.00 A dH -0.124 eps 0.0238 n_acc 16 w0 0.050 U 67096528.0 (1130s, total 4410s) | c 1.108 0.748 0.549 0.437 0.378 0.353 0.356 0.386 0.450 0.562 0.055 0.050 0.049 0.052 0.061 0.076 0.103 0.150 0.236 0.396 0.150
+    real r -0.02 +0.01 -0.01 +0.01 +0.00 -0.00 +0.00 +0.00 +0.00 -0.00 | A 0.97 0.94 0.90 0.85 0.82 0.83 0.89 0.97 0.99 1.00 | kurt +0.01 | A outside 1.00 1.01 1.00 1.01 1.00 1.00 1.00 1.00 1.00 1.00
+traj 20 a 0.89 - dH +0.121 eps 0.0442 n_acc 16 w0 0.067 U 67103702.0 (1101s, total 5513s) | c 1.108 0.748 0.549 0.437 0.378 0.353 0.356 0.386 0.450 0.562 0.055 0.050 0.049 0.052 0.061 0.076 0.103 0.150 0.236 0.396 0.150
+    real r -0.02 +0.01 -0.01 +0.01 +0.00 -0.00 +0.00 +0.00 +0.00 -0.00 | A 0.97 0.94 0.90 0.85 0.82 0.83 0.89 0.97 0.99 1.00 | kurt +0.01 | A outside 1.00 1.01 1.00 1.01 1.00 1.00 1.00 1.00 1.00 1.00
+traj 21 a 0.44 - dH +0.831 eps 0.0500 n_acc 16 w0 0.067 U 67103702.0 (918s, total 6435s) | c 1.108 0.748 0.549 0.437 0.378 0.353 0.356 0.386 0.450 0.562 0.055 0.050 0.049 0.052 0.061 0.076 0.103 0.150 0.236 0.396 0.150
+    real r -0.02 +0.01 -0.01 +0.01 +0.00 -0.00 +0.00 +0.00 +0.00 -0.00 | A 0.97 0.94 0.90 0.85 0.82 0.83 0.89 0.97 0.99 1.00 | kurt +0.01 | A outside 1.00 1.01 1.00 1.01 1.00 1.00 1.00 1.00 1.00 1.00
+traj 22 a 1.00 A dH -0.0458 eps 0.0202 n_acc 17 w0 0.067 U 67103664.9 (921s, total 7357s) | c 1.108 0.748 0.549 0.437 0.378 0.353 0.356 0.386 0.450 0.562 0.055 0.050 0.049 0.052 0.061 0.076 0.103 0.150 0.236 0.396 0.150
+    real r -0.02 +0.01 -0.01 +0.01 +0.00 -0.00 +0.00 +0.00 -0.00 -0.00 | A 0.97 0.94 0.90 0.85 0.82 0.84 0.89 0.97 0.99 1.00 | kurt +0.01 | A outside 1.00 1.01 1.00 1.01 1.00 1.00 1.00 1.00 1.00 1.00
+traj 23 a 0.71 A dH +0.344 eps 0.0369 n_acc 18 w0 0.083 U 67113805.8 (1094s, total 8453s) | c 1.098 0.746 0.551 0.441 0.381 0.357 0.359 0.389 0.452 0.562 0.055 0.050 0.049 0.053 0.061 0.077 0.104 0.151 0.235 0.392 0.154
+    real r -0.02 +0.01 -0.01 +0.01 +0.00 -0.00 +0.00 +0.00 -0.00 -0.00 | A 0.97 0.94 0.90 0.85 0.82 0.84 0.89 0.97 0.99 1.00 | kurt +0.01 | A outside 1.00 1.01 1.00 1.01 1.00 1.00 1.00 1.00 1.00 1.00
+traj 24 a 0.82 A dH +0.196 eps 0.0289 n_acc 19 w0 0.100 U 67124474.1 (1091s, total 9545s) | c 1.098 0.746 0.551 0.441 0.381 0.357 0.359 0.389 0.452 0.562 0.055 0.050 0.049 0.053 0.061 0.077 0.104 0.151 0.235 0.392 0.154
+    real r -0.02 +0.01 -0.01 +0.01 +0.00 -0.00 +0.00 +0.00 +0.00 -0.00 | A 0.97 0.94 0.90 0.85 0.82 0.84 0.89 0.97 0.99 1.00 | kurt +0.01 | A outside 1.00 1.01 1.00 1.01 1.00 1.00 1.00 1.00 1.00 1.00
+traj 25 a 0.98 A dH +0.0185 eps 0.0314 n_acc 20 w0 0.222 U 67129041.3 (1070s, total 10616s) | c 1.098 0.746 0.551 0.441 0.381 0.357 0.359 0.389 0.452 0.562 0.055 0.050 0.049 0.053 0.061 0.077 0.104 0.151 0.235 0.392 0.154
+    real r -0.02 +0.01 -0.01 +0.01 +0.00 -0.00 +0.00 -0.00 +0.00 -0.00 | A 0.97 0.93 0.90 0.85 0.82 0.84 0.89 0.97 0.99 1.00 | kurt +0.01 | A outside 1.00 1.01 1.00 1.01 1.00 1.00 1.00 1.00 1.00 1.00
+traj 26 a 1.00 A dH -0.0928 eps 0.0267 n_acc 21 w0 0.345 U 67131969.3 (1073s, total 11696s) | c 1.092 0.746 0.553 0.443 0.384 0.359 0.361 0.390 0.451 0.558 0.055 0.050 0.050 0.054 0.062 0.078 0.105 0.151 0.234 0.388 0.155
+[hmc] stopping for the wall clock after trajectory 26
+=== Wed Oct  7 06:05:33 PM PDT 2026 exit 0 ===

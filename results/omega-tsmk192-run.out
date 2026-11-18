@@ -1,0 +1,25 @@
+E1019 22:04:51.845200  629278 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.1214, %constant.1242), dimensions={1}, to_apply=%region_10.26, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=27}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1019 22:04:52.455588  628747 slow_operation_alarm.cc:140] The operation took 1.610495762s
+Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.1214, %constant.1242), dimensions={1}, to_apply=%region_10.26, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=27}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[run] START shear: Om 0.2708 from /pscratch/sd/c/cjacobus/hyppm_runs/omega_hmc_tsmk192/chain0/shear_state.npz; m_theta 2.378e+05 (sigma 0.0021)  (47s)
+[run] sampling in SHEARED coordinates (s', Om): C rms 1.275e-01, theta_ref 0.2708
+[run] it    0 Om 0.2708 U 3818779.15 dH -1.441 acc 1.00 Y eps 0.0030 L 19 (614s)
+[run] it    1 Om 0.2708 U 3818779.15 dH +1568.578 acc 0.00 n eps 0.0518 L 23 (1150s)
+[run] it    2 Om 0.2708 U 3786166.09 dH -24.194 acc 1.00 Y eps 0.0117 L 17 (1521s)
+[run] it    3 Om 0.2708 U 3744884.68 dH -35.602 acc 1.00 Y eps 0.0230 L 16 (1869s)
+[run] it    4 Om 0.2708 U 3744884.68 dH +5.537 acc 0.00 n eps 0.0531 L 22 (2348s)
+[run] it    5 Om 0.2708 U 3742890.89 dH -0.312 acc 1.00 Y eps 0.0068 L 16 (2697s)
+[run] it    6 Om 0.2708 U 3732301.87 dH -3.800 acc 1.00 Y eps 0.0165 L 16 (3046s)
+[run] it    7 Om 0.2708 U 3683836.03 dH -38.582 acc 1.00 Y eps 0.0415 L 19 (3460s)

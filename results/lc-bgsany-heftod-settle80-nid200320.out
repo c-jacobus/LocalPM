@@ -1,0 +1,68 @@
+=== Tue Oct 20 06:56:41 PM PDT 2026 chunk of lcmap_bgsany_2x2x1_heft_od_settle80 (REAL=1; NCH 4 NZ 2 C 256 B 24; LR lptbc; HEFT c0 1,0.3,0,0,0 f_s 0.25 sigma 4.0 fixed 1; nbar /pscratch/sd/c/cjacobus/desi_bgsany_2x2x1_nbar_od351.npy gen same cic 0; sched 50/80; devcache lite) on nid200320 ===
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[pm] dynamics: CIC (order 2), 2LPT start a = 0.1, 12 BullFrog steps -- stamped in this run
+[build] prior domain (1024, 1024, 512) cells = [2000. 2000. 1000.] Mpc/h; active 4x4x1 chunks of 256 (+24) at chunk offset (0,0,0); long-range source on 32 windows of 304^3
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 99^3 coarse windows (95^3 interior; 7 cells = 55 Mpc/h beyond the 84^3 potential window), no global solve
+[build] device-resident mode: lite (GPU 75 GiB); serial paint levels True, prefix recompute True
+[shard] 1 rank(s); box (1024, 1024, 512) = [2000. 2000. 1000.] Mpc/h; rank 0 owns x [0, 1024) + halo 97; 32 chunks per rank; spectrum k_y-slab 1024
+[calib] (cached setup) truth sigma_8 0.8332 (expected 0.8340); evolved matter skew +21.32 max 649  (62s)
+[data] absolute check sqrt(P_data / P_mock) per shell (measured at setup, cached): 1.00 0.97 0.97 0.95 0.93 0.91 0.89 0.85 0.81 0.54
+[tracer] 5 channels (0 mass hats over levels 4-13); c0 1.00 0.30 0.00 0.00 0.00; coefficients FIXED at c0
+[fisher] dropped 1 non-positive shell(s); interpolated from the positive ones
+/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py:871: RuntimeWarning: invalid value encountered in divide
+  gbar_x = onp.where(mask, NBAR * DX ** 3 / onp.maximum(onp.asarray(winv), 1e-30) ** 2, 0.0).astype(onp.float32)
+[anneal] resume: kept 23 movie frames and 60 history records
+[anneal] mass: reusing the refresh measured at it 30; remaining refreshes []
+[anneal] tblur: k_max 0.050 -> 0.402 (25 stops, 60%) -> 0.4 (24 stops); freeze cap 0.4; mass 1 + F_start
+[anneal] resumed at iteration 60
+[anneal] prior centre replayed to stop 43
+[tracer] coefficients profiled at iteration 60
+    obs r +0.01 +0.02 +0.00 -0.00 +0.00 +0.00 -0.00 +0.00 -0.00 -0.00 | A 1.30 1.28 1.25 1.18 0.98 0.68 0.38 0.17 0.10 0.07   (observed region, shells 0.025 0.058 0.093 0.133 0.180 0.250 0.305 0.400 0.500 0.600 0.701)
+    real r -0.00 +0.01 -0.00 +0.01 +0.00 -0.00 +0.00 -0.00 -0.00 -0.00 | A 0.99 0.98 0.96 0.93 0.87 0.85 0.91 0.97 0.99 1.00 | kurt +0.00 | A outside 1.02 1.01 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+    data r +0.98 +0.98 +0.97 +0.95 +0.91 +0.85 +0.73 +0.56 +0.40 +0.07 | A 0.95 0.95 0.93 0.90 0.85 0.78 0.71 0.63 0.57 0.27   (model galaxies vs DESI data, footprint)
+[anneal] start: stop k_max 0.400 U 422530.1 r +0.01 +0.00 -0.00 +0.00 -0.00 (1174s)
+    obs r +0.01 +0.02 +0.00 -0.00 +0.00 +0.00 -0.00 +0.00 -0.00 -0.00 | A 1.30 1.28 1.25 1.18 0.98 0.68 0.38 0.17 0.10 0.07
+    real r -0.00 +0.01 -0.00 +0.01 +0.00 -0.00 +0.00 -0.00 -0.00 -0.00 | A 1.00 0.98 0.96 0.93 0.87 0.85 0.91 0.97 0.99 1.00 | kurt +0.00 | A outside 1.02 1.01 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+    data r +0.98 +0.98 +0.97 +0.95 +0.91 +0.85 +0.73 +0.56 +0.40 +0.07 | A 0.95 0.95 0.93 0.90 0.85 0.78 0.71 0.63 0.57 0.27   (model galaxies vs DESI data, footprint)
+it 60 k_max 0.400 k_pin 0.400 U 421565.1 lr 0.102 |hist| 1 c 1.000 0.300 0.000 0.000 0.000 r +0.01 +0.00 -0.00 +0.00 -0.00 A 0.60 0.58 0.42 0.08 0.00 (241s, total 1416s)
+it 61 k_max 0.400 k_pin 0.400 U 420480.9 lr 1 |hist| 2 c 1.000 0.300 0.000 0.000 0.000 (95s, total 1525s)
+it 62 k_max 0.400 k_pin 0.400 U 419592.7 lr 1 |hist| 3 c 1.000 0.300 0.000 0.000 0.000 (93s, total 1621s)
+    obs r +0.01 +0.02 +0.00 -0.00 +0.00 +0.00 -0.00 +0.00 -0.00 -0.00 | A 1.31 1.28 1.25 1.18 0.98 0.68 0.38 0.17 0.10 0.07
+    real r -0.00 +0.01 -0.00 +0.01 +0.00 -0.00 +0.00 -0.00 -0.00 -0.00 | A 1.00 0.98 0.97 0.93 0.87 0.85 0.91 0.97 0.99 1.00 | kurt +0.00 | A outside 1.02 1.01 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+    data r +0.98 +0.98 +0.97 +0.95 +0.91 +0.85 +0.73 +0.56 +0.40 +0.07 | A 0.95 0.96 0.93 0.90 0.85 0.78 0.71 0.63 0.57 0.27   (model galaxies vs DESI data, footprint)
+it 63 k_max 0.400 k_pin 0.400 U 418698.3 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 r +0.01 +0.00 -0.00 +0.00 -0.00 A 0.60 0.58 0.42 0.08 0.00 (153s, total 1777s)
+it 64 k_max 0.400 k_pin 0.400 U 417693.2 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 (96s, total 1875s)
+it 65 k_max 0.400 k_pin 0.400 U 416586.3 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 (96s, total 1974s)
+    obs r +0.01 +0.02 +0.00 -0.00 +0.00 +0.00 -0.00 +0.00 -0.00 +0.00 | A 1.31 1.29 1.25 1.18 0.98 0.67 0.38 0.17 0.10 0.07
+    real r -0.00 +0.01 -0.00 +0.01 +0.00 -0.00 +0.00 -0.00 -0.00 -0.00 | A 1.00 0.98 0.97 0.93 0.88 0.86 0.91 0.97 0.99 1.00 | kurt +0.00 | A outside 1.02 1.01 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+    data r +0.98 +0.98 +0.97 +0.95 +0.91 +0.85 +0.73 +0.57 +0.40 +0.07 | A 0.95 0.96 0.94 0.90 0.85 0.78 0.71 0.64 0.57 0.27   (model galaxies vs DESI data, footprint)
+it 66 k_max 0.400 k_pin 0.400 U 415523.4 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 r +0.01 +0.00 -0.00 +0.00 +0.00 A 0.61 0.58 0.42 0.08 0.00 (158s, total 2135s)
+it 67 k_max 0.400 k_pin 0.400 U 414568.2 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 (93s, total 2230s)
+it 68 k_max 0.400 k_pin 0.400 U 413732.2 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 (98s, total 2331s)
+    obs r +0.01 +0.02 +0.00 -0.00 +0.00 +0.00 -0.00 +0.00 -0.00 +0.00 | A 1.32 1.29 1.26 1.18 0.97 0.67 0.38 0.17 0.10 0.07
+    real r -0.00 +0.02 -0.00 +0.01 +0.00 -0.00 +0.00 -0.00 -0.00 -0.00 | A 1.00 0.99 0.98 0.94 0.88 0.86 0.91 0.97 0.99 1.00 | kurt +0.00 | A outside 1.02 1.01 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+    data r +0.98 +0.98 +0.97 +0.95 +0.92 +0.85 +0.74 +0.57 +0.40 +0.07 | A 0.96 0.97 0.94 0.91 0.85 0.79 0.71 0.64 0.58 0.27   (model galaxies vs DESI data, footprint)
+it 69 k_max 0.400 k_pin 0.400 U 413024.4 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 r +0.01 +0.00 -0.00 +0.00 +0.00 A 0.61 0.58 0.42 0.08 0.00 (154s, total 2487s)
+it 70 k_max 0.400 k_pin 0.400 U 412317.7 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 (91s, total 2581s)
+it 71 k_max 0.400 k_pin 0.400 U 411693.6 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 (95s, total 2679s)
+    obs r +0.01 +0.02 +0.00 -0.00 +0.00 +0.00 -0.00 +0.00 -0.00 +0.00 | A 1.32 1.30 1.26 1.18 0.97 0.67 0.38 0.17 0.10 0.07
+    real r -0.00 +0.02 -0.00 +0.01 +0.00 -0.00 +0.00 -0.00 -0.00 -0.00 | A 1.01 0.99 0.98 0.94 0.88 0.86 0.92 0.97 0.99 1.00 | kurt +0.00 | A outside 1.02 1.01 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+    data r +0.98 +0.98 +0.97 +0.95 +0.92 +0.85 +0.74 +0.57 +0.41 +0.07 | A 0.96 0.97 0.95 0.91 0.85 0.79 0.71 0.64 0.58 0.27   (model galaxies vs DESI data, footprint)
+it 72 k_max 0.400 k_pin 0.400 U 411039.9 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 r +0.01 +0.00 -0.00 +0.00 +0.00 A 0.61 0.59 0.42 0.08 0.00 (151s, total 2832s)
+it 73 k_max 0.400 k_pin 0.400 U 410274.8 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 (93s, total 2929s)
+it 74 k_max 0.400 k_pin 0.400 U 409643.0 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 (94s, total 3025s)
+    obs r +0.01 +0.02 +0.00 -0.00 +0.00 +0.00 +0.00 +0.00 -0.00 +0.00 | A 1.33 1.31 1.26 1.19 0.97 0.67 0.38 0.17 0.10 0.07
+    real r -0.00 +0.02 -0.00 +0.01 +0.01 -0.00 +0.00 -0.00 -0.00 -0.00 | A 1.01 1.00 0.98 0.95 0.89 0.86 0.92 0.97 0.99 1.00 | kurt +0.00 | A outside 1.02 1.01 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+    data r +0.98 +0.98 +0.97 +0.95 +0.92 +0.85 +0.74 +0.57 +0.41 +0.07 | A 0.97 0.98 0.95 0.91 0.85 0.79 0.72 0.64 0.58 0.27   (model galaxies vs DESI data, footprint)
+it 75 k_max 0.400 k_pin 0.400 U 409144.7 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 r +0.01 +0.00 -0.00 +0.00 +0.00 A 0.62 0.59 0.42 0.08 0.00 (156s, total 3183s)
+it 76 k_max 0.400 k_pin 0.400 U 408713.6 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 (94s, total 3295s)
+it 77 k_max 0.400 k_pin 0.400 U 408346.4 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 (94s, total 3391s)
+    obs r +0.01 +0.02 +0.00 -0.00 +0.00 +0.00 -0.00 +0.00 -0.00 +0.00 | A 1.33 1.31 1.26 1.19 0.97 0.67 0.37 0.17 0.10 0.07
+    real r -0.00 +0.02 -0.00 +0.01 +0.01 -0.00 +0.00 -0.00 -0.00 -0.00 | A 1.01 1.00 0.99 0.95 0.89 0.86 0.92 0.97 0.99 1.00 | kurt +0.00 | A outside 1.02 1.01 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+    data r +0.98 +0.98 +0.97 +0.95 +0.92 +0.85 +0.74 +0.57 +0.41 +0.07 | A 0.97 0.98 0.95 0.91 0.85 0.79 0.72 0.64 0.58 0.27   (model galaxies vs DESI data, footprint)
+it 78 k_max 0.400 k_pin 0.400 U 407975.7 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 r +0.01 +0.00 -0.00 +0.00 +0.00 A 0.62 0.59 0.42 0.08 0.00 (155s, total 3549s)
+    obs r +0.01 +0.02 +0.00 -0.00 +0.00 +0.00 -0.00 +0.00 -0.00 +0.00 | A 1.33 1.31 1.26 1.19 0.97 0.67 0.37 0.17 0.10 0.07
+    real r -0.00 +0.02 -0.00 +0.01 +0.01 -0.00 +0.00 -0.00 -0.00 -0.00 | A 1.01 1.00 0.99 0.95 0.89 0.86 0.92 0.97 0.99 1.00 | kurt +0.00 | A outside 1.02 1.01 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+    data r +0.98 +0.98 +0.97 +0.95 +0.92 +0.85 +0.74 +0.58 +0.41 +0.07 | A 0.97 0.98 0.95 0.91 0.85 0.79 0.72 0.64 0.58 0.27   (model galaxies vs DESI data, footprint)
+it 79 k_max 0.400 k_pin 0.400 U 407574.9 lr 1 |hist| 4 c 1.000 0.300 0.000 0.000 0.000 r +0.01 +0.00 -0.00 +0.00 +0.00 A 0.62 0.60 0.42 0.08 0.00 (148s, total 3700s)
+=== Tue Oct 20 07:58:49 PM PDT 2026 exit 0 ===

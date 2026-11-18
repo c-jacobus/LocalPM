@@ -1,0 +1,21 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[run] s3_pk_k0.3_ph3001_pk30: 22 bandpowers; covariance from 30 train boxes; sd / P0 at k 0.05/0.25: 0.0190 0.0076
+[run] s3_pk_k0.3_ph3001_pk30: U(true theta) 42.235; truth Omega_m 0.3152 sigma_8 0.8079 h 0.6736 omega_m 0.14303 lnA 3.0366  (165s)
+E1105 12:11:15.568232  242889 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Failed to allocate request for 4.30GiB (4622243728B) on device ordinal 0
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_dm_fixed.py", line 588, in <module>
+    H[i, j] = H[j, i] = (f(th0 + ei + ej) - f(th0 + ei - ej) - f(th0 - ei + ej) + f(th0 - ei - ej)) / (4 * SC[i] * SC[j])
+                                                                                  ^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_dm_fixed.py", line 584, in <lambda>
+    f = lambda t_: float(Uj(jnp.asarray(t_)))
+                         ^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_dm_fixed.py", line 412, in U_of
+    P, _pd, _k = pk_parts(s, onp.asarray(th), data_, KMAX); x, c2, ld, _r = pk_fit(P, dvec.reshape(Pd.shape), Ci)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_dm_fixed.py", line 377, in pk_parts
+    Gk, dk = gal_parts(s_, th, data_); Fd = onp.fft.rfftn(data_ - 1.0); fix = Fd - dk          # g = fix + x . Gf
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_dm_fixed.py", line 273, in gal_parts
+    Sv, vf, tb = T3.pack(jnp.asarray(th)); G = GCH(s_, Sv, vf, tb); Gf, dd = SPF(G, jnp.asarray(data_))
+                                               ^^^^^^^^^^^^^^^^^^^
+ValueError: RESOURCE_EXHAUSTED: Failed to allocate request for 4.30GiB (4622243728B) on device ordinal 0

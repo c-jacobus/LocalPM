@@ -1,0 +1,16 @@
+{
+ "code": "LNCA (KALEIDO, Jacobus+ 2026) -- control checkpoint",
+ "mesh": "comoving 512^3 lattice, 64 chunks of 128^3 core + 24 crust (176^3 input)",
+ "nstep": 32,
+ "a_start": 0.0078125,
+ "lpt": "ZA baseline + learned residual (COLA-frame integrator)",
+ "integrator": "COLANetWithICInit, KAN cellular automaton, 32 substeps",
+ "model": "/global/homes/c/cjacobus/KALEIDO/Models/evo_kan_apex_evo_20260804.pkl",
+ "checkpoint_date": "2026-08-04 (the Infer_KAN_CA.py default; the user's fid 1-8 stats)",
+ "t_forward": 675.0,
+ "t_forward_note": "the 64 chunks as run (tqdm total, incl. the first chunk's compile)",
+ "t_grad": null,
+ "hardware": "1 A100-80GB",
+ "input": "Quijote fiducial #0 disp_IC",
+ "training": "Quijote LH 1 Gpc/h 512^3 (fiducial #0 is out of sample)"
+}

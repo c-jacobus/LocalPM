@@ -1,0 +1,11 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3001.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 7.077, mean 1.0005
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8123 vs band-limited expected 0.8078 (ratio 1.0055); evolved z=0 CIC matter: sigma 2.728 skew +23.03 max 552 frac(delta>10) 0.0075; galaxy mean 1.0005
+[musec] worker 0: 31 sims + data per round, cold MAPs of 250 its; parameters ['omega_m', 'lnA', 'h', 'c1', 'c2', 'c3', 'c4']; start [ 0.143   3.0366  0.6736  1.2222  0.4784 -0.1019 -2.004 ]; truth (data) [ 0.143   3.0366  0.6736  0.9377  0.4055 -0.2848 -2.3258]; prior sd on c [0.2 0.1 0.1 0.5]; data mean 0.9965 sigma 18.148 skew +0.48 max 359.6  (137s)
+[jhmc] data seed 1000 at p0 [ 0.143   3.0366  0.6736  1.2222  0.4784 -0.1019 -2.004 ]; mean 0.9965 sigma 18.432 skew +0.68 max 417.5
+[jhmc] B columns |B_j| delta_j [np.float64(4.012), np.float64(5.802), np.float64(1.236), np.float64(3.507)]; curvature |s+ + s- - 2 s0| / |s+ - s-| [0.1293 0.1277 0.251  0.2088]; shift ON
+[jhmc] fluctuation rescaling G(theta): off; arm shift
+[jhmc] masses: phase measured (k, mu) curvature; theta mass diag [223.37 201.72  64.03  28.96]; integrator split
+[jhmc] rev: start y [0. 0. 0. 0.] U 8413485.8; eps 0.06 L 12; temperature [1.011 0.989 0.986 1.001 1.   ]
+[revtest] rev rep 0: eps 0.06 L 12; H0->H1 +0.5842, H1->H2 -0.5842, |H2 - H0| 1.19e-07; return error / distance travelled: phases 1.40e-14, theta 2.24e-14, momenta 1.88e-14; |r2 - r0|_max 8.04e-14
+[revtest] rev rep 1: eps 0.06 L 12; H0->H1 +0.5288, H1->H2 -0.5288, |H2 - H0| 1.19e-07; return error / distance travelled: phases 1.40e-14, theta 1.25e-14, momenta 1.97e-14; |r2 - r0|_max 8.22e-14

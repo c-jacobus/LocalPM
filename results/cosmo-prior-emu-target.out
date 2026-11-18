@@ -1,0 +1,5 @@
+3247 targeted sims
+degree 1: split-half chi^2 in C / 256 mean 24.2, median 22.2: full fit's noise 6.1 chi^2 units over 20 bins at N_eff 256
+   shift from the CV emulator at inner points, chi^2 in C / 256: mean 11.9
+degree 2: split-half chi^2 in C / 256 mean 51.7, median 50.9: full fit's noise 12.9 chi^2 units over 20 bins at N_eff 256
+   shift from the CV emulator at inner points, chi^2 in C / 256: mean 31.8

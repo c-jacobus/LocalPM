@@ -1,0 +1,9 @@
+== c512-mf1
+Traceback (most recent call last):
+jax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 31.40GiB.
+== c256-mf2-np24
+{"C": 256, "B": 32, "MF": 2, "force": "pyr", "n_steps": 24, "a_ini": 0.05, "t_nbody_forward": 3.3479108810424805, "t_nbody_backward": 6.512369394302368, "t_nbody_gradient": 9.860280275344849, "chunks_per_gpc3": 8.0, "per_gpc3_forward": 26.783287048339844, "per_gpc3_gradient": 78.88224220275879, "gpu_peak_gib_process": 23.658085584640503, "gpu": "NVIDIA A100-SXM4-80GB", "note": "N-body only: 2LPT start + B_k precompute + steps + lightcone crossing (forward); + back_lc + prep / 2LPT VJPs (gradient
+== c256-mf2-np12
+{"C": 256, "B": 32, "MF": 2, "force": "pyr", "n_steps": 12, "a_ini": 0.1, "t_nbody_forward": 1.7191064357757568, "t_nbody_backward": 3.2662529945373535, "t_nbody_gradient": 4.98535943031311, "chunks_per_gpc3": 8.0, "per_gpc3_forward": 13.752851486206055, "per_gpc3_gradient": 39.88287544250488, "gpu_peak_gib_process": 23.3045756816864, "gpu": "NVIDIA A100-SXM4-80GB", "note": "N-body only: 2LPT start + B_k precompute + steps + lightcone crossing (forward); + back_lc + prep / 2LPT VJPs (gradient). 
+== c256-mf1
+{"C": 256, "B": 32, "MF": 1, "force": "convf", "n_steps": 12, "a_ini": 0.1, "t_nbody_forward": 0.7783753871917725, "t_nbody_backward": 1.4043467044830322, "t_nbody_gradient": 2.1827220916748047, "chunks_per_gpc3": 8.0, "per_gpc3_forward": 6.22700309753418, "per_gpc3_gradient": 17.461776733398438, "gpu_peak_gib_process": 16.511000156402588, "gpu": "NVIDIA A100-SXM4-80GB", "note": "N-body only: 2LPT start + B_k precompute + steps + lightcone crossing (forward); + back_lc + prep / 2LPT VJPs (gradie

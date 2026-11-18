@@ -1,0 +1,11 @@
+job 61254508 node nid008500 Mon Nov 16 01:25:23 AM PST 2026: RES 128 run jh128mn_k03 seed 1000 data self-mock chains 8
+response MAPs: 13 of 13  (Mon Nov 16 01:25:24 AM PST 2026)
+c0 740 trajectories
+c1 740 trajectories
+c2 740 trajectories
+c3 800 trajectories
+c4 740 trajectories
+c5 730 trajectories
+c6 710 trajectories
+c7 750 trajectories
+done Mon Nov 16 03:17:37 AM PST 2026

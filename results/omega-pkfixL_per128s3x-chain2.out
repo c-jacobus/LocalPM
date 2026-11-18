@@ -1,0 +1,32 @@
+[pkchain] likelihood: POWER SPECTRUM (OM_LIK_PK)
+E1025 10:12:01.605223 1354480 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[4096000]{0} reduce(%constant.1492, %constant.1608), dimensions={1}, to_apply=%region_9.22, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=26}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1025 10:12:02.463619 1353909 slow_operation_alarm.cc:140] The operation took 1.858503808s
+Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[4096000]{0} reduce(%constant.1492, %constant.1608), dimensions={1}, to_apply=%region_9.22, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=26}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[pkchain] grid (21 points on [0.168, 0.468]): posterior mean 0.3097 sd 0.0129; argmin U at 0.3025; truth 0.3175  (153s)
+[pkchain] fine grid: posterior mean 0.3097 sd 0.0129  (211s)
+[pkchain] chain 2 traj 0: Om 0.2919 acc 1.00 eps 0.174; running mean 0.2919 sd 0.0000  (282s)
+[pkchain] chain 2 traj 50: Om 0.2904 acc 0.87 eps 0.960; running mean 0.3090 sd 0.0113  (1509s)
+[pkchain] chain 2 traj 100: Om 0.3291 acc 0.81 eps 1.252; running mean 0.3092 sd 0.0110  (2869s)
+[pkchain] chain 2 traj 150: Om 0.3134 acc 0.93 eps 1.252; running mean 0.3135 sd 0.0099  (4223s)
+[pkchain] chain 2 traj 200: Om 0.3052 acc 0.92 eps 1.252; running mean 0.3092 sd 0.0096  (5544s)
+[pkchain] chain 2 traj 250: Om 0.3191 acc 0.86 eps 1.252; running mean 0.3101 sd 0.0108  (6995s)
+[pkchain] chain 2 traj 300: Om 0.3167 acc 0.89 eps 1.252; running mean 0.3109 sd 0.0118  (8381s)
+[pkchain] chain 2 traj 350: Om 0.3035 acc 0.85 eps 1.252; running mean 0.3109 sd 0.0124  (9827s)
+[pkchain] chain 2 traj 400: Om 0.3201 acc 0.85 eps 1.252; running mean 0.3105 sd 0.0129  (11267s)
+[pkchain] chain 2 traj 450: Om 0.2991 acc 0.85 eps 1.252; running mean 0.3116 sd 0.0133  (12730s)
+[pkchain] chain 2 traj 500: Om 0.3041 acc 0.85 eps 1.252; running mean 0.3110 sd 0.0130  (14104s)
+[pkchain] chain 2 traj 550: Om 0.2877 acc 0.82 eps 1.252; running mean 0.3105 sd 0.0133  (15586s)
+[pkchain] chain 2 traj 599: Om 0.3164 acc 0.87 eps 1.252; running mean 0.3103 sd 0.0130  (16910s)
+[pkchain] chain 2: 500 samples after adaptation: mean 0.3103 sd 0.0130 (grid 0.3097 +- 0.0129); truth 0.3175  (16910s)

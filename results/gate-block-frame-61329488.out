@@ -1,0 +1,55 @@
+=== 22:09:20 block grid 2,2,1
+[5gpc r0/4] box [500.0, 500.0, 500.0] Mpc/h, frame block grid (2, 2, 1), owned (0, 0, 0) + (128, 128, 256), local (322, 322, 256), chunks here 2, tiles C 128 B 16, NP 8, stop True, observer [250.0, 250.0, 250.0]; build 49 s
+[5gpc r0] pass 0: forward 122.3 s
+[5gpc r0] pass 0: forward 122.3 s, gradient 231.1 s; galaxy std 2.1473, finite True
+[5gpc r0] matter field (lightcone): {'std': 2.674974226977892, 'skew': 20.559951370006083, 'max': 384.86773681640625}
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.89:61520: Failed to connect to remote host: Connection refused"}
+:UNKNOWN:Error received from peer  {grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.89:61520: Failed to connect to remote host: Connection refused", grpc_status:14}
+:UNKNOWN:Error received from peer  {grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.89:61520: Failed to connect to remote host: Connection refused", grpc_status:14}
+:UNKNOWN:Error received from peer  {grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.89:61520: Failed to connect to remote host: Connection refused", grpc_status:14}
+
+=== 22:16:20 block grid 2,1,2
+[5gpc r0/4] box [500.0, 500.0, 500.0] Mpc/h, frame block grid (2, 1, 2), owned (0, 0, 0) + (128, 256, 128), local (322, 256, 322), chunks here 2, tiles C 128 B 16, NP 8, stop True, observer [250.0, 250.0, 250.0]; build 49 s
+Traceback (most recent call last):
+Traceback (most recent call last):
+ValueError: could not broadcast input array from shape (128,128,128) into shape (128,128,0)
+ValueError: could not broadcast input array from shape (128,128,128) into shape (128,128,0)
+[5gpc r0] pass 0: forward 34.4 s
+ [type.googleapis.com/tensorflow.BarrierError='\n\x1eShutdown::11820742296418229986'] [type.googleapis.com/tensorflow.CoordinationServiceError='']
+ [type.googleapis.com/tensorflow.BarrierError='\n\x1eShutdown::11820742296418229986'] [type.googleapis.com/tensorflow.CoordinationServiceError=''] [type.googleapis.com/tensorflow.CoordinationServiceError='']
+ [type.googleapis.com/tensorflow.BarrierError='\n\x1eShutdown::11820742296418229986'] [type.googleapis.com/tensorflow.CoordinationServiceError='']
+RPC: /tensorflow.CoordinationService/PollForError [type.googleapis.com/tensorflow.CoordinationServiceError='']
+ [type.googleapis.com/tensorflow.BarrierError='\n\x1eShutdown::11820742296418229986'] [type.googleapis.com/tensorflow.CoordinationServiceError='']
+RPC: /tensorflow.CoordinationService/PollForError [type.googleapis.com/tensorflow.CoordinationServiceError='']
+ [type.googleapis.com/tensorflow.BarrierError='\n\x1eShutdown::11820742296418229986'] [type.googleapis.com/tensorflow.CoordinationServiceError='']
+RPC: /tensorflow.CoordinationService/PollForError [type.googleapis.com/tensorflow.CoordinationServiceError='']
+ [type.googleapis.com/tensorflow.BarrierError='\n\x1eShutdown::11820742296418229986'] [type.googleapis.com/tensorflow.CoordinationServiceError='']
+RPC: /tensorflow.CoordinationService/PollForError [type.googleapis.com/tensorflow.CoordinationServiceError='']
+
+=== 22:23:00 block grid 1,2,2
+[5gpc r0/4] box [500.0, 500.0, 500.0] Mpc/h, frame block grid (1, 2, 2), owned (0, 0, 0) + (256, 128, 128), local (256, 322, 322), chunks here 2, tiles C 128 B 16, NP 8, stop True, observer [250.0, 250.0, 250.0]; build 48 s
+Traceback (most recent call last):
+Traceback (most recent call last):
+ValueError: could not broadcast input array from shape (128,128,128) into shape (128,128,0)
+ValueError: could not broadcast input array from shape (128,128,128) into shape (128,128,0)
+[5gpc r0] pass 0: forward 34.4 s
+ [type.googleapis.com/tensorflow.CoordinationServiceError=''] [type.googleapis.com/tensorflow.BarrierError='\n\x1eShutdown::17676759968302946117']
+ [type.googleapis.com/tensorflow.CoordinationServiceError=''] [type.googleapis.com/tensorflow.BarrierError='\n\x1eShutdown::17676759968302946117'] [type.googleapis.com/tensorflow.CoordinationServiceError='']
+ [type.googleapis.com/tensorflow.CoordinationServiceError=''] [type.googleapis.com/tensorflow.BarrierError='\n\x1eShutdown::17676759968302946117']
+RPC: /tensorflow.CoordinationService/PollForError [type.googleapis.com/tensorflow.CoordinationServiceError='']
+ [type.googleapis.com/tensorflow.CoordinationServiceError=''] [type.googleapis.com/tensorflow.BarrierError='\n\x1eShutdown::17676759968302946117']
+RPC: /tensorflow.CoordinationService/PollForError [type.googleapis.com/tensorflow.CoordinationServiceError='']
+ [type.googleapis.com/tensorflow.CoordinationServiceError=''] [type.googleapis.com/tensorflow.BarrierError='\n\x1eShutdown::17676759968302946117']
+RPC: /tensorflow.CoordinationService/PollForError [type.googleapis.com/tensorflow.CoordinationServiceError='']
+ [type.googleapis.com/tensorflow.CoordinationServiceError=''] [type.googleapis.com/tensorflow.BarrierError='\n\x1eShutdown::17676759968302946117']
+RPC: /tensorflow.CoordinationService/PollForError [type.googleapis.com/tensorflow.CoordinationServiceError='']
+
+=== 22:29:33 slab P=2
+[5gpc r0/2] box [500.0, 500.0, 500.0] Mpc/h, frame slab grid (2, 1, 1), owned (0, 0, 0) + (128, 256, 256), local (322, 256, 256), chunks here 4, tiles C 128 B 16, NP 8, stop True, observer [250.0, 250.0, 250.0]; build 55 s
+[5gpc r0] pass 0: forward 137.2 s
+[5gpc r0] pass 0: forward 137.2 s, gradient 234.2 s; galaxy std 2.1518, finite True
+[5gpc r0] matter field (lightcone): {'std': 2.7010349276903596, 'skew': 21.731640430222363, 'max': 453.2248840332031}
+:UNKNOWN:Error received from peer  {grpc_message:"CANCELLED", grpc_status:1} [type.googleapis.com/tensorflow.DerivedStatus='']
+:UNKNOWN:Error received from peer  {grpc_message:"CANCELLED", grpc_status:1} [type.googleapis.com/tensorflow.DerivedStatus='']
+
+=== 22:36:50 done

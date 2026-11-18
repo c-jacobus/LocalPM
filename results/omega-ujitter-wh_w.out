@@ -1,0 +1,4 @@
+[jitter wh_w] U at the same state, 6 evaluations: mean 1049843.266504, spread (max - min) 4.657e-10, sd 2.515e-10
+[jitter wh_w] along a unit direction: U(t) - U(0) at t = 1e-6, 2e-6, 3e-6: -6.964e-07 -1.392e-06 -2.087e-06  (smooth expectation -6.957e-07 per 1e-6)
+[jitter wh_w] gradient reproducibility |g1 - g2| / |g1| = 1.256e-12
+[jitter wh_w] galaxy field dtype float64, s dtype float64, U magnitude 1.050e+06

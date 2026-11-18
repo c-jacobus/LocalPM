@@ -1,0 +1,6 @@
+[split] Omega_m table: 125 nodes on [0.090, 0.710] in 131s -> /pscratch/sd/c/cjacobus/hyppm_runs/omega_split_table_r256_b500_np24_a0.05_0.0900_0.7100_h0.005_abacus_c000_aend0.833333.npz
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.6e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[diag] NP 24 a_ini 0.05 PGD band (0.35, 1.6); shells at k = 0.02 0.05 0.10 0.15 0.20 0.25 0.30 0.40 0.50
+[diag] alpha 0     P_fwd/P_aba 0.9909 0.9864 0.9818 0.9699 0.9575 0.9455 0.9293 0.8955 0.8617
+[diag]            1 - r      2.5e-05 3.3e-05 1.3e-04 2.2e-04 5.2e-04 8.6e-04 1.3e-03 2.7e-03 4.7e-03
+[diag]            T(k) leaves 0.711   0.591   0.758   0.666   0.704   0.705   0.680   0.672   0.676  of P_err

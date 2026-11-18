@@ -1,0 +1,8 @@
+[sbi] 3014: chi^2 of the data at node 0.2900 = 16.7 / 24, at the fiducial node 21.8; first half of the summary, data - sims [-0.174 -0.033 -0.053 -0.089 -0.013 -0.022  0.002 -0.004 -0.006 -0.005
+  0.016 -0.005]; in sim sd [-1.2 -0.4 -1.1 -2.  -0.3 -0.8  0.1 -0.2 -0.3 -0.3  0.9 -0.3]
+[sbi] mock 3014: HELD c posterior Omega_m 0.2992 +- 0.0186  (0s)
+[sbi]   chain 0 from 0.22: acc 0.18 Omega_m 0.2965 +- 0.0194  (77s)
+[sbi]   chain 1 from 0.3: acc 0.20 Omega_m 0.2964 +- 0.0200  (153s)
+[sbi]   chain 2 from 0.3850000000000002: acc 0.18 Omega_m 0.2950 +- 0.0215  (230s)
+[sbi]   chain 3 from 0.3850000000000002: acc 0.18 Omega_m 0.2961 +- 0.0197  (306s)
+[sbi] mock 3014 FREE c (phys): Omega_m 0.2960 +- 0.0202 (68% 0.2859-0.3176), R-hat 1.001, chain means [0.296 0.296 0.295 0.296]; c [ 0.84   0.062  0.415 -0.072  1.294  1.904  0.238  1.059] +- [0.163 0.224 0.385 0.218 0.218 0.494 0.093 0.086]  (306s)

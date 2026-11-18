@@ -1,0 +1,5 @@
+job 61077340 run lik_k03_tsc data mock1000 node nid008680 Tue Nov 10 09:02:18 AM PST 2026
+removed stale lock r0_sim021.lock
+removed stale lock r0_sim025.lock
+OM_BM_SD=5,0.2,0.1,0.1,0.5
+done Tue Nov 10 10:41:39 AM PST 2026; rounds: 1

@@ -1,0 +1,17 @@
+{
+ "gate": "T5 gradient check (driver LA_CHECK=1, snapshot forward + production halo tracer, held theta, 3x3x1)",
+ "lines": [
+  "[check] 1 rank(s): U0 4.01093357e+06; directional FD (h=0.01) -1.00264629e+04  adjoint -1.00028337e+04  rel 2.36e-03",
+  "[check] 1 rank(s): U0 4.01093357e+06; directional FD (h=0.003) -9.99406346e+03  adjoint -1.00028337e+04  rel 8.78e-04",
+  "[check-joint] x direction (h=0.01): FD -3.81816303e+04 adjoint -3.83280176e+04 rel 3.83e-03",
+  "[check-joint] x direction (h=0.003): FD -3.83000929e+04 adjoint -3.83280176e+04 rel 7.29e-04",
+  "[check-joint] theta[0]: FD 3.177346e+05 analytic 3.177601e+05 rel 8.01e-05",
+  "[check-joint] theta[1]: FD -8.064650e+04 analytic -8.062530e+04 rel 2.63e-04",
+  "[check-joint] theta[2]: FD -3.482823e+04 analytic -3.478590e+04 rel 1.22e-03",
+  "[check-joint] theta[3]: FD -1.612127e+04 analytic -1.613282e+04 rel 7.16e-04",
+  "[check-joint] theta[4]: FD -1.309523e+05 analytic -1.309619e+05 rel 7.38e-05"
+ ],
+ "max_rel_at_h_0p003": 0.000878,
+ "theta_max_rel": 0.00122,
+ "passed": true
+}

@@ -1,0 +1,27 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[run] DM_TFIELD /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/tfield_c000_mf2_n18.npz: 11 shells; T 1.0001 1.0010 1.0021 1.0027 1.0032 1.0039 1.0048 1.0058 1.0067 1.0078 1.0088
+[run]   sd of T per shell: box-to-box 0.00089 0.00030 0.00038 0.00032 0.00033 0.00032 0.00031 0.00032 0.00039 0.00032 0.00034; its noise part 0.00084 0.00044 0.00037 0.00035 0.00030 0.00029 0.00028 0.00028 0.00026 0.00026 0.00025; marginalised C 0.00044 0.00011 0.00025 0.00015 0.00023 0.00021 0.00022 0.00022 0.00034 0.00025 0.00026; clipped eigenvalues 6/11
+[run] mockT: dT/sd +0.12 +0.28 -1.00 +0.80 -0.29 +0.57 +1.43 +0.51 -0.38 +0.66 -1.14
+[run] mockT_fieldT_k0.3_cbmf2_Tcov: U(true theta) 23790.751; truth Omega_m 0.3152 sigma_8 0.8079 h 0.6736 omega_m 0.14303 lnA 3.0366  (100s)
+[run] Laplace at the truth: Hessian eigenvalues [1.264e+06 1.963e+08 1.388e+09]; sigma omega_m 0.00006 lnA 0.0008 h 0.0003; Newton step to the U minimum [ 9.0e-05 -6.5e-04  3.2e-04] = [ 1.45 -0.78  1.06] sigma  (262s)
+[run] start (offset) theta [0.1427 3.0408 0.6721], U 23809.488; 6000 Metropolis steps
+[run] step 100: acc 0.35; second half omega_m 0.14308 +- 0.00007, lnA 3.0362 +- 0.0008, h 0.6739 +- 0.0003 | Omega_m 0.3150 sigma_8 0.8080; U 23791.199 (U_true 23790.751)  (807s)
+[run] step 200: acc 0.33; second half omega_m 0.14308 +- 0.00010, lnA 3.0361 +- 0.0012, h 0.6739 +- 0.0004 | Omega_m 0.3151 sigma_8 0.8080; U 23788.254 (U_true 23790.751)  (1347s)
+[run] step 300: acc 0.31; second half omega_m 0.14308 +- 0.00007, lnA 3.0366 +- 0.0008, h 0.6737 +- 0.0003 | Omega_m 0.3152 sigma_8 0.8081; U 23788.483 (U_true 23790.751)  (1887s)
+[run] step 400: acc 0.30; second half omega_m 0.14310 +- 0.00005, lnA 3.0364 +- 0.0006, h 0.6738 +- 0.0002 | Omega_m 0.3152 sigma_8 0.8082; U 23788.403 (U_true 23790.751)  (2427s)
+[run] step 500: acc 0.32; second half omega_m 0.14310 +- 0.00005, lnA 3.0363 +- 0.0007, h 0.6738 +- 0.0002 | Omega_m 0.3152 sigma_8 0.8081; U 23788.636 (U_true 23790.751)  (3136s)
+[run] step 600: acc 0.33; second half omega_m 0.14310 +- 0.00006, lnA 3.0362 +- 0.0008, h 0.6738 +- 0.0003 | Omega_m 0.3152 sigma_8 0.8081; U 23788.501 (U_true 23790.751)  (4349s)
+[run] step 700: acc 0.31; second half omega_m 0.14310 +- 0.00006, lnA 3.0362 +- 0.0009, h 0.6738 +- 0.0003 | Omega_m 0.3152 sigma_8 0.8081; U 23790.001 (U_true 23790.751)  (5563s)
+[run] step 800: acc 0.31; second half omega_m 0.14309 +- 0.00006, lnA 3.0363 +- 0.0009, h 0.6738 +- 0.0003 | Omega_m 0.3152 sigma_8 0.8081; U 23790.114 (U_true 23790.751)  (6777s)
+[run] step 900: acc 0.31; second half omega_m 0.14309 +- 0.00006, lnA 3.0364 +- 0.0009, h 0.6738 +- 0.0003 | Omega_m 0.3152 sigma_8 0.8081; U 23788.351 (U_true 23790.751)  (7990s)
+[run] step 1000: acc 0.30; second half omega_m 0.14309 +- 0.00006, lnA 3.0363 +- 0.0009, h 0.6738 +- 0.0003 | Omega_m 0.3152 sigma_8 0.8081; U 23788.379 (U_true 23790.751)  (9203s)
+[run] step 1100: acc 0.31; second half omega_m 0.14309 +- 0.00006, lnA 3.0364 +- 0.0009, h 0.6738 +- 0.0003 | Omega_m 0.3152 sigma_8 0.8081; U 23789.359 (U_true 23790.751)  (10417s)
+[run] step 1200: acc 0.31; second half omega_m 0.14309 +- 0.00006, lnA 3.0363 +- 0.0008, h 0.6738 +- 0.0003 | Omega_m 0.3152 sigma_8 0.8081; U 23788.297 (U_true 23790.751)  (11630s)
+[run] step 1300: acc 0.31; second half omega_m 0.14309 +- 0.00006, lnA 3.0363 +- 0.0008, h 0.6738 +- 0.0003 | Omega_m 0.3152 sigma_8 0.8081; U 23788.409 (U_true 23790.751)  (12843s)
+[run] step 1400: acc 0.31; second half omega_m 0.14310 +- 0.00006, lnA 3.0363 +- 0.0008, h 0.6738 +- 0.0003 | Omega_m 0.3152 sigma_8 0.8081; U 23788.810 (U_true 23790.751)  (14057s)
+[run] step 1500: acc 0.31; second half omega_m 0.14309 +- 0.00006, lnA 3.0363 +- 0.0008, h 0.6738 +- 0.0003 | Omega_m 0.3152 sigma_8 0.8081; U 23792.922 (U_true 23790.751)  (15271s)
+[run] step 1600: acc 0.31; second half omega_m 0.14310 +- 0.00006, lnA 3.0363 +- 0.0008, h 0.6738 +- 0.0003 | Omega_m 0.3152 sigma_8 0.8081; U 23789.721 (U_true 23790.751)  (16484s)
+[run] step 1700: acc 0.31; second half omega_m 0.14310 +- 0.00006, lnA 3.0363 +- 0.0008, h 0.6738 +- 0.0003 | Omega_m 0.3152 sigma_8 0.8081; U 23792.084 (U_true 23790.751)  (17698s)
+[run] step 1800: acc 0.31; second half omega_m 0.14310 +- 0.00006, lnA 3.0362 +- 0.0008, h 0.6738 +- 0.0003 | Omega_m 0.3152 sigma_8 0.8081; U 23789.765 (U_true 23790.751)  (18912s)
+[run] time limit at step 1898
+[run] DONE mockT_fieldT_k0.3_cbmf2_Tcov: omega_m 0.14310 +- 0.00006 (truth 0.14303, pull +1.21); lnA 3.03619 +- 0.00083 (truth 3.03665, pull -0.56); h 0.67384 +- 0.00030 (truth 0.67360, pull +0.81); Omega_m 0.31515 +- 0.00018 (truth 0.31522, pull -0.36); sigma_8 0.80810 +- 0.00012 (truth 0.80790, pull +1.63)  (20089s)

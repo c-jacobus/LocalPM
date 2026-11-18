@@ -1,0 +1,5 @@
+[ph3001] RES 512: real-space HOD targets (T_sat 37344, T_bgs 37678), 546747 modes  (18s)
+[ph3001] operators and positions ready  (41s)
+   forward        T_sat: band 0.634 | P_mdl/P_dat 0.948 1.023 1.047 1.028 1.087 1.110 1.132 1.140 1.139 1.122 1.104 1.055 | r 0.989 0.982 0.977 0.967 0.955 0.938 0.923 0.912 0.899 0.887 0.878 0.868
+   forward        T_bgs: band 0.611 | P_mdl/P_dat 1.184 1.219 1.173 1.144 1.174 1.205 1.238 1.278 1.343 1.432 1.517 1.601 | r 0.980 0.978 0.967 0.949 0.933 0.904 0.880 0.857 0.832 0.808 0.787 0.766
+-> /global/u1/c/cjacobus/LocalPM/results/abacus_pgd_real_gal_ph3001_r512.json  (83s)

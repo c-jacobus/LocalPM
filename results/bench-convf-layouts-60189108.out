@@ -1,0 +1,18 @@
+=== 11:23:14 c256_442_convf: LH_NCH=4 LH_NZ=2 BENCH_C=256 BENCH_B=24 LH_DEVCACHE=lite LH_RECOMPUTE=1
+[build] chunk force convf; long-range source deposits order 2
+rep 1: forward 18.0 s, gradient 20.7 s
+rep 2: forward 18.0 s, gradient 20.7 s
+[sections] b.lc_bwd 10.60 f.lc 6.76 ica.pass2_b 4.40 f.plc_xfer 3.00 f.plc 2.45 b.lp 1.54 icw.dev 1.53 ic.p2kern 1.45 f.lp 1.39 ica.coarse1_b 1.04 ica.coarse2_b 0.94 b.ext 0.51 b.toH 0.44 f.solve 0.34 ic.coarse2 0.33 ic.coarse1 0.32 f.own_dL 0.30 ic.p2win 0.26 ica.pass1_b 0.15 ica.finish_b 0.12 b.ic_adjoint 0.08 b.unfold 0.08 ica.plc 0.08 f.misc 0.07
+	Maximum resident set size (kbytes): 93915776
+=== 11:30:53 c256_442_split: LH_NCH=4 LH_NZ=2 BENCH_C=256 BENCH_B=24 LH_DEVCACHE=lite LH_RECOMPUTE=1 LH_FORCE=split LH_IC_VJP_SLABS=0
+[build] chunk force split; long-range source deposits order 3
+rep 1: forward 18.5 s, gradient 27.7 s
+rep 2: forward 18.3 s, gradient 27.7 s
+[sections] ica.pass2_b 11.15 b.lc_bwd 10.24 f.lc 6.30 f.plc_xfer 2.86 f.plc 2.53 f.lp 2.34 b.lp 2.22 ic.p2kern 1.45 icw.dev 1.34 ica.coarse1_b 1.04 ica.coarse2_b 0.96 b.ext 0.52 b.toH 0.44 f.solve 0.34 ic.coarse2 0.33 ic.coarse1 0.32 f.own_dL 0.27 ic.p2win 0.27 ica.pass1_b 0.14 ica.finish_b 0.12 b.ic_adjoint 0.08 b.unfold 0.08 ica.plc 0.08 f.misc 0.07
+	Maximum resident set size (kbytes): 92972784
+=== 11:37:38 c512_221_convf: LH_NCH=2 LH_NZ=1 BENCH_C=512 BENCH_B=24
+[build] chunk force convf; long-range source deposits order 2
+rep 1: forward 9.1 s, gradient 14.9 s
+rep 2: forward 8.8 s, gradient 14.8 s
+[sections] b.lc_bwd 7.59 f.lc 5.20 ica.pass2_b 3.39 ica.coarse1_b 1.04 b.lp 0.99 ica.coarse2_b 0.94 f.lp 0.92 ic.p2kern 0.88 b.ext 0.36 ic.coarse2 0.33 ic.coarse1 0.32 f.own_dL 0.27 f.fold 0.16 b.toH 0.16 ica.pass1_b 0.11 f.solve 0.11 b.ic_adjoint 0.08 b.unfold 0.08
+	Maximum resident set size (kbytes): 65366016

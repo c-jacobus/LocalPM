@@ -1,0 +1,5 @@
+vir k_max 0.3: 8 sub-stacks of 27 boxes, 24 bins. Eigenvalues of S in units of stack A's variance, largest 6: [97.73 44.16 20.45 18.28 11.93  5.35]; bootstrap sd [17.26 20.52 10.06  8.32  9.    5.72]; kept 4 modes
+mean sub-stack residual in stack-A sigma, ln P0: [ 1.7 -1.5 -0.  -1.6 -0.1  2.7 -1.4  4.1 -0.9 -1.9 -0.5  0.7] +- [1.2 0.9 0.8 0.6 1.  0.6 0.5 0.7 0.7 0.7 0.7 0.7]
+                                    P2: [ 1.7 -2.4  2.1 -1.5 -2.3 -2.7 -2.4 -4.2 -0.6  0.2 -0.7  1.8] +- [1.5 0.9 0.5 1.4 1.2 0.3 1.  0.7 1.2 1.1 1.  0.6]; k [0.019 0.044 0.069 0.094 0.119 0.145 0.17  0.195 0.22  0.245 0.27  0.295]
+sqrt(diag M) / stack-A sigma, ln P0: [2.81 2.31 1.33 1.99 2.29 2.77 1.38 4.18 1.69 2.24 1.21 1.86]; P2: [3.31 2.91 2.   3.42 3.44 2.78 3.05 4.31 3.02 2.53 1.49 2.19]; extra chi^2 units at N 216: 180.6
+-> /global/u1/c/cjacobus/LocalPM/results/cosmo3_pk_moderr_vir_k0.3.json

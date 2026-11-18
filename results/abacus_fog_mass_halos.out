@@ -1,0 +1,15 @@
+[ph3001] 6051375 haloes, 55751701 subsample particles, lagr_pos range -250.0..249.7, sum npoutA 55751701  (5s)
+ERROR:2026-10-31 15:56:57,742:jax._src.xla_bridge:491: Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()
+Traceback (most recent call last):
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 489, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax_plugins/xla_cuda12/__init__.py", line 328, in initialize
+    _check_cuda_versions(raise_on_first_error=True)
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax_plugins/xla_cuda12/__init__.py", line 285, in _check_cuda_versions
+    local_device_count = cuda_versions.cuda_device_count()
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: jaxlib/cuda/versions_helpers.cc:113: operation cuInit(0) failed: CUDA_ERROR_NO_DEVICE
+  lagr shift 250.0: |q_h + psi_ev(q_h) - x_h| median 0.71, 90% 1.31 Mpc/h (haloes with >= 20 subsample particles: 394278)
+  lagr shift   0.0: |q_h + psi_ev(q_h) - x_h| median 423.17, 90% 428.13 Mpc/h (haloes with >= 20 subsample particles: 394278)
+[ph3001] HOD 'sat' satellites: width RMS over satellites 6.35 Mpc/h (587 km/s), mean 6.02; the 7.51 field-level mixture fit gave sigma_1 8.69 (f_s 0.286)
+[ph3001] saved /pscratch/sd/c/cjacobus/hyppm_runs/abacus_fog_mass/ph3001_halos.npz  (31s)

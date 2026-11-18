@@ -1,0 +1,2 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[run] heftthr band terms /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/bandcovj_heftthrpg30_k0.3_loo_3002.npz: 3 bands, debias 1; mu_beta(omega_m) -2.11e-03 -1.64e-03 +1.80e-03

@@ -1,0 +1,28 @@
+E1020 09:32:22.685628  471297 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[4096000]{0} reduce(%constant.870, %constant.895), dimensions={1}, to_apply=%region_9.22, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=26}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1020 09:32:22.812931  469171 slow_operation_alarm.cc:140] The operation took 1.127824765s
+Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[4096000]{0} reduce(%constant.870, %constant.895), dimensions={1}, to_apply=%region_9.22, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=26}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[lip per128_tsc] dir 0: |dg|/2h at h = 1e-02:2.9437e+01 1e-03:2.9437e+01 1e-04:2.9437e+01 1e-05:2.9437e+01  spread max/min 1.000  (106s)
+[lip per128_tsc] dir 1: |dg|/2h at h = 1e-02:2.3056e+01 1e-03:2.3056e+01 1e-04:2.3056e+01 1e-05:2.3056e+01  spread max/min 1.000  (129s)
+[lip per128_tsc] dir 2: |dg|/2h at h = 1e-02:2.0883e+01 1e-03:2.0883e+01 1e-04:2.0883e+01 1e-05:2.0883e+01  spread max/min 1.000  (153s)
+[lip per128_tsc] dir 3: |dg|/2h at h = 1e-02:2.0742e+01 1e-03:2.0742e+01 1e-04:2.0742e+01 1e-05:2.0742e+01  spread max/min 1.000  (176s)
+[sym per128_tsc] h 1e-03: u.Hw -5.440148e+04 w.Hu -5.441352e+04 rel asym 2.21e-04
+[sym per128_tsc] h 1e-05: u.Hw -5.439370e+04 w.Hu -5.439278e+04 rel asym 1.69e-05
+[lf per128_tsc] eps 0.0050 L  60: mean dH +1.289e-03 sd 2.845e-03 acc 0.998  (1610s)
+[lf per128_tsc] eps 0.0100 L  30: mean dH +5.118e-03 sd 1.144e-02 acc 0.993  (2313s)
+[lf per128_tsc] eps 0.0200 L  15: mean dH +2.183e-02 sd 4.583e-02 acc 0.970  (2665s)
+[lf per128_tsc] eps 0.0400 L   8: mean dH +8.918e-02 sd 2.005e-01 acc 0.889  (2853s)
+[lf per128_tsc] eps 0.0800 L   4: mean dH +6.432e-01 sd 8.046e-01 acc 0.581  (2947s)
+[lf per128_tsc] fitted exponents: sd(dH) ~ eps^2.04 (smooth: 2); mean(dH) ~ eps^2.2 (smooth: 4)
+-> /global/u1/c/cjacobus/LocalPM/results/omega_smoothness_per128_tsc.json  (2947s)

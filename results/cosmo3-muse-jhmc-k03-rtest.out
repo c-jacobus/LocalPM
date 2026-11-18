@@ -1,0 +1,34 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3001.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 7.071, mean 1.0005
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8123 vs band-limited expected 0.8078 (ratio 1.0055); evolved z=0 CIC matter: sigma 2.728 skew +23.03 max 552 frac(delta>10) 0.0075; galaxy mean 1.0005
+[musec] worker 0: 31 sims + data per round, cold MAPs of 250 its; parameters ['omega_m', 'lnA', 'h', 'c1', 'c2', 'c3', 'c4']; start [ 0.143   3.0366  0.6736  1.2222  0.4784 -0.1019 -2.004 ]; truth (data) [ 0.143   3.0366  0.6736  0.9377  0.4055 -0.2848 -2.3258]; prior sd on c [0.2 0.1 0.1 0.5]; data mean 0.9965 sigma 18.147 skew +0.48 max 357.2  (142s)
+[jhmc] data seed 1000 at p0 [ 0.143   3.0366  0.6736  1.2222  0.4784 -0.1019 -2.004 ]; mean 0.9965 sigma 18.430 skew +0.68 max 414.6
+[jhmc] B columns |B_j| delta_j [np.float64(4.012), np.float64(5.802), np.float64(1.236), np.float64(3.507)]; curvature |s+ + s- - 2 s0| / |s+ - s-| [0.1293 0.1277 0.251  0.2088]; shift ON
+[jhmc] fluctuation rescaling G(theta): off; arm shift
+[jhmc] masses: phase measured shell curvature; theta mass diag [223.37 201.72  64.03  28.96]
+[jhmc] rtest: start y [0. 0. 0. 0.] U 8413485.8; eps 0.02 L 4; temperature [1.03  0.989 0.986 1.001 1.   ]
+[jhmc] rtest t    0 A dH +0.535 eps 0.0212  Om 0.3153 s8 0.8078 h 0.6736 c_d 1.2226  U 8413861.4  T [1.067 0.978 0.988 1.001 1.   ]  (18s)
+[jhmc] rtest t    1 A dH -0.892 eps 0.0195  Om 0.3151 s8 0.8080 h 0.6736 c_d 1.2221  U 8413905.0  (19s)
+[jhmc] rtest t    2 A dH -0.226 eps 0.0231  Om 0.3150 s8 0.8081 h 0.6737 c_d 1.2227  U 8414332.9  (18s)
+[jhmc] rtest t    3 A dH +0.245 eps 0.0270  Om 0.3149 s8 0.8087 h 0.6737 c_d 1.2224  U 8414710.2  (18s)
+[jhmc] rtest t    4 A dH -0.002 eps 0.0271  Om 0.3150 s8 0.8084 h 0.6737 c_d 1.2227  U 8415031.4  (19s)
+[jhmc] rtest t    5 A dH -0.248 eps 0.0298  Om 0.3141 s8 0.8082 h 0.6749 c_d 1.2226  U 8414898.4  T [1.05  0.987 0.994 0.999 1.   ]  (18s)
+[jhmc] rtest t    6 A dH -0.828 eps 0.0339  Om 0.3140 s8 0.8082 h 0.6755 c_d 1.2230  U 8414911.3  (18s)
+[jhmc] rtest t    7 A dH -0.078 eps 0.0318  Om 0.3145 s8 0.8076 h 0.6750 c_d 1.2230  U 8415224.8  (18s)
+[jhmc] rtest t    8 r dH +1.016 eps 0.0325  Om 0.3145 s8 0.8076 h 0.6750 c_d 1.2230  U 8415224.8  (18s)
+[jhmc] rtest t    9 A dH -0.338 eps 0.0312  Om 0.3143 s8 0.8078 h 0.6745 c_d 1.2224  U 8414325.6  (18s)
+[jhmc] rtest t   10 A dH +0.194 eps 0.0337  Om 0.3138 s8 0.8080 h 0.6749 c_d 1.2223  U 8415694.6  T [0.943 0.995 0.998 1.    1.   ]  (18s)
+[jhmc] rtest t   11 r dH +1.450 eps 0.0315  Om 0.3138 s8 0.8080 h 0.6749 c_d 1.2223  U 8415694.6  (18s)
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3001.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 7.071, mean 1.0005
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8123 vs band-limited expected 0.8078 (ratio 1.0055); evolved z=0 CIC matter: sigma 2.728 skew +23.03 max 552 frac(delta>10) 0.0075; galaxy mean 1.0005
+[musec] worker 0: 31 sims + data per round, cold MAPs of 250 its; parameters ['omega_m', 'lnA', 'h', 'c1', 'c2', 'c3', 'c4']; start [ 0.143   3.0366  0.6736  1.2222  0.4784 -0.1019 -2.004 ]; truth (data) [ 0.143   3.0366  0.6736  0.9377  0.4055 -0.2848 -2.3258]; prior sd on c [0.2 0.1 0.1 0.5]; data mean 0.9965 sigma 18.147 skew +0.48 max 357.2  (138s)
+[jhmc] data seed 1000 at p0 [ 0.143   3.0366  0.6736  1.2222  0.4784 -0.1019 -2.004 ]; mean 0.9965 sigma 18.430 skew +0.68 max 414.6
+[jhmc] B columns |B_j| delta_j [np.float64(4.012), np.float64(5.802), np.float64(1.236), np.float64(3.507)]; curvature |s+ + s- - 2 s0| / |s+ - s-| [0.1293 0.1277 0.251  0.2088]; shift ON
+[jhmc] fluctuation rescaling G(theta): off; arm shift
+[jhmc] masses: phase measured shell curvature; theta mass diag [223.37 201.72  64.03  28.96]
+[jhmc] rtest: RESUMED at trajectory 10, eps 0.0309, U 8414325.6
+[jhmc] rtest: start y [-0.   -0.    0.03  0.01] U 8414325.6; eps 0.030867745861553865 L 4; temperature [0.955 0.976 0.996 1.001 1.   ]
+[jhmc] rtest t   10 A dH -0.188 eps 0.0299  Om 0.3140 s8 0.8073 h 0.6744 c_d 1.2228  U 8414626.1  T [0.804 0.969 0.996 1.001 1.   ]  (19s)
+[jhmc] rtest t   11 r dH +0.685 eps 0.0334  Om 0.3140 s8 0.8073 h 0.6744 c_d 1.2228  U 8414626.1  (18s)
+[jhmc] rtest t   12 A dH -0.716 eps 0.0295  Om 0.3140 s8 0.8078 h 0.6745 c_d 1.2226  U 8414392.3  (18s)

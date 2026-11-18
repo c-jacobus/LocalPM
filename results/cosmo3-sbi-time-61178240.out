@@ -1,0 +1,32 @@
+job 61178240 node nid008693 Thu Nov 12 10:15:50 AM PST 2026
+[256 np12] [sbi] both worker 0/1: N 2, RES 256, box 1000.0, NP 12, k_cut 0.3; P0 [ 0.143   3.0366  0.6736  1.2481  0.4784 -0.1019 -2.004 ]; prior box [0.115 2.6   0.56  1.   ] .. [0.175 3.5   0.8   1.45 ]; checkpoints [10, 20]; src cosmo3_sbi_tm256_np12 -> cosmo3_sbi_tm256_np12  (90s)
+[256 np12] [sbi] ABSOLUTE CHECK sim 0 at p [0.1716 3.3578 0.5606 1.3597] (sigma_8 1.0179): galaxy field mean 0.9985 sigma 7.583 skew +2.01 max 260.0; noise sigma per cell 6.022
+[256 np12] [sbi] sim 0 generated in 34.3s
+[256 np12] [sbi] sim 0 compressed in 129.0s: it 10: U 440539.2 t [-2082376.2  -202615.1  -192772.5  -184271.2]; it 20: U 322040.8 t [-1493608.2  -142837.7  -129171.1  -155605.5]
+[256 np12] [sbi] sim 1 generated in 1.7s
+[256 np12] [sbi] sim 1 compressed in 50.6s: it 10: U 233756.7 t [-1174684.8  -111122.    -92108.1  -105556.5]; it 20: U 194899.3 t [-1036266.    -93420.2   -67126.3   -94833.8]
+[256 np12] [sbi] worker 0 done  (306s)
+[256 np2] [sbi] both worker 0/1: N 2, RES 256, box 1000.0, NP 2, k_cut 0.3; P0 [ 0.143   3.0366  0.6736  1.2481  0.4784 -0.1019 -2.004 ]; prior box [0.115 2.6   0.56  1.   ] .. [0.175 3.5   0.8   1.45 ]; checkpoints [10, 20]; src cosmo3_sbi_tm256_np2 -> cosmo3_sbi_tm256_np2  (209s)
+[256 np2] [sbi] ABSOLUTE CHECK sim 0 at p [0.1716 3.3578 0.5606 1.3597] (sigma_8 1.0179): galaxy field mean 0.9985 sigma 7.582 skew +1.99 max 234.9; noise sigma per cell 6.022
+[256 np2] [sbi] sim 0 generated in 32.9s
+[256 np2] [sbi] sim 0 compressed in 88.1s: it 10: U 427115.1 t [-1987815.6  -194637.2  -186473.7  -173580.3]; it 20: U 318885.4 t [-1528978.3  -145986.3  -129962.7  -152387.2]
+[256 np2] [sbi] sim 1 generated in 1.5s
+[256 np2] [sbi] sim 1 compressed in 14.6s: it 10: U 231939.3 t [-1131530.1  -106087.1   -84969.   -100280.8]; it 20: U 194776.6 t [-1023960.2   -91475.3   -63611.6   -92700.6]
+[256 np2] [sbi] worker 0 done  (346s)
+[384 np12] [sbi] both worker 0/1: N 2, RES 384, box 1500.0, NP 12, k_cut 0.3; P0 [ 0.143   3.0366  0.6736  1.2481  0.4784 -0.1019 -2.004 ]; prior box [0.115 2.6   0.56  1.   ] .. [0.175 3.5   0.8   1.45 ]; checkpoints [10, 20]; src cosmo3_sbi_tm384_np12 -> cosmo3_sbi_tm384_np12  (294s)
+[384 np12] [sbi] ABSOLUTE CHECK sim 0 at p [0.1716 3.3578 0.5606 1.3597] (sigma_8 1.0179): galaxy field mean 0.9999 sigma 7.584 skew +2.03 max 298.9; noise sigma per cell 6.022
+[384 np12] [sbi] sim 0 generated in 71.2s
+[384 np12] E1112 10:24:00.755413  834160 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Failed to allocate request for 76.02GiB (81630668592B) on device ordinal 0
+[384 np12] jax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Failed to allocate request for 76.02GiB (81630668592B) on device ordinal 0
+[384 np2] [sbi] both worker 0/1: N 2, RES 384, box 1500.0, NP 2, k_cut 0.3; P0 [ 0.143   3.0366  0.6736  1.2481  0.4784 -0.1019 -2.004 ]; prior box [0.115 2.6   0.56  1.   ] .. [0.175 3.5   0.8   1.45 ]; checkpoints [10, 20]; src cosmo3_sbi_tm384_np2 -> cosmo3_sbi_tm384_np2  (291s)
+[384 np2] [sbi] ABSOLUTE CHECK sim 0 at p [0.1716 3.3578 0.5606 1.3597] (sigma_8 1.0179): galaxy field mean 0.9999 sigma 7.584 skew +2.00 max 300.8; noise sigma per cell 6.022
+[384 np2] [sbi] sim 0 generated in 69.3s
+[384 np2] [sbi] sim 0 compressed in 257.1s: it 10: U 2169039.9 t [-5449436.8  -543645.4  -451398.6  -690492.8]; it 20: U 1790657.7 t [-6918299.7  -705298.5  -573920.9  -715546.3]
+[384 np2] [sbi] sim 1 generated in 4.9s
+[384 np2] [sbi] sim 1 compressed in 93.0s: it 10: U 888366.5 t [-4391172.   -412577.9  -334285.4  -376846.7]; it 20: U 692812.4 t [-3796995.1  -349708.3  -265138.6  -342786.3]
+[384 np2] [sbi] worker 0 done  (715s)
+0, 0 MiB
+1, 0 MiB
+2, 0 MiB
+3, 0 MiB
+done Thu Nov 12 10:27:56 AM PST 2026 rc 0

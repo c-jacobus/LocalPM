@@ -1,0 +1,13 @@
+{
+ "variant": {
+  "LH_PGD_SKIP0": "1",
+  "LH_PGD_ML": "1"
+ },
+ "g": 0.6,
+ "pgd_effect_matter": 0.10728905065217002,
+ "pgd_effect_galaxy": 0.17082180414155718,
+ "g0_equal_matter": 2.789042106584696e-06,
+ "fused_vs_unfused_matter": 9.165296740113334e-05,
+ "fused_vs_unfused_galaxy": 0.00016294609128204965,
+ "fused_minus_unfused_over_effect_matter": 0.0008991419368453439
+}

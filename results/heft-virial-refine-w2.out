@@ -1,0 +1,7 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[hv] pass refine: worker 2/3, 12 boxes, 1 theta, 21 variants; MF 2; table /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_pk_sat/camb_table_cb.npz
+[hv] truth ph3002: state 104s incl. 21 variants (137s total)
+[hv] truth ph3005: state 25s incl. 21 variants (162s total)
+[hv] truth ph3011: state 24s incl. 21 variants (187s total)
+[hv] truth ph3014: state 24s incl. 21 variants (213s total)
+[hv] worker 2 done (213s)

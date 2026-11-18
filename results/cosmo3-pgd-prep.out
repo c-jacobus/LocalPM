@@ -1,0 +1,4 @@
+[prep] channel means [ 1.     -0.      1.9511  1.0581  0.    ]; mean-1 field mean 1.0000
+[prep] ABSOLUTE self-mock: field mean 1.0000, sigma 18.264, skew +0.73, max 495.6; noiseless sigma 6.561
+[prep] ABSOLUTE Abacus true phases, whitened by CAMB per band [0.02, 0.05, 0.08, 0.11, 0.15, 0.2, 0.3, 0.4, 0.6, 1.0, 1.6]: [1.012 1.04  0.971 1.018 1.035 1.002 1.002 1.005 1.    0.999]
+[prep] P0 self-mock / Abacus at k [0.05, 0.1, 0.2, 0.3, 0.4]: [1.094 1.033 1.003 0.97 ]

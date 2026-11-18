@@ -1,0 +1,15 @@
+=== Mon Oct 19 01:35:35 AM PDT 2026 chunk of lcmap_bgsany_2x2x1_heft_od (REAL=1; NCH 4 NZ 2 C 256 B 24; LR lptbc; HEFT c0 1,0.3,0,0,0 f_s 0.25 sigma 4.0 fixed 1; nbar /pscratch/sd/c/cjacobus/desi_bgsany_2x2x1_nbar_od351.npy; devcache lite) on nid008196 ===
+[pm] dynamics: CIC (order 2), 2LPT start a = 0.1, 12 BullFrog steps -- stamped in this run
+[build] prior domain (1024, 1024, 512) cells = [2000. 2000. 1000.] Mpc/h; active 4x4x1 chunks of 256 (+24) at chunk offset (0,0,0); long-range source on 32 windows of 304^3
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 99^3 coarse windows (95^3 interior; 7 cells = 55 Mpc/h beyond the 84^3 potential window), no global solve
+[build] device-resident mode: lite (GPU 80 GiB); serial paint levels True, prefix recompute True
+[shard] 1 rank(s); box (1024, 1024, 512) = [2000. 2000. 1000.] Mpc/h; rank 0 owns x [0, 1024) + halo 97; 32 chunks per rank; spectrum k_y-slab 1024
+[calib] (cached setup) truth sigma_8 0.8332 (expected 0.8340); evolved matter skew +21.32 max 649  (74s)
+[data] absolute check sqrt(P_data / P_mock) per shell (measured at setup, cached): 1.00 0.97 0.97 0.95 0.93 0.91 0.89 0.85 0.81 0.54
+[tracer] 5 channels (0 mass hats over levels 4-13); c0 1.00 0.30 0.00 0.00 0.00; coefficients FIXED at c0
+[fisher] dropped 1 non-positive shell(s); interpolated from the positive ones
+/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py:837: RuntimeWarning: invalid value encountered in divide
+  gbar_x = onp.where(mask, NBAR * DX ** 3 / onp.maximum(onp.asarray(winv), 1e-30) ** 2, 0.0).astype(onp.float32)
+[anneal] resume: kept 19 movie frames and 50 history records
+[anneal] already complete (50 of 50 iterations)
+=== Mon Oct 19 01:40:15 AM PDT 2026 exit 0 ===

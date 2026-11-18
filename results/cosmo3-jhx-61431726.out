@@ -1,0 +1,7 @@
+job 61431726 node nid008428 Mon Nov 16 04:14:58 PM PST 2026: RES 128 run jpo_kick_k03 seed 1000 data /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_sbi_aba128/sim_03001.npz chains 4
+response MAPs: 9 of 9  (Mon Nov 16 04:15:01 PM PST 2026)
+c0 2690 trajectories
+c1 2040 trajectories
+c2 2210 trajectories
+c3 1440 trajectories
+done Mon Nov 16 06:07:02 PM PST 2026

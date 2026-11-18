@@ -1,0 +1,43 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/abacus_heft_fixed_a1.0177/data_ph3003_sat.npz: mean 1.0000, sigma 12.911; the true-phase model's sigma 7.193, mean 1.0066
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8165 vs band-limited expected 0.8078 (ratio 1.0108); evolved z=0 CIC matter: sigma 2.747 skew +23.61 max 492 frac(delta>10) 0.0076; galaxy mean 1.0066
+[probe] truth: Om 0.3152, theta [0.143  2.9843 0.6736], dU/dtheta [-19163.9  -1061.9   1948.3]
+   H in (omega_m, lnA, h):
+[[2131632.15   151377.466   -8819.755]
+ [ 151377.466   13207.171    6310.888]
+ [  -8819.755    6310.888   31423.737]]
+   H in (Omega_m, ln s8, h):
+[[83112.044  8798.441 40123.984]
+ [ 8798.441 52828.685  3188.919]
+ [40123.984  3188.919 31193.603]]
+   sigma(Omega_m | u) on the fixed-sigma_8, fixed-h slice 0.00347; fixed h, sigma_8 free 0.00350; all 3 free 0.00567
+   sigma(ln s8 | u) alone 0.00435; sigma(h | u) alone 0.00566, all free 0.00921; H eigenvalues [  9317.308  51280.304 106536.719]
+   softest direction (Omega_m, ln s8, h) [-0.48   0.033  0.876], moves Omega_m per sigma by 0.00498
+   coupling to the phases h^T D^-1 h / H, diagonal (Omega_m, ln s8, h) [221.95  68.5  573.4 ]; Schur H - h D^-1 h eigenvalues [-36528882.708  -2076950.22   -1179140.898]
+[probe] /pscratch/sd/c/cjacobus/hyppm_runs/omega_hmc_ahb_ph3003/chain0/state.npz: Om 0.2867, theta [0.1301 3.1344 0.6736], dU/dtheta [1985.   175.7  229. ]
+   H in (omega_m, lnA, h):
+[[ 3.647e+06  2.325e+05 -3.605e+04]
+ [ 2.325e+05  1.583e+04  3.291e+03]
+ [-3.605e+04  3.291e+03  3.457e+04]]
+   H in (Omega_m, ln s8, h):
+[[62299.182 30543.176  9057.357]
+ [30543.176 63320.583 14215.53 ]
+ [ 9057.357 14215.53   6350.529]]
+   sigma(Omega_m | u) on the fixed-sigma_8, fixed-h slice 0.00401; fixed h, sigma_8 free 0.00459; all 3 free 0.00466
+   sigma(ln s8 | u) alone 0.00397; sigma(h | u) alone 0.01255, all free 0.01809; H eigenvalues [ 2925.103 32662.498 96382.694]
+   softest direction (Omega_m, ln s8, h) [-0.042 -0.209  0.977], moves Omega_m per sigma by 0.00077
+   coupling to the phases h^T D^-1 h / H, diagonal (Omega_m, ln s8, h) [ 90.75  15.35 618.37]; Schur H - h D^-1 h eigenvalues [-9394578.05   -680499.83   -345256.104]
+[probe] /pscratch/sd/c/cjacobus/hyppm_runs/omega_hmc_ahb_ph3003/chain1/state.npz: Om 0.3455, theta [0.1568 2.848  0.6736], dU/dtheta [-1906.   -177.4    17.2]
+   H in (omega_m, lnA, h):
+[[2152657.518  176638.758  -18711.066]
+ [ 176638.758   16301.926    5957.902]
+ [ -18711.066    5957.902   38212.222]]
+   H in (Omega_m, ln s8, h):
+[[58253.313 24374.5   17201.761]
+ [24374.5   65207.705 12240.601]
+ [17201.761 12240.601 12529.304]]
+   sigma(Omega_m | u) on the fixed-sigma_8, fixed-h slice 0.00414; fixed h, sigma_8 free 0.00451; all 3 free 0.00546
+   sigma(ln s8 | u) alone 0.00392; sigma(h | u) alone 0.00893, all free 0.01196; H eigenvalues [ 6453.354 37836.939 91700.028]
+   softest direction (Omega_m, ln s8, h) [-0.278 -0.084  0.957], moves Omega_m per sigma by 0.00346
+   coupling to the phases h^T D^-1 h / H, diagonal (Omega_m, ln s8, h) [ 64.58  17.57 270.45]; Schur H - h D^-1 h eigenvalues [-6664839.325 -1069128.308  -426394.221]
+[probe] done (163s)

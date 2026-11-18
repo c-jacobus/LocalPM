@@ -1,0 +1,70 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3001.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 7.071, mean 1.0005
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8123 vs band-limited expected 0.8078 (ratio 1.0055); evolved z=0 CIC matter: sigma 2.728 skew +23.03 max 552 frac(delta>10) 0.0075; galaxy mean 1.0005
+[musec] worker 0: 31 sims + data per round, cold MAPs of 150 its; parameters ['omega_m', 'lnA', 'h', 'c1', 'c2', 'c3', 'c4']; start [ 0.143   3.0366  0.6736  1.2222  0.4784 -0.1019 -2.004 ]; truth (data) [ 0.143   3.0366  0.6736  0.9377  0.4055 -0.2848 -2.3258]; prior sd on c [0.2 0.1 0.1 0.5]; data mean 0.9965 sigma 18.147 skew +0.48 max 357.2  (136s)
+[lbfgs r0 sim003 from-truth k0.2] it 50 f 7613.6 theta 0.0000 step 1  (237s)
+[lbfgs r0 sim003 from-truth k0.2] it 100 f 7609.0 theta 0.0000 step 1  (392s)
+[lbfgs r0 sim003 from-truth k0.2] it 150 f 7609.0 theta 0.0000 step 1  (552s)
+[musee] r0 sim003: U 7609.0, dU/dp(free) [-52158.8  -5364.3  -5363.7  -5701.8]  (596s; total 733s)
+[lbfgs r0 sim005 from-truth k0.2] it 50 f 7444.8 theta 0.0000 step 1  (168s)
+[lbfgs r0 sim005 from-truth k0.2] it 100 f 7440.8 theta 0.0000 step 1  (332s)
+[lbfgs r0 sim005 from-truth k0.2] it 150 f 7440.8 theta 0.0000 step 1  (493s)
+[musee] r0 sim005: U 7440.8, dU/dp(free) [-51033.2  -5254.2  -5179.9  -5602.3]  (498s; total 1231s)
+[lbfgs r0 sim008 from-truth k0.2] it 50 f 7472.7 theta 0.0000 step 1  (164s)
+[lbfgs r0 sim008 from-truth k0.2] it 100 f 7467.0 theta 0.0000 step 1  (322s)
+[lbfgs r0 sim008 from-truth k0.2] it 150 f 7467.0 theta 0.0000 step 1  (504s)
+[musee] r0 sim008: U 7467.0, dU/dp(free) [-51084.4  -5263.7  -5204.9  -5622. ]  (510s; total 1742s)
+[lbfgs r0 sim013 from-truth k0.2] it 50 f 7402.2 theta 0.0000 step 1  (161s)
+[lbfgs r0 sim013 from-truth k0.2] it 100 f 7400.3 theta 0.0000 step 1  (320s)
+[lbfgs r0 sim013 from-truth k0.2] it 150 f 7400.3 theta 0.0000 step 1  (498s)
+[musee] r0 sim013: U 7400.3, dU/dp(free) [-51032.   -5247.6  -5269.3  -5550. ]  (502s; total 2244s)
+[lbfgs r0 sim017 from-truth k0.2] it 50 f 7512.9 theta 0.0000 step 1  (161s)
+[lbfgs r0 sim017 from-truth k0.2] it 100 f 7510.0 theta 0.0000 step 1  (319s)
+[lbfgs r0 sim017 from-truth k0.2] it 150 f 7510.0 theta 0.0000 step 1  (491s)
+[musee] r0 sim017: U 7510.0, dU/dp(free) [-51466.9  -5303.7  -5355.   -5644.5]  (496s; total 2740s)
+[lbfgs r0 sim021 from-truth k0.2] it 50 f 7398.0 theta 0.0000 step 1  (165s)
+[lbfgs r0 sim021 from-truth k0.2] it 100 f 7395.8 theta 0.0000 step 1  (327s)
+[lbfgs r0 sim021 from-truth k0.2] it 150 f 7395.8 theta 0.0000 step 1  (501s)
+[musee] r0 sim021: U 7395.8, dU/dp(free) [-51132.9  -5240.1  -5202.5  -5545.9]  (506s; total 3245s)
+[lbfgs r0 sim025 from-truth k0.2] it 50 f 7305.0 theta 0.0000 step 1  (159s)
+[lbfgs r0 sim025 from-truth k0.2] it 100 f 7301.3 theta 0.0000 step 1  (329s)
+[lbfgs r0 sim025 from-truth k0.2] it 150 f 7301.3 theta 0.0000 step 1  (496s)
+[musee] r0 sim025: U 7301.3, dU/dp(free) [-50592.   -5209.8  -5163.2  -5464.7]  (501s; total 3746s)
+[lbfgs r0 sim029 from-truth k0.2] it 50 f 7334.7 theta 0.0000 step 1  (162s)
+[lbfgs r0 sim029 from-truth k0.2] it 100 f 7331.4 theta 0.0000 step 0.5  (317s)
+[lbfgs r0 sim029 from-truth k0.2] it 150 f 7331.4 theta 0.0000 step 1  (483s)
+[musee] r0 sim029: U 7331.4, dU/dp(free) [-50693.4  -5219.2  -5167.7  -5494.5]  (487s; total 4233s)
+[lbfgs r0 mock1001 from-truth k0.2] it 50 f 7599.4 theta 0.0000 step 1  (168s)
+[lbfgs r0 mock1001 from-truth k0.2] it 100 f 7594.8 theta 0.0000 step 0.5  (323s)
+[lbfgs r0 mock1001 from-truth k0.2] it 150 f 7594.8 theta 0.0000 step 1  (482s)
+[musee] r0 mock1001: U 7594.8, dU/dp(free) [-52247.2  -5370.9  -5367.5  -5696.9]  (487s; total 4721s)
+[lbfgs r0 mock1005 from-truth k0.2] it 50 f 7457.8 theta 0.0000 step 1  (162s)
+[lbfgs r0 mock1005 from-truth k0.2] it 100 f 7454.7 theta 0.0000 step 1  (323s)
+[lbfgs r0 mock1005 from-truth k0.2] it 150 f 7454.7 theta 0.0000 step 1  (483s)
+[musee] r0 mock1005: U 7454.7, dU/dp(free) [-51333.   -5267.7  -5232.   -5553.1]  (488s; total 5209s)
+[lbfgs r0 mock1009 from-truth k0.2] it 50 f 7433.4 theta 0.0000 step 1  (165s)
+[lbfgs r0 mock1009 from-truth k0.2] it 100 f 7430.1 theta 0.0000 step 1  (327s)
+[lbfgs r0 mock1009 from-truth k0.2] it 150 f 7430.1 theta 0.0000 step 0.125  (610s)
+[musee] r0 mock1009: U 7430.1, dU/dp(free) [-51114.6  -5267.9  -5290.2  -5599.6]  (614s; total 5824s)
+[lbfgs r0 mock1015 from-truth k0.2] it 50 f 7477.7 theta 0.0000 step 1  (157s)
+[lbfgs r0 mock1015 from-truth k0.2] it 100 f 7475.8 theta 0.0000 step 1  (310s)
+[lbfgs r0 mock1015 from-truth k0.2] it 150 f 7475.8 theta 0.0000 step 1  (483s)
+[musee] r0 mock1015: U 7475.8, dU/dp(free) [-51317.7  -5269.   -5202.2  -5610.2]  (488s; total 6311s)
+[musee] r0 mock1000: z/sd [-0.45 -0.02  0.43  0.92]; estimate [0.1529 3.027  0.6764 1.159 ] (Omega_m 0.3342 sigma_8 0.8458); pulls vs truth omega_m +0.96 lnA -0.06 h +0.05 c1 -1.40
+[musee] r0 mock1001: z/sd [-2.23 -2.33 -2.01 -1.43]; estimate [0.1588 2.8872 0.7203 1.2234] (Omega_m 0.3060 sigma_8 0.8231); pulls vs truth omega_m +1.54 lnA -0.91 h +0.84 c1 +0.03
+[musee] r0 mock1002: z/sd [-0.82 -1.   -1.58  0.35]; estimate [0.1587 2.9516 0.7304 1.1419] (Omega_m 0.2975 sigma_8 0.8526); pulls vs truth omega_m +1.53 lnA -0.52 h +1.03 c1 -1.78
+[musee] r0 mock1003: z/sd [0.79 1.51 1.6  1.75]; estimate [0.1511 2.9631 0.6842 1.1993] (Omega_m 0.3228 sigma_8 0.8145); pulls vs truth omega_m +0.79 lnA -0.45 h +0.19 c1 -0.51
+[musee] r0 mock1004: z/sd [-2.22 -2.16 -1.69 -1.29]; estimate [0.1599 2.8697 0.719  1.2295] (Omega_m 0.3093 sigma_8 0.8199); pulls vs truth omega_m +1.65 lnA -1.02 h +0.82 c1 +0.16
+[musee] r0 mock1005: z/sd [-0.11  0.19  0.42  0.71]; estimate [0.1488 3.0289 0.6752 1.1845] (Omega_m 0.3264 sigma_8 0.8295); pulls vs truth omega_m +0.56 lnA -0.05 h +0.03 c1 -0.84
+[musee] r0 mock1006: z/sd [-0.25 -0.28 -0.72  0.54]; estimate [0.1532 2.977  0.7107 1.1692] (Omega_m 0.3033 sigma_8 0.8360); pulls vs truth omega_m +0.99 lnA -0.36 h +0.67 c1 -1.18
+[musee] r0 mock1007: z/sd [-1.47 -1.1  -0.14  0.19]; estimate [0.155  3.0446 0.6683 1.1509] (Omega_m 0.3470 sigma_8 0.8589); pulls vs truth omega_m +1.17 lnA +0.05 h -0.09 c1 -1.58
+[musee] r0 mock1008: z/sd [2.47 2.26 1.83 1.3 ]; estimate [0.1198 3.297  0.605  1.2005] (Omega_m 0.3274 sigma_8 0.7815); pulls vs truth omega_m -2.26 lnA +1.59 h -1.24 c1 -0.48
+[musee] r0 mock1009: z/sd [ 0.4   0.18 -0.62  0.02]; estimate [0.1453 2.955  0.7101 1.2379] (Omega_m 0.2881 sigma_8 0.7944); pulls vs truth omega_m +0.22 lnA -0.50 h +0.66 c1 +0.35
+[musee] r0 mock1010: z/sd [0.67 0.76 0.52 0.78]; estimate [0.1424 3.054  0.673  1.2026] (Omega_m 0.3144 sigma_8 0.8121); pulls vs truth omega_m -0.06 lnA +0.11 h -0.01 c1 -0.43
+[musee] r0 mock1011: z/sd [-0.69 -0.63  0.12 -0.35]; estimate [0.1413 3.1199 0.6417 1.2027] (Omega_m 0.3431 sigma_8 0.8247); pulls vs truth omega_m -0.17 lnA +0.51 h -0.58 c1 -0.43
+[musee] r0 mock1012: z/sd [-0.13 -0.38 -0.23 -0.91]; estimate [0.1348 3.0924 0.6517 1.2584] (Omega_m 0.3174 sigma_8 0.7878); pulls vs truth omega_m -0.80 lnA +0.34 h -0.40 c1 +0.80
+[musee] r0 mock1013: z/sd [-2.02 -2.16 -1.15 -1.78]; estimate [0.1452 3.055  0.6571 1.2348] (Omega_m 0.3363 sigma_8 0.8198); pulls vs truth omega_m +0.21 lnA +0.11 h -0.30 c1 +0.28
+[musee] r0 mock1014: z/sd [-0.83 -0.48  0.54 -0.03]; estimate [0.1453 3.0874 0.6433 1.1988] (Omega_m 0.3511 sigma_8 0.8292); pulls vs truth omega_m +0.22 lnA +0.31 h -0.55 c1 -0.52
+[musee] r0 mock1015: z/sd [-0.07  0.15  0.96 -0.14]; estimate [0.1367 3.1199 0.6291 1.2368] (Omega_m 0.3455 sigma_8 0.8009); pulls vs truth omega_m -0.61 lnA +0.51 h -0.80 c1 +0.32
+[musee] ROUND 0: centre step / sd [ 0.37 -0.02  0.02 -0.45] -> [0.1468 3.0331 0.6747 1.2019] (Omega_m 0.3225 sigma_8 0.8229); sigma [0.0103 0.1635 0.0553 0.0451]
+[musee] worker 0 done (6329s)

@@ -1,0 +1,12 @@
+[grad] U(truth) 8302237.8; dU/dtheta [-11486.51   -636.31    990.18    243.43]; alpha 0.1000; sigma_8 0.8079
+[grad] dU/domega_m, h 0.0003: FD -11515.823 adjoint -11486.508 rel 2.6e-03
+[grad] dU/domega_m, h 0.0001: FD -11510.327 adjoint -11486.508 rel 2.1e-03
+[grad] dU/dln1e10As, h 0.001: FD -637.230 adjoint -636.310 rel 1.4e-03
+[grad] dU/dln1e10As, h 0.0003: FD -636.833 adjoint -636.310 rel 8.2e-04
+[grad] dU/dh, h 0.001: FD 995.667 adjoint 990.175 rel 5.5e-03
+[grad] dU/dh, h 0.0003: FD 995.404 adjoint 990.175 rel 5.3e-03
+[grad] dU/dln_alpha, h 0.03: FD 236.162 adjoint 243.430 rel 3.0e-02
+[grad] dU/dln_alpha, h 0.01: FD 237.419 adjoint 243.430 rel 2.5e-02
+[grad] dU/du . v, h 0.003: FD -4726.87 adjoint -4733.97 rel 1.5e-03
+[grad] dU/du . v, h 0.001: FD -4724.20 adjoint -4733.97 rel 2.1e-03
+[grad] 3.66 s per gradient (262s total)

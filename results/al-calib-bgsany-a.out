@@ -1,0 +1,18 @@
+[ph3000] sigma_8(delta_L) 0.8177, band-limited expected 0.8078 (ratio 1.012); cosmology sigma_8 0.8079  (20s)
+[ph3000] evolved matter z=0.2: sigma 2.522 skew +27.13 max 563 (cosmology floor 2.20)  (38s)
+[ph3000] model operators built (36 fields)  (66s)
+[ph3000] CompaSO: 6070088 haloes (m_p 2.109e+09), 55716812 subsample particles  (76s)
+  BGS HOD: log M_min 12.130, 425338 centrals + 74162 satellites (f_sat 0.148), n 3.996e-03; median satellite sigma_v 291 km/s
+[ph3000] saved /pscratch/sd/c/cjacobus/hyppm_runs/abacus_tracer_val_z0p2_bgsany/ph3000.npz  (86s)
+[ph3001] sigma_8(delta_L) 0.8253, band-limited expected 0.8078 (ratio 1.022); cosmology sigma_8 0.8079  (7s)
+[ph3001] evolved matter z=0.2: sigma 2.559 skew +27.32 max 504 (cosmology floor 2.20)  (13s)
+[ph3001] model operators built (36 fields)  (40s)
+[ph3001] CompaSO: 6051375 haloes (m_p 2.109e+09), 55751701 subsample particles  (45s)
+  BGS HOD: log M_min 12.128, 424212 centrals + 75233 satellites (f_sat 0.151), n 3.996e-03; median satellite sigma_v 294 km/s
+[ph3001] saved /pscratch/sd/c/cjacobus/hyppm_runs/abacus_tracer_val_z0p2_bgsany/ph3001.npz  (52s)
+[ph3002] sigma_8(delta_L) 0.8237, band-limited expected 0.8078 (ratio 1.020); cosmology sigma_8 0.8079  (6s)
+[ph3002] evolved matter z=0.2: sigma 2.574 skew +28.31 max 543 (cosmology floor 2.20)  (12s)
+[ph3002] model operators built (36 fields)  (36s)
+[ph3002] CompaSO: 6061199 haloes (m_p 2.109e+09), 55760359 subsample particles  (43s)
+  BGS HOD: log M_min 12.129, 425466 centrals + 75506 satellites (f_sat 0.151), n 4.008e-03; median satellite sigma_v 293 km/s
+[ph3002] saved /pscratch/sd/c/cjacobus/hyppm_runs/abacus_tracer_val_z0p2_bgsany/ph3002.npz  (51s)

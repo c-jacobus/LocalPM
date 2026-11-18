@@ -1,0 +1,35 @@
+ERROR:2026-10-31 16:50:37,440:jax._src.xla_bridge:491: Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()
+Traceback (most recent call last):
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 489, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax_plugins/xla_cuda12/__init__.py", line 328, in initialize
+    _check_cuda_versions(raise_on_first_error=True)
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax_plugins/xla_cuda12/__init__.py", line 285, in _check_cuda_versions
+    local_device_count = cuda_versions.cuda_device_count()
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: jaxlib/cuda/versions_helpers.cc:113: operation cuInit(0) failed: CUDA_ERROR_NO_DEVICE
+  CIC convention off=0.0: max |numpy - cached| / max = 5.43e-05
+  CIC convention off=0.5: max |numpy - cached| / max = 6.13e-01
+[ph3001] operators ready; CIC off 0.0  (18s)
+  proxy E2: mean +0.592 std 1.045 range -2.40..+4.44
+[ph3001] proxies ready  (24s)
+[ph3001] references done  (24s)
+  T_sat HEFT + sigma(E2), beta 1           mixture (sigma_1  0.2, f_s 0.80): band 0.1-0.4 0.660 | P_err/P_shot 0.63 0.65 0.67 | r 0.956 0.908 0.846
+  T_sat HEFT + sigma(E2), beta 1           split   (sigma_1  0.3, 10 coef)  : band 0.1-0.4 0.655 | P_err/P_shot 0.63 0.65 0.66 | r 0.956 0.909 0.847
+  T_bgs HEFT + sigma(E2), beta 1           mixture (sigma_1  0.3, f_s 0.60): band 0.1-0.4 0.596 | P_err/P_shot 0.61 0.60 0.60 | r 0.943 0.889 0.828
+  T_bgs HEFT + sigma(E2), beta 1           split   (sigma_1  1.0, 10 coef)  : band 0.1-0.4 0.560 | P_err/P_shot 0.57 0.55 0.56 | r 0.946 0.897 0.837
+  [HEFT + sigma(E2), beta 1] 40 bins, 253s
+[ph3001] HEFT + sigma(E2), beta 1 done  (278s)
+  T_sat HEFT + sigma(E2), beta 1.5         mixture (sigma_1  0.2, f_s 0.35): band 0.1-0.4 0.682 | P_err/P_shot 0.65 0.67 0.69 | r 0.954 0.906 0.839
+  T_sat HEFT + sigma(E2), beta 1.5         split   (sigma_1  0.2, 10 coef)  : band 0.1-0.4 0.669 | P_err/P_shot 0.65 0.66 0.68 | r 0.954 0.907 0.844
+  T_bgs HEFT + sigma(E2), beta 1.5         mixture (sigma_1  0.2, f_s 0.50): band 0.1-0.4 0.584 | P_err/P_shot 0.59 0.58 0.59 | r 0.947 0.893 0.830
+  T_bgs HEFT + sigma(E2), beta 1.5         split   (sigma_1  0.5, 10 coef)  : band 0.1-0.4 0.546 | P_err/P_shot 0.55 0.54 0.55 | r 0.948 0.900 0.841
+  [HEFT + sigma(E2), beta 1.5] 40 bins, 250s
+[ph3001] HEFT + sigma(E2), beta 1.5 done  (528s)
+  T_sat HEFT + sigma(E2), beta 2           mixture (sigma_1  0.2, f_s 0.20): band 0.1-0.4 0.711 | P_err/P_shot 0.65 0.69 0.73 | r 0.955 0.902 0.831
+  T_sat HEFT + sigma(E2), beta 2           split   (sigma_1  0.2, 10 coef)  : band 0.1-0.4 0.686 | P_err/P_shot 0.66 0.66 0.70 | r 0.955 0.906 0.838
+  T_bgs HEFT + sigma(E2), beta 2           mixture (sigma_1  0.2, f_s 0.40): band 0.1-0.4 0.606 | P_err/P_shot 0.58 0.60 0.61 | r 0.946 0.889 0.822
+  T_bgs HEFT + sigma(E2), beta 2           split   (sigma_1  0.2, 10 coef)  : band 0.1-0.4 0.542 | P_err/P_shot 0.54 0.54 0.55 | r 0.949 0.901 0.843
+  [HEFT + sigma(E2), beta 2] 40 bins, 371s
+[ph3001] HEFT + sigma(E2), beta 2 done  (900s)
+[ph3001] saved results/abacus_fog_mass.json and /pscratch/sd/c/cjacobus/hyppm_runs/abacus_fog_mass/ph3001_fields_ext3.npz  (900s)

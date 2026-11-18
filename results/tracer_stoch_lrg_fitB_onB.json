@@ -1,0 +1,141 @@
+{
+ "source": "production forward of the Abacus TRUE ICs vs the data (SNAPSHOT_HALO_MAP.md Round 2); s = residual with true modes <= 0.4 and prior draws above (3 draws) / noise - 1",
+ "geometry": [
+  384,
+  384,
+  384
+ ],
+ "ic_roundtrip_corr": 0.9997357302415545,
+ "gbar": 0.999,
+ "c_hold": [
+  0.771354,
+  1.092485,
+  0.223545,
+  -0.113184,
+  -2.940466
+ ],
+ "k_s": 0.4,
+ "n_draws": 3,
+ "rows": [
+  {
+   "k_lo": 0.0251,
+   "k_hi": 0.0578,
+   "P_resid_over_noise": 0.6899999942583342,
+   "P_stoch_over_noise": -0.2914423479240926,
+   "P_data_over_noise": 11.984065019231984,
+   "P_model_over_noise": 11.732887088353255,
+   "C_md_over_mm": 0.9812994849402751,
+   "r_raw": 0.9709613398214594,
+   "P_resid_true_over_noise": 0.6899999942583342,
+   "P_resid_redraw_over_noise": 0.7085576520759074
+  },
+  {
+   "k_lo": 0.0578,
+   "k_hi": 0.0933,
+   "P_resid_over_noise": 0.6337302052069663,
+   "P_stoch_over_noise": -0.34636427087907906,
+   "P_data_over_noise": 8.918099923538472,
+   "P_model_over_noise": 8.30499036977626,
+   "C_md_over_mm": 0.9987585385095813,
+   "r_raw": 0.9638154964467802,
+   "P_resid_true_over_noise": 0.6337302052069663,
+   "P_resid_redraw_over_noise": 0.6536357291209209
+  },
+  {
+   "k_lo": 0.0933,
+   "k_hi": 0.1327,
+   "P_resid_over_noise": 0.6700376822543826,
+   "P_stoch_over_noise": -0.30850479929833596,
+   "P_data_over_noise": 5.4863334341077685,
+   "P_model_over_noise": 4.802646558531109,
+   "C_md_over_mm": 1.0014210074753502,
+   "r_raw": 0.9369489131789617,
+   "P_resid_true_over_noise": 0.6700376822543826,
+   "P_resid_redraw_over_noise": 0.691495200701664
+  },
+  {
+   "k_lo": 0.1327,
+   "k_hi": 0.18,
+   "P_resid_over_noise": 0.6377526825643584,
+   "P_stoch_over_noise": -0.33864569682767953,
+   "P_data_over_noise": 3.7965607931158454,
+   "P_model_over_noise": 3.20064349027862,
+   "C_md_over_mm": 0.9934645361387171,
+   "r_raw": 0.9121701169118488,
+   "P_resid_true_over_noise": 0.6377526825643584,
+   "P_resid_redraw_over_noise": 0.6613543031723205
+  },
+  {
+   "k_lo": 0.18,
+   "k_hi": 0.25,
+   "P_resid_over_noise": 0.6423502921747672,
+   "P_stoch_over_noise": -0.3089680826808735,
+   "P_data_over_noise": 2.7954787333788205,
+   "P_model_over_noise": 2.083010134308064,
+   "C_md_over_mm": 1.0168310047419142,
+   "r_raw": 0.877740979921462,
+   "P_resid_true_over_noise": 0.6423502921747672,
+   "P_resid_redraw_over_noise": 0.6910319173191265
+  },
+  {
+   "k_lo": 0.25,
+   "k_hi": 0.3049,
+   "P_resid_over_noise": 0.6443611470306424,
+   "P_stoch_over_noise": -0.25832410789130344,
+   "P_data_over_noise": 2.21016680510602,
+   "P_model_over_noise": 1.5006618972894505,
+   "C_md_over_mm": 1.0217050092707731,
+   "r_raw": 0.8418882041267186,
+   "P_resid_true_over_noise": 0.6443611470306424,
+   "P_resid_redraw_over_noise": 0.7416758921086966
+  },
+  {
+   "k_lo": 0.3049,
+   "k_hi": 0.4,
+   "P_resid_over_noise": 0.6639984590477892,
+   "P_stoch_over_noise": -0.11381203152661035,
+   "P_data_over_noise": 1.762477610017102,
+   "P_model_over_noise": 1.019416774563546,
+   "C_md_over_mm": 1.038778239861521,
+   "r_raw": 0.790017891920109,
+   "P_resid_true_over_noise": 0.6639984590477892,
+   "P_resid_redraw_over_noise": 0.8861879684733897
+  },
+  {
+   "k_lo": 0.4,
+   "k_hi": 0.5,
+   "P_resid_over_noise": 0.6884509739680935,
+   "P_stoch_over_noise": 0.07006152897494045,
+   "P_data_over_noise": 1.4664029110019414,
+   "P_model_over_noise": 0.6782122363176853,
+   "C_md_over_mm": 1.0735313338326757,
+   "r_raw": 0.730080717888256,
+   "P_resid_true_over_noise": 0.6884509739680935,
+   "P_resid_redraw_over_noise": 1.0700615289749404
+  },
+  {
+   "k_lo": 0.5,
+   "k_hi": 0.6,
+   "P_resid_over_noise": 0.7162327896080252,
+   "P_stoch_over_noise": 0.14083874504479033,
+   "P_data_over_noise": 1.2938560193209785,
+   "P_model_over_noise": 0.46778879200922685,
+   "C_md_over_mm": 1.1173974661000001,
+   "r_raw": 0.6718767502472439,
+   "P_resid_true_over_noise": 0.7162327896080252,
+   "P_resid_redraw_over_noise": 1.1408387450447903
+  },
+  {
+   "k_lo": 0.6,
+   "k_hi": 0.7014,
+   "P_resid_over_noise": 0.7519200214433447,
+   "P_stoch_over_noise": 0.14879316011105215,
+   "P_data_over_noise": 1.1841587442290475,
+   "P_model_over_noise": 0.3320910729925283,
+   "C_md_over_mm": 1.1507834114460334,
+   "r_raw": 0.6094207403698926,
+   "P_resid_true_over_noise": 0.7519200214433447,
+   "P_resid_redraw_over_noise": 1.1487931601110521
+  }
+ ]
+}

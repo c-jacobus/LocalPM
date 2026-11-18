@@ -1,0 +1,33 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3001.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 7.071, mean 1.0005
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8123 vs band-limited expected 0.8078 (ratio 1.0055); evolved z=0 CIC matter: sigma 2.728 skew +23.03 max 552 frac(delta>10) 0.0075; galaxy mean 1.0005
+[musec] worker 2: 0 sims + data per round, cold MAPs of 250 its; parameters ['omega_m', 'lnA', 'h', 'c1', 'c2', 'c3', 'c4']; start [ 0.143   3.0366  0.6736  1.2222  0.4784 -0.1019 -2.004 ]; truth (data) [ 0.143   3.0366  0.6736  0.9377  0.4055 -0.2848 -2.3258]; prior sd on c [0.2 0.1 0.1 0.5]; data mean 0.9965 sigma 18.147 skew +0.48 max 357.2  (137s)
+[lbfgs r0 mock1009 k0.2] it 83 f 7430.9 theta 0.0000 step 1  (343s)
+[lbfgs r0 mock1009 k0.2] it 166 f 7430.1 theta 0.0000 step 1  (616s)
+[lbfgs r0 mock1009 k0.2] it 249 f 7430.1 theta 0.0000 step 1  (980s)
+[lbfgs r0 mock1009 k0.2] it 250 f 7430.1 theta 0.0000 step 1  (983s)
+[musee] r0 mock1009: U 7430.1, dU/dp(free) [-51104.2  -5267.   -5289.8  -5599.6]  (1028s; total 1166s)
+[lbfgs r0 mock1014 k0.2] it 83 f 7479.3 theta 0.0000 step 1  (274s)
+[lbfgs r0 mock1014 k0.2] it 166 f 7478.0 theta 0.0000 step 1  (545s)
+[lbfgs r0 mock1014 k0.2] it 249 f 7478.0 theta 0.0000 step 1  (857s)
+[lbfgs r0 mock1014 k0.2] it 250 f 7478.0 theta 0.0000 step 1  (860s)
+[musee] r0 mock1014: U 7478.0, dU/dp(free) [-51629.4  -5292.8  -5221.9  -5602.7]  (865s; total 2031s)
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/numpy/lib/_function_base_impl.py:576: RuntimeWarning: Mean of empty slice
+  avg = a.mean(axis, **keepdims_kw)
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/numpy/_core/_methods.py:134: RuntimeWarning: invalid value encountered in divide
+  ret = um.true_divide(
+/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_muse.py:273: RuntimeWarning: Degrees of freedom <= 0 for slice
+  GS = onp.array([onp.load(RUN / f"r{r}_sim{i:03d}.npz")["g"][FREE] for i in range(NSIM)]); J = onp.cov(GS.T); gm = GS.mean(0)
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/numpy/lib/_function_base_impl.py:2888: RuntimeWarning: divide by zero encountered in divide
+  c *= np.true_divide(1, fact)
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/numpy/lib/_function_base_impl.py:2888: RuntimeWarning: invalid value encountered in multiply
+  c *= np.true_divide(1, fact)
+/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_muse.py:273: RuntimeWarning: Mean of empty slice
+  GS = onp.array([onp.load(RUN / f"r{r}_sim{i:03d}.npz")["g"][FREE] for i in range(NSIM)]); J = onp.cov(GS.T); gm = GS.mean(0)
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_muse.py", line 278, in <module>
+    Ht = HF + PiF; Hi_ = onp.linalg.inv(HF); Sig = onp.linalg.inv(onp.linalg.inv(Hi_ @ J @ Hi_.T) + PiF); sd = onp.sqrt(onp.diag(Sig))
+                                                                                 ~~~~^~~
+ValueError: matmul: Input operand 1 does not have enough dimensions (has 0, gufunc core with signature (n?,k),(k,m?)->(n?,m?) requires 1)

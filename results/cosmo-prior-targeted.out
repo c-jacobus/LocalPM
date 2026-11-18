@@ -1,0 +1,16 @@
+HMC stopped Sun Nov  1 08:49:17 PM PST 2026
+HMC processes still alive: 4
+NOT starting GPU sims with HMC alive
+HMC stopped Sun Nov  1 08:56:15 PM PST 2026
+HMC processes still alive: 0
+sims done Sun Nov  1 09:14:37 PM PST 2026: 36 batches
+local3 3247 rho0 sd per bin [0.153 0.08  0.051 0.039 0.029 0.025 0.021 0.018 0.016 0.015 0.013 0.012
+ 0.011 0.01  0.01 ] (44s)
+3247 targeted sims
+degree 1: split-half chi^2 in C / 256 mean 24.2, median 22.2: full fit's noise 6.1 chi^2 units over 20 bins at N_eff 256
+   shift from the CV emulator at inner points, chi^2 in C / 256: mean 11.9
+degree 2: split-half chi^2 in C / 256 mean 51.7, median 50.9: full fit's noise 12.9 chi^2 units over 20 bins at N_eff 256
+   shift from the CV emulator at inner points, chi^2 in C / 256: mean 31.8
+Sun Nov  1 09:15:28 PM PST 2026
+closure chains from Sun Nov  1 09:29:23 PM PST 2026, 36 mock files
+all done Sun Nov  1 09:37:41 PM PST 2026

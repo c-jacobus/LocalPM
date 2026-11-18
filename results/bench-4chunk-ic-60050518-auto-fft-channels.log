@@ -1,0 +1,37 @@
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[build] prior domain (1024, 1024, 512) cells = [2000. 2000. 1000.] Mpc/h; active 2x2x1 chunks of 512 (+32) at chunk offset (0,0,0); long-range source on 4 windows of 576^3
+[build] device-resident mode: off (GPU 75 GiB); serial paint levels True, prefix recompute True
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/interpreters/mlir.py:1167: UserWarning: A large amount of constants were captured during lowering (2.16GB total). If this is intentional, disable this warning by setting JAX_CAPTURED_CONSTANTS_WARN_BYTES=-1. To obtain a report of where these constants were encountered, set JAX_CAPTURED_CONSTANTS_REPORT_FRAMES=-1.
+  warnings.warn(message)
+E1020 17:19:37.701905 1726661 message_lite.cc:601] xla.gpu.GpuExecutableProto exceeded maximum protobuf size of 2GB: 2155975025
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/compiler.py:834: UserWarning: Error writing persistent compilation cache entry for 'jit_ics': JaxRuntimeError: INTERNAL: PjRtStreamExecutorClient::SerializeExecutable proto serialization failed
+  warnings.warn(
+rep 0: forward 90.2 s, gradient 0.0 s
+rep 1: forward 39.5 s, gradient 0.0 s
+rep 2: forward 40.1 s, gradient 0.0 s
+[sections] f.plc 10.97 f.ic_coarse 9.61 f.lc 8.96 f.icwin 4.81 f.lp 3.96 f.unfold 1.00 f.own_dL 0.28 f.solve 0.09 f.misc 0.05
+IC absolute check: sigma_8 0.8337 vs band-limited expected 0.8340 (ratio 0.9997); P_field/P_target [0.0-0.1] 0.998 [0.1-0.3] 0.999 [0.3-0.6] 1.001 [0.6-1.2] 1.000
+{"ic_sigma8": 0.8336804634705914, "ic_sigma8_expected": 0.8339671256496107, "ic_band_power_ratio": {"0.0-0.1": 0.998064055515639, "0.1-0.3": 0.9991137420679272, "0.3-0.6": 1.00057730942028, "0.6-1.2": 1.0002473938231418}, "C": 512, "B": 32, "tracer": "heft", "pm_order": 3, "devcache": null, "t_build": 42.49189376831055, "t_forward_warm": 39.53281116485596, "t_gradient_warm": 0.0, "t_first": [90.24016666412354, 0.0], "gpu_peak_gib": [47.223012924194336, 40.3078453540802, 40.3078453540802, 40.3078453540802], "gpu": "NVIDIA A100-SXM4-80GB"}
+	Command being timed: "python bench_lc_chunk512_full.py"
+	User time (seconds): 597.02
+	System time (seconds): 126.65
+	Percent of CPU this job got: 288%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 4:10.80
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 145621540
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 280
+	Minor (reclaiming a frame) page faults: 2184060
+	Voluntary context switches: 1656532
+	Involuntary context switches: 26983
+	Swaps: 0
+	File system inputs: 40624
+	File system outputs: 1792
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

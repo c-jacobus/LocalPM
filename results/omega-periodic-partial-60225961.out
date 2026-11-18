@@ -1,0 +1,18 @@
+job 60225961: end Tue Oct 27 07:41:38 AM PDT 2026 nodes nid[008328,008420]
+task 1 host nid008328 GPU 1: tag per128s3p chain 1 (OM_START=wfcr_pcg OM_START_LO=0.22 OM_START_HI=0.43) end Tue Oct 27 07:41:38 AM PDT 2026
+task 0 host nid008328 GPU 0: tag per128s3p chain 0 (OM_START=wfcr_pcg OM_START_LO=0.22 OM_START_HI=0.43) end Tue Oct 27 07:41:38 AM PDT 2026
+task 2 host nid008328 GPU 2: tag per128s3p chain 2 (OM_START=wfcr_pcg OM_START_LO=0.22 OM_START_HI=0.43) end Tue Oct 27 07:41:38 AM PDT 2026
+task 3 host nid008328 GPU 3: tag per128s3p chain 3 (OM_START=truth) end Tue Oct 27 07:41:38 AM PDT 2026
+task 7 host nid008420 GPU 3: tag per128hp chain 3 (OM_START=truth) end Tue Oct 27 07:41:38 AM PDT 2026
+task 5 host nid008420 GPU 1: tag per128hp chain 1 (OM_START=wfcr_pcg OM_START_LO=0.22 OM_START_HI=0.43) end Tue Oct 27 07:41:38 AM PDT 2026
+task 4 host nid008420 GPU 0: tag per128hp chain 0 (OM_START=wfcr_pcg OM_START_LO=0.22 OM_START_HI=0.43) end Tue Oct 27 07:41:38 AM PDT 2026
+task 6 host nid008420 GPU 2: tag per128hp chain 2 (OM_START=wfcr_pcg OM_START_LO=0.22 OM_START_HI=0.43) end Tue Oct 27 07:41:38 AM PDT 2026
+task 7 exit 0
+task 4 exit 0
+task 1 exit 0
+task 5 exit 0
+task 0 exit 0
+task 3 exit 0
+task 6 exit 0
+task 2 exit 0
+job 60225961 done

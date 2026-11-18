@@ -1,0 +1,10 @@
+(1) emulator near the mock's kernel, sims with theta near the truth loosened, at the calibrated x:
+  beta < 0.25: 3181 sims; log P0 sim - emulator % (bins 1, 3, 5, 7, 9, 11) [-0.11 -0.01  0.01 -0.01 -0.01  0.02] +- [0.16 0.08 0.06 0.05 0.04 0.04]; P2 / P0 % [-0.04  0.05  0.01  0.02  0.01] +- [0.17 0.11 0.08 0.07 0.07]
+  beta < 0.25, f_s < 0.45: 994 sims; log P0 sim - emulator % (bins 1, 3, 5, 7, 9, 11) [-0.16 -0.02 -0.    0.06 -0.03 -0.02] +- [0.27 0.15 0.11 0.09 0.07 0.06]; P2 / P0 % [ 0.2   0.25 -0.04 -0.06 -0.01] +- [0.3  0.19 0.15 0.13 0.11]
+  beta < 0.25, f_s < 0.45, sigma_p > 5: 323 sims; log P0 sim - emulator % (bins 1, 3, 5, 7, 9, 11) [-0.38 -0.15 -0.3  -0.18 -0.14 -0.13] +- [0.47 0.26 0.18 0.15 0.12 0.1 ]; P2 / P0 % [0.57 0.49 0.41 0.33 0.19] +- [0.56 0.35 0.26 0.22 0.2 ]
+  beta ~ 1: 6363 sims; log P0 sim - emulator % (bins 1, 3, 5, 7, 9, 11) [0.17 0.07 0.02 0.03 0.03 0.01] +- [0.11 0.06 0.04 0.03 0.03 0.02]; P2 / P0 % [-0.03 -0.02 -0.05  0.03 -0.  ] +- [0.12 0.08 0.06 0.05 0.05]
+(2) chi^2 with theta at the truth, (x, a) profiled under the prior, kernels fixed:
+  mocks k_max 0.2 (dof 16): mixture beta 0, sp 7.5, fs .28: 38.6; beta .5, sp 5, fs .5: 27.5; beta 1, sp 4, fs .62: 23.1; beta 1.75, sp 2, fs .98: 76.5
+  mocks k_max 0.3 (dof 24): mixture beta 0, sp 7.5, fs .28: 93.1; beta .5, sp 5, fs .5: 68.7; beta 1, sp 4, fs .62: 30.0; beta 1.75, sp 2, fs .98: 124.1
+  Abacus k_max 0.2 (dof 16): mixture beta 0, sp 7.5, fs .28: 57.0; beta .5, sp 5, fs .5: 50.3; beta 1, sp 4, fs .62: 29.3; beta 1.75, sp 2, fs .98: 84.5
+  Abacus k_max 0.3 (dof 24): mixture beta 0, sp 7.5, fs .28: 97.6; beta .5, sp 5, fs .5: 70.6; beta 1, sp 4, fs .62: 39.1; beta 1.75, sp 2, fs .98: 175.9

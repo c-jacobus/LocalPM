@@ -1,0 +1,4 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+/global/u1/c/cjacobus/LocalPM/investigations/abacus_heft_fixed.py:48: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  s = onp.fft.irfftn(onp.where(sv > 0, onp.fft.rfftn(dL) / onp.where(sv > 0, sv, 1.0), 0.0), s=(RES,) * 3)
+[prep] ph3002 sat: ABSOLUTE data sigma 12.930 skew +20.34 max 1161, n_gal 37367; s mean +1.6e-19 std 0.9950

@@ -1,0 +1,24 @@
+ERROR:2026-10-30 20:58:08,285:jax._src.xla_bridge:491: Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()
+Traceback (most recent call last):
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 489, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax_plugins/xla_cuda12/__init__.py", line 328, in initialize
+    _check_cuda_versions(raise_on_first_error=True)
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax_plugins/xla_cuda12/__init__.py", line 285, in _check_cuda_versions
+    local_device_count = cuda_versions.cuda_device_count()
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: jaxlib/cuda/versions_helpers.cc:113: operation cuInit(0) failed: CUDA_ERROR_NO_DEVICE
+[ph3002] O_1 deposited (5s)
+/global/u1/c/cjacobus/LocalPM/investigations/abacus_evolved_ops.py:123: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  F[(i, j)] = onp.fft.irfftn(1j * kv[j] * pk[i], s=(RES,) * 3)     # F_ij = d_j psi_i
+/global/u1/c/cjacobus/LocalPM/investigations/abacus_evolved_ops.py:129: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  lap = onp.fft.irfftn(-k2 * onp.fft.rfftn(I1), s=(RES,) * 3)
+[ph3002] Llam: sigma_delta 1.541 min_delta -8.69 max_delta 7.984  (15s)
+[ph3002] Elam: sigma_delta 1.22 min_delta -4.438 max_delta 6.082 J_neg_frac 0.1495 J_min -1.543 mean_s3 0.00579 sigma_om 0.05646 mean_mu 3.355  (33s)
+[ph3002] Lg2: sigma_delta 1.103 min_delta -6.392 max_delta 5.815  (43s)
+[ph3002] Eg2: sigma_delta 0.9745 min_delta -3.766 max_delta 4.269 J_neg_frac 0.06473 J_min -0.4998 mean_s3 0.002482 sigma_om 0.03476 mean_mu 2.77  (60s)
+[ph3002] Lg4: sigma_delta 0.7112 min_delta -3.806 max_delta 3.652  (70s)
+[ph3002] Eg4: sigma_delta 0.6979 min_delta -2.617 max_delta 3.436 J_neg_frac 0.007839 J_min -0.1423 mean_s3 0.0005103 sigma_om 0.01481 mean_mu 1.874  (88s)
+[ph3002] Lg6: sigma_delta 0.5281 min_delta -2.436 max_delta 2.42  (98s)
+[ph3002] Eg6: sigma_delta 0.5313 min_delta -1.867 max_delta 3.069 J_neg_frac 0.0002702 J_min -0.01793 mean_s3 0.0001229 sigma_om 0.007151 mean_mu 1.433  (116s)
+[ph3002] saved /pscratch/sd/c/cjacobus/hyppm_runs/abacus_evolved_ops/ph3002_ops.npz (49 fields)  (121s)

@@ -1,0 +1,55 @@
+=== 22:01:57 block grid 2,2,1
+[5gpc r0/4] box [500.0, 500.0, 500.0] Mpc/h, frame block grid (2, 2, 1), owned (0, 0, 0) + (128, 128, 256), local (322, 322, 256), chunks here 2, tiles C 128 B 16, NP 8, stop True, observer [250.0, 250.0, 250.0]; build 109 s
+Traceback (most recent call last):
+Traceback (most recent call last):
+Traceback (most recent call last):
+Traceback (most recent call last):
+jax.errors.JaxRuntimeError: INTERNAL: NCCL operation ncclGroupEnd() failed: unhandled cuda error (run with NCCL_DEBUG=INFO for details). Last NCCL warning(error) log entry (may be unrelated) 'Cuda failure 101 'invalid device ordinal''.
+jax.errors.JaxRuntimeError: INTERNAL: NCCL operation ncclGroupEnd() failed: unhandled cuda error (run with NCCL_DEBUG=INFO for details). Last NCCL warning(error) log entry (may be unrelated) 'Cuda failure 101 'invalid device ordinal''.
+jax.errors.JaxRuntimeError: INTERNAL: NCCL operation ncclGroupEnd() failed: unhandled cuda error (run with NCCL_DEBUG=INFO for details). Last NCCL warning(error) log entry (may be unrelated) 'Cuda failure 101 'invalid device ordinal''.
+jax.errors.JaxRuntimeError: INTERNAL: NCCL operation ncclGroupEnd() failed: unhandled cuda error (run with NCCL_DEBUG=INFO for details). Last NCCL warning(error) log entry (may be unrelated) 'Cuda failure 101 'invalid device ordinal''.
+:UNKNOWN:Error received from peer  {grpc_status:1, grpc_message:"CANCELLED"} [type.googleapis.com/tensorflow.DerivedStatus='']
+:UNKNOWN:Error received from peer  {grpc_message:"CANCELLED", grpc_status:1} [type.googleapis.com/tensorflow.DerivedStatus='']
+:UNKNOWN:Error received from peer  {grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.89:65322: Failed to connect to remote host: Connection refused", grpc_status:14}
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.89:65322: Failed to connect to remote host: Connection refused"}
+
+=== 22:04:01 block grid 2,1,2
+[5gpc r0/4] box [500.0, 500.0, 500.0] Mpc/h, frame block grid (2, 1, 2), owned (0, 0, 0) + (128, 256, 128), local (322, 256, 322), chunks here 2, tiles C 128 B 16, NP 8, stop True, observer [250.0, 250.0, 250.0]; build 49 s
+Traceback (most recent call last):
+Traceback (most recent call last):
+Traceback (most recent call last):
+Traceback (most recent call last):
+jax.errors.JaxRuntimeError: INTERNAL: NCCL operation ncclGroupEnd() failed: unhandled cuda error (run with NCCL_DEBUG=INFO for details). Last NCCL warning(error) log entry (may be unrelated) 'Cuda failure 101 'invalid device ordinal''.
+jax.errors.JaxRuntimeError: INTERNAL: NCCL operation ncclGroupEnd() failed: unhandled cuda error (run with NCCL_DEBUG=INFO for details). Last NCCL warning(error) log entry (may be unrelated) 'Cuda failure 101 'invalid device ordinal''.
+jax.errors.JaxRuntimeError: INTERNAL: NCCL operation ncclGroupEnd() failed: unhandled cuda error (run with NCCL_DEBUG=INFO for details). Last NCCL warning(error) log entry (may be unrelated) 'Cuda failure 101 'invalid device ordinal''.
+jax.errors.JaxRuntimeError: INTERNAL: NCCL operation ncclGroupEnd() failed: unhandled cuda error (run with NCCL_DEBUG=INFO for details). Last NCCL warning(error) log entry (may be unrelated) 'Cuda failure 101 'invalid device ordinal''.
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.89:65322: Failed to connect to remote host: Connection refused"}
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.89:65322: Failed to connect to remote host: Connection refused"}
+:UNKNOWN:Error received from peer  {grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.89:65322: Failed to connect to remote host: Connection refused", grpc_status:14}
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.89:65322: Failed to connect to remote host: Connection refused"}
+
+=== 22:04:59 block grid 1,2,2
+[5gpc r0/4] box [500.0, 500.0, 500.0] Mpc/h, frame block grid (1, 2, 2), owned (0, 0, 0) + (256, 128, 128), local (256, 322, 322), chunks here 2, tiles C 128 B 16, NP 8, stop True, observer [250.0, 250.0, 250.0]; build 49 s
+Traceback (most recent call last):
+jax.errors.JaxRuntimeError: INTERNAL: NCCL operation ncclGroupEnd() failed: unhandled cuda error (run with NCCL_DEBUG=INFO for details). Last NCCL warning(error) log entry (may be unrelated) 'Cuda failure 101 'invalid device ordinal''.
+Traceback (most recent call last):
+Traceback (most recent call last):
+Traceback (most recent call last):
+jax.errors.JaxRuntimeError: INTERNAL: NCCL operation ncclGroupEnd() failed: unhandled cuda error (run with NCCL_DEBUG=INFO for details). Last NCCL warning(error) log entry (may be unrelated) 'Cuda failure 101 'invalid device ordinal''.
+jax.errors.JaxRuntimeError: INTERNAL: NCCL operation ncclGroupEnd() failed: unhandled cuda error (run with NCCL_DEBUG=INFO for details). Last NCCL warning(error) log entry (may be unrelated) 'Cuda failure 101 'invalid device ordinal''.
+jax.errors.JaxRuntimeError: INTERNAL: NCCL operation ncclGroupEnd() failed: unhandled cuda error (run with NCCL_DEBUG=INFO for details). Last NCCL warning(error) log entry (may be unrelated) 'Cuda failure 101 'invalid device ordinal''.
+:UNKNOWN:Error received from peer  {grpc_message:"CANCELLED", grpc_status:1} [type.googleapis.com/tensorflow.DerivedStatus='']
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.89:65322: Failed to connect to remote host: Connection refused"}
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.89:65322: Failed to connect to remote host: Connection refused"}
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.89:65322: Failed to connect to remote host: Connection refused"}
+
+=== 22:05:56 slab P=2
+[5gpc r0/2] box [500.0, 500.0, 500.0] Mpc/h, frame slab grid (2, 1, 1), owned (0, 0, 0) + (128, 256, 256), local (322, 256, 256), chunks here 4, tiles C 128 B 16, NP 8, stop True, observer [250.0, 250.0, 250.0]; build 116 s
+Traceback (most recent call last):
+Traceback (most recent call last):
+jax.errors.JaxRuntimeError: INTERNAL: NCCL operation ncclGroupEnd() failed: unhandled cuda error (run with NCCL_DEBUG=INFO for details). Last NCCL warning(error) log entry (may be unrelated) 'Cuda failure 101 'invalid device ordinal''.
+jax.errors.JaxRuntimeError: INTERNAL: NCCL operation ncclGroupEnd() failed: unhandled cuda error (run with NCCL_DEBUG=INFO for details). Last NCCL warning(error) log entry (may be unrelated) 'Cuda failure 101 'invalid device ordinal''.
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.89:65322: Failed to connect to remote host: Connection refused"}
+:UNKNOWN:Error received from peer  {grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.89:65322: Failed to connect to remote host: Connection refused", grpc_status:14}
+
+=== 22:08:01 done

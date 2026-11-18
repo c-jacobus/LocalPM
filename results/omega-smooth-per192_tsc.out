@@ -1,0 +1,42 @@
+E1020 09:32:28.970538  471296 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.870, %constant.895), dimensions={1}, to_apply=%region_9.22, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=26}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1020 09:32:30.802716  469173 slow_operation_alarm.cc:140] The operation took 2.832318955s
+Constant folding an instruction is taking > 1s:
+
+  %reduce_or.7 = pred[11239424]{0} reduce(%constant.870, %constant.895), dimensions={1}, to_apply=%region_9.22, metadata={op_name="jit(galaxy)/reduce_or" stack_frame_id=26}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1020 09:33:13.697610  471296 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 2s:
+
+  %reduce_or.0 = pred[11239424]{0} reduce(%constant.3895, %constant.3896), dimensions={1}, to_apply=%region_10.23, metadata={op_name="jit(<lambda>)/jit(U)/jvp()/reduce_or" stack_frame_id=181}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1020 09:33:14.335915  469173 slow_operation_alarm.cc:140] The operation took 2.638385247s
+Constant folding an instruction is taking > 2s:
+
+  %reduce_or.0 = pred[11239424]{0} reduce(%constant.3895, %constant.3896), dimensions={1}, to_apply=%region_10.23, metadata={op_name="jit(<lambda>)/jit(U)/jvp()/reduce_or" stack_frame_id=181}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+[lip per192_tsc] dir 0: |dg|/2h at h = 1e-02:3.2004e+01 1e-03:3.2004e+01 1e-04:3.2004e+01 1e-05:3.2004e+01  spread max/min 1.000  (160s)
+[lip per192_tsc] dir 1: |dg|/2h at h = 1e-02:3.5933e+01 1e-03:3.5933e+01 1e-04:3.5933e+01 1e-05:3.5933e+01  spread max/min 1.000  (232s)
+[lip per192_tsc] dir 2: |dg|/2h at h = 1e-02:3.0288e+01 1e-03:3.0288e+01 1e-04:3.0288e+01 1e-05:3.0288e+01  spread max/min 1.000  (305s)
+[lip per192_tsc] dir 3: |dg|/2h at h = 1e-02:3.4858e+01 1e-03:3.4858e+01 1e-04:3.4858e+01 1e-05:3.4858e+01  spread max/min 1.000  (377s)
+[sym per192_tsc] h 1e-03: u.Hw 4.008625e+04 w.Hu 4.008888e+04 rel asym 6.57e-05
+[sym per192_tsc] h 1e-05: u.Hw 4.004004e+04 w.Hu 4.004058e+04 rel asym 1.35e-05
+[lf per192_tsc] eps 0.0075 L  40: mean dH +9.268e-03 sd 1.185e-02 acc 0.989  (1912s)
+[lf per192_tsc] eps 0.0150 L  20: mean dH +3.865e-02 sd 4.681e-02 acc 0.958  (2638s)
+[lf per192_tsc] eps 0.0300 L  10: mean dH +1.734e-01 sd 1.807e-01 acc 0.838  (3001s)
+[lf per192_tsc] eps 0.0600 L   5: mean dH +9.968e-01 sd 6.805e-01 acc 0.437  (3183s)
+[lf per192_tsc] fitted exponents: sd(dH) ~ eps^1.95 (smooth: 2); mean(dH) ~ eps^2.24 (smooth: 4)
+-> /global/u1/c/cjacobus/LocalPM/results/omega_smoothness_per192_tsc.json  (3183s)

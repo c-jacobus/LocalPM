@@ -1,0 +1,15 @@
+[run] resumed at trajectory 481: Om 0.2594 eps 0.0500
+[run] sampling in SHEARED coordinates (s', Om): C rms 1.794e-02, theta_ref 0.2708
+[mass] REGIONAL (s = G z): mean(W) 0.138, F_in at k=0.1 ~ 2743; G symmetry 3.6e-16; G apply 105.0 ms
+[mass] continued chain: dual averaging restarted, samples from trajectory 511
+[run] it  481 Om 0.2594 U 1049831.86 dH +1807.619 acc 0.00 n eps 0.0500 L 41 (499s)
+[run] it  482 Om 0.2594 U 1049831.86 dH +inf acc 0.00 n eps 0.1000 L 38 (596s)
+[run] it  483 Om 0.2730 U 1051364.29 dH +0.416 acc 0.66 Y eps 0.0184 L 45 (705s)
+[run] it  484 Om 0.2511 U 1051003.03 dH -0.130 acc 1.00 Y eps 0.0108 L 33 (771s)
+[run] it  485 Om 0.2872 U 1049865.68 dH +0.118 acc 0.89 Y eps 0.0192 L 32 (869s)
+[run] it  486 Om 0.2872 U 1049865.68 dH +1.050 acc 0.35 n eps 0.0293 L 40 (939s)
+[run] it  487 Om 0.2754 U 1050375.15 dH -0.041 acc 1.00 Y eps 0.0093 L 34 (1000s)
+[run] it  488 Om 0.2831 U 1049753.67 dH -0.117 acc 1.00 Y eps 0.0221 L 38 (1067s)
+[run] it  489 Om 0.2831 U 1049753.67 dH +2462.260 acc 0.00 n eps 0.0550 L 32 (1281s)
+[run] it  490 Om 0.2966 U 1050195.01 dH -0.011 acc 1.00 Y eps 0.0060 L 34 (1357s)
+[run] it  491 Om 0.2948 U 1049665.19 dH -0.148 acc 1.00 Y eps 0.0153 L 46 (1444s)

@@ -1,0 +1,56 @@
+[snapshot] installed: a_end 0.6667 (z = 0.500), flat-sky LOS axis 1, Abacus c000 cosmology, FFT-free IC amplitude x 0.9687
+[pm] dynamics: CIC (order 2), 2LPT start a = 0.1, 12 BullFrog steps -- new run
+[build] prior domain (384, 384, 384) cells = [750. 750. 750.] Mpc/h; active 3x3x1 chunks of 128 (+32) at chunk offset (0,0,0); long-range source on 27 windows of 192^3
+[build] device-resident mode: full (GPU 80 GiB); serial paint levels True, prefix recompute True
+[shard] 1 rank(s); box (384, 384, 384) = [750. 750. 750.] Mpc/h; rank 0 owns x [0, 384) + halo 97; 27 chunks per rank; spectrum k_y-slab 384
+[lc] R_obs 375 Mpc/h (f_obs 0.1481); gbar(r) at 0.1/0.5/0.9 R_obs: 0.999 0.999 0.999  (253s)
+[calib] truth sigma_8 0.8069 (expected 0.8340); lightcone matter in the observed region: sigma 1.894 skew +17.46 max 288
+/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py:266: RuntimeWarning: invalid value encountered in divide
+  gbar_x = onp.where(mask, NBAR * DX ** 3 / onp.maximum(winv, 1e-30) ** 2, 0.0).astype(onp.float32)
+[data] REAL DATA from /pscratch/sd/c/cjacobus/snapshot_lrg_cluster_3x3x3_data.npy: 'truth' diagnostics below are against a PRIOR DRAW
+[lc] whitened response R_h(k) -2.47e+00 3.25e-01 2.40e-01 7.65e-02 2.54e-03 -1.89e-05 | S/N 0.01 0.02 0.06 0.02 0.00 0.00  (311s)
+[tracer] 10 channels (0 mass hats over levels 4-13); c0 1.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00; coefficients FIXED at c0
+/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py:832: RuntimeWarning: invalid value encountered in divide
+  gbar_x = onp.where(mask, NBAR * DX ** 3 / onp.maximum(onp.asarray(winv), 1e-30) ** 2, 0.0).astype(onp.float32)
+[data] absolute check sqrt(P_data / P_mock) per shell: 1.72 1.69 1.57 1.50 1.39 1.31 1.23 1.16 1.11 1.00  (shells 0.025 0.058 0.093 0.133 0.180 0.250 0.305 0.400 0.500 0.600 0.701)
+[setup] cached to /pscratch/sd/c/cjacobus/hyppm_runs/lightcone_map_sharded_hbs2_lrg_hB/setup_r0.npz  (356s)
+[anneal] tblur: k_max 0.050 -> 0.402 (25 stops, 60%) -> 0.4 (24 stops); freeze cap 0.4; mass 1 + F_start
+[biasscan] sigma_1  0.50: forward + Gram (276s)
+[biasscan] sigma_1  1.00: forward + Gram (557s)
+[biasscan] sigma_1  2.00: forward + Gram (837s)
+[biasscan] sigma_1  3.00: forward + Gram (1115s)
+[biasscan] sigma_1  4.00: forward + Gram (1391s)
+[biasscan] sigma_1  6.00: forward + Gram (1668s)
+[biasscan] sigma_1  8.00: forward + Gram (1835s)
+[biasscan] sigma_1 11.00: forward + Gram (1999s)
+[biasscan] plain k_max 0.050: c +0.8848+-0.1942 +1.0022+-0.0745 +0.2715+-0.2475 -0.3426+-0.4830 -11.2720+-14.6559 | f_s 0.95 [0.00,0.95] sigma_1 2.08 +- 2.28 | 2 dlik vs no FoG 0.4
+[biasscan] plain k_max 0.075: c +0.8013+-0.1187 +1.0435+-0.0499 +0.2118+-0.1138 -0.1284+-0.2414 -7.5369+-6.3510 | f_s 0.95 [0.00,0.95] sigma_1 2.04 +- 1.61 | 2 dlik vs no FoG 0.7
+[biasscan] plain k_max 0.100: c +0.7762+-0.0863 +1.0660+-0.0381 +0.1983+-0.0687 -0.0724+-0.1555 -5.4781+-3.3149 | f_s 0.89 [0.00,0.95] sigma_1 1.94 +- 1.63 | 2 dlik vs no FoG 0.8
+[biasscan] plain k_max 0.150: c +0.7706+-0.0572 +1.0803+-0.0268 +0.2035+-0.0360 -0.0756+-0.0897 -3.4360+-1.2630 | f_s 0.69 [0.00,0.95] sigma_1 1.20 +- 2.19 | 2 dlik vs no FoG 0.3
+[biasscan] plain k_max 0.200: c +0.7714+-0.0442 +1.0925+-0.0216 +0.2235+-0.0242 -0.1132+-0.0642 -2.9405+-0.6502 | f_s 0.01 [0.00,0.03] sigma_1 11.00 +- nan | 2 dlik vs no FoG 0.1
+[biasscan] plain k_max 0.250: c +0.7748+-0.0369 +1.1016+-0.0187 +0.2445+-0.0184 -0.1556+-0.0509 -2.7429+-0.4002 | f_s 0.01 [0.00,0.03] sigma_1 11.00 +- nan | 2 dlik vs no FoG 0.3
+[biasscan] plain k_max 0.300: c +0.7801+-0.0322 +1.1093+-0.0169 +0.2637+-0.0150 -0.1972+-0.0429 -2.6610+-0.2757 | f_s 0.01 [0.00,0.03] sigma_1 11.00 +- nan | 2 dlik vs no FoG 0.5
+[biasscan] plain k_max 0.400: c +0.7905+-0.0264 +1.1219+-0.0147 +0.2983+-0.0113 -0.2743+-0.0336 -2.6772+-0.1617 | f_s 0.01 [0.00,0.02] sigma_1 11.00 +- nan | 2 dlik vs no FoG 0.9
+[biasscan] plain k_max 0.500: c +0.8001+-0.0230 +1.1323+-0.0135 +0.3285+-0.0094 -0.3447+-0.0285 -2.7760+-0.1124 | f_s 0.01 [0.01,0.02] sigma_1 11.00 +- nan | 2 dlik vs no FoG 1.0
+[biasscan] plain k_max 0.600: c +0.8093+-0.0208 +1.1424+-0.0127 +0.3546+-0.0082 -0.4094+-0.0252 -2.8834+-0.0865 | f_s 0.01 [0.01,0.02] sigma_1 11.00 +- nan | 2 dlik vs no FoG 1.1
+[biasscan] prior k_max 0.050: c +0.8960+-0.1899 +1.0289+-0.0652 +0.2345+-0.2234 -0.2883+-0.4252 -1.2022+-4.7316 | f_s 0.95 [0.00,0.95] sigma_1 1.85 +- 3.31 | 2 dlik vs no FoG 0.1
+[biasscan] prior k_max 0.075: c +0.8160+-0.1166 +1.0653+-0.0442 +0.2055+-0.1111 -0.1350+-0.2330 -2.8919+-3.9281 | f_s 0.95 [0.00,0.95] sigma_1 1.85 +- 2.41 | 2 dlik vs no FoG 0.3
+[biasscan] prior k_max 0.100: c +0.7863+-0.0852 +1.0758+-0.0359 +0.1939+-0.0680 -0.0772+-0.1528 -3.5285+-2.7485 | f_s 0.65 [0.00,0.95] sigma_1 1.76 +- 2.31 | 2 dlik vs no FoG 0.4
+[biasscan] prior k_max 0.150: c +0.7731+-0.0569 +1.0826+-0.0265 +0.2023+-0.0359 -0.0766+-0.0892 -3.1907+-1.2230 | f_s 0.59 [0.00,0.95] sigma_1 1.12 +- 2.69 | 2 dlik vs no FoG 0.2
+[biasscan] prior k_max 0.200: c +0.7720+-0.0441 +1.0935+-0.0216 +0.2231+-0.0241 -0.1133+-0.0641 -2.8919+-0.6447 | f_s 0.01 [0.00,0.03] sigma_1 11.00 +- nan | 2 dlik vs no FoG 0.1
+[biasscan] prior k_max 0.250: c +0.7750+-0.0368 +1.1021+-0.0187 +0.2443+-0.0183 -0.1555+-0.0509 -2.7257+-0.3989 | f_s 0.01 [0.00,0.03] sigma_1 11.00 +- nan | 2 dlik vs no FoG 0.3
+[biasscan] prior k_max 0.300: c +0.7802+-0.0321 +1.1096+-0.0169 +0.2635+-0.0150 -0.1970+-0.0428 -2.6532+-0.2753 | f_s 0.01 [0.00,0.03] sigma_1 11.00 +- nan | 2 dlik vs no FoG 0.5
+[biasscan] prior k_max 0.400: c +0.7904+-0.0264 +1.1221+-0.0147 +0.2981+-0.0113 -0.2740+-0.0336 -2.6745+-0.1616 | f_s 0.01 [0.00,0.02] sigma_1 11.00 +- nan | 2 dlik vs no FoG 0.9
+[biasscan] prior k_max 0.500: c +0.8000+-0.0230 +1.1325+-0.0135 +0.3284+-0.0094 -0.3444+-0.0284 -2.7747+-0.1124 | f_s 0.01 [0.01,0.02] sigma_1 11.00 +- nan | 2 dlik vs no FoG 1.0
+[biasscan] prior k_max 0.600: c +0.8092+-0.0208 +1.1425+-0.0127 +0.3545+-0.0082 -0.4091+-0.0252 -2.8827+-0.0865 | f_s 0.01 [0.01,0.02] sigma_1 11.00 +- nan | 2 dlik vs no FoG 1.1
+[biasscan] ct    k_max 0.050: c +0.8863+-0.1944 +0.9021+-0.1370 +0.2403+-0.2506 -0.2878+-0.4874 -7.4625+-15.8937 | ct +9.012e+01 -1.004e+04 | f_s 0.95 [0.00,0.95] sigma_1 2.32 +- 2.63 | 2 dlik vs no FoG 0.4
+[biasscan] ct    k_max 0.075: c +0.8082+-0.1194 +0.9854+-0.0826 +0.1964+-0.1158 -0.1090+-0.2426 -4.8646+-7.5355 | ct +2.744e+01 -1.369e+03 | f_s 0.95 [0.00,0.95] sigma_1 2.22 +- 1.73 | 2 dlik vs no FoG 0.8
+[biasscan] ct    k_max 0.100: c +0.7856+-0.0874 +1.0272+-0.0585 +0.1842+-0.0712 -0.0587+-0.1565 -3.5876+-4.1706 | ct +1.206e+01 -3.111e+02 | f_s 0.95 [0.03,0.95] sigma_1 2.08 +- 1.47 | 2 dlik vs no FoG 1.0
+[biasscan] ct    k_max 0.150: c +0.7828+-0.0582 +1.0621+-0.0371 +0.1873+-0.0387 -0.0612+-0.0906 -2.3029+-1.6228 | ct +3.115e+00 -1.262e+01 | f_s 0.95 [0.00,0.95] sigma_1 1.41 +- 1.24 | 2 dlik vs no FoG 0.7
+[biasscan] ct    k_max 0.200: c +0.7895+-0.0452 +1.0710+-0.0283 +0.2003+-0.0266 -0.0930+-0.0650 -1.8963+-0.8221 | ct +2.734e+00 -9.341e+00 | f_s 0.02 [0.00,0.04] sigma_1 11.00 +- nan | 2 dlik vs no FoG 0.6
+[biasscan] ct    k_max 0.250: c +0.8001+-0.0377 +1.0768+-0.0235 +0.2137+-0.0204 -0.1302+-0.0516 -1.7322+-0.4959 | ct +2.164e+00 -3.643e+00 | f_s 0.02 [0.00,0.03] sigma_1 11.00 +- nan | 2 dlik vs no FoG 0.7
+[biasscan] ct    k_max 0.300: c +0.8137+-0.0329 +1.0806+-0.0205 +0.2248+-0.0168 -0.1667+-0.0434 -1.6556+-0.3358 | ct +1.819e+00 -1.464e+00 | f_s 0.02 [0.00,0.03] sigma_1 11.00 +- nan | 2 dlik vs no FoG 0.7
+[biasscan] ct    k_max 0.400: c +0.8433+-0.0269 +1.0722+-0.0170 +0.2418+-0.0126 -0.2344+-0.0339 -1.6272+-0.1917 | ct +1.604e+00 -8.026e-01 | f_s 0.01 [0.00,0.02] sigma_1 11.00 +- nan | 2 dlik vs no FoG 0.8
+[biasscan] ct    k_max 0.500: c +0.8720+-0.0235 +1.0656+-0.0151 +0.2563+-0.0105 -0.2975+-0.0286 -1.7002+-0.1313 | ct +1.519e+00 -7.401e-01 | f_s 0.01 [0.00,0.02] sigma_1 11.00 +- nan | 2 dlik vs no FoG 0.8
+[biasscan] ct    k_max 0.600: c +0.8981+-0.0212 +1.0615+-0.0139 +0.2707+-0.0091 -0.3585+-0.0253 -1.8026+-0.1000 | ct +1.397e+00 -6.009e-01 | f_s 0.01 [0.00,0.01] sigma_1 11.00 +- nan | 2 dlik vs no FoG 0.6
+[biasscan] adjoint d U / d sigma_1 at the k_max 0.6 optimum (sigma_1 11.00): -3.2737e-01

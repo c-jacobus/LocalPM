@@ -1,0 +1,14 @@
+{
+ "C": 256,
+ "B": 24,
+ "L": 304,
+ "Lp": 320,
+ "force": "auto",
+ "convf": true,
+ "tracer": "heft",
+ "chunk forward (whole)": 0.7800981998443604,
+ "  dynamics_lc": 0.7037007808685303,
+ "  paint (HEFT)": 0.061685800552368164,
+ "  back_lc (reverse N-body scan)": 1.0750846862792969,
+ "chunk backward (whole)": 1.3627102375030518
+}

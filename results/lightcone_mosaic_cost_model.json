@@ -1,0 +1,71 @@
+{
+ "R": 5000.0,
+ "z_R": 4.152399821686552,
+ "dx": 1.953125,
+ "V_cone_gpc3": 523.5987755982989,
+ "V_box_gpc3": 1000.0,
+ "particles_box": 134217728000.0,
+ "particles_cone_core": 70276238044.38551,
+ "ours": {
+  "n_tiles": 720,
+  "gpu_s_fwd": 5328.0,
+  "gpu_s_grad": 8856.0,
+  "gpu_s_fwd_nbody": 2823.3921916283252,
+  "gpu_s_grad_nbody": 7917.36302500911,
+  "peak_gib_per_gpu": 68.7,
+  "min_gpus": 1,
+  "comm_bytes": 16777216000.0,
+  "early_stop_fraction": 0.40925925925925927,
+  "gpu_s_grad_early": 3624.4
+ },
+ "periodic": {
+  "pmwd_m1_n16_nojit": {
+   "label": "pmwd 1x, 16 steps",
+   "nstep": 16,
+   "gpu_s_fwd_compute": 4886.240482330322,
+   "gpu_s_grad_compute": 15323.959827423096,
+   "bytes_per_particle_fwd": 300,
+   "bytes_per_particle_grad": 600,
+   "min_gpus_fwd": 504,
+   "min_gpus_grad": 1007,
+   "nodes_used": 251.75,
+   "comm_s_per_step_fwd": 0.4265111515392254,
+   "comm_s_per_step_grad": 0.8530223030784508,
+   "wall_fwd_s": 11.676452985035077,
+   "wall_grad_s": 35.689973036964346,
+   "gpu_s_fwd_total": 11758.188155930322,
+   "gpu_s_grad_total": 35939.802848223095,
+   "alltoall_TB_per_step_grad": 12.884901888
+  },
+  "jaxpm_n16": {
+   "label": "JaxPM 1x, 16 steps",
+   "nstep": 16,
+   "gpu_s_fwd_compute": 4278.308868408203,
+   "gpu_s_grad_compute": null,
+   "bytes_per_particle_fwd": 300,
+   "bytes_per_particle_grad": 1160,
+   "min_gpus_fwd": 504,
+   "min_gpus_grad": 1947,
+   "nodes_used": 486.75,
+   "comm_s_per_step_fwd": 0.22059410868002055,
+   "comm_s_per_step_grad": 0.4411882173600411,
+   "wall_fwd_s": 5.726890879305703,
+   "wall_grad_s": null,
+   "gpu_s_fwd_total": 11150.256542008203,
+   "gpu_s_grad_total": null,
+   "alltoall_TB_per_step_grad": 12.884901888
+  }
+ },
+ "assumptions": {
+  "BW_EFF": 0.4,
+  "NIC_per_node": 100000000000.0,
+  "bytes_per_particle": "pmwd fwd/grad 300/600 B (bounded by the measured 512^3 fit on 80 GB), JaxPM grad 1160 B (measured), FlowPM from its job's peak",
+  "tile": "C = 512 + 24 buffer + 8 ghost"
+ },
+ "partial_sky": {
+  "f_sky": 0.33936925799335804,
+  "ours_tiles": 312,
+  "ours_gpu_s_grad": 3837.6000000000004,
+  "bbox_gpc3": 500.0
+ }
+}

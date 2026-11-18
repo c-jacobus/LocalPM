@@ -1,0 +1,178 @@
+=== 22:48:48 NT 25 NZ 1 OBSZ 0.5 GRAD 1 STOP 1
+[5gpc r15/25] box [5000.0, 5000.0, 1000.0] Mpc/h, frame block grid (5, 5, 1), owned (1536, 0, 0) + (512, 512, 512), local (706, 706, 512), chunks here 1, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 500.0]; build 254 s
+[5gpc r12/25] box [5000.0, 5000.0, 1000.0] Mpc/h, frame block grid (5, 5, 1), owned (1024, 1024, 0) + (512, 512, 512), local (706, 706, 512), chunks here 1, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 500.0]; build 254 s
+[5gpc r14/25] box [5000.0, 5000.0, 1000.0] Mpc/h, frame block grid (5, 5, 1), owned (1024, 2048, 0) + (512, 512, 512), local (706, 706, 512), chunks here 1, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 500.0]; build 255 s
+[5gpc r5/25] box [5000.0, 5000.0, 1000.0] Mpc/h, frame block grid (5, 5, 1), owned (512, 0, 0) + (512, 512, 512), local (706, 706, 512), chunks here 1, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 500.0]; build 255 s
+[5gpc r9/25] box [5000.0, 5000.0, 1000.0] Mpc/h, frame block grid (5, 5, 1), owned (512, 2048, 0) + (512, 512, 512), local (706, 706, 512), chunks here 1, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 500.0]; build 255 s
+[5gpc r13/25] box [5000.0, 5000.0, 1000.0] Mpc/h, frame block grid (5, 5, 1), owned (1024, 1536, 0) + (512, 512, 512), local (706, 706, 512), chunks here 1, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 500.0]; build 255 s
+[5gpc r8/25] box [5000.0, 5000.0, 1000.0] Mpc/h, frame block grid (5, 5, 1), owned (512, 1536, 0) + (512, 512, 512), local (706, 706, 512), chunks here 1, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 500.0]; build 255 s
+[5gpc r11/25] box [5000.0, 5000.0, 1000.0] Mpc/h, frame block grid (5, 5, 1), owned (1024, 512, 0) + (512, 512, 512), local (706, 706, 512), chunks here 1, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 500.0]; build 256 s
+[5gpc r6/25] box [5000.0, 5000.0, 1000.0] Mpc/h, frame block grid (5, 5, 1), owned (512, 512, 0) + (512, 512, 512), local (706, 706, 512), chunks here 1, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 500.0]; build 256 s
+[5gpc r7/25] box [5000.0, 5000.0, 1000.0] Mpc/h, frame block grid (5, 5, 1), owned (512, 1024, 0) + (512, 512, 512), local (706, 706, 512), chunks here 1, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 500.0]; build 256 s
+[5gpc r2/25] box [5000.0, 5000.0, 1000.0] Mpc/h, frame block grid (5, 5, 1), owned (0, 1024, 0) + (512, 512, 512), local (706, 706, 512), chunks here 1, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 500.0]; build 256 s
+[5gpc r4/25] box [5000.0, 5000.0, 1000.0] Mpc/h, frame block grid (5, 5, 1), owned (0, 2048, 0) + (512, 512, 512), local (706, 706, 512), chunks here 1, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 500.0]; build 257 s
+[5gpc r1/25] box [5000.0, 5000.0, 1000.0] Mpc/h, frame block grid (5, 5, 1), owned (0, 512, 0) + (512, 512, 512), local (706, 706, 512), chunks here 1, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 500.0]; build 257 s
+[5gpc r10/25] box [5000.0, 5000.0, 1000.0] Mpc/h, frame block grid (5, 5, 1), owned (1024, 0, 0) + (512, 512, 512), local (706, 706, 512), chunks here 1, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 500.0]; build 257 s
+[5gpc r3/25] box [5000.0, 5000.0, 1000.0] Mpc/h, frame block grid (5, 5, 1), owned (0, 1536, 0) + (512, 512, 512), local (706, 706, 512), chunks here 1, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 500.0]; build 259 s
+[5gpc r24/25] box [5000.0, 5000.0, 1000.0] Mpc/h, frame block grid (5, 5, 1), owned (2048, 2048, 0) + (512, 512, 512), local (706, 706, 512), chunks here 1, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 500.0]; build 270 s
+[5gpc r16/25] box [5000.0, 5000.0, 1000.0] Mpc/h, frame block grid (5, 5, 1), owned (1536, 512, 0) + (512, 512, 512), local (706, 706, 512), chunks here 1, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 500.0]; build 271 s
+[5gpc r21/25] box [5000.0, 5000.0, 1000.0] Mpc/h, frame block grid (5, 5, 1), owned (2048, 512, 0) + (512, 512, 512), local (706, 706, 512), chunks here 1, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 500.0]; build 271 s
+[5gpc r20/25] box [5000.0, 5000.0, 1000.0] Mpc/h, frame block grid (5, 5, 1), owned (2048, 0, 0) + (512, 512, 512), local (706, 706, 512), chunks here 1, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 500.0]; build 272 s
+[5gpc r23/25] box [5000.0, 5000.0, 1000.0] Mpc/h, frame block grid (5, 5, 1), owned (2048, 1536, 0) + (512, 512, 512), local (706, 706, 512), chunks here 1, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 500.0]; build 272 s
+[5gpc r18/25] box [5000.0, 5000.0, 1000.0] Mpc/h, frame block grid (5, 5, 1), owned (1536, 1536, 0) + (512, 512, 512), local (706, 706, 512), chunks here 1, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 500.0]; build 272 s
+[5gpc r17/25] box [5000.0, 5000.0, 1000.0] Mpc/h, frame block grid (5, 5, 1), owned (1536, 1024, 0) + (512, 512, 512), local (706, 706, 512), chunks here 1, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 500.0]; build 274 s
+[5gpc r19/25] box [5000.0, 5000.0, 1000.0] Mpc/h, frame block grid (5, 5, 1), owned (1536, 2048, 0) + (512, 512, 512), local (706, 706, 512), chunks here 1, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 500.0]; build 275 s
+[5gpc r22/25] box [5000.0, 5000.0, 1000.0] Mpc/h, frame block grid (5, 5, 1), owned (2048, 1024, 0) + (512, 512, 512), local (706, 706, 512), chunks here 1, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 500.0]; build 275 s
+[5gpc r0/25] box [5000.0, 5000.0, 1000.0] Mpc/h, frame block grid (5, 5, 1), owned (0, 0, 0) + (512, 512, 512), local (706, 706, 512), chunks here 1, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 500.0]; build 340 s
+[5gpc r17] pass 0: forward 230.4 s
+[5gpc r22] pass 0: forward 230.4 s
+[5gpc r16] pass 0: forward 230.4 s
+[5gpc r11] pass 0: forward 230.5 s
+[5gpc r2] pass 0: forward 230.5 s
+[5gpc r12] pass 0: forward 230.5 s
+[5gpc r21] pass 0: forward 230.5 s
+[5gpc r13] pass 0: forward 230.6 s
+[5gpc r7] pass 0: forward 230.5 s
+[5gpc r6] pass 0: forward 230.5 s
+[5gpc r1] pass 0: forward 230.6 s
+[5gpc r18] pass 0: forward 230.6 s
+[5gpc r14] pass 0: forward 230.6 s
+[5gpc r9] pass 0: forward 230.6 s
+[5gpc r8] pass 0: forward 230.6 s
+[5gpc r15] pass 0: forward 230.6 s
+[5gpc r4] pass 0: forward 230.6 s
+[5gpc r20] pass 0: forward 230.6 s
+[5gpc r24] pass 0: forward 230.6 s
+[5gpc r23] pass 0: forward 230.6 s
+[5gpc r5] pass 0: forward 230.6 s
+[5gpc r19] pass 0: forward 230.6 s
+[5gpc r3] pass 0: forward 230.7 s
+[5gpc r10] pass 0: forward 230.7 s
+[5gpc r0] pass 0: forward 231.4 s
+[5gpc r12] pass 0: forward 230.5 s, gradient 316.2 s; galaxy std 2.0593, finite True
+[5gpc r7] pass 0: forward 230.5 s, gradient 316.2 s; galaxy std 1.8597, finite True
+[5gpc r11] pass 0: forward 230.5 s, gradient 316.2 s; galaxy std 1.8563, finite True
+[5gpc r2] pass 0: forward 230.5 s, gradient 316.2 s; galaxy std 1.5742, finite True
+[5gpc r6] pass 0: forward 230.5 s, gradient 316.2 s; galaxy std 1.7425, finite True
+[5gpc r17] pass 0: forward 230.4 s, gradient 316.3 s; galaxy std 1.8641, finite True
+[5gpc r16] pass 0: forward 230.4 s, gradient 316.3 s; galaxy std 1.7504, finite True
+[5gpc r15] pass 0: forward 230.6 s, gradient 316.2 s; galaxy std 1.5072, finite True
+[5gpc r14] pass 0: forward 230.6 s, gradient 316.2 s; galaxy std 1.5819, finite True
+[5gpc r13] pass 0: forward 230.6 s, gradient 316.2 s; galaxy std 1.8676, finite True
+[5gpc r10] pass 0: forward 230.7 s, gradient 316.1 s; galaxy std 1.5710, finite True
+[5gpc r19] pass 0: forward 230.6 s, gradient 316.1 s; galaxy std 1.5142, finite True
+[5gpc r9] pass 0: forward 230.6 s, gradient 316.2 s; galaxy std 1.5044, finite True
+[5gpc r5] pass 0: forward 230.6 s, gradient 316.2 s; galaxy std 1.5146, finite True
+[5gpc r3] pass 0: forward 230.7 s, gradient 316.2 s; galaxy std 1.5046, finite True
+[5gpc r4] pass 0: forward 230.6 s, gradient 316.2 s; galaxy std 1.3290, finite True
+[5gpc r8] pass 0: forward 230.6 s, gradient 316.2 s; galaxy std 1.7516, finite True
+[5gpc r24] pass 0: forward 230.6 s, gradient 316.2 s; galaxy std 1.3264, finite True
+[5gpc r21] pass 0: forward 230.5 s, gradient 316.3 s; galaxy std 1.5020, finite True
+[5gpc r18] pass 0: forward 230.6 s, gradient 316.3 s; galaxy std 1.7306, finite True
+[5gpc r20] pass 0: forward 230.6 s, gradient 316.3 s; galaxy std 1.3252, finite True
+[5gpc r1] pass 0: forward 230.6 s, gradient 316.2 s; galaxy std 1.5133, finite True
+[5gpc r22] pass 0: forward 230.4 s, gradient 316.3 s; galaxy std 1.5802, finite True
+[5gpc r0] pass 0: forward 231.4 s, gradient 315.5 s; galaxy std 1.3285, finite True
+[5gpc r23] pass 0: forward 230.6 s, gradient 316.3 s; galaxy std 1.5130, finite True
+[5gpc r12] matter field (lightcone): {'std': 2.537908420516505, 'skew': 21.008376291460362, 'max': 497.0971374511719}
+[5gpc r11] matter field (lightcone): {'std': 2.112143554305975, 'skew': 18.208960850200327, 'max': 357.7889404296875}
+[5gpc r7] matter field (lightcone): {'std': 2.1196717162871437, 'skew': 18.773088579732978, 'max': 833.9652709960938}
+[5gpc r2] matter field (lightcone): {'std': 1.539756875412083, 'skew': 13.848305115035929, 'max': 340.8358459472656}
+[5gpc r6] matter field (lightcone): {'std': 1.8753013940302332, 'skew': 16.711516007073396, 'max': 354.64874267578125}
+[5gpc r15] matter field (lightcone): {'std': 1.4183698102480158, 'skew': 12.72975885460923, 'max': 277.4329833984375}
+[5gpc r10] matter field (lightcone): {'std': 1.5341449888380898, 'skew': 13.786843501507642, 'max': 291.9996337890625}
+[5gpc r14] matter field (lightcone): {'std': 1.551611469502146, 'skew': 13.99745534838004, 'max': 267.9156799316406}
+[5gpc r13] matter field (lightcone): {'std': 2.129584248635241, 'skew': 18.542036495314736, 'max': 540.2182006835938}
+[5gpc r5] matter field (lightcone): {'std': 1.4217259252740468, 'skew': 12.435524205476803, 'max': 237.95907592773438}
+[5gpc r3] matter field (lightcone): {'std': 1.4047582342096714, 'skew': 11.904256545489112, 'max': 216.42982482910156}
+[5gpc r4] matter field (lightcone): {'std': 1.122344671233084, 'skew': 9.032640117192802, 'max': 205.439453125}
+[5gpc r19] matter field (lightcone): {'std': 1.4189801055825373, 'skew': 12.227040078908983, 'max': 222.16583251953125}
+[5gpc r17] matter field (lightcone): {'std': 2.125281435472462, 'skew': 18.388216321389553, 'max': 468.548095703125}
+[5gpc r16] matter field (lightcone): {'std': 1.8807792946076076, 'skew': 16.635517365345503, 'max': 455.3713684082031}
+[5gpc r8] matter field (lightcone): {'std': 1.8854883094159867, 'skew': 16.824347217951882, 'max': 341.3572082519531}
+[5gpc r9] matter field (lightcone): {'std': 1.4100979021748121, 'skew': 12.152334992873547, 'max': 191.69708251953125}
+[5gpc r21] matter field (lightcone): {'std': 1.4049711707273318, 'skew': 12.108766810946578, 'max': 289.74139404296875}
+[5gpc r24] matter field (lightcone): {'std': 1.1207458023950805, 'skew': 8.960249836269496, 'max': 188.1439666748047}
+[5gpc r18] matter field (lightcone): {'std': 1.856156389729269, 'skew': 16.371395431365457, 'max': 320.9877624511719}
+[5gpc r20] matter field (lightcone): {'std': 1.1233208607258678, 'skew': 9.227589840778048, 'max': 189.05776977539062}
+[5gpc r1] matter field (lightcone): {'std': 1.4184918687049637, 'skew': 12.341844633545554, 'max': 283.1533508300781}
+[5gpc r22] matter field (lightcone): {'std': 1.5486996153502683, 'skew': 13.838713739586643, 'max': 256.8558044433594}
+[5gpc r0] matter field (lightcone): {'std': 1.1227814384873462, 'skew': 8.945788230906537, 'max': 145.94522094726562}
+[5gpc r23] matter field (lightcone): {'std': 1.418634184441018, 'skew': 12.369016607201882, 'max': 296.2321472167969}
+[5gpc r17] pass 1: forward 32.6 s
+[5gpc r22] pass 1: forward 32.7 s
+[5gpc r7] pass 1: forward 32.7 s
+[5gpc r2] pass 1: forward 32.7 s
+[5gpc r24] pass 1: forward 32.7 s
+[5gpc r18] pass 1: forward 32.7 s
+[5gpc r16] pass 1: forward 32.7 s
+[5gpc r12] pass 1: forward 32.7 s
+[5gpc r8] pass 1: forward 32.7 s
+[5gpc r6] pass 1: forward 32.7 s
+[5gpc r13] pass 1: forward 32.7 s
+[5gpc r3] pass 1: forward 32.7 s
+[5gpc r11] pass 1: forward 32.7 s
+[5gpc r9] pass 1: forward 32.8 s
+[5gpc r21] pass 1: forward 32.8 s
+[5gpc r4] pass 1: forward 32.8 s
+[5gpc r1] pass 1: forward 32.8 s
+[5gpc r14] pass 1: forward 32.8 s
+[5gpc r5] pass 1: forward 32.8 s
+[5gpc r15] pass 1: forward 32.8 s
+[5gpc r20] pass 1: forward 32.8 s
+[5gpc r10] pass 1: forward 32.9 s
+[5gpc r19] pass 1: forward 32.9 s
+[5gpc r23] pass 1: forward 32.9 s
+[5gpc r0] pass 1: forward 33.6 s
+[5gpc r17] pass 1: forward 32.6 s, gradient 39.2 s; galaxy std 1.8641, finite True
+[5gpc r11] pass 1: forward 32.7 s, gradient 39.1 s; galaxy std 1.8563, finite True
+[5gpc r19] pass 1: forward 32.9 s, gradient 39.0 s; galaxy std 1.5142, finite True
+[5gpc r12] pass 1: forward 32.7 s, gradient 39.1 s; galaxy std 2.0593, finite True
+[5gpc r6] pass 1: forward 32.7 s, gradient 39.1 s; galaxy std 1.7425, finite True
+[5gpc r21] pass 1: forward 32.8 s, gradient 39.1 s; galaxy std 1.5020, finite True
+[5gpc r7] pass 1: forward 32.7 s, gradient 39.2 s; galaxy std 1.8597, finite True
+[5gpc r16] pass 1: forward 32.7 s, gradient 39.1 s; galaxy std 1.7504, finite True
+[5gpc r2] pass 1: forward 32.7 s, gradient 39.1 s; galaxy std 1.5742, finite True
+[5gpc r18] pass 1: forward 32.7 s, gradient 39.1 s; galaxy std 1.7306, finite True
+[5gpc r14] pass 1: forward 32.8 s, gradient 39.1 s; galaxy std 1.5819, finite True
+[5gpc r13] pass 1: forward 32.7 s, gradient 39.2 s; galaxy std 1.8676, finite True
+[5gpc r15] pass 1: forward 32.8 s, gradient 39.1 s; galaxy std 1.5072, finite True
+[5gpc r20] pass 1: forward 32.8 s, gradient 39.1 s; galaxy std 1.3252, finite True
+[5gpc r10] pass 1: forward 32.9 s, gradient 39.1 s; galaxy std 1.5710, finite True
+[5gpc r9] pass 1: forward 32.8 s, gradient 39.1 s; galaxy std 1.5044, finite True
+[5gpc r5] pass 1: forward 32.8 s, gradient 39.1 s; galaxy std 1.5146, finite True
+[5gpc r8] pass 1: forward 32.7 s, gradient 39.2 s; galaxy std 1.7516, finite True
+[5gpc r4] pass 1: forward 32.8 s, gradient 39.2 s; galaxy std 1.3290, finite True
+[5gpc r24] pass 1: forward 32.7 s, gradient 39.2 s; galaxy std 1.3264, finite True
+[5gpc r3] pass 1: forward 32.7 s, gradient 39.2 s; galaxy std 1.5046, finite True
+[5gpc r1] pass 1: forward 32.8 s, gradient 39.1 s; galaxy std 1.5133, finite True
+[5gpc r22] pass 1: forward 32.7 s, gradient 39.1 s; galaxy std 1.5802, finite True
+[5gpc r0] pass 1: forward 33.6 s, gradient 38.3 s; galaxy std 1.3285, finite True
+[5gpc r23] pass 1: forward 32.9 s, gradient 38.9 s; galaxy std 1.5130, finite True
+[5gpc r17] matter field (lightcone): {'std': 2.1252814210164983, 'skew': 18.388216640432365, 'max': 468.5469970703125}
+[5gpc r19] matter field (lightcone): {'std': 1.4189800996803406, 'skew': 12.22703963101762, 'max': 222.165771484375}
+[5gpc r11] matter field (lightcone): {'std': 2.1121435487499847, 'skew': 18.208960837647194, 'max': 357.7890930175781}
+[5gpc r6] matter field (lightcone): {'std': 1.8753014021273329, 'skew': 16.711516428087926, 'max': 354.6482849121094}
+[5gpc r21] matter field (lightcone): {'std': 1.404971174105768, 'skew': 12.108766683927506, 'max': 289.7417297363281}
+[5gpc r12] matter field (lightcone): {'std': 2.5379084222257973, 'skew': 21.00837835480301, 'max': 497.09869384765625}
+[5gpc r16] matter field (lightcone): {'std': 1.880779312169479, 'skew': 16.635517901295714, 'max': 455.3714599609375}
+[5gpc r7] matter field (lightcone): {'std': 2.1196717132046143, 'skew': 18.773083323841423, 'max': 833.96142578125}
+[5gpc r18] matter field (lightcone): {'std': 1.8561563779618206, 'skew': 16.371395297028187, 'max': 320.987060546875}
+[5gpc r14] matter field (lightcone): {'std': 1.5516114833523325, 'skew': 13.997456769198285, 'max': 267.9161071777344}
+[5gpc r2] matter field (lightcone): {'std': 1.5397568796919774, 'skew': 13.848306348649304, 'max': 340.8365173339844}
+[5gpc r20] matter field (lightcone): {'std': 1.1233208615926842, 'skew': 9.22758980602531, 'max': 189.0579833984375}
+[5gpc r13] matter field (lightcone): {'std': 2.1295842490181305, 'skew': 18.542035316650278, 'max': 540.2184448242188}
+[5gpc r15] matter field (lightcone): {'std': 1.418369807181043, 'skew': 12.729758250222085, 'max': 277.43310546875}
+[5gpc r10] matter field (lightcone): {'std': 1.5341449921336823, 'skew': 13.786843830848177, 'max': 291.99981689453125}
+[5gpc r5] matter field (lightcone): {'std': 1.421725925482885, 'skew': 12.435524506503507, 'max': 237.9595184326172}
+[5gpc r8] matter field (lightcone): {'std': 1.8854883221949512, 'skew': 16.824348355277237, 'max': 341.3572692871094}
+[5gpc r4] matter field (lightcone): {'std': 1.1223446709943847, 'skew': 9.03264021017175, 'max': 205.4394073486328}
+[5gpc r24] matter field (lightcone): {'std': 1.1207458012489886, 'skew': 8.960249151746696, 'max': 188.1432342529297}
+[5gpc r9] matter field (lightcone): {'std': 1.4100979035960401, 'skew': 12.15233427398599, 'max': 191.69664001464844}
+[5gpc r3] matter field (lightcone): {'std': 1.4047582255660505, 'skew': 11.904255643641152, 'max': 216.42990112304688}
+[5gpc r1] matter field (lightcone): {'std': 1.4184918685630243, 'skew': 12.341844289843868, 'max': 283.15380859375}
+[5gpc r22] matter field (lightcone): {'std': 1.548699596423874, 'skew': 13.838711966485773, 'max': 256.8556213378906}
+[5gpc r0] matter field (lightcone): {'std': 1.1227814383539507, 'skew': 8.945788367628412, 'max': 145.9453582763672}
+[5gpc] rank 0 done in 969 s
+[5gpc r23] matter field (lightcone): {'std': 1.4186341802115388, 'skew': 12.369016532515603, 'max': 296.23126220703125}
+=== 23:05:14 exit

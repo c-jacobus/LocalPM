@@ -1,0 +1,6 @@
+FAILED
+E1104 14:02:25.357359  385909 cuda_executor.cc:503] error unregistering host memory at 0x7f746e000000: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1104 14:02:25.358453  385909 cuda_executor.cc:503] error unregistering host memory at 0x7f772c000000: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1104 14:02:25.359051  385909 cuda_executor.cc:503] error unregistering host memory at 0x7f782a000000: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1104 14:02:25.359626  385909 cuda_executor.cc:503] error unregistering host memory at 0x7f7aa2000000: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1104 14:02:25.359913  385909 cuda_executor.cc:503] error unregistering host memory at 0x7f88a75ff000: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered

@@ -1,0 +1,10 @@
+[ph3005] RES 512: Abacus subsample 154796675 particles  (20s)
+  real: r_mm 1.000 1.000 1.000 1.000 1.000 1.000 0.999 0.999 0.999 0.998 0.997 0.994 0.989 0.982 0.971 | P_ours/P_abacus 1.023 1.021 1.019 1.017 1.015 1.010 1.002 0.994 0.979 0.959 0.934 0.896 0.844 0.793 0.730
+  rsd: r_mm 1.000 1.000 1.000 1.000 1.000 0.999 0.997 0.995 0.990 0.982 0.971 0.952 0.923 0.892 0.850 | P_ours/P_abacus 1.027 1.028 1.033 1.042 1.063 1.102 1.141 1.181 1.238 1.302 1.342 1.383 1.394 1.390 1.358
+[ph3005] matter statistics saved  (46s)
+  HOD bgs: log M_min 13.164, 34823 centrals + 2645 satellites (f_sat 0.071), n 3.00e-04
+  HOD sat: log M_min 13.260, 26826 centrals + 10831 satellites (f_sat 0.288), n 3.01e-04
+[ph3005] oracle operators and proxies at Abacus's particles  (137s)
+[ph3005] oracle HEFT + sigma(L3), beta 1.5: g range 0.020..1180.76  (410s)
+[ph3005] oracle HEFT + sigma(E2), beta 1: g range 0.046..161.78  (687s)
+[ph3005] saved /pscratch/sd/c/cjacobus/hyppm_runs/abacus_fog_mass/ph3005_oracle_r512.npz (2 width models)  (688s)

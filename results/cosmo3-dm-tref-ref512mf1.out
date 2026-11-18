@@ -1,0 +1,12 @@
+[split] Omega_m table: 125 nodes on [0.090, 0.710] in 127s -> /pscratch/sd/c/cjacobus/hyppm_runs/omega_split_table_r512_b500_np24_a0.1_0.0900_0.7100_h0.005_abacus_c000_aend0.833333.npz
+[split] spline max relative error at interval midpoints: P 1.8e-08, step constants 3.9e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/interpreters/mlir.py:1167: UserWarning: A large amount of constants were captured during lowering (4.12GB total). If this is intentional, disable this warning by setting JAX_CAPTURED_CONSTANTS_WARN_BYTES=-1. To obtain a report of where these constants were encountered, set JAX_CAPTURED_CONSTANTS_REPORT_FRAMES=-1.
+  warnings.warn(message)
+[tref] theta [0.143  3.0366 0.6736]: P at k 0.094 / 0.572 = 4844.3 / 363.77  (299s)
+[tref] theta [0.128  3.0366 0.6736]: P at k 0.094 / 0.572 = 4253.0 / 286.08  (307s)
+[tref] theta [0.158  3.0366 0.6736]: P at k 0.094 / 0.572 = 5346.5 / 439.76  (316s)
+[tref] theta [0.143  2.8866 0.6736]: P at k 0.094 / 0.572 = 4171.8 / 294.65  (325s)
+[tref] theta [0.143  3.1866 0.6736]: P at k 0.094 / 0.572 = 5623.9 / 448.24  (333s)
+[tref] theta [0.143  3.0366 0.6336]: P at k 0.094 / 0.572 = 4647.5 / 343.31  (342s)
+[tref] theta [0.143  3.0366 0.7136]: P at k 0.094 / 0.572 = 5049.1 / 383.09  (351s)
+[tref] -> /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/tref_ph3000_cb512_r512_mf1_np24.npz

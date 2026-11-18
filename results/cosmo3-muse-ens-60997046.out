@@ -1,0 +1,6 @@
+job 60997046 run b12_k0.2_aba31_n63 data aba3000,aba3001,aba3002,aba3003,aba3004,aba3005,aba3007,aba3009,aba3011,aba3012,aba3013,aba3014,aba3015,aba3016,aba3017,aba3019,aba3020,aba3021,aba3022,aba3023,aba3025,aba3028,aba3029,aba3030,aba3031,aba3032,aba3033,aba3034,aba3035,aba3039,aba3040 node nid008280 Sun Nov  8 04:55:02 PM PST 2026
+removed stale lock r0_fd4_001.lock
+removed stale lock r0_fd4_002.lock
+removed stale lock r0_fd4_003.lock
+removed stale lock r0_fd4_004.lock
+done Sun Nov  8 06:46:24 PM PST 2026; rounds: 4

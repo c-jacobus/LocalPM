@@ -1,0 +1,9 @@
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[build] short-range force mesh dx / 1 (LH_MF=1)
+[build] force convf: far field 24 Gaussians on 6 levels of the 92^3 window, short range multilevel on 336^3; transpose dot-product tests rel 1.2e-06 (field), 4.6e-08 (B_k)
+[build] chunk force convf; long-range source deposits order 2; PGD on, kind loop (k_l 0.35, k_s 1.6, amplitude default 0.6, free, steps > 6)
+[build] prior domain (256, 256, 256) cells = [500. 500. 500.] Mpc/h; active 1x1x1 chunks of 256 (+32) at chunk offset (0,0,0); long-range source on 1 windows of 320^3; OPEN tile: 8-cell 2LPT ghost layer, mesh 336^3
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 131^3 coarse windows (127^3 interior; 19 cells = 148 Mpc/h beyond the 92^3 potential window), no global solve; WARNING: windows exceed the periodic box along [0, 1, 2] (they wrap)
+[build] memory layout at MF 1: resident (fused backward) -- C = 256 on a 75 GiB device (resident measured to fit: 23 GiB at the 2x mesh)
+[build] device-resident mode: lite (GPU 75 GiB); serial paint levels True, prefix recompute True; lightcone cache parked on the host False
+{"pgd_kind": "loop", "pgd_amplitude": 0.6, "C": 256, "B": 32, "MF": 1, "force": "convf", "n_steps": 12, "a_ini": 0.1, "t_nbody_forward": 3.5157525539398193, "t_nbody_backward": 6.775375127792358, "t_nbody_gradient": 10.291127681732178, "chunks_per_gpc3": 8.0, "per_gpc3_forward": 28.126020431518555, "per_gpc3_gradient": 82.32902145385742, "gpu_peak_gib_process": 17.664100646972656, "gpu": "NVIDIA A100-SXM4-80GB", "note": "N-body only: 2LPT start + B_k precompute + steps + lightcone crossing (forward); + back_lc + prep / 2LPT VJPs (gradient). peak is the whole process's (includes the capturing production forward)."}

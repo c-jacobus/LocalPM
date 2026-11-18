@@ -1,0 +1,18 @@
+[galcal] heft ph3001 k<=0.2: beta / sd(noise) +0.90 +0.91 -0.70 | +3.03 +0.35 -0.10
+[galcal] heft ph3001 k<=0.3: beta / sd(noise) +0.88 +0.63 -0.69 | +4.34 +0.14 -0.47 | +5.88 +1.99 -3.28
+[galcal] done (110s)
+[galcal] heft ph3000 k<=0.2: beta / sd(noise) +1.88 -1.07 +2.03 | +3.05 +0.30 -0.47
+[galcal] heft ph3000 k<=0.3: beta / sd(noise) +2.15 -1.39 +2.22 | +4.60 +0.37 -1.07 | +7.95 -1.40 -0.08
+[galcal] done (103s)
+[galcal] heft ph3002 k<=0.2: beta / sd(noise) +2.11 +0.51 -0.29 | +3.30 +2.01 -1.98
+[galcal] heft ph3002 k<=0.3: beta / sd(noise) +1.80 +0.12 -0.35 | +2.85 +2.59 -3.25 | +5.58 +1.65 -2.23
+[galcal] done (99s)
+[galcal] heft ph3003 k<=0.2: beta / sd(noise) +4.12 -1.26 +1.85 | +6.28 -0.20 +0.43
+[galcal] heft ph3003 k<=0.3: beta / sd(noise) +3.81 -1.95 +1.85 | +4.37 +1.41 -1.56 | +6.82 +1.21 -2.90
+[galcal] done (111s)
+[galcal] heft ph3004 k<=0.2: beta / sd(noise) -0.45 +1.85 -0.50 | +4.64 +1.46 -1.59
+[galcal] heft ph3004 k<=0.3: beta / sd(noise) -0.88 +1.18 -0.51 | +3.02 +2.61 -3.67 | +5.88 +2.34 -3.84
+[galcal] done (101s)
+[galcal] heft ph3005 k<=0.2: beta / sd(noise) -0.42 +2.28 -1.86 | +4.76 -0.21 +0.07
+[galcal] heft ph3005 k<=0.3: beta / sd(noise) -0.40 +1.83 -1.71 | +5.13 +0.31 -0.73 | +8.54 -0.62 -0.92
+[galcal] done (99s)

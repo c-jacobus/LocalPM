@@ -1,0 +1,136 @@
+
+The following have been reloaded with a version change:
+  1) cray-mpich/9.1.0 => cray-mpich/9.0.1     2) cudatoolkit/13.2 => cudatoolkit/12.2     3) gcc-native/14 => gcc-native/12.3
+
+NVIDIA A100-SXM4-80GB, 81920 MiB
+NVIDIA A100-SXM4-80GB, 81920 MiB
+NVIDIA A100-SXM4-80GB, 81920 MiB
+NVIDIA A100-SXM4-80GB, 81920 MiB
+2026-11-09 15:26:53.322416: E external/local_xla/xla/stream_executor/cuda/cuda_dnn.cc:9261] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+2026-11-09 15:26:53.322449: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:607] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+2026-11-09 15:26:53.723699: E external/local_xla/xla/stream_executor/cuda/cuda_blas.cc:1515] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+[flowpm] cosmology {'w0': -1.0, 'wa': 0.0, 'H0': 100, 'h': 0.6711, 'Omega0_b': 0.049, 'Omega0_c': 0.2685, 'Omega0_m': 0.3175, 'Omega0_k': 0.0, 'Omega0_de': 0.6825, 'n_s': 0.9624, 'sigma8': 0.834}
+[flowpm] D1(a=0.1) = 0.12665, D1(1) = 1.00000
+[flowpm] ABSOLUTE CHECK linear field: std 2.6128 (unit growth, z = 0)
+[libprotobuf ERROR external/com_google_protobuf/src/google/protobuf/message_lite.cc:449] tensorflow.FunctionDef exceeded maximum protobuf size of 2GB: 26311666643
+[libprotobuf ERROR external/com_google_protobuf/src/google/protobuf/message_lite.cc:449] tensorflow.FunctionDef exceeded maximum protobuf size of 2GB: 26311666643
+[libprotobuf ERROR external/com_google_protobuf/src/google/protobuf/message_lite.cc:449] tensorflow.FunctionDef exceeded maximum protobuf size of 2GB: 26311666643
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/bench_flowpm_matched_ic.py", line 75, in <module>
+    t0 = time.time(); x = fwd(lin).numpy(); rec["t_forward_first"] = time.time() - t0
+  File "/global/common/software/nersc9/tensorflow/2.15.0/lib/python3.9/site-packages/tensorflow/python/util/traceback_utils.py", line 153, in error_handler
+    raise e.with_traceback(filtered_tb) from None
+  File "/global/common/software/nersc9/tensorflow/2.15.0/lib/python3.9/site-packages/tensorflow/python/eager/polymorphic_function/atomic_function.py", line 235, in call_flat
+    raise ValueError(
+ValueError: Signature specifies 0 arguments, got: 8. Expected inputs: []. Received inputs: (<tf.Tensor: shape=(1, 512, 512, 512), dtype=float32, numpy=
+array([[[[-1.2194674e+00,  2.4262877e+00,  2.2592523e+00, ...,
+           9.9216056e-01,  1.5726795e+00, -1.3064063e+00],
+         [ 1.8428476e-01,  2.9593315e+00,  1.4159591e+00, ...,
+          -1.7306064e+00, -1.0385821e+00, -1.6835709e+00],
+         [-2.6815897e-01, -6.0937834e-01,  9.5454270e-01, ...,
+          -9.2200619e-01, -5.4283941e-01,  6.6321141e-01],
+         ...,
+         [-1.5406016e+00,  4.8196846e-01,  1.3161090e-01, ...,
+           5.4809356e-01,  4.5744240e-01,  1.9873903e+00],
+         [ 6.6941315e-01, -2.5613642e+00, -3.7477126e+00, ...,
+          -2.3703728e+00,  1.0067047e+00, -2.7418942e+00],
+         [-1.1965083e+00, -1.3658094e+00,  5.2386540e-01, ...,
+          -7.1113586e-01, -1.9483672e+00,  7.9430902e-01]],
+
+        [[ 1.9583902e+00,  4.5780406e+00,  5.9605999e+00, ...,
+           7.9183787e-02,  3.7403121e+00,  3.9198937e+00],
+         [ 3.3592365e+00,  3.5808671e+00,  6.1711726e+00, ...,
+          -1.9077849e-01,  1.5385351e+00, -2.1294236e+00],
+         [ 5.7221651e+00,  1.5097785e+00,  1.8400522e+00, ...,
+          -2.0466640e+00, -2.4258235e+00, -1.5747122e-01],
+         ...,
+         [ 2.0059221e+00, -1.8498635e+00, -2.2439463e+00, ...,
+          -2.9378774e+00,  1.7141622e+00, -4.5298171e+00],
+         [ 5.2883112e-01,  4.8788851e-01, -6.0819805e-01, ...,
+          -4.8698363e+00, -1.8520715e+00,  1.0819858e+00],
+         [-6.4350915e-01,  8.0999953e-01,  1.5333291e+00, ...,
+          -5.4108679e-01, -1.3551296e+00,  2.2696619e+00]],
+
+        [[ 2.7919323e+00, -1.0965331e+00,  2.0736208e+00, ...,
+          -2.7146310e-01, -1.0721338e+00,  3.8586698e+00],
+         [ 2.2499630e+00,  3.0824869e+00,  5.6338043e+00, ...,
+          -1.4502349e-01,  2.5883627e-01,  1.3533958e+00],
+         [ 2.1682808e+00, -6.5107167e-01,  3.0402308e+00, ...,
+          -6.0279894e-01, -1.6580141e+00,  2.6297150e+00],
+         ...,
+         [ 2.5836372e+00, -1.3527125e+00, -2.7699168e+00, ...,
+          -4.1936216e+00,  1.3968148e+00,  2.2007766e+00],
+         [ 5.2456903e+00,  2.5591471e+00,  3.5096498e+00, ...,
+          -1.6908476e+00,  5.3060174e-01,  2.1258799e-02],
+         [-6.0965085e-01,  4.2112660e+00,  5.1690121e+00, ...,
+          -1.1877503e-01, -1.1776302e+00, -1.8770072e+00]],
+
+        ...,
+
+        [[ 4.8671582e-01, -6.8244702e-01, -1.8267292e+00, ...,
+           1.1216574e+00,  2.7927454e+00,  2.5072765e+00],
+         [-2.1865792e+00, -2.4529936e+00,  5.5203740e-02, ...,
+          -3.7043685e-01,  4.1342184e-01,  1.9710584e+00],
+         [-1.2554756e-02, -2.9649019e+00, -3.2848823e+00, ...,
+          -2.4411397e+00,  6.2635487e-01,  2.5736713e+00],
+         ...,
+         [ 1.5613654e+00,  1.5881543e+00, -1.3499600e+00, ...,
+           5.7302871e+00,  2.2648757e+00,  2.8721099e+00],
+         [ 4.1913724e+00, -3.0540593e+00, -1.9065547e+00, ...,
+          -1.9763282e-03,  1.1942685e+00,  1.8857950e+00],
+         [-6.8281436e-01, -1.1737571e+00, -1.6190988e+00, ...,
+           1.4958842e+00,  5.1464105e+00,  3.4623003e+00]],
+
+        [[ 9.7911960e-01,  3.5918326e+00,  3.3557160e+00, ...,
+          -2.1053298e+00,  3.9752736e+00,  4.5886960e+00],
+         [ 5.6733233e-01,  6.3755721e-01,  1.9960424e-01, ...,
+           2.0868142e+00,  3.7861848e+00,  3.1003196e+00],
+         [ 4.8153189e-01, -8.7593979e-01,  2.1564333e+00, ...,
+           3.3783573e-01,  1.6895678e+00, -3.6664543e-01],
+         ...,
+         [ 4.3072848e+00, -2.5603846e-01, -2.7273455e-01, ...,
+           4.8350719e-01,  4.7795587e+00,  2.2170436e+00],
+         [ 2.2885063e+00, -8.1284386e-01, -4.8110017e-01, ...,
+           2.1086252e+00,  5.0552855e+00,  5.8244929e+00],
+         [ 9.3075413e-01,  1.5481224e+00,  2.3665762e+00, ...,
+          -4.0160128e-01,  4.2749376e+00,  5.1818123e+00]],
+
+        [[-2.4020758e+00,  5.9715098e-01,  6.2811966e+00, ...,
+          -5.7851118e-01,  1.7361070e+00,  1.5295911e+00],
+         [-6.3260478e-01,  8.2114148e-01,  4.5831323e+00, ...,
+          -1.8687341e+00, -8.7793875e-01,  4.1258893e+00],
+         [ 3.0435276e-01, -1.5451663e+00,  3.2201402e+00, ...,
+          -3.2997897e+00, -1.4657093e+00,  3.3003278e+00],
+         ...,
+         [-1.4587445e+00, -1.9815800e+00,  8.7744373e-01, ...,
+           1.3814023e+00,  2.4735181e+00,  1.4469974e+00],
+         [ 1.3744329e+00, -8.2310414e-01, -2.4791753e-01, ...,
+           9.0764344e-01,  1.7766294e+00,  6.3785732e-01],
+         [-1.1159092e+00, -1.2860453e-01,  4.5488124e+00, ...,
+          -1.1864736e+00,  1.8645476e+00,  2.3562539e+00]]]],
+      dtype=float32)>, <tf.Tensor: shape=(1024,), dtype=float32, numpy=
+array([0.01      , 0.01004512, 0.01009044, ..., 0.99103713, 0.9955085 ,
+       1.        ], dtype=float32)>, <tf.Tensor: shape=(1024,), dtype=float32, numpy=
+array([0.01267003, 0.0127272 , 0.01278462, ..., 0.9952197 , 0.9976131 ,
+       1.        ], dtype=float32)>, <tf.Tensor: shape=(1024,), dtype=float32, numpy=
+array([1.2670035 , 1.2670035 , 1.2670035 , ..., 0.5372159 , 0.5333311 ,
+       0.52945536], dtype=float32)>, <tf.Tensor: shape=(1024,), dtype=float32, numpy=
+array([-8.119835e-04, -8.119835e-04, -8.699823e-04, ..., -8.717532e-01,
+       -8.658700e-01, -8.599629e-01], dtype=float32)>, <tf.Tensor: shape=(1024,), dtype=float32, numpy=
+array([1.5921950e-04, 1.6066170e-04, 1.6211678e-04, ..., 9.9033344e-01,
+       9.9516708e-01, 1.0000000e+00], dtype=float32)>, <tf.Tensor: shape=(1024,), dtype=float32, numpy=
+array([0.0318439 , 0.03198757, 0.03213189, ..., 1.0835687 , 1.0785199 ,
+       1.0734435 ], dtype=float32)>, <tf.Tensor: shape=(1024,), dtype=float32, numpy=
+array([ 3.184363 ,  3.1843965,  3.1844246, ..., -1.1285387, -1.1297026,
+       -1.1306732], dtype=float32)>). Function Type: Input Parameters:
+  lin (POSITIONAL_OR_KEYWORD): TensorSpec(shape=(1, 512, 512, 512), dtype=tf.float32, name=None)
+Output Type:
+  TensorSpec(shape=(1, 134217728, 3), dtype=tf.float32, name=None)
+Captures:
+  140338306455152: TensorSpec(shape=(1024,), dtype=tf.float32, name=None)
+  140354316880880: TensorSpec(shape=(1024,), dtype=tf.float32, name=None)
+  140354316881760: TensorSpec(shape=(1024,), dtype=tf.float32, name=None)
+  140354316880528: TensorSpec(shape=(1024,), dtype=tf.float32, name=None)
+  140354316879648: TensorSpec(shape=(1024,), dtype=tf.float32, name=None)
+  140354316880352: TensorSpec(shape=(1024,), dtype=tf.float32, name=None)
+  140339207403824: TensorSpec(shape=(1024,), dtype=tf.float32, name=None)

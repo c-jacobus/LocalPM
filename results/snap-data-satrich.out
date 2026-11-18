@@ -1,0 +1,27 @@
+{
+ "origin_abacus_shifted": [
+  960.9375,
+  589.84375,
+  1566.40625
+ ],
+ "permutation": "driver (x,y,z) = Abacus (x,z,y)",
+ "los_driver_axis": 1,
+ "cube_origin_coarse": [
+  278,
+  433,
+  183
+ ],
+ "margin": 125.0,
+ "slab_y0_abacus": 1566.40625,
+ "n_halos_slab": 38396,
+ "n_in_footprint": 38158,
+ "lost_at_node_edge": 238,
+ "footprint_fraction": 0.2962962962962963,
+ "mean_count_in_fp_over_lambda": 1.0175466537475586,
+ "dx": 1.953125,
+ "shape": [
+  384,
+  384,
+  384
+ ]
+}

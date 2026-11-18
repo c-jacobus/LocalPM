@@ -1,0 +1,18 @@
+[snapshot] installed: a_end 0.6667 (z = 0.500), flat-sky LOS axis 1, Abacus c000 cosmology, FFT-free IC amplitude x 0.9687
+[build] prior domain (384, 384, 384) cells = [750. 750. 750.] Mpc/h; active 3x3x1 chunks of 128 (+32) at chunk offset (0,0,0); long-range source on 27 windows of 192^3
+[build] device-resident mode: full (GPU 80 GiB); serial paint levels True, prefix recompute True
+[bench] mode channels rep 0: forward 70.5s, adjoint 98.3s
+[bench] mode channels rep 1: forward 14.5s, adjoint 25.7s
+[bench] {'mode': 'channels', 'nchan': 5, 'fog': [0.30000001192092896, 4.0], 'forward_s': 14.528391122817993, 'adjoint_s': 25.71633815765381}
+[snapshot] installed: a_end 0.6667 (z = 0.500), flat-sky LOS axis 1, Abacus c000 cosmology, FFT-free IC amplitude x 0.9687
+[build] prior domain (384, 384, 384) cells = [750. 750. 750.] Mpc/h; active 3x3x1 chunks of 128 (+32) at chunk offset (0,0,0); long-range source on 27 windows of 192^3
+[build] device-resident mode: full (GPU 80 GiB); serial paint levels True, prefix recompute True
+[bench] mode split rep 0: forward 79.2s, adjoint 111.7s
+[bench] mode split rep 1: forward 19.3s, adjoint 25.8s
+[bench] {'mode': 'split', 'nchan': 10, 'fog': [0.30000001192092896, 4.0], 'forward_s': 19.276206016540527, 'adjoint_s': 25.7871196269989}
+[snapshot] installed: a_end 0.6667 (z = 0.500), flat-sky LOS axis 1, Abacus c000 cosmology, FFT-free IC amplitude x 0.9687
+[build] prior domain (384, 384, 384) cells = [750. 750. 750.] Mpc/h; active 3x3x1 chunks of 128 (+32) at chunk offset (0,0,0); long-range source on 27 windows of 192^3
+[build] device-resident mode: full (GPU 80 GiB); serial paint levels True, prefix recompute True
+[bench] mode combined rep 0: forward 71.9s, adjoint 114.4s
+[bench] mode combined rep 1: forward 11.3s, adjoint 24.7s
+[bench] {'mode': 'combined', 'nchan': 1, 'fog': [0.30000001192092896, 4.0], 'forward_s': 11.256585121154785, 'adjoint_s': 24.74572229385376}

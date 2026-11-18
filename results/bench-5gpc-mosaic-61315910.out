@@ -1,0 +1,49 @@
+=== 19:43:20 STOP=1 NZ=1 OBSZ=2.5 GRAD=0
+[dist] rank 3/5: 4 local / 20 global devices
+[dist] rank 2/5: 4 local / 20 global devices
+[dist] rank 1/5: 4 local / 20 global devices
+[dist] rank 4/5: 4 local / 20 global devices
+[dist] rank 0/5: 4 local / 20 global devices
+[5gpc r3/5] box [5000.0, 5000.0, 1000.0] Mpc/h, slab x 1536..2048, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 2500.0]; build 80 s
+[5gpc r4/5] box [5000.0, 5000.0, 1000.0] Mpc/h, slab x 2048..2560, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 2500.0]; build 80 s
+[5gpc r1/5] box [5000.0, 5000.0, 1000.0] Mpc/h, slab x 512..1024, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 2500.0]; build 80 s
+[5gpc r2/5] box [5000.0, 5000.0, 1000.0] Mpc/h, slab x 1024..1536, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 2500.0]; build 80 s
+[build] memory layout at MF 1: lean (cache parked, 3-call backward) -- plans (GiB) fwd 30.0, bwd 52.1 | split 33.3 / 35.5 / 23.9; resident layout needs 102.9, lean 50.0 (incl. inputs 4.5, other caches 36.4, margin 2.0, + BFC allowance 8.0 on both) vs device 75.3 -- BFC: the fused backward's temporary is 0.76 of the free pool (> 0.72), lean layout
+[5gpc r0/5] box [5000.0, 5000.0, 1000.0] Mpc/h, slab x 0..512, tiles C 512 B 16, NP 8, stop True, observer [2500.0, 2500.0, 2500.0]; build 92 s
+[5gpc r2] pass 0: forward 119.6 s
+[5gpc r0] pass 0: forward 119.6 s
+[5gpc r3] pass 0: forward 120.5 s
+[5gpc r1] pass 0: forward 121.1 s
+[5gpc r4] pass 0: forward 121.1 s
+[5gpc r2] pass 0: forward 119.6 s, gradient nan s; galaxy std 1.4499, finite True
+[5gpc r0] pass 0: forward 119.6 s, gradient nan s; galaxy std 1.2277, finite True
+[5gpc r3] pass 0: forward 120.5 s, gradient nan s; galaxy std 1.3904, finite True
+[5gpc r4] pass 0: forward 121.1 s, gradient nan s; galaxy std 1.2260, finite True
+[5gpc r1] pass 0: forward 121.1 s, gradient nan s; galaxy std 1.3922, finite True
+[5gpc r2] matter field (lightcone): {'std': 1.3319514975507114, 'skew': 12.339438054680018, 'max': 245.0672607421875}
+[5gpc r3] matter field (lightcone): {'std': 1.2309872356935323, 'skew': 11.038270607823259, 'max': 296.3860168457031}
+[5gpc r0] matter field (lightcone): {'std': 0.9980859479141203, 'skew': 8.115536251665397, 'max': 227.02003479003906}
+[5gpc r4] matter field (lightcone): {'std': 0.9968701707840029, 'skew': 8.042714361512784, 'max': 221.47015380859375}
+[5gpc r1] matter field (lightcone): {'std': 1.2354911752281659, 'skew': 11.337166759373188, 'max': 273.0257263183594}
+[5gpc r2] pass 1: forward 97.4 s
+[5gpc r0] pass 1: forward 98.1 s
+[5gpc r3] pass 1: forward 98.6 s
+[5gpc r1] pass 1: forward 98.6 s
+[5gpc r4] pass 1: forward 98.8 s
+[5gpc r2] pass 1: forward 97.4 s, gradient nan s; galaxy std 1.4499, finite True
+[5gpc r0] pass 1: forward 98.1 s, gradient nan s; galaxy std 1.2277, finite True
+[5gpc r1] pass 1: forward 98.6 s, gradient nan s; galaxy std 1.3922, finite True
+[5gpc r3] pass 1: forward 98.6 s, gradient nan s; galaxy std 1.3904, finite True
+[5gpc r4] pass 1: forward 98.8 s, gradient nan s; galaxy std 1.2260, finite True
+[5gpc r2] matter field (lightcone): {'std': 1.3319514945579023, 'skew': 12.339438010183168, 'max': 245.06802368164062}
+[5gpc r0] matter field (lightcone): {'std': 0.9980859478255923, 'skew': 8.1155360841755, 'max': 227.02001953125}
+[5gpc] rank 0 done in 354 s
+[5gpc r1] matter field (lightcone): {'std': 1.2354911762324798, 'skew': 11.3371668485389, 'max': 273.0260925292969}
+[5gpc r4] matter field (lightcone): {'std': 0.9968701714408534, 'skew': 8.042714223413439, 'max': 221.4700927734375}
+[5gpc r3] matter field (lightcone): {'std': 1.230987235027698, 'skew': 11.038270402994709, 'max': 296.3863220214844}
+:UNKNOWN:Error received from peer  {grpc_message:"CANCELLED", grpc_status:1} [type.googleapis.com/tensorflow.DerivedStatus='']
+:UNKNOWN:Error received from peer  {grpc_status:1, grpc_message:"CANCELLED"} [type.googleapis.com/tensorflow.DerivedStatus='']
+:UNKNOWN:Error received from peer  {grpc_status:1, grpc_message:"CANCELLED"} [type.googleapis.com/tensorflow.DerivedStatus='']
+:UNKNOWN:Error received from peer  {grpc_status:1, grpc_message:"CANCELLED"} [type.googleapis.com/tensorflow.DerivedStatus='']
+:UNKNOWN:Error received from peer  {grpc_message:"CANCELLED", grpc_status:1} [type.googleapis.com/tensorflow.DerivedStatus='']
+=== 19:49:37 exit 0

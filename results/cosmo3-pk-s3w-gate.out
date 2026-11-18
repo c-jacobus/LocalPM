@@ -1,0 +1,10 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/abacus_heft_fixed_a1.0177/data_ph3001_sat_camb_s3x.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 6.284, mean 1.0975
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8115 vs band-limited expected 0.8078 (ratio 1.0046); evolved z=0 CIC matter: sigma 2.617 skew +23.82 max 505 frac(delta>10) 0.0070; galaxy mean 1.0975
+[s3w] held widths: (7, 256, 256, 256), 56.9s, GPU 23573 MiB
+[s3w] wf = 1 (traced taps, static reach): 74.2s, GPU 23521 MiB
+[s3w] second wf = 1 call (compiled): 3.6s
+[s3w] (a) wf = 1 vs held, per channel (3 central, 3 satellite, matter): 6.6e-15 5.9e-15 7.1e-15 1.9e-04 6.9e-04 1.4e-03 5.1e-15
+[s3w] (b) wf = 1.5: central / matter channels vs held 6.6e-15 5.9e-15 7.4e-15 5.1e-15; satellite channels rel change 0.259 0.268 0.273; satellite (P0, P2) at k 0.2-0.3, held -> wf: [5.87e+09,-1.56e+09 -> 4.77e+09,-3.32e+09] [1.47e+09,-1.4e+09 -> 1.07e+09,-1.65e+09] [9.12e+07,-1.56e+08 -> 6.48e+07,-1.37e+08]
+[s3w] (b) wf = 0.7: central / matter channels vs held 6.6e-15 5.9e-15 7.2e-15 5.1e-15; satellite channels rel change 0.235 0.250 0.249; satellite (P0, P2) at k 0.2-0.3, held -> wf: [5.87e+09,-1.56e+09 -> 6.49e+09,-3.74e+08] [1.47e+09,-1.4e+09 -> 1.78e+09,-9.99e+08] [9.12e+07,-1.56e+08 -> 1.18e+08,-1.49e+08]
+[s3w] (b') slope w1 = 0.5 (factors [0.61 0.68 0.76 0.85 0.95 1.06 1.18 1.32 1.48 1.65]): satellite channels rel change 0.289 0.092 0.215; GPU 14117 MiB

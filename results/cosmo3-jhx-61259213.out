@@ -1,0 +1,7 @@
+job 61259213 node nid008416 Mon Nov 16 08:16:52 AM PST 2026: RES 256 run jh256_k03 seed 1000 data self-mock chains 4
+response MAPs: 9 of 9  (Mon Nov 16 08:16:55 AM PST 2026)
+c0 1050 trajectories
+c1 1050 trajectories
+c2 1030 trajectories
+c3 1060 trajectories
+done Mon Nov 16 10:09:24 AM PST 2026

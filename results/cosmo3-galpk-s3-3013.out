@@ -1,0 +1,7 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[run] s3_pk_k0.3_ph3013_debloo: 22 bandpowers; covariance from 29 train boxes; sd / P0 at k 0.05/0.25: 0.0209 0.0074
+[run] s3_pk_k0.3_ph3013_debloo: U(true theta) 37.496; truth Omega_m 0.3152 sigma_8 0.8079 h 0.6736 omega_m 0.14303 lnA 3.0366  (150s)
+[run] proposal: diagonal [0.002 0.02  0.008] (Hessian eigenvalues [  114.69612486  4070.62911204 89571.92671898])
+[run] Laplace at the truth: Hessian eigenvalues [  114.696  4070.629 89571.927]; sigma omega_m 0.00200 lnA 0.0200 h 0.0080; Newton step to the U minimum [ 0.01502 -0.24493  0.02667] = [  7.51 -12.25   3.33] sigma  (450s)
+[run] start (truth) theta [0.143  3.0366 0.6736], U 37.496; 20000 Metropolis steps
+[run] step 100: acc 0.59; second half omega_m 0.15456 +- 0.00317, lnA 2.8561 +- 0.0386, h 0.6947 +- 0.0133 | Omega_m 0.3187 sigma_8 0.7845; U 30.997 (U_true 37.496)  (1496s)

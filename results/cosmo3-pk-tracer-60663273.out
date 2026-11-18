@@ -1,0 +1,6 @@
+job 60663273: tracer s3 node nid008285 Sun Nov  1 05:13:59 PM PST 2026
+  WARNING: Failed to create Zap's log subsystem.
+  WARNING: Failed to create zap_sock's log subsystem. Error 17.
+[2026-11-02T01:14:00.238] error: execve(): bash: No such file or directory
+srun: error: nid008285: task 0: Exited with exit code 2
+job 60663273 done Sun Nov  1 05:14:00 PM PST 2026

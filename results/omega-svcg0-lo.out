@@ -1,0 +1,37 @@
+[start] masked-PCG Wiener CR at Om 0.2708: k / t(k) / p_res(k) / S/N per mode f t^2/(f p_res + sig^2): 0.028 137 1.9e+03 3.43  0.050 97 1.17e+03 1.98  0.090 68.5 2.1e+03 0.83  0.162 25.1 2.62e+03 0.10  0.292 3.86 1.32e+03 0.00  0.526 0.238 493 0.00  0.948 -0.0385 144 0.00  1.707 -0.00759 17.6 0.00; g0 1.350 (data mean 1.498); noise 447.4; PCG 28 / 28 iterations, residual 9.7e-06 / 8.3e-06
+[sv] start wfcr_pcg at Om 0.2708: U 1219018.6
+[sv] relaxed at Om 0.2708: U 1219018.6; mass per log bin 0 0 0 0 0 0 0 0 0 0 0 0
+[cg] dot test: <u,Hv> 2.635378e+05 <v,Hu> 2.637414e+05 rel asym 4.73e-05; <u,Hu> 4.2280e+06 <v,Hv> 4.3924e+06
+[cg] dot test: <u,Hv> 2.636184e+05 <v,Hu> 2.633799e+05 rel asym 5.53e-05; <u,Hu> 4.2284e+06 <v,Hv> 4.3940e+06
+[cg] dot test: <u,Hv> 2.635724e+05 <v,Hu> 2.634057e+05 rel asym 3.87e-05; <u,Hu> 4.2287e+06 <v,Hv> 4.3940e+06
+[cg C0] iteration 10: relative residual 1.417e-01
+[cg C0] iteration 20: relative residual 7.524e-02
+[cg C0] iteration 30: relative residual 5.788e-02
+[cg C0] iteration 40: relative residual 6.632e-02
+[cg C0] iteration 50: relative residual 4.622e-02
+[cg C0] iteration 60: relative residual 4.049e-02
+[cg C0] iteration 70: relative residual 2.613e-02
+[cg C0] iteration 80: relative residual 2.679e-02
+[cg C0] iteration 90: relative residual 1.682e-02
+[cg C0] iteration 100: relative residual 1.611e-02
+[cg C0] iteration 110: relative residual 1.844e-02
+[cg C0] iteration 120: relative residual 1.616e-02
+[cg C0] iteration 130: relative residual 1.391e-02
+[cg C0] iteration 140: relative residual 1.314e-02
+[cg C0] iteration 150: relative residual 1.327e-02
+[cg C0] iteration 160: relative residual 1.022e-02
+[cg C0] iteration 170: relative residual 9.878e-03
+[cg C0] iteration 180: relative residual 9.372e-03
+[cg C0] iteration 190: relative residual 7.046e-03
+[cg C0] iteration 200: relative residual 8.963e-03
+[sv] GN theta-theta: H_tt 3.4239e+05 (likelihood 2.9899e+05 + prior 4.3396e+04); Schur complement H_tt - H_ts H_ss^-1 H_st = -9.7129e+03 (sigma 999999999999999.8750); full FD d2U/dOm2 at fixed s 2.5213e+04
+[sv] C: rms 1.945e-01 per unit Om; inside/outside the footprint rms 2.020e-01 / 1.934e-01; |C_k|^2 per log bin 1.63e+04 1.24e+05 8.41e+04 7.44e+04 8.95e+04 1.06e+06 2.74e+06 2.89e+06 2.12e+05 1.24e+04 4.92e+02 5.12e+01
+[check] dU/ds' along v: FD (h=0.0001) -1.151341e+04 chain rule -1.153581e+04 rel 1.95e-03
+[check] dU/ds' along v: FD (h=1e-05) -1.153019e+04 chain rule -1.153581e+04 rel 4.88e-04
+[check] dU/dtheta0: FD (h=0.002) +8.801529e+04 chain rule +8.792516e+04 rel 1.02e-03
+[check] dU/dtheta0: FD (h=0.001) +8.797695e+04 chain rule +8.792516e+04 rel 5.89e-04
+[check] dU/dtheta0: FD (h=0.0005) +8.795627e+04 chain rule +8.792516e+04 rel 3.54e-04
+[sv] d2U/dOm2: fixed s (unsheared) 9.3764e+04 (sigma 0.0033); fixed s' (sheared) 5.6710e+04 (sigma 0.0042)
+[sv] U(Om) - min at fixed s' (sheared): 0.241:0 0.246:428 0.251:858 0.256:1291 0.261:1726 0.266:2164 0.271:2603 0.276:3044 0.281:3488 0.286:3933 0.291:4380 0.296:4828 0.301:5278
+[sv] U(Om) - min at fixed s (unsheared): 0.241:561 0.246:505 0.251:450 0.256:397 0.261:345 0.266:295 0.271:246 0.276:200 0.281:156 0.286:114 0.291:75 0.296:36 0.301:0
+[sv] -> /global/u1/c/cjacobus/LocalPM/results/omega_shearval_svcg0_lo.json, /pscratch/sd/c/cjacobus/hyppm_runs/omega_hmc_svcg0_lo/chain0/shear_state.npz  (275s)

@@ -1,0 +1,19 @@
+Abacus k0.2 chain 0: Om 0.3234 h 0.6635 s8 0.8322 x [ 1.16  0.43 -0.03 -1.82] a 1.09; -lnP median 11.3, chi2 median 26.4
+Abacus k0.2 chain 1: Om 0.3236 h 0.6632 s8 0.8328 x [ 1.16  0.43 -0.02 -1.74] a 1.10; -lnP median 10.4, chi2 median 24.8
+Abacus k0.2 chain 2: Om 0.3232 h 0.6638 s8 0.8324 x [ 1.16  0.43 -0.03 -1.77] a 1.10; -lnP median 11.5, chi2 median 25.5
+Abacus k0.2 chain 3: Om 0.2363 h 0.8486 s8 0.8394 x [ 1.11  0.44 -0.02 -1.36] a 1.03; -lnP median 122.2, chi2 median 247.9
+Abacus k0.3 chain 0: Om 0.3223 h 0.6621 s8 0.8366 x [ 1.14  0.43 -0.01 -2.26] a 1.07; -lnP median 0.4, chi2 median 35.2
+Abacus k0.3 chain 1: Om 0.3223 h 0.6625 s8 0.8369 x [ 1.14  0.43 -0.01 -2.29] a 1.07; -lnP median 0.5, chi2 median 35.5
+Abacus k0.3 chain 2: Om 0.3221 h 0.6623 s8 0.8367 x [ 1.14  0.43 -0.02 -2.2 ] a 1.08; -lnP median 1.1, chi2 median 36.7
+Abacus k0.3 chain 3: Om 0.3219 h 0.6631 s8 0.8366 x [ 1.14  0.43 -0.01 -2.28] a 1.07; -lnP median 0.2, chi2 median 36.4
+mocks k0.2 chain 0: Om 0.3179 h 0.6671 s8 0.8076 x [ 1.23  0.48 -0.12 -2.06] a 0.99; -lnP median 7.0, chi2 median 17.3
+mocks k0.2 chain 1: Om 0.3181 h 0.6669 s8 0.8083 x [ 1.23  0.47 -0.11 -2.07] a 1.00; -lnP median 7.2, chi2 median 18.1
+mocks k0.2 chain 2: Om 0.3181 h 0.6669 s8 0.8079 x [ 1.23  0.48 -0.12 -2.07] a 0.99; -lnP median 6.9, chi2 median 17.7
+mocks k0.2 chain 3: Om 0.2338 h 0.8490 s8 0.8253 x [ 1.16  0.43 -0.11 -1.42] a 0.97; -lnP median 122.5, chi2 median 250.5
+mocks k0.3 chain 0: Om 0.3175 h 0.6693 s8 0.8049 x [ 1.24  0.47 -0.12 -2.28] a 0.99; -lnP median -1.6, chi2 median 30.4
+mocks k0.3 chain 1: Om 0.3173 h 0.6698 s8 0.8051 x [ 1.24  0.47 -0.11 -2.27] a 0.99; -lnP median -1.4, chi2 median 31.3
+mocks k0.3 chain 2: Om 0.3171 h 0.6695 s8 0.8046 x [ 1.24  0.47 -0.11 -2.27] a 0.99; -lnP median -1.4, chi2 median 31.1
+mocks k0.3 chain 3: Om 0.2323 h 0.8491 s8 0.8305 x [ 1.14  0.42 -0.13 -1.98] a 0.94; -lnP median 118.0, chi2 median 273.5
+sims near the second solution:  172 of 10000  (Om within .03 of .234, h > .82)
+  emulator error there, log P0 per cent, k bins 0-7: [ 0.47  1.56 -0.42  0.34  0.2   0.2   0.26  0.1 ] +- [1.35 0.66 0.45 0.32 0.29 0.24 0.22 0.22]
+  P2 z: [-0.2  0.4 -0.  -0.6 -1.1 -0.9  0.9  0.1]

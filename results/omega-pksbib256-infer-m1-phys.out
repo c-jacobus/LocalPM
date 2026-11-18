@@ -1,0 +1,6 @@
+[sbi] mock 1: HELD c posterior Omega_m 0.3276 +- 0.0091  (0s)
+[sbi]   chain 0 from 0.22: acc 0.35 Omega_m 0.3271 +- 0.0088  (76s)
+[sbi]   chain 1 from 0.3: acc 0.34 Omega_m 0.3272 +- 0.0091  (151s)
+[sbi]   chain 2 from 0.41: acc 0.34 Omega_m 0.3271 +- 0.0088  (226s)
+[sbi]   chain 3 from 0.55: acc 0.31 Omega_m 0.3274 +- 0.0087  (301s)
+[sbi] mock 1 FREE c (phys): Omega_m 0.3272 +- 0.0088 (68% 0.3183-0.3359), R-hat 1.000, chain means [0.327 0.327 0.327 0.327]; c [ 0.565  0.384 -0.092 -1.903] +- [0.22  0.092 0.095 0.493]  (301s)

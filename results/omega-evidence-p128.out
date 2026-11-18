@@ -1,0 +1,26 @@
+[ev] Om 0.2125: log evidence -945549.83; g0 1.4768 (data mean 1.4981)  (25s)
+[ev] Om 0.2250: log evidence -945548.10; g0 1.4859 (data mean 1.4981)  (29s)
+[ev] Om 0.2375: log evidence -945547.76; g0 1.4947 (data mean 1.4981)  (33s)
+[ev] Om 0.2500: log evidence -945545.50; g0 1.5032 (data mean 1.4981)  (36s)
+[ev] Om 0.2625: log evidence -945542.89; g0 1.5116 (data mean 1.4981)  (40s)
+[ev] Om 0.2750: log evidence -945540.84; g0 1.5200 (data mean 1.4981)  (44s)
+[ev] Om 0.2875: log evidence -945538.52; g0 1.5283 (data mean 1.4981)  (48s)
+[ev] Om 0.3000: log evidence -945535.42; g0 1.5367 (data mean 1.4981)  (52s)
+[ev] Om 0.3125: log evidence -945532.88; g0 1.5450 (data mean 1.4981)  (55s)
+[ev] Om 0.3250: log evidence -945531.38; g0 1.5532 (data mean 1.4981)  (59s)
+[ev] Om 0.3375: log evidence -945530.36; g0 1.5614 (data mean 1.4981)  (63s)
+[ev] Om 0.3500: log evidence -945529.24; g0 1.5695 (data mean 1.4981)  (67s)
+[ev] Om 0.3625: log evidence -945527.86; g0 1.5774 (data mean 1.4981)  (71s)
+[ev] Om 0.3750: log evidence -945526.35; g0 1.5853 (data mean 1.4981)  (75s)
+[ev] Om 0.3875: log evidence -945525.54; g0 1.5932 (data mean 1.4981)  (79s)
+[ev] Om 0.4000: log evidence -945525.18; g0 1.6010 (data mean 1.4981)  (83s)
+[ev] Om 0.4125: log evidence -945525.05; g0 1.6088 (data mean 1.4981)  (86s)
+[ev] Om 0.4250: log evidence -945524.76; g0 1.6165 (data mean 1.4981)  (90s)
+[ev] Om 0.4375: log evidence -945524.50; g0 1.6242 (data mean 1.4981)  (94s)
+[ev] Gaussian-evidence posterior: Om 0.4157 +- 0.0201; argmax 0.4375  (truth 0.3175, reported only, not used)
+[ev]   modes |k| < 0.05 (1 modes): Om 0.3325 +- 0.0673; argmax 0.4250
+[ev]   modes |k| < 0.10 (27 modes): Om 0.3360 +- 0.0655; argmax 0.3875
+[ev]   modes |k| < 0.15 (93 modes): Om 0.3678 +- 0.0558; argmax 0.4375
+[ev]   modes |k| < 0.20 (251 modes): Om 0.3857 +- 0.0459; argmax 0.4375
+[ev]   modes |k| < 0.30 (895 modes): Om 0.4044 +- 0.0332; argmax 0.4375
+[ev]   modes |k| < 0.50 (4067 modes): Om 0.4217 +- 0.0195; argmax 0.4375

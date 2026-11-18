@@ -1,0 +1,134 @@
+[sv] start truth at Om 0.3175: U 1050425.2
+[sv] relaxed at Om 0.3175: U 1050425.2; mass per log bin 0 0 0 0 0 0 0 0 0 0 0 0
+[cg C0] iteration 10: relative residual 1.198e-01
+[cg C0] iteration 20: relative residual 5.964e-02
+[cg C0] iteration 30: relative residual 4.321e-02
+[cg C0] iteration 40: relative residual 3.175e-02
+[cg C0] iteration 50: relative residual 2.578e-02
+[cg C0] iteration 60: relative residual 1.860e-02
+[cg C0] iteration 70: relative residual 1.525e-02
+[cg C0] iteration 80: relative residual 1.270e-02
+[cg C0] iteration 90: relative residual 1.067e-02
+[cg C0] iteration 100: relative residual 8.688e-03
+[cg C0] iteration 110: relative residual 6.823e-03
+[cg C0] iteration 120: relative residual 6.082e-03
+[cg C0] iteration 130: relative residual 4.505e-03
+[cg C0] iteration 140: relative residual 4.171e-03
+[cg C0] iteration 150: relative residual 3.350e-03
+[cg C0] iteration 160: relative residual 3.185e-03
+[cg C0] iteration 170: relative residual 2.876e-03
+[cg C0] iteration 180: relative residual 2.824e-03
+[cg C0] iteration 190: relative residual 2.527e-03
+[cg C0] iteration 200: relative residual 2.158e-03
+[cg C0] iteration 210: relative residual 1.974e-03
+[cg C0] iteration 220: relative residual 2.126e-03
+[cg C0] iteration 230: relative residual 1.902e-03
+[cg C0] iteration 240: relative residual 1.736e-03
+[cg C0] iteration 250: relative residual 1.461e-03
+[cg C0] iteration 260: relative residual 1.442e-03
+[cg C0] iteration 270: relative residual 1.444e-03
+[cg C0] iteration 280: relative residual 1.380e-03
+[cg C0] iteration 290: relative residual 1.374e-03
+[cg C0] iteration 300: relative residual 1.268e-03
+[cg C0] iteration 310: relative residual 1.181e-03
+[cg C0] iteration 320: relative residual 1.099e-03
+[cg C0] iteration 330: relative residual 1.006e-03
+[cg C0] iteration 340: relative residual 1.024e-03
+[cg C0] iteration 350: relative residual 1.007e-03
+[cg C0] iteration 360: relative residual 9.198e-04
+[cg C0] iteration 370: relative residual 8.673e-04
+[cg C0] iteration 380: relative residual 8.518e-04
+[cg C0] iteration 390: relative residual 9.056e-04
+[cg C0] iteration 400: relative residual 7.833e-04
+[cg C0] iteration 410: relative residual 7.420e-04
+[cg C0] iteration 420: relative residual 7.211e-04
+[cg C0] iteration 430: relative residual 7.376e-04
+[cg C0] iteration 440: relative residual 6.553e-04
+[cg C0] iteration 450: relative residual 6.947e-04
+[cg C0] iteration 460: relative residual 6.978e-04
+[cg C0] iteration 470: relative residual 6.161e-04
+[cg C0] iteration 480: relative residual 6.646e-04
+[cg C0] iteration 490: relative residual 6.582e-04
+[cg C0] iteration 500: relative residual 5.722e-04
+[cg C0] iteration 510: relative residual 5.946e-04
+[cg C0] iteration 520: relative residual 5.982e-04
+[cg C0] iteration 530: relative residual 5.475e-04
+[cg C0] iteration 540: relative residual 5.706e-04
+[cg C0] iteration 550: relative residual 5.446e-04
+[cg C0] iteration 560: relative residual 5.514e-04
+[cg C0] iteration 570: relative residual 5.143e-04
+[cg C0] iteration 580: relative residual 5.333e-04
+[cg C0] iteration 590: relative residual 5.539e-04
+[cg C0] iteration 600: relative residual 5.020e-04
+[cg C0] iteration 610: relative residual 5.162e-04
+[cg C0] iteration 620: relative residual 4.748e-04
+[cg C0] iteration 630: relative residual 4.141e-04
+[cg C0] iteration 640: relative residual 4.793e-04
+[cg C0] iteration 650: relative residual 4.028e-04
+[cg C0] iteration 660: relative residual 4.081e-04
+[cg C0] iteration 670: relative residual 3.964e-04
+[cg C0] iteration 680: relative residual 3.878e-04
+[cg C0] iteration 690: relative residual 3.959e-04
+[cg C0] iteration 700: relative residual 3.284e-04
+[cg C0] iteration 710: relative residual 3.388e-04
+[cg C0] iteration 720: relative residual 3.250e-04
+[cg C0] iteration 730: relative residual 3.325e-04
+[cg C0] iteration 740: relative residual 3.343e-04
+[cg C0] iteration 750: relative residual 3.097e-04
+[cg C0] iteration 760: relative residual 2.834e-04
+[cg C0] iteration 770: relative residual 3.102e-04
+[cg C0] iteration 780: relative residual 2.916e-04
+[cg C0] iteration 790: relative residual 2.788e-04
+[cg C0] iteration 800: relative residual 2.501e-04
+[cg C0] iteration 810: relative residual 2.631e-04
+[cg C0] iteration 820: relative residual 2.602e-04
+[cg C0] iteration 830: relative residual 2.718e-04
+[cg C0] iteration 840: relative residual 2.433e-04
+[cg C0] iteration 850: relative residual 2.487e-04
+[cg C0] iteration 860: relative residual 2.474e-04
+[cg C0] iteration 870: relative residual 2.512e-04
+[cg C0] iteration 880: relative residual 2.320e-04
+[cg C0] iteration 890: relative residual 2.255e-04
+[cg C0] iteration 900: relative residual 2.032e-04
+[cg C0] iteration 910: relative residual 2.122e-04
+[cg C0] iteration 920: relative residual 2.210e-04
+[cg C0] iteration 930: relative residual 1.948e-04
+[cg C0] iteration 940: relative residual 1.821e-04
+[cg C0] iteration 950: relative residual 1.948e-04
+[cg C0] iteration 960: relative residual 1.822e-04
+[cg C0] iteration 970: relative residual 1.871e-04
+[cg C0] iteration 980: relative residual 1.681e-04
+[cg C0] iteration 990: relative residual 1.787e-04
+[cg C0] iteration 1000: relative residual 1.671e-04
+[cg C0] iteration 1010: relative residual 1.672e-04
+[cg C0] iteration 1020: relative residual 1.783e-04
+[cg C0] iteration 1030: relative residual 1.729e-04
+[cg C0] iteration 1040: relative residual 1.633e-04
+[cg C0] iteration 1050: relative residual 1.570e-04
+[cg C0] iteration 1060: relative residual 1.548e-04
+[cg C0] iteration 1070: relative residual 1.461e-04
+[cg C0] iteration 1080: relative residual 1.592e-04
+[cg C0] iteration 1090: relative residual 1.403e-04
+[cg C0] iteration 1100: relative residual 1.451e-04
+[cg C0] iteration 1110: relative residual 1.337e-04
+[cg C0] iteration 1120: relative residual 1.338e-04
+[cg C0] iteration 1130: relative residual 1.252e-04
+[cg C0] iteration 1140: relative residual 1.298e-04
+[cg C0] iteration 1150: relative residual 1.302e-04
+[cg C0] iteration 1160: relative residual 1.355e-04
+[cg C0] iteration 1170: relative residual 1.268e-04
+[cg C0] iteration 1180: relative residual 1.239e-04
+[cg C0] iteration 1190: relative residual 1.112e-04
+[cg C0] iteration 1200: relative residual 1.114e-04
+[cg] GN theta-theta H_tt 9.6879e+04; Schur complement 9.0185e+02 (the local profile curvature; a small difference of large numbers -- CG residual 1.1e-04)
+[cg] dot test: <u,Hv> -1.523048e+02 <v,Hu> -1.527514e+02 rel asym 2.08e-07; <u,Hu> 2.1479e+06 <v,Hv> 2.1466e+06
+[sv] C: rms 1.531e-02 per unit Om; inside/outside the footprint rms 3.763e-02 / 8.089e-03; |C_k|^2 per log bin 6.22e+06 1.45e+06 3.52e+05 1.03e+05 7.21e+04 5.60e+04 2.96e+04 5.36e+03 3.38e+02 1.07e+01 1.81e-01 4.89e-03
+[check] dU/ds' along v: FD (h=0.0001) -1.055770e+03 chain rule -1.056112e+03 rel 3.24e-04
+[check] dU/ds' along v: FD (h=1e-05) -1.055989e+03 chain rule -1.056112e+03 rel 1.17e-04
+[check] dU/dtheta0: FD (h=0.002) -5.687390e+02 chain rule -5.688242e+02 rel 1.50e-04
+[check] dU/dtheta0: FD (h=0.001) -5.687413e+02 chain rule -5.688242e+02 rel 1.46e-04
+[check] dU/dtheta0: FD (h=0.0005) -5.686032e+02 chain rule -5.688242e+02 rel 3.89e-04
+[sv] d2U/dOm2: fixed s (unsheared) 9.4398e+04 (sigma 0.0033); fixed s' (sheared) 6.7520e+02 (sigma 0.0385)
+[sv] U(Om) - min at fixed s' (sheared): 0.287:34 0.292:31 0.297:28 0.302:25 0.307:22 0.312:20 0.318:17 0.323:14 0.328:11 0.333:8 0.338:5 0.343:3 0.348:0
+[sv] U(Om) - min at fixed s (unsheared): 0.287:39 0.292:25 0.297:14 0.302:7 0.307:2 0.312:0 0.318:1 0.323:3 0.328:9 0.333:16 0.338:25 0.343:36 0.348:49
+[sv] -> /global/u1/c/cjacobus/LocalPM/results/omega_shearval_wh_t1200.json, /pscratch/sd/c/cjacobus/hyppm_runs/omega_hmc_wh_t1200/chain0/shear_state.npz  (3122s)

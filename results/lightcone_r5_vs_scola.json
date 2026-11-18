@@ -1,0 +1,54 @@
+{
+ "R_gpc": 5.0,
+ "V_cone_gpc3": 523.5987755982989,
+ "scola": {
+  "d_p 1.0, 64/16": {
+   "cpu_h_full": 24874.664348309554,
+   "cpu_h_lightcone": 12021.213253829896
+  },
+  "d_p 1.0, 192/16": {
+   "cpu_h_full": 11701.395359116033,
+   "cpu_h_lightcone": 5654.9494300560755
+  },
+  "d_p 1.953, 64/16": {
+   "cpu_h_full": 3338.620933592709,
+   "cpu_h_lightcone": 1613.4599307325361
+  },
+  "d_p 1.953, 192/16": {
+   "cpu_h_full": 1570.5346995302982,
+   "cpu_h_lightcone": 758.9944644570214
+  }
+ },
+ "ours": {
+  "d_p 1.953, 1x/8 + in-loop PGD, FULL model (ICs + N-body + HEFT painting)": {
+   "gpu_h_fwd": 1.796,
+   "gpu_h_fwd_plus_grad": 4.290000000000001
+  },
+  "d_p 1.953, 1x/8 + in-loop PGD, N-body only": {
+   "gpu_h_fwd": 0.94,
+   "gpu_h_grad": 2.96
+  },
+  "d_p 1.953, 2x/16, N-body only": {
+   "gpu_h_fwd": 3.8799999999999994,
+   "gpu_h_grad": 12.06
+  },
+  "d_p 0.977, 2x/24/a=0.05 (sCOLA-class), N-body only, 0.5 Gpc/h tiles, ~600 Gpc^3 covered": {
+   "gpu_h_fwd": 58.0
+  },
+  "d_p 0.977, 2x/24/a=0.05 (sCOLA-class), N-body only, 720 Gpc^3 covered": {
+   "gpu_h_fwd": 69.6
+  }
+ },
+ "scola_inputs": {
+  "full_cpu_h": 2690,
+  "lightcone_cpu_h": 1300,
+  "box_gpc": 3.84,
+  "particles": "3840^3",
+  "steps": 10,
+  "mesh": "2x",
+  "oversim_64_16": 3.38,
+  "oversim_192_16": 1.59,
+  "lc_ratio": 0.483271375464684
+ },
+ "notes": "sCOLA forward only, ICs excluded, CPU-h (128-core nodes: /128 for node-h); ours GPU-h on A100-80GB (/4 for node-h); different currencies; ours without per-tile early stop"
+}

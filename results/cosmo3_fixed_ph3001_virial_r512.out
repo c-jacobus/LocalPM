@@ -1,0 +1,16 @@
+[split] spline max relative error at interval midpoints: P 1.8e-08, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/interpreters/mlir.py:1167: UserWarning: A large amount of constants were captured during lowering (2.16GB total). If this is intentional, disable this warning by setting JAX_CAPTURED_CONSTANTS_WARN_BYTES=-1. To obtain a report of where these constants were encountered, set JAX_CAPTURED_CONSTANTS_REPORT_FRAMES=-1.
+  warnings.warn(message)
+E1101 14:43:12.673043 1069377 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module loop_slice_fusion.29 for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1101 14:45:44.319450 1069350 slow_operation_alarm.cc:140] The operation took 4m31.646508793s
+
+********************************
+[Compiling module loop_slice_fusion.29 for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/abacus_heft_fixed_a1.0177/data_ph3001_sat_r512.npz: mean 1.0000, sigma 34.009; the true-phase model's sigma 13.076, mean 1.7567
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8110 vs band-limited expected 0.8079 (ratio 1.0039); evolved z=0 CIC matter: sigma 4.882 skew +41.88 max 1408 frac(delta>10) 0.0106; galaxy mean 1.7567
+/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/site-packages/jax/_src/interpreters/mlir.py:1167: UserWarning: A large amount of constants were captured during lowering (3.23GB total). If this is intentional, disable this warning by setting JAX_CAPTURED_CONSTANTS_WARN_BYTES=-1. To obtain a report of where these constants were encountered, set JAX_CAPTURED_CONSTANTS_REPORT_FRAMES=-1.
+  warnings.warn(message)

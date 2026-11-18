@@ -1,0 +1,34 @@
+=== 18:39:13 MODE grad core 384
+[dj5] tile 512^3 finite True; rms displacement from the lattice 5.83 Mpc/h (z = 0 expect ~5-7)
+[dj5] tile 512^3 finite True; rms displacement from the lattice 5.83 Mpc/h (z = 0 expect ~5-7)
+[dj5] tile 512^3 finite True; rms displacement from the lattice 5.83 Mpc/h (z = 0 expect ~5-7)
+[dj5] tile 512^3 finite True; rms displacement from the lattice 5.83 Mpc/h (z = 0 expect ~5-7)
+[dj5] tile 512^3 finite True; rms displacement from the lattice 5.83 Mpc/h (z = 0 expect ~5-7)
+[dj5] tile 512^3 finite True; rms displacement from the lattice 5.83 Mpc/h (z = 0 expect ~5-7)
+[dj5] tile 512^3 finite True; rms displacement from the lattice 5.83 Mpc/h (z = 0 expect ~5-7)
+[dj5] tile 512^3 finite True; rms displacement from the lattice 5.83 Mpc/h (z = 0 expect ~5-7)
+E1114 18:41:18.577724 1029342 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 63.51GiB. [tf-allocator-allocation-error='']
+E1114 18:41:18.584050 1029337 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 63.51GiB. [tf-allocator-allocation-error='']
+Traceback (most recent call last):
+Traceback (most recent call last):
+jax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 63.51GiB.
+jax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 63.51GiB.
+E1114 18:41:18.830023 1029339 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 63.51GiB. [tf-allocator-allocation-error='']
+Traceback (most recent call last):
+jax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 63.51GiB.
+E1114 18:41:18.948883 1400680 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 63.51GiB. [tf-allocator-allocation-error='']
+E1114 18:41:18.990587 1400677 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 63.51GiB. [tf-allocator-allocation-error='']
+Traceback (most recent call last):
+Traceback (most recent call last):
+jax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 63.51GiB.
+jax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 63.51GiB.
+E1114 18:41:19.082257 1400683 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 63.51GiB. [tf-allocator-allocation-error='']
+Traceback (most recent call last):
+jax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 63.51GiB.
+E1114 18:41:19.111296 1029336 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 63.51GiB. [tf-allocator-allocation-error='']
+Traceback (most recent call last):
+jax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 63.51GiB.
+E1114 18:41:19.205482 1400678 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 63.51GiB. [tf-allocator-allocation-error='']
+Traceback (most recent call last):
+jax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 63.51GiB.
+=== 18:41:22 exit

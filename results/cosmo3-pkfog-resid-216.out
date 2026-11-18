@@ -1,0 +1,31 @@
+box-to-box sd / simulated sd, log P0, k [0.019 0.069 0.119 0.17  0.22  0.27  0.32  0.371]
+    [0.99 1.02 0.9  0.94 0.88 0.99 0.87 1.05]
+  P2 [0.99 1.07 1.03 1.12 1.04 1.13 1.06 1.05]
+Abacus N 216 k_max 0.2 cov sims: chi2 at TRUE theta 31.3, at best theta 20.7 / 16; Delta chi2 10.5; best Om 0.3237 s8 0.8350 h 0.6630; at truth x [ 1.211  0.545 -0.032 -1.963] a 1.006
+     log P0 data - model at truth, per cent: [-1.66  0.8   0.25 -0.04 -0.47  0.2  -0.15  0.1 ]
+Abacus N 216 k_max 0.2 cov boxes: chi2 at TRUE theta 31.1, at best theta 19.9 / 16; Delta chi2 11.2; best Om 0.3237 s8 0.8331 h 0.6623; at truth x [ 1.213  0.536 -0.036 -1.973] a 1.011
+     log P0 data - model at truth, per cent: [-1.75  0.73  0.2  -0.06 -0.47  0.22 -0.12  0.12]
+Abacus N 216 k_max 0.3 cov sims: chi2 at TRUE theta 62.5, at best theta 29.9 / 24; Delta chi2 32.7; best Om 0.3222 s8 0.8380 h 0.6625; at truth x [ 1.195  0.537  0.154 -2.88 ] a 1.009
+     log P0 data - model at truth, per cent: [-0.96  1.39  0.77  0.39 -0.17  0.38 -0.11 -0.02 -0.18  0.03  0.05  0.28]
+Abacus N 216 k_max 0.3 cov boxes: chi2 at TRUE theta 66.8, at best theta 31.1 / 24; Delta chi2 35.7; best Om 0.3226 s8 0.8393 h 0.6611; at truth x [ 1.199  0.526  0.135 -2.909] a 1.012
+     log P0 data - model at truth, per cent: [-1.15  1.22  0.62  0.28 -0.25  0.31 -0.15 -0.06 -0.22 -0.01  0.    0.23]
+Abacus N 216 k_max 0.4 cov sims: chi2 at TRUE theta 187.5, at best theta 139.9 / 30; Delta chi2 47.6; best Om 0.3205 s8 0.8369 h 0.6653; at truth x [ 1.197  0.444  0.398 -5.761] a 0.946
+     log P0 data - model at truth, per cent: [-1.32  1.1   0.54  0.43 -0.08  0.47  0.07  0.03 -0.21 -0.14 -0.27 -0.17
+ -0.08  0.09  0.36]
+Abacus N 216 k_max 0.4 cov boxes: chi2 at TRUE theta 173.0, at best theta 132.3 / 30; Delta chi2 40.7; best Om 0.3192 s8 0.8358 h 0.6676; at truth x [ 1.202  0.44   0.333 -5.68 ] a 0.946
+     log P0 data - model at truth, per cent: [-1.44  1.    0.44  0.33 -0.18  0.36 -0.04 -0.09 -0.33 -0.26 -0.38 -0.27
+ -0.16  0.02  0.3 ]
+mocks N 216 k_max 0.2 cov sims: chi2 at TRUE theta 14.8, at best theta 13.0 / 16; Delta chi2 1.8; best Om 0.3180 s8 0.8084 h 0.6664; at truth x [ 1.235  0.472 -0.121 -2.047] a 0.990
+     log P0 data - model at truth, per cent: [ 0.69  0.25 -0.23 -0.05 -0.02  0.35 -0.26  0.07]
+mocks N 216 k_max 0.2 cov boxes: chi2 at TRUE theta 16.6, at best theta 14.0 / 16; Delta chi2 2.6; best Om 0.3183 s8 0.8086 h 0.6656; at truth x [ 1.239  0.473 -0.122 -2.074] a 0.980
+     log P0 data - model at truth, per cent: [ 0.43  0.   -0.45 -0.24 -0.17  0.24 -0.33  0.05]
+mocks N 216 k_max 0.3 cov sims: chi2 at TRUE theta 27.5, at best theta 26.8 / 24; Delta chi2 0.7; best Om 0.3174 s8 0.8077 h 0.6698; at truth x [ 1.238  0.455 -0.127 -2.245] a 0.989
+     log P0 data - model at truth, per cent: [ 0.53  0.11 -0.33 -0.1  -0.04  0.35 -0.23  0.1  -0.17 -0.08  0.05  0.01]
+mocks N 216 k_max 0.3 cov boxes: chi2 at TRUE theta 30.9, at best theta 28.8 / 24; Delta chi2 2.1; best Om 0.3188 s8 0.8083 h 0.6675; at truth x [ 1.239  0.455 -0.095 -2.228] a 0.992
+     log P0 data - model at truth, per cent: [ 0.42  0.   -0.42 -0.17 -0.08  0.33 -0.23  0.11 -0.15 -0.06  0.07  0.03]
+mocks N 216 k_max 0.4 cov sims: chi2 at TRUE theta 31.3, at best theta 30.5 / 30; Delta chi2 0.8; best Om 0.3172 s8 0.8078 h 0.6694; at truth x [ 1.236  0.453 -0.082 -2.385] a 0.990
+     log P0 data - model at truth, per cent: [ 0.57  0.14 -0.3  -0.06 -0.    0.39 -0.2   0.12 -0.17 -0.11  0.01 -0.06
+  0.06  0.03  0.03]
+mocks N 216 k_max 0.4 cov boxes: chi2 at TRUE theta 39.2, at best theta 34.4 / 30; Delta chi2 4.8; best Om 0.3184 s8 0.8098 h 0.6672; at truth x [ 1.235  0.473 -0.031 -1.971] a 1.001
+     log P0 data - model at truth, per cent: [ 0.49  0.03 -0.4  -0.19 -0.12  0.28 -0.31  0.03 -0.24 -0.16 -0.04 -0.1
+  0.02 -0.01 -0.02]

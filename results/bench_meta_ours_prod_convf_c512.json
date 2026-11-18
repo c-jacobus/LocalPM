@@ -1,0 +1,43 @@
+{
+ "code": "HYP-PM (ours, production)",
+ "mesh": "1x (512^3), open tile C = 512 + 24, G = 8, convf (multilevel open conv, 2LPT reference) + CIC",
+ "nstep": 12,
+ "a_start": 0.1,
+ "start_state": "2LPT",
+ "lpt": "2LPT (FFT-free chunked ICs)",
+ "integrator": "BullFrog",
+ "mass_assignment": "CIC",
+ "pm_order": 2,
+ "lr_source": "convf",
+ "t_forward": 8.80803894996643,
+ "t_grad": 12.337953805923462,
+ "t_forward_first": 90.4072015285492,
+ "t_grad_first": 209.14824151992798,
+ "t_note": "FULL production forward model on one A100-80GB: FFT-free IC synthesis from white noise + 2LPT + 12-step N-body + lightcone crossing + HEFT painting; gradient = the reversible adjoint of all of it (bench_lc_chunk512_full.py, warm)",
+ "gpu_peak_gib": [
+  68.72718358039856
+ ],
+ "ic_sigma8": 0.8332656759228055,
+ "ic_sigma8_expected": 0.8339640231258507,
+ "prof_sections": {
+  "b.lc_bwd": 8.0,
+  "f.lc": 6.09,
+  "ica.pass2_b": 2.07,
+  "b.lp": 0.94,
+  "ic.p2kern": 0.89,
+  "f.lp": 0.87,
+  "ica.coarse2_b": 0.43,
+  "ica.coarse1_b": 0.41,
+  "ic.coarse2": 0.25,
+  "ic.coarse1": 0.22,
+  "b.ext": 0.18,
+  "b.toH": 0.14,
+  "f.fold": 0.12,
+  "f.solve": 0.1,
+  "ic.finish": 0.06,
+  "ica.pass1_b": 0.06
+ },
+ "hardware": "1 A100-80GB",
+ "field_source": "/pscratch/sd/c/cjacobus/hyppm_runs/quijote_hr_matched/fid512/delta_model_b24_g8_convf_c512_lp2_512.npy",
+ "field_record": "results/quijote_hr_matched_fid512_b24_g8_convf_c512_lp2.json"
+}

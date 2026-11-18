@@ -1,0 +1,11 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[data] OM_DATA_FILE /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3001.npz: mean 1.0000, sigma 12.981; the true-phase model's sigma 7.071, mean 1.0005
+[split] ABSOLUTE CHECK: sigma_8(delta_L) 0.8123 vs band-limited expected 0.8078 (ratio 1.0055); evolved z=0 CIC matter: sigma 2.728 skew +23.03 max 552 frac(delta>10) 0.0075; galaxy mean 1.0005
+[musec] worker 1: 55 sims + data per round, cold MAPs of 200 its; parameters ['omega_m', 'lnA', 'h', 'c1', 'c2', 'c3', 'c4']; start [ 0.143   3.0366  0.6736  1.2222  0.4784 -0.1019 -2.004 ]; truth (data) [ 0.143   3.0366  0.6736  0.9377  0.4055 -0.2848 -2.3258]; prior sd on c [0.2 0.1 0.1 0.5]; data mean 0.9965 sigma 18.147 skew +0.48 max 357.2  (128s)
+[lbfgs r0 sim035 warm k0.2] it 50 f 7738.1 theta 0.0000 step 1  (264s)
+[lbfgs r0 sim035 warm k0.2] it 100 f 7688.2 theta 0.0000 step 1  (432s)
+[lbfgs r0 sim035 warm k0.2] it 150 f 7657.0 theta 0.0000 step 1  (614s)
+[musee] r0 sim035: U 7657.0, dU/dp(free) [-53529.5  -5575.6  -5669.9  -5717. ]  (656s; total 784s)
+[musee] r0 mock1000: z/sd [-0.24  0.16  0.5   1.05]; estimate [0.1531 2.9884 0.675  1.1881] (Omega_m 0.3360 sigma_8 0.8300); pulls vs truth omega_m +0.90 lnA -0.33 h +0.03 c1 -0.38
+[musee] ROUND 0: centre step / sd [ 0.9  -0.33  0.03 -0.38] -> [0.1531 2.9884 0.675  1.1881] (Omega_m 0.3360 sigma_8 0.8300); sigma [0.0112 0.1443 0.0475 0.0893]
+[musee] worker 1 done (786s)

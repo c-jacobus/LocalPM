@@ -1,0 +1,6 @@
+[model] super-box 1000 Mpc/h 256^3 (cube at 64..192), chunk NL=154 (+13), ghost 128^3, N_s=16 steps x 275 substeps (Option A, tau=0.01797), a_end=0.6667; devices [CudaDevice(id=0)]
+[calib] forward at the true ICs 32s
+[calib] ABSOLUTE: evolved matter in the cube (ours, CIC 3.9 Mpc/h) sigma 0.932 skew +10.35 max 132 | Abacus truth (NGP) sigma 1.917 skew +13.10 max 237
+[calib] forward(true IC) matter vs Abacus matter: k0.02-0.05 r 0.999 A 0.99  k0.05-0.10 r 0.996 A 0.97  k0.10-0.15 r 0.986 A 0.91  k0.15-0.20 r 0.968 A 0.87  k0.20-0.30 r 0.933 A 0.78  k0.30-0.40 r 0.867 A 0.66  k0.40-0.50 r 0.781 A 0.55  k0.50-0.60 r 0.680 A 0.45  k0.60-0.80 r 0.524 A 0.32
+[calib] sigma0  100 km/s: c = O_1=+0.876 O_delta=+0.818 O_delta2=+0.174 O_s2=-0.405 O_lap=-7.046 c0=-0.872 | residual/data power at k<=0.4 0.3577 (shot share 0.4309)
+[calib] best sigma0 100 km/s; wrote calib.json, ceiling fields (38s)

@@ -1,0 +1,39 @@
+[snapshot] installed: a_end 0.6667 (z = 0.500), flat-sky LOS axis 1, Abacus c000 cosmology, FFT-free IC amplitude x 0.9687
+[build] prior domain (384, 384, 384) cells = [750. 750. 750.] Mpc/h; active 3x3x1 chunks of 128 (+32) at chunk offset (0,0,0); long-range source on 27 windows of 192^3
+[build] device-resident mode: full (GPU 80 GiB); serial paint levels True, prefix recompute True
+[shard] 1 rank(s); box (384, 384, 384) = [750. 750. 750.] Mpc/h; rank 0 owns x [0, 384) + halo 105; 27 chunks per rank; spectrum k_y-slab 384
+[lc] R_obs 375 Mpc/h (f_obs 0.2963); gbar(r) at 0.1/0.5/0.9 R_obs: 1.231 1.231 1.231  (182s)
+[calib] truth sigma_8 0.8069 (expected 0.8340); lightcone matter in the observed region: sigma 1.588 skew +20.25 max 286
+/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py:246: RuntimeWarning: invalid value encountered in divide
+  gbar_x = onp.where(mask, NBAR * DX ** 3 / onp.maximum(winv, 1e-30) ** 2, 0.0).astype(onp.float32)
+[data] REAL DATA from /pscratch/sd/c/cjacobus/snapshot_lrg_cluster_3x3x3_data.npy: 'truth' diagnostics below are against a PRIOR DRAW
+[lc] whitened response R_h(k) 1.11e+00 1.29e+00 7.63e-01 2.64e-01 1.08e-02 -1.80e-05 | S/N 0.00 0.21 0.21 0.08 0.00 0.00  (215s)
+[tracer] 10 channels (0 mass hats over levels 4-13); c0 0.96 0.75 0.37 -0.30 -3.15 0.00 0.00 0.00 -0.00 -0.00; coefficients FIXED at c0
+/global/u1/c/cjacobus/LocalPM/investigations/lightcone_map_sharded.py:777: RuntimeWarning: invalid value encountered in divide
+  gbar_x = onp.where(mask, NBAR * DX ** 3 / onp.maximum(onp.asarray(winv), 1e-30) ** 2, 0.0).astype(onp.float32)
+[data] absolute check sqrt(P_data / P_mock) per shell: 1.16 1.22 1.20 1.19 1.14 1.13 1.11 1.10 1.09 1.11  (shells 0.025 0.058 0.093 0.133 0.180 0.250 0.305 0.400 0.500 0.600 0.701)
+[setup] cached to /pscratch/sd/c/cjacobus/hyppm_runs/lightcone_map_sharded_heft_biasscan_lrg/setup_r0.npz  (243s)
+[anneal] tblur: k_max 0.050 -> 0.402 (25 stops, 60%) -> 0.4 (24 stops); freeze cap 0.4; mass 1 + F_start
+[biasscan] sigma_1  0.50: forward + Gram (54s)
+[biasscan] sigma_1  1.00: forward + Gram (106s)
+[biasscan] sigma_1  2.00: forward + Gram (162s)
+[biasscan] sigma_1  3.00: forward + Gram (216s)
+[biasscan] sigma_1  4.00: forward + Gram (269s)
+[biasscan] sigma_1  6.00: forward + Gram (322s)
+[biasscan] sigma_1  8.00: forward + Gram (373s)
+[biasscan] sigma_1 11.00: forward + Gram (426s)
+[biasscan] k_max 0.050: c +1.1219+-0.1633 +1.1797+-0.0660 +0.2710+-0.2180 -0.3620+-0.4162 -18.5305+-14.6434 | f_s 0.95 [0.00,0.95] sigma_1 1.54 +- 3.50 | 2 dlik vs no FoG 0.2
+[biasscan] k_max 0.075: c +1.0445+-0.0979 +1.2383+-0.0444 +0.2353+-0.0969 -0.1994+-0.2032 -10.4244+-5.8375 | f_s 0.95 [0.00,0.95] sigma_1 1.36 +- 1.74 | 2 dlik vs no FoG 0.3
+[biasscan] k_max 0.100: c +1.0093+-0.0702 +1.2645+-0.0335 +0.2283+-0.0568 -0.1428+-0.1279 -7.8033+-2.9127 | f_s 0.95 [0.00,0.95] sigma_1 1.44 +- 1.22 | 2 dlik vs no FoG 0.7
+[biasscan] k_max 0.150: c +0.9762+-0.0459 +1.2878+-0.0230 +0.2472+-0.0288 -0.1361+-0.0717 -5.8934+-1.0773 | f_s 0.95 [0.38,0.95] sigma_1 1.40 +- 0.70 | 2 dlik vs no FoG 2.2
+[biasscan] k_max 0.200: c +0.9712+-0.0350 +1.2960+-0.0182 +0.2711+-0.0190 -0.1730+-0.0503 -4.9071+-0.5484 | f_s 0.56 [0.16,0.95] sigma_1 1.25 +- 0.99 | 2 dlik vs no FoG 1.9
+[biasscan] k_max 0.250: c +0.9832+-0.0290 +1.2997+-0.0156 +0.2924+-0.0143 -0.2258+-0.0395 -4.2846+-0.3365 | f_s 0.01 [0.00,0.02] sigma_1 9.31 +- 4.09 | 2 dlik vs no FoG 0.9
+[biasscan] k_max 0.300: c +0.9996+-0.0253 +1.2988+-0.0140 +0.3151+-0.0117 -0.2854+-0.0332 -4.0653+-0.2338 | f_s 0.01 [0.00,0.02] sigma_1 11.00 +- nan | 2 dlik vs no FoG 0.7
+[biasscan] k_max 0.400: c +1.0381+-0.0210 +1.2726+-0.0122 +0.3608+-0.0089 -0.4103+-0.0261 -3.9838+-0.1386 | f_s 0.00 [0.00,0.00] sigma_1 4.03 +- 24.38 | 2 dlik vs no FoG 0.0
+[biasscan] k_max 0.500: c +1.0804+-0.0185 +1.2444+-0.0112 +0.4057+-0.0074 -0.5357+-0.0224 -4.0731+-0.0972 | f_s 0.00 [0.00,0.00] sigma_1 4.09 +- 18.18 | 2 dlik vs no FoG 0.0
+[biasscan] k_max 0.600: c +1.1251+-0.0170 +1.2114+-0.0106 +0.4476+-0.0065 -0.6571+-0.0201 -4.1950+-0.0752 | f_s 0.00 [0.00,0.00] sigma_1 4.16 +- 14.47 | 2 dlik vs no FoG 0.0
+findfont: Font family ['cmtt10'] not found. Falling back to DejaVu Sans.
+findfont: Font family ['cmb10'] not found. Falling back to DejaVu Sans.
+findfont: Font family ['cmss10'] not found. Falling back to DejaVu Sans.
+findfont: Font family ['DejaVu Sans Mono'] not found. Falling back to DejaVu Sans.
+-> /global/u1/c/cjacobus/LocalPM/results/heft_biasscan_heft_biasscan_lrg.png

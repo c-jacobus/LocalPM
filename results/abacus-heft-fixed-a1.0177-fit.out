@@ -1,0 +1,143 @@
+[fit] sat mean1: coefficients [ 1.2481  0.4784 -0.1019 -2.004 ] f_s 0.2 sigma_1 10.0; c . m at the truth 1.000; 2 dchi2 profile vs sigma_1 [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 20.0]: [1734.0, 1608.0, 1411.0, 1159.0, 877.0, 592.0, 138.0, 22.0, 11.0, 1.0, 0.0, 35.0, 70.0, 171.0, 314.0]
+[fit] sat mean1: P_e / P_shot at k [0.019 0.094 0.17  0.245 0.32 ]: [0.66 0.67 0.66 0.66 0.64]
+[fit] sat mean1 GATE held-out, true ICs: k 0.02-0.10: P_d/(P_m+P_e) 0.988 r 0.976; k 0.10-0.20: P_d/(P_m+P_e) 1.003 r 0.938; k 0.20-0.30: P_d/(P_m+P_e) 1.003 r 0.886; k 0.30-0.40: P_d/(P_m+P_e) 1.004 r 0.841
+[fit] sat free: coefficients [ 0.4135  0.953   0.5645 -0.222  -2.6707] f_s 0.2 sigma_1 12.0; c . m at the truth 1.273; 2 dchi2 profile vs sigma_1 [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 20.0]: [1468.0, 1377.0, 1233.0, 1048.0, 836.0, 616.0, 230.0, 57.0, 41.0, 11.0, 5.0, 0.0, 67.0, 103.0, 284.0]
+[fit] sat free: P_e / P_shot at k [0.019 0.094 0.17  0.245 0.32 ]: [0.69 0.67 0.66 0.66 0.64]
+[fit] sat free GATE held-out, true ICs: k 0.02-0.10: P_d/(P_m+P_e) 0.971 r 0.976; k 0.10-0.20: P_d/(P_m+P_e) 1.007 r 0.938; k 0.20-0.30: P_d/(P_m+P_e) 1.003 r 0.886; k 0.30-0.40: P_d/(P_m+P_e) 0.998 r 0.841
+[fit] sat mean1 k_max 0.1: field held Om 0.3196 +- 0.0008; posterior sd 0.0026, scatter 0.0020, rms z 1.9 | 0.316 0.323 0.318 0.320 0.319 0.320 0.322
+[fit] sat mean1 k_max 0.1: P(k) held  Om 0.3199 +- 0.0010; posterior sd 0.0032, scatter 0.0025, rms z 1.6 | 0.315 0.323 0.320 0.319 0.322 0.320 0.319
+[fit] sat mean1 k_max 0.1: field marg Om 0.3190 +- 0.0014; posterior sd 0.0043, scatter 0.0037, rms z 1.2 | 0.321 0.323 0.316 0.317 0.314 0.318 0.324
+[fit] sat mean1 k_max 0.1: P(k) free  Om 0.3208 +- 0.0038; posterior sd 0.0097, scatter 0.0099, rms z 1.0 | 0.315 0.326 0.321 0.320 0.309 0.340 0.315
+[fit] sat mean1 k_max 0.1: field chi^2 at the truth / dof 1.008 (dof 2102)  (21s)
+[fit] sat fixedc k_max 0.1: field held Om 0.3203 +- 0.0009; posterior sd 0.0031, scatter 0.0023, rms z 1.8 | 0.317 0.323 0.319 0.320 0.319 0.320 0.323
+[fit] sat fixedc k_max 0.1: P(k) held  Om 0.3216 +- 0.0013; posterior sd 0.0043, scatter 0.0034, rms z 1.7 | 0.315 0.326 0.321 0.321 0.324 0.323 0.320
+[fit] sat fixedc k_max 0.1: field marg Om 0.3192 +- 0.0014; posterior sd 0.0043, scatter 0.0037, rms z 1.2 | 0.320 0.323 0.317 0.318 0.314 0.318 0.324
+[fit] sat fixedc k_max 0.1: P(k) free  Om 0.3219 +- 0.0040; posterior sd 0.0103, scatter 0.0107, rms z 1.1 | 0.313 0.326 0.323 0.322 0.310 0.342 0.317
+[fit] sat fixedc k_max 0.1: field chi^2 at the truth / dof 1.008 (dof 2102)  (39s)
+[fit] sat free k_max 0.1: field held Om 0.3246 +- 0.0009; posterior sd 0.0032, scatter 0.0023, rms z 3.0 | 0.322 0.328 0.323 0.325 0.322 0.323 0.327
+[fit] sat free k_max 0.1: P(k) held  Om 0.3335 +- 0.0012; posterior sd 0.0048, scatter 0.0031, rms z 3.9 | 0.331 0.339 0.335 0.333 0.334 0.332 0.330
+[fit] sat free k_max 0.1: field chi^2 at the truth / dof 1.011 (dof 2102)  (41s)
+[fit] sat mean1 k_max 0.15: field held Om 0.3189 +- 0.0011; posterior sd 0.0017, scatter 0.0029, rms z 2.7 | 0.314 0.322 0.317 0.323 0.320 0.319 0.318
+[fit] sat mean1 k_max 0.15: P(k) held  Om 0.3188 +- 0.0012; posterior sd 0.0028, scatter 0.0032, rms z 1.7 | 0.315 0.323 0.318 0.319 0.323 0.319 0.315
+[fit] sat mean1 k_max 0.15: field marg Om 0.3186 +- 0.0012; posterior sd 0.0023, scatter 0.0032, rms z 2.0 | 0.314 0.321 0.315 0.323 0.318 0.319 0.319
+[fit] sat mean1 k_max 0.15: P(k) free  Om 0.3213 +- 0.0029; posterior sd 0.0094, scatter 0.0078, rms z 1.0 | 0.316 0.320 0.322 0.321 0.313 0.338 0.319
+[fit] sat mean1 k_max 0.15: field chi^2 at the truth / dof 1.011 (dof 7122)  (59s)
+[fit] sat fixedc k_max 0.15: field held Om 0.3193 +- 0.0012; posterior sd 0.0019, scatter 0.0032, rms z 2.6 | 0.314 0.322 0.317 0.324 0.320 0.319 0.319
+[fit] sat fixedc k_max 0.15: P(k) held  Om 0.3207 +- 0.0016; posterior sd 0.0040, scatter 0.0041, rms z 1.7 | 0.315 0.326 0.320 0.322 0.325 0.322 0.316
+[fit] sat fixedc k_max 0.15: field marg Om 0.3188 +- 0.0013; posterior sd 0.0023, scatter 0.0033, rms z 2.0 | 0.314 0.321 0.315 0.324 0.318 0.319 0.320
+[fit] sat fixedc k_max 0.15: P(k) free  Om 0.3219 +- 0.0033; posterior sd 0.0098, scatter 0.0087, rms z 1.1 | 0.314 0.320 0.321 0.324 0.313 0.339 0.322
+[fit] sat fixedc k_max 0.15: field chi^2 at the truth / dof 1.011 (dof 7122)  (77s)
+[fit] sat free k_max 0.15: field held Om 0.3208 +- 0.0012; posterior sd 0.0020, scatter 0.0032, rms z 3.2 | 0.316 0.324 0.318 0.326 0.321 0.320 0.320
+[fit] sat free k_max 0.15: P(k) held  Om 0.3307 +- 0.0016; posterior sd 0.0044, scatter 0.0041, rms z 3.6 | 0.328 0.337 0.332 0.332 0.333 0.329 0.324
+[fit] sat free k_max 0.15: field chi^2 at the truth / dof 1.012 (dof 7122)  (78s)
+[fit] sat mean1 k_max 0.2: field held Om 0.3175 +- 0.0009; posterior sd 0.0012, scatter 0.0023, rms z 2.6 | 0.314 0.317 0.316 0.320 0.320 0.318 0.317
+[fit] sat mean1 k_max 0.2: P(k) held  Om 0.3173 +- 0.0015; posterior sd 0.0025, scatter 0.0040, rms z 1.7 | 0.313 0.322 0.317 0.318 0.322 0.318 0.311
+[fit] sat mean1 k_max 0.2: field marg Om 0.3176 +- 0.0007; posterior sd 0.0014, scatter 0.0019, rms z 2.1 | 0.316 0.315 0.316 0.321 0.319 0.318 0.318
+[fit] sat mean1 k_max 0.2: P(k) free  Om 0.3200 +- 0.0032; posterior sd 0.0094, scatter 0.0084, rms z 0.9 | 0.315 0.319 0.323 0.317 0.310 0.337 0.318
+[fit] sat mean1 k_max 0.2: field chi^2 at the truth / dof 1.016 (dof 16878)  (97s)
+[fit] sat fixedc k_max 0.2: field held Om 0.3177 +- 0.0009; posterior sd 0.0013, scatter 0.0023, rms z 2.6 | 0.315 0.316 0.316 0.321 0.320 0.318 0.318
+[fit] sat fixedc k_max 0.2: P(k) held  Om 0.3192 +- 0.0019; posterior sd 0.0038, scatter 0.0051, rms z 1.7 | 0.313 0.325 0.319 0.320 0.324 0.321 0.312
+[fit] sat fixedc k_max 0.2: field marg Om 0.3177 +- 0.0007; posterior sd 0.0014, scatter 0.0019, rms z 2.1 | 0.316 0.315 0.317 0.321 0.319 0.318 0.318
+[fit] sat fixedc k_max 0.2: P(k) free  Om 0.3194 +- 0.0034; posterior sd 0.0096, scatter 0.0090, rms z 0.9 | 0.312 0.317 0.321 0.319 0.309 0.337 0.320
+[fit] sat fixedc k_max 0.2: field chi^2 at the truth / dof 1.016 (dof 16878)  (114s)
+[fit] sat free k_max 0.2: field held Om 0.3180 +- 0.0008; posterior sd 0.0013, scatter 0.0022, rms z 2.6 | 0.315 0.317 0.316 0.321 0.320 0.318 0.318
+[fit] sat free k_max 0.2: P(k) held  Om 0.3274 +- 0.0019; posterior sd 0.0042, scatter 0.0050, rms z 3.2 | 0.324 0.335 0.329 0.329 0.330 0.326 0.319
+[fit] sat free k_max 0.2: field chi^2 at the truth / dof 1.016 (dof 16878)  (116s)
+[fit] sat mean1 k_max 0.3: field held Om 0.3173 +- 0.0003; posterior sd 0.0007, scatter 0.0008, rms z 3.3 | 0.316 0.317 0.317 0.318 0.318 0.318 0.317
+[fit] sat mean1 k_max 0.3: P(k) held  Om 0.3157 +- 0.0018; posterior sd 0.0022, scatter 0.0048, rms z 2.0 | 0.312 0.323 0.316 0.315 0.320 0.315 0.309
+[fit] sat mean1 k_max 0.3: field marg Om 0.3180 +- 0.0003; posterior sd 0.0007, scatter 0.0008, rms z 3.9 | 0.317 0.317 0.318 0.319 0.318 0.319 0.318
+[fit] sat mean1 k_max 0.3: P(k) free  Om 0.3163 +- 0.0031; posterior sd 0.0088, scatter 0.0082, rms z 0.8 | 0.314 0.312 0.323 0.314 0.304 0.330 0.317
+[fit] sat mean1 k_max 0.3: field chi^2 at the truth / dof 1.011 (dof 57050)  (134s)
+[fit] sat fixedc k_max 0.3: field held Om 0.3174 +- 0.0003; posterior sd 0.0007, scatter 0.0008, rms z 3.3 | 0.316 0.317 0.317 0.318 0.318 0.318 0.317
+[fit] sat fixedc k_max 0.3: P(k) held  Om 0.3175 +- 0.0022; posterior sd 0.0036, scatter 0.0059, rms z 1.7 | 0.312 0.326 0.318 0.317 0.323 0.318 0.309
+[fit] sat fixedc k_max 0.3: field marg Om 0.3181 +- 0.0003; posterior sd 0.0007, scatter 0.0008, rms z 4.0 | 0.317 0.317 0.318 0.319 0.318 0.319 0.318
+[fit] sat fixedc k_max 0.3: P(k) free  Om 0.3118 +- 0.0030; posterior sd 0.0090, scatter 0.0079, rms z 0.9 | 0.307 0.304 0.318 0.315 0.301 0.323 0.314
+[fit] sat fixedc k_max 0.3: field chi^2 at the truth / dof 1.011 (dof 57050)  (152s)
+[fit] sat free k_max 0.3: field held Om 0.3170 +- 0.0003; posterior sd 0.0007, scatter 0.0008, rms z 2.8 | 0.316 0.317 0.317 0.318 0.317 0.318 0.317
+[fit] sat free k_max 0.3: P(k) held  Om 0.3246 +- 0.0024; posterior sd 0.0040, scatter 0.0064, rms z 2.8 | 0.322 0.335 0.327 0.325 0.327 0.323 0.313
+[fit] sat free k_max 0.3: field chi^2 at the truth / dof 1.012 (dof 57050)  (154s)
+[fit] sat mean1 k_max 0.4: field held Om 0.3167 +- 0.0003; posterior sd 0.0004, scatter 0.0007, rms z 3.9 | 0.316 0.317 0.316 0.317 0.317 0.318 0.316
+[fit] sat mean1 k_max 0.4: P(k) held  Om 0.3142 +- 0.0020; posterior sd 0.0021, scatter 0.0052, rms z 2.4 | 0.311 0.322 0.316 0.313 0.318 0.315 0.306
+[fit] sat mean1 k_max 0.4: field marg Om 0.3175 +- 0.0002; posterior sd 0.0004, scatter 0.0006, rms z 5.3 | 0.317 0.317 0.317 0.318 0.317 0.319 0.317
+[fit] sat mean1 k_max 0.4: P(k) free  Om 0.3102 +- 0.0059; posterior sd 0.0086, scatter 0.0156, rms z 1.8 | 0.315 0.305 0.322 0.303 0.290 0.337 0.300
+[fit] sat mean1 k_max 0.4: field chi^2 at the truth / dof 1.010 (dof 135042)  (173s)
+[fit] sat fixedc k_max 0.4: field held Om 0.3168 +- 0.0003; posterior sd 0.0004, scatter 0.0007, rms z 4.0 | 0.316 0.317 0.317 0.317 0.317 0.318 0.316
+[fit] sat fixedc k_max 0.4: P(k) held  Om 0.3163 +- 0.0025; posterior sd 0.0035, scatter 0.0065, rms z 1.8 | 0.311 0.326 0.318 0.315 0.319 0.320 0.306
+[fit] sat fixedc k_max 0.4: field marg Om 0.3175 +- 0.0002; posterior sd 0.0004, scatter 0.0006, rms z 5.3 | 0.317 0.317 0.317 0.318 0.317 0.319 0.317
+[fit] sat fixedc k_max 0.4: P(k) free  Om 0.3017 +- 0.0047; posterior sd 0.0086, scatter 0.0124, rms z 2.2 | 0.304 0.293 0.311 0.301 0.285 0.323 0.295
+[fit] sat fixedc k_max 0.4: field chi^2 at the truth / dof 1.010 (dof 135042)  (191s)
+[fit] sat free k_max 0.4: field held Om 0.3163 +- 0.0003; posterior sd 0.0004, scatter 0.0007, rms z 3.0 | 0.316 0.316 0.316 0.316 0.317 0.318 0.315
+[fit] sat free k_max 0.4: P(k) held  Om 0.3243 +- 0.0029; posterior sd 0.0039, scatter 0.0078, rms z 3.0 | 0.323 0.335 0.329 0.323 0.323 0.327 0.310
+[fit] sat free k_max 0.4: field chi^2 at the truth / dof 1.010 (dof 135042)  (193s)
+[fit] bgs mean1: coefficients [ 0.8811  0.0885 -0.0411 -2.751 ] f_s 0.05 sigma_1 5.0; c . m at the truth 1.000; 2 dchi2 profile vs sigma_1 [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 20.0]: [6.0, 2.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 2.0, 9.0, 9.0, 9.0, 9.0, 9.0, 9.0]
+[fit] bgs mean1: P_e / P_shot at k [0.019 0.094 0.17  0.245 0.32 ]: [0.61 0.63 0.62 0.59 0.57]
+[fit] bgs mean1 GATE held-out, true ICs: k 0.02-0.10: P_d/(P_m+P_e) 0.996 r 0.967; k 0.10-0.20: P_d/(P_m+P_e) 0.989 r 0.922; k 0.20-0.30: P_d/(P_m+P_e) 1.003 r 0.867; k 0.30-0.40: P_d/(P_m+P_e) 1.032 r 0.825
+[fit] bgs free: coefficients [ 1.1444  0.5569  0.178  -0.1721 -3.4958] f_s 0.05 sigma_1 20.0; c . m at the truth 1.308; 2 dchi2 profile vs sigma_1 [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 20.0]: [126.0, 107.0, 82.0, 56.0, 41.0, 39.0, 37.0, 34.0, 31.0, 23.0, 22.0, 19.0, 9.0, 3.0, 0.0]
+[fit] bgs free: P_e / P_shot at k [0.019 0.094 0.17  0.245 0.32 ]: [0.62 0.63 0.62 0.59 0.57]
+[fit] bgs free GATE held-out, true ICs: k 0.02-0.10: P_d/(P_m+P_e) 0.976 r 0.967; k 0.10-0.20: P_d/(P_m+P_e) 0.994 r 0.922; k 0.20-0.30: P_d/(P_m+P_e) 1.004 r 0.867; k 0.30-0.40: P_d/(P_m+P_e) 1.023 r 0.825
+[fit] bgs mean1 k_max 0.1: field held Om 0.3176 +- 0.0009; posterior sd 0.0032, scatter 0.0023, rms z 1.0 | 0.320 0.316 0.319 0.315 0.320 0.315 0.318
+[fit] bgs mean1 k_max 0.1: P(k) held  Om 0.3163 +- 0.0010; posterior sd 0.0039, scatter 0.0027, rms z 0.7 | 0.319 0.315 0.320 0.314 0.318 0.313 0.315
+[fit] bgs mean1 k_max 0.1: field marg Om 0.3170 +- 0.0019; posterior sd 0.0051, scatter 0.0050, rms z 1.0 | 0.324 0.311 0.315 0.320 0.317 0.311 0.320
+[fit] bgs mean1 k_max 0.1: P(k) free  Om 0.3116 +- 0.0052; posterior sd 0.0097, scatter 0.0137, rms z 1.4 | 0.330 0.299 0.310 0.332 0.301 0.308 0.302
+[fit] bgs mean1 k_max 0.1: field chi^2 at the truth / dof 1.008 (dof 2102)  (213s)
+[fit] bgs fixedc k_max 0.1: field held Om 0.3177 +- 0.0009; posterior sd 0.0033, scatter 0.0024, rms z 1.0 | 0.321 0.316 0.320 0.315 0.320 0.315 0.318
+[fit] bgs fixedc k_max 0.1: P(k) held  Om 0.3163 +- 0.0011; posterior sd 0.0041, scatter 0.0028, rms z 0.7 | 0.319 0.315 0.320 0.314 0.318 0.313 0.315
+[fit] bgs fixedc k_max 0.1: field marg Om 0.3170 +- 0.0019; posterior sd 0.0051, scatter 0.0050, rms z 1.0 | 0.324 0.311 0.315 0.320 0.317 0.311 0.320
+[fit] bgs fixedc k_max 0.1: P(k) free  Om 0.3114 +- 0.0052; posterior sd 0.0097, scatter 0.0137, rms z 1.4 | 0.330 0.299 0.310 0.331 0.301 0.307 0.301
+[fit] bgs fixedc k_max 0.1: field chi^2 at the truth / dof 1.008 (dof 2102)  (231s)
+[fit] bgs free k_max 0.1: field held Om 0.3238 +- 0.0011; posterior sd 0.0035, scatter 0.0029, rms z 2.6 | 0.327 0.322 0.326 0.321 0.326 0.320 0.324
+[fit] bgs free k_max 0.1: P(k) held  Om 0.3289 +- 0.0018; posterior sd 0.0045, scatter 0.0047, rms z 3.2 | 0.335 0.326 0.335 0.325 0.330 0.323 0.327
+[fit] bgs free k_max 0.1: field chi^2 at the truth / dof 1.012 (dof 2102)  (232s)
+[fit] bgs mean1 k_max 0.15: field held Om 0.3192 +- 0.0005; posterior sd 0.0021, scatter 0.0013, rms z 1.9 | 0.318 0.319 0.319 0.322 0.320 0.318 0.319
+[fit] bgs mean1 k_max 0.15: P(k) held  Om 0.3180 +- 0.0011; posterior sd 0.0035, scatter 0.0030, rms z 1.1 | 0.320 0.318 0.321 0.314 0.321 0.315 0.316
+[fit] bgs mean1 k_max 0.15: field marg Om 0.3177 +- 0.0014; posterior sd 0.0027, scatter 0.0036, rms z 1.5 | 0.317 0.316 0.315 0.326 0.317 0.318 0.315
+[fit] bgs mean1 k_max 0.15: P(k) free  Om 0.3121 +- 0.0040; posterior sd 0.0088, scatter 0.0107, rms z 1.2 | 0.327 0.303 0.314 0.325 0.303 0.309 0.302
+[fit] bgs mean1 k_max 0.15: field chi^2 at the truth / dof 0.996 (dof 7122)  (251s)
+[fit] bgs fixedc k_max 0.15: field held Om 0.3192 +- 0.0005; posterior sd 0.0022, scatter 0.0014, rms z 1.9 | 0.318 0.319 0.319 0.322 0.320 0.318 0.319
+[fit] bgs fixedc k_max 0.15: P(k) held  Om 0.3180 +- 0.0012; posterior sd 0.0037, scatter 0.0031, rms z 1.1 | 0.320 0.318 0.322 0.314 0.321 0.315 0.316
+[fit] bgs fixedc k_max 0.15: field marg Om 0.3177 +- 0.0014; posterior sd 0.0027, scatter 0.0036, rms z 1.5 | 0.317 0.316 0.315 0.326 0.317 0.318 0.315
+[fit] bgs fixedc k_max 0.15: P(k) free  Om 0.3111 +- 0.0043; posterior sd 0.0091, scatter 0.0114, rms z 1.3 | 0.327 0.302 0.313 0.325 0.302 0.309 0.299
+[fit] bgs fixedc k_max 0.15: field chi^2 at the truth / dof 0.996 (dof 7122)  (268s)
+[fit] bgs free k_max 0.15: field held Om 0.3215 +- 0.0006; posterior sd 0.0022, scatter 0.0015, rms z 2.8 | 0.320 0.321 0.322 0.324 0.322 0.320 0.321
+[fit] bgs free k_max 0.15: P(k) held  Om 0.3282 +- 0.0017; posterior sd 0.0041, scatter 0.0045, rms z 3.3 | 0.334 0.326 0.333 0.324 0.331 0.323 0.325
+[fit] bgs free k_max 0.15: field chi^2 at the truth / dof 0.997 (dof 7122)  (270s)
+[fit] bgs mean1 k_max 0.2: field held Om 0.3197 +- 0.0006; posterior sd 0.0015, scatter 0.0016, rms z 3.2 | 0.317 0.320 0.318 0.321 0.321 0.321 0.321
+[fit] bgs mean1 k_max 0.2: P(k) held  Om 0.3194 +- 0.0014; posterior sd 0.0033, scatter 0.0037, rms z 1.6 | 0.321 0.322 0.324 0.314 0.322 0.317 0.317
+[fit] bgs mean1 k_max 0.2: field marg Om 0.3191 +- 0.0009; posterior sd 0.0017, scatter 0.0024, rms z 2.6 | 0.317 0.317 0.317 0.323 0.320 0.321 0.319
+[fit] bgs mean1 k_max 0.2: P(k) free  Om 0.3114 +- 0.0040; posterior sd 0.0088, scatter 0.0107, rms z 1.2 | 0.328 0.304 0.315 0.322 0.300 0.309 0.302
+[fit] bgs mean1 k_max 0.2: field chi^2 at the truth / dof 0.991 (dof 16878)  (288s)
+[fit] bgs fixedc k_max 0.2: field held Om 0.3197 +- 0.0006; posterior sd 0.0015, scatter 0.0017, rms z 3.2 | 0.317 0.320 0.318 0.321 0.321 0.321 0.321
+[fit] bgs fixedc k_max 0.2: P(k) held  Om 0.3195 +- 0.0014; posterior sd 0.0036, scatter 0.0038, rms z 1.6 | 0.321 0.322 0.324 0.314 0.322 0.316 0.317
+[fit] bgs fixedc k_max 0.2: field marg Om 0.3191 +- 0.0009; posterior sd 0.0017, scatter 0.0025, rms z 2.6 | 0.317 0.317 0.317 0.323 0.320 0.321 0.319
+[fit] bgs fixedc k_max 0.2: P(k) free  Om 0.3106 +- 0.0044; posterior sd 0.0090, scatter 0.0116, rms z 1.3 | 0.328 0.302 0.315 0.323 0.299 0.309 0.299
+[fit] bgs fixedc k_max 0.2: field chi^2 at the truth / dof 0.991 (dof 16878)  (305s)
+[fit] bgs free k_max 0.2: field held Om 0.3202 +- 0.0006; posterior sd 0.0015, scatter 0.0017, rms z 3.4 | 0.317 0.320 0.319 0.322 0.321 0.321 0.322
+[fit] bgs free k_max 0.2: P(k) held  Om 0.3278 +- 0.0018; posterior sd 0.0040, scatter 0.0048, rms z 3.4 | 0.333 0.329 0.334 0.322 0.330 0.323 0.324
+[fit] bgs free k_max 0.2: field chi^2 at the truth / dof 0.992 (dof 16878)  (307s)
+[fit] bgs mean1 k_max 0.3: field held Om 0.3186 +- 0.0003; posterior sd 0.0008, scatter 0.0009, rms z 4.4 | 0.318 0.320 0.318 0.317 0.319 0.319 0.319
+[fit] bgs mean1 k_max 0.3: P(k) held  Om 0.3174 +- 0.0013; posterior sd 0.0030, scatter 0.0035, rms z 1.3 | 0.318 0.321 0.321 0.312 0.320 0.315 0.317
+[fit] bgs mean1 k_max 0.3: field marg Om 0.3195 +- 0.0003; posterior sd 0.0008, scatter 0.0007, rms z 5.3 | 0.319 0.320 0.318 0.319 0.319 0.321 0.320
+[fit] bgs mean1 k_max 0.3: P(k) free  Om 0.3097 +- 0.0033; posterior sd 0.0078, scatter 0.0087, rms z 1.2 | 0.323 0.301 0.310 0.321 0.304 0.306 0.304
+[fit] bgs mean1 k_max 0.3: field chi^2 at the truth / dof 0.999 (dof 57050)  (325s)
+[fit] bgs fixedc k_max 0.3: field held Om 0.3186 +- 0.0003; posterior sd 0.0008, scatter 0.0008, rms z 4.5 | 0.318 0.320 0.318 0.317 0.319 0.319 0.319
+[fit] bgs fixedc k_max 0.3: P(k) held  Om 0.3176 +- 0.0014; posterior sd 0.0033, scatter 0.0036, rms z 1.3 | 0.318 0.321 0.321 0.312 0.320 0.314 0.317
+[fit] bgs fixedc k_max 0.3: field marg Om 0.3195 +- 0.0003; posterior sd 0.0008, scatter 0.0007, rms z 5.3 | 0.319 0.320 0.319 0.319 0.319 0.321 0.320
+[fit] bgs fixedc k_max 0.3: P(k) free  Om 0.3095 +- 0.0033; posterior sd 0.0077, scatter 0.0087, rms z 1.3 | 0.323 0.300 0.309 0.320 0.304 0.305 0.304
+[fit] bgs fixedc k_max 0.3: field chi^2 at the truth / dof 0.999 (dof 57050)  (343s)
+[fit] bgs free k_max 0.3: field held Om 0.3181 +- 0.0003; posterior sd 0.0008, scatter 0.0008, rms z 3.8 | 0.317 0.319 0.317 0.317 0.318 0.319 0.319
+[fit] bgs free k_max 0.3: P(k) held  Om 0.3255 +- 0.0016; posterior sd 0.0037, scatter 0.0043, rms z 3.0 | 0.329 0.327 0.331 0.319 0.327 0.321 0.324
+[fit] bgs free k_max 0.3: field chi^2 at the truth / dof 0.999 (dof 57050)  (345s)
+[fit] bgs mean1 k_max 0.4: field held Om 0.3174 +- 0.0002; posterior sd 0.0005, scatter 0.0004, rms z 4.8 | 0.317 0.318 0.317 0.317 0.318 0.318 0.317
+[fit] bgs mean1 k_max 0.4: P(k) held  Om 0.3112 +- 0.0014; posterior sd 0.0028, scatter 0.0036, rms z 1.9 | 0.311 0.316 0.314 0.306 0.313 0.308 0.312
+[fit] bgs mean1 k_max 0.4: field marg Om 0.3189 +- 0.0001; posterior sd 0.0005, scatter 0.0004, rms z 7.6 | 0.319 0.319 0.319 0.319 0.319 0.320 0.319
+[fit] bgs mean1 k_max 0.4: P(k) free  Om 0.3053 +- 0.0026; posterior sd 0.0070, scatter 0.0069, rms z 1.7 | 0.315 0.298 0.306 0.314 0.303 0.299 0.303
+[fit] bgs mean1 k_max 0.4: field chi^2 at the truth / dof 1.002 (dof 135042)  (364s)
+[fit] bgs fixedc k_max 0.4: field held Om 0.3175 +- 0.0001; posterior sd 0.0005, scatter 0.0004, rms z 4.9 | 0.317 0.318 0.317 0.317 0.318 0.318 0.318
+[fit] bgs fixedc k_max 0.4: P(k) held  Om 0.3115 +- 0.0014; posterior sd 0.0031, scatter 0.0037, rms z 1.6 | 0.311 0.317 0.314 0.306 0.313 0.308 0.312
+[fit] bgs fixedc k_max 0.4: field marg Om 0.3189 +- 0.0001; posterior sd 0.0005, scatter 0.0004, rms z 7.6 | 0.319 0.319 0.319 0.319 0.319 0.320 0.319
+[fit] bgs fixedc k_max 0.4: P(k) free  Om 0.3050 +- 0.0026; posterior sd 0.0069, scatter 0.0069, rms z 1.7 | 0.315 0.298 0.305 0.314 0.302 0.298 0.303
+[fit] bgs fixedc k_max 0.4: field chi^2 at the truth / dof 1.002 (dof 135042)  (382s)
+[fit] bgs free k_max 0.4: field held Om 0.3168 +- 0.0002; posterior sd 0.0005, scatter 0.0004, rms z 3.6 | 0.317 0.317 0.317 0.316 0.317 0.317 0.317
+[fit] bgs free k_max 0.4: P(k) held  Om 0.3213 +- 0.0015; posterior sd 0.0036, scatter 0.0041, rms z 2.0 | 0.324 0.325 0.326 0.315 0.322 0.317 0.321
+[fit] bgs free k_max 0.4: field chi^2 at the truth / dof 1.002 (dof 135042)  (385s)
+[fit] done (385s)

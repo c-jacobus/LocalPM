@@ -1,0 +1,168 @@
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+f_cluster 0.99549, n 0.99729
+Abacus ODE: D/a^n at z=99 0.9999996 (header 0.0101254/0.01^n = 0.9999996); D(z=0.2) / a^n... D(0.2)/D(99) ODE 70.0344 vs header 70.0344
+ours (DiscoDJ, all clustering): D(0.833)/D(0.01) 70.8481; D(1)/D(0.01) 78.7939; same ODE with f_c = 1: 70.8474, 78.7923
+AMP that makes delta_L(z=0) = Abacus's own linear cb field at z=0: 1.01193 (used 1.0177)
+predicted linear P_fwd / P_aba at z=0.2 with AMP 1.0177: 0.98808  (measured at k 0.02 / 0.05: 0.9913 / 0.9865)
+  of which z=0 normalisation (AMP_th/AMP)^2 0.98868, late growth 0.833 -> 1 ratio^2 0.99939
+[phases] growth: Abacus D(a_end)/D(0.01) 70.03441, ours 70.84808; IC -> delta_L factor 77.88902 (= D_ours(1)/D_ours(0.01) / 1.011618; the old fudge divided by 1.0177)
+/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_dm_fixed.py:102: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  F = onp.fft.rfftn(dL); s_ = onp.fft.irfftn(onp.where(Sv > 0, F / onp.where(Sv > 0, Sv, 1.0), 0.0), s=(RES,) * 3)
+[phases] whitened s: mean +8.13e-20, std 0.99386 (unit = the spectrum matches the IC's power), kurtosis +0.0004
+[phases] -> /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/s_ph3014_cb.npz
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[prep] Abacus ph3014 z=0.2 subsample A: 154796675 particles (0.0300 of 1728^3), shot noise V/N 0.808 (Mpc/h)^3  (63s)
+[prep] ABSOLUTE CHECK: sigma_8(delta_L at the true theta, z=0) 0.8075 vs the table's band-limited expected 0.8078; derived sigma_8(theta0) 0.8079
+[prep] ABSOLUTE CHECK evolved z=0.2 matter, Abacus: sigma 3.220 skew +28.04 max 793 frac(>10) 0.0089; forward: sigma 2.995 skew +23.68 max 626 frac(>10) 0.0087
+[prep] forward(true theta, true phases) vs Abacus matter, per shell:
+   k      P_aba      P_fwd/P_aba  r        1-r       P_err      P_err/P_aba
+   0.019    14819.5  0.9967      0.99997  3.16e-05       0.98  6.58e-05
+   0.044    10242.3  0.9976      0.99997  3.28e-05       0.69  6.69e-05
+   0.069     7464.0  0.9961      0.99995  5.36e-05       0.83  1.11e-04
+   0.094     4622.0  0.9947      0.99991  8.64e-05       0.83  1.79e-04
+   0.119     3498.3  0.9939      0.99988  1.15e-04       0.84  2.39e-04
+   0.145     2753.8  0.9918      0.99985  1.45e-04       0.84  3.06e-04
+   0.170     2170.3  0.9897      0.99982  1.83e-04       0.85  3.91e-04
+   0.195     1787.6  0.9878      0.99978  2.20e-04       0.85  4.75e-04
+   0.220     1504.0  0.9866      0.99973  2.72e-04       0.88  5.86e-04
+   0.245     1287.8  0.9838      0.99969  3.13e-04       0.89  6.88e-04
+   0.270     1128.2  0.9821      0.99964  3.63e-04       0.90  8.01e-04
+   0.295      978.6  0.9799      0.99958  4.16e-04       0.91  9.26e-04
+   0.320      887.0  0.9778      0.99952  4.80e-04       0.95  1.07e-03
+   0.421      601.5  0.9648      0.99923  7.71e-04       1.10  1.83e-03
+   0.522      447.6  0.9525      0.99882  1.18e-03       1.29  2.88e-03
+   0.622      342.3  0.9387      0.99816  1.84e-03       1.55  4.53e-03
+   0.723      270.1  0.9223      0.99717  2.83e-03       1.89  7.01e-03
+   0.823      215.8  0.9065      0.99567  4.33e-03       2.27  1.05e-02
+   0.924      171.1  0.8894      0.99338  6.62e-03       2.69  1.57e-02
+   1.024      136.9  0.8702      0.99010  9.90e-03       3.15  2.30e-02
+   1.125      108.8  0.8510      0.98569  1.43e-02       3.53  3.24e-02
+/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_dm_fixed.py:169: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  mock = m0 + onp.fft.irfftn(wn, s=(RES,) * 3)
+[prep] -> /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/data_ph3014_cbmf2.npz  (139s)
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+f_cluster 0.99549, n 0.99729
+Abacus ODE: D/a^n at z=99 0.9999996 (header 0.0101254/0.01^n = 0.9999996); D(z=0.2) / a^n... D(0.2)/D(99) ODE 70.0344 vs header 70.0344
+ours (DiscoDJ, all clustering): D(0.833)/D(0.01) 70.8481; D(1)/D(0.01) 78.7939; same ODE with f_c = 1: 70.8474, 78.7923
+AMP that makes delta_L(z=0) = Abacus's own linear cb field at z=0: 1.01193 (used 1.0177)
+predicted linear P_fwd / P_aba at z=0.2 with AMP 1.0177: 0.98808  (measured at k 0.02 / 0.05: 0.9913 / 0.9865)
+  of which z=0 normalisation (AMP_th/AMP)^2 0.98868, late growth 0.833 -> 1 ratio^2 0.99939
+[phases] growth: Abacus D(a_end)/D(0.01) 70.03441, ours 70.84808; IC -> delta_L factor 77.88902 (= D_ours(1)/D_ours(0.01) / 1.011618; the old fudge divided by 1.0177)
+/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_dm_fixed.py:102: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  F = onp.fft.rfftn(dL); s_ = onp.fft.irfftn(onp.where(Sv > 0, F / onp.where(Sv > 0, Sv, 1.0), 0.0), s=(RES,) * 3)
+[phases] whitened s: mean +1.36e-19, std 0.99421 (unit = the spectrum matches the IC's power), kurtosis -0.0001
+[phases] -> /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/s_ph3015_cb.npz
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[prep] Abacus ph3015 z=0.2 subsample A: 154796675 particles (0.0300 of 1728^3), shot noise V/N 0.808 (Mpc/h)^3  (64s)
+[prep] ABSOLUTE CHECK: sigma_8(delta_L at the true theta, z=0) 0.8077 vs the table's band-limited expected 0.8078; derived sigma_8(theta0) 0.8079
+[prep] ABSOLUTE CHECK evolved z=0.2 matter, Abacus: sigma 3.231 skew +27.91 max 579 frac(>10) 0.0089; forward: sigma 3.006 skew +23.76 max 510 frac(>10) 0.0087
+[prep] forward(true theta, true phases) vs Abacus matter, per shell:
+   k      P_aba      P_fwd/P_aba  r        1-r       P_err      P_err/P_aba
+   0.019    14709.0  1.0028      0.99997  3.10e-05       0.94  6.42e-05
+   0.044    11362.5  0.9988      0.99997  2.88e-05       0.66  5.79e-05
+   0.069     7050.8  0.9961      0.99994  5.56e-05       0.81  1.15e-04
+   0.094     4798.2  0.9946      0.99992  8.33e-05       0.83  1.73e-04
+   0.119     3413.6  0.9935      0.99988  1.18e-04       0.84  2.46e-04
+   0.145     2718.0  0.9927      0.99986  1.44e-04       0.82  3.01e-04
+   0.170     2174.2  0.9909      0.99981  1.87e-04       0.86  3.94e-04
+   0.195     1809.8  0.9883      0.99978  2.22e-04       0.86  4.76e-04
+   0.220     1517.0  0.9865      0.99973  2.67e-04       0.87  5.76e-04
+   0.245     1278.7  0.9842      0.99969  3.14e-04       0.88  6.86e-04
+   0.270     1102.5  0.9812      0.99964  3.59e-04       0.88  8.00e-04
+   0.295      993.3  0.9796      0.99959  4.10e-04       0.91  9.15e-04
+   0.320      873.5  0.9778      0.99953  4.71e-04       0.92  1.06e-03
+   0.421      601.4  0.9670      0.99924  7.61e-04       1.07  1.77e-03
+   0.522      445.7  0.9535      0.99883  1.17e-03       1.26  2.83e-03
+   0.622      345.7  0.9401      0.99824  1.76e-03       1.50  4.33e-03
+   0.723      274.0  0.9239      0.99733  2.67e-03       1.82  6.64e-03
+   0.823      217.9  0.9074      0.99584  4.16e-03       2.21  1.02e-02
+   0.924      174.3  0.8888      0.99363  6.37e-03       2.66  1.53e-02
+   1.024      138.4  0.8700      0.99036  9.64e-03       3.11  2.25e-02
+   1.125      110.1  0.8500      0.98596  1.40e-02       3.52  3.20e-02
+/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_dm_fixed.py:169: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  mock = m0 + onp.fft.irfftn(wn, s=(RES,) * 3)
+[prep] -> /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/data_ph3015_cbmf2.npz  (141s)
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+f_cluster 0.99549, n 0.99729
+Abacus ODE: D/a^n at z=99 0.9999996 (header 0.0101254/0.01^n = 0.9999996); D(z=0.2) / a^n... D(0.2)/D(99) ODE 70.0344 vs header 70.0344
+ours (DiscoDJ, all clustering): D(0.833)/D(0.01) 70.8481; D(1)/D(0.01) 78.7939; same ODE with f_c = 1: 70.8474, 78.7923
+AMP that makes delta_L(z=0) = Abacus's own linear cb field at z=0: 1.01193 (used 1.0177)
+predicted linear P_fwd / P_aba at z=0.2 with AMP 1.0177: 0.98808  (measured at k 0.02 / 0.05: 0.9913 / 0.9865)
+  of which z=0 normalisation (AMP_th/AMP)^2 0.98868, late growth 0.833 -> 1 ratio^2 0.99939
+[phases] growth: Abacus D(a_end)/D(0.01) 70.03441, ours 70.84808; IC -> delta_L factor 77.88902 (= D_ours(1)/D_ours(0.01) / 1.011618; the old fudge divided by 1.0177)
+/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_dm_fixed.py:102: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  F = onp.fft.rfftn(dL); s_ = onp.fft.irfftn(onp.where(Sv > 0, F / onp.where(Sv > 0, Sv, 1.0), 0.0), s=(RES,) * 3)
+[phases] whitened s: mean -8.13e-20, std 0.99410 (unit = the spectrum matches the IC's power), kurtosis -0.0034
+[phases] -> /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/s_ph3016_cb.npz
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[prep] Abacus ph3016 z=0.2 subsample A: 154796675 particles (0.0300 of 1728^3), shot noise V/N 0.808 (Mpc/h)^3  (62s)
+[prep] ABSOLUTE CHECK: sigma_8(delta_L at the true theta, z=0) 0.8119 vs the table's band-limited expected 0.8078; derived sigma_8(theta0) 0.8079
+[prep] ABSOLUTE CHECK evolved z=0.2 matter, Abacus: sigma 3.226 skew +28.35 max 665 frac(>10) 0.0089; forward: sigma 2.997 skew +23.71 max 507 frac(>10) 0.0087
+[prep] forward(true theta, true phases) vs Abacus matter, per shell:
+   k      P_aba      P_fwd/P_aba  r        1-r       P_err      P_err/P_aba
+   0.019    18013.6  1.0002      0.99997  2.72e-05       0.98  5.44e-05
+   0.044    11345.3  0.9979      0.99997  3.02e-05       0.70  6.15e-05
+   0.069     7079.2  0.9956      0.99994  5.77e-05       0.85  1.20e-04
+   0.094     4910.6  0.9942      0.99992  7.77e-05       0.80  1.63e-04
+   0.119     3538.5  0.9933      0.99989  1.11e-04       0.82  2.32e-04
+   0.145     2708.9  0.9920      0.99985  1.48e-04       0.84  3.10e-04
+   0.170     2043.6  0.9895      0.99980  1.97e-04       0.86  4.20e-04
+   0.195     1781.4  0.9876      0.99977  2.25e-04       0.87  4.87e-04
+   0.220     1476.9  0.9854      0.99972  2.79e-04       0.90  6.08e-04
+   0.245     1256.0  0.9833      0.99967  3.31e-04       0.91  7.27e-04
+   0.270     1125.2  0.9815      0.99963  3.67e-04       0.91  8.13e-04
+   0.295      993.7  0.9787      0.99958  4.24e-04       0.95  9.54e-04
+   0.320      888.8  0.9778      0.99951  4.93e-04       0.98  1.10e-03
+   0.421      607.6  0.9656      0.99919  8.11e-04       1.15  1.89e-03
+   0.522      446.6  0.9531      0.99872  1.28e-03       1.37  3.06e-03
+   0.622      344.9  0.9367      0.99800  2.00e-03       1.69  4.91e-03
+   0.723      271.7  0.9212      0.99692  3.08e-03       2.04  7.52e-03
+   0.823      216.4  0.9044      0.99526  4.74e-03       2.47  1.14e-02
+   0.924      173.4  0.8870      0.99283  7.17e-03       2.93  1.69e-02
+   1.024      138.4  0.8681      0.98940  1.06e-02       3.38  2.44e-02
+   1.125      109.6  0.8468      0.98454  1.55e-02       3.82  3.48e-02
+/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_dm_fixed.py:169: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  mock = m0 + onp.fft.irfftn(wn, s=(RES,) * 3)
+[prep] -> /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/data_ph3016_cbmf2.npz  (136s)
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+f_cluster 0.99549, n 0.99729
+Abacus ODE: D/a^n at z=99 0.9999996 (header 0.0101254/0.01^n = 0.9999996); D(z=0.2) / a^n... D(0.2)/D(99) ODE 70.0344 vs header 70.0344
+ours (DiscoDJ, all clustering): D(0.833)/D(0.01) 70.8481; D(1)/D(0.01) 78.7939; same ODE with f_c = 1: 70.8474, 78.7923
+AMP that makes delta_L(z=0) = Abacus's own linear cb field at z=0: 1.01193 (used 1.0177)
+predicted linear P_fwd / P_aba at z=0.2 with AMP 1.0177: 0.98808  (measured at k 0.02 / 0.05: 0.9913 / 0.9865)
+  of which z=0 normalisation (AMP_th/AMP)^2 0.98868, late growth 0.833 -> 1 ratio^2 0.99939
+[phases] growth: Abacus D(a_end)/D(0.01) 70.03441, ours 70.84808; IC -> delta_L factor 77.88902 (= D_ours(1)/D_ours(0.01) / 1.011618; the old fudge divided by 1.0177)
+/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_dm_fixed.py:102: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  F = onp.fft.rfftn(dL); s_ = onp.fft.irfftn(onp.where(Sv > 0, F / onp.where(Sv > 0, Sv, 1.0), 0.0), s=(RES,) * 3)
+[phases] whitened s: mean -9.49e-20, std 0.99421 (unit = the spectrum matches the IC's power), kurtosis +0.0001
+[phases] -> /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/s_ph3017_cb.npz
+[split] spline max relative error at interval midpoints: P 9.1e-09, step constants 1.5e-05, 2LPT factors 1.5e-09, RSD 2.7e-10
+[prep] Abacus ph3017 z=0.2 subsample A: 154796675 particles (0.0300 of 1728^3), shot noise V/N 0.808 (Mpc/h)^3  (55s)
+[prep] ABSOLUTE CHECK: sigma_8(delta_L at the true theta, z=0) 0.8092 vs the table's band-limited expected 0.8078; derived sigma_8(theta0) 0.8079
+[prep] ABSOLUTE CHECK evolved z=0.2 matter, Abacus: sigma 3.237 skew +28.35 max 618 frac(>10) 0.0089; forward: sigma 3.013 skew +24.39 max 583 frac(>10) 0.0087
+[prep] forward(true theta, true phases) vs Abacus matter, per shell:
+   k      P_aba      P_fwd/P_aba  r        1-r       P_err      P_err/P_aba
+   0.019    14996.7  0.9980      0.99997  3.30e-05       1.00  6.69e-05
+   0.044    10406.1  0.9980      0.99997  3.20e-05       0.68  6.50e-05
+   0.069     7735.4  0.9948      0.99995  5.07e-05       0.83  1.08e-04
+   0.094     4782.8  0.9949      0.99992  8.15e-05       0.81  1.69e-04
+   0.119     3471.7  0.9928      0.99989  1.14e-04       0.83  2.40e-04
+   0.145     2706.4  0.9922      0.99985  1.49e-04       0.84  3.12e-04
+   0.170     2134.7  0.9898      0.99981  1.86e-04       0.85  3.97e-04
+   0.195     1745.8  0.9879      0.99978  2.25e-04       0.84  4.84e-04
+   0.220     1541.7  0.9866      0.99974  2.58e-04       0.86  5.57e-04
+   0.245     1277.2  0.9841      0.99969  3.06e-04       0.86  6.70e-04
+   0.270     1147.3  0.9825      0.99965  3.54e-04       0.89  7.80e-04
+   0.295      990.2  0.9800      0.99957  4.26e-04       0.93  9.44e-04
+   0.320      867.7  0.9776      0.99952  4.79e-04       0.93  1.07e-03
+   0.421      605.6  0.9667      0.99925  7.52e-04       1.07  1.76e-03
+   0.522      446.4  0.9541      0.99885  1.15e-03       1.24  2.78e-03
+   0.622      346.4  0.9394      0.99823  1.77e-03       1.52  4.39e-03
+   0.723      276.5  0.9241      0.99733  2.67e-03       1.83  6.63e-03
+   0.823      220.3  0.9076      0.99581  4.19e-03       2.25  1.02e-02
+   0.924      174.0  0.8891      0.99357  6.43e-03       2.68  1.54e-02
+   1.024      138.6  0.8703      0.99032  9.68e-03       3.13  2.26e-02
+   1.125      110.2  0.8510      0.98596  1.40e-02       3.52  3.19e-02
+/global/u1/c/cjacobus/LocalPM/investigations/cosmo3_dm_fixed.py:169: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  mock = m0 + onp.fft.irfftn(wn, s=(RES,) * 3)
+[prep] -> /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/data_ph3017_cbmf2.npz  (129s)

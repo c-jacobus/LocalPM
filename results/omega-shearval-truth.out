@@ -1,0 +1,46 @@
+[sv] start truth at Om 0.3175: U 1179126.6
+[lbfgs relax] it 50 f 142880.6 theta 0.3175 step 1  (62s)
+[lbfgs relax] it 100 f 134722.1 theta 0.3175 step 1  (87s)
+[lbfgs relax] it 150 f 132586.6 theta 0.3175 step 1  (112s)
+[lbfgs relax] it 200 f 131316.3 theta 0.3175 step 1  (137s)
+[lbfgs relax] it 250 f 130532.5 theta 0.3175 step 1  (162s)
+[lbfgs relax] it 300 f 130008.1 theta 0.3175 step 1  (187s)
+[lbfgs relax] it 350 f 129538.4 theta 0.3175 step 1  (212s)
+[lbfgs relax] it 400 f 129172.4 theta 0.3175 step 1  (237s)
+[lbfgs relax] it 450 f 128859.2 theta 0.3175 step 1  (262s)
+[lbfgs relax] it 500 f 128567.4 theta 0.3175 step 1  (287s)
+[lbfgs relax] it 550 f 128292.4 theta 0.3175 step 1  (312s)
+[lbfgs relax] it 600 f 128054.1 theta 0.3175 step 1  (337s)
+[lbfgs relax] it 650 f 127831.9 theta 0.3175 step 1  (362s)
+[lbfgs relax] it 700 f 127644.0 theta 0.3175 step 1  (387s)
+[lbfgs relax] it 750 f 127479.2 theta 0.3175 step 1  (412s)
+[lbfgs relax] it 800 f 127325.0 theta 0.3175 step 1  (437s)
+[lbfgs relax] it 850 f 127179.2 theta 0.3175 step 1  (462s)
+[lbfgs relax] it 900 f 127038.7 theta 0.3175 step 1  (487s)
+[lbfgs relax] it 950 f 126888.2 theta 0.3175 step 1  (512s)
+[lbfgs relax] it 1000 f 126760.0 theta 0.3175 step 1  (537s)
+[sv] relaxed at Om 0.3175: U 126760.0; mass per log bin 0 0 0 0 0 0 0 0 0 0 0 0
+[lbfgs C0+] it 50 f 127009.0 theta 0.3275 step 1  (31s)
+[lbfgs C0+] it 100 f 126904.4 theta 0.3275 step 1  (56s)
+[lbfgs C0+] it 150 f 126790.9 theta 0.3275 step 1  (81s)
+[lbfgs C0+] it 200 f 126672.3 theta 0.3275 step 1  (106s)
+[lbfgs C0+] it 250 f 126561.4 theta 0.3275 step 1  (131s)
+[lbfgs C0+] it 300 f 126461.6 theta 0.3275 step 1  (156s)
+[lbfgs C0-] it 50 f 126374.6 theta 0.3075 step 1  (31s)
+[lbfgs C0-] it 100 f 126260.1 theta 0.3075 step 1  (56s)
+[lbfgs C0-] it 150 f 126150.2 theta 0.3075 step 1  (81s)
+[lbfgs C0-] it 200 f 126037.6 theta 0.3075 step 1  (106s)
+[lbfgs C0-] it 250 f 125930.7 theta 0.3075 step 1  (131s)
+[lbfgs C0-] it 300 f 125838.7 theta 0.3075 step 1  (156s)
+[sv] C: rms 1.665e-01 per unit Om; inside/outside the footprint rms 3.487e-01 / 1.196e-01; |C_k|^2 per log bin 1.04e+05 2.80e+05 2.41e+05 4.31e+05 5.46e+05 1.94e+06 2.03e+06 2.39e+06 6.09e+04 5.80e+02 1.78e+00 1.54e-02
+[check] dU/ds' along v: FD (h=0.0001) 2.224832e+02 chain rule 2.136007e+02 rel 3.99e-02
+[check] dU/ds' along v: FD (h=1e-05) 2.145707e+02 chain rule 2.136007e+02 rel 4.52e-03
+[check] dU/dtheta0: FD (h=0.002) +3.194108e+04 chain rule +3.196430e+04 rel 7.27e-04
+[check] dU/dtheta0: FD (h=0.001) +3.195615e+04 chain rule +3.196430e+04 rel 2.55e-04
+[check] dU/dtheta0: FD (h=0.0005) +3.195559e+04 chain rule +3.196430e+04 rel 2.73e-04
+[sv] d2U/dOm2: fixed s (unsheared) 1.2904e+06 (sigma 0.0009); fixed s' (sheared) 1.1138e+06 (sigma 0.0009)
+[sv] U(Om) - min at fixed s' (sheared): 0.287:0 0.292:76 0.297:163 0.302:264 0.307:378 0.312:507 0.318:653 0.323:826 0.328:1018 0.333:1225 0.338:1445 0.343:1680 0.348:1929
+[sv] U(Om) - min at fixed s (unsheared): 0.287:0 0.292:70 0.297:153 0.302:250 0.307:360 0.312:485 0.318:630 0.323:804 0.328:999 0.333:1208 0.338:1432 0.343:1669 0.348:1920
+[lbfgs joint] line search failed at iteration 25
+[sv] joint burn-in: Om 0.3175 -> 0.2050, U 125071.3  (994s)
+[sv] -> /global/u1/c/cjacobus/LocalPM/results/omega_shearval_sv_truth.json, /pscratch/sd/c/cjacobus/hyppm_runs/omega_hmc_sv_truth/chain0/shear_state.npz  (994s)
