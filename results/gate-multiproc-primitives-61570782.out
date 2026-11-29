@@ -1,0 +1,122 @@
+=== 02:09:51 2 x 4 GPUs
+[mp r0/2] 1a slab pre/post: start
+[mp r1/2] 1a slab pre/post: start
+[mp r1/2] 1a slab pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r1/2] 1b block pre/post grid (1, 1, 2): start
+[mp r0/2] 1a slab pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r0/2] 1b block pre/post grid (1, 1, 2): start
+[mp r0/2] 1b block pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r0/2] 2 DistFFT keep_gpu: start
+[mp r1/2] 1b block pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r1/2] 2 DistFFT keep_gpu: start
+[mp r1/2] 2 DistFFT keep_gpu: rf 0.0e+00, irf 0.0e+00, output on GPU 0 True
+[mp r1/2] frames + FFT PASS
+[mp r0/2] 2 DistFFT keep_gpu: rf 0.0e+00, irf 0.0e+00, output on GPU 0 True
+[mp r0/2] frames + FFT PASS
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_status:1, grpc_message:"CANCELLED"} [type.googleapis.com/tensorflow.DerivedStatus='']
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_message:"CANCELLED", grpc_status:1} [type.googleapis.com/tensorflow.DerivedStatus='']
+[coarse_dist r0] coarse1: forward rel 6.49e-15, adjoint rel 6.73e-15
+[coarse_dist r1] coarse1: forward rel 6.49e-15, adjoint rel 6.73e-15
+[coarse_dist r0] c2: forward rel 3.06e-13, adjoint rel 7.28e-14
+[coarse_dist r1] c2: forward rel 3.06e-13, adjoint rel 7.28e-14
+[coarse_dist r1] bao: forward rel 6.24e-16, adjoint rel 6.49e-16
+[coarse_dist r1] PASS
+[coarse_dist r0] bao: forward rel 6.24e-16, adjoint rel 6.49e-16
+[coarse_dist r0] PASS
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_status:1, grpc_message:"CANCELLED"} [type.googleapis.com/tensorflow.DerivedStatus='']
+W1119 02:15:27.780815  894939 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugproto    job_name: "jax_worker" task_id: 1: UNAVAILABLE: failed to connect to all addresses; last err
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.216:65246: Failed to connect to remote host: Connection refuse
+=== 02:15:29 8 x 1 GPU
+[mp r0/8] 1a slab pre/post: start
+[mp r3/8] 1a slab pre/post: start
+[mp r6/8] 1a slab pre/post: start
+[mp r1/8] 1a slab pre/post: start
+[mp r2/8] 1a slab pre/post: start
+[mp r5/8] 1a slab pre/post: start
+[mp r7/8] 1a slab pre/post: start
+[mp r4/8] 1a slab pre/post: start
+[mp r5/8] 1a slab pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r5/8] 1b block pre/post grid (4, 1, 2): start
+[mp r6/8] 1a slab pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r6/8] 1b block pre/post grid (4, 1, 2): start
+[mp r0/8] 1a slab pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r0/8] 1b block pre/post grid (4, 1, 2): start
+[mp r7/8] 1a slab pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r7/8] 1b block pre/post grid (4, 1, 2): start
+[mp r4/8] 1a slab pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r4/8] 1b block pre/post grid (4, 1, 2): start
+[mp r1/8] 1a slab pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r1/8] 1b block pre/post grid (4, 1, 2): start
+[mp r3/8] 1a slab pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r3/8] 1b block pre/post grid (4, 1, 2): start
+[mp r2/8] 1a slab pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r2/8] 1b block pre/post grid (4, 1, 2): start
+[mp r1/8] 1b block pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r1/8] 2 DistFFT keep_gpu: start
+[mp r0/8] 1b block pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r0/8] 2 DistFFT keep_gpu: start
+[mp r7/8] 1b block pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r7/8] 2 DistFFT keep_gpu: start
+[mp r3/8] 1b block pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r3/8] 2 DistFFT keep_gpu: start
+[mp r6/8] 1b block pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r6/8] 2 DistFFT keep_gpu: start
+[mp r5/8] 1b block pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r5/8] 2 DistFFT keep_gpu: start
+[mp r2/8] 1b block pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r2/8] 2 DistFFT keep_gpu: start
+[mp r4/8] 1b block pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r4/8] 2 DistFFT keep_gpu: start
+[mp r3/8] 2 DistFFT keep_gpu: rf 0.0e+00, irf 0.0e+00, output on GPU 0 True
+[mp r3/8] frames + FFT PASS
+[mp r1/8] 2 DistFFT keep_gpu: rf 0.0e+00, irf 0.0e+00, output on GPU 0 True
+[mp r1/8] frames + FFT PASS
+[mp r2/8] 2 DistFFT keep_gpu: rf 0.0e+00, irf 0.0e+00, output on GPU 0 True
+[mp r2/8] frames + FFT PASS
+[mp r0/8] 2 DistFFT keep_gpu: rf 0.0e+00, irf 0.0e+00, output on GPU 0 True
+[mp r6/8] 2 DistFFT keep_gpu: rf 0.0e+00, irf 0.0e+00, output on GPU 0 True
+[mp r6/8] frames + FFT PASS
+[mp r7/8] 2 DistFFT keep_gpu: rf 0.0e+00, irf 0.0e+00, output on GPU 0 True
+[mp r7/8] frames + FFT PASS
+[mp r5/8] 2 DistFFT keep_gpu: rf 0.0e+00, irf 0.0e+00, output on GPU 0 True
+[mp r5/8] frames + FFT PASS
+[mp r4/8] 2 DistFFT keep_gpu: rf 0.0e+00, irf 0.0e+00, output on GPU 0 True
+[mp r4/8] frames + FFT PASS
+[mp r0/8] frames + FFT PASS
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_status:1, grpc_message:"CANCELLED"} [type.googleapis.com/tensorflow.DerivedStatus='']
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_status:1, grpc_message:"CANCELLED"} [type.googleapis.com/tensorflow.DerivedStatus='']
+W1119 02:15:36.538611  730950 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugonly    job_name: "jax_worker" task_id: 2: UNAVAILABLE: failed to connect to all addresses; last erro
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.216:65246: Failed to connect to remote host: Connection refused", grpc_status:
+W1119 02:15:36.538695  898833 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugstr   job_name: "jax_worker" task_id: 7: UNAVAILABLE: failed to connect to all addresses; last error:
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.216:65246: Failed to connect to remote host: Connection refused", grpc_status:
+W1119 02:15:36.538754  898832 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugstr   job_name: "jax_worker" task_id: 4: UNAVAILABLE: failed to connect to all addresses; last error:
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.216:65246: Failed to connect to remote host: Connection refuse
+W1119 02:15:36.538741  898834 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugstr    job_name: "jax_worker" task_id: 6: UNAVAILABLE: failed to connect to all addresses; last error
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.216:65246: Failed to connect to remote host: Connection refuse
+W1119 02:15:36.538803  730949 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugproto  job_name: "jax_worker" task_id: 1: UNAVAILABLE: failed to connect to all addresses; last error
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.216:65246: Failed to connect to remote host: Connection refused", grpc_status:
+W1119 02:15:36.538774  730948 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugstr  job_name: "jax_worker" task_id: 3: UNAVAILABLE: failed to connect to all addresses; last error: 
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.216:65246: Failed to connect to remote host: Connection refuse
+srun: error: nid008465: task 3: Segmentation fault
+[2026-11-19T10:16:11.997] error: *** STEP 61570782.3 ON nid008465 CANCELLED AT 2026-11-19T10:16:11 DUE TO TASK FAILURE ***
+srun: error: nid008465: task 2: Segmentation fault
+srun: error: nid008468: tasks 5-6: Segmentation fault
+Traceback (most recent call last):
+MemoryError: std::bad_alloc
+srun: error: nid008468: task 7: Segmentation fault
+srun: error: nid008465: task 1: Killed
+srun: error: nid008465: task 0: Killed
+srun: error: nid008468: task 4: Killed
+=== 02:16:43 done

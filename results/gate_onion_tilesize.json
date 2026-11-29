@@ -1,0 +1,83 @@
+{
+ "gate": "onion tiers at tile core 384 (ON_C) vs the production fields at tile core 256, same noise and hand-over states (full layout, tiers 1 and 2: 512 and 1024 per Gpc/h, 1536^3)",
+ "one_minus_r": {
+  "tier1": {
+   "centre 384^3": 3.9e-06,
+   "x 192-384 cells from the face": 3.4e-06,
+   "x 64-192": 4.1e-05,
+   "x < 64 (taper zone)": 0.6
+  },
+  "tier2": {
+   "centre 384^3": 8.8e-06,
+   "x 192-384": 0.00065,
+   "x 64-192": 0.014,
+   "x < 64 (taper zone)": 0.88
+  }
+ },
+ "absolute": {
+  "tier1_sigma_centre": [
+   2.58254,
+   2.58251
+  ],
+  "tier2_sigma_centre": [
+   4.90258,
+   4.9025
+  ],
+  "box_mean": [
+   0.99999998,
+   0.99999998
+  ]
+ },
+ "verdict": "PASS. Tile cores 192 / 256 / 384 agree at the known tiling level (<= 8e-4 in power in the two lowest k bins of the box, <= 1e-4 above k 0.011, 1 - r <= 6e-6); the timing mode + async assembly reproduces the production 2048 tier to 2e-7. PASS in the interior (run-to-run floor ~5e-6). The differences toward the faces are NOT the tile size: the production tier 1 / 2 fields predate NESTED_DEMEAN_PHI (potential constant x taper), the 384 runs have it. Whole-box k-resolved numbers (results/gate_onion_tilesize_tier{1,2}.json) are dominated by that and must not be read as a tile-size error. Tier 3 at core 384 (640^3 windows) OOMs a 40 GB card (21.3 GiB request on GPU 0).",
+ "timing_warm_tile_pass_s": {
+  "tier1": {
+   "c256": 74.0,
+   "c384": 57.2
+  },
+  "tier2": {
+   "c256": 117.9,
+   "c384": 79.5
+  }
+ },
+ "root_tier_512_per_gpc_3gpc_whole_box": {
+  "note": "uni512 layout (1536^3 periodic box, observer at the centre), same noise, tile cores 384 and 192 vs 256; k-resolved over the whole box",
+  "c384_vs_c256": {
+   "P_max_abs_k_lt_0p006": 0.00081,
+   "P_max_abs_k_0p006_0p03": 0.00029,
+   "P_max_abs_k_gt_0p03": 1.5e-05,
+   "one_minus_r_max": 4.5e-06
+  },
+  "c192_vs_c256": {
+   "P_max_abs_k_lt_0p006": 0.00064,
+   "P_max_abs_k_0p006_0p03": 5.5e-05,
+   "P_max_abs_k_gt_0p03": 7.4e-06,
+   "one_minus_r_max": 5.7e-06
+  },
+  "absolute": {
+   "sigma": [
+    1.915577,
+    1.915577,
+    1.915577
+   ],
+   "max": [
+    651.1,
+    651.3,
+    651.5
+   ],
+   "mean": 1.0
+  }
+ },
+ "timing_mode_vs_production_tier3": {
+  "note": "2048 tier re-run in ON_TIMING mode with LH_FWD_ASYNC (tile core 256) vs the production field full/tier3_matter.npy",
+  "P_max_abs": 2.1e-07,
+  "one_minus_r_max_abs": 4e-08,
+  "sigma": [
+   7.410391,
+   7.410391
+  ],
+  "max": [
+   4634.05,
+   4634.02
+  ]
+ }
+}

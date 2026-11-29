@@ -1,0 +1,16 @@
+{
+ "nproc": 8,
+ "transport": "mpi",
+ "levels": 2,
+ "slab": {
+  "vs_global": 2.037392714826255e-16,
+  "adjoint": 1.725267221594189e-16,
+  "coarser_tier": 4.1300636741277885e-16
+ },
+ "block(4, 1, 2)": {
+  "vs_global": 0.0,
+  "adjoint": 1.8311215788665846e-16,
+  "coarser_tier": 0.0
+ },
+ "passed": true
+}

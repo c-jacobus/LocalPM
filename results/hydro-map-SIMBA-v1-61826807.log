@@ -1,0 +1,25 @@
+04:27:04 [hydro-map] target SIMBA tag hmap_SIMBA_v1: n 256, steps 96, iters 150, stops 25, k_cap 1.5; sub-grid theta of SIMBA_s96: eps_star=0.0392 eps_sn=1.2 sn_kin_frac=0.871 dT_kin_sn=5.03e+07 f_bh=0.0187 eps_rf=0.00052 eps_kin=0.00465 dT_kin=1.88e+08 log10_m_kin=10.7
+04:27:07 [absolute] true linear field: sigma_8 0.4319 vs band-limited CAMELS input 0.5295 (ratio 0.8157); whitened truth std 0.9959 (expect ~1)
+04:27:07 [schedule] monotone pair schedule: False
+/pscratch/sd/c/cjacobus/conda-envs/hyperion/lib/python3.12/site-packages/jax/_src/ops/scatter.py:104: FutureWarning: scatter inputs have incompatible types: cannot safely cast value from dtype=float64 to dtype=float32 with jax_numpy_dtype_promotion=standard. In future JAX releases this will result in an error.
+  warnings.warn(
+04:29:40 [data] SIMBA z = 0 gas density (CIC, Fourier-truncated to 256^3)
+/global/u1/c/cjacobus/LocalPM/investigations/hydro_map.py:208: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  d_real = onp.fft.irfftn(d_k, s=(n,) * 3)
+04:29:41 [absolute] data 1 + delta_gas: std 5.249, skew 91.83, max 2947.8 -- a z = 0 hydro field must be strongly non-Gaussian
+04:29:41 [noise] N_k / P_d by shell: k=0.28:0.010 k=0.34:0.011 k=0.42:0.033 k=0.51:0.084 k=0.63:0.082 k=0.77:0.177 k=0.94:0.243 k=1.15:0.299 k=1.41:0.445 k=1.72:0.623 k=2.11:0.765 k=2.58:0.941 k=3.16:1.165 k=3.87:1.524 k=4.74:1.939 k=5.80:2.390 k=7.10:2.834 k=8.69:3.000 k=10.64:3.086 k=13.02:2.962 k=15.94:2.694 k=19.51:2.439 k=23.88:2.115 k=29.23:1.607
+04:29:41 [resume] iteration 27, stop 7, pcn n 7
+W1129 04:42:20.531832 1222651 hlo_rematerialization.cc:3204] Can't reduce memory use below 60.08GiB (64514993686 bytes) by rematerialization; only reduced to 66.18GiB (71063168804 bytes), down from 82.02GiB (88066897596 bytes) originally
+04:54:41 [schedule] re-resolved at the current iterate: n_sub (1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 6, 6, 6, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 12, 12, 8, 8, 8, 8, 8, 12, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 6, 8, 8, 8, 6, 8, 8, 8, 8, 6, 6, 8, 8, 8, 8, 8, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 8, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 8, 8, 8, 8, 8, 8, 8, 8)
+04:54:45 it   27 stop  7 k_max 0.344 U 2.233801e+03 lik 5.0447e+01 lr 1 courant 0.85 (1326 s)
+W1129 05:04:18.150476 1222651 hlo_rematerialization.cc:3204] Can't reduce memory use below 60.08GiB (64514993686 bytes) by rematerialization; only reduced to 79.07GiB (84905424588 bytes), down from 97.46GiB (104642789500 bytes) originally
+E1129 05:06:16.591410 1222651 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Failed to allocate request for 91.87GiB (98645030520B) on device ordinal 0
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/investigations/hydro_map.py", line 402, in <module>
+    main(sys.argv[1], sys.argv[2])
+  File "/global/u1/c/cjacobus/LocalPM/investigations/hydro_map.py", line 354, in main
+    (U, (lik, cour)), g = vg(x, xi, W)
+                          ^^^^^^^^^^^^
+jax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Failed to allocate request for 91.87GiB (98645030520B) on device ordinal 0
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.

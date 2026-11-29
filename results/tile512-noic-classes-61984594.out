@@ -1,0 +1,17 @@
+NVIDIA A100-SXM4-80GB, 81920 MiB
+class d1 (obsz -1.0) exit 1
+class d0p5 (obsz -0.5) exit 1
+class d0 (obsz 0.0) exit 1
+class c0p5 (obsz 0.5) exit 1
+== c0p5
+Traceback (most recent call last):
+NameError: cannot access free variable 'FCACHE' where it is not associated with a value in enclosing scope
+== d0
+Traceback (most recent call last):
+NameError: cannot access free variable 'FCACHE' where it is not associated with a value in enclosing scope
+== d0p5
+Traceback (most recent call last):
+NameError: cannot access free variable 'FCACHE' where it is not associated with a value in enclosing scope
+== d1
+Traceback (most recent call last):
+NameError: cannot access free variable 'FCACHE' where it is not associated with a value in enclosing scope

@@ -1,0 +1,9 @@
+=== 18:28:29 ours: 1 GPUs, 1^3 tiles of C = 512, on 1 nodes
+[5gpc r0] pass 0: forward 43.1 s
+[5gpc r0] pass 0: forward 43.1 s, gradient 73.4 s; galaxy std 2.5228, finite True
+[5gpc r0] pass 1: forward 3.8 s
+[5gpc r0] pass 1: forward 3.8 s, gradient 5.4 s; galaxy std 2.5228, finite True
+[5gpc r0] pass 2: forward 3.8 s
+[5gpc r0] pass 2: forward 3.8 s, gradient 5.3 s; galaxy std 2.5228, finite True
+   max over ranks pass 2: forward 3.8 gradient 5.3
+=== 18:35:02 exit

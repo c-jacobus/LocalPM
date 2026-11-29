@@ -1,0 +1,24 @@
+03:06:56 [start] TNG_1P_p5_n1 summary: n 256 steps 96; start = TNG_1P_p5_n1_s96 fit: eps_star=0.026 eps_sn=0.841 sn_kin_frac=0.165 dT_kin_sn=8.93e+06 f_bh=0.000631 eps_rf=1.26e-05 eps_kin=0.000186 dT_kin=2.15e+07 log10_m_kin=13.6
+03:08:14 [schedule] cfl 0.6: Strang pairs per drift max 3, sum 191, steps with > 8: 0
+03:09:23 [data] {"bands": [0.5974969600447207, 0.8442428463389303, 1.1928863764279436, 1.685507805293407, 2.3815650994456674, 3.365070339683367], "n_data": 21}
+03:13:44 [newton 0] U 60.85 |g| 27.3 chi2 S 1.0 bh 1.6 gas 17.3 mean_p 0.0 press 90.4 star 0.0 courant 0.51 (261 s)
+03:21:47 [hessian] eigenvalues [5.458e-02 1.192e-01 5.278e-01 5.433e-01 7.651e-01 1.236e+00 3.790e+00
+ 2.782e+01 1.001e+02]
+03:22:40 [newton] line search lam 1.0000: U 56.860 (from 60.854) courant 0.51
+03:23:33 [newton 1] U 56.86 |g| 10.8 chi2 S 1.5 bh 0.3 gas 23.8 mean_p 0.0 press 77.1 star 0.0 courant 0.51 (53 s)
+03:24:28 [newton] line search lam 1.0000: U 55.851 (from 56.860) courant 0.52
+03:25:22 [newton 2] U 55.85 |g| 2.52 chi2 S 1.8 bh 0.0 gas 29.9 mean_p 0.0 press 68.5 star 0.0 courant 0.52 (54 s)
+03:26:17 [newton] line search lam 1.0000: U 55.788 (from 55.851) courant 0.62
+03:27:10 [newton 3] U 55.79 |g| 0.662 chi2 S 1.9 bh 0.0 gas 31.4 mean_p 0.0 press 66.7 star 0.0 courant 0.62 (53 s)
+03:35:10 [hessian] eigenvalues [-1.555e-02  1.943e-01  4.169e-01  5.600e-01  1.102e+00  1.237e+00
+  2.382e+00  7.735e+00  7.852e+01]
+03:36:03 [newton] line search lam 1.0000: U 55.772 (from 55.788) courant 0.66
+03:36:57 [newton 4] U 55.77 |g| 0.523 chi2 S 1.9 bh 0.0 gas 32.1 mean_p 0.0 press 65.9 star 0.0 courant 0.66 (53 s)
+03:37:51 [newton] line search lam 1.0000: U 55.719 (from 55.772) courant 0.51
+03:38:45 [newton 5] U 55.72 |g| 1.05 chi2 S 1.9 bh 0.0 gas 31.4 mean_p 0.0 press 66.7 star 0.0 courant 0.51 (54 s)
+03:39:40 [newton] line search lam 1.0000: U 55.432 (from 55.719) courant 0.63
+03:40:34 [newton 6] U 55.43 |g| 2.75 chi2 S 2.0 bh 0.0 gas 34.6 mean_p 0.0 press 62.5 star 0.0 courant 0.63 (54 s)
+03:48:33 [hessian] eigenvalues [-0.315  0.212  0.383  0.548  0.642  1.237  1.644  2.477 50.443]
+03:48:33 [map] eps_star=0.02124 eps_sn=0.6326 sn_kin_frac=0.6523 dT_kin_sn=4.615e+07 f_bh=0.0002048 eps_rf=6.076e-05 eps_kin=3.663e-05 dT_kin=1.627e+07 log10_m_kin=12.84
+03:48:33 [laplace] sigma(q) eps_star 0.649 eps_sn 0.651 sn_kin_frac 2.084 dT_kin_sn 1.300 f_bh 0.702 eps_rf 1.702 eps_kin 1.600 dT_kin 1.352 log10_m_kin 1.034
+03:49:25 [map-only] U 55.43 (max Courant 0.63) recorded under map256_TNG_1P_p5_n1_summary

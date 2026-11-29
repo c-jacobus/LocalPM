@@ -1,0 +1,573 @@
+{
+ "config": {
+  "a_end": 1.0,
+  "a_ini": 0.1,
+  "allocator": "platform",
+  "buffer": 16,
+  "buffer_mpc": 31.25,
+  "core": 512,
+  "cosmo": {
+   "A_s": null,
+   "Omega_b": 0.049,
+   "Omega_k": 0.0,
+   "Omega_m": 0.3175,
+   "Omega_r": 0.0,
+   "de_model": "auto",
+   "extra": {},
+   "growth_model": "gr",
+   "h": 0.6711,
+   "m_nu": 0.0,
+   "n_s": 0.9624,
+   "sigma8": 0.834,
+   "w0": -1.0,
+   "wa": 0.0
+  },
+  "field_cache": false,
+  "format": "diffpm-config-1",
+  "ghost": 16,
+  "ghost_mpc": 31.25,
+  "hand_kernels": "auto",
+  "lightcone": true,
+  "mesh_factor": 1,
+  "n_per_gpc": 512,
+  "n_steps": 8,
+  "power_table": null,
+  "tracer": "none",
+  "with_ics": true
+ },
+ "engine_settings": {
+  "CH_A_INI": {
+   "source": "explicit:diffpm.Config",
+   "value": "0.1"
+  },
+  "CH_DX": {
+   "source": "explicit:diffpm.Config",
+   "value": "1.953125"
+  },
+  "CH_GHOST": {
+   "source": "explicit:diffpm.Config",
+   "value": "16"
+  },
+  "CH_LOS": {
+   "source": "default",
+   "value": "1"
+  },
+  "CH_PM_ORDER": {
+   "source": "default",
+   "value": "2"
+  },
+  "CH_SCHED": {
+   "source": "default",
+   "value": ""
+  },
+  "CH_WADAPT": {
+   "source": "default",
+   "value": "60"
+  },
+  "HS_BARRIER": {
+   "source": "default",
+   "value": ""
+  },
+  "HS_PEAK_VJP": {
+   "source": "default",
+   "value": "1"
+  },
+  "HYPPM_COSMO": {
+   "source": "default",
+   "value": "diffpm"
+  },
+  "HYPPM_COSMO_PARAMS": {
+   "source": "default",
+   "value": null
+  },
+  "HYPPM_DATA_DIR": {
+   "source": "default",
+   "value": null
+  },
+  "HYPPM_IC_LEVELS": {
+   "source": "explicit:diffpm.Config",
+   "value": "3"
+  },
+  "HYPPM_PHYSICS": {
+   "source": "explicit:diffpm.Config",
+   "value": "diffpm"
+  },
+  "HYPPM_PK_TABLE": {
+   "source": "default",
+   "value": null
+  },
+  "HYPPM_SCRATCH": {
+   "source": "default",
+   "value": null
+  },
+  "HYPPM_SR_PALLAS": {
+   "source": "default",
+   "value": "0"
+  },
+  "IC_CASCADE": {
+   "source": "default",
+   "value": "1"
+  },
+  "IC_FITS": {
+   "source": "default",
+   "value": "/pscratch/sd/c/cjacobus/hyppm_runs/lightcone_plane10/ic_fits.pkl"
+  },
+  "L2LPT_KERNEL_CACHE_MIN_RES": {
+   "source": "default",
+   "value": "768"
+  },
+  "LC_B": {
+   "source": "default",
+   "value": "32"
+  },
+  "LC_C": {
+   "source": "default",
+   "value": "512"
+  },
+  "LC_NCH": {
+   "source": "default",
+   "value": "2"
+  },
+  "LC_NP": {
+   "source": "environment",
+   "value": "8"
+  },
+  "LC_OBS": {
+   "source": "default",
+   "value": "corner"
+  },
+  "LC_OBSZ": {
+   "source": "default",
+   "value": "0.5"
+  },
+  "LC_OUT": {
+   "source": "default",
+   "value": "/pscratch/sd/c/cjacobus/hyppm_runs/lightcone_mosaic"
+  },
+  "LC_SEED": {
+   "source": "default",
+   "value": "0"
+  },
+  "LH_ABL": {
+   "source": "default",
+   "value": ""
+  },
+  "LH_ALLOC": {
+   "source": "explicit:diffpm.Config",
+   "value": "platform"
+  },
+  "LH_BLC_BARRIER": {
+   "source": "default",
+   "value": "1"
+  },
+  "LH_BLC_RECOMP": {
+   "source": "default",
+   "value": "1"
+  },
+  "LH_BLOCK_EPS0": {
+   "source": "default",
+   "value": "0.02"
+  },
+  "LH_BLOCK_EVERY": {
+   "source": "default",
+   "value": "0"
+  },
+  "LH_BLOCK_NLEAP": {
+   "source": "default",
+   "value": "10"
+  },
+  "LH_BWD_BARRIER": {
+   "source": "default",
+   "value": "1"
+  },
+  "LH_BWD_DONATE": {
+   "source": "default",
+   "value": "1"
+  },
+  "LH_BWD_FCACHE": {
+   "source": "explicit:diffpm.Config",
+   "value": "0"
+  },
+  "LH_BWD_LATE_SPLIT": {
+   "source": "default",
+   "value": "1"
+  },
+  "LH_BWD_SPLIT": {
+   "source": "default",
+   "value": "auto"
+  },
+  "LH_CG_K": {
+   "source": "default",
+   "value": "50"
+  },
+  "LH_CG_V": {
+   "source": "default",
+   "value": "20"
+  },
+  "LH_CONVF_PREP_T": {
+   "source": "default",
+   "value": "1"
+  },
+  "LH_DEVCACHE": {
+   "source": "explicit:diffpm.Config",
+   "value": "lite"
+  },
+  "LH_DIST": {
+   "source": "default",
+   "value": "0"
+  },
+  "LH_FAR_FREE": {
+   "source": "default",
+   "value": ""
+  },
+  "LH_FAR_QUAD": {
+   "source": "default",
+   "value": "2:2"
+  },
+  "LH_FOG_ALPHA": {
+   "source": "default",
+   "value": "1.0"
+  },
+  "LH_FOG_KERNEL": {
+   "source": "default",
+   "value": "gh"
+  },
+  "LH_FOG_NCELLS": {
+   "source": "default",
+   "value": "10"
+  },
+  "LH_FORCE": {
+   "source": "default",
+   "value": "auto"
+  },
+  "LH_FSAT0": {
+   "source": "default",
+   "value": "0.30"
+  },
+  "LH_GR_INTERLEAVE": {
+   "source": "default",
+   "value": "1"
+  },
+  "LH_HOST": {
+   "source": "default",
+   "value": "1"
+  },
+  "LH_IC": {
+   "source": "explicit:diffpm.Config",
+   "value": "fftfree"
+  },
+  "LH_IC_E1": {
+   "source": "default",
+   "value": "68"
+  },
+  "LH_IC_EPSDEV": {
+   "source": "default",
+   "value": "auto"
+  },
+  "LH_IC_GDEV": {
+   "source": "default",
+   "value": "1"
+  },
+  "LH_IC_PARK": {
+   "source": "default",
+   "value": "1"
+  },
+  "LH_IC_PSIDEV": {
+   "source": "default",
+   "value": "0"
+  },
+  "LH_IC_PSIPARK": {
+   "source": "default",
+   "value": "0"
+  },
+  "LH_INTERP": {
+   "source": "default",
+   "value": "lut"
+  },
+  "LH_LCCACHE_PARK": {
+   "source": "default",
+   "value": "auto"
+  },
+  "LH_LC_CROSS": {
+   "source": "default",
+   "value": "hermite"
+  },
+  "LH_LC_MARGIN": {
+   "source": "default",
+   "value": "80.0"
+  },
+  "LH_LC_STOP": {
+   "source": "default",
+   "value": "1"
+  },
+  "LH_LP_BWD": {
+   "source": "default",
+   "value": "auto"
+  },
+  "LH_LP_ORDER": {
+   "source": "default",
+   "value": "3"
+  },
+  "LH_LR": {
+   "source": "explicit:diffpm.Config",
+   "value": "lptbc"
+  },
+  "LH_LR_MARGIN": {
+   "source": "default",
+   "value": "12"
+  },
+  "LH_LR_NDC": {
+   "source": "default",
+   "value": "2"
+  },
+  "LH_LR_NV": {
+   "source": "default",
+   "value": "2"
+  },
+  "LH_MASS": {
+   "source": "default",
+   "value": "diag"
+  },
+  "LH_MEM_BFC_BWD_FRAC": {
+   "source": "default",
+   "value": "0.72"
+  },
+  "LH_MEM_MARGIN_GB": {
+   "source": "default",
+   "value": "2.0"
+  },
+  "LH_MEM_RESID_B": {
+   "source": "default",
+   "value": "30"
+  },
+  "LH_MF": {
+   "source": "explicit:diffpm.Config",
+   "value": "1"
+  },
+  "LH_NCH": {
+   "source": "explicit:diffpm.Config",
+   "value": "5"
+  },
+  "LH_NDEV": {
+   "source": "explicit:diffpm.Config",
+   "value": "1"
+  },
+  "LH_NEWT": {
+   "source": "default",
+   "value": "2"
+  },
+  "LH_NP": {
+   "source": "explicit:diffpm.Config",
+   "value": "8"
+  },
+  "LH_NZ": {
+   "source": "explicit:diffpm.Config",
+   "value": "1"
+  },
+  "LH_OBSZ": {
+   "source": "default",
+   "value": "0.5"
+  },
+  "LH_PAD": {
+   "source": "default",
+   "value": "0"
+  },
+  "LH_PADZ": {
+   "source": "default",
+   "value": "0"
+  },
+  "LH_PGD": {
+   "source": "default",
+   "value": "auto"
+  },
+  "LH_PGD_BANK_EDGES": {
+   "source": "default",
+   "value": "0.15,0.25,0.4,0.65"
+  },
+  "LH_PGD_BANK_KLO": {
+   "source": "default",
+   "value": "0.08"
+  },
+  "LH_PGD_BANK_SMAX": {
+   "source": "default",
+   "value": "15.0"
+  },
+  "LH_PGD_FUSE": {
+   "source": "default",
+   "value": "auto"
+  },
+  "LH_PGD_G": {
+   "source": "default",
+   "value": "0.6"
+  },
+  "LH_PGD_K": {
+   "source": "default",
+   "value": "4"
+  },
+  "LH_PGD_KIND": {
+   "source": "default",
+   "value": "loop"
+  },
+  "LH_PGD_KL": {
+   "source": "default",
+   "value": "0.35"
+  },
+  "LH_PGD_KS": {
+   "source": "default",
+   "value": "1.6"
+  },
+  "LH_PGD_SKIP0": {
+   "source": "default",
+   "value": "1"
+  },
+  "LH_PLC_DEV": {
+   "source": "default",
+   "value": "auto"
+  },
+  "LH_PLC_SLABS": {
+   "source": "default",
+   "value": "1"
+  },
+  "LH_PREP_SKIP": {
+   "source": "default",
+   "value": "1"
+  },
+  "LH_PROF": {
+   "source": "default",
+   "value": "0"
+  },
+  "LH_PROFMEM": {
+   "source": "default",
+   "value": "0"
+  },
+  "LH_PV_CKPRE": {
+   "source": "default",
+   "value": "1"
+  },
+  "LH_PV_NZ": {
+   "source": "default",
+   "value": "0"
+  },
+  "LH_PYR_DG": {
+   "source": "default",
+   "value": "1"
+  },
+  "LH_PYR_PERCOMP": {
+   "source": "default",
+   "value": "1"
+  },
+  "LH_QGRAPH": {
+   "source": "default",
+   "value": "1"
+  },
+  "LH_RECOMPUTE": {
+   "source": "default",
+   "value": "0"
+  },
+  "LH_ROOT": {
+   "source": "default",
+   "value": "illinois"
+  },
+  "LH_RPRIME": {
+   "source": "default",
+   "value": "lut"
+  },
+  "LH_S3_FAST": {
+   "source": "default",
+   "value": "1"
+  },
+  "LH_SERIAL_LEVELS": {
+   "source": "default",
+   "value": "1"
+  },
+  "LH_SR_FREE": {
+   "source": "default",
+   "value": ""
+  },
+  "LH_SR_TOL": {
+   "source": "default",
+   "value": "0.001"
+  },
+  "LH_TRACER": {
+   "source": "explicit:diffpm.Config",
+   "value": "none"
+  },
+  "LH_TRACER_BASIS": {
+   "source": "default",
+   "value": "0"
+  },
+  "LH_TRACER_C0_MAT": {
+   "source": "default",
+   "value": "0.0"
+  },
+  "LH_TRACER_MATTER": {
+   "source": "default",
+   "value": "0"
+  },
+  "LH_TRACER_SPLIT": {
+   "source": "default",
+   "value": "0"
+  },
+  "LH_XFER_FAST": {
+   "source": "default",
+   "value": "1"
+  },
+  "PG_CIC_BLOCK": {
+   "source": "default",
+   "value": "1"
+  },
+  "PG_GBWD_BLOCK": {
+   "source": "default",
+   "value": "0"
+  },
+  "PG_PALLAS": {
+   "source": "explicit:diffpm.Config",
+   "value": "auto"
+  },
+  "PG_PALLAS_BLOCK": {
+   "source": "default",
+   "value": "256"
+  },
+  "PG_PALLAS_DEP": {
+   "source": "default",
+   "value": "1"
+  },
+  "PG_PALLAS_GBWD": {
+   "source": "default",
+   "value": "0"
+  },
+  "PG_PALLAS_PAINT": {
+   "source": "explicit:diffpm.Config",
+   "value": "auto"
+  },
+  "PG_TSC_BLOCK": {
+   "source": "default",
+   "value": "1"
+  },
+  "PSCRATCH": {
+   "source": "environment",
+   "value": "/pscratch/sd/c/cjacobus"
+  },
+  "SEPCONV_BANDED_MIN_J": {
+   "source": "default",
+   "value": "11"
+  },
+  "SEPCONV_PALLAS": {
+   "source": "default",
+   "value": "0"
+  },
+  "SMOOTH_BOXSIZE": {
+   "source": "default",
+   "value": "250.0"
+  },
+  "SMOOTH_RES": {
+   "source": "default",
+   "value": "128"
+  },
+  "XLA_PYTHON_CLIENT_ALLOCATOR": {
+   "source": "environment",
+   "value": "platform"
+  }
+ },
+ "format": "diffpm-run-1"
+}

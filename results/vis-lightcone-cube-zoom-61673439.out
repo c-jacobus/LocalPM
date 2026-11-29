@@ -1,0 +1,22 @@
+[build] short-range force mesh dx / 1 (LH_MF=1)
+[build] force convf: far field 26 Gaussians on 6 levels of the 152^3 window, short range multilevel on 576^3; transpose dot-product tests rel 1.1e-07 (field), 5.8e-07 (B_k)
+[build] chunk force convf; long-range source deposits order 2; PGD off
+[build] prior domain (2560, 2560, 512) cells = [5000. 5000. 1000.] Mpc/h; active 5x5x1 chunks of 512 (+16) at chunk offset (0,0,0); long-range source on 25 windows of 544^3; OPEN tile: 16-cell 2LPT ghost layer, mesh 576^3
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 195^3 coarse windows (191^3 interior; 21 cells = 164 Mpc/h beyond the 152^3 potential window), no global solve; WARNING: windows exceed the periodic box along [2] (they wrap)
+[build] memory layout at MF 1: lean (cache parked, 3-call backward) -- plans (GiB) fwd 30.8, bwd 51.4 | split 13.9 / 45.9 / 26.1; resident layout needs 276.3, lean 52.4 (incl. inputs 4.5, other caches 218.4, margin 2.0) vs device 78.4
+[build] device-resident mode: lite (GPU 80 GiB); serial paint levels True, prefix recompute True; lightcone cache parked on the host True
+[diffpm] 512 per Gpc/h (dx 1.95312), mesh 1x, 8 steps from a = 0.1, tile 512 + 16 buffer + 16 ghost, tracer none, IC stage in the model; prior domain (2560, 2560, 512)
+[vis] rank 0/1: 4 of 4 (tile, copy) evaluations over 4 copies (0 pure 2LPT; loads [4])
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 1/25 (0, 0, 0) copy (0, 0, 0): 310258 cells sliced, 0.000 of particles on 2LPT; fwd 44.0 s, slice 9.6 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 5/25 (0, 4, 0) copy (0, -1, 0): 409777 cells sliced, 0.000 of particles on 2LPT; fwd 2.8 s, slice 5.0 s
+/var/spool/slurmd/job61673439/slurm_script: line 17: 2232208 Killed                  CUDA_VISIBLE_DEVICES=0 VIS_RANK=0 VIS_NRANK=1 python visualizations/make_data_lightcone_cube.py
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/visualizations/make_data_lightcone_cube.py", line 174, in <module>
+    merge()
+  File "/global/u1/c/cjacobus/LocalPM/visualizations/make_data_lightcone_cube.py", line 128, in merge
+    assert parts, "no partial maps"
+           ^^^^^
+AssertionError: no partial maps
+[2026-11-20T18:16:16.286] error: Detected 1 oom_kill event in StepId=61673439.batch. Some of the step tasks have been OOM Killed.

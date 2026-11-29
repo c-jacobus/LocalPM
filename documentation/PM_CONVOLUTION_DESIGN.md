@@ -972,3 +972,173 @@ volume fraction; for the production resolution the choices remain 1x / 8 + in-lo
 
 **DECISION (user, 2026-11-10): "forgo the AMR, write up result and warn against this".** Closed; the warning is a CLAUDE.md non-negotiable bullet.
 Harness options kept for reference (`QH_AMR`, `QH_AMR_LIVE`, `QH_AMR_DIRECT`, `QH_AMR_SYM`, `QH_AMR_TAPER`, `QH_AMR_DIAG`, `QH_MF=4`), all default off.
+
+
+## Kernel count: how many Gaussians does the force need? (2026-11-18)
+
+Question (user): can a similarly well-resolved Green's function be reached with many fewer Gaussians, and does it change the timing?
+Offline fits `investigations/convf_kernel_count.py` (`results/convf_kernel_count.json`): N Gaussians with FREE widths and weights
+(nonlinear least squares) against the production sets; error = (fit - target) k^2, i.e. relative to the full Newtonian 1/k^2. Fields:
+2 x 2 x 1 of C = 128 (+16, ghost 16), 512 per Gpc/h, HEFT, against the default sets (`gate_lc_speed_equivalence_kern_*.json`), matter
+P ratio - 1 / 1 - r, worst shell; warm forward / gradient of that mosaic (default 0.76 / 1.29 s). Experiment switches (defaults
+unchanged): `LH_FAR_QUAD=panels:nodes`, `LH_FAR_FREE=N`, `LH_SR_TOL`, `LH_SR_FREE=N`.
+
+**Far field** (tail beyond the split, on the coarse window; production: Gauss-Legendre 4 per octave = 22 Gaussians on the 56^3 window,
+26 on the C = 512 tile's 152^3):
+
+| set | N (56^3) | kernel max err | field P / 1 - r | fwd / grad |
+|---|---|---|---|---|
+| GL 4 per octave (default) | 22 | 6.7e-5 | -- | 0.76 / 1.29 |
+| GL 3 per octave | 18 | 2.1e-4 | 9e-7 / 3e-11 | 0.75 / 1.23 |
+| GL 2 per octave | 12 | 2.8e-3 | 1.2e-5 / 1.5e-9 | 0.73 / 1.18 |
+| GL 1 per octave | 6 | 3.6e-2 | 3.3e-4 / 5e-7 | 0.70 / 1.15 |
+| free fit | 10 | 9.3e-5 | 7e-7 / 3e-11 (float32 floor) | 0.72 / 1.16 |
+| free fit | 8 | 7.8e-4 | 3.8e-6 / 6e-11 | 0.72 / 1.16 |
+
+**Short range** (1x mesh, K_S to 0.65 of the Nyquist; production: dictionary fit at tol 1e-3 = 7 terms; 10 at the 2x mesh):
+
+| set | N | kernel max / rms err | field P / 1 - r | fwd / grad |
+|---|---|---|---|---|
+| dictionary tol 1e-3 (default) | 7 | 5.7e-4 / 2.6e-4 | -- | 0.76 / 1.29 |
+| dictionary | 6 | 3.0e-3 / 1.3e-3 | 1.8e-3 / 2e-5 | 0.74 / 1.26 |
+| dictionary | 5 | 1.2e-2 / 5.5e-3 | 1.1e-2 / 5e-4 | 0.74 / 1.25 |
+| dictionary | 4 | 1.1e-1 / 4e-2 | 1.0e-1 / 3e-2 | 0.73 / 1.22 |
+| free fit | 6 | 4.6e-4 / 3.7e-5 | 6.3e-4 / 1e-6 | 0.74 / 1.26 |
+| free fit | 5 | 1.0e-3 / 1.7e-4 | 1.2e-3 / 6e-6 | 0.74 / 1.25 |
+| free fit (offline only) | 4 / 3 | 8.4e-3 / 5.5e-2 | -- | -- |
+
+At the 2x mesh a free fit reaches the 10-term dictionary's accuracy (4e-4) with 7 terms; 6 terms give 2e-3 (not run in the model).
+
+**Production tile** (C = 512 + 16, ghost 16, HEFT, one A100; warm forward / gradient, first-call compile forward / gradient):
+
+| set | fwd / grad (s) | compile (s) |
+|---|---|---|
+| default (far 26, short 7) | 4.87 / 8.09 | 76 / 138 |
+| far GL 2 per octave (14) | 4.86 / 7.84 | 65 / 101 |
+| far GL 1 per octave (7) | 4.85 / 7.82 | 63 / 94 |
+| far free 10 | 4.83 / 7.83 | 63 / 92 |
+| far 14 + short 5 (dictionary) | 4.73 / 7.64 | 68 / 92 |
+
+Reading. (1) The FAR field is over-resolved: it acts only on (evolved - 2LPT) density, so a 3e-3 kernel error moves the fields by
+1e-5; 10 free Gaussians reproduce the default to the float32 floor and 8 to 4e-6. (2) The SHORT range is not: the field error tracks
+the kernel error one to one (it IS the force at the scales that matter), a free-width fit saves one or two terms at equal accuracy and
+nothing below 5 terms is usable. (3) **Neither changes the run time much**: at the production size -1% forward / -3% gradient for the
+far field, a further -2% for two fewer short-range terms. The Gaussians are already cheap by construction -- the far field lives on
+the coarse window (152^3 against 576^3), and only the narrowest 3-5 short-range Gaussians run on the fine mesh. What the smaller far
+set does buy is COMPILE time: the gradient's first call 138 -> 92 s (-33%), the forward's 76 -> 63 s. (4) Candidate, not adopted: the
+free 10-Gaussian far set (fields unchanged at the float32 floor; an operator change, so it would be pinned per run). The short-range
+set stays.
+
+## Force law against Newton and Gadget-4 (2026-11-19)
+
+User: "The standard plot is the error relative to brute force N body force as function of radius ... compare vs actual Gadget N-body
+forces". `investigations/force_accuracy_codes.py` -> `code-comp/force_accuracy_codes.{pdf,png}`, `results/force_accuracy_*.npz`,
+`results/force_accuracy_codes.json`. One unit point mass, 24 x 3000 test points at log-uniform r and random directions; each code's own
+deposit -> force -> gather (DISCO-DJ / JaxPM: CIC, -1/k^2, 4th-order FD gradient; pmwd: CIC, -1/k^2, spectral gradient; ours: the
+production convf operator of the open tile, `lc_convf.field_lin` with B_k = 0); exact = Newton (ours, open) or Ewald (periodic codes).
+Gadget-4 (public source, built in /pscratch/sd/c/cjacobus/bench_codes/gadget4_forcelaw: TreePM, PMGRID 512 on 1 Gpc/h, ASMTH 1.25,
+RCUT 4.5, ErrTolForceAcc 0.005, softening 50 kpc/h) through its own FORCETEST_TESTFORCELAW against its own direct summation + Ewald.
+Median |dF| / F (r in units of dx = 1.953 Mpc/h):
+
+| r / dx | ours (C = 512 tile) | DISCO-DJ = JaxPM | pmwd | Gadget-4 TreePM |
+|---|---|---|---|---|
+| 0.3-1 | 0.88 | 0.90 | 0.87 | 1.8e-4 |
+| 1-3 | 0.16 | 0.15 | 0.16 | 4.6e-3 |
+| 3-10 | 9.7e-3 | 9.7e-3 | 1.1e-2 | 6.6e-3 |
+| 10-30 | 1.4e-3 | 8.5e-4 | 8.9e-4 | 7.4e-4 |
+| 30-80 | 3.8e-4 | 1.1e-4 | 1.2e-4 | 9.3e-5 |
+
+Reading. Every PM code at the 1x mesh has the same force resolution (radial force half of Newton at ~1 cell, 1% error at ~5 cells); ours
+is a PM force like theirs, not a better one. Ours overshoots by up to 5% at 1.5-3 cells (the band-limited Gaussian-sum short range: fitted
+to 0.65 Nyquist) where the FFT codes undershoot by 2-4%. Beyond 10 cells ours is 1.5-3x the FFT codes' error: the short-range fit
+tolerance (1e-3) at 10-30 cells and the far-field window at 30-80 (1.1e-3 / 5.5e-4 / 3.8e-4 for C = 128 / 256 / 512 tiles; the
+tile is open, so a residual mass's force is truncated at the window -- the 2LPT part comes from the lptbc long range, not tested here).
+All are at or below 1.4e-3 from 10 cells out. Gadget's TreePM follows Newton to its softening; its worst error is 0.5-1% at the
+tree/PM split (2-6 cells).
+
+Addendum (same day): the figure now shows, for every code, the median (line), mean (dots) and 16-84% band, out to 100 cells, ours from
+512 point-mass placements (the band's raggedness at 1-3 cells did not shrink from 24 to 512 placements: it is the sub-cell dependence of
+the band-limited short range, not sampling noise). The means separate one code: pmwd's mean error is 3-10x its median at 5-100 cells
+(3.8e-2 vs 1.1e-2 at 5 cells, 1.5e-2 vs 2.1e-3 at 11), from ~5% of test points with errors of 0.1-2.5; those outliers lie along the
+grid axes (median |cos| to the nearest axis 0.98, against 0.82 for the rest) -- the ringing of its spectral -ik gradient with the
+Nyquist plane zeroed. The finite-difference-gradient codes (DISCO-DJ, JaxPM) and ours have mean ~ 1.1-1.3x median; Gadget-4 likewise.
+
+Addendum 2 (same day, user: "plot curves as the mean, sample more densely and with particles placed at random points in cells"): the
+curves are now bin MEANS with the 16-84% band; 80 log bins; 256 source placements x 6000 test points for the FFT codes, 1024 x 6000 for
+ours, Gadget-4 rerun with 12288 tracers x 40 placements (`gadget4_forcelaw/run8k`). Every source sits at a uniformly random point in its
+cell and every test point at a random point in its own. Per-sample arrays moved to /pscratch/sd/c/cjacobus/hyppm_runs/force_accuracy/
+(hundreds of MB; not in the repo); the binned curves are results/force_accuracy_codes.json.
+
+### Removing the short-range ringing: tapered derivative (2026-11-19, user: "run this to confirm no impact on runtime or T/r(k)")
+
+Cause of the 1.5-3 cell wiggle in our radial force: the short-range derivative stencil (21 taps, band-optimised to 0.65 k_Nyq) is exact
+to ~0.75 k_Nyq and falls to 0 over the last quarter -- a sharp edge, Gibbs ringing at ~2.5 cells. DISCO-DJ / JaxPM's 4th-order difference
+rolls off from low k (0.85 at k_Nyq / 2): no ringing; pmwd's spectral gradient (flat to k_Nyq, then zero) rings most. Opt-in switch
+`SR_DTAPER` (`short_range_gsum.tapered_deriv_taps`, read in fit_kernel_potential, so the lightcone tile and the Quijote harness both see
+it; harness records tagged `_dt<spec>`): `fd4` = the 4th-order central difference (5 taps); `cos:F` = the same 21 taps least-squares fitted
+(relative error, exact low-k slope) to i k with a cos^2 ramp from F k_Nyq to 0. First cos fit was an absolute-error fit: 0.8% too strong
+at k -> 0, +0.5% large-scale power -- refitted; the record below is the refit.
+
+Mean F_radial / F_Newton (C = 512 tile, 256 x 6000 samples; prod 1024 x 6000):
+
+| r / dx | 1.35 | 1.65 | 2.0 | 2.4 | 2.8 | 3.25 | 3.85 | 4.6 | peak-to-trough (1.5-6) |
+|---|---|---|---|---|---|---|---|---|---|
+| production | 0.880 | 1.036 | 1.034 | 0.959 | 0.956 | 1.011 | 1.017 | 0.992 | 0.080 |
+| cos:0.5 | 0.830 | 1.028 | 1.093 | 1.040 | 0.967 | 0.945 | 0.992 | 1.022 | 0.148 (worse) |
+| fd4 | 0.772 | 0.969 | 1.055 | 1.044 | 1.007 | 0.994 | 1.002 | 1.003 | 0.061 |
+| DISCO-DJ | 0.775 | 0.960 | 1.041 | 1.040 | 1.017 | 1.003 | 0.999 | 1.001 | 0.042 |
+
+Quijote fid512, matched phases, 1x / 8 steps, C 256 / B 16 / G 16, a = 0.1, diffpm physics (P / P_Q - 1, 1 - r):
+
+| k | production | fd4 | cos:0.5 (refit) |
+|---|---|---|---|
+| 0.05-0.1 | +0.01%, 4.8e-5 | +0.04%, 4.8e-5 | +0.02%, 4.8e-5 |
+| 0.1-0.2 | -0.93%, 2.84e-4 | -0.86%, 2.84e-4 | -0.91%, 2.84e-4 |
+| 0.2-0.3 | -2.77%, 8.26e-4 | -2.63%, 8.36e-4 | -2.77%, 8.27e-4 |
+| 0.3-0.5 | -6.69%, 2.44e-3 | -6.52%, 2.57e-3 | -6.74%, 2.45e-3 |
+| 0.5-0.75 | -13.68%, 7.40e-3 | -13.82%, 8.17e-3 | -13.78%, 7.52e-3 |
+| 0.75-1.0 | -22.40%, 1.79e-2 | -23.25%, 2.03e-2 | -22.46%, 1.86e-2 |
+
+C = 512 tile, DM, BFC, no IC stage, fwd / bwd: production 2.41 / 4.89 s, fd4 2.38 / 4.81 s, cos:0.5 2.41 / 4.90 s; peak memory equal.
+
+Reading. A taper of the 21-tap stencil does not remove the ringing (it moves it and makes it larger: the edge is still within the band
+the Gaussian-sum potential carries). The 4th-order difference does (shape = DISCO-DJ's), at no cost in time (-1% / -2%) and with
+power in the science band unchanged to slightly closer to Quijote (+0.07 to +0.17 points at k 0.1-0.5), but phases at k >= 0.3 are
+worse: 1 - r +5% at 0.3-0.5, +10% at 0.5-0.75, +13% at 0.75-1 (unchanged below 0.3). Not adopted (no default changed): the ringing is a
+point-mass artefact at 1.5-3 cells where every PM force is 15-20% off; the band-optimised stencil buys the better phases.
+
+### CIC-window compensation and a wider fit band for the short range (2026-11-19, user: "build and test 1+2, individually and together")
+
+Switches (opt-in, read in `short_range_gsum.fit_kernel_potential`): `SR_CICC=p[:cap]` -- fit the short-range Gaussian sum to
+K_S(k) x < W(k n)^-p >_directions (W = prod_i sinc^2(k n_i h / 2), the CIC window; p = 1 one window, p = 2 deposit + gather; factor
+capped at 3); `SR_BAND=F` -- fit to F k_Nyq instead of 0.65; `SR_DBAND=F` -- the derivative's band (0.85 leaves it 0.4% wrong at low k;
+use <= 0.75); `SR_NONNEG=0` -- signed coefficients (needed: a positive Gaussian sum cannot follow a compensated or wider-band target --
+19 terms and 0.4-4% error; signed: 8-10 terms, 3e-4..9e-4, cancellation 1.3-4.4). Quijote fid512, matched phases, production harness
+settings (1x / 8 steps, C 256 / B 16 / G 16, a = 0.1, diffpm); C = 512 tile DM / BFC / no IC stage:
+
+| variant | terms | P/P_Q - 1 at k 0.1-0.2 / 0.2-0.3 / 0.3-0.5 / 0.5-0.75 / 0.75-1 | 1 - r at 0.3-0.5 / 0.5-0.75 / 0.75-1 | fwd / bwd (s) |
+|---|---|---|---|---|
+| production (band 0.65, positive) | 7 | -0.93 / -2.77 / -6.69 / -13.7 / -22.4% | 2.44e-3 / 7.40e-3 / 1.79e-2 | 2.41 / 4.89 |
+| band 0.85 (deriv 0.75) | 10 | -0.86 / -2.76 / -6.64 / -13.6 / -22.3% | 2.44e-3 / 7.38e-3 / 1.78e-2 | 2.88 / 5.41 |
+| CIC p = 2 | 9 | -0.69 / -1.90 / -4.95 / -10.4 / -16.3% | 2.94e-3 / 9.37e-3 / 2.29e-2 | 2.84 / 5.27 |
+| CIC p = 2 + band 0.75 | 9 | -0.65 / -1.83 / -4.80 / -10.1 / -15.8% | 2.92e-3 / 9.27e-3 / 2.25e-2 | 2.84 / 5.33 |
+| **CIC p = 1** | 8 | **-0.64 / -1.85 / -4.74 / -10.2 / -17.2%** | **2.38e-3 / 6.92e-3 / 1.63e-2** | **2.45 / 4.95** |
+| CIC p = 1 + band 0.75 | 8 | -0.55 / -1.87 / -4.68 / -10.1 / -17.1% | 2.37e-3 / 6.88e-3 / 1.62e-2 | 2.44 / 4.93 |
+| CIC p = 1 + band 0.85 | 10 | -0.59 / -1.86 / -4.77 / -10.2 / -17.2% | 2.38e-3 / 6.93e-3 / 1.63e-2 | 2.90 / 5.44 |
+
+Large scales unchanged (k 0.05-0.1: -0.04% vs +0.01%; 1 - r 4.85e-5 vs 4.80e-5). Mean radial force (point mass) at r = 0.65 / 1.0 / 1.35 /
+1.65 / 2.4 / 3.25 cells: production 0.19 / 0.53 / 0.88 / 1.04 / 0.96 / 1.01; CIC p = 1 0.31 / 0.79 / 1.17 / 1.19 / 0.84 / 1.10; CIC p = 2
+0.53 / 1.24 / 1.60 / 1.32 / 0.58 / 1.30. Reading: compensating ONE CIC window is the gain -- power +0.3 / +0.9 / +2.0 / +3.5 / +5.2
+points at k 0.1-1 (the 1x mesh deficit cut by ~30%) AND phases better (1 - r -2.5% / -6.5% / -9%) for +1.7% / +1.2% run time; compensating
+both windows over-boosts the high-k force (point-mass force 1.6x Newton at 1.35 cells) and costs phases (1 - r +20-28%); the wider fit
+band alone does nothing (the derivative and the CIC window, not the fit band, cut the force) and costs +20% (narrow Gaussians on the fine
+level). The price of p = 1 in the force test: a stronger force inside 1.5 cells (closer to Newton) and larger ringing (+19% / -16% at
+1.65 / 2.4 cells). NOT adopted (needs the user's decision, a gradient gate -- signed coefficients, cancellation 1.65 -- and a check at the
+256 tier and the 2x mesh): `SR_CICC=1 SR_NONNEG=0`.
+
+**Decision (user, 2026-11-19): CIC compensation REJECTED -- "makes this far far worse. gibbs ring is huge, force error significantly
+larger".** In the point-mass force law the p = 1 kernel overshoots to 1.22 x Newton at 1.5 cells and dips to 0.83 at 2.4; mean |dF| / F
+0.25 vs 0.17 (1-3 cells) and 4.1e-2 vs 1.7e-2 (3-10 cells) against the production kernel, despite the better T / r(k) above. The default
+stays the uncompensated positive fit (`SR_CICC` default "0"); the switch and its per-run pin (`pm_order.json` `sr_cicc`) remain, opt-in
+only. The default-switch gates (gradient, 256 / 128 tiers, 2x mesh) were stopped unfinished. Do not re-propose window compensation of the
+short range as a T / r improvement without showing the force law with it.

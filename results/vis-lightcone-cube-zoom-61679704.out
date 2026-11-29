@@ -1,0 +1,105 @@
+[rss] 11:18:02 0.0 GiB
+[rss] 11:18:12 5.0 GiB
+[build] short-range force mesh dx / 1 (LH_MF=1)
+[rss] 11:18:22 9.8 GiB
+[rss] 11:18:32 10.3 GiB
+[build] force convf: far field 26 Gaussians on 6 levels of the 152^3 window, short range multilevel on 576^3; transpose dot-product tests rel 1.1e-07 (field), 5.8e-07 (B_k)
+[build] chunk force convf; long-range source deposits order 2; PGD off
+[build] prior domain (2560, 2560, 512) cells = [5000. 5000. 1000.] Mpc/h; active 5x5x1 chunks of 512 (+16) at chunk offset (0,0,0); long-range source on 25 windows of 544^3; OPEN tile: 16-cell 2LPT ghost layer, mesh 576^3
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 195^3 coarse windows (191^3 interior; 21 cells = 164 Mpc/h beyond the 152^3 potential window), no global solve; WARNING: windows exceed the periodic box along [2] (they wrap)
+[rss] 11:18:42 12.1 GiB
+[rss] 11:18:52 27.2 GiB
+[rss] 11:19:02 27.4 GiB
+[rss] 11:19:12 27.5 GiB
+[build] memory layout at MF 1: lean (cache parked, 3-call backward) -- plans (GiB) fwd 30.8, bwd 51.4 | split 13.9 / 45.9 / 26.1; resident layout needs 276.3, lean 52.4 (incl. inputs 4.5, other caches 218.4, margin 2.0) vs device 78.4
+[build] device-resident mode: lite (GPU 80 GiB); serial paint levels True, prefix recompute True; lightcone cache parked on the host True
+[diffpm] 512 per Gpc/h (dx 1.95312), mesh 1x, 8 steps from a = 0.1, tile 512 + 16 buffer + 16 ghost, tracer none, IC stage in the model; prior domain (2560, 2560, 512)
+[vis] rank 0/1: 4 of 4 (tile, copy) evaluations over 4 copies (0 pure 2LPT; loads [4])
+[rss] 11:19:24 40.2 GiB
+[rss] 11:19:34 43.4 GiB
+[rss] 11:19:44 41.7 GiB
+[rss] 11:19:54 41.8 GiB
+[rss] 11:20:04 41.8 GiB
+[rss] 11:20:14 51.9 GiB
+[rss] 11:20:24 73.3 GiB
+[rss] 11:20:34 88.1 GiB
+[rss] 11:20:44 106.5 GiB
+[rss] 11:20:54 126.7 GiB
+[rss] 11:21:04 142.1 GiB
+[rss] 11:21:14 160.7 GiB
+[rss] 11:21:24 163.4 GiB
+[rss] 11:21:34 163.5 GiB
+[rss] 11:21:44 163.5 GiB
+[rss] 11:21:54 163.5 GiB
+[rss] 11:22:04 163.6 GiB
+[probe] tile start: host RSS 189.0 GiB; P1 (1, 191102976, 3) device
+[probe] lpt displacements: host RSS 189.0 GiB; P1 (1, 191102976, 3) device
+[rss] 11:22:14 189.1 GiB
+[probe] lpt cross: host RSS 189.1 GiB; P1 (1, 191102976, 3) device
+[rss] 11:22:24 189.2 GiB
+[rss] 11:22:34 189.7 GiB
+[rss] 11:22:44 189.7 GiB
+[rss] 11:22:54 189.7 GiB
+[probe] orig: host RSS 189.7 GiB; P1 (1, 191102976, 3) device
+[vis]   engine miss count 0, uncrossed by geometry 0
+[rss] 11:23:04 189.7 GiB
+[vis] tile 1/25 (0, 0, 0) copy (0, 0, 0): 310258 cells sliced, 0.000 of particles on 2LPT; fwd 47.5 s, slice 9.0 s
+[probe] tile start: host RSS 190.2 GiB; P1 (1, 191102976, 3) device
+[probe] tile start: host RSS 190.7 GiB; P1 (1, 191102976, 3) device
+[probe] tile start: host RSS 191.2 GiB; P1 (1, 191102976, 3) device
+[probe] tile start: host RSS 191.7 GiB; P1 (1, 191102976, 3) device
+[probe] lpt displacements: host RSS 191.7 GiB; P1 (1, 191102976, 3) device
+[probe] lpt cross: host RSS 191.7 GiB; P1 (1, 191102976, 3) device
+[rss] 11:23:14 191.7 GiB
+[probe] orig: host RSS 191.7 GiB; P1 (1, 191102976, 3) device
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 5/25 (0, 4, 0) copy (0, -1, 0): 409777 cells sliced, 0.000 of particles on 2LPT; fwd 2.8 s, slice 5.0 s
+[probe] tile start: host RSS 192.2 GiB; P1 (1, 191102976, 3) device
+[probe] tile start: host RSS 192.7 GiB; P1 (1, 191102976, 3) device
+[probe] tile start: host RSS 193.2 GiB; P1 (1, 191102976, 3) device
+[rss] 11:23:25 193.2 GiB
+[probe] tile start: host RSS 193.7 GiB; P1 (1, 191102976, 3) device
+[probe] tile start: host RSS 194.2 GiB; P1 (1, 191102976, 3) device
+[probe] tile start: host RSS 194.7 GiB; P1 (1, 191102976, 3) device
+[probe] tile start: host RSS 195.2 GiB; P1 (1, 191102976, 3) device
+[probe] tile start: host RSS 195.7 GiB; P1 (1, 191102976, 3) device
+[probe] tile start: host RSS 196.2 GiB; P1 (1, 191102976, 3) device
+[probe] tile start: host RSS 196.7 GiB; P1 (1, 191102976, 3) device
+[probe] tile start: host RSS 197.2 GiB; P1 (1, 191102976, 3) device
+[probe] tile start: host RSS 197.7 GiB; P1 (1, 191102976, 3) device
+[probe] tile start: host RSS 198.2 GiB; P1 (1, 191102976, 3) device
+[probe] tile start: host RSS 198.7 GiB; P1 (1, 191102976, 3) device
+[rss] 11:23:35 198.7 GiB
+[probe] tile start: host RSS 199.2 GiB; P1 (1, 191102976, 3) device
+[probe] tile start: host RSS 199.7 GiB; P1 (1, 191102976, 3) device
+[probe] lpt displacements: host RSS 199.7 GiB; P1 (1, 191102976, 3) device
+[probe] lpt cross: host RSS 199.7 GiB; P1 (1, 191102976, 3) device
+[probe] orig: host RSS 199.7 GiB; P1 (1, 191102976, 3) device
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 21/25 (4, 0, 0) copy (-1, 0, 0): 104941 cells sliced, 0.000 of particles on 2LPT; fwd 2.9 s, slice 3.4 s
+[probe] tile start: host RSS 200.2 GiB; P1 (1, 191102976, 3) device
+[probe] tile start: host RSS 200.7 GiB; P1 (1, 191102976, 3) device
+[rss] 11:23:45 200.7 GiB
+[probe] tile start: host RSS 201.2 GiB; P1 (1, 191102976, 3) device
+[probe] tile start: host RSS 201.7 GiB; P1 (1, 191102976, 3) device
+[probe] lpt displacements: host RSS 201.7 GiB; P1 (1, 191102976, 3) device
+[probe] lpt cross: host RSS 201.7 GiB; P1 (1, 191102976, 3) device
+[probe] orig: host RSS 201.7 GiB; P1 (1, 191102976, 3) device
+[vis]   engine miss count 0, uncrossed by geometry 0
+[rss] 11:23:55 201.7 GiB
+[vis] tile 25/25 (4, 4, 0) copy (-1, -1, 0): 350663 cells sliced, 0.000 of particles on 2LPT; fwd 3.0 s, slice 6.2 s
+[vis] forward 278.8 s; {"evals": 4, "pure_lpt": 0, "cells": 1175639, "t_fwd": 56.23077917098999, "t_slice": 23.64961814880371}
+[rss] 11:24:05 88.5 GiB
+[rss] 11:24:15 143.5 GiB
+/global/u1/c/cjacobus/LocalPM/visualizations/make_data_lightcone_cube.py:495: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  sigma8_field=float(np.sqrt(np.mean(np.fft.irfftn(np.fft.rfftn(dLc) * Wk, s=dLc.shape) ** 2))),
+[calib rank 0] {"std_eps": 1.0000234216645911, "sigma8_table": 0.834, "std_deltaL_cell": 2.5721004143176436, "std_deltaL_cell_pred": 2.6139023254720093, "sigma8_field": 0.8321310540690124, "sigma8_pred_band": 0.8339598963014703, "observer_base": [0.0, 0.0, 500.0], "chi_ini": 6318.19, "a_ini": 0.1}
+[vis] rank 0 wrote /pscratch/sd/c/cjacobus/hyppm_runs/visualizations/lightcone_cube_zoom_part00.npz
+[calib] {"std_eps": 1.0000234216645911, "sigma8_table": 0.834, "std_deltaL_cell": 2.5721004143176436, "std_deltaL_cell_pred": 2.6139023254720093, "sigma8_field": 0.8321310540690124, "sigma8_pred_band": 0.8339598963014703, "observer_base": [0.0, 0.0, 500.0], "chi_ini": 6318.19, "a_ini": 0.1, "mean_xo": 0.9978044673527542, "mean_yo": 1.1296882985604682, "mean_zo": 0.9251518977064037, "mean_xc": 0.9993225907355554, "mean_yc": 0.7863567218198068, "mean_zc": 0.8031447224489404, "sigma_delta_lowz_slice": 3.929170293705053, "skew_delta_lowz_slice": 40.50447346281786, "max_delta_lowz_slice": 434.6282374828879, "frac_gt10_lowz_slice": 0.007644763268536607, "H": 250.0, "T": 2.0, "n_r": 8, "tiles": 5, "seed": 0, "dx": 1.953125, "parts": 1}
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/visualizations/make_data_lightcone_cube.py", line 175, in <module>
+    merge()
+  File "/global/u1/c/cjacobus/LocalPM/visualizations/make_data_lightcone_cube.py", line 166, in merge
+    assert abs(calib[k] - 1) < MEAN_TOL, f"{k} = {calib[k]:.4f}: mass normalisation of the slice is off"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: mean_yc = 0.7864: mass normalisation of the slice is off

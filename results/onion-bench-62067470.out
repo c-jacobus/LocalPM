@@ -1,0 +1,13 @@
+nid008397
+NVIDIA A100-SXM4-80GB, 1410 MHz, 210 MHz, 500.00 W, 29
+NVIDIA A100-SXM4-80GB, 1410 MHz, 210 MHz, 500.00 W, 27
+NVIDIA A100-SXM4-80GB, 1410 MHz, 210 MHz, 500.00 W, 28
+NVIDIA A100-SXM4-80GB, 1410 MHz, 210 MHz, 500.00 W, 27
+model name	: AMD EPYC 7763 64-Core Processor
+[onion     339 s] pass 0: IC stage (global coarse levels) 91.5 s, tiles (ICs + N-body + crossing + painting) 41.8 s = 0.65 s per tile on 4 GPUs; never crossed: 0; host RSS 78 GiB (peak 80)
+[onion     373 s] pass 1: IC stage (global coarse levels) 12.5 s, tiles (ICs + N-body + crossing + painting) 19.2 s = 0.30 s per tile on 4 GPUs; never crossed: 0; host RSS 78 GiB (peak 82)
+[onion     406 s] pass 2: IC stage (global coarse levels) 11.9 s, tiles (ICs + N-body + crossing + painting) 18.9 s = 0.29 s per tile on 4 GPUs; never crossed: 0; host RSS 78 GiB (peak 82)
+1410 MHz, 115.65 W, 38
+1410 MHz, 113.76 W, 33
+1410 MHz, 97.52 W, 35
+1410 MHz, 97.68 W, 33

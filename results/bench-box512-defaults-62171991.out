@@ -1,0 +1,10 @@
+nid008677
+NVIDIA A100-SXM4-80GB
+[r0] [build] memory layout at MF 1: resident (fused backward) -- plans (GiB) fwd 29.9, bwd 44.9 | split 9.0 / 43.1 / 7.4; resident layout needs 59.4, lean 57.6 (incl. inputs 4.5, other caches 0.0, margin 2.0, + BFC allowance 8.0 on both) vs device 75.3
+[r0] rep 0: forward 11.0 s, gradient 34.3 s
+[r0] rep 1: forward 2.6 s, gradient 3.4 s
+[r0] rep 2: forward 2.5 s, gradient 3.4 s
+[r1] [build] memory layout at MF 1: resident (fused backward) -- plans (GiB) fwd 29.9, bwd 44.9 | split 9.0 / 43.1 / 7.4; resident layout needs 59.4, lean 57.6 (incl. inputs 4.5, other caches 0.0, margin 2.0, + BFC allowance 8.0 on both) vs device 75.3
+[r1] rep 0: forward 10.9 s, gradient 34.2 s
+[r1] rep 1: forward 2.6 s, gradient 3.4 s
+[r1] rep 2: forward 2.5 s, gradient 3.4 s

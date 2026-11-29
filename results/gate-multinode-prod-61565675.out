@@ -1,0 +1,37 @@
+=== 01:38:46 ref_61565675: -N 1 -n 1 --ntasks-per-node=1 --gpus-per-node=4 LH_FRAME=slab LH_NDEV=1 LH_GPU_PER_PROC=1
+[5gpc r0/1] box [500.0, 500.0, 500.0] Mpc/h, frame slab grid (1, 1, 1), owned (0, 0, 0) + (256, 256, 256), local (450, 256, 256), chunks here 8, tiles C 128 B 16, NP 8, stop True, observer [250.0, 250.0, 250.0]; build 24
+[5gpc r0] pass 0: forward 77.8 s
+[5gpc r0] pass 0: forward 77.8 s, gradient 119.9 s; galaxy std 2.1327, finite True
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.83.105:64235: Failed to connect to remote host: Connection refused"}
+=== 01:42:47 b222_new_61565675: -N 2 -n 8 --ntasks-per-node=4 --gpus-per-node=4 LH_FRAME=block LH_PGRID=2,2,2 LH_NDEV=1 LH_GPU_PER_PROC=1
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+=== 01:42:49 b221_old_61565675: -N 1 -n 4 --ntasks-per-node=4 --gpus-per-node=4 LH_FRAME=block LH_PGRID=2,2,1 LH_NDEV=1 LH_GPU_PER_PROC=1 LH_FOLD_DEV=0 LH_IC_GSPLIT=0
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+=== 01:42:51 s2_new_61565675: -N 2 -n 2 --ntasks-per-node=1 --gpus-per-node=4 LH_FRAME=slab LH_NDEV=1 LH_GPU_PER_PROC=1
+[2026-11-19T09:46:10.981] error: *** JOB 61565675 ON nid008664 CANCELLED AT 2026-11-19T09:46:10 DUE to SIGNAL Terminated ***

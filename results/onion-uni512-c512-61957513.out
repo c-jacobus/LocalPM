@@ -1,0 +1,18 @@
+NVIDIA A100-SXM4-80GB, 81920 MiB
+NVIDIA A100-SXM4-80GB, 81920 MiB
+NVIDIA A100-SXM4-80GB, 81920 MiB
+NVIDIA A100-SXM4-80GB, 81920 MiB
+[onion       2 s] layout uni512big: 512/Gpc 2048^3 = 4000 Mpc/h (4^3 tiles of 512); 4 GPUs
+[build] memory layout at MF 1: lean (cache parked, 3-call backward) -- plans (GiB) fwd 30.8, bwd 51.4 | split 13.9 / 45.9 / 26.1; resident layout needs 194.4, lean 52.4 (incl. inputs 4.5, other caches 136.5, margin 2.0) vs device 78.4
+[onion     258 s] tiers built
+[onion     258 s] === tier 0: 512 per Gpc/h, 2048^3 cells = 4000 Mpc/h, 64 tiles of 512 + 16 + 16
+[onion     263 s] host RSS with the noise in memory 55 GiB (one field of this tier = 32.0 GiB)
+[onion     263 s] noise ready in 5 s; sample std 1.0000, excess kurtosis -0.0006
+[onion     263 s] noise handed over as a host jax array; host RSS 55 GiB (peak 55)
+[onion     469 s] IC stage done; host RSS 59 GiB (peak 96)
+[onion     643 s] pass 0 sections: f.lc 72.1, icw.dev 66.5, f.lp 16.5, f.solve 14.5, f.plc_drain 2.9, f.icwin 0.9, f.plc_async 0.0, f.unfold 0.0, f.misc 0.0, f.ic_coarse 0.0
+[onion     647 s] pass 0: IC stage (global coarse levels) 205.7 s, tiles (ICs + N-body + crossing + painting) 173.5 s = 2.71 s per tile on 4 GPUs; never crossed: 0; host RSS 95 GiB (peak 106)
+[onion     693 s] IC stage done; host RSS 60 GiB (peak 106)
+[onion     807 s] pass 1 sections: icw.dev 57.4, f.lc 40.7, f.lp 9.5, f.plc_drain 2.8, f.solve 1.7, f.icwin 1.1, f.plc_async 0.1, f.unfold 0.0, f.misc 0.0, f.ic_coarse 0.0
+[onion     811 s] pass 1: IC stage (global coarse levels) 45.3 s, tiles (ICs + N-body + crossing + painting) 113.3 s = 1.77 s per tile on 4 GPUs; never crossed: 0; host RSS 95 GiB (peak 107)
+[onion     811 s] tier 0: timing passes done -> results/onion_timing_uni512big_tier0.json

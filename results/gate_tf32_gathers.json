@@ -1,0 +1,11 @@
+{
+ "date": "2026-11-21",
+ "what": "paint_gather CIC / TSC block gathers + their VJPs (PG_PALLAS=0): result under jax_default_matmul_precision default vs highest on A100",
+ "rel_diff": {
+  "cic_gather": 0.0,
+  "cic_vjp": 0.0,
+  "tsc_gather": 0.0,
+  "tsc_vjp": 0.0
+ },
+ "conclusion": "bit-identical: XLA lowers the small einsums to multiply + reduce, no TF32"
+}

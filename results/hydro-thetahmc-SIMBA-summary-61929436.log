@@ -1,0 +1,43 @@
+16:11:39 [start] SIMBA summary: n 256 steps 96; start = SIMBA_s96 fit: eps_star=0.0392 eps_sn=1.2 sn_kin_frac=0.871 dT_kin_sn=5.03e+07 f_bh=0.0187 eps_rf=0.00052 eps_kin=0.00465 dT_kin=1.88e+08 log10_m_kin=10.7
+16:13:37 [schedule] cfl 0.6: Strang pairs per drift max 6, sum 466, steps with > 8: 0
+16:14:15 [data] {"bands": [0.5974969600447207, 0.8442428463389303, 1.1928863764279436, 1.685507805293407, 2.3815650994456674, 3.365070339683367], "n_data": 21}
+16:19:54 [newton 0] U 824.02 |g| 122 chi2 S 0.9 bh 2.7 gas 453.0 mean_p 0.4 press 1177.4 star 2.1 courant 0.59 (339 s)
+16:34:37 [hessian] eigenvalues [-1.499e+02 -3.552e+01 -1.129e-01  1.238e+00  2.878e+00  3.033e+01
+  1.965e+02  5.594e+02  1.789e+03]
+16:36:15 [newton] line search lam 1.0000: U 814.582 (from 824.017) courant 0.60
+16:37:53 [newton 1] U 814.58 |g| 136 chi2 S 0.9 bh 3.5 gas 440.4 mean_p 0.4 press 1170.2 star 1.9 courant 0.60 (98 s)
+16:39:31 [newton] line search lam 1.0000: U 804.960 (from 814.583) courant 0.59
+16:41:09 [newton 2] U 804.96 |g| 126 chi2 S 0.9 bh 4.1 gas 432.4 mean_p 0.4 press 1157.9 star 1.8 courant 0.59 (98 s)
+16:42:46 [newton] line search lam 1.0000: U 797.843 (from 804.959) courant 0.58
+16:44:24 [newton 3] U 797.84 |g| 117 chi2 S 0.9 bh 5.5 gas 414.4 mean_p 0.4 press 1161.3 star 1.6 courant 0.58 (98 s)
+16:59:06 [hessian] eigenvalues [-3.924e+02 -3.153e+01 -6.149e+00  1.235e+00  1.275e+00  3.825e+01
+  1.156e+02  3.427e+02  2.035e+03]
+17:00:44 [newton] line search lam 1.0000: U 778.375 (from 797.842) courant 0.61
+17:02:22 [newton 4] U 778.37 |g| 130 chi2 S 0.9 bh 3.0 gas 424.5 mean_p 0.4 press 1114.3 star 1.2 courant 0.61 (98 s)
+17:04:00 [newton] line search lam 1.0000: U 751.085 (from 778.373) courant 0.66
+17:05:39 [newton 5] U 751.09 |g| 186 chi2 S 0.9 bh 2.8 gas 406.1 mean_p 0.3 press 1077.7 star 0.4 courant 0.66 (99 s)
+17:20:18 [hessian] eigenvalues [-3.558e+02 -4.533e+01  9.429e-01  1.238e+00  1.413e+01  6.393e+01
+  1.162e+02  8.857e+02  2.654e+03]
+17:20:18 [map] eps_star=0.05949 eps_sn=0.6568 sn_kin_frac=0.9426 dT_kin_sn=2.777e+06 f_bh=0.01907 eps_rf=0.001029 eps_kin=0.005594 dT_kin=3.795e+08 log10_m_kin=10.96
+17:20:18 [laplace] sigma(q) eps_star 0.638 eps_sn 0.637 sn_kin_frac 1.011 dT_kin_sn 0.153 f_bh 0.095 eps_rf 0.154 eps_kin 0.094 dT_kin 0.290 log10_m_kin 0.076
+17:21:56 [map-only] U 751.09 (max Courant 0.66) recorded under SIMBA_summary
+17:30:05 [hmc    1] rej dH +inf U 751.09 eps 0.480 acc(20) 0.00 | eps_star=0.0595 eps_sn=0.657 sn_kin_frac=0.943 dT_kin_sn=2.78e+06 f_bh=0.0191 eps_rf=0.00103 eps_kin=0.00559 dT_kin=3.79e+08 log10_m_kin=11 | 392 s
+17:38:14 [hmc    2] acc dH -39.708 U 626.19 eps 0.384 acc(20) 0.50 | eps_star=0.225 eps_sn=0.577 sn_kin_frac=1 dT_kin_sn=3.34e+05 f_bh=0.046 eps_rf=5.69e-05 eps_kin=0.00648 dT_kin=9.81e+08 log10_m_kin=11.7 | 488 s
+17:46:21 [hmc    3] rej dH +101.383 U 626.19 eps 0.307 acc(20) 0.33 | eps_star=0.225 eps_sn=0.577 sn_kin_frac=1 dT_kin_sn=3.34e+05 f_bh=0.046 eps_rf=5.69e-05 eps_kin=0.00648 dT_kin=9.81e+08 log10_m_kin=11.7 | 487 s
+17:54:27 [hmc    4] acc dH +5.786 U 615.63 eps 0.246 acc(20) 0.50 | eps_star=0.0445 eps_sn=2.73 sn_kin_frac=1 dT_kin_sn=3.89e+05 f_bh=0.0577 eps_rf=3.63e-05 eps_kin=0.00667 dT_kin=9.76e+08 log10_m_kin=11.8 | 487 s
+18:02:35 [hmc    5] rej dH +32.736 U 615.63 eps 0.197 acc(20) 0.40 | eps_star=0.0445 eps_sn=2.73 sn_kin_frac=1 dT_kin_sn=3.89e+05 f_bh=0.0577 eps_rf=3.63e-05 eps_kin=0.00667 dT_kin=9.76e+08 log10_m_kin=11.8 | 487 s
+18:10:43 [hmc    6] acc dH -4.213 U 605.71 eps 0.197 acc(20) 0.50 | eps_star=0.0846 eps_sn=1.56 sn_kin_frac=0.999 dT_kin_sn=3.32e+05 f_bh=0.0568 eps_rf=3.2e-05 eps_kin=0.00624 dT_kin=9.87e+08 log10_m_kin=11.7 | 488 s
+18:18:52 [hmc    7] rej dH +10.303 U 605.71 eps 0.157 acc(20) 0.43 | eps_star=0.0846 eps_sn=1.56 sn_kin_frac=0.999 dT_kin_sn=3.32e+05 f_bh=0.0568 eps_rf=3.2e-05 eps_kin=0.00624 dT_kin=9.87e+08 log10_m_kin=11.7 | 488 s
+18:26:59 [hmc    8] rej dH +4.506 U 605.71 eps 0.126 acc(20) 0.38 | eps_star=0.0846 eps_sn=1.56 sn_kin_frac=0.999 dT_kin_sn=3.32e+05 f_bh=0.0568 eps_rf=3.2e-05 eps_kin=0.00624 dT_kin=9.87e+08 log10_m_kin=11.7 | 487 s
+18:35:07 [hmc    9] rej dH +8.063 U 605.71 eps 0.101 acc(20) 0.33 | eps_star=0.0846 eps_sn=1.56 sn_kin_frac=0.999 dT_kin_sn=3.32e+05 f_bh=0.0568 eps_rf=3.2e-05 eps_kin=0.00624 dT_kin=9.87e+08 log10_m_kin=11.7 | 488 s
+18:43:17 [hmc   10] rej dH +7.443 U 605.71 eps 0.081 acc(20) 0.30 | eps_star=0.0846 eps_sn=1.56 sn_kin_frac=0.999 dT_kin_sn=3.32e+05 f_bh=0.0568 eps_rf=3.2e-05 eps_kin=0.00624 dT_kin=9.87e+08 log10_m_kin=11.7 | 489 s
+18:51:25 [hmc   11] rej dH +1.334 U 605.71 eps 0.064 acc(20) 0.27 | eps_star=0.0846 eps_sn=1.56 sn_kin_frac=0.999 dT_kin_sn=3.32e+05 f_bh=0.0568 eps_rf=3.2e-05 eps_kin=0.00624 dT_kin=9.87e+08 log10_m_kin=11.7 | 487 s
+18:59:34 [hmc   12] acc dH +0.283 U 607.58 eps 0.052 acc(20) 0.33 | eps_star=0.0905 eps_sn=1.52 sn_kin_frac=0.999 dT_kin_sn=3.06e+05 f_bh=0.058 eps_rf=3.12e-05 eps_kin=0.00596 dT_kin=9.86e+08 log10_m_kin=11.7 | 488 s
+19:07:42 [hmc   13] rej dH +5.463 U 607.58 eps 0.041 acc(20) 0.31 | eps_star=0.0905 eps_sn=1.52 sn_kin_frac=0.999 dT_kin_sn=3.06e+05 f_bh=0.058 eps_rf=3.12e-05 eps_kin=0.00596 dT_kin=9.86e+08 log10_m_kin=11.7 | 488 s
+19:15:49 [hmc   14] acc dH -0.489 U 606.28 eps 0.033 acc(20) 0.36 | eps_star=0.0872 eps_sn=1.54 sn_kin_frac=0.999 dT_kin_sn=3.32e+05 f_bh=0.0604 eps_rf=3.15e-05 eps_kin=0.00581 dT_kin=9.85e+08 log10_m_kin=11.7 | 486 s
+19:23:57 [hmc   15] acc dH -0.231 U 605.47 eps 0.033 acc(20) 0.40 | eps_star=0.0903 eps_sn=1.49 sn_kin_frac=0.999 dT_kin_sn=3.25e+05 f_bh=0.0599 eps_rf=3.2e-05 eps_kin=0.00586 dT_kin=9.86e+08 log10_m_kin=11.7 | 487 s
+19:32:06 [hmc   16] acc dH -0.088 U 605.35 eps 0.033 acc(20) 0.44 | eps_star=0.101 eps_sn=1.34 sn_kin_frac=0.999 dT_kin_sn=3.19e+05 f_bh=0.0605 eps_rf=3.12e-05 eps_kin=0.0059 dT_kin=9.86e+08 log10_m_kin=11.7 | 488 s
+19:40:14 [hmc   17] acc dH +0.097 U 604.47 eps 0.033 acc(20) 0.47 | eps_star=0.088 eps_sn=1.56 sn_kin_frac=0.999 dT_kin_sn=3.22e+05 f_bh=0.0609 eps_rf=3.06e-05 eps_kin=0.00582 dT_kin=9.86e+08 log10_m_kin=11.7 | 487 s
+19:48:22 [hmc   18] acc dH -0.106 U 604.39 eps 0.038 acc(20) 0.50 | eps_star=0.0785 eps_sn=1.72 sn_kin_frac=0.999 dT_kin_sn=3.26e+05 f_bh=0.0604 eps_rf=3.12e-05 eps_kin=0.00586 dT_kin=9.85e+08 log10_m_kin=11.7 | 487 s
+19:56:31 [hmc   19] acc dH -0.001 U 604.42 eps 0.044 acc(20) 0.53 | eps_star=0.0823 eps_sn=1.65 sn_kin_frac=0.999 dT_kin_sn=3.29e+05 f_bh=0.0614 eps_rf=3.02e-05 eps_kin=0.00582 dT_kin=9.86e+08 log10_m_kin=11.7 | 488 s
+19:56:32 [time] stopping before the job end

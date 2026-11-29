@@ -1,0 +1,8 @@
+[vis] rank 0/1: 4 of 4 (tile, copy) evaluations over 4 copies (0 pure 2LPT; loads [4])
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/visualizations/make_data_lightcone_cube.py", line 202, in <module>
+    merge()
+  File "/global/u1/c/cjacobus/LocalPM/visualizations/make_data_lightcone_cube.py", line 154, in merge
+    assert parts, "no partial maps"
+           ^^^^^
+AssertionError: no partial maps

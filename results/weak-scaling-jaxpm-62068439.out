@@ -1,0 +1,7 @@
+=== 18:34:04 JaxPM weak scaling, 1 GPUs on 1 nodes
+Traceback (most recent call last):
+KeyError: 'h'
+=== 18:34:21 exit
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/global/u1/c/cjacobus/LocalPM/results/weak_scaling_jaxpm_P1.json'

@@ -1,0 +1,14 @@
+{
+ "code": "fastpm",
+ "nodes": 8,
+ "nc": 1024,
+ "box": 2000,
+ "wall_full": 51.911332828,
+ "wall_ic_one_step": 18.12611917,
+ "evolution_wall": 33.785213658,
+ "node_s": 270.281709264,
+ "exit": [
+  0,
+  0
+ ]
+}

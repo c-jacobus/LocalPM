@@ -1,0 +1,37 @@
+{
+ "what": "block-owned on-demand noise on MPI ranks (DIFFPM_DESIGN.md 21.4): LocalView per rank + BlockGrad.owned reduction; 2x2x2 tiles C=128+B16, HEFT, bench_5gpc_mosaic BENCH_GATE",
+ "job": "62172583",
+ "rel_rms": {
+  "bn_vs_arr": {
+   "g": 1.4113662182079801e-05,
+   "m": 1.0694671896843348e-05,
+   "ge": 0.0005219333649009748
+  },
+  "bnblk4_vs_arr": {
+   "g": 1.3759728338257384e-05,
+   "m": 1.0460247235168893e-05,
+   "ge": 0.0005103014877836046
+  },
+  "bnslab2_vs_arr": {
+   "g": 1.3794831412239623e-05,
+   "m": 1.0416321417928389e-05,
+   "ge": 0.0005392304666814425
+  },
+  "arrblk4_vs_arr": {
+   "g": 1.2962498696215251e-05,
+   "m": 9.634610421505089e-06,
+   "ge": 0.0005061072364863166
+  },
+  "bnblk4_vs_arrblk4": {
+   "g": 1.3301846564885665e-05,
+   "m": 9.833468307836799e-06,
+   "ge": 0.0005131539186826188
+  }
+ },
+ "same_path_floor_one_process": {
+  "g": 5.4e-06,
+  "m": 2.7e-06,
+  "ge": 0.0003
+ },
+ "verdict": "PASS: block noise on 4 (block frame) / 2 (slab frame) ranks differs from the one-process array reference by the same amount as the accepted multi-rank ARRAY path (1.3e-5 / 9.6e-6 / 5.1e-4)"
+}

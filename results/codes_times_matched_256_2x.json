@@ -1,0 +1,30 @@
+{
+ "Ours (16)": {
+  "t_forward": 1.678515911102295,
+  "t_gradient": 5.092371463775635,
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "source": "/global/u1/c/cjacobus/LocalPM/results/bench_lc_chunk256_full_diffpm_n256_c256_mf2_none.json",
+  "note": "production C = 512 open tile (the whole 1 Gpc/h box), incl. FFT-free ICs; gradient = forward + backward"
+ },
+ "DISCO-DJ (16)": {
+  "t_forward": 0.5679914951324463,
+  "t_gradient": 2.6016364097595215,
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "source": "/global/u1/c/cjacobus/LocalPM/results/bench_discodj_matched_mf2_n16_r256.json",
+  "note": ""
+ },
+ "JaxPM (64)": {
+  "t_forward": 2.5896599292755127,
+  "t_gradient": 13.445707082748413,
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "source": "/global/cfs/cdirs/nyx/cjacobus_bench_codes/meta_jaxpm_m2_n64_r256.json",
+  "note": "cic_read / cic_paint routed through JaxPM's flat-list kernels (0.1.6 reshapes particles to the mesh shape); particle mass = mf^3 mesh cells (JaxPM's force normalisation assumes mean painted density 1)"
+ },
+ "pmwd (16)": {
+  "t_forward": 2.460721254348755,
+  "t_gradient": 7.297266006469727,
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "source": "/global/cfs/cdirs/nyx/cjacobus_bench_codes/meta_pmwd_m2_n16_nojit_r256.json",
+  "note": ""
+ }
+}

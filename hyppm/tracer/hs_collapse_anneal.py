@@ -65,7 +65,8 @@ from hyppm.run_no_split_smooth import run_no_split_at_s
 from hyppm.inference.ladder_schedule import kmax_for_ngrid
 
 OUT = Path("/pscratch/sd/c/cjacobus/hyppm_runs/hs_collapse_anneal")
-RES_DIR = Path(__file__).resolve().parents[2] / "results"
+from hyppm import _data  # noqa: E402
+RES_DIR = _data.out_dir()
 BOX = float(ENV.get("SMOOTH_BOXSIZE", "250.0"))
 RES = int(ENV.get("SMOOTH_RES", "128"))
 RAMP_FRAC = 0.60
@@ -77,14 +78,14 @@ BARRIER_KIND = None          # set by load_collapse_config from the coefficient 
 def load_collapse_config():
     """Ladder, barrier (the one the coefficients were fitted with), gate widths, the sec 46
     coefficients and the per-level FoG widths."""
-    s0 = json.load(open(RES_DIR / "HS_S0_GATES_res128.json"))
+    s0 = json.load(open(_data.find("HS_S0_GATES_res128.json")))
     c2 = s0["C2b level variances (statistical)"]["rows"]
     S_l = {int(r["level"]): float(r["S"]) for r in c2}
     S_un = {int(r["level"]): float(r["S_unres"]) for r in c2}
     masses = {int(r["level"]): float(r["M"]) for r in c2}
-    pooled = float(json.load(open(RES_DIR / "HS_C1_S1_res512_model_exact.json"))["C1"]["sigma_B"])
+    pooled = float(json.load(open(_data.find("HS_C1_S1_res512_model_exact.json")))["C1"]["sigma_B"])
     tau = {l: float(onp.sqrt(pooled ** 2 + S_un[l])) for l in S_l}
-    g = json.load(open(RES_DIR / "HS_GALRSD_real2_raw_pwhessian_sc_gfsat.json"))
+    g = json.load(open(_data.find("HS_GALRSD_real2_raw_pwhessian_sc_gfsat.json")))
     # THE BARRIER COMES FROM THE FILE WHOSE COEFFICIENTS WE LOAD, NEVER FROM THE SHELL (sec 60.3).
     # `hs.barrier_config` falls back to `HS_BARRIER` (default "smt"); the sec 46 coefficients were
     # fitted with the SC barrier and the file records it. A launch that forgot `HS_BARRIER=sc`
@@ -158,7 +159,7 @@ def collapse_config(dx, lad):
         if key not in _CFG_CACHE:
             from hyppm.ic import gauss_fit as _gf
             pk = _gf.load_pk()
-            pooled = float(json.load(open(RES_DIR / "HS_C1_S1_res512_model_exact.json"))["C1"]["sigma_B"])
+            pooled = float(json.load(open(_data.find("HS_C1_S1_res512_model_exact.json")))["C1"]["sigma_B"])
             _CFG_CACHE[key] = {l: float(onp.sqrt(pooled ** 2 + hs.unresolved_variance(level_sigma(l), pk, onp.pi / dx)))
                                for l in resolved_levels(dx)}
         tau = {**tau, **_CFG_CACHE[key]}

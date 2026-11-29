@@ -35,11 +35,10 @@ def _stencil(pos_ref, i0, b, n, res, scale):
     r = i0 + jnp.arange(b)
     m = r < n
     sl = pl.ds(i0, b)
-    g = [plt.load(pos_ref.at[a, sl], mask=m, other=0.0) * scale for a in range(3)]
+    g = [_finite(plt.load(pos_ref.at[a, sl], mask=m, other=0.0) * scale) for a in range(3)]
     f = [jnp.floor(v) for v in g]
     d = [g[a] - f[a] for a in range(3)]
-    i = [f[a].astype(jnp.int32) for a in range(3)]
-    i = [jnp.where(v >= res, v - res, jnp.where(v < 0, v + res, v)) for v in i]
+    i = [_wrap(f[a].astype(jnp.int32), res) for a in range(3)]
     ip = [jnp.where(v + 1 >= res, v + 1 - res, v + 1) for v in i]
     return m, sl, i, ip, d
 
@@ -174,7 +173,17 @@ def scatter_vjp_pos(ctmesh, pos, w, res, scale, block=BLOCK):
 # 1-channel gathers are pure reads. TSC convention = paint_fused._stencil: centre cell round(g), offsets -1, 0, 1, weights
 # (0.5 (0.5 - d)^2, 0.75 - d^2, 0.5 (0.5 + d)^2); floor(g + 0.5) here (differs from round-half-even only where the weights agree).
 def _wrap(v, res):
-    return jnp.where(v >= res, v - res, jnp.where(v < 0, v + res, v))
+    # a FULL modulo (2026-11-21): the one-period wrap this replaced was valid only for v in [-res, 2 res); a state whose particles end
+    # further out (an HMC proposal at a large step, a garbage input) addressed memory outside the mesh -> CUDA_ERROR_ILLEGAL_ADDRESS,
+    # which kills the process (XLA's gathers clamp instead). Gate: investigations/gate_kernel_robust.py.
+    r = jax.lax.rem(v, jnp.int32(res))
+    return jnp.where(r < 0, r + res, r)
+
+
+def _finite(g):
+    """mesh-unit positions with non-finite / absurd values (|g| >= 2^24, where float32 has no fractional part left) mapped to 0: a
+    finite index whatever the input; such a state's value is garbage the sampler rejects, and the process survives."""
+    return jnp.where(jnp.abs(g) < 16777216.0, g, 0.0)
 
 
 def _stencil_o(pos_ref, i0, b, n, res, scale, order):
@@ -182,7 +191,7 @@ def _stencil_o(pos_ref, i0, b, n, res, scale, order):
     r = i0 + jnp.arange(b)
     m = r < n
     sl = pl.ds(i0, b)
-    g = [plt.load(pos_ref.at[a, sl], mask=m, other=0.0) * scale for a in range(3)]
+    g = [_finite(plt.load(pos_ref.at[a, sl], mask=m, other=0.0) * scale) for a in range(3)]
     if order == 2:
         f = [jnp.floor(v) for v in g]
         d = [g[a] - f[a] for a in range(3)]

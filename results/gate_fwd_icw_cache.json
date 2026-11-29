@@ -1,0 +1,19 @@
+{
+ "gate": "LH_FWD_ICW_CACHE_GIB=50 (IC windows of the long-range pass kept on the GPUs for the tile pass) vs 0, uni512 layout (1536^3, 216 tiles of 256, 4 x A100-80GB), same noise",
+ "rel_rms": 5.75e-06,
+ "max_abs": 0.00368,
+ "run_to_run_floor_rel_rms": "4.6e-6 .. 5.6e-6 (gate_fwd_async_assembly)",
+ "absolute": {
+  "sigma": 1.91558,
+  "max": 651.5
+ },
+ "warm_tile_pass_with_ics_s": {
+  "off": 73.0,
+  "on": 55.1
+ },
+ "icw_dev_s": {
+  "off": 42.3,
+  "on": 20.0
+ },
+ "verdict": "PASS: equal at the forward's run-to-run floor; -25% on the warm forward with ICs"
+}

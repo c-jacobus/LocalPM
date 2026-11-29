@@ -1,0 +1,16 @@
+[lpc 0] [build] force convf: far field 24 Gaussians on 6 levels of the 88^3 window, short range multilevel on 320^3; transpose dot-product tests rel 4.8e-07 (field), 7.4e-07 (B_k)
+[lpc 0] dir 0 h 1e+00: analytic -9.77631147e+02 fd -9.67872000e+02 rel 9.98e-03
+[lpc 0] dir 0 h 3e-01: analytic -9.77631147e+02 fd -9.72018132e+02 rel 5.74e-03
+[lpc 0] dir 0 h 1e-01: analytic -9.77631147e+02 fd -9.75966862e+02 rel 1.70e-03
+[lpc 0] dir 1 h 1e+00: analytic -1.27782985e+03 fd -1.25933649e+03 rel 1.45e-02
+[lpc 0] dir 1 h 3e-01: analytic -1.27782985e+03 fd -1.27846868e+03 rel 5.00e-04
+[lpc 0] dir 1 h 1e-01: analytic -1.27782985e+03 fd -1.27866442e+03 rel 6.53e-04
+[lpc 0] LR lptbc best rel per direction ['1.7e-03', '5.0e-04']
+[lpc 2] [build] force convf: far field 24 Gaussians on 6 levels of the 88^3 window, short range multilevel on 320^3; transpose dot-product tests rel 4.8e-07 (field), 7.4e-07 (B_k)
+[lpc 2] dir 0 h 1e+00: analytic -9.77715421e+02 fd -9.67856101e+02 rel 1.01e-02
+[lpc 2] dir 0 h 3e-01: analytic -9.77715421e+02 fd -9.72027034e+02 rel 5.82e-03
+[lpc 2] dir 0 h 1e-01: analytic -9.77715421e+02 fd -9.76002726e+02 rel 1.75e-03
+[lpc 2] dir 1 h 1e+00: analytic -1.27781767e+03 fd -1.25934807e+03 rel 1.45e-02
+[lpc 2] dir 1 h 3e-01: analytic -1.27781767e+03 fd -1.27844327e+03 rel 4.90e-04
+[lpc 2] dir 1 h 1e-01: analytic -1.27781767e+03 fd -1.27863620e+03 rel 6.41e-04
+[lpc 2] LR lptbc best rel per direction ['1.8e-03', '4.9e-04']

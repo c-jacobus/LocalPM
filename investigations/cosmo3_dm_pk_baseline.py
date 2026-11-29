@@ -51,8 +51,12 @@ if MODE != "fit":
     def fixed(seed):                                   # fixed-amplitude whitened field: |s_k| at its rms, the phases of a white draw
         sk = onp.fft.rfftn(onp.random.default_rng(seed).standard_normal(M.SHAPE)); a = onp.abs(sk); return onp.fft.irfftn(sk / onp.where(a > 0, a, 1.0) * n ** 1.5, s=M.SHAPE, axes=(0, 1, 2))
 
+    _K2 = float(os.environ.get("OM_NOISE_K2", 0.0))     # 9.175: the recalibrated noise N(k) = (1 + c L(k)) / n of the K2 chains (L = the 7-point Laplacian symbol, fine cells)
+    _kf1 = 2 * onp.pi * onp.fft.fftfreq(n, M.DX); _kf3 = 2 * onp.pi * onp.fft.rfftfreq(n, M.DX)
+    _LF = 6 - 2 * onp.cos(_kf1 * M.DX)[:, None, None] - 2 * onp.cos(_kf1 * M.DX)[None, :, None] - 2 * onp.cos(_kf3 * M.DX)[None, None, :]
+    colour = (lambda x: onp.fft.irfftn(onp.fft.rfftn(x) * onp.sqrt(1.0 + _K2 * _LF), s=M.SHAPE)) if _K2 else (lambda x: x)   # same operation as cosmo3_muse.sim_at
     print(f"[pkb:{TAG}] {MODE}: RES {n}, box {BOX}, MF {os.environ.get('OM_MF', 1)}, level {L} ({nc}^3 cells of {BOX / nc:.2f} Mpc/h), {nb} bins k {KC[0]:.4f} .. {KC[-1]:.4f} "
-          f"(modes {int(NM.min())} .. {int(NM.max())}), N_BAR {M.N_BAR}, noise sd per fine cell {SIGN:.4f}", flush=True)
+          f"(modes {int(NM.min())} .. {int(NM.max())}), N_BAR {M.N_BAR}, noise sd per fine cell {SIGN:.4f}, K2 {_K2}", flush=True)
 
 if MODE == "design":
     K, NW = int(ARGS[0]), int(ARGS[1]); f = OUT / f"design_w{K}.npz"; idx = [i for i in range(len(TH_D)) if i % NW == K]; done = {}
@@ -69,12 +73,18 @@ if MODE == "design":
 elif MODE == "cov":
     K, NW = int(ARGS[0]), int(ARGS[1]); th = jnp.asarray(TH_T); out = []; nzp = []
     for i in range(K, NC, NW):
-        rng = onp.random.default_rng(50000 + i); s = jnp.asarray(rng.standard_normal(M.SHAPE)); nz = jnp.asarray(rng.standard_normal(M.SHAPE) * SIGN); out.append(onp.asarray(f_all(s, th, nz))); nzp.append(onp.asarray(f_nz(nz)))
+        rng = onp.random.default_rng(50000 + i); s = jnp.asarray(rng.standard_normal(M.SHAPE)); nz = jnp.asarray(colour(rng.standard_normal(M.SHAPE) * SIGN)); out.append(onp.asarray(f_all(s, th, nz))); nzp.append(onp.asarray(f_nz(nz)))
     save(OUT / f"cov_w{K}.npz", bp=onp.array(out), nz=onp.array(nzp)); print(f"[pkb:{TAG}] cov worker {K}: {len(out)} simulations  ({time.time() - t0:.0f}s)", flush=True)
+elif MODE == "ext":
+    # 9.162: the band powers of EXTERNAL data on this grid (PKB_EXT = npz with `d`, e.g. the Abacus matter field the chains use) -> data_<PKB_EXT_NAME>.npz;
+    # fitted with `fit` under PKB_DATA=data_<name>.npz PKB_SUF=_<name>. The model mean keeps its white-noise term: N_BAR is the forward's residual
+    # against this very data at the true phases, which the data carries in place of the mock's noise.
+    dx = onp.load(os.environ["PKB_EXT"])["d"].astype(onp.float64); nm = os.environ.get("PKB_EXT_NAME", "ext"); b = onp.asarray(f_nz(jnp.asarray(dx)))
+    save(OUT / f"data_{nm}.npz", seeds=onp.array([int(os.environ.get("PKB_EXT_ID", 3001))]), bp=b[None]); print(f"[pkb:{TAG}] external data {os.environ['PKB_EXT']}: mean {dx.mean():.4f} sigma {dx.std():.4f}; band powers {onp.round(b, 1)}", flush=True)
 elif MODE == "data":
     th = jnp.asarray(TH_T); out = []
     for sd in SEEDS:                                    # cosmo3_muse.sim_at's stream: phases, len(BMU) = 4 unused normals, noise
-        rng = onp.random.default_rng(sd); s = jnp.asarray(rng.standard_normal(M.SHAPE)); _ = rng.standard_normal(4); nz = rng.standard_normal(M.SHAPE) * SIGN; out.append(onp.asarray(f_all(s, th, jnp.asarray(nz))))
+        rng = onp.random.default_rng(sd); s = jnp.asarray(rng.standard_normal(M.SHAPE)); _ = rng.standard_normal(4); nz = colour(rng.standard_normal(M.SHAPE) * SIGN); out.append(onp.asarray(f_all(s, th, jnp.asarray(nz))))
         if sd == SEEDS[0]:                              # ABSOLUTE checks of the mock (CLAUDE.md READ FIRST): the evolved matter field and the data
             g = onp.asarray(f_abs(s, th), float); d = g + nz; sk = lambda x: float(((x - x.mean()) ** 3).mean() / x.std() ** 3)
             print(f"[pkb:{TAG}] absolute check, seed {sd} at the truth (sigma_8 {float(T3.jit_s8(th)):.4f}): matter delta at dx {M.DX:.2f}: sigma {g.std():.4f}, skewness {sk(g):+.2f}, "
@@ -106,13 +116,28 @@ elif MODE == "fit":
     RC = (MU0 - PN) / (mu_raw(TH_T)[0] - PN) if os.environ.get("PKB_RECAL", "1") == "1" else onp.ones(nb); print(f"[pkb:{TAG}] recalibration of the emulator mean at the fiducial, per bin: {onp.round(RC, 4)}")
     mu = lambda th: onp.exp(feats(th, DEG) @ CF) * RC + PN
     MUF = mu(TH_T)[0]; dz = (MU0 - mu_raw(TH_T)[0]) / (SG / onp.sqrt(ncov)); CI = onp.linalg.inv(C0)
+    if os.environ.get("PKB_EXPORT") == "1":             # 9.175: the emulator of the coarse EVOLVED band power, ln P_b(theta) = feats(theta, DEG) @ CF (signal only), for the
+        save(OUT / "emulator.npz", CF=CF, DEG=DEG, KC=KC, LO=LO, HI=HI); print(f"[pkb:{TAG}] emulator exported: degree {DEG}, {nb} bins k {KC[0]:.4f} .. {KC[-1]:.4f}"); sys.exit(0)   # sampler's calibrated cosmology move (cosmo3_muse.py MU_J_TMOVE_MAP=v5)
     print(f"[pkb:{TAG}] degree {DEG} chosen; sigma_8 emulator max error {onp.abs(s8f(TH) / S8 - 1).max():.1e}; {nb} bins, {ncov} covariance simulations (Hartlap {hart:.3f}); noise share of the band power, first / last bin: "
           f"{PN[0] / MUF[0]:.3f} / {PN[-1] / MUF[-1]:.3f}\n[pkb:{TAG}] CHECK fixed-paired emulator mean vs the random-phase mean at the fiducial, (random - emulator) / (sigma / sqrt(N)) per bin: {onp.round(dz, 1)}"
           f"  (before the recalibration); as a fraction of one mock's sigma: max {onp.abs((MU0 - mu_raw(TH_T)[0]) / SG).max():.3f}")
 
     def lnp(th, d):
         th = onp.atleast_2d(th); inb = onp.all((th > LO) & (th < HI), 1); m = mu(onp.clip(th, LO, HI)); r = (d - m) * (MUF / m); return onp.where(inb, -0.5 * hart * onp.einsum("ni,ij,nj->n", r, CI, r) - onp.log(m / MUF).sum(1), -onp.inf)
-    D = onp.load(OUT / "data.npz"); res = dict(tag=TAG, truth=dict(Om=float(TH_T[0] / TH_T[2] ** 2), s8=float(s8f(TH_T)[0]), h=float(TH_T[2])), kc=KC.tolist(), degree=DEG, ncov=ncov, mocks={}); TR = onp.array([res["truth"][k] for k in ("Om", "s8", "h")]); NWK, NST = 64, 6000
+    if os.environ.get("PKB_FISHER") == "1":             # 9.165: the Fisher matrix of THIS likelihood at the truth = the mean over the covariance simulations (as data) of the
+        hs = 2e-3 * (HI - LO); ee = onp.eye(3) * hs    # Hessian of -ln p (central differences), and its Gaussian covariance in (Omega_m, sigma_8, h). No prior box. -> results json
+        def hess(d):
+            H = onp.zeros((3, 3))
+            for i_ in range(3):
+                for j_ in range(i_, 3):
+                    pts = onp.array([TH_T + ee[i_] + ee[j_], TH_T + ee[i_] - ee[j_], TH_T - ee[i_] + ee[j_], TH_T - ee[i_] - ee[j_]]); v = lnp(pts, d); H[i_, j_] = H[j_, i_] = -(v[0] - v[1] - v[2] + v[3]) / (4 * hs[i_] * hs[j_])
+            return H
+        F = onp.mean([hess(d_) for d_ in BC], 0); dmu = onp.array([(mu(TH_T + ee[i_])[0] - mu(TH_T - ee[i_])[0]) / (2 * hs[i_]) for i_ in range(3)]); Fm = hart * dmu @ CI @ dmu.T
+        q_ = lambda th: onp.array([th[0] / th[2] ** 2, s8f(th)[0], th[2]]); Jq = onp.array([(q_(TH_T + ee[i_]) - q_(TH_T - ee[i_])) / (2 * hs[i_]) for i_ in range(3)]).T; Cq = Jq @ onp.linalg.inv(F) @ Jq.T; Cqm = Jq @ onp.linalg.inv(Fm) @ Jq.T
+        print(f"[pkb:{TAG}] FISHER at the truth (theta = omega_m, ln A, h): mean Hessian over {len(BC)} simulations; sd (Omega_m, sigma_8, h) {onp.round(onp.sqrt(onp.diag(Cq)), 5)}; mean-derivative term alone {onp.round(onp.sqrt(onp.diag(Cqm)), 5)}; "
+              f"correlations {onp.round((Cq / onp.sqrt(onp.outer(onp.diag(Cq), onp.diag(Cq))))[[0, 0, 1], [1, 2, 2]], 3)}")
+        (ROOT / "results" / f"cosmo3_dm_pk_fisher_{TAG}.json").write_text(json.dumps(dict(F_theta=F.tolist(), F_theta_mean_term=Fm.tolist(), J=Jq.tolist(), cov_q=Cq.tolist(), sd_q=onp.sqrt(onp.diag(Cq)).tolist(), truth_q=q_(TH_T).tolist()), indent=1)); sys.exit(0)
+    SUF = os.environ.get("PKB_SUF", ""); D = onp.load(OUT / os.environ.get("PKB_DATA", "data.npz")); res = dict(tag=TAG, truth=dict(Om=float(TH_T[0] / TH_T[2] ** 2), s8=float(s8f(TH_T)[0]), h=float(TH_T[2])), kc=KC.tolist(), degree=DEG, ncov=ncov, mocks={}); TR = onp.array([res["truth"][k] for k in ("Om", "s8", "h")]); NWK, NST = 64, 6000
     for sd, d in zip(D["seeds"], D["bp"][:, GB]):
         rng = onp.random.default_rng(int(sd)); x = TH_T + 0.02 * (HI - LO) * rng.standard_normal((NWK, 3)); lp = lnp(x, d); P = onp.diag((0.05 * (HI - LO)) ** 2); keep = []; na = 0
         for t in range(NST):                            # random-walk Metropolis, 64 walkers, proposal covariance adapted during the first third
@@ -126,11 +151,11 @@ elif MODE == "fit":
         dm2 = float((m_ - TR) @ onp.linalg.solve(Cq, m_ - TR)); edge = [float(((X[..., a] < LO[a] + 0.03 * (HI - LO)[a]) | (X[..., a] > HI[a] - 0.03 * (HI - LO)[a])).mean()) for a in range(3)]
         chi = float(-2 * (lnp(TH_T, d)[0] + onp.log(1.0))); res["mocks"][int(sd)] = dict(mean=m_.tolist(), sd=s_.tolist(), pull=((m_ - TR) / s_).tolist(), cov=Cq.tolist(), axis_sd=onp.sqrt(ev).tolist(), axes=evec.T.tolist(), maha2=dm2, rhat=rh.tolist(),
                                                                                         acc=float(na / NST), edge=edge, chi2_truth=float(hart * ((d - MUF) @ CI @ (d - MUF))))
-        save(OUT / f"samples_{int(sd)}.npz", q=Q[::20].astype(onp.float32), theta=X.reshape(-1, 3)[::20].astype(onp.float32))
+        save(OUT / f"samples{SUF}_{int(sd)}.npz", q=Q[::20].astype(onp.float32), theta=X.reshape(-1, 3)[::20].astype(onp.float32))
         print(f"[pkb:{TAG}] mock {int(sd)}: Omega_m {m_[0]:.4f} +- {s_[0]:.4f} ({(m_[0] - TR[0]) / s_[0]:+.2f})  sigma_8 {m_[1]:.4f} +- {s_[1]:.4f} ({(m_[1] - TR[1]) / s_[1]:+.2f})  h {m_[2]:.4f} +- {s_[2]:.4f} ({(m_[2] - TR[2]) / s_[2]:+.2f}); "
               f"3-D distance^2 {dm2:.2f}; principal sd {onp.round(onp.sqrt(ev), 5)}; chi2 at the truth {res['mocks'][int(sd)]['chi2_truth']:.1f} / {nb}; R-hat {onp.round(rh, 3)}; acceptance {na / NST:.2f}; "
               f"posterior mass within 3% of a box edge (omega_m, ln A, h) {onp.round(edge, 2)}", flush=True)
     A_ = onp.array([[v["pull"] for v in res["mocks"].values()]])[0]; Sd = onp.array([v["sd"] for v in res["mocks"].values()]); res["summary"] = dict(pull_mean=A_.mean(0).tolist(), pull_rms=onp.sqrt((A_ ** 2).mean(0)).tolist(), sd_mean=Sd.mean(0).tolist(),
                                                                                                                                             maha2_mean=float(onp.mean([v["maha2"] for v in res["mocks"].values()])))
     print(f"[pkb:{TAG}] {len(A_)} mocks: pull mean (Omega_m, sigma_8, h) {onp.round(A_.mean(0), 2)}, rms {onp.round(onp.sqrt((A_ ** 2).mean(0)), 2)}; mean sd {onp.round(Sd.mean(0), 4)}; mean 3-D distance^2 {res['summary']['maha2_mean']:.2f} (expect 3)")
-    (ROOT / "results" / f"cosmo3_dm_pk_baseline_{TAG}.json").write_text(json.dumps(res, indent=1))
+    (ROOT / "results" / f"cosmo3_dm_pk_baseline_{TAG}{SUF}.json").write_text(json.dumps(res, indent=1))

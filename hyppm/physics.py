@@ -110,12 +110,22 @@ def apply_cosmo(kw):
     return True
 
 
+def ic_ir():
+    """HYPPM_IC_IR=1 (OPT-IN, 2026-11-20; DIFFPM_DESIGN.md sec 14 step 1): the IR level of hyppm/ic/irlevel.py -- the coarse level
+    refitted to the band T (1 - S) - R (short-range poles) and T S by one FFT at 16 dx. Fit cache tag "..._ir"."""
+    return int(ENV.get("HYPPM_IC_IR", "0"))            # 0 off | 1 Gaussian split | 2 the order-2 split (band leak ~ (k / k_s)^4)
+
+
 def spectrum_tag(dx=None):
     """the IC kernel-fit cache tag at spacing dx (None: as if three-level where "auto"). Three levels: "_pb_bao3" = the BAO kernels
     fitted with the restriction's passband divided out (the level then reproduces 99% of the oscillation at k = 0.3-0.4 instead of 93%);
     HYPPM_IC_BAO_TAG=_bao3 = without that."""
     lev = ic_levels(dx) if dx is not None else (3 if IC_LEVELS == "auto" else IC_LEVELS)
-    return base_tag() + (ENV.get("HYPPM_IC_BAO_TAG", "_pb_bao3") if lev == 3 else "")
+    return base_tag() + (ENV.get("HYPPM_IC_BAO_TAG", "_pb_bao3") if lev == 3 else "") + {0: "", 1: "_ir", 2: "_ir2"}[ic_ir()] + (
+        "" if (not ic_ir() or float(ENV.get("HYPPM_IC_IR_KS", "0.03")) == 0.03) else "_ks%04d" % round(float(ENV["HYPPM_IC_IR_KS"]) * 1e4)) + (
+        # HYPPM_IC_IR_LEV (2026-11-22): coif3 levels from the F = 4 coarse grid to the IR lattice (default 2: 16 dx). 1 = 8 dx: with
+        # k_s doubled the band level's range halves (a nested box's apron), at an 8x larger IR FFT
+        "" if (not ic_ir() or ENV.get("HYPPM_IC_IR_LEV", "2") == "2") else "_l" + ENV["HYPPM_IC_IR_LEV"])
 
 
 def diffpm_on():

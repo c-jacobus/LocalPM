@@ -1,0 +1,8 @@
+07:49:01 [start] Astrid_1P_p4_1 summary: n 256 steps 96; start = Astrid_1P_p4_1_s96 fit: eps_star=0.0135 eps_sn=0.422 sn_kin_frac=0.498 dT_kin_sn=3.36e+06 f_bh=0.00101 eps_rf=2.28e-05 eps_kin=0.000259 dT_kin=8.35e+06 log10_m_kin=13.2
+07:51:37 [schedule] cfl 0.6: Strang pairs per drift max 16, sum 1061, steps with > 8: 64
+07:52:48 [data] {"bands": [0.5974969600447207, 0.8442428463389303, 1.1928863764279436, 1.685507805293407, 2.3815650994456674, 3.365070339683367], "n_data": 21}
+08:00:29 [newton 0] U 60.06 |g| 98.7 chi2 S 0.2 bh 1.9 gas 37.6 mean_p 0.0 press 69.1 star 1.5 courant 0.57 (460 s)
+08:32:20 [hessian] eigenvalues [-5.199e+01 -1.822e+00 -4.364e-01  1.520e-01  8.478e-01  1.235e+00
+  1.277e+01  5.302e+01  2.379e+02]
+08:35:52 [newton] line search lam 1.0000: U 47.041 (from 60.064) courant 0.42
+08:39:24 [newton 1] U 47.04 |g| 72.9 chi2 S 0.2 bh 1.8 gas 26.9 mean_p 0.0 press 53.8 star 1.0 courant 0.42 (212 s)

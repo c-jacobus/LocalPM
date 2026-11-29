@@ -43,6 +43,20 @@ from pathlib import Path
 import numpy as onp
 
 MODE, SIM = sys.argv[1], sys.argv[2]
+# QH_PRESET (2026-11-20): named configurations; each sets defaults only (an explicit variable still wins).
+#   pp16 -- the P3M-in-halos option that restores the FoF halo mass function (P3M_HALO_CORRECTION_DESIGN.md sec 13.1): 1x mesh, 16 BullFrog
+#           steps uniform in D from a = 0.1, the all-pairs correction on EVERY particle (no window), eps 0.2 Mpc/h, r_cut 2 dx, one evaluation
+#           per step, from step 1 (list kernel hyppm/gravity/pp_list.py). Quijote fid512 z = 0: haloes within 3% of the truth 1e13-1e15,
+#           P -2.9% / 1 - r 2.05e-3 at k 0.3-0.5; 5.5 s per C = 256 chunk forward.
+QH_PRESETS = {"pp16a05": dict(QH_MF="1", QH_NP="16", QH_AINI="0.05", QH_PP="1", QH_PP_LIST="1", QH_PP_GATE="none", QH_PP_EPS="0.29296875",
+                                QH_PP_RCUT="2.0", QH_PP_K="0", QH_PP_M="1"),     # P3M sec 13.11 / 14.9: pp16 from a = 0.05, eps 0.15 dx (Mpc/h at the 512 tier)
+              "pp24a05": dict(QH_MF="1", QH_NP="24", QH_AINI="0.05", QH_PP="1", QH_PP_LIST="1", QH_PP_GATE="none", QH_PP_EPS="0.29296875",
+                                QH_PP_RCUT="2.0", QH_PP_K="0", QH_PP_M="1"),
+              "pp16": dict(QH_MF="1", QH_NP="16", QH_AINI="0.1", QH_PP="1", QH_PP_LIST="1", QH_PP_GATE="none", QH_PP_EPS="0.2",
+                           QH_PP_RCUT="2.0", QH_PP_K="0", QH_PP_M="1")}
+if os.environ.get("QH_PRESET"):
+    for _k, _v in QH_PRESETS[os.environ["QH_PRESET"]].items():
+        os.environ.setdefault(_k, _v)
 B_ARG = int(sys.argv[3]) if len(sys.argv) > 3 else int(os.environ.get("QH_B", 24))
 REPO = Path(__file__).resolve().parents[1]
 SIMD = Path(os.environ.get("QH_DIR", "/pscratch/sd/c/cjacobus/Quijote/latin_hypercube_HR")) / SIM
@@ -55,7 +69,7 @@ A_IC = 1.0 / (1.0 + Z_IC)
 TILE, NTILE = 64, 16                                       # 2LPTic: dummy_glass_dmonly_64 tiled 16x
 C, G = int(os.environ.get("QH_C", 256)), int(os.environ.get("QH_G", 8))
 NC = RES // C
-assert RES % C == 0 and (RES == 1024 or MODE in ("run", "compare")), "prep / truth stages are written for the 1024^3 latin_hypercube_HR sims"
+assert RES % C == 0 and (RES == 1024 or MODE in ("run", "compare", "lpt")), "prep / truth stages are written for the 1024^3 latin_hypercube_HR sims"
 NDEV = int(os.environ.get("QH_NDEV", 4))
 BANDS = [b for b in (0.0063, 0.025, 0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1.0, 1.5, 2.0) if b < onp.pi / DX] + [onp.pi / DX]
 
@@ -72,7 +86,7 @@ def tag(B, MF=None):
                                                         if src == "local" else "")
             + (("_nosplit" + (f"_nv{os.environ['QH_NS_NV']}" if os.environ.get("QH_NS_NV") else "")) if src == "nosplit" else "")
             + ("_conv" if src == "conv" else "") + ("_convf" if src == "convf" else "") + ("_ml" if os.environ.get("QH_NEAR", "") == "ml" else "")
-            + (f"_c{C}" if C != 256 else "") + ("_rs2" if os.environ.get("QH_RS") == "2step" else "")
+            + (f"_c{C}" if C != 256 else "") + (f"_soft{os.environ['SR_SOFT']}pw" if os.environ.get("SR_SOFT") else "") + (("_dt" + os.environ["SR_DTAPER"].replace(":", "")) if os.environ.get("SR_DTAPER") else "") + os.environ.get("QH_TAGX", "") + ("_rs2" if os.environ.get("QH_RS") == "2step" else "")
             + (f"_rlo{os.environ['QH_SR_RLO']}" if os.environ.get("QH_SR_RLO") else "")
             + ("_srpal" if os.environ.get("HYPPM_SR_PALLAS") == "1" else "")
             + (f"_pyr{os.environ['QH_PYR']}" + ("nc" if os.environ.get("QH_PYR_COMP", "1") != "1" else "") + ("x" if os.environ.get("QH_PYR_PALLAS", "1") != "1" else "") + ("s" if os.environ.get("QH_PYR_MERGE", "1") == "0" else "") + ("f" if (os.environ.get("QH_PYR_FINESRC", "0") == "1" and os.environ.get("QH_PYR_MERGE", "1") == "1") else "") if os.environ.get("QH_PYR") else "")
@@ -82,11 +96,12 @@ def tag(B, MF=None):
                 + ("live" if os.environ.get("QH_AMR_LIVE", "0") == "1" else "") + ("sym" if os.environ.get("QH_AMR_SYM", "0") == "1" else "") + (f"t{os.environ['QH_AMR_TAPER']}" if os.environ.get("QH_AMR_TAPER") else "") + (f"bl{os.environ['QH_AMR_BL']}" if os.environ.get("QH_AMR_BL") else ""))
                if os.environ.get("QH_AMR") else "")
             + (f"_z{float(os.environ['QH_ZEND']):g}" if os.environ.get("QH_ZEND") else "")          # QH_ZEND: end the dynamics at z_e, compare to the z_e truth
+            + ("_dpm" if os.environ.get("QH_PHYS", "legacy") == "diffpm" else "")
             + (f"_sched{os.environ['CH_SCHED'].replace(':', '-')}" if os.environ.get("CH_SCHED") else "")
             + ((f"_pgdl{os.environ['QH_PGDL']}a{os.environ.get('QH_PGDL_A', 0.015)}k{os.environ.get('QH_PGDL_K', 6)}") if os.environ.get("QH_PGDL") else "")
             + (("_ppk" if os.environ.get("QH_PP_KERNEL") == "pallas" else "") if os.environ.get("QH_PP") else "")
             + (("_pplist" + (f"c{os.environ['QH_PP_CELL']}" if os.environ.get("QH_PP_CELL") else "")) if os.environ.get("QH_PP_LIST") == "1" else "")
-            + ((f"_pp{os.environ.get('QH_PP_GATE', 's3')}{os.environ.get('QH_PP_DLO', '') + '-' + os.environ.get('QH_PP_DHI', '') if os.environ.get('QH_PP_DLO') else ''}w{os.environ.get('QH_PP_W', 3)}e{os.environ.get('QH_PP_EPS', 0.3)}"
+            + (("_p3m" if os.environ.get("QH_PP_P3M") == "1" else "") + (f"_tree{os.environ['QH_PP_TREE'].replace(':', 'j')}" if os.environ.get("QH_PP_TREE") else "") + (f"_pp{os.environ.get('QH_PP_GATE', 's3')}{('c' + os.environ.get('QH_PP_CLO', '100') + '-' + os.environ.get('QH_PP_CHI', '300')) if os.environ.get('QH_PP_GATE') == 'cap' else ''}{os.environ.get('QH_PP_DLO', '') + '-' + os.environ.get('QH_PP_DHI', '') if os.environ.get('QH_PP_DLO') else ''}w{os.environ.get('QH_PP_W', 3)}e{os.environ.get('QH_PP_EPS', 0.3)}"
                 f"m{os.environ.get('QH_PP_M', 1)}k{os.environ.get('QH_PP_K', 6)}r{os.environ.get('QH_PP_RCUT', 2.0)}") if os.environ.get("QH_PP") else ""))
 
 
@@ -96,6 +111,15 @@ def cosmo_params():
 
 
 def build_cosmo(P):
+    if os.environ.get("QH_PHYS", "legacy") == "diffpm":
+        # 2026-11-18 (user: "For our upgraded forward model ..."): the DiffPM cosmology object for the SIM's own parameters (growth tables to
+        # 1e-11; driver.bullfrog_schedule dispatches on it -> DiffPM's own BullFrog coefficients), as hyppm.physics "diffpm" gives the
+        # mosaic. Opt-in here (QH_PHYS, default legacy) so the harness's existing records keep their meaning; records tagged _dpm.
+        import jax
+        jax.config.update("jax_enable_x64", True)
+        sys.path.insert(0, str(REPO))                     # the diffpm package lives at the repository root
+        import diffpm
+        return diffpm.Cosmology(diffpm.CosmoParams(h=P["h"], Omega_m=P["Omega_m"], Omega_b=P["Omega_b"], n_s=P["n_s"], sigma8=P["sigma_8"]))
     from discodj import DiscoDJ
     import jax
     jax.config.update("jax_enable_x64", True)
@@ -252,6 +276,61 @@ def truth():
     json.dump(dict(sim=SIM, n=int(pos.shape[0]), evolved=evolved_check(d, "truth")), open(OUT / "truth.json", "w"), indent=1)
 
 
+SNAPDIR_Z = {3.0: "000", 2.0: "001", 1.0: "002", 0.5: "003", 0.0: "004"}      # Quijote's five snapshots
+
+
+def truthz():
+    """2026-11-18: the sim's snapshot at z = QH_ZEND (0 if unset) on this RES's analysis grid -> OUT/delta_true_{RES}[_z{z}].npy (the same
+    deposit + window removal as truth(); RES must be the sim's native 1024 for an HR sim: coarser tiers compare against its exact
+    Fourier truncation, made by the figure script, never a coarser deposit)."""
+    z = float(os.environ.get("QH_ZEND", 0.0))
+    sd = SNAPDIR_Z[z]
+    files = sorted(glob.glob(str(SIMD / f"snapdir_{sd}" / f"snap_{sd}.*.hdf5")))
+    import hdf5plugin  # noqa: F401
+    import h5py
+    with h5py.File(files[0], "r") as h:
+        zh = float(h["Header"].attrs["Redshift"])
+    assert abs(zh - z) < 1e-3, (z, zh)
+    t = time.time()
+    pos = read_particles(files, ids=False)["Coordinates"]
+    print(f"[truthz {SIM}] snapdir_{sd} (header z = {zh:.4f}): {pos.shape[0]} particles read in {time.time() - t:.0f} s", flush=True)
+    d = analysis_delta(pos)
+    del pos
+    zsuf = f"_z{z:g}" if z > 0 else ""
+    onp.save(OUT / f"delta_true_{RES}{zsuf}.npy", d)
+    json.dump(dict(sim=SIM, z=zh, evolved=evolved_check(d, f"truth z = {z:g}")), open(OUT / f"truth{zsuf}.json", "w"), indent=1)
+
+
+def lpt():
+    """2026-11-18: the pure 2LPT field at z = QH_ZEND (0 if unset) from this RES's own psi_1 / psi_2 -- driver.initial_state, the SAME
+    start the forward model takes at a = 0.1 -- at a = 1 / (1 + z), on the lattice q = i dx, deposited by analysis_delta ->
+    OUT/delta_lpt_{RES}[_z{z}][_dpm].npy (the dashed reference of the T(k) / r(k) figures)."""
+    import jax
+    import jax.numpy as jnp
+    from hyppm import driver
+    jax.config.update("jax_enable_x64", True)
+    z = float(os.environ.get("QH_ZEND", 0.0))
+    cosmo = build_cosmo(cosmo_params())
+    a = 1.0 / (1.0 + z)
+    psi1 = onp.load(OUT / f"psi1_{RES}.npy", mmap_mode="r")
+    psi2 = onp.load(OUT / f"psi2_{RES}.npy", mmap_mode="r")
+    pos = onp.empty((RES ** 3, 3), onp.float32)
+    ax = onp.arange(RES) * DX
+    step = max(1, RES // 8)
+    for x0 in range(0, RES, step):                                     # x-slabs: bounded host / device memory at 1024^3
+        q = onp.stack(onp.meshgrid(ax[x0:x0 + step], ax, ax, indexing="ij"), -1).reshape(-1, 3)
+        p1 = onp.asarray(psi1[x0:x0 + step], onp.float64).reshape(-1, 3)
+        p2 = onp.asarray(psi2[x0:x0 + step], onp.float64).reshape(-1, 3)
+        x, _ = driver.initial_state(cosmo, jnp.asarray(q), jnp.asarray(p1), jnp.asarray(p2), a)
+        pos[x0 * RES * RES:(x0 + step) * RES * RES] = onp.mod(onp.asarray(x), BOX)
+    del psi1, psi2
+    d = analysis_delta(pos)
+    del pos
+    zsuf = (f"_z{z:g}" if z > 0 else "") + ("_dpm" if os.environ.get("QH_PHYS", "legacy") == "diffpm" else "")
+    onp.save(OUT / f"delta_lpt_{RES}{zsuf}.npy", d)
+    print(f"[lpt {SIM}] 2LPT at z = {z:g} (a = {a:.4f}) -> delta_lpt_{RES}{zsuf}.npy", evolved_check(d, "2LPT"), flush=True)
+
+
 # ------------------------------------------------------------------------------------------------ the forward (GPU)
 def run():
     import jax
@@ -309,7 +388,22 @@ def run():
     psi1 = onp.load(OUT / f"psi1_{RES}.npy", mmap_mode="r")
     psi2 = onp.load(OUT / f"psi2_{RES}.npy", mmap_mode="r")
     chunks = [(cx, cy, cz) for cx in range(NC) for cy in range(NC) for cz in range(NC)]
+    # QH_SUB=lo:hi (2026-11-20, P3M sec 13.9 -- the SUB-VOLUME harness): run only the chunks with lo <= index < hi on every axis (a cube of
+    # (hi - lo) C cells); every chunk still gets its full buffer + 2LPT ghosts from the global IC, and the long range comes from QH_PW_FILE
+    # (a global PW_k dumped by a coarser-lattice run, QH_DUMP_PW), so no global staging at this lattice is needed. Positions are saved
+    # for the sub-cube only (QH_SAVE_POS: ((hi - lo) C)^3 x 3, origin lo C cells); no density / compare products.
+    SUB = tuple(int(v) for v in os.environ["QH_SUB"].split(":")) if os.environ.get("QH_SUB") else None
+    all_chunks = list(chunks)
+    if SUB:
+        chunks = [c for c in chunks if all(SUB[0] <= c[a_] < SUB[1] for a_ in range(3))]
+        print(f"[run] SUB-VOLUME: chunks {SUB[0]}..{SUB[1] - 1} per axis = {len(chunks)} chunks, the cube "
+              f"[{SUB[0] * C * DX:.1f}, {SUB[1] * C * DX:.1f})^3 Mpc/h", flush=True)
     groups = [chunks[i:i + NDEV] for i in range(0, len(chunks), NDEV)]
+    # QH_SUB_SRC=full (2026-11-22, halo-profile crops): with QH_SUB, deposit the 2LPT long-range source from EVERY chunk of the box (the
+    # crop's long range is then the whole box's, as without QH_SUB) while only the crop's chunks are evolved -- no QH_PW_FILE needed
+    SRC_FULL = bool(SUB) and os.environ.get("QH_SUB_SRC", "") == "full"
+    src_chunks = all_chunks if SRC_FULL else chunks
+    src_groups = [src_chunks[i:i + NDEV] for i in range(0, len(src_chunks), NDEV)]
 
     def win(f, c, Lw, off):                                  # (RES, RES, RES, 3) -> (Lw^3, 3) at origin c*C - off
         ix = [(c[a] * C - off + onp.arange(Lw)) % RES for a in range(3)]
@@ -327,31 +421,47 @@ def run():
                                                                       min(L ** 3, 2 ** 21), LPORD)[0].reshape((L,) * 3),
                     in_axes=(0, 0, None, None, None), devices=devs, axis_name="gpu")
     NEED_SRC = LRSRC in ("lpt", "local", "nosplit", "conv", "convf")
+    PW_FILE = os.environ.get("QH_PW_FILE", "")
+    if PW_FILE:
+        assert LRSRC == "convf", "QH_PW_FILE: convf only"
+        NEED_SRC = False
     if NEED_SRC:
-        PS1 = [onp.stack([win(psi1, c, L, B) for c in grp]) for grp in groups]      # host, (NDEV, L^3, 3) float32 per group
-        PS2 = [onp.stack([win(psi2, c, L, B) for c in grp]) for grp in groups]
+        PS1 = [onp.stack([win(psi1, c, L, B) for c in grp]) for grp in src_groups]      # host, (NDEV, L^3, 3) float32 per group
+        PS2 = [onp.stack([win(psi2, c, L, B) for c in grp]) for grp in src_groups]
         print(f"[run] 2LPT lattice windows staged on the host ({len(chunks)} x 2 x {PS1[0][0].nbytes / 1e9:.2f} GB): {time.time() - t0:.0f} s", flush=True)
     widx = [tuple(jnp.asarray((c[a] * C - B + onp.arange(L)) % RES, jnp.int32) for a in range(3)) for c in chunks]
+    widx_src = widx if not SRC_FULL else [tuple(jnp.asarray((c[a] * C - B + onp.arange(L)) % RES, jnp.int32) for a in range(3)) for c in src_chunks]
     add = jax.jit(lambda dev, v, ix, iy, iz: dev.at[ix[:, None, None], iy[None, :, None], iz[None, None, :]].add(v))
     dev0 = jax.devices()[0]
     # ---- the global periodic L0 potential per epoch (coarse (RES / FCL)^3), the production operator at this split
-    phi = jax.jit(lambda d: M.lr.long_range_l0_potential_periodic(d, DX, F=FCL, alpha=1.8, order=5, n_v=2, n_dc=2))
+    # SR_SOFT (2026-11-20, P3M sec 13.8): the soft split smooths EVERY channel by r_s, so the 2LPT reference PW_k must be smoothed too:
+    # sigma = 1.8 FCL DX -> sqrt(sigma^2 + (r_s DX / MF)^2). Before this, PW_k kept the unsoftened split while the short range, the far field
+    # (soft_widths) and the pair table were softened: the 2LPT mass saw an inconsistent split (the +0.6 / +1.4% low-k power of sec 13).
+    _rs = float(os.environ.get("SR_SOFT", "0") or 0)
+    _alpha_pw = float(onp.sqrt(1.8 ** 2 + (_rs / (MF * FCL)) ** 2))
+    phi = jax.jit(lambda d: M.lr.long_range_l0_potential_periodic(d, DX, F=FCL, alpha=_alpha_pw, order=5, n_v=2, n_dc=2))
     # QH_LRSRC=local keeps the smoothed, restricted coarse SOURCE per epoch too (the chunk-local solve's interior source)
     src_coarse = jax.jit(lambda d: M.lr.restrict_lagrange(M.lr.gaussian_fine(d, 1.8 * FCL * DX, DX), FCL, 5))
     solve_c = jax.jit(lambda r: M.lr.solve_periodic(r, FCL * DX, 2, 2))
     # QH_LRSRC=nosplit also keeps the UNSMOOTHED coarse potential per epoch: the Dirichlet boundary values of the fine-mesh solve
     # (small-scale boundary errors decay harmonically over the 32-cell ghost + buffer; the smoothed one would lack the mid scales)
     pot_raw = jax.jit(lambda d: M.lr.solve_periodic(M.lr.restrict_lagrange(d, FCL, 5), FCL * DX, 2, 2))
+    DUMP_PW = os.environ.get("QH_DUMP_PW", "")
+    if DUMP_PW:
+        # QH_DUMP_PW=path (P3M sec 13.9): the global PW_k of THIS lattice's 2LPT on the coarse grid of a lattice TWICE as fine (same split
+        # sigma 1.8 x 4 x DX / 2 = 1.8 x 2 x DX, restriction F = FCL / 2), for that lattice's QH_SUB run; the run exits after writing it
+        assert FCL == 4 and LRSRC == "convf"
+        phi = jax.jit(lambda d: M.lr.long_range_l0_potential_periodic(d, DX, F=FCL // 2, alpha=1.8 * _alpha_pw / 1.8, order=5, n_v=2, n_dc=2))
     PW, RC, PWU = [], [], []
     t_dep = 0.0
     for k in (range(NP) if NEED_SRC else []):
         t2 = time.time()
         dev = jnp.zeros((RES,) * 3, DT)
         de = jnp.asarray(src[k], DT)
-        for gi, grp in enumerate(groups):
+        for gi, grp in enumerate(src_groups):
             d = lpt1(jax.device_put_sharded(list(PS1[gi]), devs[:len(grp)]), jax.device_put_sharded(list(PS2[gi]), devs[:len(grp)]), Q, OWN, de)
             for i in range(len(grp)):
-                dev = add(dev, jax.device_put(d[i], dev0), *widx[gi * NDEV + i])
+                dev = add(dev, jax.device_put(d[i], dev0), *widx_src[gi * NDEV + i])
         t_dep += time.time() - t2
         if LRSRC == "local":
             rc = src_coarse(dev - 1.0)
@@ -361,6 +471,19 @@ def run():
         else:
             PW.append(onp.asarray(phi(dev - 1.0)))
         del dev
+    if DUMP_PW:
+        onp.save(DUMP_PW, onp.stack(PW))
+        json.dump(dict(sim=SIM, res=RES, n_p=NP, a_ini=A_INI, a_end=float(M.A_END), src=src, shape=list(onp.stack(PW).shape)),
+                  open(DUMP_PW.replace(".npy", ".json"), "w"), indent=1)
+        print(f"[run] dumped PW_k {onp.stack(PW).shape} for the 2x-finer lattice to {DUMP_PW}", flush=True)
+        sys.exit(0)
+    if PW_FILE:
+        PW = onp.load(PW_FILE, mmap_mode="r")
+        meta = json.load(open(PW_FILE.replace(".npy", ".json")))
+        assert PW.shape[0] == NP and tuple(PW.shape[1:]) == (RES // FCL,) * 3, (PW.shape, NP, RES // FCL)
+        assert meta["n_p"] == NP and abs(meta["a_ini"] - A_INI) < 1e-12 and abs(meta["a_end"] - float(M.A_END)) < 1e-9, meta
+        assert onp.allclose(onp.asarray(meta["src"]), onp.asarray(src), rtol=1e-10), "PW epochs differ"
+        print(f"[run] PW_k loaded from {PW_FILE} ({meta['res']}^3 lattice 2LPT; epochs checked)", flush=True)
     if NEED_SRC:
         PW = onp.stack(PW)                                                                       # (NP, RES/FCL, ...)
         RC = onp.stack(RC) if RC else None
@@ -481,6 +604,7 @@ def run():
         SIG_A = 2.0 * DX
         s0c = float(onp.sqrt((1.8 * FCL * DX) ** 2 - SIG_A ** 2))
         Sg, Wg = MLC.tail_gaussians(s0c, nwin * FCL * DX)
+        Sg = M.sg.soft_widths(Sg, DX / MF)                         # SR_SOFT: the long range smoothed like the short range
         far_apply, far_info = MLC.make(nwin, FCL * DX, Sg, Wg)
         sd_sr, _ = M.sg.fit_kernel_potential(1.8 * MF, DX / MF)
         Lm_f, BOXL_ = Lp * MF, Lp * DX
@@ -747,7 +871,13 @@ def run():
             PP_RCUT = float(os.environ.get("QH_PP_RCUT", 2.0)) * DX
             assert PP_M == 1 or PP_M % 2 == 0, PP_M
             assert 0 <= PP_K < NP, (PP_K, NP)
-            pp_r, pp_dF, pp_rc, _cal = PPM.load_table(REPO / "results" / f"pp_pairforce_dx{DX:.4f}.json", PP_EPS, r_cut=PP_RCUT)
+            # the measured mesh pair force of THIS force mesh: the 2x mesh (QH_MF=2) has its own table (pp_phase0_pairforce.py PP_DX=dx/2
+            # PP_ALPHA=3.6, 2026-11-19), and QH_PP_RCUT is then naturally ~1 dx (2 cells of the 2x mesh)
+            _MFp = int(os.environ.get("QH_MF", 1))
+            _tab = (f"pp_pairforce_dx{DX:.4f}.json" if _MFp == 1 else f"pp_pairforce_dx{DX / _MFp:.4f}_a{1.8 * _MFp:g}.json")
+            if os.environ.get("SR_SOFT"):                         # the soft split's own measured mesh pair force (sec 13)
+                _tab = _tab.replace(".json", f"_soft{os.environ['SR_SOFT']}.json")
+            pp_r, pp_dF, pp_rc, _cal = PPM.load_table(REPO / "results" / _tab, PP_EPS, r_cut=PP_RCUT)
             OFFS = PPM.offsets_for_width(PP_W)
             print(f"[run] PP: w = {PP_W} ({len(OFFS)} offsets), eps {PP_EPS} Mpc/h ({PP_EPS / DX:.3f} dx), r_cut {pp_rc:.2f} Mpc/h, gate {PP_GATE}, "
                   f"M = {PP_M}, steps {PP_K + 1}..{NP}; Delta_F table {_cal['dx']:.4f} dx, Gm {_cal.get('gm_analytic', _cal['gm_effective']):.4f}", flush=True)
@@ -759,6 +889,16 @@ def run():
                     return PPM.s3_gate(x.reshape(L, L, L, 3), q.reshape(L, L, L, 3), DX).astype(DT)
                 if PP_GATE == "none":
                     return jnp.ones((L, L, L), DT)
+                if PP_GATE == "cap":
+                    # 2026-11-20 (P3M sec 13.4): pairs everywhere EXCEPT the dense cores -- w = 1 - smoothstep(log(1 + delta), QH_PP_CLO -> QH_PP_CHI),
+                    # delta the CIC density of the chunk's own particles on the Lp mesh (as "dens"); the cores are ~6% of the particles, ~30% of the pairs
+                    xm = x + GDL
+                    inside = jnp.all((xm >= 0.0) & (xm < BOXL), axis=-1)
+                    pos = jnp.where(inside[:, None], xm, 0.5 * BOXL)
+                    cnt = M.scatter_multi_scan(pos, inside.astype(DT)[:, None], Lp, BOXL, chs_f, M.PM_ORDER)[0].reshape((Lp,) * 3)
+                    d = M.gather_multi(cnt[None], pos, Lp, BOXL, chs_f, M.PM_ORDER)[:, 0] - 1.0
+                    cl, ch = float(os.environ.get("QH_PP_CLO", 100.0)), float(os.environ.get("QH_PP_CHI", 300.0))
+                    return ((1.0 - PPM.density_window(d, cl, ch)) * inside.astype(DT)).reshape(L, L, L)
                 if PP_GATE == "dens":
                     # the CIC density at the particle from the chunk's own evolved particles on the Lp mesh (no ghosts), smoothstep in
                     # log(1 + delta) from QH_PP_DLO (w = 0) to QH_PP_DHI (w = 1); particles off the mesh get w = 0
@@ -777,6 +917,18 @@ def run():
                 _pp_list = PPL.make_list_force(pp_r, pp_dF, pp_rc, box=float(BOXL),
                                                cell=float(os.environ.get("QH_PP_CELL", 0)) * DX or None)
                 print(f"[run] PP list: cell {_pp_list.cell:.3f} Mpc/h ({_pp_list.cell / DX:.2f} dx), frame {float(BOXL):.1f} Mpc/h", flush=True)
+                if os.environ.get("QH_PP_P3M") == "1":
+                    # QH_PP_P3M=1 (2026-11-21, P3M sec 14): the production P3M module (C^1 Hermite table, rsqrt, x-only VJP) in place of pp_list
+                    from hyppm.gravity import p3m as _P3M
+                    _pp_list = _P3M.make_p3m(pp_r, pp_dF, pp_rc, box=float(BOXL))
+                    print("[run] PP P3M: hyppm.gravity.p3m (Hermite table)", flush=True)
+                if os.environ.get("QH_PP_TREE"):
+                    # QH_PP_TREE=theta[:TJ] (2026-11-21, P3M sec 13.10): the tile-tree pair correction (monopoles of well-separated Morton tiles),
+                    # forward only -- the TreePM-like experiment
+                    _th, _tj = (os.environ["QH_PP_TREE"].split(":") + ["16"])[:2]
+                    PPL.TT_J = int(_tj)
+                    _pp_list = PPL.make_tree_force(pp_r, pp_dF, pp_rc, box=float(BOXL), theta=float(_th))
+                    print(f"[run] PP TREE: theta {_th}, tiles ({PPL.TT_I}, {PPL.TT_J})", flush=True)
 
                 def dA(x, wg):                                       # the mesh frame x + GDL in [0, BOXL): outside particles clamp to edge cells (w = 0 there)
                     return _pp_list(x + GDL, wg.reshape(-1))
@@ -1036,7 +1188,7 @@ def run():
         gerr = float(onp.abs(ph0 - pw0).max() / onp.abs(pw0).max())
         print(f"[run] geometry gate (chunk 0, epoch 0): local solve vs global potential on the {nwin}^3 window, max rel {gerr:.2e}", flush=True)
         assert gerr < 3e-2, gerr
-    pos_out = onp.empty((RES ** 3, 3), onp.float32)
+    pos_out = onp.empty((len(chunks) * C ** 3, 3), onp.float32)
     own = CH["own_host"].reshape((L,) * 3).astype(bool)
     n_done, t_dyn = 0, 0.0
     if LRSRC == "evolved":
@@ -1156,18 +1308,26 @@ def run():
         if gi % 4 == 0 or len(groups) <= 4:
             print(f"[run] group {gi + 1}/{len(groups)}: dynamics {time.time() - t1:.1f} s per {NDEV} chunks (incl. output assembly; "
                   f"forward call {t_dyn:.1f} s cumulative)", flush=True)
-    assert n_done == RES ** 3, n_done
+    assert n_done == len(chunks) * C ** 3, n_done
     print(f"[run] dynamics total {t_dyn:.0f} s ({t_dyn / len(chunks):.2f} s per chunk, {NDEV} in parallel); forward {time.time() - t0:.0f} s", flush=True)
     if os.environ.get("QH_SAVE_POS"):
         # QH_SAVE_POS=path: the final position of every core-owned particle, lattice-indexed (RES, RES, RES, 3) float32 memmap, mod BOX,
         # for ANY force path (pos_out is chunk-ordered: each chunk's core C^3 block in local C-order; pp_hmf.py's FoF / HMF reads this)
         assert own.sum() == C ** 3 and own[B:B + C, B:B + C, B:B + C].all(), "QH_SAVE_POS: the own mask is not the core block"
-        PL = onp.lib.format.open_memmap(os.environ["QH_SAVE_POS"], mode="w+", dtype=onp.float32, shape=(RES, RES, RES, 3))
+        o0 = SUB[0] if SUB else 0
+        n_side = (SUB[1] - SUB[0]) * C if SUB else RES
+        PL = onp.lib.format.open_memmap(os.environ["QH_SAVE_POS"], mode="w+", dtype=onp.float32, shape=(n_side, n_side, n_side, 3))
         for ci, c in enumerate(chunks):
-            PL[c[0] * C:(c[0] + 1) * C, c[1] * C:(c[1] + 1) * C, c[2] * C:(c[2] + 1) * C] = pos_out[ci * C ** 3:(ci + 1) * C ** 3].reshape(C, C, C, 3)
+            b = [(c[a_] - o0) * C for a_ in range(3)]
+            PL[b[0]:b[0] + C, b[1]:b[1] + C, b[2]:b[2] + C] = pos_out[ci * C ** 3:(ci + 1) * C ** 3].reshape(C, C, C, 3)
         PL.flush(); del PL
         print(f"[run] saved lattice-indexed positions to {os.environ['QH_SAVE_POS']}", flush=True)
     del psi1, psi2                                           # the memmaps' mapped pages count against the job's host-memory limit
+    if SUB:
+        json.dump(dict(sim=SIM, sub=SUB, C=C, B=B, G=G, MF=MF, n_p=NP, a_ini=A_INI, t_dynamics=t_dyn, t_forward=time.time() - t0,
+                       n_chunks=len(chunks), gpu=jax.devices()[0].device_kind), open(OUT / f"run_{tag(B, MF)}_sub{SUB[0]}-{SUB[1]}.json", "w"), indent=1)
+        print(f"[run] SUB-VOLUME done: {len(chunks)} chunks, dynamics {t_dyn:.0f} s", flush=True)
+        return
     d = analysis_delta(pos_out)
     del pos_out
     onp.save(OUT / f"delta_model_{tag(B, MF)}_{RES}.npy", d)
@@ -1202,4 +1362,4 @@ def compare():
 
 
 if __name__ == "__main__":
-    dict(prep=prep, truth=truth, run=run, compare=compare)[MODE]()
+    dict(prep=prep, truth=truth, truthz=truthz, lpt=lpt, run=run, compare=compare)[MODE]()

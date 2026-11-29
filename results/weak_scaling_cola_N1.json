@@ -1,0 +1,14 @@
+{
+ "code": "cola",
+ "nodes": 1,
+ "nc": 512,
+ "box": 1000,
+ "wall_full": 46.354594891,
+ "wall_ic_one_step": 13.076684367,
+ "evolution_wall": 33.277910524,
+ "node_s": 33.277910524,
+ "exit": [
+  0,
+  0
+ ]
+}

@@ -1,0 +1,165 @@
+=== 02:38:32 2 x 4 GPUs
+[mp r0/2] 1a slab pre/post: start
+[mp r1/2] 1a slab pre/post: start
+[mp r0/2] 1a slab pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r0/2] 1b block pre/post grid (1, 1, 2): start
+[mp r1/2] 1a slab pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r1/2] 1b block pre/post grid (1, 1, 2): start
+[mp r0/2] 1b block pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r0/2] 2 DistFFT keep_gpu: start
+[mp r1/2] 1b block pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r1/2] 2 DistFFT keep_gpu: start
+[mp r1/2] 2 DistFFT keep_gpu: rf 0.0e+00, irf 0.0e+00, output on GPU 0 True
+[mp r1/2] frames + FFT PASS
+[mp r0/2] 2 DistFFT keep_gpu: rf 0.0e+00, irf 0.0e+00, output on GPU 0 True
+[mp r0/2] frames + FFT PASS
+W1119 02:38:46.920944 1946875 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugonly   job_name: "jax_worker": UNAVAILABLE: failed to connect to all addresses; last error: UNKNOWN: 
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.113:61928: Failed to connect to remote host: Connection refused", grpc_status:
+W1119 02:38:46.923099  168913 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugproto  job_name: "jax_worker" task_id: 1: UNAVAILABLE: failed to connect to all addresses; last error
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.113:61928: Failed to connect to remote host: Connection refuse
+[coarse_dist r1] coarse1: forward rel 6.49e-15, adjoint rel 6.73e-15
+[coarse_dist r0] coarse1: forward rel 6.49e-15, adjoint rel 6.73e-15
+[coarse_dist r1] c2: forward rel 2.81e-13, adjoint rel 7.28e-14
+[coarse_dist r0] c2: forward rel 2.51e-13, adjoint rel 7.28e-14
+[coarse_dist r0] bao: forward rel 6.24e-16, adjoint rel 6.49e-16
+[coarse_dist r1] bao: forward rel 6.24e-16, adjoint rel 6.49e-16
+[coarse_dist r1] PASS
+[coarse_dist r0] PASS
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_message:"CANCELLED", grpc_status:1} [type.googleapis.com/tensorflow.DerivedStatus='']
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_status:1, grpc_message:"CANCELLED"} [type.googleapis.com/tensorflow.DerivedStatus='']
+=== 02:44:11 8 x 1 GPU
+[mp r0/8] 1a slab pre/post: start
+[mp r1/8] 1a slab pre/post: start
+[mp r3/8] 1a slab pre/post: start
+[mp r2/8] 1a slab pre/post: start
+[mp r5/8] 1a slab pre/post: start
+[mp r6/8] 1a slab pre/post: start
+[mp r7/8] 1a slab pre/post: start
+[mp r4/8] 1a slab pre/post: start
+[mp r1/8] 1a slab pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r1/8] 1b block pre/post grid (4, 1, 2): start
+[mp r2/8] 1a slab pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r2/8] 1b block pre/post grid (4, 1, 2): start
+[mp r7/8] 1a slab pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r7/8] 1b block pre/post grid (4, 1, 2): start
+[mp r0/8] 1a slab pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r0/8] 1b block pre/post grid (4, 1, 2): start
+[mp r3/8] 1a slab pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r3/8] 1b block pre/post grid (4, 1, 2): start
+[mp r5/8] 1a slab pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r6/8] 1a slab pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r6/8] 1b block pre/post grid (4, 1, 2): start
+[mp r5/8] 1b block pre/post grid (4, 1, 2): start
+[mp r4/8] 1a slab pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r4/8] 1b block pre/post grid (4, 1, 2): start
+[mp r1/8] 1b block pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r1/8] 2 DistFFT keep_gpu: start
+[mp r3/8] 1b block pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r3/8] 2 DistFFT keep_gpu: start
+[mp r0/8] 1b block pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r0/8] 2 DistFFT keep_gpu: start
+[mp r7/8] 1b block pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r7/8] 2 DistFFT keep_gpu: start
+[mp r5/8] 1b block pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r5/8] 2 DistFFT keep_gpu: start
+[mp r2/8] 1b block pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r2/8] 2 DistFFT keep_gpu: start
+[mp r4/8] 1b block pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r4/8] 2 DistFFT keep_gpu: start
+[mp r6/8] 1b block pre/post: max diff 0.0e+00 / 0.0e+00
+[mp r6/8] 2 DistFFT keep_gpu: start
+[mp r6/8] 2 DistFFT keep_gpu: rf 0.0e+00, irf 0.0e+00, output on GPU 0 True
+[mp r6/8] frames + FFT PASS
+[mp r5/8] 2 DistFFT keep_gpu: rf 0.0e+00, irf 0.0e+00, output on GPU 0 True
+[mp r5/8] frames + FFT PASS
+[mp r0/8] 2 DistFFT keep_gpu: rf 0.0e+00, irf 0.0e+00, output on GPU 0 True
+[mp r7/8] 2 DistFFT keep_gpu: rf 0.0e+00, irf 0.0e+00, output on GPU 0 True
+[mp r7/8] frames + FFT PASS
+[mp r4/8] 2 DistFFT keep_gpu: rf 0.0e+00, irf 0.0e+00, output on GPU 0 True
+[mp r4/8] frames + FFT PASS
+[mp r1/8] 2 DistFFT keep_gpu: rf 0.0e+00, irf 0.0e+00, output on GPU 0 True
+[mp r1/8] frames + FFT PASS
+[mp r2/8] 2 DistFFT keep_gpu: rf 0.0e+00, irf 0.0e+00, output on GPU 0 True
+[mp r2/8] frames + FFT PASS
+[mp r3/8] 2 DistFFT keep_gpu: rf 0.0e+00, irf 0.0e+00, output on GPU 0 True
+[mp r3/8] frames + FFT PASS
+[mp r0/8] frames + FFT PASS
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_status:1, grpc_message:"CANCELLED"} [type.googleapis.com/tensorflow.DerivedStatus='']
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_message:"CANCELLED", grpc_status:1} [type.googleapis.com/tensorflow.DerivedStatus='']
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_message:"CANCELLED", grpc_status:1} [type.googleapis.com/tensorflow.DerivedStatus='']
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_status:1, grpc_message:"CANCELLED"} [type.googleapis.com/tensorflow.DerivedStatus='']
+W1119 02:44:19.080999  173936 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugproto    job_name: "jax_worker" task_id: 5: UNAVAILABLE: failed to connect to all addresses; last err
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.113:61928: Failed to connect to remote host: Connection refused", grpc_status:
+W1119 02:44:19.081040  173934 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugstr    job_name: "jax_worker" task_id: 6: UNAVAILABLE: failed to connect to all addresses; last error
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.113:61928: Failed to connect to remote host: Connection refuse
+W1119 02:44:19.080981  173933 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugonly  job_name: "jax_worker" task_id: 7: UNAVAILABLE: failed to connect to all addresses; last error:
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.113:61928: Failed to connect to remote host: Connection refused", grpc_status:
+W1119 02:44:19.080969  173935 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugonly    job_name: "jax_worker" task_id: 4: UNAVAILABLE: failed to connect to all addresses; last erro
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.113:61928: Failed to connect to remote host: Connection refused", grpc_status:
+[coarse_dist r4] coarse1: forward rel 6.49e-15, adjoint rel 6.73e-15
+[coarse_dist r7] coarse1: forward rel 6.49e-15, adjoint rel 6.73e-15
+[coarse_dist r2] coarse1: forward rel 6.49e-15, adjoint rel 6.73e-15
+[coarse_dist r5] coarse1: forward rel 6.49e-15, adjoint rel 6.73e-15
+[coarse_dist r0] coarse1: forward rel 6.49e-15, adjoint rel 6.73e-15
+[coarse_dist r6] coarse1: forward rel 6.49e-15, adjoint rel 6.73e-15
+[coarse_dist r1] coarse1: forward rel 6.49e-15, adjoint rel 6.73e-15
+[coarse_dist r3] coarse1: forward rel 6.49e-15, adjoint rel 6.73e-15
+[coarse_dist r0] c2: forward rel 2.51e-13, adjoint rel 7.28e-14
+[coarse_dist r5] c2: forward rel 2.51e-13, adjoint rel 7.28e-14
+[coarse_dist r1] c2: forward rel 2.51e-13, adjoint rel 7.28e-14
+[coarse_dist r3] c2: forward rel 2.51e-13, adjoint rel 7.28e-14
+[coarse_dist r4] c2: forward rel 2.51e-13, adjoint rel 7.28e-14
+[coarse_dist r7] c2: forward rel 2.51e-13, adjoint rel 7.28e-14
+[coarse_dist r2] c2: forward rel 2.51e-13, adjoint rel 7.28e-14
+[coarse_dist r6] c2: forward rel 2.51e-13, adjoint rel 7.28e-14
+[coarse_dist r4] bao: forward rel 6.24e-16, adjoint rel 6.49e-16
+[coarse_dist r4] PASS
+[coarse_dist r5] bao: forward rel 6.24e-16, adjoint rel 6.49e-16
+[coarse_dist r5] PASS
+[coarse_dist r7] bao: forward rel 6.24e-16, adjoint rel 6.49e-16
+[coarse_dist r7] PASS
+[coarse_dist r1] bao: forward rel 6.24e-16, adjoint rel 6.49e-16
+[coarse_dist r1] PASS
+[coarse_dist r0] bao: forward rel 6.24e-16, adjoint rel 6.49e-16
+[coarse_dist r3] bao: forward rel 6.24e-16, adjoint rel 6.49e-16
+[coarse_dist r3] PASS
+[coarse_dist r2] bao: forward rel 6.24e-16, adjoint rel 6.49e-16
+[coarse_dist r2] PASS
+[coarse_dist r6] bao: forward rel 6.24e-16, adjoint rel 6.49e-16
+[coarse_dist r6] PASS
+[coarse_dist r0] PASS
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_message:"CANCELLED", grpc_status:1} [type.googleapis.com/tensorflow.DerivedStatus='']
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_status:1, grpc_message:"CANCELLED"} [type.googleapis.com/tensorflow.DerivedStatus='']
+W1119 02:49:36.156906 1953331 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugproto    job_name: "jax_worker" task_id: 2: UNAVAILABLE: failed to connect to all addresses; last err
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.113:61928: Failed to connect to remote host: Connection refuse
+W1119 02:49:36.157059 1953333 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugproto   job_name: "jax_worker" task_id: 3: UNAVAILABLE: failed to connect to all addresses; last erro
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.113:61928: Failed to connect to remote host: Connection refuse
+W1119 02:49:36.157279 1953332 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugonly   job_name: "jax_worker" task_id: 1: UNAVAILABLE: failed to connect to all addresses; last error
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.113:61928: Failed to connect to remote host: Connection refused", grpc_status:
+W1119 02:49:36.157629  175172 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugproto   job_name: "jax_worker" task_id: 6: UNAVAILABLE: failed to connect to all addresses; last erro
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.113:61928: Failed to connect to remote host: Connection refused", grpc_status:
+W1119 02:49:36.157575  175173 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugonly  job_name: "jax_worker" task_id: 4: UNAVAILABLE: failed to connect to all addresses; last error:
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.113:61928: Failed to connect to remote host: Connection refuse
+W1119 02:49:36.162766  175171 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugstr    job_name: "jax_worker" task_id: 5: UNAVAILABLE: failed to connect to all addresses; last error
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.113:61928: Failed to connect to remote host: Connection refused", grpc_status:
+=== 02:49:37 done

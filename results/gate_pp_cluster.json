@@ -1,0 +1,51 @@
+{
+ "eps": 0.6,
+ "r_cut": 3.90625,
+ "impl": "cluster",
+ "fwd_vs_brute": {
+  "max_abs": 2.7732646676992267e-05,
+  "rms_rel": 1.2911986209183545e-06,
+  "max_rel": 4.018737404591689e-06
+ },
+ "momentum": [
+  9.155625702028658e-10,
+  6.798082652359483e-10,
+  2.907298179977147e-09
+ ],
+ "pairs_within_rcut": 552594.0,
+ "vjp_x_vs_brute": {
+  "max_abs": 2.5167946438725552e-06,
+  "rms_rel": 1.3348206275460268e-05,
+  "max_rel": 0.00010667453178946248
+ },
+ "vjp_x_vs_brute_active": {
+  "max_abs": 2.5167946438725552e-06,
+  "rms_rel": 1.3348206275460268e-05,
+  "max_rel": 0.00010667453178946248
+ },
+ "vjp_w_vs_brute_active": {
+  "max_abs": 4.847055019201532e-08,
+  "rms_rel": 1.5020722143481475e-06,
+  "max_rel": 2.5108052118352657e-06
+ },
+ "inactive_outputs_zero": true,
+ "active_frac": 0.8481666666666666,
+ "vs_old_list": {
+  "t_old_list_forward": 2.2193689346313477,
+  "max_abs": 0.0003662109375,
+  "rms_rel": 1.6940519742547622e-07
+ },
+ "state": {
+  "file": "/pscratch/sd/c/cjacobus/hyppm_runs/pp_phase0/state_fid512_base.npy",
+  "L": 512,
+  "particles": 134217728,
+  "window_frac": 0.43443042039871216,
+  "t_build_sort": 0.3601410388946533,
+  "t_list_forward": 2.7356576919555664,
+  "t_list_vjp": 4.792620897293091,
+  "t_stencil_w3_forward": 0.227952241897583,
+  "rms_dA_list": 14.543938636779785,
+  "rms_dA_stencil": 7.205750942230225,
+  "list_minus_stencil_rms": 9.978617668151855
+ }
+}

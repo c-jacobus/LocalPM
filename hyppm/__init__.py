@@ -1,4 +1,7 @@
 from . import operators, hyperbolic, forcesplit, driver, diagnostics
+from . import jaxcache as _jaxcache
+
+_jaxcache.install()  # Triton kernels: no source locations in the compile-cache key (hyppm/jaxcache.py)
 
 # `paint`, `paint_scatter` and `dispersion` (the promoted RSD painting layer) are deliberately
 # NOT imported here. The force solve must not acquire a dependency on the painting layer -- Gate

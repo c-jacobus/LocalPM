@@ -1,0 +1,4 @@
+  File "/global/u1/c/cjacobus/LocalPM/visualizations/make_data_lightcone_cube.py", line 193, in merge
+    assert abs(calib[k] - 1) < MEAN_TOL, f"{k} = {calib[k]:.4f}: mass normalisation of the slice is off"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: mean_zc = 13.8114: mass normalisation of the slice is off

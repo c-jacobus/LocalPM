@@ -1,0 +1,27 @@
+=== Sat Nov 21 09:03:26 AM PST 2026 arm: QH_PRESET=pp16 QH_NP=32 QH_AINI=0.05 QH_SAVE_POS=/pscratch/sd/c/cjacobus/hyppm_runs/pp_fast/pos_1x_np32_a0.05.npy
+[run fid512] dx 1.9531; 2^3 chunks of C = 256 + 16, OPEN tile, 16-cell ghost layer (lattice mesh 320^3, short-range mesh 320^3 at dx/1 = 1.9531, split sigma 14.06 Mpc/h, long range on a 128^3 coarse grid); 32 steps from a = 0.05, CIC order 2; 1 GPUs
+[run] 2LPT lattice windows staged on the host (8 x 2 x 0.29 GB): 8 s
+/global/u1/c/cjacobus/LocalPM/investigations/quijote_hr_matched_forward.py:451: DeprecationWarning: jax.device_put_sharded is deprecated; use jax.device_put instead.
+  d = lpt1(jax.device_put_sharded(list(PS1[gi]), devs[:len(grp)]), jax.device_put_sharded(list(PS2[gi]), devs[:len(grp)]), Q, OWN, de)
+[run] 2LPT source deposits (32 epochs, epoch-outer): 22 s; long-range potentials (128^3 x 32): 34 s since start
+[run] CONVF: one deposit on the 352^3 padded mesh per step; short range multilevel on its 320^3 crop (fine sigmas/h [0.6, 1.4, 2.4, 2.9, 4.0], moved [5.7, 6.8]); long range B_k + far(RS(m)), far = 24 Gaussians on 6 levels of the 88^3 window
+[run] PP: w = 3 (342 offsets), eps 0.2 Mpc/h (0.102 dx), r_cut 3.91 Mpc/h, gate none, M = 1, steps 1..32; Delta_F table 1.9531 dx, Gm 0.5929
+[run] PP list: cell 3.906 Mpc/h (2.00 dx), frame 625.0 Mpc/h
+[run] GPU 0 peak 0.00 GiB of 0.0
+[run] group 1/8: dynamics 45.6 s per 1 chunks (incl. output assembly; forward call 44.4 s cumulative)
+[run] group 5/8: dynamics 6.8 s per 1 chunks (incl. output assembly; forward call 66.3 s cumulative)
+[run] dynamics total 82 s (10.28 s per chunk, 1 in parallel); forward 138 s
+[run] saved lattice-indexed positions to /pscratch/sd/c/cjacobus/hyppm_runs/pp_fast/pos_1x_np32_a0.05.npy
+[model] evolved field: sigma 6.515 skew +36.1 max 1808 frac(delta > 10) 0.0152
+[compare fid512] ours vs Quijote HR z = 0 (whole box, 1024^3 native mesh):
+  k 0.006-0.025  P/P_Q - 1 +0.0009   1 - r 5.94e-07   (142 modes)
+  k 0.025-0.050  P/P_Q - 1 +0.0019   1 - r 2.79e-06   (1000 modes)
+  k 0.050-0.100  P/P_Q - 1 +0.0029   1 - r 1.45e-05   (7688 modes)
+  k 0.100-0.200  P/P_Q - 1 +0.0011   1 - r 7.12e-05   (60276 modes)
+  k 0.200-0.300  P/P_Q - 1 -0.0020   1 - r 2.12e-04   (162396 modes)
+  k 0.300-0.500  P/P_Q - 1 -0.0108   1 - r 7.10e-04   (833868 modes)
+  k 0.500-0.750  P/P_Q - 1 -0.0282   1 - r 2.28e-03   (2518912 modes)
+  k 0.750-1.000  P/P_Q - 1 -0.0503   1 - r 5.49e-03   (4899120 modes)
+  k 1.000-1.500  P/P_Q - 1 -0.0904   1 - r 1.57e-02   (20103651 modes)
+  k 1.500-1.608  P/P_Q - 1 -0.1235   1 - r 2.66e-02   (6652977 modes)
+=== exit 0 Sat Nov 21 09:06:19 AM PST 2026

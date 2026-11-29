@@ -1,0 +1,371 @@
+[build] short-range force mesh dx / 1 (LH_MF=1)
+[build] force convf: far field 28 Gaussians on 7 levels of the 160^3 window, short range multilevel on 608^3; transpose dot-product tests rel 1.7e-06 (field), 9.2e-07 (B_k)
+[build] chunk force convf; long-range source deposits order 2; PGD off
+[build] prior domain (512, 512, 512) cells = [500. 500. 500.] Mpc/h; active 1x1x1 chunks of 512 (+16) at chunk offset (0,0,0); long-range source on 1 windows of 544^3; OPEN tile: 32-cell 2LPT ghost layer, mesh 608^3
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 195^3 coarse windows (191^3 interior; 17 cells = 66 Mpc/h beyond the 160^3 potential window), no global solve; WARNING: windows exceed the periodic box along [0, 1, 2] (they wrap)
+W1121 11:30:08.625778  250797 hlo_rematerialization.cc:3204] Can't reduce memory use below 48.68GiB (52271708887 bytes) by rematerialization; only reduced to 48.95GiB (52563111533 bytes), down from 53.65GiB (57608105677 bytes) originally
+[build] memory layout at MF 1: resident (fused backward) -- plans (GiB) fwd 32.6, bwd 54.7 | split 15.4 / 49.8 / 30.6; resident layout needs 61.2, lean 56.3 (incl. inputs 4.5, other caches 0.0, margin 2.0) vs device 78.4
+[build] device-resident mode: full (GPU 80 GiB); serial paint levels True, prefix recompute True; lightcone cache parked on the host False
+[diffpm] 1024 per Gpc/h (dx 0.976562), mesh 1x, 16 steps from a = 0.05, tile 512 + 16 buffer + 32 ghost, tracer none, IC stage in the model; prior domain (512, 512, 512)
+[hr] standalone: tier 1024 (dx 0.9766), box 500 h^-1 Mpc at base cells [-128, -128, 250] (origin [-250.0, -250.0, 488.28]); observer in the box [250.0, 250.0, 11.72] (engine [250.0, 250.0, 250.0]); zoom centre in the box [250.0, 250.0, 249.22]
+E1121 11:31:30.676313  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f67e0000000; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:30.676382  250797 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: INTERNAL: Failed to complete all kernels launched on stream 0x55f39e9ca210: CUDA error: Could not synchronize CUDA stream: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:30.693971  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b660e00; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:30.694457  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3e8721690; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/visualizations/make_data_lightcone_hr.py", line 94, in <module>
+    if MODE == "nested":                                            # two-level IC, the IR split, external IR fields
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax.errors.JaxRuntimeError: INTERNAL: Failed to complete all kernels launched on stream 0x55f39e9ca210: CUDA error: Could not synchronize CUDA stream: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.
+E1121 11:31:31.229188  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a1ce9250; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.230687  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a245f650; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.232092  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3be6f9f10; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.233408  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a33bb530; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.234795  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3b7056670; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.236193  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3aa306fd0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.237722  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3b14d77b0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.239331  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a60e3b50; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.240974  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3b09f7de0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.242488  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3bd1de140; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.243998  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3bf487e90; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.245527  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3c4d43150; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.247051  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3c41f2ad0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.248405  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3b0073bd0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.249888  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3c41933e0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.252547  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3af6aede0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.253120  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3be26de90; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.254182  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a9947520; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.255159  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3aa932a30; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.261259  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3de91d700; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.264150  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3c6c606e0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.270478  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f39ebfeec0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.271840  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f39f046d10; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.273534  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a1bb1bc0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.275180  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a1dcd2d0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.276783  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a21d0610; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.278610  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3da2c3e50; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.279518  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a24e4bb0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.280194  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a26513b0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.281440  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a2407320; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.283381  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3d72feec0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.295295  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a33afbc0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.309584  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3b17e69f0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.312277  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3b6332980; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.312536  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a84d2f50; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.313079  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a8b81310; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.314217  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3b79adca0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.317241  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3b134c700; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.317857  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3ae722600; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.319809  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3c0134e10; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.321168  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3c23a9e30; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.322550  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3c07669a0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.322849  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3c02b2b80; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.323144  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a7aabcd0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.323392  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3c008d590; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.324179  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b60ea00; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.324624  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b6a3400; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.324948  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b60f400; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.325026  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b6a9000; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.325107  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b65fa00; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.325193  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b6b4a00; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.325449  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b60fe00; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.325454  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b6ae800; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.334996  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3ab1af180; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.348270  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3ad72e040; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.348412  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3c00510c0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.348515  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a5040e90; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.348681  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3aff00e50; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.348786  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3aeb31f90; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.350176  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3af1c53d0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.352635  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3bf9620d0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.354472  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3acf9dea0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.356437  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3c424f6c0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.356604  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3adcc3f80; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.356766  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3b5fc3180; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.356944  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3af069070; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.357162  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3abe3e310; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.365128  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3bd92ae90; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.376587  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b60ba00; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.376776  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b60be00; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.376920  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b60c200; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.376967  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b60c600; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.377021  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b60a400; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.378342  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b60ca00; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.381287  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b60cc00; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.384492  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b60ce00; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.386443  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b648600; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.386448  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b60d000; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.386452  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b64ec00; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.386457  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b60d800; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.386464  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b654a00; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.386471  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b60de00; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.386475  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b65a400; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.386480  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b60e400; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.394032  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a55db2e0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.403990  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a85d53e0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.404110  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3c06fb770; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.404268  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3ae464560; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.404493  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3aee7d360; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.406473  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3ae1a30d0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.413471  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3bec9b4a0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.417854  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3ac43b020; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.419843  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3adb95440; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.421674  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3abc27820; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.422137  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3b7b8f110; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.422715  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3b6763cc0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.423489  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3c43716c0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.424158  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a91b3d90; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.424260  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3c43c3860; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.424692  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3ae3a1030; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.425348  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3ae19ff30; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.425739  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3c4fe0210; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.426008  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3c037a910; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.426518  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3c4fb1570; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.426806  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3bfef1410; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.427281  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3afbaa720; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.427797  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3b063e9e0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.428142  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a5036690; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.428624  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3aeb15890; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.428980  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a85fc4e0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.429344  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a64c48a0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.429769  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3b10ed5d0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.430262  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3bc6ccd00; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.430794  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3b644a510; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.431669  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a8e9ad00; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.432144  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3ade4e380; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.432688  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3bdd2d7b0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.433166  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3b4108190; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.433644  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3aa640930; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.434048  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a63908c0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.434422  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a8462bf0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.435020  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3bb8ed4f0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.435493  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a8db0030; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.435915  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3bf9cf9c0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.436522  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3aa08d5c0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.436922  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3bcf0a140; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.437364  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a6a97de0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.438098  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3ae08d3a0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.438443  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3b3641890; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.438842  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a9628640; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.439208  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3afacab20; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.439828  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3c472e650; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.440463  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3be261de0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.440965  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3b41215f0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.441366  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3b067bf80; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.441945  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3bf888770; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.442409  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3ab5ac170; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.442945  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3bd111f20; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.443356  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3bbd92370; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.444522  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3bb929b20; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.444943  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3b5a7cd00; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.445415  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3ad99fa50; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.446062  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a8ea4f90; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.446751  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3b7d77660; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.447283  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3b00da240; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.447754  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a9899c00; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.448102  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3ac4ed870; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.448449  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3bcfa4c90; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.448952  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a93c8df0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.449390  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3b5278f70; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.450143  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3b4cd1e00; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.450712  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3c09cf6c0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.451091  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a50530f0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.451650  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a9aaf530; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.452079  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3bd247500; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.452543  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3aa0a9510; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.453080  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3b8821410; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.453510  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3c46e0ac0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.453992  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a8c4eda0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.454511  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3c0180e40; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.455047  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3bc6888b0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.455530  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3b7fd2cc0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.456201  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3c493f800; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.456873  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3bee92f80; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.457367  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3adca6630; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.457932  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3ad3be5b0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.458433  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3c0c56940; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.458900  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3bf1b97a0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.459453  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3aee54220; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.460035  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3aab37110; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.460582  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3ad22ef70; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.461082  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3b6e14950; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.461643  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3c2012c80; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.462178  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3b53e1c60; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.462886  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3bf918640; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.463518  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3ac5679d0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.464212  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3b704e720; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.464740  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a8962880; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.465446  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a55d1080; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.466115  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3b8108ea0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.466685  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3af8afde0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.467298  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3b8ca3260; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.467899  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3ac354cc0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.468581  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3be465930; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.469101  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3aea0c580; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.469676  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3aad28b90; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.470396  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3c43e9430; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.470976  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3be70c0c0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.472258  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3b374b5b0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.473082  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3b6d563c0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.473864  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3c42121f0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.474490  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3afa28880; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.475084  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3ab48b320; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.475581  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a4fb5d20; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.476214  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3bf630660; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.476960  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3e22c6860; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.478071  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3ce84a090; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.478753  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3cf1a91a0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.479303  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3ccc1a3b0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.480072  250797 cuda_executor.cc:277] device=[0] failed to unload module 0x55f3a21e43c0; leaking: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.627028  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b6bb200; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.631060  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b6ba000; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.636663  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b662000; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.636789  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b661200; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.636906  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b6bc800; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.637034  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b661400; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.637106  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b60b400; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.637183  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b661000; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.637282  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b661600; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.637383  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b662800; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.649038  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b60b000; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.649162  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b6bfe00; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.649283  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b660a00; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.649341  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b660c00; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.649414  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b660800; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.649495  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b622800; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.649616  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b616c00; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.649812  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b60ae00; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.649947  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b60ac00; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.650046  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b662e00; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.650101  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b610e00; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.650178  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b61ca00; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.650291  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b60b200; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.650457  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b60aa00; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.650536  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b60a800; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.650738  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f67bc000000; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.650782  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f67c0800000; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.729879  250797 cuda_executor.cc:541] device=[0] failed to free device memory at 0x7f776b60a600; result: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.760985  250797 local_device_state.cc:140] Error when closing device: INTERNAL: CUDA error: Could not synchronize CUDA stream: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.764629  250797 cuda_stream.cc:224] stream not idle on destroy: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.765883  250797 cuda_stream.cc:229] failed to destroy CUDA stream for executor 0x7f777c030610: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.765899  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.765908  250797 cuda_stream.cc:224] stream not idle on destroy: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.765912  250797 cuda_stream.cc:229] failed to destroy CUDA stream for executor 0x7f777c030610: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.765916  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.765931  250797 cuda_stream.cc:224] stream not idle on destroy: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.765935  250797 cuda_stream.cc:229] failed to destroy CUDA stream for executor 0x7f777c030610: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.765939  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.765951  250797 cuda_stream.cc:224] stream not idle on destroy: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.765955  250797 cuda_stream.cc:229] failed to destroy CUDA stream for executor 0x7f777c030610: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.765959  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.765969  250797 cuda_stream.cc:224] stream not idle on destroy: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.765973  250797 cuda_stream.cc:229] failed to destroy CUDA stream for executor 0x7f777c030610: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.765977  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.765986  250797 cuda_stream.cc:224] stream not idle on destroy: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.765990  250797 cuda_stream.cc:229] failed to destroy CUDA stream for executor 0x7f777c030610: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.765994  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766000  250797 cuda_stream.cc:224] stream not idle on destroy: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766004  250797 cuda_stream.cc:229] failed to destroy CUDA stream for executor 0x7f777c030610: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766007  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766016  250797 cuda_stream.cc:224] stream not idle on destroy: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766020  250797 cuda_stream.cc:229] failed to destroy CUDA stream for executor 0x7f777c030610: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766024  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766032  250797 cuda_stream.cc:224] stream not idle on destroy: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766036  250797 cuda_stream.cc:229] failed to destroy CUDA stream for executor 0x7f777c030610: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766040  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766047  250797 cuda_stream.cc:224] stream not idle on destroy: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766051  250797 cuda_stream.cc:229] failed to destroy CUDA stream for executor 0x7f777c030610: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766055  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766063  250797 cuda_stream.cc:224] stream not idle on destroy: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766066  250797 cuda_stream.cc:229] failed to destroy CUDA stream for executor 0x7f777c030610: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766070  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766080  250797 cuda_stream.cc:224] stream not idle on destroy: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766084  250797 cuda_stream.cc:229] failed to destroy CUDA stream for executor 0x7f777c030610: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766088  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766093  250797 cuda_stream.cc:224] stream not idle on destroy: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766097  250797 cuda_stream.cc:229] failed to destroy CUDA stream for executor 0x7f777c030610: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766102  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766107  250797 cuda_stream.cc:224] stream not idle on destroy: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766111  250797 cuda_stream.cc:229] failed to destroy CUDA stream for executor 0x7f777c030610: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766115  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766120  250797 cuda_stream.cc:224] stream not idle on destroy: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766124  250797 cuda_stream.cc:229] failed to destroy CUDA stream for executor 0x7f777c030610: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766128  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766133  250797 cuda_stream.cc:224] stream not idle on destroy: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766137  250797 cuda_stream.cc:229] failed to destroy CUDA stream for executor 0x7f777c030610: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766140  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766150  250797 cuda_stream.cc:224] stream not idle on destroy: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766154  250797 cuda_stream.cc:229] failed to destroy CUDA stream for executor 0x7f777c030610: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766157  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766163  250797 cuda_stream.cc:224] stream not idle on destroy: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766166  250797 cuda_stream.cc:229] failed to destroy CUDA stream for executor 0x7f777c030610: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766170  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766337  250797 cuda_stream.cc:224] stream not idle on destroy: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766344  250797 cuda_stream.cc:229] failed to destroy CUDA stream for executor 0x7f777c030610: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766459  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766465  250797 cuda_stream.cc:224] stream not idle on destroy: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766469  250797 cuda_stream.cc:229] failed to destroy CUDA stream for executor 0x7f777c030610: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766482  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766487  250797 cuda_stream.cc:224] stream not idle on destroy: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766491  250797 cuda_stream.cc:229] failed to destroy CUDA stream for executor 0x7f777c030610: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766495  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766500  250797 cuda_stream.cc:224] stream not idle on destroy: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766504  250797 cuda_stream.cc:229] failed to destroy CUDA stream for executor 0x7f777c030610: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766508  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766513  250797 cuda_stream.cc:224] stream not idle on destroy: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766517  250797 cuda_stream.cc:229] failed to destroy CUDA stream for executor 0x7f777c030610: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766521  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766526  250797 cuda_stream.cc:224] stream not idle on destroy: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766530  250797 cuda_stream.cc:229] failed to destroy CUDA stream for executor 0x7f777c030610: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766534  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766539  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766543  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766549  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766553  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766560  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766565  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766570  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766574  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766579  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766585  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766589  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766593  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766612  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766618  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766626  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766637  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766642  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766649  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766655  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766659  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766667  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766695  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766706  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766710  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766715  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766719  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766731  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766735  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766745  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766750  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766754  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766765  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766770  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766774  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766782  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766790  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766794  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766798  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766802  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766816  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766825  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766830  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766834  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766840  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766852  250797 cuda_event.cc:49] CUDA error: Error destroying CUDA event: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.766865  250797 cuda_executor.cc:503] error unregistering host memory at 0x7f6a10d9f000: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+E1121 11:31:31.767251  250797 cuda_executor.cc:503] error unregistering host memory at 0x7f7c303ff000: INTERNAL: CUDA error: : CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+srun: error: nid008389: task 0: Exited with exit code 1
+srun: Terminating StepId=61745772.0

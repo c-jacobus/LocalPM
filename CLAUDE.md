@@ -294,9 +294,101 @@ field amplitude: the `lax.scan` step-loop memory fix, the `jax.jit` traceability
 - **Collapse tracer / halo surrogate** (`hyppm/tracer/halo_surrogate.py`, `hyppm/tracer/hs_collapse_anneal.py`,
   `hyppm/tracer/hs_multiscale_lik.py`): `LAGRANGIAN_HALO_SURROGATE_v3.md` / `HALO_SURROGATE_RESULTS.md`; HMC warm-up defaults in
   `MULTISCALE_RESULTS.md` sec 8.
+- **Tree runtime, wavelet noise parameters, graded lightcone (IN PROGRESS since 2026-11-20): `documentation/DIFFPM_DESIGN.md` section 14**
+  (plan, gate table with expected values, user decisions), 14.1 (results as built) and 14.2 (the proposed nested-tier-box harness). Built
+  and gated so far, all OPT-IN, no default changed: `LH_TRANSPORT=mpi` (MPI ranks under the existing frames; no jax.distributed),
+  `LH_PAINT_LOCAL=1` (a tile paints all its particles and keeps its core cells; fold = crop), `LH_LR_FRAME=1` (long-range source on a
+  coarse frame with neighbour exchange) -- together 20.7 / 21.0 -> 12.0 / 15.5 s per tile on the 25-rank C = 512 layer; `HYPPM_IC_IR=1|2`
+  (+ `HYPPM_IC_IR_KS`, `HYPPM_IC_IR_EXT`: the IR level, pinned `ic_ir`), the coif3 wavelet transform and parameter layer
+  (`hyppm/ic/wavelet.py`, `wavelet_params.py`). Read section 14 before touching the multi-GPU path. **Two gate rules learned there:
+  (1) never gate something that uses buffer particles' lines of sight on the periodic lightcone plane with an interior observer (the
+  wrap seam flips the LOS: a fake 14% difference) -- use `SNAPSHOT=1`; (2) gate every change of this kind against a reference that takes
+  the OTHER code path (two bugs in the fold removal were invisible to same-path comparisons).**
+  **Nested tier boxes are the CHOSEN harness structure (user, 2026-11-22: "Continue with the nested boxes") and exist as one model:
+  `hyppm/lightcone/nested.py` `Nested([TierSpec, ...])`** (DIFFPM_DESIGN.md 14.3) -- tiers coarse to fine, each the engine on a periodic
+  frame in its own settings scope; parameters = the outer tier's noise + each finer tier's wavelet detail coefficients; a finer tier gets
+  its noise (`wavelet.synthesize`), its long band (`HYPPM_IC_IR_EXT`: external IR fields from the parent's coarse noise and coarse 2LPT
+  source, tapered at its faces) and keeps its box mean; exact gradient (FD-gated at ~1e-6 for 2 and 3 tiers); runs in one process or on
+  MPI ranks (`grid=`, `LH_DIST=1 LH_TRANSPORT=mpi`). A tier's output is valid on its box minus an APRON (`Nested.masks`); with the
+  nested default IR configuration `ir_lev=1, ks=0.05` (IR lattice 8 dx, since 2026-11-22) the gated aprons are 150 Mpc/h at the 512 tier for matter,
+  200 for redshift-space tracers, 250 at the 256 tier (16 dx lattice: ~300 / ~400). Keep the 12-cell taper (6 cells is worse everywhere). Do not rebuild hollow-shell / non-periodic tier machinery. **Small zooms (2026-11-22/23, DIFFPM_DESIGN.md 19): a nested periodic child is UNCORRELATED within ~12 coarse cells of its faces (94 Mpc/h at the 512 tier) at any size; the seamless zoom is BUILT opt-in as an active subset of the fine mosaic on the parent's box (`LH_ZOOM`, `LH_ZOOM_RING`): exact (run-to-run floor) beyond the 31 Mpc/h buffer, exact gradient; its IC still runs on every tile (19.2: take the outside tiles' coarse contributions from the parent next).**
+  **Tracer window rule (2026-11-22, DIFFPM_DESIGN.md 14.4-14.5; the standard mosaic, not only nested): a tile deposits on its periodic C + 2 B
+  window, so a tracer particle whose redshift-space position leaves it (> B = 16 cells past the core: displacement + RSD + FoG) used to be WRAPPED
+  to the tile's far side -- phantom clumps with no matter counterpart, ~1e-5 of the tracer mass, invisible to k-resolved gates.
+  `LH_PAINT_NOWRAP=1` is the DEFAULT for new runs (user: "Make NOWRAP default and pin it"; pinned `paint_nowrap`, older runs keep the wrap):
+  such a particle is not painted. `LH_PAINT_EXT=1` (opt-in, pinned `paint_ext`; HEFT potential FoG, open tile) deposits the tracer on the
+  ghost-extended window L + 2 G and is the exact cure: tilings 8^3 / 4^3 / 2^3 of one box agree with 0 clumps, 0 unpainted mass, the tracer's
+  seam error = the matter's; gradient FD 9e-9 / 2.4e-6; block and slab frames on 2 MPI ranks = one process (1.7e-5 / 6e-4). When a tracer field
+  differs in a few cells while the matter agrees, look for the window before anything else. Gate: `investigations/gate_paint_window_tilings.py`.
+  On a 40 GiB card use `Nested(park=True)` (each tier's planner assumes it has the device alone).**
+  **The graded lightcone "onion" (2026-11-23, DIFFPM_DESIGN.md sec 20; `investigations/onion_forward.py`, `plot_onion.py`, `onion_seam_k.py`):
+  forward-only stream of nested tiers, one tier at a time, hand-over on disk (`state_tier{i}.npz`, `ON_START` / `ON_LOAD_STATE`: one tier per
+  process). Rules it produced: (1) nests of >= 3 tiers MUST chain the long band (`NESTED_CHAIN=1`, default: child = parent's external fields +
+  (S_child - S_parent) T * parent noise; the old glue dropped modes longer than the parent's box -- a grandchild uniformly off by the parent
+  box's mean overdensity); (2) `HYPPM_IC_IR_KS` is the split scale AT THE 512 TIER -- the engine scales it with dx, so use the SAME value
+  (0.05, `ir_lev=1`) at every tier; passing a per-tier physical value put the 2048 tier's split at its IR lattice's Nyquist (wrong field);
+  (2b) the two long-band POTENTIALS have their box means removed before the face taper (`NESTED_DEMEAN_PHI=1`, default): with super-box
+  modes the constant is large and phi x grad(taper) threw face particles tens of Mpc/h (the onion's 2048 tier was wrong in its outer two tile
+  layers; the pilot and the FD gradient gate could not see it -- ALWAYS run the child-vs-parent seam profile of `onion_forward.py` on a new
+  nest); (3) very large boxes in one process need `LH_FWD_LEAN=1`, `LH_IC_PARK=0`, `LH_ACTIVE_R` and host-side noise / synthesis; (4) the 256 tier's
+  separate BAO level does not fit any GPU at 2560^3 (W-grid fields: 42.6 GiB per device) -- that run used `HYPPM_IC_LEVELS=2` at the root (open
+  engineering: host-resident / per-output W-grid fields).** **Production layout and forward cost (2026-11-26, DIFFPM_DESIGN.md 20.2-20.4):**
+  `ON_LAYOUT=graded` (512 / 1024 tiers right-sized to 1280^3, gated; the 2048 tier keeps 1536^3 -- 1280^3 fails its gate, 1408 / 1792 OOM the IC
+  coarse stage), `LH_LP_COARSE=2` (coarse long-range source; the onion's default, gated to 1e-4 in P; not a global default, not pinned), on 80 GB
+  cards `LH_ALLOC=bfc` (the platform allocator was the whole harness overhead) + `LH_FWD_ICW_CACHE_GIB` 30 (45 at the root); one tier per process
+  (`ON_STOP_AFTER`). Nested light cone 0.139 GPU-h, uniform 512 0.269 GPU-h vs DISCO-DJ 0.462 (real run). Timing protocol: >= 2 jobs on different
+  nodes, three passes, median (`slurm/onion_bench_protocol.sbatch`) -- a single batch record has been 26% off. **Next harness = DIFFPM_DESIGN.md sec 21**
+  (light-cone octree of equal blocks, seamless-zoom refinement, block-owned noise, IC recomputed in the backward, Morton cost-weighted placement); its
+  step 1 `hyppm/ic/block_noise.py` is gated (forward + gradient) and `ON_BLOCK_NOISE=1` puts the onion's root on it: host peak 198 -> 133 GiB, root pass
+  with ICs -39%. An IC server on separate GPUs does NOT relieve device memory (sec 20.6). **Every tier's noise on demand (2026-11-27/28, sec 21.1, `ON_BLOCK_NOISE=1`):** finer tiers are `block_noise.ComposedNoise`
+  (coif3 synthesis of the parent's provider + block-owned details), each block made ONCE on an owner GPU and kept (a per-GPU LRU regenerated each
+  block ~30x: the engine deals a 2 x 2 group of tiles, one per GPU, so a GPU's consecutive tiles never overlap); gated bit-identical, onion pilot
+  1e-14 vs the host path. Tiers 1 / 2 faster than the host array (tile pass 18.7 -> 13.5 / 27.2 -> 20.1 s); the 2048 tier needs the owned store in
+  pinned host (`ON_BLOCK_OWNER_GIB=0`: on the GPU the BFC pool cannot place its 22 GiB IC temporary). **The C = 512 tile, 2026-11-28 (sec 21.2):
+  `LH_CT_GPU=1` (default: a cotangent on GPU 0 is cut there) + BFC cap 0.755 (the resident layout) -> 2.17 / 3.85 s fwd / grad without ICs (was
+  2.38 / 4.86), 3.50 / 5.69 with (was 3.87 / 6.53); profile a GPU job with `BENCH_NSYS=1` + `nsys --capture-range=cudaProfilerApi` before guessing.** R = 5 Gpc/h uniform 512 light cone fwd + grad 1.066 -> 0.675 GPU-h (forward 0.269);
+  the graded light cone WITH ICs on on-demand noise 0.436 GPU-h (host-array noise 0.621; sec 21.3). `LH_BK_COARSE=1` (coarse B_k deposit) is
+  BUILT, gated (P 5e-5, FD gradient = default), OPT-IN: only -3% forward. Block noise runs on MPI ranks (`LocalView` + `BlockGrad.owned`, gated = the
+  array path, sec 21.4). Zoom with IC on zoom + ring only (`LH_ZOOM_ICEXT`): exact with exact outside sums (gate fixed: pass-2 sums need the COMPLETE
+  pass-1 sum first); from the parent, pass 1 is exact but the prolonged pass-2 2LPT source is 1.75e-3 off -- not usable yet (sec 21.5).
+- **Zoom suite vs multi-resolution N-body codes (2026-11-24, CODE_AUDIT_2026-11-02.md addendum of that date; `investigations/zoom_suite.py`,
+  `plot_zoom_suite.py`, `results/zoom_suite.json`, `code-comp/zoom_suite_accuracy_cost.png`):** Quijote fiducial #0 with its own phases, truth =
+  its Gadget-III 512^3 snapshot, zoom = the central 500 Mpc/h cube; ours = `Nested([256 tier, 512 tier], snapshot=1.0)` (new option; gradient
+  FD-gated with `NG_SNAPSHOT=1.0`) from the WHITENED true phases; Gadget-4 (TreePM, two masses) and RAMSES (AMR) from the same 2LPT state.
+  Result: nested = our all-fine run in the science region; with the 2x mesh, power within ~1% to k 0.5 and Gadget-level phases in 3.9 s forward /
+  5.4 s gradient on 4 GPUs vs 4484 s (Gadget-4, 80 cores) and 1015 s (RAMSES, 40 cores); above k 0.5 the tree / AMR codes win; our apron wastes
+  78-87% of a 500 Mpc/h zoom. **Gadget-4 and RAMSES are CPU codes (no GPU builds): say so in any speed claim. The mosaic's output field is painted
+  with TSC -- divide one sinc per axis before comparing with a CIC field (the suite's first numbers were -2 / -5 / -11% too low in power).**
 - **RSD multi-chunk anneal** (`chunk_infer_rsd_smooth.py`): `PHASE_RESULTS.md` sec 27, rerun record
   `REPRODUCE_RSD_CHUNK_ANNEAL.md`; two cold starts converge to the same posterior (sec 29). Windowed HMC must use the
   NON-periodic geometry (footprint cube + open chunk + padded super-box, sec 32), never a half-masked periodic box.
+- **Fluid species (PROTOTYPE since 2026-11-21, opt-in, periodic box only): `hyppm/fluid/`, `documentation/FLUID_RESULTS.md`.** A
+  pressureless Eulerian fluid on the static mesh inside BullFrog's DKD step, sharing the particles' potential; stage 2 adds
+  temperature / pressure. Default advection = second-order `muscl` (minmod, kinetic flux on limited face states); never the
+  first-order face-velocity fluxes (they bias large-scale power by ~6%, non-converging). OPEN: a ~1.5% large-scale amplitude
+  deficit of the fluid that is not time stepping / limiter / Galilean / IC (FLUID_RESULTS sec 6). Stage-2 recommendation (sec 7):
+  PM-hydro particles first, then grid HLLC, SPH on the P3M list only if the observable needs resolved halo gas. **Option D (PM hydro,
+  `hyppm/fluid/pmhydro.py`) was BUILT and tested against DiffHydro (arXiv:2512.13403) on Sod / Sedov (sec 8): energy-exact,
+  cold limit = N-body, gradients cheaper than DiffHydro's, but NOT competitive at shock fronts (Sod 2-5x worse; Sedov does not
+  converge: shell / lattice instability).** For shocked hot gas use a Godunov grid (option A + HLLC). Its design lessons: a
+  staggered (MAC) mesh (a collocated central gradient rings), and adiabatic work PER PARTICLE (a per-cell rate drives cold
+  particles to u < 0). **Then BUILT the Godunov grid (`hyppm/fluid/godunov.py`, split MUSCL-Hancock + HLLC + dual energy,
+  `sweep_lean`) and its D-time coupling to the DM (`hyppm/fluid/cosmo_gas.py`, sec 9): DiffHydro-equal shock accuracy at 12-15x
+  its speed, gradients verified (float32 van Leer underflow fixed). Cost vs DM alone: gas on the force mesh ~3.8x / 5.4x fwd / grad
+  of production DM (over the user's 3x budget); gas on a 2x coarser mesh (`gas_r=2`) ~1.2x / 1.4x (inside), at -1 / -2 / -4% DM
+  power at k 0.2 / 0.3 / 0.5 and halved > 1e7 K gas. Open: ~2% low-k gas power bias (grid advection), Jeans test converging
+  not passed.** **Since 2026-11-21 evening (secs 10-11): hand-written Pallas sweep kernels (`godunov_pallas`, default on GPU f32; XLA
+  hand adjoint `godunov_adj` elsewhere) -> full-resolution gas ~1.9x / 2.4x production DM fwd / grad (inside 3x); coarse gas with
+  `gas_src="dmtrace"` halves its DM loss. Field-level vs RAMSES (identical ICs, ext_codes/): with minmod + the 4th-order gradient
+  (`pressureless.GRAD_ORDER=4`) DM r = 1.0000 and gas within 1.7% to k 0.5, T within 2%; the "low-k gas bias" is shared by RAMSES
+  (grid effect); the earlier cool gas was the 2-point gradient's power loss (gravity, not hydro) -- check the production-force port
+  on this benchmark (`investigations/gas_refbench.py`).** **Stochastic thermal feedback (SN + AGN, `hyppm/fluid/feedback.py`, sec 12):
+  EAGLE-style fixed-dT events, frozen draws, modes stochastic / soft (DEBIASED by its mean over u) / mean; star formation from the EPS
+  conditional collapsed fraction (a density threshold fails at Mpc cells), calibrated to Madau & Dickinson (per spacing). Without
+  radiative cooling the EAGLE couplings overheat everything (97% of gas > 1e5 K): use effective eps_SN ~0.03-0.1, eps_rf ~0.0015-0.015
+  (matter P -1..-5% at k 0.5); calibration target is an open user decision.** ****Opt-in sub-grid physics (2026-11-21, FLUID_RESULTS sec 14; all `FeedbackParams` fields, default OFF):** radiative cooling + UVB (`hyppm/fluid/cooling.py`: KWH96 equilibrium table, implicit sub-stepped bisection + IFT Newton -> exact gradients, Jeans pressure floor, reionization heat), a momentum-conserving kinetic channel (`eps_kin`, `sn_kin_frac`), excursion-set bubbles and convolution RT (`hyppm/fluid/reionization.py`: FFT-free Gaussian pyramid, kernel fitted to the measured level responses, photon budget exact). Gates `investigations/gas_subgrid_gates.py`. vs CAMELS TNG: cooling + thermal + kinetic gives S(k) 0.960 / 0.936 at k 2 / 4 (TNG 0.941 / 0.865); pressure stays low; RT / bubbles FAIL their absolute checks (reionization at z ~ 2.5, low-z Gamma 50x high: calibration open). Float32: photon rates in 1e50 / s, host-side prefactors (overflow / underflow otherwise). **TNG / CAMELS calibration (FLUID_RESULTS sec 15):** parameter mapping table there; BH accretion follows TOTAL matter in seeded haloes (`agn_switch`, `rho_tot`, `host_log10_mass`), never a gas-density threshold (winds keep gas below it); TNG's nominal AGN efficiencies do NOT transfer to a 100 kpc mesh (BHs 10x lighter than TNG's already empty the haloes); stars / BHs / IGM / UVB calibrated within 2x, but no setting matches S(k) AND gas / pressure together (open). **Multi-code + differentiable sub-grid parameters (FLUID_RESULTS sec 16, 2026-11-22):** CAMELS CV_0 of TNG / SIMBA / Astrid share ONE set of ICs (seed 1) -- compare all three at once (`camels_tng_bench.py truth SUITE`, `camels_multisim.py`); they disagree far more than our residuals (S(k=2) 0.79-0.96), so marginalised sub-grid parameters must span that spread. The parameters are TRACED (`inject(theta=)`, `cosmo_gas.run(theta=)`, wrapper `hyppm/fluid/subgrid_model.py`, gate `investigations/gas_grad_gates.py`: AD = FD to 1e-3 .. 1e-6 for every parameter and the IC). For gradients use mode `mean` (stochastic has zero gradient in p) with the MASS-LOADED kinetic wind (in plain mean mode the event energy cancels: wind speed / burstiness have no effect). Traps: never a hard cut in a selection (use `smooth_window`); safe sqrt at zero; once step constants are traced (the step loop is a lax.scan now, 11x faster compile, bit-identical) form large constant ratios on the host in double; the truth 'pressure' must be the mu-free (gamma-1) rho u (`Pu`), never gas x T_mw. Sub-grid parameters do NOT transfer across resolution: fit at the resolution of use (`camels_fit_subgrid.py`, 256^3: ~35 s / iteration). **The hot-gas problem was TIME STEPS (FLUID_RESULTS sec 17):** at dx 0.1 Mpc/h, 24 BullFrog steps leave halo cores uncollapsed (N-body 0.75 of the DM-only power at k 3.4, hot gas 3-5x short); 96 steps give 0.93 and the codes' hot fraction. Use >= 96 steps there (two-level checkpointing in `cosmo_gas.run`, exact). Tested and NOT the fix (kept opt-in): virial heating, halo-scale wind thermalisation, a PGD nuisance, a 2x force mesh. Diagnose gas with `camels_phase_shocks.py` (identical 1-cell smoothing for every code: particle codes leave CIC cells empty in voids). The prior (`subgrid_prior.py`) covers S(k) / gas of TNG + Astrid, misses pressure for all codes and SIMBA almost entirely (model family). Hydro field-level MAP: `investigations/hydro_map.py` (runbook sec 1 method on the hydro forward), `slurm/hydro_map_4gpu.sbatch` (sec 18). **Cost (sec 19): cooling solver 10x (hoisted interpolation, stacked table, 18 bisections, saved root) + a fused Pallas bisection kernel (`cooling_pallas.py`, COOL_PALLAS auto) -> 256^3 x 96 fwd / grad 8.9 / 49.6 s, 48 GiB, a 256^3 x 96 sub-grid fit iteration 47 s; STEP_REMAT is REQUIRED with feedback (92-158 GiB without); cfl 0.8 is not a lever (gas power +5-9% at k >= 4); the remaining gradient cost is the Godunov backward kernels at their bandwidth limit (checkpoint layout, chunk length, block size, BFC: <= 4%). Multi-resolution MAP 128^3 -> 256^3 via `HM_INIT_FROM` (`slurm/hydro_map_multires.sbatch`).** **Sub-grid posteriors at fixed phases (FLUID_RESULTS sec 20): `hydro_theta_hmc.py` (summary | field likelihood, Newton MAP + Fisher, HMC), `slurm/hydro_theta_hmc.sbatch`, `plot_theta_posteriors.py`; `cosmo_gas.SEG_REMAT` (default) packs short step groups into checkpointed segments -- without it a schedule whose pair count changes step to step OOMs at 256^3 (SIMBA 80.8 -> 58.2 GiB); a hydro gradient's memory follows the number of DISTINCT step groups -- for fast winds use the non-decreasing schedule `cosmo_gas.MONO_SCHED` (SIMBA MAP 110 -> 49 GiB, +13% pairs; on in hydro_theta_hmc / new hydro_map runs, not a global default).** Slope limiters are ALLOWED for the fluid species only (user,
+  2026-11-21: "limiter allowed for fluid only")** -- the "no limiters" non-negotiable still holds for the mesh / gravity / everything
+  else. Comparison of fluid descriptions (grid FV, SPH on the P3M cell list, HPM, meshless, ...): FLUID_RESULTS.md sec 6.
 - **Superseded, kept for reference only:** the order-based split (`forcesplit.py` force path, `driver.run`; Gates
   B/C/E are known pre-existing failures) and the range-based split (`kernelsplit.py`, `run_kernelsplit_*`;
   `hyppm/attic/telescoped_long_channel.py`). Closed research lines (smoothed-LPT mesh, moving mesh, tessellation,
@@ -304,7 +396,8 @@ field amplitude: the `lax.scan` step-loop memory fix, the `jax.jit` traceability
 
 ## Non-negotiables
 
-- **Static regular mesh only.** No mesh deformation, metrics, or limiters. (The smoothed-LPT / moving-mesh
+- **Static regular mesh only.** No mesh deformation, metrics, or limiters (exception: slope limiters inside the FLUID species'
+  advection, user 2026-11-21). (The smoothed-LPT / moving-mesh
   exploration that was the scoped exception is CLOSED -- `documentation/archive/LPT_MESH.md`, `MOVING_MESH.md`.)
 - **Exact momentum conservation needs gradient and Laplacian simultaneously diagonal in one Fourier basis.** Any
   variable-coefficient / position-dependent force construction loses it regardless of deposit/gather pairing.
@@ -503,6 +596,54 @@ field amplitude: the `lax.scan` step-loop memory fix, the `jax.jit` traceability
   use); the gate is `tests/diffpm/smoke_no_discodj.py` with `NODJ_BLOCK=1`. **`tests/diffpm/test_cpu_suite.py`** is the portable suite
   (CPU, ~30 min, one subprocess per test): run it after any engine change. The 128 per Gpc/h tier has its BAO level since the same
   date (`HYPPM_IC_LEVELS=auto` = 3 at 512 / 256 / 128; IC vs FFT + CAMB 7e-4 where two levels gave 4.4%).
+- **The tiles' one exchange stays (user, 2026-11-18: "keep as is"): the 2LPT long-range source is assembled from the neighbours' deposits.**
+  Nothing is exchanged during the N-body / crossing / RSD / painting; what tiles share is the noise halo, the coarse IC fields, the 2LPT
+  long-range source (a function of the ICs, all epochs at once, before the first step) and the painted halo at the end. A tile that builds
+  that source alone (own deposit + a linear-theory fill from the coarse IC field, `LH_LR_SRCTEST=d:fill`, forward-only experiment switch) is
+  wrong by 2e-3 .. 9e-3 in power at k < 0.06 (1e-4 with the exchange); a zero fill is worse (1% and 1 - r 4e-4 at every k). Do not re-derive
+  this or try to remove the exchange; the open work is its FORM (a 26-neighbour coarse-shell message instead of the global coarse array +
+  allreduce: the tile runtime, rebuild plan step 6). documentation/DIFFPM_DESIGN.md section 11.
+- **Multi-node host overhead (2026-11-18/19, user: "get the multi-node hosting working and production ready"):** with > 1 process the IC's
+  GLOBAL coarse stages are split over every GPU of the job (`LH_IC_GSPLIT=auto`, `hyppm/ic/coarse_dist.py`; was: every rank evaluated the whole
+  global operator) and the halo fold / unfold runs on the GPU (`LH_FOLD_DEV=1`, `shard.*.pre_dev` / `post_dev`); both default, both gated equal
+  (2-node gates at the float32 floor in the production slab layout). 25-rank C = 512 layer: 31.9 / 39.6 -> 20.8 / 21.4 s per tile fwd / grad.
+  `LA_DRIVER_DEV=gpu` now also works with several processes (OPT-IN until the 4-node comparison is in). **Never build a compiled program that spans
+  processes beyond the proven small collectives (dist.allreduce, the frames' ppermute, DistFFT), always fed host arrays** -- a job-wide pmap with a
+  psum segfaulted / bad_alloc'd with 8 one-GPU processes. **Never resume a `cp -al` copy of a run directory**: the driver writes state / anneal.json /
+  pm_order.json in place. The driver's rank count is still capped at the x-columns of tiles (slab frame). documentation/DIFFPM_DESIGN.md section 13.
+- **P3M pair correction, OPT-IN (2026-11-21): `LH_PP=1`** -- **scope (user, 2026-11-22: "The no-P3M particle mesh only should remain unaffected. P3M optional and only for small crops near the origin"): never a default; for small high-resolution crops near the origin; any P3M change must leave the mesh-only path untouched (it does not import p3m)** (= eps 0.15 dx, r_cut 2 dx; pinned per run as "pp"; 1x convf open tile only) with
+  `LH_NP=16 CH_A_INI=0.05`: at the 2x mesh's cost it forms the low-mass halo population the 2x mesh misses (fid512: 0.98 vs 0.82 of Quijote's FoF
+  haloes) with 2.5-3x better phases; its EXACT adjoint drives HMC like the mesh-only model (do NOT use eps 0.1 dx: chaotic adjoint, tiling-dependent
+  gradients; do NOT use the softened adjoint LH_PP_GRAD for HMC: biased). Kernel `hyppm/gravity/p3m.py`; tables `results/pp_pairforce_dx*.json` per
+  tier. DIFFPM_DESIGN.md section 15; P3M_HALO_CORRECTION_DESIGN.md sec 14.
+- **CUDA robustness + compile-cache hygiene (2026-11-21, defaults; DIFFPM_DESIGN.md section 16):** the Triton CIC / TSC kernels
+  (`hyppm/pm_pallas.py`) wrap indices with a FULL modulo -- the one-period wrap made any far-out / non-finite particle state (an HMC
+  proposal at a large step) a CUDA_ERROR_ILLEGAL_ADDRESS that kills the process (gate `investigations/gate_kernel_robust.py`); Pallas Triton
+  kernels are lowered WITHOUT source locations (`hyppm/jaxcache.py`: they were in the compile-cache key, so editing any file on a kernel's
+  call path recompiled everything: 228 -> 65 s build after an unrelated edit); the memory planner is memoised on disk (`LH_PLAN_CACHE`).
+  **When a GPU job dies with ILLEGAL_ADDRESS, suspect a hand-written kernel's index range on that state before the cache / donation.**
+  **DEFAULT since 2026-11-21 (user: "Set these both on by default"), gated, exact to float32 order, not pinned:** `HYPPM_MG_SYMT=1` (IC
+  coarse multigrid VJP = its forward, symmetric V-cycle), `SEPCONV_PALLAS=auto` (= 1 on GPU: with MG_SYMT the C = 512 1x / 8 gradient
+  -10%, 7.98 -> 7.06 s), `LH_PP_CACHE=auto` (= on with LH_PP on GPU: the forward's per-step pair acceleration streamed to pinned host, the
+  reverse runs the pair VJP only; forward-only calls use a cache-free program: pp16 C = 512 57.0 -> 50.0 s fwd + grad, +37 GB pinned host,
+  HMC energy gate identical). Opt out: `HYPPM_MG_SYMT=0 SEPCONV_PALLAS=0 LH_PP_CACHE=0`.
+  **P3M at very high resolution (dx ~ 0.2 Mpc/h, DIFFPM_DESIGN.md 16.4):** the pair kernel's grid is a TILE LIST (`PP_TILEGRID=1`, default,
+  bit-identical): the old one-program-per-cell grid serialised a 36k-particle cluster core onto one warp (z = 0 pair call 130 -> 11 s).
+  **Tiers finer than 1024 per Gpc/h: use `HYPPM_IC_IR=2` + `HYPPM_IC_LEVELS=2`** (the only configuration that passes the IC-vs-FFT gate at
+  dx = 0.195: 7e-4 / 3e-6; without the IR level 1.1e-2), on fits built after 2026-11-21 (coarse radius capped in cells, psi_2 basis scaled
+  with the tier). Step convergence there is second order and slow: 1% in P to k 0.5 / 2 / ~6 at 32 / 128 / 256 steps (DIFFPM_DESIGN.md
+  16.5-16.7). Exact third-law pair pruning is slower on the GPU (atomics). **Pair-kernel speed switches, DEFAULT since 2026-11-22 (user: "make this the default but document the change"; DIFFPM_DESIGN.md sec 18, exact to float32 order, not pinned; opt out `PP_ACC2D=0 PP_DENSE_N=0 PP_MORTON=0 PP_PRUNE=0`; only `LH_PP` runs it -- the mesh-only model never imports p3m):** `PP_ACC2D=1 PP_DENSE_N=16 PP_DENSE_TILE=16x8 PP_MORTON=1 PP_PRUNE=2` -> z = 0 dx 0.195 kernel x2.07 / 1.85 fwd / VJP, end to end (50 Mpc/h, 32 steps) x1.35 / 1.31; at most ~2-3x is possible (30-50% of core candidates are true neighbours). Open: at dx 0.195 to z = 0 repeated gradients differ by 10-70% in norm. **P3M on the 2x mesh is BUILT, OPT-IN (`LH_MF=2 LH_PP=1` = eps
+  0.15 dx, r_cut 1.5 dx, its own tile-measured table; 16.8):** better force law beyond 1 dx and HMC-usable gradient, but not a speed lever
+  (C = 256: 83 vs 57 s per Gpc^3 for the 1x option; 100 Mpc/h forward 116 vs 134.5 s) and its C = 512 GRADIENT OOMs an A100-80GB: use C = 256.
+  **TreePM / gradient chaos (2026-11-22, DIFFPM_DESIGN.md sec 17):** a tree over the split kernel FAILS at our spacing (the split kernel decays
+  on ~r_s / 3 at every distance and r_s ~ the mean spacing: no coarse nodes); do not rebuild it. The "chaotic adjoint" at small softening was
+  mostly STATE RECONSTRUCTION in the reverse scan -- the pair cache (default) makes eps 0.1 dx gradients reproducible to 3e-4 (r 0.57 without)
+  and cuts HMC dH 10x; `LH_STATE_CACHE=1` (exact states, opt-in) measures equal. Level-weighted adjoints (`LH_PP_GW`) are biased and make HMC
+  worse at every step: do not damp the tight-pair gradient. A sub-cell tree inside dense cores is the one place a tree pays (17.4, not built).
+- **No CIC-window compensation of the short-range force (user, 2026-11-19: "makes this far far worse. gibbs ring is huge, force error
+  significantly larger").** One-window compensation (`SR_CICC=1`, opt-in, pinned `sr_cicc`) improved T / r(k) vs Quijote but its point-mass
+  force rings to 1.22 / 0.83 x Newton at 1.5 / 2.4 cells and doubles the force error at 1-10 cells. Judge any force-kernel change on the
+  force law (`investigations/force_accuracy_codes.py`) as well as on T / r. PM_CONVOLUTION_DESIGN.md "CIC-window compensation".
 - **Lightcone chunk N-body mass assignment is CIC** (`CH_PM_ORDER=2`, since 2026-10-08; matches the exact-force
   reference vs Quijote, 1.6-1.8x faster -- GRAVITY_SPLIT_RESULTS "CIC vs TSC"). Run directories are pinned to their
   starting order (`pm_order.json`; unstamped old runs stay TSC); never resume a run under the other order.
@@ -587,6 +728,9 @@ put only data in results from now on"). The figures of 2026-10-20..23 were moved
 still in `results/` are historical. Both folders are FLAT, named by topic -- never a subdirectory, never `results/p_suite`
 (deleted). Gate JSONs: `results/gate_*.json`, `results/ic_gate_*.json`. Movies and their frames:
 `/pscratch/sd/c/cjacobus/hyppm_movies/`. Bulk arrays: `/pscratch/sd/c/cjacobus/hyppm_runs/`. Paths to
+**Every figure uses Computer Modern for text and math (user, 2026-11-19: "Go for Computer modern ... use going forward in all figures")**: take the rcParams from `hyppm.plotting.style.prd_rc()` / `use_prd_style()` (cmr10 + `mathtext.fontset = cm`, and it registers matplotlib's bundled CM faces, which this environment's font cache otherwise misses -- the fallback is a silent DejaVu Serif). Never hand-roll a `font.serif` list with Times / DejaVu. Minus signs as math; no italic / bold text face (use math). Verify with `strings f.pdf | grep BaseFont` (no DejaVu). documentation/FIGURE_STYLE.md.
+**Code-comparison figures (ours vs DISCO-DJ / JaxPM / pmwd / FastPM / COLA / ...) go to `code-comp/` at the repo root (user, 2026-11-19:
+"put future code compare figs there")**, not `figures/`; the earlier ones (`figures/codes_*`) stay where they are. Flat, named by topic.
 `results/p_suite/...` in older docs are historical: those files are gone from the working tree (recoverable from
 git commit `49ad6b8` and the backup tarball named in `archive/MANIFEST_2026-10-01.tsv`).
 
@@ -608,8 +752,17 @@ Archived scripts import live siblings: to run one, `cd archive/investigations` w
 
 ## Environment (Perlmutter)
 
-- Python: `export PATH=/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/bin:$PATH` (this is what every live sbatch
-  does). Typical exports: `JAX_ENABLE_X64=1 XLA_PYTHON_CLIENT_PREALLOCATE=false XLA_PYTHON_CLIENT_ALLOCATOR=platform`.
+- **Python: the project environment is `hyperion` since 2026-11-20 (user: "create a new env on scratch for this entire project called
+  hyperion, with what we need but no more ... once ready make note in CLAUDE.md to switch over"):**
+  `export PATH=/pscratch/sd/c/cjacobus/conda-envs/hyperion/bin:$PATH`. Same jax 0.9.0 / CUDA 12 / numpy / scipy pins as KALEIDO's
+  LagrangianCA, plus camb (spectrum tables no longer need the JaxCosmo env) and mpi4py built against cray-mpich (the tile runtime's
+  transport; no jax.distributed needed with it). Recipe: `environment/hyperion_requirements.txt` + `hyperion_freeze.txt`; rebuild mpi4py with
+  `MPICC="cc -shared" pip install --no-binary=mpi4py mpi4py`; the project is installed editable (`pip install -e . --no-deps`). Validated:
+  CPU suite 15 / 15, the IC / wavelet / MPI gates of DIFFPM_DESIGN.md 14.1, the full-model GPU check. **Use hyperion for all new work and
+  new launchers; switch an existing launcher when you touch it** (115 files in `slurm/` still export LagrangianCA; queued chains keep
+  running there). NOT in hyperion, on purpose: DISCO-DJ, torch, pmwd, JaxPM, blackjax, jaxopt, numba, pandas -- legacy gates that import
+  `discodj` and the code-comparison benches still need LagrangianCA. Add a package to hyperion only when the project's own code needs it,
+  and record it in `environment/`. Typical exports: `JAX_ENABLE_X64=1 XLA_PYTHON_CLIENT_PREALLOCATE=false XLA_PYTHON_CLIENT_ALLOCATOR=platform`.
 - Slurm: `-A nyx_g -C gpu&hbm80g -q regular`, 4 GPUs/node; scripts `cd` into `investigations/` before running.
 - **Always request the 80 GB A100s (`-C gpu&hbm80g`; every launcher in `slurm/` does, since 2026-10-21).** Plain `-C gpu` can
   land on a 40 GB node, where C = 512 work cannot fit (one chunk peaks at 68.8 GiB; the FFT-free IC pass 2 alone needs 34 GiB

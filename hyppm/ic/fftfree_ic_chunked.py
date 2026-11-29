@@ -79,9 +79,29 @@ def _unpin(v, sh):
     if isinstance(v, onp.ndarray):
         return sh(v)
     return jax.device_put(v, v.sharding.with_memory_kind("device"))
-FITS = Path(ENV.get("IC_FITS", "/pscratch/sd/c/cjacobus/hyppm_runs/lightcone_plane10/ic_fits.pkl"))
+from hyppm import _data  # noqa: E402
+FITS = Path(ENV.get("IC_FITS", str(_data.scratch() / "hyppm_runs" / "lightcone_plane10" / "ic_fits.pkl")))   # legacy physics only
 NDEV = int(ENV.get("LH_NDEV", 4))          # GPUs per chunk group (= per rank); 4 on Perlmutter
 DT = jnp.float32
+
+
+# HYPPM_IC_IR_EXT=1 (2026-11-21, DIFFPM_DESIGN.md 14.2; needs HYPPM_IC_IR=1): the IR level's contribution is an INPUT -- the fields
+# (delta, phi) on this model's F = 4 coarse grid, set by the caller in IR_EXT["fields"] before a forward (the tree's root computes them
+# on the OUTER box and sends each tier its part) -- instead of an FFT of this model's own coarse noise. The adjoint leaves their cotangent
+# in IR_EXT["ct"] (the caller applies the root's transpose). 512 per Gpc/h (LB = 2) and the two-level IC only, so far.
+IR_EXT = {"on": ENV.get("HYPPM_IC_IR_EXT", "0") == "1", "fields": None, "ct": None, "fields2": None, "ct2": None}
+
+
+# EXTRA (2026-11-22, hyppm/lightcone/nested.py): extra cotangents on this model's coarse-grid IC inputs -- "g2_ct" on g2 (S2 restricted to
+# the F = 4 grid) and "glo_ct" on glo (the noise restricted to the W grid) -- the paths by which a FINER nested tier, whose long band is
+# computed from this tier's coarse noise and 2LPT source, sends its gradient back. COMPLETE global arrays (not per-rank parts). Set before
+# the adjoint, cleared by the caller.
+# ZEXT (2026-11-23, the seamless zoom with IC on the zoom + ring tiles only; DIFFPM_DESIGN.md 19.2): coarse contributions of the tiles NOT in
+# this model's list, added to the IC's global coarse stages -- "glo" (cshapeW: the pass-1 restricted noise), "g2" (cshape: the pass-2 coarse
+# 2LPT source), "s_d" / "s_p" (the box sums behind the mean removal) -- and, after an adjoint, their cotangents "ct_glo", "ct_g2",
+# "ct_sd", "ct_sp" (the caller applies the transpose of whatever made them: a parent tier, or the outside tiles' own passes).
+ZEXT = dict(on=False, glo=None, g2=None, s_d=0.0, s_p=None, ct_glo=None, ct_g2=None, ct_sd=None, ct_sp=None)
+EXTRA = {"g2_ct": None, "glo_ct": None}
 
 
 def load_fits(dx):
@@ -396,8 +416,40 @@ def make(C, B, frame, chunks, dx, nslab=None, coarse_batched=True, mk_io=None, s
         cdcp = lambda x: tuple(o.astype(DT) for o in ml.apply_coarse_shared(x, (F["cd"], F["cp"]), 12, kernel_rank=12))
     else:
         cdcp = lambda x: (A(F["cd"], 12)(x), A(F["cp"], 12)(x))
+    # the IR level (hyppm/ic/irlevel.py; F["ir"] present = fits tagged "..._ir", HYPPM_IC_IR=1; 2026-11-20): cd / cp above are then the
+    # BAND operator (poles screened to 3 / k_s) and the long band T S is added here from ONE FFT of the coarse noise restricted two
+    # more levels. Stage 1a of DIFFPM_DESIGN.md sec 14: still on the global coarse grid (periodic), on this rank's first device.
+    IR = F.get("ir")
+    # with EXTERNAL IR fields (a box nested in an outer one, DIFFPM_DESIGN.md 14.2) the box means of delta_L and psi_1 are NOT removed:
+    # they are the outer box's long modes over this box, physical here (the first nesting gate, job 61724016, showed the removal as a
+    # non-decaying 2e-3 plateau in delta_L)
+    _NOMEAN = IR is not None and IR_EXT["on"]
+    _add2 = lambda u, v: tuple(a_ + b_ for a_, b_ in zip(u, v))
+    if IR is not None:
+        from hyppm.ic import irlevel as _il
+        _irf0, _irshape = _il.make_on_coarse(cshape, IR, DT)
+        _irf = jax.jit(_irf0)
+        _irb = jax.jit(lambda a, b: jax.vjp(_irf0, jnp.zeros(cshape, DT))[1]((a, b))[0])
+        _cdcp_band = cdcp
+        if IR_EXT["on"]:
+
+            def _irf(x):                                  # the caller's fields (constants of this model's noise)
+                assert IR_EXT["fields"] is not None, "HYPPM_IC_IR_EXT=1: set fftfree_ic_chunked.IR_EXT['fields'] = (delta, phi) first"
+                return tuple(to0(jnp.asarray(v, DT)) for v in IR_EXT["fields"])
+
+            def _irb(a, b):                               # their cotangent goes back to the caller; nothing to this model's noise
+                IR_EXT["ct"] = (a, b)
+                return 0.0
+            print(f"[ic] IR level: EXTERNAL fields on the coarse grid {cshape} (k_s {IR['k_s']:.4f})", flush=True)
+        else:
+            cdcp = lambda x: _add2(_cdcp_band(x), _irf0(x))
+            print(f"[ic] IR level: k_s {IR['k_s']:.4f}, one FFT on {_irshape} at {IR['h_fine'] * 16:.2f} Mpc/h", flush=True)
     cd_f = jax.jit(cdcp)
     cd_b = jax.jit(lambda g, a, b: jax.vjp(cdcp, g)[1]((a, b))[0])
+    if IR is not None and IR_EXT["on"]:                   # external IR fields: added outside the compiled band operator
+        _cdf0, _cdb0 = cd_f, cd_b
+        cd_f = lambda g: _add2(_cdf0(g), _irf(g))
+        cd_b = lambda g, a, b: _cdb0(g, a, b) + _irb(a, b)
     c2_f = jax.jit(lambda g: A(F["c2"], 16)(g - jnp.mean(g)))
     c2_b = jax.jit(lambda g, ct: jax.vjp(lambda x: A(F["c2"], 16)(x - jnp.mean(x)), g)[1](ct)[0])
     # LH_IC_SPLIT=1 (default; 2026-10-20): with a group of > 1 GPU, every global coarse stage splits its 20 per-pole multigrid
@@ -408,8 +460,8 @@ def make(C, B, frame, chunks, dx, nslab=None, coarse_batched=True, mk_io=None, s
         _cdw, _cdb = ml.make_coarse_split((F["cd"], F["cp"]), 12, 12, _devs)
         _c2w, _c2b = ml.make_coarse_split((F["c2"],), 16, 12, _devs)
         _ctr = jax.jit(lambda g: g - jnp.mean(g))
-        cd_f = lambda g: _cdw(g)
-        cd_b = lambda g, a, b: _cdb(g, (a, b))
+        cd_f = (lambda g: _cdw(g)) if IR is None else (lambda g: _add2(_cdw(g), _irf(g)))
+        cd_b = (lambda g, a, b: _cdb(g, (a, b))) if IR is None else (lambda g, a, b: _cdb(g, (a, b)) + _irb(a, b))
         c2_f = lambda g: _c2w(_ctr(g))[0]
         c2_b = lambda g, ct: _ctr(_c2b(_ctr(g), (ct,)))
 
@@ -485,6 +537,97 @@ def make(C, B, frame, chunks, dx, nslab=None, coarse_batched=True, mk_io=None, s
                 _glob_b = lambda g, a, b, x: _glob_Tj(a, b, x)
             coarse1_b = lambda g, a, b, x: _glob_b(g, a, b, to0(jnp.zeros(cshape, DT)) if x is None else x)
 
+    # LH_IC_GSPLIT (2026-11-18, multi-node production): the global coarse stages split over EVERY GPU of the job (hyppm/ic/coarse_dist.py:
+    # pole solves and kernel slabs dealt out, one device psum) instead of each rank evaluating the whole global operator on its own GPUs.
+    # auto = on with more than one process; 1 forces it (one process: over the local devices), 0 = the per-rank operators above. Same values
+    # up to the summation order (gate tests/diffpm/coarse_dist_check.py: 1e-13 float64). The cotangent inputs of the adjoints are already
+    # allreduced (ar_dev), so every rank passes the same data, as the forward does.
+    _gs = ENV.get("LH_IC_GSPLIT", "auto")
+    if coarse_batched and (_gs == "1" or (_gs == "auto" and DI.NPROC > 1)):
+        from hyppm.ic import coarse_dist as _CD
+        _gdev = None if DI.NPROC > 1 else DI.local_devices(NDEV)
+        _ctr = jax.jit(lambda g: g - jnp.mean(g))
+        _c2w, _c2b = _CD.from_specs((F["c2"],), 16, 12, devices=_gdev)
+        c2_f = lambda g: _c2w(_ctr(g))[0].astype(DT)
+        c2_b = lambda g, ct: _ctr(_c2b(_ctr(g), (ct,))).astype(DT)
+        _kd = lambda s_: s_["kernel"] if isinstance(s_, dict) else s_.kernel
+        if BAO is None or LB == 2:
+            _x = None if BAO is None else [[_kd(BAO["d"])], [_kd(BAO["p"])]]
+            _cw0, _cb0 = _CD.from_specs((F["cd"], F["cp"]), 12, 12, extra_kernels=_x, devices=_gdev)
+            _cw = _cw0 if IR is None else (lambda g: _add2(_cw0(g), _irf(g)))
+            _cb = _cb0 if IR is None else (lambda g, cts: _cb0(g, cts) + _irb(*cts))
+            coarse1_f = lambda g: tuple(o.astype(DT) for o in _cw(g)) + (None,)
+            coarse1_b = lambda g, a, b, x: _cb(g, (a, b if x is None else b + x)).astype(DT)
+        else:                                             # LB = 1 / 0: the coarse level one / two coif3 levels below the BAO (W) grid
+            _cw0, _cb0 = _CD.from_specs((F["cd"], F["cp"]), 12, 12, devices=_gdev)
+            _cw = _cw0 if IR is None else (lambda g: _add2(_cw0(g), _irf(g)))
+            _cb = _cb0 if IR is None else (lambda g, cts: _cb0(g, cts) + _irb(*cts))
+            _kw, _kb = _CD.kernels_only([[_kd(BAO["d"])], [_kd(BAO["p"])]], devices=_gdev)
+            _nl = 1 if LB == 1 else 2
+            _cf, _cx, _pt = (2.0 ** 1.5, 2.0 ** -1.5, 1.0 / 8.0) if LB == 1 else (8.0, 2.0 ** -3.0, 1.0 / 64.0)
+            _S = jax.jit(lambda f: rs.restrict(f, "coif3", _nl).astype(DT))
+            _Pr = jax.jit(lambda c: rs.prolong_dual(c, "coif3", _nl, tuple((2 ** _nl) * n_ for n_ in c.shape)).astype(DT))
+            _comb = jax.jit(lambda pcd, pcp, kd_, kp_, cp_, skp: ((pcd + kd_).astype(DT), (pcp + kp_).astype(DT), (cp_ + _cx * skp).astype(DT)))
+
+            def coarse1_f(e):
+                cd_, cp_ = _cw(_S(e))
+                kd_, kp_ = _kw(e)
+                return _comb(_Pr(cd_), _Pr(cp_), kd_, kp_, cp_, _S(kp_))
+            _zc = {}
+
+            def coarse1_b(g, a, b, x):
+                # md = P cd + K_d e, mp = P cp + K_p e, cp_lr = cp + c S K_p e, (cd, cp) = A (S e):
+                #   g_e = S^T A^T (cf S a, cf S b + x) + K_d^T a + K_p^T (b + c S^T x),  S^T = P / cf  (as the hand-written transposes above)
+                if "c" not in _zc:
+                    _zc["c"] = to0(jnp.zeros(cshape, DT))
+                    _zc["w"] = jnp.zeros_like(a)
+                g4 = _cb(_zc["c"], (_cf * _S(a), _cf * _S(b) + (0.0 if x is None else x)))
+                gk = _kb(_zc["w"], (a, b if x is None else b + _pt * _Pr(x)))
+                return (_Pr(g4) / _cf + gk).astype(DT)
+        print(f"[ic] global coarse stages split over {(DI.NPROC * jax.local_device_count() if DI.MPI_ON else jax.device_count()) if _gdev is None else len(_gdev)} GPU(s) (LH_IC_GSPLIT={_gs})",
+              flush=True)
+
+    # external IR fields at the 256 / 128 per Gpc/h tiers (LB = 1 / 0; 2026-11-22): there (cd, cp) live one / two coif3 levels below the
+    # W grid inside the compiled coarse stage, so the caller's fields x = (x_d, x_p) on the F = 4 grid are added AFTER it:
+    # md += P x_d, mp += P x_p, cp_lr += x_p (P = prolong_dual, n levels), and their cotangents are P^T a = cf S a and cf S b + x_lr --
+    # exactly what the stage's own transpose feeds the pole solves.
+    if IR is not None and IR_EXT["on"] and BAO is not None and LB in (0, 1):
+        _nx = 1 if LB == 1 else 2
+        _cfx = 2.0 ** (1.5 * _nx)
+        _Px = jax.jit(lambda c: rs.prolong_dual(c, "coif3", _nx, tuple((2 ** _nx) * n_ for n_ in c.shape)).astype(DT))
+        _Sx = jax.jit(lambda f_: rs.restrict(f_, "coif3", _nx).astype(DT))
+        _c1f0, _c1b0 = coarse1_f, coarse1_b
+
+        def coarse1_f(g):
+            md, mp, clr = _c1f0(g)
+            xd, xp = _irf(g)
+            return md + _Px(xd), mp + _Px(xp), clr + xp
+
+        def coarse1_b(g, a, b, x):
+            IR_EXT["ct"] = (_cfx * _Sx(a), _cfx * _Sx(b) + (0.0 if x is None else x))
+            return _c1b0(g, a, b, x)
+
+    # psi_2's coarse Poisson level with the IR split (fits with F["ir"]["c2_band"]; 2026-11-21): F["c2"] is then the BAND 1 / k^2 (1 - S)
+    # and the long band is added here, whichever of the three c2 paths above is active -- from one FFT of the restricted S2
+    # (irlevel.make_on_coarse2), or, with HYPPM_IC_IR_EXT=1, from the caller's field IR_EXT["fields2"] (phi_2's long band on this
+    # model's coarse grid; its cotangent is left in IR_EXT["ct2"]).
+    if IR is not None and IR.get("c2_band"):
+        _c2f0, _c2b0 = c2_f, c2_b
+        if IR_EXT["on"]:
+            def _ir2f(g):
+                assert IR_EXT.get("fields2") is not None, "HYPPM_IC_IR_EXT=1: set fftfree_ic_chunked.IR_EXT['fields2'] (phi_2's long band) first"
+                return to0(jnp.asarray(IR_EXT["fields2"], DT))
+
+            def _ir2b(ct):
+                IR_EXT["ct2"] = ct
+                return 0.0
+        else:
+            _ir2f0, _ = _il.make_on_coarse2(cshape, IR, DT)
+            _ir2f = jax.jit(_ir2f0)
+            _ir2b = jax.jit(lambda ct: jax.vjp(_ir2f0, jnp.zeros(cshape, DT))[1](ct)[0])
+        c2_f = lambda g: _c2f0(g) + _ir2f(g)
+        c2_b = lambda g, ct: _c2b0(g, ct) + _ir2b(ct)
+
     # ---- window index sets: PER-AXIS (3, n) int32 indices into the fine (through the frame) / coarse grids, per group
     # (a window is a periodic box: 3 n ints replace n^3 flat indices -- these were ~16 GB of host int32 on the DESI slab)
     def ravel(lo, n, shp, fine=None):
@@ -519,8 +662,10 @@ def make(C, B, frame, chunks, dx, nslab=None, coarse_batched=True, mk_io=None, s
             return forward_dev(eps, keep_windows)
         glo = to0(jnp.zeros(cshapeW, DT))
         for w1, wb in zip(W1, WBW):
-            glo = iobW[1](glo, to0(p1_f(sh(io1[0](eps, ix(eps, w1))))), wb)
+            glo = iobW[1](glo, to0(p1_f(sh(nwin(io1, eps, w1)))), wb)
         glo = ar_dev(glo)
+        if ZEXT["on"] and ZEXT["glo"] is not None:
+            glo = glo + to0(jnp.asarray(ZEXT["glo"], DT))
         PF.mark("ic.pass1", glo)
         cd, cp, cplr = coarse1_f(glo)
         PF.mark("ic.coarse1", cd, cp)
@@ -528,7 +673,7 @@ def make(C, B, frame, chunks, dx, nslab=None, coarse_batched=True, mk_io=None, s
         raw = []
         s_d, s_p = 0.0, onp.zeros(3)
         for w2, wc, wb in zip(W2, WC, WB):
-            dl, p1, p2f, slo = p2_f(sh(io2[0](eps, ix(eps, w2))), sh(ioc[0](cd, wc)), sh(ioc[0](cp, wc)))
+            dl, p1, p2f, slo = p2_f(sh(nwin(io2, eps, w2)), sh(ioc[0](cd, wc)), sh(ioc[0](cp, wc)))
             PF.mark("ic.pass2", dl, p1, p2f, slo)
             g2 = iob[1](g2, to0(slo), wb)
             dl, p1, p2f = toH(dl), toH(p1), toH(p2f)
@@ -539,11 +684,18 @@ def make(C, B, frame, chunks, dx, nslab=None, coarse_batched=True, mk_io=None, s
             raw.append((dl, p1, p2f) if keep_windows else None)
             del dl, p1, p2f, slo
         g2 = ar_dev(g2)
+        if ZEXT["on"] and ZEXT["g2"] is not None:
+            g2 = g2 + to0(jnp.asarray(ZEXT["g2"], DT))
         c2 = c2_f(g2)
         PF.mark("ic.coarse2", c2)
         s_d = DI.allreduce_scalar(s_d)
         s_p = onp.asarray([DI.allreduce_scalar(v) for v in s_p])
+        if ZEXT["on"]:
+            s_d = s_d + float(ZEXT["s_d"] or 0.0)
+            s_p = s_p + (onp.zeros(3) if ZEXT["s_p"] is None else onp.asarray(ZEXT["s_p"], onp.float64))
         m_d, m_p = s_d / Ntot, onp.asarray(s_p) / Ntot
+        if _NOMEAN:                                        # a nested box: its mean is physical (the outer box's long modes), not removed
+            m_d, m_p = 0.0, onp.zeros(3)
         cache = dict(glo=glo, cd=cd, cp=cp, cp_lr=cplr, g2=g2, c2=c2, m_d=m_d, m_p=m_p)
         if not keep_windows:
             return None, cache
@@ -564,8 +716,38 @@ def make(C, B, frame, chunks, dx, nslab=None, coarse_batched=True, mk_io=None, s
             return _ixc[k][1]
         return w
 
+    def nwin(io, e, w):
+        """the noise windows of one group: io[0](e, ix(e, w)) for a noise ARRAY; for a block-owned on-demand noise (hyppm/ic/block_noise.py,
+        DIFFPM_DESIGN.md 21.1) each device's window is generated on that device from the windows' periodic lower corners -- no whole-box
+        noise exists anywhere. Same cells either way."""
+        if hasattr(e, "window") and hasattr(e, "block"):
+            wa = onp.asarray(w)
+            lw = wa.shape[-1]
+            devs_ = DI.local_devices(NDEV)
+            parts = []
+            for d in range(wa.shape[0]):
+                with jax.default_device(devs_[d % len(devs_)]):
+                    parts.append(e.window(tuple(int(wa[d, a][0]) for a in range(3)), (lw, lw, lw)))
+            return jax.device_put_sharded(parts, devs_[:len(parts)]) if len(parts) == len(devs_) else jnp.stack(parts)
+        return io[0](e, ix(e, w))
+
+    def _isbn(e):
+        return hasattr(e, "window") and hasattr(e, "block")
+
+    def gacc_add(geps, io, cot, w, place):
+        """accumulate one group's noise-window cotangents: scatter-add into the whole-box array (io[1]), or -- block-owned noise -- into
+        the owning blocks (BlockGrad.add_window, the transpose of nwin; DIFFPM_DESIGN.md 21.1)."""
+        if hasattr(geps, "add_window"):
+            wa, ca = onp.asarray(w), onp.asarray(cot)
+            for d in range(wa.shape[0]):
+                geps.add_window(tuple(int(wa[d, a][0]) for a in range(3)), ca[d])
+            return geps
+        return io[1](geps, place(cot), place(w) if place is not toH else w)
+
     def eps_on(e):
         """the device modes' noise placement (LH_IC_EPSDEV): on GPU 0 when small enough, else as given (host)."""
+        if hasattr(e, "window") and hasattr(e, "block"):          # block-owned noise: produced per window on demand (nwin)
+            return e
         if EPSDEV == "1" or (EPSDEV == "auto" and int(onp.prod(e.shape)) * 4 <= 6e9):
             return to0(e)
         return e
@@ -605,8 +787,10 @@ def make(C, B, frame, chunks, dx, nslab=None, coarse_batched=True, mk_io=None, s
         eps = eps_on(eps)
         glo = to0(jnp.zeros(cshapeW, DT))
         for w1, wb in zip(W1, WBW):
-            glo = iobW[1](glo, to0(p1_f(sh(io1[0](eps, ix(eps, w1))))), wb)
+            glo = iobW[1](glo, to0(p1_f(sh(nwin(io1, eps, w1)))), wb)
         glo = ar_dev(glo)
+        if ZEXT["on"] and ZEXT["glo"] is not None:
+            glo = glo + to0(jnp.asarray(ZEXT["glo"], DT))
         PF.mark("ic.pass1", glo)
         cd, cp, cplr = coarse1_f(glo)
         PF.mark("ic.coarse1", cd, cp)
@@ -615,7 +799,7 @@ def make(C, B, frame, chunks, dx, nslab=None, coarse_batched=True, mk_io=None, s
         s_d, s_p = 0.0, onp.zeros(3)
         psis = []
         for w2, wc, wb in zip(W2, WC, WB):
-            e2w, cdw_, cpw_ = sh(io2[0](eps, ix(eps, w2))), sh(ioc[0](cd, wc)), sh(ioc[0](cp, wc))
+            e2w, cdw_, cpw_ = sh(nwin(io2, eps, w2)), sh(ioc[0](cd, wc)), sh(ioc[0](cp, wc))
             PF.mark("ic.p2win", e2w, cdw_, cpw_)                  # profiling only (LH_PROF): the window extraction
             if ENV.get("LH_IC_MEMPROBE") == "1":         # diagnostics: what is resident before the pass-2 kernel
                 _memprobe("before pass 2")
@@ -657,11 +841,18 @@ def make(C, B, frame, chunks, dx, nslab=None, coarse_batched=True, mk_io=None, s
             del dl, p1, p2f, slo
             PF.mark("ic.pass2", g2)
         g2 = ar_dev(g2)
+        if ZEXT["on"] and ZEXT["g2"] is not None:
+            g2 = g2 + to0(jnp.asarray(ZEXT["g2"], DT))
         c2 = c2_f(g2)
         PF.mark("ic.coarse2", c2)
         s_d = DI.allreduce_scalar(s_d)
         s_p = onp.asarray([DI.allreduce_scalar(v) for v in s_p])
+        if ZEXT["on"]:
+            s_d = s_d + float(ZEXT["s_d"] or 0.0)
+            s_p = s_p + (onp.zeros(3) if ZEXT["s_p"] is None else onp.asarray(ZEXT["s_p"], onp.float64))
         m_d, m_p = s_d / Ntot, onp.asarray(s_p) / Ntot
+        if _NOMEAN:                                        # a nested box: its mean is physical (the outer box's long modes), not removed
+            m_d, m_p = 0.0, onp.zeros(3)
         cache = dict(glo=glo, cd=cd, cp=cp, cp_lr=cplr, g2=g2, c2=c2, m_d=m_d, m_p=m_p, psi=psis if (PSIPARK or PSIDEV) else None)
         if not keep_windows:
             if PARK:
@@ -686,7 +877,7 @@ def make(C, B, frame, chunks, dx, nslab=None, coarse_batched=True, mk_io=None, s
             dl, p1, p2f = (_unpin(v, sh) for v in cache["park"][i])
             PF.mark("icw.up", dl, p1, p2f)                  # LH_PROF only: the re-upload alone (icw.dev is then the finish arithmetic)
         else:
-            dl, p1, p2f, _ = p2_f(sh(io2[0](eps, ix(eps, W2[i]))), sh(ioc[0](cache["cd"], WC[i])), sh(ioc[0](cache["cp"], WC[i])))
+            dl, p1, p2f, _ = p2_f(sh(nwin(io2, eps, W2[i])), sh(ioc[0](cache["cd"], WC[i])), sh(ioc[0](cache["cp"], WC[i])))
         out = post_f(dl, p1, p2f, fin_f(sh(ioc2[0](cache["c2"], WC2[i]))),
                      jnp.asarray(cache["m_d"], DT), jnp.asarray(cache["m_p"], DT))
         PF.mark("icw.dev", out)
@@ -694,7 +885,7 @@ def make(C, B, frame, chunks, dx, nslab=None, coarse_batched=True, mk_io=None, s
 
     def group_windows(eps, i, cache):
         """local group i's (dL, psi1, psi2) windows, regenerated from the cached coarse fields."""
-        x2 = sh(io2[0](eps, ix(eps, W2[i])))
+        x2 = sh(nwin(io2, eps, W2[i]))
         PF.mark("icw.ext", x2)
         dl, p1, p2f, _ = p2_f(x2, sh(ioc[0](cache["cd"], WC[i])), sh(ioc[0](cache["cp"], WC[i])))
         PF.mark("icw.pass2", dl, p1, p2f)
@@ -717,6 +908,8 @@ def make(C, B, frame, chunks, dx, nslab=None, coarse_batched=True, mk_io=None, s
         PF.mark("b.pre_ic_adjoint")
         tot_d = DI.allreduce_scalar(sum(float(jnp.sum(gd, dtype=jnp.float64)) for gd, _, _ in gouts))
         tot_p = [DI.allreduce_scalar(sum(float(jnp.sum(gp[:, a], dtype=jnp.float64)) for _, gp, _ in gouts)) for a in range(3)]
+        if ZEXT["on"]:                                     # d out / d s_ext = -(sum of the cores' cotangents) / Ntot
+            ZEXT["ct_sd"], ZEXT["ct_sp"] = ((0.0, onp.zeros(3)) if _NOMEAN else (-tot_d / Ntot, -onp.asarray(tot_p) / Ntot))
         gc2 = to0(jnp.zeros(cshape, DT))
         # gouts is consumed IN PLACE: each group's cotangents are replaced by their mean-corrected form, so a
         # rank holds one copy of its groups' window cotangents (~4 GB per group at C = 256), not three
@@ -724,33 +917,47 @@ def make(C, B, frame, chunks, dx, nslab=None, coarse_batched=True, mk_io=None, s
             gd, gp, g2o = gouts[i]
             gouts[i] = None
             gc2 = ioc2[1](gc2, to0(fin_b(sh(ioc2[0](cache["c2"], wc2)), sh(-g2o))), wc2)
+            if _NOMEAN:
+                tot_d, tot_p = 0.0, onp.zeros(3)
             gouts[i] = (gd - (tot_d / Ntot) * core, gp - (jnp.asarray(tot_p, DT) / Ntot)[None, :, None, None, None] * corep, -g2o)
             del gd, gp, g2o
         PF.mark("ica.finish_b", gc2)
         gg2 = c2_b(cache["g2"], ar_dev(gc2) if xc_2 is None else ar_dev(gc2) + to0(xc_2))
+        if EXTRA.get("g2_ct") is not None:                  # a finer tier's cotangent on this model's coarse 2LPT source (nested.py)
+            gg2 = gg2 + to0(jnp.asarray(EXTRA["g2_ct"], DT))
+        if ZEXT["on"]:
+            ZEXT["ct_g2"] = onp.asarray(gg2)
         PF.mark("ica.coarse2_b", gg2)
-        geps = toH(jnp.zeros(lshape, DT))
+        if _isbn(eps):
+            from hyppm.ic.block_noise import BlockGrad
+            geps = eps.make_grad() if hasattr(eps, "make_grad") else BlockGrad(eps)
+        else:
+            geps = toH(jnp.zeros(lshape, DT))
         gcd = to0(jnp.zeros(cshapeW, DT))
         gcp = to0(jnp.zeros(cshapeW, DT))
         for i, (w2, wc, wb) in enumerate(zip(W2, WC, WB)):
             gdr, gpr, gp2f = gouts[i]
             gouts[i] = None
-            x2 = sh(io2[0](eps, ix(eps, w2)))
+            x2 = sh(nwin(io2, eps, w2))
             PF.mark("ica.ext", x2)
             ge2, gcdw, gcpw = p2_b(x2, sh(ioc[0](cache["cd"], wc)), sh(ioc[0](cache["cp"], wc)),
                                    (sh(gdr), sh(gpr), sh(gp2f), sh(iob[0](gg2, wb))))
             PF.mark("ica.pass2_b", ge2, gcdw, gcpw)
             del gdr, gpr, gp2f, x2
-            geps = io2[1](geps, toH(ge2), w2)
-            PF.mark("ica.plc", geps)
+            geps = gacc_add(geps, io2, toH(ge2), w2, toH)
+            PF.mark("ica.plc")
             gcd = ioc[1](gcd, to0(gcdw), wc)
             gcp = ioc[1](gcp, to0(gcpw), wc)
         gglo = coarse1_b(cache["glo"], ar_dev(gcd), ar_dev(gcp), None if xc_p is None else to0(xc_p))
+        if EXTRA.get("glo_ct") is not None:                 # a finer tier's cotangent on this model's coarse noise (nested.py)
+            gglo = gglo + to0(jnp.asarray(EXTRA["glo_ct"], DT))
+        if ZEXT["on"]:
+            ZEXT["ct_glo"] = onp.asarray(gglo)
         PF.mark("ica.coarse1_b", gglo)
         for w1, wb in zip(W1, WBW):
-            geps = io1[1](geps, toH(p1_b(sh(io1[0](eps, ix(eps, w1))), sh(iobW[0](gglo, wb)))), w1)
-        PF.mark("ica.pass1_b", geps)
-        return geps                                        # on frame.lshape: the caller folds it
+            geps = gacc_add(geps, io1, toH(p1_b(sh(nwin(io1, eps, w1)), sh(iobW[0](gglo, wb)))), w1, toH)
+        PF.mark("ica.pass1_b")
+        return geps                                        # on frame.lshape (or a BlockGrad): the caller folds it
 
     def adjoint_dev(eps, gouts, cache, xc_p=None, xc_2=None):
         eps = eps_on(eps)
@@ -762,6 +969,10 @@ def make(C, B, frame, chunks, dx, nslab=None, coarse_batched=True, mk_io=None, s
         tot_d = DI.allreduce_scalar(tot_d)
         tot_p = onp.asarray([DI.allreduce_scalar(v) for v in tot_p])
         gc2 = to0(jnp.zeros(cshape, DT))
+        if _NOMEAN:
+            tot_d, tot_p = 0.0, onp.zeros(3)
+        if ZEXT["on"]:
+            ZEXT["ct_sd"], ZEXT["ct_sp"] = -tot_d / Ntot, -onp.asarray(tot_p) / Ntot
         cdv, cpv = jnp.asarray(tot_d / Ntot, DT), jnp.asarray(tot_p / Ntot, DT)
         for i, wc2 in enumerate(WC2):
             gd, gp, g2o = gouts[i]
@@ -771,9 +982,17 @@ def make(C, B, frame, chunks, dx, nslab=None, coarse_batched=True, mk_io=None, s
             del gd, gp, g2o
         PF.mark("ica.finish_b", gc2)
         gg2 = c2_b(cache["g2"], ar_dev(gc2) if xc_2 is None else ar_dev(gc2) + to0(xc_2))
+        if EXTRA.get("g2_ct") is not None:                  # a finer tier's cotangent on this model's coarse 2LPT source (nested.py)
+            gg2 = gg2 + to0(jnp.asarray(EXTRA["g2_ct"], DT))
+        if ZEXT["on"]:
+            ZEXT["ct_g2"] = onp.asarray(gg2)
         PF.mark("ica.coarse2_b", gg2)
         acc_on = to0 if GDEV else toH                       # where the noise gradient is accumulated
-        geps = acc_on(jnp.zeros(lshape, DT))
+        if _isbn(eps):
+            from hyppm.ic.block_noise import BlockGrad
+            geps = eps.make_grad() if hasattr(eps, "make_grad") else BlockGrad(eps)
+        else:
+            geps = acc_on(jnp.zeros(lshape, DT))
         gcd = to0(jnp.zeros(cshapeW, DT))
         gcp = to0(jnp.zeros(cshapeW, DT))
         for i, (w2, wc, wb) in enumerate(zip(W2, WC, WB)):
@@ -784,22 +1003,26 @@ def make(C, B, frame, chunks, dx, nslab=None, coarse_batched=True, mk_io=None, s
             if cache.get("psi") is not None:              # the transpose at the parked psi: no forward re-run
                 ge2, gcdw, gcpw = p2_T(_unpin(cache["psi"][i], sh), (gdr, gpr, gp2f, sh(iob[0](gg2, wb))))
             else:
-                ge2, gcdw, gcpw = p2_b(sh(io2[0](eps, ix(eps, w2))), sh(ioc[0](cache["cd"], wc)), sh(ioc[0](cache["cp"], wc)),
+                ge2, gcdw, gcpw = p2_b(sh(nwin(io2, eps, w2)), sh(ioc[0](cache["cd"], wc)), sh(ioc[0](cache["cp"], wc)),
                                        (gdr, gpr, gp2f, sh(iob[0](gg2, wb))))
             del gdr, gpr, gp2f
             PF.mark("ica.pass2_b", ge2, gcdw, gcpw)
-            geps = io2[1](geps, acc_on(ge2), acc_on(w2))
+            geps = gacc_add(geps, io2, ge2, w2, acc_on)
             gcd = ioc[1](gcd, to0(gcdw), wc)
             gcp = ioc[1](gcp, to0(gcpw), wc)
-            PF.mark("ica.plc", geps)
+            PF.mark("ica.plc", gcd)
         gglo = coarse1_b(cache["glo"], ar_dev(gcd), ar_dev(gcp), None if xc_p is None else to0(xc_p))
+        if EXTRA.get("glo_ct") is not None:                 # a finer tier's cotangent on this model's coarse noise (nested.py)
+            gglo = gglo + to0(jnp.asarray(EXTRA["glo_ct"], DT))
+        if ZEXT["on"]:
+            ZEXT["ct_glo"] = onp.asarray(gglo)
         PF.mark("ica.coarse1_b", gglo)
         for w1, wb in zip(W1, WBW):
-            geps = io1[1](geps, acc_on(p1_b(sh(io1[0](eps, ix(eps, w1))), sh(iobW[0](gglo, wb)))), acc_on(w1))
-        PF.mark("ica.pass1_b", geps)
-        if ENV.get("LH_OUT_GPU") == "1" and DI.NPROC == 1 and GDEV:
+            geps = gacc_add(geps, io1, p1_b(sh(nwin(io1, eps, w1)), sh(iobW[0](gglo, wb))), w1, acc_on)
+        PF.mark("ica.pass1_b")
+        if ENV.get("LH_OUT_GPU") == "1" and (frame.sharded or DI.NPROC == 1) and GDEV:   # several processes: sharded frames only (folded per rank)
             return geps                                    # the driver's arithmetic is on GPU 0 (LA_DRIVER_DEV=gpu)
-        return toH(geps)
+        return geps if hasattr(geps, "add_window") else toH(geps)
 
     return dict(forward=forward, adjoint=adjoint, group_windows=group_windows, group_windows_dev=group_windows_dev,
                 L=L, Lp=Lp, groups=groups,

@@ -1,0 +1,9 @@
+[ic] IR level: k_s 0.0250, one FFT on (32, 32, 32) at 31.25 Mpc/h
+[nestf] outer 512^3 saved: matter mean 1.00000; ABSOLUTE: sigma(delta) 2.519, skewness +20.31, max delta 472.1
+[0.5in1 ext] [ic] IR level: EXTERNAL fields on the coarse grid (64, 64, 64) (k_s 0.0250)
+[0.5in1 ext] [nestf] inner 256^3 in the outer, OUTER IR fields: matter by distance to the inner face (Mpc/h: rel rms | 1 - r | mean ratio - 1): 0-16: 1.3e+00 | 8.8e-01 | -2.4e-02  16-31: 1.2e+00 | 8.0e-01 | -3.1e-02  31-62: 1.2e+00 | 7.7e-01 | -1.8e-02  62-94: 1.2e+00 | 5.6e-01 | +6.7e-02  94-125: 2.3e-01 | 2.7e-02 | +4.3e-03  125-156: 8.8e-02 | 3.9e-03 | -1.3e-03  156-188: 4.9e-02 | 1.2e-03 | -2.0e-03  188-219: 2.7e-02 | 3.6e-04 | -2.0e-03  219-250: 1.3e-02 | 8.7e-05 | -1.4e-03
+[ic] IR level: k_s 0.0250, one FFT on (64, 64, 64) at 31.25 Mpc/h
+[nestf] outer 1024^3 saved: matter mean 1.00000; ABSOLUTE: sigma(delta) 2.208, skewness +18.92, max delta 752.6
+[1in2 ext] [ic] IR level: EXTERNAL fields on the coarse grid (128, 128, 128) (k_s 0.0250)
+[1in2 ext] [nestf] inner 512^3 in the outer, OUTER IR fields: matter by distance to the inner face (Mpc/h: rel rms | 1 - r | mean ratio - 1): 0-16: 1.4e+00 | 8.9e-01 | +2.2e-02  16-31: 1.3e+00 | 8.4e-01 | -3.9e-02  31-62: 1.2e+00 | 8.0e-01 | -3.5e-02  62-94: 1.2e+00 | 5.8e-01 | +4.5e-02  94-125: 2.5e-01 | 3.2e-02 | -1.4e-03  125-156: 6.7e-02 | 2.3e-03 | +1.5e-04  156-188: 3.5e-02 | 6.0e-04 | +1.8e-04  188-219: 1.6e-02 | 1.3e-04 | +1.0e-04  219-250: 8.1e-03 | 3.3e-05 | +4.1e-05  250-312: 4.5e-03 | 1.0e-05 | +2.9e-06  312-375: 2.8e-03 | 3.8e-06 | +3.4e-06  375-438: 1.9e-03 | 1.7e-06 | +6.7e-06  438-500: 1.1e-03 | 6.6e-07 | +1.3e-05
+=== 02:05:35 done

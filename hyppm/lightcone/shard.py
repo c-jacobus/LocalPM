@@ -60,7 +60,7 @@ class SlabFrame:
         self.lshape = (nx + 2 * H,) + self.shape[1:]
         self.y0, self.oshape = 0, (nx,) + self.shape[1:]
         assert H <= nx, "the halo must come from the nearest neighbours only"
-        self._pd = _proc_devices() if DI.NPROC > 1 else None
+        self._pd = _proc_devices() if DI.NPROC > 1 and not DI.MPI_ON else None
         self._perm = None
 
     def owns(self, c, C):
@@ -88,6 +88,8 @@ class SlabFrame:
         if DI.NPROC == 1:
             return to_right, to_left                     # both neighbours are the rank itself (periodic)
         P = DI.NPROC
+        if DI.MPI_ON:                                    # LH_TRANSPORT=mpi: two host Sendrecv
+            return DI.swap([(i, (i + 1) % P) for i in range(P)], [(i, (i - 1) % P) for i in range(P)], onp.asarray(to_right), onp.asarray(to_left))
         if self._perm is None:
             fwd = [(i, (i + 1) % P) for i in range(P)]
             bwd = [(i, (i - 1) % P) for i in range(P)]
@@ -103,19 +105,30 @@ class SlabFrame:
         from_left, from_right = self._swap(x[..., -H:, :, :], x[..., :H, :, :])
         return onp.concatenate([from_left, x, from_right], axis=-3)
 
-    # ---- single process, arrays on the GPU (2026-10-24, LA_DRIVER_DEV=gpu / LH_OUT_GPU): the periodic halo on the device, no
-    # host copy. Same values as pre / post (the neighbours are the rank itself).
+    # ---- arrays on the GPU (2026-10-24, LA_DRIVER_DEV=gpu / LH_OUT_GPU, one process: the periodic halo on the device, no host copy;
+    # 2026-11-18, any number of processes: the halo slabs travel device to device by ppermute (_swap_dev), only the halo rows move).
+    # Same values as pre / post.
+    def _swap_dev(self, to_right, to_left):
+        if DI.NPROC == 1:
+            return to_right, to_left
+        return _dev_swap(self, "x", to_right, to_left, [(i, (i + 1) % DI.NPROC) for i in range(DI.NPROC)],
+                         [(i, (i - 1) % DI.NPROC) for i in range(DI.NPROC)])
+
     def pre_dev(self, x):
-        assert DI.NPROC == 1
         H = self.H
-        return jnp.concatenate([x[..., -H:, :, :], x, x[..., :H, :, :]], axis=-3)
+        if DI.NPROC == 1:
+            return jnp.concatenate([x[..., -H:, :, :], x, x[..., :H, :, :]], axis=-3)
+        fl, fr = self._swap_dev(x[..., -H:, :, :], x[..., :H, :, :])
+        return _cat3(fl, x, fr, -3)
 
     def post_dev(self, xe):
-        assert DI.NPROC == 1
         H, nx = self.H, self.nx
-        out = xe[..., H:H + nx, :, :]
-        out = out.at[..., :H, :, :].add(xe[..., -H:, :, :])
-        return out.at[..., -H:, :, :].add(xe[..., :H, :, :])
+        if DI.NPROC == 1:
+            out = xe[..., H:H + nx, :, :]
+            out = out.at[..., :H, :, :].add(xe[..., -H:, :, :])
+            return out.at[..., -H:, :, :].add(xe[..., :H, :, :])
+        fl, fr = self._swap_dev(xe[..., -H:, :, :], xe[..., :H, :, :])
+        return _fold_add(xe, fl, fr, H, nx, xe.ndim - 3)
 
     def post(self, xe):
         """extended -> owned, halo contributions added onto their owners (the adjoint of pre)."""
@@ -154,7 +167,7 @@ class BlockFrame:
         assert all(H <= n_ for n_, e_ in zip(self.n, self.ext) if e_), "the halo must come from the nearest neighbours only"
         assert int(onp.prod(self.grid)) == DI.NPROC, (grid, DI.NPROC)
         assert all(n_ == s_ for n_, e_, s_ in zip(self.n, self.ext, self.shape) if not e_), "an unsharded axis is held whole"
-        self._pd = _proc_devices() if DI.NPROC > 1 else None
+        self._pd = _proc_devices() if DI.NPROC > 1 and not DI.MPI_ON else None
         self._perm = {}
 
     def owns(self, c, C):
@@ -183,6 +196,11 @@ class BlockFrame:
         """send `to_plus` to the +axis neighbour and `to_minus` to the -axis one; returns (from_minus, from_plus)."""
         if self.grid[axis] == 1:
             return to_plus, to_minus                         # both neighbours along this axis are the rank itself (periodic)
+        if DI.MPI_ON:                                    # LH_TRANSPORT=mpi: two host Sendrecv with the +axis / -axis neighbours
+            cs = [(i, j, k) for i in range(self.grid[0]) for j in range(self.grid[1]) for k in range(self.grid[2])]
+            sh = lambda c, s: tuple(v + (s if a == axis else 0) for a, v in enumerate(c))
+            return DI.swap([(self._rank(c), self._rank(sh(c, 1))) for c in cs], [(self._rank(c), self._rank(sh(c, -1))) for c in cs],
+                           onp.asarray(to_plus), onp.asarray(to_minus))
         if axis not in self._perm:
             cs = [(i, j, k) for i in range(self.grid[0]) for j in range(self.grid[1]) for k in range(self.grid[2])]
             sh = lambda c, s: tuple(v + (s if a == axis else 0) for a, v in enumerate(c))
@@ -226,25 +244,73 @@ class BlockFrame:
             x = out
         return x
 
+    def _swap_dev(self, axis, to_plus, to_minus):
+        if self.grid[axis] == 1:
+            return to_plus, to_minus
+        cs = [(i, j, k) for i in range(self.grid[0]) for j in range(self.grid[1]) for k in range(self.grid[2])]
+        sh = lambda c, s: tuple(v + (s if a == axis else 0) for a, v in enumerate(c))
+        return _dev_swap(self, axis, to_plus, to_minus, [(self._rank(c), self._rank(sh(c, 1))) for c in cs],
+                         [(self._rank(c), self._rank(sh(c, -1))) for c in cs])
+
     def pre_dev(self, x):
-        assert DI.NPROC == 1
+        """pre on the device (one process: the periodic wrap; several: halo slabs by device ppermute)."""
         H = self.H
         for a in range(3):
             if self.ext[a]:
                 ax = x.ndim - 3 + a
-                x = jnp.concatenate([x[self._sl(x.ndim, ax, slice(-H, None))], x, x[self._sl(x.ndim, ax, slice(0, H))]], axis=ax)
+                fm, fp = self._swap_dev(a, x[self._sl(x.ndim, ax, slice(-H, None))], x[self._sl(x.ndim, ax, slice(0, H))])
+                x = _cat3(fm, x, fp, ax)
         return x
 
     def post_dev(self, xe):
-        assert DI.NPROC == 1
+        """post on the device: the exact adjoint of pre_dev."""
         H, x = self.H, xe
         for a in (2, 1, 0):
             if self.ext[a]:
                 ax, n_ = x.ndim - 3 + a, self.n[a]
-                out = x[self._sl(x.ndim, ax, slice(H, H + n_))]
-                out = out.at[self._sl(x.ndim, ax, slice(0, H))].add(x[self._sl(x.ndim, ax, slice(-H, None))])
-                x = out.at[self._sl(x.ndim, ax, slice(-H, None))].add(x[self._sl(x.ndim, ax, slice(0, H))])
+                fm, fp = self._swap_dev(a, x[self._sl(x.ndim, ax, slice(-H, None))], x[self._sl(x.ndim, ax, slice(0, H))])
+                x = _fold_add(x, fm, fp, H, n_, ax)
         return x
+
+
+# ---- device-side halo exchange (2026-11-18): one pmap of two ppermutes over the processes' first devices, per (frame, axis, shape);
+# the inputs stay on the rank's first device (no host staging), and so do the outputs.
+_SWAPS = {}
+
+
+def _dev_swap(frame, axis, to_plus, to_minus, fwd, bwd):
+    """send to_plus along `fwd`, to_minus along `bwd` (ppermute pairs over process ranks); -> (from_minus, from_plus) on this rank's
+    first device."""
+    if DI.MPI_ON:                                        # LH_TRANSPORT=mpi: stage the halo slabs through the host, back onto this device
+        d0 = jax.local_devices()[0]
+        fm, fp = DI.swap(fwd, bwd, onp.asarray(to_plus), onp.asarray(to_minus))
+        return jax.device_put(fm, d0), jax.device_put(fp, d0)
+    key = (id(frame), axis)
+    if key not in _SWAPS:
+        pd = frame._pd if frame._pd is not None else _proc_devices()
+        _SWAPS[key] = (frame, pd, jax.pmap(lambda u, v: (jax.lax.ppermute(u, "p", fwd), jax.lax.ppermute(v, "p", bwd)),
+                                           axis_name="p", devices=pd))
+    _, pd, pm = _SWAPS[key]
+    d0 = pd[DI.RANK]
+    # the inputs (halo slabs only) are staged through the host, as every other cross-process pmap here does: committed device arrays
+    # handed to the multi-process pmap segfaulted (4-node job 61564424, 2026-11-18)
+    put = lambda a: onp.asarray(a)[None]
+    fm, fp = pm(put(to_plus), put(to_minus))
+    take = lambda r: [s_ for s_ in r.addressable_shards if s_.device == d0][0].data[0]
+    return take(fm), take(fp)
+
+
+_cat3 = jax.jit(lambda a, b, c, ax: jnp.concatenate([a, b, c], axis=ax), static_argnums=3)
+
+
+def _fold_add_impl(x, fm, fp, H, n_, ax):
+    sl = lambda s_: tuple(slice(None) if i != ax else s_ for i in range(x.ndim))
+    out = x[sl(slice(H, H + n_))]
+    out = out.at[sl(slice(0, H))].add(fm)
+    return out.at[sl(slice(n_ - H, n_))].add(fp)
+
+
+_fold_add = jax.jit(_fold_add_impl, static_argnums=(3, 4, 5), donate_argnums=())
 
 
 def block_grid(nchunks, nproc):
@@ -288,6 +354,8 @@ class DistFFT:
             self.rf = lambda x: jax.device_put(self._f(jax.device_put(jnp.asarray(x), d0)), cpu)
             self.irf = lambda X: jax.device_put(self._i(jax.device_put(jnp.asarray(X), d0)), cpu)
             return
+        assert not DI.MPI_ON, ("the distributed FFT of the inference driver is not ported to LH_TRANSPORT=mpi (its replacement is the "
+                               "FFT-free inference layer, DIFFPM_DESIGN.md sec 14 step 7); the forward / gradient model does not use it")
         pd = _proc_devices()
 
         def fwd(x):
@@ -301,6 +369,13 @@ class DistFFT:
             return jnp.fft.irfft(jnp.fft.ifft(a, axis=1), n=NZ, axis=2).astype(jnp.float32)
         pf = jax.pmap(fwd, axis_name="p", devices=pd)
         pi = jax.pmap(inv, axis_name="p", devices=pd)
+        if keep_gpu:                                         # 2026-11-18: the GPU driver with several processes -- in and out on this rank's GPU 0
+            d0 = pd[DI.RANK]
+            put = lambda a: onp.asarray(a)[None]          # host-staged input (see _dev_swap); the output stays on the device
+            tk = lambda r: [s_ for s_ in r.addressable_shards if s_.device == d0][0].data[0]
+            self.rf = lambda x: tk(pf(put(x)))
+            self.irf = lambda X: tk(pi(put(X)))
+            return
         cpu = jax.local_devices(backend="cpu")[0]
         take = lambda r: jax.device_put(jnp.asarray(r.addressable_shards[0].data)[0], cpu)
         self.rf = lambda x: take(pf(onp.asarray(x)[None]))

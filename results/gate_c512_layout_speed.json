@@ -1,0 +1,118 @@
+{
+ "what": "C = 512 open tile (B 16, 1x / 8 steps, DM only, BFC, LH_LP_COARSE=2, 1 A100-80GB): memory layout + cotangent placement (2026-11-28, DIFFPM_DESIGN.md 21.2)",
+ "nsys": {
+  "lean_window_s": 7.36,
+  "lean_kernel_busy_s": 5.8,
+  "idle_forward_to_backward_s": 1.2,
+  "cause": "cache parked to pinned host (11.7 GiB D2H at 26 GB/s) and back (10.3 GiB H2D) + the cotangent's host window cut (0.54 s Array._value)"
+ },
+ "gradient_vs_before_rel": {
+  "resident_outgpu": 0.000182,
+  "lean_outgpu": 0.000178,
+  "lean_ctgpu": 0.000173,
+  "resident_ctgpu": 0.000172,
+  "resident_default_rerun": 0.000184,
+  "fcache": 0.000153,
+  "floor": "~1.5-1.8e-4 (run to run)"
+ },
+ "field_vs_before_rel_rms": 5.81e-06,
+ "rows": {
+  "noic_before_lean": {
+   "t_forward": 2.382,
+   "t_gradient": 4.86,
+   "peak_gib": 61.9,
+   "record": "results/bench_lc_chunk512_full_noic_bfc_lpc2_fo0.json"
+  },
+  "noic_resident": {
+   "t_forward": 2.169,
+   "t_gradient": 4.444,
+   "peak_gib": 60.1,
+   "record": "results/bench_lc_chunk512_full_noic_bfc_lpc2_lay_resident.json"
+  },
+  "noic_resident_outgpu": {
+   "t_forward": 2.127,
+   "t_gradient": 3.852,
+   "peak_gib": 61.2,
+   "record": "results/bench_lc_chunk512_full_noic_bfc_lpc2_lay_res_og.json"
+  },
+  "noic_default_1128": {
+   "t_forward": 2.172,
+   "t_gradient": 3.853,
+   "peak_gib": 60.1,
+   "record": "results/bench_lc_chunk512_full_noic_bfc_lpc2_c0p5_1128.json"
+  },
+  "ic_before_lean": {
+   "t_forward": 3.873,
+   "t_gradient": 6.528,
+   "peak_gib": 53.4,
+   "record": "results/bench_lc_chunk512_full_ic_bfc_lpc2_lay_base.json"
+  },
+  "ic_lean_ctgpu": {
+   "t_forward": 3.776,
+   "t_gradient": 6.068,
+   "peak_gib": 57.0,
+   "record": "results/bench_lc_chunk512_full_ic_bfc_lpc2_lay_lean_ct.json"
+  },
+  "ic_default_1128": {
+   "t_forward": 3.505,
+   "t_gradient": 5.686,
+   "peak_gib": 60.2,
+   "record": "results/bench_lc_chunk512_full_ic_bfc_lpc2_c0p5_1128.json"
+  },
+  "ic_resident_d0": {
+   "t_forward": 3.606,
+   "t_gradient": 5.685,
+   "peak_gib": 60.2,
+   "record": "results/bench_lc_chunk512_full_ic_bfc_lpc2_lay_res_ct_d0.json"
+  },
+  "ic_resident_dm1": {
+   "t_forward": 3.412,
+   "t_gradient": 5.273,
+   "peak_gib": 60.2,
+   "record": "results/bench_lc_chunk512_full_ic_bfc_lpc2_lay_res_ct_dm1.json"
+  },
+  "fwd_only": {
+   "t_forward": 2.173,
+   "t_gradient": 0.0,
+   "peak_gib": 38.0,
+   "record": "results/bench_lc_chunk512_full_noic_bfc_fo_lpc2_c0p5_1128.json"
+  },
+  "noic_fcache": {
+   "t_forward": 2.793,
+   "t_gradient": 3.773,
+   "peak_gib": 62.5,
+   "record": "results/bench_lc_chunk512_full_noic_bfc_lpc2_fcache.json"
+  },
+  "ic_fcache": {
+   "t_forward": 3.724,
+   "t_gradient": 5.613,
+   "peak_gib": 62.5,
+   "record": "results/bench_lc_chunk512_full_ic_bfc_lpc2_fcache.json"
+  },
+  "noic_chunk2^21": {
+   "t_forward": 2.171,
+   "t_gradient": 3.852,
+   "peak_gib": 60.1,
+   "record": "results/bench_lc_chunk512_full_noic_bfc_lpc2_chs21.json"
+  },
+  "noic_chunk2^22": {
+   "t_forward": 2.171,
+   "t_gradient": 3.772,
+   "peak_gib": 60.1,
+   "record": "results/bench_lc_chunk512_full_noic_bfc_lpc2_chs22.json"
+  },
+  "noic_chunk2^23": {
+   "t_forward": 2.17,
+   "t_gradient": 3.865,
+   "peak_gib": 60.1,
+   "record": "results/bench_lc_chunk512_full_noic_bfc_lpc2_chs23.json"
+  },
+  "noic_chunk2^24": {
+   "t_forward": 2.173,
+   "t_gradient": 3.848,
+   "peak_gib": 60.1,
+   "record": "results/bench_lc_chunk512_full_noic_bfc_lpc2_chs24.json"
+  }
+ },
+ "verdict": "PASS: new defaults (LH_CT_GPU=1, LH_MEM_BFC_BWD_FRAC 0.755 -> resident) give no-IC 2.38/4.86 -> 2.17/3.85 s, with ICs 3.87/6.53 -> 3.50/5.69 s; gradients at the run-to-run floor"
+}

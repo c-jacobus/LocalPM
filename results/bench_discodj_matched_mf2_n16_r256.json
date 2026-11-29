@@ -1,0 +1,13 @@
+{
+ "code": "DISCO-DJ (local checkout)",
+ "mesh": "2x (512^3)",
+ "nstep": 16,
+ "a_ini": 0.1,
+ "integrator": "BullFrog",
+ "deposit": "CIC",
+ "grad_kernel_order": 4,
+ "t_forward_first": 12.89411449432373,
+ "t_forward": 0.5679914951324463,
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "t_grad": 2.6016364097595215
+}

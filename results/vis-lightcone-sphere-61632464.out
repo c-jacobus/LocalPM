@@ -1,0 +1,23 @@
+/var/spool/slurmd/job61632464/slurm_script: line 20: 333270 Killed                  CUDA_VISIBLE_DEVICES=$r VIS_RANK=$r VIS_NRANK=4 python visualizations/make_data_lightcone_sphere.py > results/vis-lightcone-sphere-${SLURM_JOB_ID}-r$r.log 2>&1
+/var/spool/slurmd/job61632464/slurm_script: line 20: 333271 Killed                  CUDA_VISIBLE_DEVICES=$r VIS_RANK=$r VIS_NRANK=4 python visualizations/make_data_lightcone_sphere.py > results/vis-lightcone-sphere-${SLURM_JOB_ID}-r$r.log 2>&1
+/var/spool/slurmd/job61632464/slurm_script: line 20: 333273 Killed                  CUDA_VISIBLE_DEVICES=$r VIS_RANK=$r VIS_NRANK=4 python visualizations/make_data_lightcone_sphere.py > results/vis-lightcone-sphere-${SLURM_JOB_ID}-r$r.log 2>&1
+[vis] rank 0/4: 135 of 539 (tile, copy) evaluations (loads [135, 135, 134, 135])
+[vis] rank 1/4: 135 of 539 (tile, copy) evaluations (loads [135, 135, 134, 135])
+[vis] rank 2/4: 134 of 539 (tile, copy) evaluations (loads [135, 135, 134, 135])
+[vis] forward 588.3 s; {'evals': 134, 'cells': 103873862, 't_fwd': 174.29267477989197, 't_slice': 119.55627965927124}
+[vis] rank 2 wrote /pscratch/sd/c/cjacobus/hyppm_runs/visualizations/lightcone_sphere_part02.npz
+[vis] rank 3/4: 135 of 539 (tile, copy) evaluations (loads [135, 135, 134, 135])
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/visualizations/make_data_lightcone_sphere.py", line 146, in <module>
+    merge()
+  File "/global/u1/c/cjacobus/LocalPM/visualizations/make_data_lightcone_sphere.py", line 126, in merge
+    calib = json.loads(Path(meta["calib_path"].item()).read_text()) if "calib_path" in meta else {}
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/global/u1/c/cjacobus/LocalPM/visualizations/data/lightcone_sphere_calib_rank0.json'
+[2026-11-20T07:17:52.912] error: Detected 3 oom_kill events in StepId=61632464.batch. Some of the step tasks have been OOM Killed.

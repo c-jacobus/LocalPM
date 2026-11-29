@@ -1,0 +1,100 @@
+name, memory.total [MiB]
+NVIDIA A100-SXM4-80GB, 81920 MiB
+NVIDIA A100-SXM4-80GB, 81920 MiB
+NVIDIA A100-SXM4-80GB, 81920 MiB
+NVIDIA A100-SXM4-80GB, 81920 MiB
+               total        used        free      shared  buff/cache   available
+Mem:             251          22         233           0           3         228
+=== stage: ON_START=0 ON_STOP=0 Wed Nov 25 01:58:41 PM PST 2026
+[onion       2 s] layout multiscale: 256/Gpc 2560^3 = 10000 Mpc/h (10^3 tiles of 256) > 512/Gpc 2048^3 = 4000 Mpc/h (8^3 tiles of 256) > 1024/Gpc 1536^3 = 1500 Mpc/h (6^3 tiles of 256) > 2048/Gpc 1024^3 = 500 Mpc/h (4^3 tiles of 256) > 4096/Gpc 1024^3 = 250 Mpc/h (4^3 tiles of 256); 4 GPUs
+[onion     493 s] tiers built
+[onion     493 s] === tier 0: 256 per Gpc/h, 2560^3 cells = 10000 Mpc/h, 1000 tiles of 256 + 8 + 8
+[onion     501 s] translated nest: root noise moments vs the reference's record: max |diff| 0.0e+00
+[onion     511 s] root noise rolled by [11, 49, 1] cells: the nest's centre = the reference's [-42.97, -191.41, -3.91] h^-1 Mpc
+[onion     511 s] host RSS with the noise in memory 129 GiB (one field of this tier = 62.5 GiB)
+[onion     511 s] noise ready in 17 s; sample std 1.0001, excess kurtosis -0.0001
+[onion     512 s] noise handed over as a host jax array; host RSS 133 GiB (peak 191)
+[onion     746 s] IC stage done; host RSS 136 GiB (peak 197)
+[onion    1104 s] pass 0: IC stage (global coarse levels) 244.5 s, tiles (ICs + N-body + crossing + painting) 347.3 s = 0.35 s per tile on 4 GPUs; never crossed: 0; host RSS 201 GiB (peak 212)
+[onion    1104 s] device memory in use [7295, 469, 469, 469] MiB; host peak 212 GiB; W grid = 2^2 dx
+[onion    1191 s] ABSOLUTE (lightcone matter, units of the mean; box mean 0.936000): by radius (Mpc/h: mean | sigma(delta) | skewness | max): 0-31.25: 1.4561 | 3.056 | +13.3 | 70  31.25-62.5: 1.0752 | 1.418 | +7.9 | 47  62.5-125: 0.9786 | 1.355 | +8.1 | 56  125-187.5: 1.0195 | 1.445 | +10.1 | 76  187.5-250: 1.0200 | 1.424 | +9.6 | 94  250-375: 0.9793 | 1.272 | +8.6 | 80  375-500: 0.9978 | 1.272 | 
+[onion    1268 s] tier 0 done in 775 s (diagnostics 87 s)
+[onion    1268 s] DONE: multiscale in 1268 s; tiles forward (last pass) per tier: 347 s
+=== stage: ON_START=1 ON_STOP=1 Wed Nov 25 02:19:57 PM PST 2026
+[onion       2 s] layout multiscale: 256/Gpc 2560^3 = 10000 Mpc/h (10^3 tiles of 256) > 512/Gpc 2048^3 = 4000 Mpc/h (8^3 tiles of 256) > 1024/Gpc 1536^3 = 1500 Mpc/h (6^3 tiles of 256) > 2048/Gpc 1024^3 = 500 Mpc/h (4^3 tiles of 256) > 4096/Gpc 1024^3 = 250 Mpc/h (4^3 tiles of 256); 4 GPUs
+[onion     167 s] tiers built
+[onion     199 s] tier 0: hand-over loaded from state_tier0.npz
+[onion     199 s] === tier 1: 512 per Gpc/h, 2048^3 cells = 4000 Mpc/h, 512 tiles of 256 + 16 + 16
+[onion     208 s] translated details: 0.422 of this tier's coefficients from the reference realisation
+[onion     414 s] wavelet check: scaling (parent noise) max |diff| 1.63e-06, details 1.60e-06 / 1.62e-06 / 1.40e-06 (115 s)
+[onion     527 s] host RSS with the noise in memory 116 GiB (one field of this tier = 32.0 GiB)
+[onion     527 s] noise ready in 327 s; sample std 0.9998, excess kurtosis -0.0015
+[onion     528 s] noise handed over as a host jax array; host RSS 117 GiB (peak 146)
+[onion     701 s] IC stage done; host RSS 119 GiB (peak 151)
+[onion     916 s] pass 0: IC stage (global coarse levels) 181.1 s, tiles (ICs + N-body + crossing + painting) 207.4 s = 0.41 s per tile on 4 GPUs; never crossed: 0; host RSS 152 GiB (peak 157)
+[onion     916 s] device memory in use [9357, 1547, 1547, 1547] MiB; host peak 157 GiB; W grid = 2^2 dx
+[onion     969 s] ABSOLUTE (lightcone matter, units of the mean; box mean 1.000000): by radius (Mpc/h: mean | sigma(delta) | skewness | max): 0-31.25: 1.4642 | 6.355 | +37.5 | 420  31.25-62.5: 1.0661 | 2.867 | +20.9 | 219  62.5-125: 0.9817 | 2.712 | +20.4 | 319  125-187.5: 1.0183 | 2.836 | +22.0 | 306  187.5-250: 1.0192 | 2.803 | +22.0 | 355  250-375: 0.9792 | 2.526 | +20.6 | 402  375-500: 0.9979 
+[onion    1130 s] SEAM vs parent (raw, parent cells), by distance to this box's faces (Mpc/h: 1 - r | mean ratio - 1 | variance ratio): 0-15.625: 6.1e-01 | -2.9e-02 | 1.954  15.625-31.25: 5.5e-01 | -4.0e-02 | 1.740  31.25-62.5: 5.4e-01 | -2.5e-02 | 1.812  62.5-93.75: 4.0e-01 | +5.8e-02 | 2.748  93.75-125: 1.7e-01 | +6.0e-03 | 2.104  125-187.5: 1.7e-01 | +6.2e-05 | 2.037  187.5-250: 1.7e-01 | -3.0e
+[onion    1278 s] SEAM vs parent (both smoothed, sigma = 4 parent cells = 16 Mpc/h), by distance to this box's faces (Mpc/h: 1 - r | mean ratio - 1 | variance ratio): 0-15.625: 7.2e-01 | -3.2e-02 | 1.433  15.625-31.25: 5.7e-01 | -3.4e-02 | 0.954  31.25-62.5: 2.3e-01 | -1.6e-02 | 0.830  62.5-93.75: 2.1e-01 | +3.5e-02 | 1.978  93.75-125: 6.7e-02 | +1.8e-02 | 1.359  125-187.5: 2.1e-03 | +3.1e-04 | 1.
+[onion    1559 s] SEAM vs parent (both smoothed, sigma = 12 parent cells = 47 Mpc/h), by distance to this box's faces (Mpc/h: 1 - r | mean ratio - 1 | variance ratio): 0-15.625: 1.1e+00 | -1.8e-02 | 1.208  15.625-31.25: 9.0e-01 | -1.5e-02 | 0.879  31.25-62.5: 4.2e-01 | -6.0e-03 | 0.713  62.5-93.75: 2.3e-01 | +6.0e-03 | 1.561  93.75-125: 1.9e-01 | +1.0e-02 | 1.993  125-187.5: 6.2e-02 | +4.9e-03 | 1
+[onion    1607 s] tier 1 done in 1407 s (diagnostics 650 s)
+[onion    1607 s] DONE: multiscale in 1607 s; tiles forward (last pass) per tier: 347 s, 207 s
+=== stage: ON_START=2 ON_STOP=2 Wed Nov 25 02:46:53 PM PST 2026
+[onion       2 s] layout multiscale: 256/Gpc 2560^3 = 10000 Mpc/h (10^3 tiles of 256) > 512/Gpc 2048^3 = 4000 Mpc/h (8^3 tiles of 256) > 1024/Gpc 1536^3 = 1500 Mpc/h (6^3 tiles of 256) > 2048/Gpc 1024^3 = 500 Mpc/h (4^3 tiles of 256) > 4096/Gpc 1024^3 = 250 Mpc/h (4^3 tiles of 256); 4 GPUs
+[onion     158 s] tiers built
+[onion     182 s] tier 1: hand-over loaded from state_tier1.npz
+[onion     182 s] === tier 2: 1024 per Gpc/h, 1536^3 cells = 1500 Mpc/h, 216 tiles of 256 + 32 + 32
+[onion     188 s] translated details: 0.845 of this tier's coefficients from the reference realisation
+[onion     284 s] wavelet check: scaling (parent noise) max |diff| 1.45e-06, details 1.23e-06 / 1.78e-06 / 1.63e-06 (67 s)
+[onion     344 s] host RSS with the noise in memory 91 GiB (one field of this tier = 13.5 GiB)
+[onion     344 s] noise ready in 161 s; sample std 0.9998, excess kurtosis +0.0004
+[onion     344 s] noise handed over as a host jax array; host RSS 91 GiB (peak 103)
+[onion     665 s] IC stage done; host RSS 93 GiB (peak 105)
+[onion     948 s] pass 0: IC stage (global coarse levels) 323.5 s, tiles (ICs + N-body + crossing + painting) 280.1 s = 1.30 s per tile on 4 GPUs; never crossed: 0; host RSS 107 GiB (peak 112)
+[onion     948 s] device memory in use [6699, 1965, 1965, 1965] MiB; host peak 112 GiB; W grid = 2^2 dx
+[onion     971 s] ABSOLUTE (lightcone matter, units of the mean; box mean 1.000000): by radius (Mpc/h: mean | sigma(delta) | skewness | max): 0-31.25: 1.4609 | 11.235 | +70.9 | 1793  31.25-62.5: 1.0664 | 5.273 | +38.6 | 771  62.5-125: 0.9832 | 4.923 | +37.9 | 874  125-187.5: 1.0177 | 5.113 | +41.5 | 1126  187.5-250: 1.0191 | 5.054 | +41.5 | 1546  250-375: 0.9791 | 4.591 | +39.1 | 1501  375-500: 0.
+[onion    1024 s] SEAM vs parent (raw, parent cells), by distance to this box's faces (Mpc/h: 1 - r | mean ratio - 1 | variance ratio): 0-15.625: 9.7e-01 | -4.3e-02 | 2.456  15.625-31.25: 9.1e-01 | -2.9e-01 | 0.860  31.25-62.5: 7.1e-01 | +1.8e-01 | 5.214  62.5-93.75: 2.2e-01 | +1.4e-02 | 2.213  93.75-125: 1.7e-01 | +3.1e-04 | 1.978  125-187.5: 1.7e-01 | -2.2e-04 | 1.975  187.5-250: 1.7e-01 | +7.0e
+[onion    1076 s] SEAM vs parent (both smoothed, sigma = 4 parent cells = 8 Mpc/h), by distance to this box's faces (Mpc/h: 1 - r | mean ratio - 1 | variance ratio): 0-15.625: 8.8e-01 | -6.8e-02 | 2.099  15.625-31.25: 6.6e-01 | -2.4e-01 | 0.879  31.25-62.5: 4.2e-01 | +1.4e-01 | 3.117  62.5-93.75: 1.2e-01 | +4.4e-02 | 1.475  93.75-125: 1.8e-03 | +1.3e-04 | 1.015  125-187.5: 1.8e-03 | -1.0e-04 | 1.0
+[onion    1186 s] SEAM vs parent (both smoothed, sigma = 12 parent cells = 23 Mpc/h), by distance to this box's faces (Mpc/h: 1 - r | mean ratio - 1 | variance ratio): 0-15.625: 1.1e+00 | -1.0e-01 | 2.503  15.625-31.25: 7.0e-01 | -6.7e-02 | 1.456  31.25-62.5: 3.3e-01 | +3.7e-02 | 2.648  62.5-93.75: 2.0e-01 | +6.1e-02 | 2.371  93.75-125: 1.7e-02 | +1.0e-02 | 1.114  125-187.5: 2.7e-04 | +1.4e-04 | 1
+[onion    1206 s] tier 2 done in 1024 s (diagnostics 241 s)
+[onion    1206 s] DONE: multiscale in 1206 s; tiles forward (last pass) per tier: 347 s, 207 s, 280 s
+=== stage: ON_START=3 ON_STOP=3 Wed Nov 25 03:07:05 PM PST 2026
+[onion       2 s] layout multiscale: 256/Gpc 2560^3 = 10000 Mpc/h (10^3 tiles of 256) > 512/Gpc 2048^3 = 4000 Mpc/h (8^3 tiles of 256) > 1024/Gpc 1536^3 = 1500 Mpc/h (6^3 tiles of 256) > 2048/Gpc 1024^3 = 500 Mpc/h (4^3 tiles of 256) > 4096/Gpc 1024^3 = 250 Mpc/h (4^3 tiles of 256); 4 GPUs
+[onion     169 s] tiers built
+[onion     176 s] tier 2: hand-over loaded from state_tier2.npz
+[onion     176 s] === tier 3: 2048 per Gpc/h, 1024^3 cells = 500 Mpc/h, 64 tiles of 256 + 64 + 64
+[onion     180 s] translated details: 0.867 of this tier's coefficients from the reference realisation
+[onion     224 s] wavelet check: scaling (parent noise) max |diff| 1.47e-06, details 1.18e-06 / 1.46e-06 / 1.50e-06 (31 s)
+[onion     292 s] host RSS with the noise in memory 74 GiB (one field of this tier = 4.0 GiB)
+[onion     292 s] noise ready in 115 s; sample std 1.0003, excess kurtosis -0.0015
+[onion     292 s] noise handed over as a host jax array; host RSS 74 GiB (peak 85)
+[onion     537 s] IC stage done; host RSS 76 GiB (peak 85)
+[onion     721 s] pass 0: IC stage (global coarse levels) 245.9 s, tiles (ICs + N-body + crossing + painting) 183.3 s = 2.86 s per tile on 4 GPUs; never crossed: 0; host RSS 83 GiB (peak 85)
+[onion     722 s] device memory in use [6365, 1655, 1655, 1655] MiB; host peak 85 GiB; W grid = 2^2 dx
+[onion     730 s] ABSOLUTE (lightcone matter, units of the mean; box mean 1.000000): by radius (Mpc/h: mean | sigma(delta) | skewness | max): 0-31.25: 1.4584 | 17.672 | +111.3 | 4265  31.25-62.5: 1.0664 | 9.044 | +67.9 | 2522  62.5-125: 0.9833 | 8.397 | +68.3 | 2723  125-187.5: 1.0180 | 8.665 | +72.6 | 3729  187.5-250: 1.0431 | 9.304 | +79.1 | 4974
+[onion     746 s] SEAM vs parent (raw, parent cells), by distance to this box's faces (Mpc/h: 1 - r | mean ratio - 1 | variance ratio): 0-15.625: 9.9e-01 | -1.3e-01 | 2.394  15.625-31.25: 8.6e-01 | -3.8e-02 | 3.353  31.25-62.5: 4.7e-01 | +1.2e-01 | 3.351  62.5-93.75: 1.6e-01 | +1.0e-03 | 1.915  93.75-125: 1.5e-01 | +1.1e-03 | 1.902  125-187.5: 1.5e-01 | +3.1e-04 | 1.913  187.5-250: 1.4e-01 | -5.8e
+[onion     761 s] SEAM vs parent (both smoothed, sigma = 4 parent cells = 4 Mpc/h), by distance to this box's faces (Mpc/h: 1 - r | mean ratio - 1 | variance ratio): 0-15.625: 8.7e-01 | -1.3e-01 | 1.577  15.625-31.25: 5.7e-01 | -2.6e-02 | 2.291  31.25-62.5: 2.4e-01 | +1.1e-01 | 2.097  62.5-93.75: 2.1e-03 | +8.0e-04 | 1.015  93.75-125: 1.8e-03 | +1.2e-03 | 1.014  125-187.5: 1.8e-03 | +2.0e-04 | 1.0
+[onion     793 s] SEAM vs parent (both smoothed, sigma = 12 parent cells = 12 Mpc/h), by distance to this box's faces (Mpc/h: 1 - r | mean ratio - 1 | variance ratio): 0-15.625: 8.0e-01 | -1.0e-01 | 1.905  15.625-31.25: 4.1e-01 | +2.3e-03 | 2.524  31.25-62.5: 1.9e-01 | +7.8e-02 | 2.048  62.5-93.75: 9.8e-04 | +2.7e-03 | 1.007  93.75-125: 2.4e-04 | +1.1e-03 | 1.004  125-187.5: 2.3e-04 | +2.6e-04 | 1
+[onion     801 s] tier 3 done in 625 s (diagnostics 74 s)
+[onion     801 s] DONE: multiscale in 801 s; tiles forward (last pass) per tier: 347 s, 207 s, 280 s, 183 s
+=== stage: ON_START=4 ON_STOP=4 Wed Nov 25 03:20:33 PM PST 2026
+[onion       2 s] layout multiscale: 256/Gpc 2560^3 = 10000 Mpc/h (10^3 tiles of 256) > 512/Gpc 2048^3 = 4000 Mpc/h (8^3 tiles of 256) > 1024/Gpc 1536^3 = 1500 Mpc/h (6^3 tiles of 256) > 2048/Gpc 1024^3 = 500 Mpc/h (4^3 tiles of 256) > 4096/Gpc 1024^3 = 250 Mpc/h (4^3 tiles of 256); 4 GPUs
+[onion     154 s] tiers built
+[onion     155 s] tier 3: hand-over loaded from state_tier3.npz
+[onion     155 s] === tier 4: 4096 per Gpc/h, 1024^3 cells = 250 Mpc/h, 64 tiles of 256 + 96 + 32
+[onion     156 s] translated details: 0.000 of this tier's coefficients from the reference realisation
+[onion     198 s] wavelet check: scaling (parent noise) max |diff| 1.44e-06, details 1.21e-06 / 1.59e-06 / 1.28e-06 (31 s)
+[onion     222 s] host RSS with the noise in memory 72 GiB (one field of this tier = 4.0 GiB)
+[onion     222 s] noise ready in 67 s; sample std 1.0001, excess kurtosis +0.0004
+[onion     222 s] noise handed over as a host jax array; host RSS 72 GiB (peak 78)
+[onion     476 s] IC stage done; host RSS 74 GiB (peak 78)
+[onion     689 s] pass 0: IC stage (global coarse levels) 253.7 s, tiles (ICs + N-body + crossing + painting) 212.8 s = 3.32 s per tile on 4 GPUs; never crossed: 0; host RSS 82 GiB (peak 82)
+[onion     689 s] device memory in use [5815, 1585, 1585, 1585] MiB; host peak 82 GiB; W grid = 2^2 dx
+[onion     696 s] ABSOLUTE (lightcone matter, units of the mean; box mean 0.999999): by radius (Mpc/h: mean | sigma(delta) | skewness | max): 0-31.25: 1.4230 | 21.863 | +137.8 | 10171  31.25-62.5: 1.0827 | 13.608 | +90.6 | 5700  62.5-125: 1.0735 | 14.664 | +103.0 | 8760
+[onion     711 s] SEAM vs parent (raw, parent cells), by distance to this box's faces (Mpc/h: 1 - r | mean ratio - 1 | variance ratio): 0-15.625: 9.9e-01 | -5.0e-01 | 0.711  15.625-31.25: 9.1e-01 | +4.6e-01 | 4.796  31.25-62.5: 6.4e-01 | +1.0e-01 | 2.469  62.5-93.75: 4.5e-01 | +3.2e-02 | 1.677  93.75-125: 1.8e-01 | -2.2e-02 | 1.289
+[onion     726 s] SEAM vs parent (both smoothed, sigma = 4 parent cells = 2 Mpc/h), by distance to this box's faces (Mpc/h: 1 - r | mean ratio - 1 | variance ratio): 0-15.625: 8.8e-01 | -4.9e-01 | 0.477  15.625-31.25: 6.6e-01 | +4.4e-01 | 4.681  31.25-62.5: 3.4e-01 | +1.0e-01 | 2.405  62.5-93.75: 3.7e-02 | +3.2e-02 | 1.062  93.75-125: 3.3e-03 | -2.0e-02 | 0.964
+[onion     757 s] SEAM vs parent (both smoothed, sigma = 12 parent cells = 6 Mpc/h), by distance to this box's faces (Mpc/h: 1 - r | mean ratio - 1 | variance ratio): 0-15.625: 7.6e-01 | -4.1e-01 | 0.695  15.625-31.25: 3.9e-01 | +3.1e-01 | 3.384  31.25-62.5: 2.2e-01 | +1.2e-01 | 2.128  62.5-93.75: 2.3e-02 | +3.2e-02 | 1.109  93.75-125: 7.5e-04 | -1.6e-02 | 0.953
+[onion     765 s] tier 4 done in 610 s (diagnostics 70 s)
+[onion     765 s] DONE: multiscale in 765 s; tiles forward (last pass) per tier: 347 s, 207 s, 280 s, 183 s, 213 s
+[cluster] {'peak_offset_from_centre': [-0.122, -1.099, -1.587], 'M_within_2Mpc': np.float64(1526807793193475.0), 'ref_M_within_2Mpc': 945000000000000.0}
+done Wed Nov 25 03:33:23 PM PST 2026

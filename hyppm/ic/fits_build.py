@@ -21,7 +21,8 @@ from pathlib import Path
 import numpy as onp
 
 DX0 = 1000.0 / 512
-FITS_DIR = Path(ENV.get("IC_FITS_DIR", "/pscratch/sd/c/cjacobus/hyppm_runs/diffpm_ic_fits"))
+from hyppm import _data  # noqa: E402
+FITS_DIR = Path(ENV.get("IC_FITS_DIR", str(_data.scratch() / "hyppm_runs" / "diffpm_ic_fits")))
 
 
 def dewiggle(pk, sigma_lnk=0.25, k_lo=1e-4, k_hi=200.0, n=4096):
@@ -46,12 +47,15 @@ def dewiggle(pk, sigma_lnk=0.25, k_lo=1e-4, k_hi=200.0, n=4096):
     return pks
 
 
-def build3(dx, pk, verbose=True):
+K_S_IR0 = 0.03                                             # the IR split at dx = 1.953125 (IR3 / IR4): 0.3 of the IR lattice's Nyquist
+
+
+def build3(dx, pk, verbose=True, ir=False, ks0=None, ir_lev=2):
     """the THREE-level fits (baolevel.py): fine Gaussians + coarse level fitted to the BROADBAND spectrum, and the BAO level's two
     kernels at 7.8125 Mpc/h fitted to the oscillation. Same layout as build() plus F["bao"] = dict(d, p, levels, rank)."""
     from . import baolevel as bl
     sp = bl.split(pk, dewiggle(pk))
-    F = build(dx, sp["pk_bb"], verbose, pk_fine=sp["pk_bb"])
+    F = build(dx, sp["pk_bb"], verbose, pk_fine=sp["pk_bb"], ir=ir, ks0=ks0, ir_lev=ir_lev)     # the IR level carries the BROADBAND's long band
     L = bl.levels_for(dx)
     _pb = ENV.get("IC_BAO_PASSBAND", "1") == "1"
     bd = bl.fit_kernel("delta", sp, pk, dx, 2 ** L, passband=_pb)
@@ -70,7 +74,7 @@ def build3(dx, pk, verbose=True):
     return F
 
 
-def build(dx, pk, verbose=True, pk_fine=None):
+def build(dx, pk, verbose=True, pk_fine=None, ir=False, ks0=None, ir_lev=2):
     """pk: the TRUE target spectrum (callable, a = 1). pk_fine: the fine operator's fit target (default: pk itself if it is smooth --
     judged by the direct fit staying within the production halo -- else its de-wiggled broadband)."""
     from . import gauss_fit as gf, sepconv as sc, multilevel as ml, lpt2, synthesis as sy
@@ -109,12 +113,33 @@ def build(dx, pk, verbose=True, pk_fine=None):
               f"{meta['wiggle_resid']['delta_max_T']:.2e}, phi {meta['wiggle_resid']['phi_max_T']:.2e} (in T; x2 in power)", flush=True)
     spec = sc.make_spec(fd, fp)
     co = dict(rmax=200.0, dr=6.0 / s, screen_min=5.0 / s, poles_per_decade=3, corner_weight=0.3, k_max=onp.pi / (4 * dx))
-    cd = ml.fit_coarse("delta", fd, fp, pk, **co)
-    cp = ml.fit_coarse("phi", fd, fp, pk, **co)
     f2 = lpt2.fit_poisson(dx, k_a=0.25 * s, k_tight=0.45 * s)
-    c2 = lpt2.fit_poisson_coarse(f2, pk)
+    if ir:
+        # the IR level (irlevel.py; tag "..._ir", 2026-11-20): the coarse level is refitted to the BAND T (1 - S) - R with poles
+        # screened only out to 3 / k_s at 5 per decade (IR3: 3 per decade fails the lowest shell), and T S goes to one FFT at 16 dx.
+        from . import irlevel as il
+        ks = (K_S_IR0 if ks0 is None else ks0) * s
+        cob = dict(co, poles_per_decade=5)
+        cd = il.fit_coarse_band("delta", fd, fp, pk, ks, order=int(ir), **cob)
+        cp = il.fit_coarse_band("phi", fd, fp, pk, ks, order=int(ir), **cob)
+        ir_rec = il.tabulate(il.IRSpec(h_fine=dx, k_s=ks, order=int(ir), levels_ir=int(ir_lev)), pk)
+        # psi_2's coarse Poisson level gets the same split (2026-11-21: without it a nested box's psi_2 is wrong by 2.5e-3 .. 7.5e-3 of
+        # its rms at any depth -- the inner box's own periodic 1 / k^2): band 1 / k^2 (1 - S), the long band by the IR FFT of the
+        # restricted S2 (irlevel.make_on_coarse2). The spectrum does not enter.
+        c2 = lpt2.fit_poisson_coarse(f2, pk, target_fn=lambda k_: lpt2.inv_lap_target(k_) * (1.0 - il.split_S(k_, ks, int(ir))),
+                                     norm_fn=lpt2.inv_lap_target, s_min=(ks / 3.0) ** 2, poles_per_decade=5, dr=6.0 / s, screen_min=5.0 / s)
+        ir_rec["c2_band"] = True
+        meta["ir"] = dict(k_s=ks, h_ir=16 * dx, order=int(ir), poles=int(len(cd.poles)),
+                          screening_mpc=[float(1 / onp.sqrt(cd.poles[0])), float(1 / onp.sqrt(cd.poles[-1]))])
+    else:
+        cd = ml.fit_coarse("delta", fd, fp, pk, **co)
+        cp = ml.fit_coarse("phi", fd, fp, pk, **co)
+    if not ir:
+        c2 = lpt2.fit_poisson_coarse(f2, pk, dr=6.0 / s, screen_min=5.0 / s)   # (2026-11-21) basis / screening scaled with the tier, as cd / cp
     F = dict(spec=spec, cd=cd, cp=cp, pspec=lpt2.poisson_spec(f2), c2=c2, ttaps=lpt2.tidal_taps(dx),
              dtaps=sy.deriv_taps(dx, 0.5 * onp.pi / dx))
+    if ir:
+        F["ir"] = ir_rec
     meta.update(halo_fine=int(spec.halo), halo_psi2=int(F["pspec"].halo), coarse=dict(
         delta=[float(cd.fit_err), float(cd.fit_err_all_dirs)], phi=[float(cp.fit_err), float(cp.fit_err_all_dirs)],
         psi2=[float(c2.fit_err), float(c2.fit_err_all_dirs)], poles=int(len(cd.poles)), kernel=list(cd.kernel.shape)),
@@ -136,7 +161,17 @@ def cached(dx, tag, pk_fn, verbose=True):
     f = path(dx, tag)
     if f.exists():
         return pickle.load(open(f, "rb"))
-    F = (build3 if tag.endswith("_bao3") else build)(dx, pk_fn(), verbose)      # tag "..._bao3": the three-level fits
+    # tag "..._ir": + the IR level (band-refit coarse), Gaussian split; "..._ir2": the order-2 split (irlevel.split_S)
+    # optional "_ksNNNN" after it: the split wavenumber at dx = 1.953125 in units of 1e-4 h/Mpc (default K_S_IR0 = 0.03 -> no suffix)
+    import re as _re
+    _m = _re.search(r"_ir(2?)(?:_ks(\d{4}))?(?:_l(\d))?$", tag)
+    _ir = 0 if _m is None else (2 if _m.group(1) else 1)
+    _base = tag if _m is None else tag[:_m.start()]
+    _ks = None if (_m is None or _m.group(2) is None) else int(_m.group(2)) * 1e-4
+    _kw = dict(ir=_ir) if _ks is None else dict(ir=_ir, ks0=_ks)
+    if _m is not None and _m.group(3) is not None:
+        _kw["ir_lev"] = int(_m.group(3))                                        # "_lN": coif3 levels coarse grid -> IR lattice
+    F = (build3 if _base.endswith("_bao3") else build)(dx, pk_fn(), verbose, **_kw)   # "..._bao3": the BAO level
     F["meta"]["tag"] = tag
     FITS_DIR.mkdir(parents=True, exist_ok=True)
     tmp = f.with_suffix(f".tmp{os.getpid()}")

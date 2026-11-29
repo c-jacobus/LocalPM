@@ -1,0 +1,30 @@
+{
+ "force_uniform": {
+  "quad0": {
+   "err_far_over_total": 0.0131186014548159,
+   "err_near_over_total": 1.785458394998344e-07,
+   "far_rel": 0.7503711108500415,
+   "far_share": 0.015749855047776044
+  },
+  "quad1": {
+   "err_far_over_total": 0.02238472505657906,
+   "err_near_over_total": 1.785458394998344e-07,
+   "far_rel": 2.0680457520023197,
+   "far_share": 0.015749855047776044
+  }
+ },
+ "force_clustered": {
+  "quad0": {
+   "err_far_over_total": 0.00045177626560433516,
+   "err_near_over_total": 3.2395549716770794e-07,
+   "far_rel": 0.7217981736429239,
+   "far_share": 0.0012828732647067456
+  },
+  "quad1": {
+   "err_far_over_total": 0.00044208709258719325,
+   "err_near_over_total": 3.2395549716770794e-07,
+   "far_rel": 0.7068028309335138,
+   "far_share": 0.0012828732647067456
+  }
+ }
+}

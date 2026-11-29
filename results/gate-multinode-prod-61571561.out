@@ -1,0 +1,93 @@
+=== 03:31:50 b222_new_61571561: -N 2 -n 8 --ntasks-per-node=4 -c 32 --gpus-per-node=4 LH_FRAME=block LH_PGRID=2,2,2 LH_NDEV=1 LH_GPU_PER_PROC=1
+[5gpc r0/8] box [500.0, 500.0, 500.0] Mpc/h, frame block grid (2, 2, 2), owned (0, 0, 0) + (128, 128, 128), local (322, 322, 322), chunks here 1, tiles C 128 B 16, NP 8, stop True, observer [250.0, 250.0, 250.0]; build 2
+[5gpc r0] pass 0: forward 137.1 s
+[5gpc r0] pass 0: forward 137.1 s, gradient 203.6 s; galaxy std 2.1482, finite True
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+[ic] global coarse stages split over 8 GPU(s) (LH_IC_GSPLIT=auto)
+:UNKNOWN:Error received from peer  {grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.161:61929: Failed to connect to remote host: Connection refused", grpc_status:14}
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.161:61929: Failed to connect to remote host: Connection refused"}
+:UNKNOWN:Error received from peer  {grpc_status:1, grpc_message:"CANCELLED"} [type.googleapis.com/tensorflow.DerivedStatus='']
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 2 (char 1)
+=== 03:38:16 b221_old_61571561: -N 1 -n 4 --ntasks-per-node=4 -c 32 --gpus-per-node=4 LH_FRAME=block LH_PGRID=2,2,1 LH_NDEV=1 LH_GPU_PER_PROC=1 LH_FOLD_DEV=0 LH_IC_GSPLIT=0
+[5gpc r0/4] box [500.0, 500.0, 500.0] Mpc/h, frame block grid (2, 2, 1), owned (0, 0, 0) + (128, 128, 256), local (322, 322, 256), chunks here 2, tiles C 128 B 16, NP 8, stop True, observer [250.0, 250.0, 250.0]; build 2
+[5gpc r0] pass 0: forward 40.0 s
+[5gpc r0] pass 0: forward 40.0 s, gradient 53.1 s; galaxy std 2.1508, finite True
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.161:61929: Failed to connect to remote host: Connection refused", grpc_status:14}
+:UNKNOWN:Error received from peer  {grpc_status:1, grpc_message:"CANCELLED"} [type.googleapis.com/tensorflow.DerivedStatus='']
+W1119 03:40:18.763574  691514 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugstr  job_name: "jax_worker" task_id: 2: UNAVAILABLE: failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55
+W1119 03:40:18.763721  691516 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugonly    job_name: "jax_worker" task_id: 1: UNAVAILABLE: failed to connect to all addresses; last error: UNKNOWN: ipv4:128
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 2 (char 1)
+=== 03:40:26 s2_new_61571561: -N 2 -n 2 --ntasks-per-node=1 -c 128 --gpus-per-node=4 LH_FRAME=slab LH_NDEV=1 LH_GPU_PER_PROC=1
+[5gpc r0/2] box [500.0, 500.0, 500.0] Mpc/h, frame slab grid (2, 1, 1), owned (0, 0, 0) + (128, 256, 256), local (322, 256, 256), chunks here 4, tiles C 128 B 16, NP 8, stop True, observer [250.0, 250.0, 250.0]; build 23
+[5gpc r0] pass 0: forward 63.2 s
+[5gpc r0] pass 0: forward 63.2 s, gradient 98.8 s; galaxy std 2.1552, finite True
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+[ic] global coarse stages split over 2 GPU(s) (LH_IC_GSPLIT=auto)
+:UNKNOWN:Error received from peer  {grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.161:61929: Failed to connect to remote host: Connection refused", grpc_status:14}
+:UNKNOWN:Error received from peer  {grpc_status:1, grpc_message:"CANCELLED"} [type.googleapis.com/tensorflow.DerivedStatus='']
+W1119 03:43:37.964244 2318331 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugonly  job_name: "jax_worker" task_id: 1: UNAVAILABLE: failed to connect to all addresses; last error: UNKNOWN: ipv4:128.5
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 2 (char 1)
+=== 03:43:46 s2x4_new_61571561: -N 2 -n 2 --ntasks-per-node=1 -c 128 --gpus-per-node=4 LH_FRAME=slab LH_NDEV=4 LH_LOCAL_GPUS=4
+[5gpc r0/2] box [500.0, 500.0, 500.0] Mpc/h, frame slab grid (2, 1, 1), owned (0, 0, 0) + (128, 256, 256), local (322, 256, 256), chunks here 4, tiles C 128 B 16, NP 8, stop True, observer [250.0, 250.0, 250.0]; build 22
+[5gpc r0] pass 0: forward 70.0 s
+[5gpc r0] pass 0: forward 70.0 s, gradient 99.0 s; galaxy std 2.1552, finite True
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+[ic] global coarse stages split over 8 GPU(s) (LH_IC_GSPLIT=auto)
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.161:61929: Failed to connect to remote host: Connection refused"}
+:UNKNOWN:Error received from peer  {grpc_status:1, grpc_message:"CANCELLED"} [type.googleapis.com/tensorflow.DerivedStatus='']
+W1119 03:47:06.564777 2320878 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugproto    job_name: "jax_worker" task_id: 1: UNAVAILABLE: failed to connect to all addresses; last error: UNKNOWN: ipv4:12
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 2 (char 1)
+=== 03:47:14 done

@@ -1,0 +1,14 @@
+[512 ir0] [nest] psi_2 (unit growth, bare) rms 3.9575 Mpc/h
+[512 ir0] [nest] outer 512^3 saved: std delta 2.5721, |psi| rms 10.0925 Mpc/h; IR fields std 0.0000e+00 / 0.0000e+00
+[512 ir2] [ic] IR level: k_s 0.0250, one FFT on (32, 32, 32) at 31.25 Mpc/h
+[512 ir2] [nest] vs outer_n512_ir0.npz: rel rms delta 1.19e-04, psi_1 1.86e-03, psi_2 3.38e-03
+[512 ir2] [nest] psi_2 (unit growth, bare) rms 3.9579 Mpc/h
+[512 ir2] [nest] outer 512^3 saved: std delta 2.5721, |psi| rms 10.0937 Mpc/h; IR fields std 7.3520e-02 / 3.8906e+02
+[ic] IR level: k_s 0.0250, one FFT on (64, 64, 64) at 31.25 Mpc/h
+[nest] psi_2 (unit growth, bare) rms 3.9623 Mpc/h
+[nest] outer 1024^3 saved: std delta 2.5715, |psi| rms 10.3648 Mpc/h; IR fields std 7.7791e-02 / 5.8417e+02
+[1in2 ext] [ic] IR level: EXTERNAL fields on the coarse grid (128, 128, 128) (k_s 0.0250)
+[1in2 ext] [nest] psi_2 (rms 3.965 Mpc/h, bare unit growth): error / its own rms by distance: 0-16: 7.0e-01  16-31: 3.7e-01  31-62: 2.7e-01  62-94: 3.8e-01  94-125: 1.6e-01  125-156: 3.1e-02  156-188: 6.9e-03  188-219: 3.3e-03  219-250: 2.1e-03  250-281: 1.0e-03  281-312: 3.8e-04  312-375: 1.0e-04  375-438: 2.9e-05  438-500: 2.1e-05; inner half 6.06e-04, bulk removed 6.03e-04, bulk [0.00010093861867593694, -0.00011514704024284846, -0.00014143546542926162]
+[1in2 ext] [nest] inner 512^3 at offset 256 in the outer 1024^3, OUTER IR fields: error / total rms by distance to the inner box's face (Mpc/h: delta | psi): 0-16: 2.3e-01 | 8.2e-01  16-31: 3.7e-02 | 8.4e-01  31-62: 2.4e-02 | 9.3e-01  62-94: 8.5e-03 | 5.6e-01  94-125: 2.8e-03 | 2.2e-02  125-156: 1.1e-03 | 1.2e-02  156-188: 6.3e-04 | 6.5e-03  188-219: 3.5e-04 | 2.7e-03  219-250: 1.6e-04 | 9.7e-04  250-281: 6.1e-05 | 3.1e-04  281-312: 2.1e-05 | 1.3e-04  312-375: 6.1e-06 | 8.5e-05  375-438: 2.9e-06 | 3.8e-05  438-500: 1.1e-06 | 2.3e-05
+[1in2 ext] [nest] inner half (>= 250 Mpc/h from the faces): delta 3.66e-05, psi 1.96e-04, bulk removed 1.94e-04, affine removed 1.89e-04; bulk shift [0.00024384394974239458, -0.0001412286937416761, 7.004529249115926e-05] Mpc/h
+=== 01:58:27 done

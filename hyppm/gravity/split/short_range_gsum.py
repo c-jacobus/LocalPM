@@ -101,20 +101,101 @@ force_periodic.defvjp(_fp_fwd, _fp_bwd)
 # ----------------------------------------------------------------------------- potential form
 # phi-form: fit K_S as a scalar Gaussian sum (the IC harness's "delta" basis, 3 passes per term),
 # then ONE band-optimised derivative per component: 3 M + 3 passes instead of 8 M.
-def fit_kernel_potential(alpha, h_fine, F=4, eps=0.0, tol=1e-3, k_lo=None, band_frac=0.65, J=10):
+# CIC-window compensation of the short-range kernel (2026-11-19; DIFFPM_DESIGN.md section 14, PM_CONVOLUTION_DESIGN.md "CIC-window
+# compensation"): "p[:cap]" -- the Gaussian sum is fitted to K_S(k) x < W(k n)^-p >_directions, W = prod_i sinc^2(k n_i h / 2), with
+# SIGNED coefficients; "0" = the uncompensated positive fit (production before this date). An operator change, so PINNED per run
+# (pm_order.json `sr_cicc`, lightcone_hmc_mosaic.pin_run sets this module variable before the force is built).
+SR_CICC = ENV.get("SR_CICC", "0")
+
+
+def tapered_deriv_taps(h, taps0, spec):
+    """EXPERIMENT (2026-11-19, user: remove the Gibbs ringing of the short-range force at 1.5-3 cells; PM_CONVOLUTION_DESIGN.md "Force
+    law"): the band-optimised derivative is exact to ~0.75 k_Nyq and then falls to 0 at k_Nyq -- a sharp edge that rings in real space.
+    SR_DTAPER = "cos:F" -> the same J, least-squares fitted to i k T(k), T = 1 below F k_Nyq and a cos^2 ramp to 0 at k_Nyq;
+    "fd4" -> the 4th-order central difference (5 taps, DISCO-DJ / JaxPM's gradient). Same sign convention as taps0."""
+    t0 = onp.asarray(taps0, float)
+    J = (len(t0) - 1) // 2
+    if spec == "fd4":
+        t = onp.zeros_like(t0)
+        c = onp.array([1.0, -8.0, 0.0, 8.0, -1.0]) / (12.0 * h)          # f'(0) ~ (f(-2) - 8 f(-1) + 8 f(1) - f(2)) / 12 h
+        # match the orientation of taps0: its j > 0 half carries the sign of the +k derivative
+        sgn = onp.sign(t0[J + 1])
+        t[J - 2:J + 3] = c * sgn * onp.sign(c[3])
+        return tuple(t.tolist())
+    kind, f = spec.split(":")
+    assert kind == "cos", spec
+    f = float(f)
+    kN = onp.pi / h
+    k = onp.linspace(kN / 2000, kN, 2000)
+    T = onp.where(k < f * kN, 1.0, onp.cos(0.5 * onp.pi * onp.clip((k - f * kN) / ((1 - f) * kN), 0, 1)) ** 2)
+    j = onp.arange(1, J + 1)
+    A = 2.0 * onp.sin(k[:, None] * j[None, :] * h)                     # odd stencil: symbol = i sum_j>0 a_j 2 sin(k j h)
+    # RELATIVE error (rows / k), plus the exact low-k slope as a hard constraint (sum_j 2 j a_j h = 1): an absolute-error fit left the
+    # derivative 0.8% too strong at k -> 0 (first attempt, 2026-11-19), which moved the large-scale power by +0.5%
+    Ar, br = A / k[:, None], T
+    C_ = (2.0 * j * h)[None, :]
+    K = onp.block([[2 * Ar.T @ Ar, C_.T], [C_, onp.zeros((1, 1))]])
+    a = onp.linalg.solve(K, onp.concatenate([2 * Ar.T @ br, [1.0]]))[:J]
+    sgn = onp.sign(t0[J + 1])
+    t = onp.zeros(2 * J + 1)
+    t[J + 1:] = sgn * a
+    t[:J] = -sgn * a[::-1]
+    return tuple(t.tolist())
+
+
+def soft_widths(S, h_mesh):
+    """the soft split applied to the LONG range too (2026-11-20): every far-field Gaussian width S -> sqrt(S^2 + r_s^2), r_s = SR_SOFT cells
+    of the force mesh, so the total mesh force is Newton convolved with one Gaussian of r_s (smoothing only the short range left a
+    5e-3 force error at 10-25 cells, the split scale)."""
+    soft = float(ENV.get("SR_SOFT", "0") or 0)
+    S = onp.asarray(S, float)
+    return S if soft <= 0 else onp.sqrt(S ** 2 + (soft * h_mesh) ** 2)
+
+
+def fit_kernel_potential(alpha, h_fine, F=4, eps=0.0, tol=1e-3, k_lo=None, band_frac=0.65, J=10, sig_coef=None):
     from ...ic import synthesis as sy
     sigma = alpha * F * h_fine
     kb = band_frac * onp.pi / h_fine
     k_lo = k_lo or 2 * onp.pi / 1000.0
 
-    def KS(k):
+    def KS0(k):
         return (onp.exp(-0.5 * (k * eps) ** 2) - onp.exp(-0.5 * (k * sigma) ** 2)) / k ** 2
-    fit = gf.fit_operator("delta", k_lo, kb, h_fine, gf.load_pk(), sigma_min_h=0.6,
-                          sigma_max=2 * sigma, nonneg=True, tol=tol, kband=kb, target_fn=KS)
+    # EXPERIMENTS (2026-11-19, user: "build and test 1+2"; PM_CONVOLUTION_DESIGN.md "Force law"), defaults = production:
+    #  SR_BAND=F    -- fit the short-range Gaussian sum to F k_Nyq instead of band_frac (0.65); the derivative stays band-optimised to 0.65
+    #  SR_CICC=p[:c] -- compensate the CIC window inside the short-range kernel: target K_S(k) x < W(k n)^-p >_directions, W = prod_i
+    #                  sinc^2(k n_i h / 2) (p = 1: one CIC, the deposit; p = 2: deposit + gather), the factor capped at c (default 3)
+    kbf = float(ENV.get("SR_BAND", band_frac)) * onp.pi / h_fine
+    _cc = "" if str(SR_CICC) in ("", "0") else str(SR_CICC)
+    if _cc:
+        _p, _cap = (float(v) for v in (_cc.split(":") + ["3"])[:2])
+        _dirs = gf.fibonacci_dirs(96)
+
+        def KS(k):
+            k = onp.atleast_1d(k)
+            x = 0.5 * h_fine * k[:, None, None] * _dirs[None, :, :]       # (n_k, n_dir, 3)
+            W = onp.prod(onp.sinc(x / onp.pi) ** 2, axis=-1)            # numpy sinc(x) = sin(pi x) / (pi x)
+            return KS0(k) * onp.minimum(W ** (-_p), _cap).mean(1)
+    else:
+        KS = KS0
+    fit = gf.fit_operator("delta", k_lo, kbf, h_fine, gf.load_pk(), sigma_min_h=0.6,
+                          sigma_max=2 * sigma, nonneg=ENV.get("SR_NONNEG", "0" if _cc else "1") == "1", tol=tol, kband=kbf, target_fn=KS)
+    # SR_SOFT=r (2026-11-20, P3M_HALO_CORRECTION_DESIGN.md sec 13): the SOFT split -- the short-range mesh kernel times exp(-k^2 r_s^2 / 2),
+    # r_s = r cells of this mesh, exactly (each Gaussian's width sigma_j -> sqrt(sigma_j^2 + r_s^2)): the mesh pair force becomes smooth (and
+    # nearly independent of the particles' sub-cell positions) below ~3 r_s, where the pair correction then carries the force
+    _soft = float(ENV.get("SR_SOFT", "0") or 0)
+    if _soft > 0:
+        import dataclasses
+        fit = dataclasses.replace(fit, sigmas=onp.sqrt(onp.asarray(fit.sigmas, float) ** 2 + (_soft * h_fine) ** 2))
+    if sig_coef is not None:           # experiment (2026-11-18): an externally fitted (sigmas, coefficients) set in place of the dictionary fit
+        import dataclasses
+        fit = dataclasses.replace(fit, sigmas=onp.asarray(sig_coef[0], float), coeffs=onp.asarray(sig_coef[1], float))
     dummy = gf.FitResult("phi", fit.k_lo, fit.k_hi, fit.h, fit.trunc, fit.nonneg,
                          onp.asarray(fit.sigmas[:1]), onp.zeros(1), 0.0, 0.0, fit.kband)
     c = onp.asarray(fit.coeffs)
-    dtaps = sy.deriv_taps(h_fine, kb, J)
+    #  SR_DBAND=F -- band-optimise the derivative stencil to F k_Nyq (production: band_frac 0.65; same J)
+    dtaps = sy.deriv_taps(h_fine, float(ENV.get("SR_DBAND", band_frac)) * onp.pi / h_fine, J)
+    if ENV.get("SR_DTAPER", ""):
+        dtaps = tapered_deriv_taps(h_fine, dtaps, ENV["SR_DTAPER"])
     info = dict(form="potential", sigma=sigma, n_terms=len(c), sigmas=[float(s) for s in fit.sigmas],
                 coeffs=[float(v) for v in c], err_avg=fit.err_avg, err_all=fit.err_all,
                 kappa_c=float(onp.abs(c).sum() / c.sum()), deriv_J=J)

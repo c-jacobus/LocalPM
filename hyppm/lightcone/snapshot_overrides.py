@@ -30,6 +30,9 @@ _REPL = [
      "                    return (x1, pi1, st), uw\n"),
     ("                return x1, pi1, select(x, pi, x1, pi1, allD[k], allD[k + 1], st, obs, k)\n",
      "                return x1, pi1, st\n"),
+    # (2026-11-21) the LH_PP_CACHE step form (the step's pair acceleration as the scan output)
+    ("                    return (x1, pi1, select(x, pi, x1, pi1, allD[k], allD[k + 1], st, obs, k)), app\n",
+     "                    return (x1, pi1, st), app\n"),
     # ... and every particle 'observed' at the final state (the scan's second output is the field cache or None; kept as is).
     # The chunk-wise stop must be OFF in a snapshot (apply() sets LH.LC_STOP = False: nothing ever "crosses").
     ("""        (x, pi, st), UW = jax.lax.scan(body, (x0, pi0, st0), (CONSTS, FL, jnp.arange(NP, dtype=jnp.int32)))
@@ -87,6 +90,12 @@ def apply():
         assert src.count(old) == 1, f"snapshot_overrides: production make_lc_chunk changed; cannot find:\n{old[:200]}"
         src = src.replace(old, new)
     ns = dict(vars(LH)); ns["_LOS_AX"] = LOS_AX
+    if ENV.get("SN_MOVIE", "0") == "1":                    # (2026-11-27, opt-in) time-resolved thin-slab frames: hyppm/lightcone/movie_overrides.py
+        from hyppm.lightcone import movie_overrides as MO
+        for old, new in MO.REPL:
+            assert src.count(old) == 1, f"movie_overrides: cannot find:\n{old[:200]}"
+            src = src.replace(old, new)
+        ns["_movie_factory"] = MO.factory
     exec(compile(src, "<snapshot make_lc_chunk>", "exec"), ns)
     LH.make_lc_chunk = ns["make_snapshot_chunk"]
     make0 = FIC.make
@@ -95,13 +104,14 @@ def apply():
         d = make0(*a, **k)
         f0, gw0, gwd0, ad0 = d["forward"], d["group_windows"], d["group_windows_dev"], d["adjoint"]
         d = dict(d)
-        d["forward"] = lambda eps, *aa, **kk: f0(s_amp * eps, *aa, **kk)
-        d["group_windows"] = lambda eps, i, c: gw0(s_amp * eps, i, c)
-        d["group_windows_dev"] = lambda eps, i, c: gwd0(s_amp * eps, i, c)
+        sc = lambda eps: None if eps is None else s_amp * eps       # the reverse path passes eps=None (windows from the cache)
+        d["forward"] = lambda eps, *aa, **kk: f0(sc(eps), *aa, **kk)
+        d["group_windows"] = lambda eps, i, c: gw0(sc(eps), i, c)
+        d["group_windows_dev"] = lambda eps, i, c: gwd0(sc(eps), i, c)
 
         def adj(eps, gouts, cache, device=False, extra=None):
             # extra (the lptbc / long-range coarse-field cotangents) are w.r.t. fields of s_amp * eps: the same chain rule
-            return s_amp * ad0(s_amp * eps, gouts, cache, device=device, extra=extra)
+            return s_amp * ad0(sc(eps), gouts, cache, device=device, extra=extra)
         d["adjoint"] = adj
         return d
     FIC.make = make_scaled

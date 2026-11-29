@@ -882,3 +882,360 @@ is per spacing (256 per Gpc/h: 10 / 2.2; pinned `heft_fog_pot`). The S3 statemen
 level set, a factor 8^n_dec in each level's normalisation and the unresolved variance were tied to dx = 1.95 and are now derived from the
 spacing (`hs_collapse_anneal.collapse_config`). With that the same level gives the same field at 256 and 512 to 1-4% in power (r > 0.999,
 k < 0.1) with no refit; but the 256 grid resolves only levels 9-13 (M >= 4e14), so an LRG-like sample there is matter + clusters. DIFFPM_DESIGN 7.2.
+
+## Addendum 2026-11-18: T(k) / r(k) of the upgraded forward vs the competing codes, matched resolution, and their run times
+
+User: "generate a similar figure 2x1 panels showing T(k) and r(k) vs the competing models at matched resolution ... use cached data" and
+"Make sure to gather times for all of these and record them". Quijote fiducial #0, 512^3 particles in 1 Gpc/h, z = 0, every code from the
+box's own linear field with a 1x (512^3) force mesh; truth = the Gadget-III snapshot, CIC on 512^3, window divided out, every field the same
+analysis. Figure `figures/codes_Tk_rk_matched.{pdf,png}` (`investigations/plot_codes_tk_rk.py`; bands `results/codes_tk_rk_matched.npz`,
+absolute checks `.json`; times `results/codes_times_matched.json`). Ours = the UPGRADED forward (DiffPM physics, convf, open tiles, 1x / 8
+steps from 2LPT at a = 0.1) run on this box for the figure (`quijote_hr_matched_forward.py run fid512 16`, QH_PHYS=diffpm,
+QH_DIR=.../fiducial_harness); DISCO-DJ 1x / 8 re-run saving its field (`bench_discodj_matched.py 1 8`, DJ_SAVE_DELTA=1); the others cached.
+
+**Times on one basis: forward = one forward of the 1 Gpc/h box; gradient = forward + adjoint (one gradient evaluation from scratch).** Ours =
+the production C = 512 open tile (the whole box) with the FFT-free IC stage and its gradient INCLUDED (the others' forwards start from a given
+linear field). ΔT/T and 1 - r at k = 0.1 / 0.3 / 0.5:
+
+| code (steps) | forward | forward + gradient | hardware | k 0.1 | k 0.3 | k 0.5 |
+|---|---|---|---|---|---|---|
+| Ours (8 steps) | 3.83 s | 13.2 s | 1 A100-80GB | -0.1% / 9.5e-05 | -2.0% / 1.2e-03 | -4.8% / 3.9e-03 |
+| DISCO-DJ (8) | 1.19 s | 8.84 s | 1 A100-80GB | -0.1% / 9.5e-05 | -1.9% / 1.2e-03 | -4.8% / 4.2e-03 |
+| pmwd (16) | 4.82 s | 16.6 s | 1 A100-80GB | -0.8% / 1.5e-04 | -4.1% / 2.7e-03 | -8.0% / 9.0e-03 |
+| FastPM (16) | 46.5 s | -- | CPU node (128 cores) | -0.2% / 8.7e-05 | -2.1% / 1.2e-03 | -5.3% / 4.5e-03 |
+| JaxPM (64) | 15.9 s | -- | 1 A100-80GB | -0.4% / 1.0e-04 | -2.3% / 1.3e-03 | -5.4% / 4.9e-03 |
+| COLA (20, BORG-like) | 47.4 s | -- | CPU node (128 cores) | -0.8% / 7.6e-04 | -4.3% / 1.4e-02 | -8.9% / 4.5e-02 |
+| map2map | 18.5 s | 31.3 s | 1 A100-80GB | -0.0% / 7.8e-06 | +0.1% / 8.2e-05 | +0.4% / 3.7e-04 |
+| LNCA | 640 s | 2.08e+03 s | 1 A100-80GB | +3.0% / 1.9e-04 | +0.6% / 3.4e-03 | -3.3% / 1.3e-02 |
+
+Notes. JaxPM's 512^3 gradient does not fit one A100-80GB (addendum 2026-11-13). FastPM (PM and the BORG-like COLA 20 from z = 69) runs on a
+CPU node and has no adjoint; its wall includes IC read and snapshot write. LNCA's and map2map's times are 64 crops x one crop (their records'
+notes). Our time includes the ICs and lightcone crossing the others do not do; per particle-step the PM engines are within ~2x of each other
+(addendum (a) and (d)). DISCO-DJ remains the fastest forward; ours and DISCO-DJ are the two cheapest gradients.
+
+**Addendum (same day): the 2x force mesh, 512^3 and 256^3 particles** (user: "Run a similar plot for a 2x mesh and on 256 2x"). Same box and
+truth (256^3: the shared field exactly truncated for every code, truth truncated to 256^3); figures `figures/codes_Tk_rk_matched_{512_2x,256_2x}`, bands
+`results/codes_tk_rk_matched_*.npz`, times `results/codes_times_matched_*.json`. Ours 2x / 16 (production tile records, per Gpc^3); DISCO-DJ 2x / 16;
+JaxPM 2x / 64. ΔT/T and 1 - r at k = 0.1 / 0.3 / 0.5:
+
+| config | code | forward | forward + gradient | k 0.1 | k 0.3 | k 0.5 |
+|---|---|---|---|---|---|---|
+| 512_2x | Ours (16) | 16.38 s | 49.04 | -0.0% / 9.9e-05 | -0.6% / 1.3e-03 | -1.6% / 3.7e-03 |
+| 512_2x | DISCO-DJ (16) | 6.53 s | OOM | +0.1% / 9.9e-05 | -0.5% / 1.3e-03 | -1.5% / 3.6e-03 |
+| 512_2x | JaxPM (64) | None | -- | not plotted | | |
+| 512_2x | pmwd (16) | 16.49 | -- | not plotted | | |
+| 256_2x | Ours (16) | 1.68 s | 5.09 | -0.0% / 1.4e-04 | -0.7% / 2.4e-03 | -2.0% / 1.3e-02 |
+| 256_2x | DISCO-DJ (16) | 0.57 s | 2.6 | +0.0% / 9.7e-05 | -0.8% / 1.5e-03 | -2.5% / 1.1e-02 |
+| 256_2x | JaxPM (64) | 2.59 s | 13.45 | -0.2% / 1.1e-04 | -1.1% / 1.6e-03 | -3.0% / 1.1e-02 |
+| 256_2x | pmwd (16) | 2.46 | -- | not plotted | | |
+
+Not plotted: pmwd at 2x (its own 2x-mesh path gives an invalid field -- P +6..19% and 1 - r 1e-2 already at k < 0.03 at 512^3 and 256^3 --
+as recorded in addendum 2026-11-02; re-checked today); JaxPM 2x at 512^3 (its FORWARD asks 70 GiB, RESOURCE_EXHAUSTED on one A100-80GB).
+DISCO-DJ's 2x / 512^3 gradient runs out of memory and kills the process (field saved with DJ_NO_GRAD=1). JaxPM 0.1.6 cannot run any 2x mesh as
+shipped: cic_read / cic_paint reshape the particles to the MESH shape (1 particle per cell); runtime patch in bench_codes_matched_ic.run_jaxpm =
+JaxPM's own flat-list kernels + particle mass mf^3 cells (its force normalisation assumes mean painted density 1; without it power was 8x low).
+With the patch its 256^3 field is right (sigma 3.34 / skew 15.2 vs ours 3.41 / 15.2, DISCO-DJ 3.37 / 15.3). Readings: at 2x ours and DISCO-DJ agree
+to the plotted digits in r and within ~0.3% in P; DISCO-DJ is ~2.5x faster forward and ~2x cheaper in gradient at 256^3; at 512^3 2x ours is the only
+code here with a gradient on one A100 (16 / 49 s).
+
+**Addendum (same day): the 5 Gpc/h cube extrapolated for every code of the matched comparison** (user: "extrapolate runtimes to the 5 Gpc Cube,
+using the established aperiodic chunk losses"). `investigations/cube5_extrapolate.py` -> `results/cube5_extrapolation.json`; measured per-tile times x
+tile counts, no new measurement. Rules: ours = open tiles (cores tile the cube, B = 16 / 8 evolved buffer, ICs included); periodic codes = core + 125 Mpc/h
+buffer each side (the validated B = 64 + large-scale-correction mosaic; 32 cells at 256 / Gpc ASSUMED to carry over by physical width), tiles =
+ceil(N / core)^3, each code at the LARGEST tile it can run on one A100-80GB, separately for forward and gradient, + the per-tile LS correction + one
+global linear-field / psi_1 stage on a CPU node. Gradient = one evaluation from scratch (vjp; ours forward + backward). Wall = GPU-h / GPUs.
+
+| config | code | forward GPU-h | gradient GPU-h | tiles fwd / grad | evolved / cube fwd / grad | + global stage (CPU node) |
+|---|---|---|---|---|---|---|
+| 512 / Gpc, 1x | **ours (8)** | **0.133** | **0.458** | open (125 of C 512) | 1.20 / 1.20 | none |
+| | DISCO-DJ (8) | 0.084 | 0.616 | 125 / 343 | 1.95 / 2.74 | 253 s |
+| | pmwd (16) | 0.418 | 1.92 | 343 / 343 | 2.74 / 2.74 | 253 s |
+| | JaxPM (64) | 1.53 | 16.4 | 343 / 8000 | 2.74 / 8.0 | 253 s |
+| 512 / Gpc, 2x | **ours (16)** | **0.569** | **1.70** | open (1000 of C 256) | 1.42 / 1.42 | none |
+| | DISCO-DJ (16) | 0.622 | 5.78 (upper bound) | 343 / 8000 | 2.74 / 8.0 | 253 s |
+| | JaxPM (64) | 5.76 | 29.9 | 8000 / 8000 | 8.0 / 8.0 | 253 s |
+| 256 / Gpc, 2x | **ours (16)** | **0.058** | **0.177** | open (125 of C 256) | 1.20 / 1.20 | none |
+| | DISCO-DJ (16) | 0.049 | 0.248 | 27 / 343 | 1.73 / 2.74 | 29 s |
+| | JaxPM (64) | 0.247 | 1.28 | 343 / 343 | 2.74 / 2.74 | 29 s |
+
+pmwd at 2x is excluded (invalid field). Readings: the forward is DISCO-DJ's at 1x (0.084 vs 0.133 GPU-h; the 512 / Gpc 1x DISCO-DJ row was MEASURED on the
+real cube) and at 256 2x (0.049 vs 0.058), ours at 512 2x (0.57 vs 0.62); the GRADIENT is ours everywhere -- 1.35x (512 1x), 3.4x (512 2x), 1.4x (256
+2x) fewer GPU-h than DISCO-DJ, 4x / 18x / 7x fewer than pmwd / JaxPM -- because a periodic code's gradient tile must shrink to fit memory, which
+raises its buffer overhead to 2.7-8x the cube's particles against our 1.2-1.4x. Caveats: (1) ours = the sum of production tiles on one GPU each;
+today's multi-node runs pay a host-side pipeline overhead not included here (the 25-process block-frame layer, 2026-11-14: 33 / 39 s per C = 512 tile
+vs 6.5 / 10.3 alone; the 2-D/3-D decomposition fixed the memory limits, not yet this overhead). (2) DISCO-DJ's 2x / 512 gradient tile is the smallest
+measured that fits (256^3); a 384^3 tile was not tried, so 5.8 GPU-h is an upper bound (a 384^3 tile has a 256-cell core -> 1000 tiles; at
+(384/256)^3 x 2.6 s each that would be ~2.4 GPU-h, still 1.4x ours).
+(3) The periodic codes' rows exclude the lightcone output and the ICs of each tile (they start from the given field); ours includes the FFT-free ICs.
+
+**Addendum (same day): lightcones -- where ours is most and least favourable against DISCO-DJ** (user: "what are our most and least favorable
+configs over theirs for lightcones"). DISCO-DJ (local checkout) has NO lightcone builder. The nearest path is `run_nbody(..., collect_all=True)`
+(positions at every step, crossings found afterwards); in this version it (a) CRASHES for a 3-D particle lattice on every grid tried (512 / 384 /
+256: "broadcast_shapes ... (9, N, N, N, 3), (1, 1, 9, 1, 1)", `investigations/bench_discodj_allsteps.py`), and (b) by DISCO-DJ's own code DISABLES its
+adjoint method when collect_all is set (disco_dj.py: "adjoint_method = not ... and not collect_all") -- so a lightcone gradient would fall back to
+autodiff through every step, more memory, smaller tiles. (`return_all_a=True` returns only the scale factors, not the positions.) Ours finds the
+crossings inside the step loop (Hermite in the step), with the chunk-wise stop and the gradient built in.
+
+Least favourable for us (per the measured tables above): forward-only, 1x, a volume that fits ONE periodic box (R <~ 0.5 Gpc/h): DISCO-DJ 1.15 s vs our
+N-body 2.66 s (2.3x; our full model 3.8 s includes the ICs), IF a forward lightcone were extracted from its snapshots at little cost; tiled forwards at
+512 / Gpc 1x (0.084 vs 0.133 GPU-h per 5 Gpc cube, 1.6x) and 256 / Gpc 2x (0.049 vs 0.058, 1.2x); and, today, any MULTI-NODE run of ours (host
+pipeline ~5x per tile, not yet fixed). Most favourable: every gradient beyond one GPU's box (1.35x at 512 1x, >= 1.4x at 256 2x, up to 3.4x at 512 2x
+where DISCO-DJ's 512^3 gradient tile does not fit); any lightcone GRADIENT at all (DISCO-DJ's lightcone path disables its adjoint and is broken here);
+very large / deep cones (R >= 5 Gpc/h full sky: a periodic code's global linear-field stage is a >= 5120^3 FFT, beyond one CPU node, and DISCO-DJ has
+no distributed FFT; ours has no global stage); galaxy-level cones (HEFT + potential FoG + RSD painting are ours, DISCO-DJ has none). The chunk-wise stop
+(corner tiles 8 -> 4 steps: N-body 2.66 -> 1.78 s fwd, 7.38 -> 4.47 s grad) is ours in practice; a periodic code could set a_end per tile too.
+
+## Addendum 2026-11-24: the ZOOM SUITE -- our nested multi-resolution forward vs multi-resolution N-body codes (Gadget-4, RAMSES)
+
+User: "compare our multi-scale method to other codes like Gadget, RAMSES, etc which use multi-grids on the GPU ... matched accuracy at
+faster speeds and appropriate gradient handling. Set up a test suite against other such multi-grid codes and run these here on this
+node using all 4 GPUs."
+
+**What exists to compare against.** Gadget-4 (TreePM, multi-mass zoom) and RAMSES (AMR, multigrid Poisson) are the multi-resolution
+codes installed here (`/pscratch/sd/c/cjacobus/ext_codes`). **Neither runs on a GPU**: both are MPI CPU codes (no public GPU build of
+either does gravity-only zooms), so the suite compares OUR 4 GPUs against THEIR CPU cores on the same node, and says so. A public
+GPU code with adaptive meshes and particles (GAMER-2) was not built in this session; the single-resolution GPU PM codes (pmwd, JaxPM,
+FastPM) are in the matched-IC benchmark above.
+
+**The test** (`investigations/zoom_suite.py`, modes prep / ours / gadget_ic / gadget_post / ramses_ic / ramses_post / compare; figure
+`investigations/plot_zoom_suite.py` -> `code-comp/zoom_suite_accuracy_cost.png`; record `results/zoom_suite.json`):
+* Universe: Quijote fiducial #0, 1 Gpc/h, its OWN IC phases (psi_1 / psi_2 on the 512^3 lattice). Independent TRUTH: its Gadget-III
+  z = 0 snapshot (512^3, dx = 1.95 Mpc/h), as a CIC field on the 512^3 grid (ABSOLUTE: sigma(delta) 3.895, skewness +35.5, max 1196,
+  0.95% of cells above 10).
+* Zoom: the central 500 Mpc/h cube at the truth's resolution, everything outside at half of it. Every code starts from the SAME 2LPT
+  state at a = 0.1 (ours: its own start; Gadget-4 / RAMSES: a two-mass particle load built from the same psi_1 / psi_2 -- the fine
+  lattice inside the cube, 2^3-averaged displacements with 8x the mass outside: 1.68e7 + 1.47e7 particles).
+* Ours: `Nested([256 tier on the whole box, 512 tier on the cube], snapshot=1.0)` (new option: every tier is the flat-sky snapshot
+  forward of `snapshot_overrides.py` in the run's own cosmology), 8 + 8 tiles of C = 128, parameters = the WHITENED noise of the true
+  phases (per-mode division of delta_L by our FFT reference's transfer: std 0.9973, excess kurtosis +0.0008, round trip 2e-15) split by
+  one coif3 analysis level into the root noise and the cube's detail coefficients.
+* Metric: every arm vs the truth on the cube under one smooth window (apron 50 / 100 / 150 Mpc/h inside the zoom's faces), per k shell,
+  power and cross power aggregated first; wall time of one forward (and gradient) on this node (4 x A100-40GB, 128 cores; all arms
+  ran CONCURRENTLY, so every time below is on a loaded node).
+
+**Results** (`results/zoom_suite.json`; window = 150 Mpc/h inside the zoom's faces, the deep interior every arm resolves; bands in
+h/Mpc; power = P / P_truth - 1, then 1 - r):
+
+| arm | wall time, one forward | gradient | k 0.1-0.2 | 0.2-0.3 | 0.3-0.5 | 0.5-0.8 | 0.8-1.2 |
+|---|---|---|---|---|---|---|---|
+| ours nested, 1x mesh, 8 steps (4 GPUs) | **2.5 s** (3.2 s on the loaded node) | **2.6 s** | -0.4% / 2.1e-4 | -2.3% / 6.1e-4 | -5.4% / 1.8e-3 | -12.4% / 7.2e-3 | -24% / 2.4e-2 |
+| ours nested, 1x, 16 steps | 3.7 s | 3.7 s | -0.4% / 2.0e-4 | -2.3% / 5.7e-4 | -5.5% / 1.7e-3 | -13.0% / 6.7e-3 | -26% / 2.3e-2 |
+| **ours nested, 2x mesh, 16 steps** | **3.9 s** | **5.4 s** | +0.5% / 2.2e-4 | -0.3% / 6.5e-4 | -1.2% / 1.8e-3 | -4.2% / 5.1e-3 | -10% / 1.5e-2 |
+| ours nested, 2x mesh, 24 steps from a = 0.05 | 4.8 s | 7.1 s | +0.9% / 2.5e-4 | +0.2% / 8.2e-4 | -0.3% / 2.2e-3 | -2.8% / 5.6e-3 | -8.7% / 1.7e-2 |
+| ours UNIFORM 512 (the all-fine run), 1x, 8 steps | 17.6 s | 14.3 s | -0.4% / 2.2e-4 | -2.3% / 6.3e-4 | -5.4% / 1.9e-3 | -12.3% / 7.4e-3 | -24% / 2.4e-2 |
+| RAMSES AMR zoom (40 cores, levels 8-12) | 1015 s | none | +0.5% / 3.2e-4 | -0.3% / 9.8e-4 | -0.2% / 2.7e-3 | -1.2% / 7.1e-3 | -2.7% / 1.9e-2 |
+| Gadget-4 TreePM zoom (80 cores) | 4484 s | none | +0.7% / 2.0e-4 | +0.1% / 5.7e-4 | +0.1% / 1.6e-3 | +0.1% / 4.6e-3 | +1.5% / 1.2e-2 |
+
+What this shows, and what it does not:
+* **The zoom costs nothing in accuracy:** in the science region our nested run equals our own all-fine uniform run to three digits at
+  every k (1x arms), at 1/7 of its forward time.
+* **Matched accuracy to k = 0.5 at ~1000x less wall time:** with the 2x mesh our power is within 1.2% (16 steps) / 0.9% (24 steps) of
+  the truth to k = 0.5 and the phases equal Gadget-4's (1 - r 2.2e-4 / 6.5e-4 / 1.8e-3 vs 2.0e-4 / 5.7e-4 / 1.6e-3) and beat RAMSES's,
+  in 3.9 s on 4 GPUs against 4484 s (Gadget-4, 80 cores: 1150x) and 1015 s (RAMSES, 40 cores: 260x). This is wall time on one node,
+  GPUs vs CPU cores -- not a like-for-like hardware comparison (no GPU build of either code exists to make one).
+* **Above k = 0.5 the tree / AMR codes are more accurate** (Gadget-4 within 0.1% at 0.5-0.8 where our best arm is -2.8%, and -9% vs
+  +1.5% at 0.8-1.2): a mesh at 1-2 cells per particle cannot match a tree's force resolution. P3M on the zoom tier (`LH_PP`, sec 15 of
+  the design doc) is the option for that; not run here.
+* **The gradient exists only on our side:** 2.6-7.1 s per gradient; FD-gated in float64 for this configuration
+  (`NG_SNAPSHOT=1.0 tests/diffpm/nested_grad_check.py`, new: 2.6e-7 / 9.1e-7 / 1.4e-6 / 6.4e-6 on the four cross-tier paths, PASS).
+* **Our zoom wastes more of its box.** Usable region (cell-level agreement with the truth at the interior level): ours from ~100-125
+  Mpc/h inside the zoom's faces (the nested apron: the central 250-300 Mpc/h of a 500 Mpc/h zoom, 13-22% of its volume); Gadget-4 from
+  ~15 Mpc/h (>80%); RAMSES in my set-up from ~125 Mpc/h (its geometry-limited refinement; a RAMSES expert's set-up would do better).
+  Per unit of USABLE fine volume the speed ratio is therefore ~4-6x smaller than the table's.
+* **One-time compile:** a cold build of our model was 16-27 min on the loaded node (261 s idle, cached) -- comparable to RAMSES's whole
+  run; it amortises only over repeated forwards / gradients (inference), which is the use case.
+* Steps are not our lever (16 = 8 steps at 1x); the 2x mesh is.
+
+**A trap this suite hit first (fixed in `compare`):** the mosaic PAINTS its output field with TSC (`scatter_multi_scan` order 3), the
+truth and the particle codes were CIC fields. Uncorrected, every one of our arms showed a spurious extra power loss of -2 / -5 / -11%
+at k 0.25 / 0.4 / 0.65 (found by running the same analysis on the matched-IC harness's fields, which gave the record's numbers). One
+sinc per axis is now divided out of our fields. Phases (1 - r) were unaffected.
+
+### Addendum 2026-11-24 (b): combined cost figure with RAMSES and Gadget-4
+
+`code-comp/codes_Tk_rk_matched_times_combined.{pdf,png}` (`PLOT_TIMES=combined python investigations/plot_codes_tk_rk.py`; records
+`results/codes_times_combined.json`, `results/codes_times_nbody_reference.json`). T(k) / r(k) panels unchanged; two wide cost panels.
+
+* **Uniform box (per 1 Gpc^3/h^3 at 512^3)**: the 2026-11-19 bars plus RAMSES (AMR) and Gadget-4 (TreePM), CPU node-seconds
+  (wall x ranks / 128). Both were launched on the uniform 512^3 box (`zoom_suite.py ZS_GIC=hi`, 64 ranks each, sharing the node) and
+  NEITHER FINISHED in the allocation, so both bars are hatched estimates: Gadget-4 1.5e4 node-s from its progress (a = 0.135 after
+  3551 s) and the time-vs-a curve of its finished zoom run; RAMSES 2538 node-s = its finished zoom run x 8 fine particles, which is
+  probably LOW (the unfinished uniform run had already used 1578 node-s at a = 0.42). A progress curve from RAMSES's log was tried and
+  discarded (it gave a total below the wall time already spent). The script picks up measured values if `time.log` of a finished run exists.
+* **Graded lightcone (R = 5 Gpc/h, 256 -> 2048 per Gpc/h)**: ours forward is MEASURED (onion run, sum of every tier's IC stage + tile
+  pass x 4 A100-40GB = 2.3 GPU-h, ICs and first-pass compilation included); everything else is extrapolated: our gradient = forward x
+  the box's gradient / forward ratio (6.9 GPU-h); RAMSES / Gadget-4 = their box cost per particle x the nested layout's 2.60e10
+  particles (138 / 795 node-h; no light-cone output or deeper time-step hierarchy accounted); the uniform-resolution codes = their
+  per-Gpc^3 cost x 64 x 523.6 Gpc^3 (the sphere at 2048 per Gpc/h; ignores that none of them fits such a run in memory).
+  Bases differ (ours includes ICs, on 40 GB cards): read the lower panel as orders of magnitude.
+
+### Addendum 2026-11-24 (c): lightcone panel on a like-for-like basis; batch jobs for the N-body codes
+
+User: "Submit batch jobs for all of these to measure fully at matched resolution. Compare the other non-nested codes at uniform 512. remove IC
+generation and compilation from our lightcone time". This SUPERSEDES the lower-panel numbers of addendum (b).
+
+* **Ours, graded lightcone, warm and IC-free (measured, 4 x A100-40GB; `onion_forward.py ON_TIMING=1 ON_REPS=2 LH_PROF=1`, one tier per
+  process, `results/onion_timing_full_tier{0..3}.json`, copies `*_a100_40gb.json`)**: warm tile pass / of which the tiles' fine IC windows
+  (sections icw.* + f.icwin) per tier 256 / 512 / 1024 / 2048: 415 / 183, 117 / 55, 155 / 67, 285 / 117 s -> IC-free 232 + 61 + 88 + 168 =
+  550 s wall = **0.61 GPU-h** (was 2.3 GPU-h with ICs and compilation). Compilation was small (first pass 425 / 139 / 166 / 338 s); the ICs
+  were most of it (global IC stage warm 112 / 37 / 86 / 113 s, plus ~42% of each tile pass). Gradient 1.8 GPU-h is still the box's
+  gradient / forward ratio (not run).
+* **Non-nested codes at uniform 512 per Gpc/h over the sphere** (per-Gpc^3 cost x 523.6): DISCO-DJ 0.35 / 2.6 GPU-h fwd / grad, pmwd 1.8 / 8.0,
+  JaxPM 6.4 / 69, FastPM 6.8, COLA 6.9 node-h. Read with care: ours at 0.61 GPU-h carries 2048 per Gpc/h at the centre; our own uniform 512
+  would be 2.41 s x 523.6 = 0.35 GPU-h. Per particle the onion is ~8x more expensive than our C = 512 box tile (C = 256 tiles with 64 + 64
+  cell buffer / ghost at the fine tiers, lean host transfers f.plc_xfer, 40 GB cards).
+* **Batch jobs** (submitted 2026-11-24): `slurm/codes_uniform512_gadget4_cpu.sbatch` (61942664) and `codes_uniform512_ramses_cpu.sbatch`
+  (61942665): the uniform 512^3 box on one whole CPU node, 128 ranks, account cusp (nyx has 1 CPU node-h); `slurm/onion_timing_4gpu.sbatch`
+  (61942666): the same warm timing on A100-80GB. Re-run `PLOT_TIMES=combined python plot_codes_tk_rk.py` when they finish: it reads
+  `zoom_suite/{gadget,ramses}_hi_batch/time.log` (measured bars replace the hatched ones) and the tier timing records. The interactive
+  attempts were stopped (they ran on the hyperthreads of a shared GPU node); a fixed bug: a stopped run's time.log was read as a measurement.
+* `onion_forward.py`: the lean no-tracer forward returns the field twice (`_` aliased it) -- holding `_` across passes OOM-killed the 2560^3
+  tier's second pass; fixed.
+
+### Addendum 2026-11-24 (d): measured N-body references, ours at uniform 512, harness optimisation
+
+`code-comp/codes_Tk_rk_matched_times_combined.{pdf,png}` (records `results/codes_times_combined.json`, `codes_times_nbody_reference.json`,
+`codes_tk_rk_matched_nbody.npz`). Supersedes the estimates of addenda (b) / (c).
+
+* **Gadget-4 / RAMSES on the uniform 512^3, 1 Gpc/h box: MEASURED**, one whole Perlmutter CPU node each (128 MPI ranks; jobs 61942664 / 61942665,
+  account cusp): 8508 / 7587 node-s (2 h 22 / 2 h 06). The earlier RAMSES estimate (zoom x 8 = 2538) was 3x low. Both are CPU codes. Their z = 0
+  snapshots give the T(k) / r(k) curves of the top panels (absolute: sigma 6.92 / 6.60, max delta 2449 / 2263 on the 512^3 CIC mesh).
+* **Ours on the R = 5 Gpc/h light cone, warm, IC-free, 4 x A100-40GB** (DIFFPM_DESIGN.md 20.2): nested 256 -> 2048: 0.43 GPU-h (0.61 before the
+  async host assembly); uniform 512 with 256-cell tiles: 0.61 GPU-h. Gradients (1.3 / 1.8 GPU-h) are the box's gradient / forward ratio, not run.
+* The other codes' light-cone bars are their per-Gpc^3 box cost x 523.6 Gpc^3 (uniform 512; DISCO-DJ 0.35 GPU-h forward, 2.6 gradient) or per
+  particle x the nested layout (Gadget-4 463, RAMSES 413 node-h): scalings, hatched. DISCO-DJ's forward is cheaper than ours in the harness;
+  ours as a standalone 512 tile equals it (2.41 vs 2.42 s per Gpc^3), and ours is the only one of the two measured as a multi-GPU light cone.
+
+### Addendum 2026-11-24 (e): ours at uniform 512 with 512-cell tiles vs DISCO-DJ
+
+User: "try ours with the 512^3 chunks/tiles uniform vs DISCO-DJ". `onion_forward.py ON_LAYOUT=uni512big ON_C=512` (4 Gpc/h box, 2048^3,
+64 tiles of 512 + 16 + 16, 4 x A100-80GB, debug jobs 61957513 / 14 / 16 via `slurm/onion_uni512_c512_class.sbatch`; three distance classes).
+Warm tile pass / of which IC windows: 113.3 / 58.5, 112.9 / 57.5, 105.9 / 59.4 s at 0 / 2.5 / 4.5 Gpc/h -> IC-free **3.43 / 3.46 / 2.91
+GPU-s per Gpc^3** (256-cell tiles on 40 GB: 4.86 / 4.91 / 3.75); the N-body + crossing + painting alone (f.lc) is 2.54 GPU-s per Gpc^3 at
+d = 0, i.e. the standalone tile's 2.41; the rest is the long-range deposits (0.6), drain and solves. Over the R = 5 Gpc/h sphere:
+**0.46 GPU-h** (256-cell tiles 0.61). DISCO-DJ: 2.42 GPU-s per Gpc^3 forward, 17.7 gradient (its z = 0 box cost with its periodic-tile
+overhead, cube5 accounting) = 0.35 / 2.6 GPU-h for the sphere -- not run as a light cone. So on the forward ours in the multi-GPU light-cone
+harness is 1.3x DISCO-DJ's scaled box cost (1.4x at d = 0, 1.2x beyond 4 Gpc/h); the gradient comparison still rests on the box ratio
+(ours 7.3 vs 17.7 GPU-s per Gpc^3). The 576^3 windows do not fit an A100-40GB (DIFFPM_DESIGN.md 20.2).
+
+### Addendum 2026-11-25: light-cone panel = uniform 512 vs nested; measurement jobs
+
+User: "measure ours at 512-uniform" and "For the 10 Gpc lightcones, measure uniform-512 and nested for the zoom-capable codes, we will plot the
+lower panel as uniform vs nested rather than forward vs grad". The lower panel of `code-comp/codes_Tk_rk_matched_times_combined` now shows the
+FORWARD cost of the R = 5 Gpc/h light cone per code as two bars, uniform 512 per Gpc/h over the sphere and the nested 256 -> 2048 onion; codes
+without multi-resolution show "no zoom". Jobs (all submitted 2026-11-25):
+* `slurm/tile512_noic_classes.sbatch` (61984594 / 95, debug, 80 GB): the production C = 512 tile, IC-free, BFC, forward + gradient, nearest
+  observer distance 0 / 0.5 / 1 / 2 / 3 / 4 / 4.5 Gpc/h (+ centre check) -> ours at uniform 512 = sum over the 10^3 tiles within 5 Gpc/h of a
+  corner observer (forward bar measured; the gradient is printed in the panel title).
+* `slurm/onion_tier_timing_80gb.sbatch` (61984596-98 + two queued behind the debug limit): the onion tiers on 80 GB, tile cores 256 / 384 (and
+  320 at the root); the nested bar takes each tier's fastest measured configuration.
+* `slurm/tier_cost_cpu.sbatch` (61987609-26, cusp, one CPU node each): Gadget-4 and RAMSES on 256^3 uniform boxes of 1000 / 500 / 250 / 125
+  Mpc/h (the onion's four resolutions; ICs `investigations/tier_cost_ics.py`, 2LPT gated against Quijote's own psi_2: corr 0.970, amplitude
+  1.03, `results/gate_tier_cost_ics.json`; absolute sigma_8 0.832 / 0.830 / 0.823 / 0.794 vs the boxes' band-limited 0.833 / 0.834 / 0.833 /
+  0.825). Their nested bar = sum over tiers of particles x measured cost per particle at that resolution, calibrated at the 512 tier to the
+  measured 512^3 box; until the runs finish it uses the 512^3 box's cost per particle for every tier (hatched). A real nested run (2.6e10
+  particles) is beyond the allocation, so these bars stay extrapolations; the CPU codes are charged for the sphere only.
+* **Results so far (2026-11-25 afternoon).** Ours at uniform 512, production open tile (G 16), IC-free, BFC, per nearest-distance class
+  0 / 0.5 / 1 / 2 / 3 / 4 Gpc/h: 2.82 / 2.92 / 2.73 / 2.15 / 2.07 / 1.79 s forward, 7.86 / 7.95 / 7.26 / 5.94 / 5.43 / 4.89 s gradient
+  (centre 2.82 / 7.81; the same tile with ghost 0 2.51 / 6.51 -- the 2.41 / 7.30 s reference of 2026-11-19 is within that range); over the 720
+  tiles within 5 Gpc/h of a corner observer **0.39 GPU-h forward, 1.07 GPU-h gradient**, both measured per class. Ours nested (fastest measured
+  configuration per tier: root C = 320 on 80 GB, 512 / 1024 tiers C = 384 on 40 GB, 2048 tier C = 384 on 80 GB; IC-free 75 / 28 / 42 / 86 s
+  warm on 4 GPUs) **0.26 GPU-h**. Gadget-4 per particle at 256 / 512 / 1024 / 2048 per Gpc/h: 6.22 / 6.21 / 8.01 / 11.65 e-5 node-s (256^3
+  boxes; the 512^3 box 6.34e-5, calibration 1.02) -> nested 517 node-h, uniform 1237. RAMSES tiers failed at start-up first (RAMSES'
+  `initfile` is character(80): the absolute IC path was 81 characters with `/ic_part`; and ascii reading needs npartmax > 1e6 on the reading
+  rank) -- fixed (relative path), resubmitted; its nested bar is the per-particle fallback until then.
+* Fixed on the way: `lightcone_hmc_mosaic.make_lc_chunk` crashed on the periodic tile (ghost 0) since the planner memo of 2026-11-21 (its cache
+  key read `FCACHE`, bound only on the convf path); `FCACHE = False` is now bound first.
+
+### Addendum 2026-11-26: the GPU codes' uniform-512 light-cone volume actually run; harness forward on BFC
+
+User: "Run the uniform-512 lightcones with the other GPU codes for real, don't extrapolate. If we still do not win cleanly over DISCO-DJ we will
+need to revise further". `investigations/bench_codes_sphere.py` + `slurm/bench_codes_sphere.sbatch` evolve EVERY periodic tile (core + 64-cell
+buffer, own 2LPT + PM to z = 0, + the tile side of the large-scale correction) whose core lies within 5 Gpc/h of a corner observer -- the same
+rule and grid as ours -- one worker per GPU, warm GPU-s summed (`results/bench_codes_sphere_r5.json`): **DISCO-DJ 720 tiles of 640^3 0.462 GPU-h,
+pmwd 1688 tiles of 512^3 1.157 GPU-h**, JaxPM (1688 x 512^3) re-running on BFC. All three agree on the z = 0 rms displacement (10.0-10.1 Mpc/h).
+TRAP: the first launch used the platform allocator and DISCO-DJ ran 2x slower per tile (4.5 vs 2.3 s; pmwd 1.8x): every code comparison is on
+JaxPM's / JAX's BFC pool (`ALLOC=bfc` is now the launcher default). Ours, same volume, the production C = 512 tile per distance class with the
+FORWARD-ONLY program (`BENCH_FWD_ONLY=1`, no gradient caches: 2.62 / 2.69 / 2.36 / 1.88 / 1.69 / 1.51 / 1.34 s at 0 / 0.5 / 1 / 2 / 3 / 4 / 4.5
+Gpc/h; centre 2.49): **0.324 GPU-h = 1.43x faster than DISCO-DJ's real run**; nested 0.26 GPU-h (being re-timed on BFC). The gradient is not part
+of this panel (ours 1.07 GPU-h measured at uniform 512; DISCO-DJ's box gradient is 2.4x ours per Gpc^3).
+
+Harness forward (DIFFPM_DESIGN.md 20.2): (1) **BFC on 80 GB cards**: the 512-tile uniform layout's warm pass 113.3 -> 88.8 s, N-body section
+40.7 -> 28.5 s; IC-free 3.43 -> 2.50 GPU-s per Gpc^3 = the standalone tile -- the harness overhead vs the tile was the platform allocator. The 80 GB
+harness launchers now default to `LH_ALLOC=bfc` (the global `LH_ALLOC=auto` rule of 2026-10-19 is unchanged). (2) `LH_FWD_ICW_CACHE_GIB` (opt-in):
+the long-range pass's IC windows kept on the GPUs for the tile pass, -25% on a forward WITH ICs, field equal at the run-to-run floor
+(`results/gate_fwd_icw_cache.json`). (3) Measured, no gain: the opt-in Pallas short-range kernel in forward mode (1.91 vs 1.85 s), the
+long-range source deposit's scatter chunk size (33 ms per epoch at 2^21 .. 2^24); a kernel trace of the tile forward is GPU-bound with no dominant
+kernel (force gather 20%, then a long tail).
+
+### Addendum 2026-11-26 (b): forward items 1 and 2 (right-sized nested tiers; coarse long-range source deposit)
+
+Details and gates: DIFFPM_DESIGN.md 20.3. Item 2 `LH_LP_COARSE=2` (opt-in): every particle on a 2x coarser grid with the exact second-moment
+kernel fix -- matter power within 1e-4 of the fine deposit at every k, phases 1e-7, FD gradient unchanged; C = 512 tile forward 2.56 -> 2.20 s
+(-14%), forward + gradient 7.72 -> 7.24 s (-6%); uniform-512 light cone ~0.324 -> ~0.28 GPU-h (scaled by the centre tile's ratio, not re-measured
+per class). The block-mean variant (`=1`) fails (-0.5% power at k 0.05-0.2). Item 1 `ON_LAYOUT=slim`: 512 / 1024 tiers right-sized pass (<= 1e-5 /
+<= 7e-5 inside the science radius), the 2048 tier at a 62.5 Mpc/h margin fails (1 - r ~1e-2 at its centre); nested light cone 0.172 -> 0.155 GPU-h
+with tiers 1-2 right-sized. The comparison figure's nested bar (0.216 GPU-h from the batch tier records) has not been switched to these
+same-node numbers.
+* **Update, same day:** with `LH_LP_COARSE=2` (now the default of the large forward runs) ours at uniform 512 over the R = 5 Gpc/h light cone is
+  **0.269 GPU-h vs DISCO-DJ 0.462 (1.72x), pmwd 1.16, JaxPM 7.49** -- every number a real run (ours: per-distance-class production tiles summed over
+  the same 720 tiles; theirs: every tile evolved). Nested 256 -> 2048 (graded layout): 0.148 GPU-h. DIFFPM_DESIGN.md 20.3.
+
+### Addendum 2026-11-26 (c): sCOLA in the light-cone panel (paper rates, not run); figure layout
+
+User: "Rather than using FastPM for the COLA estimate, use the production version of sCOLA from https://git.aquila-consortium.org/Aquila-Consortium/simbelmyne".
+That server (athos.iap.fr, 194.57.221.134) is UNREACHABLE from Perlmutter (ports 443 / 22 / 80 time out from compute and login nodes; no public
+mirror found), so sCOLA could not be built or run here. User: "Plot the 690 on the plot with an astrix and add a dashed bar extending directly above
+to 1400. Make a note of this." The light-cone panel's COLA bar is now **sCOLA (10), extrapolated from the paper's rates** (Aubin, Leclercq & Lavaux,
+arXiv:2610.26639; inputs verified against the abstract + sec. I only, the oversimulation factors from a summary): 4.6 CPU-s per million evolved
+particles per step, 10 KDK steps from a = 0.05, PM mesh 2x the particle grid, ICs not counted; scaled to our uniform-512 R = 5 Gpc/h light cone
+(7.0e10 particles kept, dx 1.95; the buffer keeps its physical width, so the oversimulation carries over). **690 CPU-h** (solid bar, `*`) = their
+recommended 192/16 tiles (oversimulation 1.59) with their light-cone tile stop (-52%); **dashed to 1400 CPU-h** ~ the 64/16 tiles as run in the
+paper (3.38) with the stop, or 192/16 without it (3,050 CPU-h for 64/16 without the stop is off the bar). Plotted in node-h at 128 cores per node
+(5.4 / 10.9). Their CPU-h are on their cluster, not Perlmutter Milan; their 52% stop saving is for an octant to z = 10.9 (ours saves ~30% at R = 5).
+The box panel keeps the measured FastPM COLA bar. Once the code is on Perlmutter (clone elsewhere, rsync to /pscratch/sd/c/cjacobus/ext_codes/), the
+bar becomes a real run. Layout (same request): both bar panels carry a right-hand CPU axis (CPU node-s / node-h, same scale as the GPU axis); the r(k)
+label and tick labels are on its panel's right side; the square panels are larger (wspace 0.36 -> 0.10, top row 4.6 -> 5.2).
+
+### Addendum 2026-11-26 (d): volume-scaling figure (extrapolated from the records above)
+
+User: "Make a plot showing how our mosaic tiles scale at uniform 512 vs distributed codes without tiling. Plot log-log volume vs time, from
+1 Gpc^3 to 1000. extrapolate from timings we already have." `code-comp/codes_scaling_volume.{pdf,png}` (`investigations/plot_codes_scaling.py`,
+record `results/codes_scaling_volume.json`; nothing new was run). Left: total forward cost vs V (GPU-h / CPU node-h on one axis); right: cost per
+Gpc^3. Rules: ours (tiled) = 2.41 GPU-s per Gpc^3 forward, 7.30 gradient, x V (after the ICs a tile exchanges only the 2LPT long-range-source
+halo), with three measured anchors (one tile; 64 tiles on 4 GPUs, 2.50 GPU-s per Gpc^3; the R = 5 Gpc/h light cone, 0.269 GPU-h, cheaper per
+volume through the tile stop). Untiled codes = their measured 1 Gpc^3 box cost x V log N(V) / log N(1) (RAMSES x V) -- PERFECT weak scaling,
+communication not charged: LOWER BOUNDS for JaxPM (distributed FFT), FastPM, COLA, Gadget-4, RAMSES. DISCO-DJ / pmwd (single-device codes) are
+their 1 Gpc^3 points; their measured tile-ensemble light cones are shown as open markers at 523.6 Gpc^3. sCOLA (also tiled) is linear from the
+paper's rates (76.7 node-s per Gpc^3), not run. At 1000 Gpc^3: ours 0.67 / 2.0 GPU-h fwd / grad; JaxPM >= 16.7 / 179 GPU-h; FastPM / COLA >= 18
+node-h; sCOLA ~21 node-h; RAMSES >= 2.1e3, Gadget-4 >= 3.2e3 node-h. Not shown: our global coarse IC stage (it grows with V; the comparison
+excludes IC generation for every code). The one measured multi-NODE point of ours is with ICs (the 25-rank layer, sec 13 of DIFFPM_DESIGN.md)
+and is therefore not on this figure.
+
+### Addendum 2026-11-26 (e): published weak-scaling bands; weak-scaling measurement jobs
+
+User: "I would have expected the slopes of the distributed (non-mosaic) codes to be steeper" -> "queue jobs to measure these times for all codes.
+meanwhile fill in the plot with estimated numbers from their published results". The first version charged the untiled codes only N log N
+(perfect weak scaling: log2 N 27 -> 37 over 1 -> 1000 Gpc^3, a slope ~1.05 on log-log). Now each untiled code is a band: perfect scaling (thin) to
+cost / e(P) with a PUBLISHED weak-scaling efficiency (bold), P = V devices at the measured box's load, extended log-linearly in P, floored at 20%:
+Gadget-4 66% at 1e5 cores vs 1 core w.r.t. N log N (Springel+ 2021 sec. 10.2, Fig. 62; read from the paper's text) -> 0.76 at 1000 nodes relative
+to one node; RAMSES 65% per x64 ranks (DEUS, arXiv:1206.2838, full run; 90% for the Poisson solver alone -- from a search snippet, not re-read);
+FastPM / COLA: no weak-scaling test published (Feng+ 2016 sec. 2.4 is strong scaling: cost x1.45 for x64 cores), proxy CUBEP3M 58% per x25 cores
+(Harnois-Deraps+ 2013 as quoted by Springel+ 2021); JaxPM: jaxDecomp's FFT weak scaling read off Kabalan+ 2026 (JOSS 11, 8852) Fig. 3 (float32,
+H100, 2^20 elements per GPU: 0.119 ms at 2 GPUs -> 0.388 ms at 256, x3.26 vs x1.33 for N log N = 41% per x128), applied to the whole step --
+pessimistic (tiny local volume, FFT only part of a step). At 1000 Gpc^3 forward (published edge): JaxPM 84 GPU-h, FastPM / COLA ~89 node-h, RAMSES
+5.0e3, Gadget-4 4.2e3 node-h; ours 0.67 GPU-h (linear, multi-node unmeasured), sCOLA ~21 node-h.
+
+Measurement jobs (submitted 2026-11-26; launchers in slurm/): weak scaling at a fixed load per device --
+* ours: `weak_scaling_ours.sbatch` (bench_5gpc_mosaic.py with the new `BENCH_NOIC=1`: IC stage outside the timer, forward(ic=),
+  grad_through(ic_adjoint=False)), one C = 512 tile per GPU, 1 / 8 / 64 GPUs = 1^3 / 2^3 / 4^3 tiles, block frame + MPI + local painting + LR coarse
+  frame, DM, all 8 steps (LH_LC_STOP=0), BFC: jobs 62068242 / 43 / 44 (chained afterok).
+* JaxPM's own distributed mode: `weak_scaling_jaxpm.sbatch` + `investigations/weak_scaling_jaxpm.py` (jax.distributed, NamedSharding over a 2-D pencil
+  grid, jaxdecomp FFT + halo 32), 512^3 per GPU, 1 / 8 / 64 GPUs, 64 steps, IC timed separately: first chain 62068245 failed at once (JaxPM 0.1.6 autoshmap passes check_rep positionally; JAX 0.9 made it keyword-only check_vma -- shimmed in the driver, no arithmetic change), resubmitted 62068439 / 40 / 41. jaxdecomp 0.2.9 under JAX 0.9.0 on
+  CUDA is untested -- the 1-GPU arm (debug) is the canary.
+* FastPM / COLA: `weak_scaling_fastpm.sbatch`, 512^3 per CPU node, 1 / 8 / 64 nodes, FastPM's own ICs from the CAMB table, IC time removed by a
+  one-step run: FastPM 62068248 / 49 / 50, COLA 62068251 / 52 / 53 (account cusp).
+* Gadget-4 / RAMSES: `weak_scaling_nbody.sbatch`, 256^3 per node: 8 nodes on the measured uniform 512^3 box's inputs (62068254 / 55); the 1-node point
+  at that load is the measured 256^3 / 500 Mpc/h tier run. A 64-node Gadget-4 point needs 1024^3 ICs and a PMGRID = 1024 build (not set up); RAMSES
+  ascii ICs do not scale to 1e9 particles (one reading rank) -- grafic ICs would be needed.
+When they finish, `plot_codes_scaling.py` should take the measured e(P) in place of the published ones (not wired yet).

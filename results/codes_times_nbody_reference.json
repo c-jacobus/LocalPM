@@ -1,0 +1,18 @@
+{
+ "zoom": {
+  "gadget_node_s": 2802.5,
+  "ramses_node_s": 317.25,
+  "particles": 31457280,
+  "fine": 16777216
+ },
+ "Gadget-4": {
+  "node_s": 8508.0,
+  "est": false,
+  "note": "measured: one CPU node, 128 ranks, uniform 512^3"
+ },
+ "RAMSES": {
+  "node_s": 7587.0,
+  "est": false,
+  "note": "measured: one CPU node, 128 ranks, uniform 512^3"
+ }
+}

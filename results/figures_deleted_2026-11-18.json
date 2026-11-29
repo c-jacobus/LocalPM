@@ -1,0 +1,962 @@
+{
+ "date": "2026-11-18",
+ "rule": "figures/ files referenced by no document, script, launcher or memory note AND last modified before 2026-11-11 (user: clear up expired figures; delete permanently)",
+ "n": 191,
+ "deleted": [
+  {
+   "file": "abacus_evolved_ops_evolved_g2.png",
+   "bytes": 330662,
+   "mtime": "2026-10-30"
+  },
+  {
+   "file": "abacus_evolved_ops_evolved_insample3001.png",
+   "bytes": 389451,
+   "mtime": "2026-10-30"
+  },
+  {
+   "file": "abacus_fog_oos_r512_shells.png",
+   "bytes": 368304,
+   "mtime": "2026-11-01"
+  },
+  {
+   "file": "abacus_fog_oos_shells.png",
+   "bytes": 459662,
+   "mtime": "2026-11-01"
+  },
+  {
+   "file": "abacus_pgd_prd_real_heft.pdf",
+   "bytes": 33450,
+   "mtime": "2026-11-03"
+  },
+  {
+   "file": "abacus_pgd_prd_real_heft.png",
+   "bytes": 202960,
+   "mtime": "2026-11-03"
+  },
+  {
+   "file": "abacus_pgd_prd_real_s3.pdf",
+   "bytes": 33484,
+   "mtime": "2026-11-03"
+  },
+  {
+   "file": "abacus_pgd_prd_real_s3.png",
+   "bytes": 206643,
+   "mtime": "2026-11-03"
+  },
+  {
+   "file": "bench_codes_galaxies_n1e-4_pk_r.pdf",
+   "bytes": 82777,
+   "mtime": "2026-11-03"
+  },
+  {
+   "file": "bench_codes_galaxies_n1e-4_pk_r.png",
+   "bytes": 376353,
+   "mtime": "2026-11-03"
+  },
+  {
+   "file": "bench_codes_galaxies_n3e-4_pk_r.pdf",
+   "bytes": 86289,
+   "mtime": "2026-11-03"
+  },
+  {
+   "file": "bench_codes_galaxies_n3e-4_pk_r.png",
+   "bytes": 378797,
+   "mtime": "2026-11-03"
+  },
+  {
+   "file": "cosmo3_dm_corner_band_mf1.pdf",
+   "bytes": 93616,
+   "mtime": "2026-11-04"
+  },
+  {
+   "file": "cosmo3_dm_corner_band_mf1.png",
+   "bytes": 243016,
+   "mtime": "2026-11-04"
+  },
+  {
+   "file": "cosmo3_dm_corner_band_mf2.pdf",
+   "bytes": 76328,
+   "mtime": "2026-11-04"
+  },
+  {
+   "file": "cosmo3_dm_corner_band_mf2.png",
+   "bytes": 210590,
+   "mtime": "2026-11-04"
+  },
+  {
+   "file": "cosmo3_dm_corner_bandjdeb_mf1.pdf",
+   "bytes": 73128,
+   "mtime": "2026-11-04"
+  },
+  {
+   "file": "cosmo3_dm_corner_bandjdeb_mf1.png",
+   "bytes": 215469,
+   "mtime": "2026-11-04"
+  },
+  {
+   "file": "cosmo3_dm_corner_bandjdeb_mf2.pdf",
+   "bytes": 78831,
+   "mtime": "2026-11-04"
+  },
+  {
+   "file": "cosmo3_dm_corner_bandjdeb_mf2.png",
+   "bytes": 218004,
+   "mtime": "2026-11-04"
+  },
+  {
+   "file": "cosmo3_dm_corner_fieldT_k0.2.pdf",
+   "bytes": 64964,
+   "mtime": "2026-11-04"
+  },
+  {
+   "file": "cosmo3_dm_corner_fieldT_k0.2.png",
+   "bytes": 179182,
+   "mtime": "2026-11-04"
+  },
+  {
+   "file": "cosmo3_dm_corner_fieldT_k0.3.pdf",
+   "bytes": 69245,
+   "mtime": "2026-11-04"
+  },
+  {
+   "file": "cosmo3_dm_corner_fieldT_k0.3.png",
+   "bytes": 179554,
+   "mtime": "2026-11-04"
+  },
+  {
+   "file": "cosmo3_dm_corner_k0.1.pdf",
+   "bytes": 54125,
+   "mtime": "2026-11-03"
+  },
+  {
+   "file": "cosmo3_dm_corner_k0.1.png",
+   "bytes": 132303,
+   "mtime": "2026-11-03"
+  },
+  {
+   "file": "cosmo3_dm_corner_k0.2.pdf",
+   "bytes": 46670,
+   "mtime": "2026-11-03"
+  },
+  {
+   "file": "cosmo3_dm_corner_k0.2.png",
+   "bytes": 116486,
+   "mtime": "2026-11-03"
+  },
+  {
+   "file": "cosmo3_dm_corner_k0.3.pdf",
+   "bytes": 51476,
+   "mtime": "2026-11-03"
+  },
+  {
+   "file": "cosmo3_dm_corner_k0.3.png",
+   "bytes": 136555,
+   "mtime": "2026-11-03"
+  },
+  {
+   "file": "cosmo3_gal_calibrated_heftthr_ph3001.pdf",
+   "bytes": 63991,
+   "mtime": "2026-11-06"
+  },
+  {
+   "file": "cosmo3_gal_calibrated_heftthr_ph3001.png",
+   "bytes": 166176,
+   "mtime": "2026-11-06"
+  },
+  {
+   "file": "cosmo3_gal_calibrated_heftthr_ph3005.pdf",
+   "bytes": 60305,
+   "mtime": "2026-11-06"
+  },
+  {
+   "file": "cosmo3_gal_calibrated_heftthr_ph3005.png",
+   "bytes": 159487,
+   "mtime": "2026-11-06"
+  },
+  {
+   "file": "cosmo3_gal_calibrated_heftthr_ph3013.pdf",
+   "bytes": 60864,
+   "mtime": "2026-11-06"
+  },
+  {
+   "file": "cosmo3_gal_calibrated_heftthr_ph3013.png",
+   "bytes": 155058,
+   "mtime": "2026-11-06"
+  },
+  {
+   "file": "cosmo3_gal_calibrated_heftthr_ph3020.pdf",
+   "bytes": 59360,
+   "mtime": "2026-11-06"
+  },
+  {
+   "file": "cosmo3_gal_calibrated_heftthr_ph3020.png",
+   "bytes": 155846,
+   "mtime": "2026-11-06"
+  },
+  {
+   "file": "cosmo3_gal_calibrated_heftthr_ph3031.pdf",
+   "bytes": 59784,
+   "mtime": "2026-11-06"
+  },
+  {
+   "file": "cosmo3_gal_calibrated_heftthr_ph3031.png",
+   "bytes": 158879,
+   "mtime": "2026-11-06"
+  },
+  {
+   "file": "cosmo3_gal_calibrated_s3.pdf",
+   "bytes": 77211,
+   "mtime": "2026-11-05"
+  },
+  {
+   "file": "cosmo3_gal_calibrated_s3.png",
+   "bytes": 184592,
+   "mtime": "2026-11-05"
+  },
+  {
+   "file": "cosmo3_gal_corner_heft.pdf",
+   "bytes": 63879,
+   "mtime": "2026-11-05"
+  },
+  {
+   "file": "cosmo3_gal_corner_heft.png",
+   "bytes": 193842,
+   "mtime": "2026-11-05"
+  },
+  {
+   "file": "cosmo3_gal_corner_s3.pdf",
+   "bytes": 69201,
+   "mtime": "2026-11-05"
+  },
+  {
+   "file": "cosmo3_gal_corner_s3.png",
+   "bytes": 214247,
+   "mtime": "2026-11-05"
+  },
+  {
+   "file": "cosmo3_gal_pk_vs_field_heft.pdf",
+   "bytes": 64842,
+   "mtime": "2026-11-05"
+  },
+  {
+   "file": "cosmo3_gal_pk_vs_field_heft.png",
+   "bytes": 187045,
+   "mtime": "2026-11-05"
+  },
+  {
+   "file": "cosmo3_gal_pk_vs_field_heftthr.pdf",
+   "bytes": 65881,
+   "mtime": "2026-11-05"
+  },
+  {
+   "file": "cosmo3_gal_pk_vs_field_heftthr.png",
+   "bytes": 197815,
+   "mtime": "2026-11-05"
+  },
+  {
+   "file": "cosmo3_gal_pk_vs_field_s3.pdf",
+   "bytes": 54622,
+   "mtime": "2026-11-05"
+  },
+  {
+   "file": "cosmo3_gal_pk_vs_field_s3.png",
+   "bytes": 159964,
+   "mtime": "2026-11-05"
+  },
+  {
+   "file": "cosmo3_gal_pkcomp_heldout_ph3001.pdf",
+   "bytes": 61716,
+   "mtime": "2026-11-06"
+  },
+  {
+   "file": "cosmo3_gal_pkcomp_heldout_ph3001.png",
+   "bytes": 137601,
+   "mtime": "2026-11-06"
+  },
+  {
+   "file": "cosmo3_gal_pkcomp_heldout_ph3005.pdf",
+   "bytes": 61936,
+   "mtime": "2026-11-06"
+  },
+  {
+   "file": "cosmo3_gal_pkcomp_heldout_ph3005.png",
+   "bytes": 140330,
+   "mtime": "2026-11-06"
+  },
+  {
+   "file": "cosmo3_gal_pkcomp_heldout_ph3013.pdf",
+   "bytes": 61136,
+   "mtime": "2026-11-06"
+  },
+  {
+   "file": "cosmo3_gal_pkcomp_heldout_ph3013.png",
+   "bytes": 141091,
+   "mtime": "2026-11-06"
+  },
+  {
+   "file": "cosmo3_gal_pkcomp_heldout_ph3020.pdf",
+   "bytes": 61527,
+   "mtime": "2026-11-06"
+  },
+  {
+   "file": "cosmo3_gal_pkcomp_heldout_ph3020.png",
+   "bytes": 133560,
+   "mtime": "2026-11-06"
+  },
+  {
+   "file": "cosmo3_gal_pkcomp_heldout_ph3031.pdf",
+   "bytes": 59377,
+   "mtime": "2026-11-06"
+  },
+  {
+   "file": "cosmo3_gal_pkcomp_heldout_ph3031.png",
+   "bytes": 133069,
+   "mtime": "2026-11-06"
+  },
+  {
+   "file": "cosmo3_gal_pkinfer_heldout_ph3001.pdf",
+   "bytes": 84712,
+   "mtime": "2026-11-07"
+  },
+  {
+   "file": "cosmo3_gal_pkinfer_heldout_ph3001.png",
+   "bytes": 171149,
+   "mtime": "2026-11-07"
+  },
+  {
+   "file": "cosmo3_gal_pkinfer_heldout_ph3005.pdf",
+   "bytes": 83612,
+   "mtime": "2026-11-07"
+  },
+  {
+   "file": "cosmo3_gal_pkinfer_heldout_ph3005.png",
+   "bytes": 173323,
+   "mtime": "2026-11-07"
+  },
+  {
+   "file": "cosmo3_gal_pkinfer_heldout_ph3013.pdf",
+   "bytes": 72242,
+   "mtime": "2026-11-07"
+  },
+  {
+   "file": "cosmo3_gal_pkinfer_heldout_ph3013.png",
+   "bytes": 153903,
+   "mtime": "2026-11-07"
+  },
+  {
+   "file": "cosmo3_gal_pkinfer_heldout_ph3020.pdf",
+   "bytes": 80705,
+   "mtime": "2026-11-07"
+  },
+  {
+   "file": "cosmo3_gal_pkinfer_heldout_ph3020.png",
+   "bytes": 157941,
+   "mtime": "2026-11-07"
+  },
+  {
+   "file": "cosmo3_gal_pkinfer_heldout_ph3031.pdf",
+   "bytes": 76086,
+   "mtime": "2026-11-07"
+  },
+  {
+   "file": "cosmo3_gal_pkinfer_heldout_ph3031.png",
+   "bytes": 162111,
+   "mtime": "2026-11-07"
+  },
+  {
+   "file": "cosmo3_gal_pkinfer_simple_ph3001.pdf",
+   "bytes": 72348,
+   "mtime": "2026-11-07"
+  },
+  {
+   "file": "cosmo3_gal_pkinfer_simple_ph3001.png",
+   "bytes": 143880,
+   "mtime": "2026-11-07"
+  },
+  {
+   "file": "cosmo3_gal_pkinfer_simple_ph3005.pdf",
+   "bytes": 79564,
+   "mtime": "2026-11-07"
+  },
+  {
+   "file": "cosmo3_gal_pkinfer_simple_ph3005.png",
+   "bytes": 158023,
+   "mtime": "2026-11-07"
+  },
+  {
+   "file": "cosmo3_gal_pkinfer_simple_ph3013.pdf",
+   "bytes": 67674,
+   "mtime": "2026-11-07"
+  },
+  {
+   "file": "cosmo3_gal_pkinfer_simple_ph3013.png",
+   "bytes": 137215,
+   "mtime": "2026-11-07"
+  },
+  {
+   "file": "cosmo3_gal_pkinfer_simple_ph3020.pdf",
+   "bytes": 75397,
+   "mtime": "2026-11-07"
+  },
+  {
+   "file": "cosmo3_gal_pkinfer_simple_ph3020.png",
+   "bytes": 155099,
+   "mtime": "2026-11-07"
+  },
+  {
+   "file": "cosmo3_gal_pkinfer_simple_ph3031.pdf",
+   "bytes": 72026,
+   "mtime": "2026-11-07"
+  },
+  {
+   "file": "cosmo3_gal_pkinfer_simple_ph3031.png",
+   "bytes": 147481,
+   "mtime": "2026-11-07"
+  },
+  {
+   "file": "cosmo3_muse_corner4d_heldout.png",
+   "bytes": 809837,
+   "mtime": "2026-11-09"
+  },
+  {
+   "file": "cosmo3_muse_corner4d_ph3001.pdf",
+   "bytes": 84570,
+   "mtime": "2026-11-09"
+  },
+  {
+   "file": "cosmo3_muse_corner4d_ph3001.png",
+   "bytes": 205989,
+   "mtime": "2026-11-09"
+  },
+  {
+   "file": "cosmo3_muse_corner4d_ph3005.pdf",
+   "bytes": 98023,
+   "mtime": "2026-11-09"
+  },
+  {
+   "file": "cosmo3_muse_corner4d_ph3005.png",
+   "bytes": 211944,
+   "mtime": "2026-11-09"
+  },
+  {
+   "file": "cosmo3_muse_corner4d_ph3013.pdf",
+   "bytes": 82608,
+   "mtime": "2026-11-09"
+  },
+  {
+   "file": "cosmo3_muse_corner4d_ph3013.png",
+   "bytes": 200339,
+   "mtime": "2026-11-09"
+  },
+  {
+   "file": "cosmo3_muse_corner4d_ph3020.pdf",
+   "bytes": 90927,
+   "mtime": "2026-11-09"
+  },
+  {
+   "file": "cosmo3_muse_corner4d_ph3020.png",
+   "bytes": 199644,
+   "mtime": "2026-11-09"
+  },
+  {
+   "file": "cosmo3_muse_corner4d_ph3031.pdf",
+   "bytes": 76347,
+   "mtime": "2026-11-09"
+  },
+  {
+   "file": "cosmo3_muse_corner4d_ph3031.png",
+   "bytes": 184849,
+   "mtime": "2026-11-09"
+  },
+  {
+   "file": "cosmo3_muse_corner5d_heldout.png",
+   "bytes": 1084033,
+   "mtime": "2026-11-09"
+  },
+  {
+   "file": "cosmo3_muse_corner5d_ph3001.pdf",
+   "bytes": 101323,
+   "mtime": "2026-11-09"
+  },
+  {
+   "file": "cosmo3_muse_corner5d_ph3001.png",
+   "bytes": 265516,
+   "mtime": "2026-11-09"
+  },
+  {
+   "file": "cosmo3_muse_corner5d_ph3005.pdf",
+   "bytes": 115982,
+   "mtime": "2026-11-09"
+  },
+  {
+   "file": "cosmo3_muse_corner5d_ph3005.png",
+   "bytes": 275510,
+   "mtime": "2026-11-09"
+  },
+  {
+   "file": "cosmo3_muse_corner5d_ph3013.pdf",
+   "bytes": 98335,
+   "mtime": "2026-11-09"
+  },
+  {
+   "file": "cosmo3_muse_corner5d_ph3013.png",
+   "bytes": 253574,
+   "mtime": "2026-11-09"
+  },
+  {
+   "file": "cosmo3_muse_corner5d_ph3020.pdf",
+   "bytes": 106810,
+   "mtime": "2026-11-09"
+  },
+  {
+   "file": "cosmo3_muse_corner5d_ph3020.png",
+   "bytes": 254543,
+   "mtime": "2026-11-09"
+  },
+  {
+   "file": "cosmo3_muse_corner5d_ph3031.pdf",
+   "bytes": 90752,
+   "mtime": "2026-11-09"
+  },
+  {
+   "file": "cosmo3_muse_corner5d_ph3031.png",
+   "bytes": 235057,
+   "mtime": "2026-11-09"
+  },
+  {
+   "file": "cosmo3_pk_corner_free_k0.2.png",
+   "bytes": 348224,
+   "mtime": "2026-10-31"
+  },
+  {
+   "file": "cosmo3_pk_corner_held_k0.2.png",
+   "bytes": 313514,
+   "mtime": "2026-10-31"
+  },
+  {
+   "file": "cosmo3_pk_corner_pgd_tracers_k0.2.pdf",
+   "bytes": 57164,
+   "mtime": "2026-11-02"
+  },
+  {
+   "file": "cosmo3_pk_corner_pgd_tracers_k0.2.png",
+   "bytes": 96978,
+   "mtime": "2026-11-02"
+  },
+  {
+   "file": "cosmo3_pk_corner_pgd_tracers_k0.3.pdf",
+   "bytes": 72090,
+   "mtime": "2026-11-02"
+  },
+  {
+   "file": "cosmo3_pk_corner_pgd_tracers_k0.3.png",
+   "bytes": 134772,
+   "mtime": "2026-11-02"
+  },
+  {
+   "file": "cosmo3_pk_corner_tracers_k0.2.pdf",
+   "bytes": 58231,
+   "mtime": "2026-11-01"
+  },
+  {
+   "file": "cosmo3_pk_corner_tracers_k0.2.png",
+   "bytes": 97886,
+   "mtime": "2026-11-01"
+  },
+  {
+   "file": "cosmo3_pk_fog_phys_k0.2.pdf",
+   "bytes": 65450,
+   "mtime": "2026-10-31"
+  },
+  {
+   "file": "cosmo3_pk_fog_phys_k0.2.png",
+   "bytes": 293386,
+   "mtime": "2026-10-31"
+  },
+  {
+   "file": "cosmo3_pk_fog_phys_k0.3.pdf",
+   "bytes": 59038,
+   "mtime": "2026-10-31"
+  },
+  {
+   "file": "cosmo3_pk_fog_phys_k0.3.png",
+   "bytes": 261398,
+   "mtime": "2026-10-31"
+  },
+  {
+   "file": "cosmo3_pk_fog_theta_k0.2.pdf",
+   "bytes": 69102,
+   "mtime": "2026-10-31"
+  },
+  {
+   "file": "cosmo3_pk_fog_theta_k0.2.png",
+   "bytes": 303087,
+   "mtime": "2026-10-31"
+  },
+  {
+   "file": "cosmo3_pk_fog_theta_k0.3.pdf",
+   "bytes": 61374,
+   "mtime": "2026-10-31"
+  },
+  {
+   "file": "cosmo3_pk_fog_theta_k0.3.png",
+   "bytes": 271504,
+   "mtime": "2026-10-31"
+  },
+  {
+   "file": "cosmo3_pk_s3_vs_heft_fixed.pdf",
+   "bytes": 84001,
+   "mtime": "2026-11-03"
+  },
+  {
+   "file": "cosmo3_pk_s3_vs_heft_fixed.png",
+   "bytes": 319127,
+   "mtime": "2026-11-03"
+  },
+  {
+   "file": "cosmo3_pk_s3_vs_heft_mockstack.pdf",
+   "bytes": 79543,
+   "mtime": "2026-11-03"
+  },
+  {
+   "file": "cosmo3_pk_s3_vs_heft_mockstack.png",
+   "bytes": 313295,
+   "mtime": "2026-11-03"
+  },
+  {
+   "file": "cosmo3_pk_s3_vs_heft_stack.pdf",
+   "bytes": 63221,
+   "mtime": "2026-11-03"
+  },
+  {
+   "file": "cosmo3_pk_s3_vs_heft_stack.png",
+   "bytes": 268799,
+   "mtime": "2026-11-03"
+  },
+  {
+   "file": "cosmo3_pk_stack216_phys_k0.2.pdf",
+   "bytes": 59853,
+   "mtime": "2026-10-31"
+  },
+  {
+   "file": "cosmo3_pk_stack216_phys_k0.2.png",
+   "bytes": 258795,
+   "mtime": "2026-10-31"
+  },
+  {
+   "file": "cosmo3_pk_stack216_phys_k0.3.pdf",
+   "bytes": 55968,
+   "mtime": "2026-10-31"
+  },
+  {
+   "file": "cosmo3_pk_stack216_phys_k0.3.png",
+   "bytes": 246739,
+   "mtime": "2026-10-31"
+  },
+  {
+   "file": "cosmo3_pk_stack216_small_phys_k0.2.pdf",
+   "bytes": 57726,
+   "mtime": "2026-10-31"
+  },
+  {
+   "file": "cosmo3_pk_stack216_small_phys_k0.2.png",
+   "bytes": 213741,
+   "mtime": "2026-10-31"
+  },
+  {
+   "file": "cosmo3_pk_stack216_small_phys_k0.3.pdf",
+   "bytes": 56070,
+   "mtime": "2026-10-31"
+  },
+  {
+   "file": "cosmo3_pk_stack216_small_phys_k0.3.png",
+   "bytes": 214852,
+   "mtime": "2026-10-31"
+  },
+  {
+   "file": "cosmo3_pk_stack216_small_theta_k0.2.pdf",
+   "bytes": 55957,
+   "mtime": "2026-10-31"
+  },
+  {
+   "file": "cosmo3_pk_stack216_small_theta_k0.2.png",
+   "bytes": 205383,
+   "mtime": "2026-10-31"
+  },
+  {
+   "file": "cosmo3_pk_stack216_small_theta_k0.3.pdf",
+   "bytes": 52915,
+   "mtime": "2026-10-31"
+  },
+  {
+   "file": "cosmo3_pk_stack216_small_theta_k0.3.png",
+   "bytes": 194362,
+   "mtime": "2026-10-31"
+  },
+  {
+   "file": "cosmo3_pk_stack216_theta_k0.2.pdf",
+   "bytes": 57823,
+   "mtime": "2026-10-31"
+  },
+  {
+   "file": "cosmo3_pk_stack216_theta_k0.2.png",
+   "bytes": 245998,
+   "mtime": "2026-10-31"
+  },
+  {
+   "file": "cosmo3_pk_stack216_theta_k0.3.pdf",
+   "bytes": 51945,
+   "mtime": "2026-10-31"
+  },
+  {
+   "file": "cosmo3_pk_stack216_theta_k0.3.png",
+   "bytes": 215514,
+   "mtime": "2026-10-31"
+  },
+  {
+   "file": "cosmo3_single_box_compare_ph3005.pdf",
+   "bytes": 61996,
+   "mtime": "2026-11-08"
+  },
+  {
+   "file": "cosmo3_single_box_compare_ph3005.png",
+   "bytes": 150515,
+   "mtime": "2026-11-08"
+  },
+  {
+   "file": "cosmo3_single_box_compare_ph3013.pdf",
+   "bytes": 57476,
+   "mtime": "2026-11-08"
+  },
+  {
+   "file": "cosmo3_single_box_compare_ph3013.png",
+   "bytes": 148365,
+   "mtime": "2026-11-08"
+  },
+  {
+   "file": "cosmo3_single_box_compare_ph3020.pdf",
+   "bytes": 61300,
+   "mtime": "2026-11-08"
+  },
+  {
+   "file": "cosmo3_single_box_compare_ph3020.png",
+   "bytes": 143185,
+   "mtime": "2026-11-08"
+  },
+  {
+   "file": "cosmo3_single_box_compare_ph3031.pdf",
+   "bytes": 58765,
+   "mtime": "2026-11-08"
+  },
+  {
+   "file": "cosmo3_single_box_compare_ph3031.png",
+   "bytes": 154690,
+   "mtime": "2026-11-08"
+  },
+  {
+   "file": "cosmo_prior_corner_final_k0.3.pdf",
+   "bytes": 55433,
+   "mtime": "2026-11-01"
+  },
+  {
+   "file": "cosmo_prior_corner_final_k0.3.png",
+   "bytes": 219849,
+   "mtime": "2026-11-01"
+  },
+  {
+   "file": "cosmo_prior_overlay_c000p0_k0.3.pdf",
+   "bytes": 55926,
+   "mtime": "2026-11-01"
+  },
+  {
+   "file": "cosmo_prior_overlay_c000p0_k0.3.png",
+   "bytes": 240805,
+   "mtime": "2026-11-01"
+  },
+  {
+   "file": "cosmo_prior_overlay_hb1g_k0.3.pdf",
+   "bytes": 56222,
+   "mtime": "2026-11-01"
+  },
+  {
+   "file": "cosmo_prior_overlay_hb1g_k0.3.png",
+   "bytes": 239818,
+   "mtime": "2026-11-01"
+  },
+  {
+   "file": "desi_bgs_vs_model_lcmap_bgsany_2x2x1_heft_od_settle80.png",
+   "bytes": 1266533,
+   "mtime": "2026-10-20"
+  },
+  {
+   "file": "desi_bgs_vs_model_lcmap_bgsany_mock2_2x2x1_heft_od.png",
+   "bytes": 1456905,
+   "mtime": "2026-10-20"
+  },
+  {
+   "file": "desi_bgs_vs_model_lcmap_bgsany_mock2_2x2x1_heft_od_settle80.png",
+   "bytes": 1453136,
+   "mtime": "2026-10-20"
+  },
+  {
+   "file": "four_panel_lcmap_bgsany_mock2_2x2x1_heft_od_settle100.png",
+   "bytes": 5471664,
+   "mtime": "2026-10-20"
+  },
+  {
+   "file": "four_panel_lcmap_bgsany_mock2_2x2x1_heft_od_settle80.png",
+   "bytes": 5474460,
+   "mtime": "2026-10-20"
+  },
+  {
+   "file": "heft_bias_kmax_preview.png",
+   "bytes": 427775,
+   "mtime": "2026-10-22"
+  },
+  {
+   "file": "lc_convergence_lcmap_bgsany_2x2x1_heft_od_settle80.png",
+   "bytes": 142228,
+   "mtime": "2026-10-20"
+  },
+  {
+   "file": "lc_convergence_lcmap_bgsany_mock2_2x2x1_heft_od.png",
+   "bytes": 139710,
+   "mtime": "2026-10-20"
+  },
+  {
+   "file": "lc_convergence_lcmap_bgsany_mock2_2x2x1_heft_od_settle80.png",
+   "bytes": 140886,
+   "mtime": "2026-10-20"
+  },
+  {
+   "file": "nu_correction_corner_pgd_stack.pdf",
+   "bytes": 58761,
+   "mtime": "2026-11-02"
+  },
+  {
+   "file": "nu_correction_corner_pgd_stack.png",
+   "bytes": 222992,
+   "mtime": "2026-11-02"
+  },
+  {
+   "file": "nu_correction_corner_prior_1gpc.pdf",
+   "bytes": 56919,
+   "mtime": "2026-11-02"
+  },
+  {
+   "file": "nu_correction_corner_prior_1gpc.png",
+   "bytes": 221238,
+   "mtime": "2026-11-02"
+  },
+  {
+   "file": "nu_correction_corner_prior_4box.pdf",
+   "bytes": 57625,
+   "mtime": "2026-11-02"
+  },
+  {
+   "file": "nu_correction_corner_prior_4box.png",
+   "bytes": 228398,
+   "mtime": "2026-11-02"
+  },
+  {
+   "file": "omega_pk_heft500_corner_m0.png",
+   "bytes": 121577,
+   "mtime": "2026-10-30"
+  },
+  {
+   "file": "omega_pk_heft500_corner_m1.png",
+   "bytes": 121206,
+   "mtime": "2026-10-30"
+  },
+  {
+   "file": "omega_pk_heft500_corner_m2.png",
+   "bytes": 122867,
+   "mtime": "2026-10-30"
+  },
+  {
+   "file": "omega_pk_heft500_corner_m3.png",
+   "bytes": 121322,
+   "mtime": "2026-10-30"
+  },
+  {
+   "file": "omega_pk_heft500_corner_m4.png",
+   "bytes": 124988,
+   "mtime": "2026-10-30"
+  },
+  {
+   "file": "omega_summary_compare.png",
+   "bytes": 115616,
+   "mtime": "2026-10-30"
+  },
+  {
+   "file": "omega_summary_fix.png",
+   "bytes": 115806,
+   "mtime": "2026-10-30"
+  },
+  {
+   "file": "omega_summary_relax.png",
+   "bytes": 117739,
+   "mtime": "2026-10-30"
+  },
+  {
+   "file": "omega_summary_ridge.png",
+   "bytes": 182365,
+   "mtime": "2026-10-30"
+  },
+  {
+   "file": "omega_summary_score.png",
+   "bytes": 106050,
+   "mtime": "2026-10-30"
+  },
+  {
+   "file": "omega_summary_truthfree.png",
+   "bytes": 50700,
+   "mtime": "2026-10-30"
+  },
+  {
+   "file": "quijote_hr_matched_pk_r_512.png",
+   "bytes": 164160,
+   "mtime": "2026-10-23"
+  },
+  {
+   "file": "quijote_hr_matched_pk_r_nosplit.png",
+   "bytes": 167993,
+   "mtime": "2026-10-23"
+  },
+  {
+   "file": "quijote_hr_matched_pk_r_spec.png",
+   "bytes": 194220,
+   "mtime": "2026-10-25"
+  },
+  {
+   "file": "snapshot_tracer_diff_tcmp_s3_vs_tcmp_heft_erode10.png",
+   "bytes": 633490,
+   "mtime": "2026-10-22"
+  },
+  {
+   "file": "snapshot_tracer_diff_tcmp_s3_vs_tcmp_heft_erode20.png",
+   "bytes": 634743,
+   "mtime": "2026-10-22"
+  },
+  {
+   "file": "snapshot_tracer_diff_tcmpb_s3_vs_tcmpb_heft_erode10.png",
+   "bytes": 665339,
+   "mtime": "2026-10-22"
+  },
+  {
+   "file": "snapshot_tracer_fields_tcmp_s3_vs_tcmp_heft.png",
+   "bytes": 1743177,
+   "mtime": "2026-10-22"
+  },
+  {
+   "file": "snapshot_tracer_map_convergence.png",
+   "bytes": 692251,
+   "mtime": "2026-10-23"
+  },
+  {
+   "file": "snapshot_tracer_map_rk_tk.png",
+   "bytes": 280946,
+   "mtime": "2026-10-23"
+  }
+ ]
+}

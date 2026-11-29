@@ -1,0 +1,9 @@
+=== cola nodes 64 nc 2048 box 4000 arm full: exit 134 wall 51.177375310
+srun: error: nid004694: tasks 768-895: Aborted
+srun: error: nid005612: tasks 3968-4095: Aborted
+srun: error: nid005301: tasks 2304-2431: Aborted
+=== cola nodes 64 nc 2048 box 4000 arm ic: exit 0 wall 26.138364596
+[ 0000012.8727 ]: -------------------------------------------------------------------------- [ prof.c:160 ]
+[ 0000012.8728 ]:     0.00     0.00     0.00  aftertransit : fastpm_solver_evolve : solver.c  [ prof.c:88 ]
+[ 0000012.8733 ]:     0.00     0.01     0.01  beforetransit : fastpm_solver_evolve : solver.c  [ prof.c:88 ]
+{'code': 'cola', 'nodes': 64, 'nc': 2048, 'box': 4000, 'wall_full': 51.17737531, 'wall_ic_one_step': 26.138364596, 'evolution_wall': 25.039010714000003, 'node_s': 1602.4966856960002, 'exit': [134, 0]}

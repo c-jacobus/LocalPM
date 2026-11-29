@@ -37,8 +37,8 @@ QUIJOTE_DIR = Path("/pscratch/sd/c/cjacobus/Quijote/Training/fiducial_numpy/0")
 WHOLEBOX_CACHE_DIR = Path("/pscratch/sd/c/cjacobus/hyppm_runs/quijote_realphase_wholebox_compare")
 CACHE_DIR = Path("/pscratch/sd/c/cjacobus/hyppm_runs/heft")
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
-RESULTS_DIR = Path(__file__).resolve().parents[2] / "results"
-RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+from hyppm import _data  # noqa: E402
+RESULTS_DIR = _data.out_dir()
 
 with open(QUIJOTE_DIR / "meta.json") as f:
     QUIJOTE_META = json.load(f)

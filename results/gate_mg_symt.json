@@ -1,0 +1,27 @@
+{
+ "date": "2026-11-21",
+ "what": "HYPPM_MG_SYMT=1: the IC coarse multigrid's VJP = the forward map (symmetric V-cycle); gate_ic_adjoint at C=256, 512 per Gpc/h, 3 levels",
+ "default": {
+  "linear": 1.1e-05,
+  "delta_L": 2.9e-07,
+  "psi_1": 1e-05,
+  "psi_2_h0.3": 7.5e-07
+ },
+ "mg_symt": {
+  "linear": 1e-05,
+  "delta_L": 3.1e-07,
+  "psi_1": 1.2e-05,
+  "psi_2_h0.3": 1.5e-06
+ },
+ "timing_c512_1x8": {
+  "coarse1_b": [
+   0.56,
+   0.47
+  ],
+  "coarse2_b": [
+   0.43,
+   0.31
+  ],
+  "note": "s, default -> MG_SYMT (LH_PROF sections)"
+ }
+}

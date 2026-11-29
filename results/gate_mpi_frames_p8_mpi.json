@@ -1,0 +1,20 @@
+{
+ "nproc": 8,
+ "transport": "mpi",
+ "mpi": true,
+ "local_devices": 1,
+ "slab": {
+  "pre_host": 0.0,
+  "pre_dev": 0.0,
+  "adjoint_host": 2.602475372468345e-07,
+  "adjoint_dev": 2.602475372468345e-07
+ },
+ "block(4, 1, 2)": {
+  "pre_host": 0.0,
+  "pre_dev": 0.0,
+  "adjoint_host": 3.729535828839351e-08,
+  "adjoint_dev": 3.729535828839351e-08
+ },
+ "allreduce": 0.0,
+ "passed": true
+}

@@ -1,0 +1,504 @@
+{
+ "n_min": 15,
+ "bins": [
+  "15-45",
+  "45-152",
+  "152-456",
+  "456-1520",
+  ">1520"
+ ],
+ "runs": {
+  "1x / 8 (prod)": {
+   "particle": {
+    "field": {
+     "n": 101939641,
+     "median": 0.5231426355050941,
+     "p84": 0.9932608200960301,
+     "frac_lt1": 0.8425313563739154,
+     "rms": 0.7946128811508878
+    },
+    "15-45": {
+     "n": 9136700,
+     "median": 0.9624849746790256,
+     "p84": 1.5892197476873224,
+     "frac_lt1": 0.5270547352983025,
+     "rms": 1.1965323528471208
+    },
+    "45-152": {
+     "n": 10227679,
+     "median": 1.0015684624738457,
+     "p84": 1.7166914873653862,
+     "frac_lt1": 0.4989354867316426,
+     "rms": 1.2871246383816544
+    },
+    "152-456": {
+     "n": 7611148,
+     "median": 1.164287778208012,
+     "p84": 1.9402023080944597,
+     "frac_lt1": 0.39606048916668024,
+     "rms": 1.4620081382513235
+    },
+    "456-1520": {
+     "n": 4431128,
+     "median": 1.4013199716846643,
+     "p84": 2.3357787146591895,
+     "frac_lt1": 0.29855987008274193,
+     "rms": 1.7362456434060765
+    },
+    ">1520": {
+     "n": 871432,
+     "median": 1.70512059983185,
+     "p84": 2.892123394265387,
+     "frac_lt1": 0.21922995712803753,
+     "rms": 2.1347155184159385
+    }
+   },
+   "halo": {
+    "15-45": {
+     "n": 376632,
+     "mass_ratio_median": 0.32142857142857145,
+     "mass_ratio_p16": 0.16666666666666666,
+     "mass_ratio_p84": 0.6764705882352942,
+     "found": 0.23474107351473056,
+     "centre_offset_over_R200_median": 0.7163023998824243,
+     "centre_offset_over_R200_p84": 2.1367472501205493,
+     "completeness_median": 0.26666666666666666,
+     "purity_median": 0.8,
+     "own_particles_centre_offset_over_R200_median": 0.49351882207741044,
+     "own_particles_rms_radius_ratio_median": 2.819498117837994,
+     "own_particles_rms_radius_ratio_p16": 2.217887150554132,
+     "own_particles_rms_radius_ratio_p84": 3.6421326715644615
+    },
+    "45-152": {
+     "n": 133231,
+     "mass_ratio_median": 0.6666666666666666,
+     "mass_ratio_p16": 0.345679012345679,
+     "mass_ratio_p84": 0.9344262295081968,
+     "found": 0.9110717475662571,
+     "centre_offset_over_R200_median": 0.4319436517821784,
+     "centre_offset_over_R200_p84": 0.8185347583569983,
+     "completeness_median": 0.574468085106383,
+     "purity_median": 0.875,
+     "own_particles_centre_offset_over_R200_median": 0.2794099289326023,
+     "own_particles_rms_radius_ratio_median": 2.2009153230380014,
+     "own_particles_rms_radius_ratio_p16": 1.8015646910956558,
+     "own_particles_rms_radius_ratio_p84": 2.756729363957568
+    },
+    "152-456": {
+     "n": 31427,
+     "mass_ratio_median": 0.8808933002481389,
+     "mass_ratio_p16": 0.6918654934003772,
+     "mass_ratio_p84": 1.0293316692412353,
+     "found": 0.9999045406815795,
+     "centre_offset_over_R200_median": 0.24952395572927816,
+     "centre_offset_over_R200_p84": 0.4613099135968341,
+     "completeness_median": 0.7628865979381443,
+     "purity_median": 0.8661971830985915,
+     "own_particles_centre_offset_over_R200_median": 0.169190104271111,
+     "own_particles_rms_radius_ratio_median": 1.7545851710650524,
+     "own_particles_rms_radius_ratio_p16": 1.5166380625340914,
+     "own_particles_rms_radius_ratio_p84": 2.0672962372266674
+    },
+    "456-1520": {
+     "n": 6263,
+     "mass_ratio_median": 0.9460526315789474,
+     "mass_ratio_p16": 0.839949061903709,
+     "mass_ratio_p84": 1.0445746309188764,
+     "found": 1.0,
+     "centre_offset_over_R200_median": 0.1546428416854537,
+     "centre_offset_over_R200_p84": 0.2945020325137089,
+     "completeness_median": 0.8302446256486287,
+     "purity_median": 0.8752066115702479,
+     "own_particles_centre_offset_over_R200_median": 0.10501490665748647,
+     "own_particles_rms_radius_ratio_median": 1.509166487624291,
+     "own_particles_rms_radius_ratio_p16": 1.3343056471795007,
+     "own_particles_rms_radius_ratio_p84": 1.7169113100284394
+    },
+    ">1520": {
+     "n": 409,
+     "mass_ratio_median": 0.9774468085106383,
+     "mass_ratio_p16": 0.9163550395407632,
+     "mass_ratio_p84": 1.0436965786769536,
+     "found": 1.0,
+     "centre_offset_over_R200_median": 0.09217366947203733,
+     "centre_offset_over_R200_p84": 0.17777276186692378,
+     "completeness_median": 0.8740906547285954,
+     "purity_median": 0.888045540796964,
+     "own_particles_centre_offset_over_R200_median": 0.05930310401482258,
+     "own_particles_rms_radius_ratio_median": 1.3323320882043552,
+     "own_particles_rms_radius_ratio_p16": 1.2181186470268253,
+     "own_particles_rms_radius_ratio_p84": 1.4713311333107666
+    }
+   }
+  },
+  "2x / 16 (prod)": {
+   "particle": {
+    "field": {
+     "n": 101939641,
+     "median": 0.47858367066319857,
+     "p84": 0.8406980769042448,
+     "frac_lt1": 0.8980231252727288,
+     "rms": 0.6843028160435584
+    },
+    "15-45": {
+     "n": 9136700,
+     "median": 0.683021729977136,
+     "p84": 1.1029978637335707,
+     "frac_lt1": 0.7825253100134621,
+     "rms": 0.8700120612254463
+    },
+    "45-152": {
+     "n": 10227679,
+     "median": 0.7861867755826206,
+     "p84": 1.2930954616038004,
+     "frac_lt1": 0.6755260895458295,
+     "rms": 0.9969221966319665
+    },
+    "152-456": {
+     "n": 7611148,
+     "median": 0.9344375862022285,
+     "p84": 1.5640577989549505,
+     "frac_lt1": 0.5469100062171961,
+     "rms": 1.1845967234786787
+    },
+    "456-1520": {
+     "n": 4431128,
+     "median": 1.1182623850835078,
+     "p84": 1.8841417151019817,
+     "frac_lt1": 0.42863577851960044,
+     "rms": 1.4151005246933466
+    },
+    ">1520": {
+     "n": 871432,
+     "median": 1.3760989284827831,
+     "p84": 2.346317416313692,
+     "frac_lt1": 0.3172226863369718,
+     "rms": 1.7620705155440415
+    }
+   },
+   "halo": {
+    "15-45": {
+     "n": 376632,
+     "mass_ratio_median": 0.8181818181818182,
+     "mass_ratio_p16": 0.4782608695652174,
+     "mass_ratio_p84": 1.1923076923076923,
+     "found": 0.6625724845472504,
+     "centre_offset_over_R200_median": 0.5923326357928113,
+     "centre_offset_over_R200_p84": 1.1496696636952768,
+     "completeness_median": 0.64,
+     "purity_median": 0.7777777777777778,
+     "own_particles_centre_offset_over_R200_median": 0.47919930116627146,
+     "own_particles_rms_radius_ratio_median": 1.881282827421869,
+     "own_particles_rms_radius_ratio_p16": 1.4975681786291122,
+     "own_particles_rms_radius_ratio_p84": 2.470047418636109
+    },
+    "45-152": {
+     "n": 133231,
+     "mass_ratio_median": 0.9382716049382716,
+     "mass_ratio_p16": 0.7325581395348837,
+     "mass_ratio_p84": 1.126984126984127,
+     "found": 0.9981610886355278,
+     "centre_offset_over_R200_median": 0.3758019781483859,
+     "centre_offset_over_R200_p84": 0.65017016732013,
+     "completeness_median": 0.7796610169491526,
+     "purity_median": 0.8373983739837398,
+     "own_particles_centre_offset_over_R200_median": 0.2891147632564172,
+     "own_particles_rms_radius_ratio_median": 1.6920743967544964,
+     "own_particles_rms_radius_ratio_p16": 1.4220450487799376,
+     "own_particles_rms_radius_ratio_p84": 2.0507504860678667
+    },
+    "152-456": {
+     "n": 31427,
+     "mass_ratio_median": 0.9959677419354839,
+     "mass_ratio_p16": 0.8803141603141603,
+     "mass_ratio_p84": 1.1062961695005515,
+     "found": 1.0,
+     "centre_offset_over_R200_median": 0.22840962553212502,
+     "centre_offset_over_R200_p84": 0.3821311698646229,
+     "completeness_median": 0.8536585365853658,
+     "purity_median": 0.8579234972677595,
+     "own_particles_centre_offset_over_R200_median": 0.1760351949608094,
+     "own_particles_rms_radius_ratio_median": 1.4844800576235782,
+     "own_particles_rms_radius_ratio_p16": 1.2984335919679624,
+     "own_particles_rms_radius_ratio_p84": 1.711855763165586
+    },
+    "456-1520": {
+     "n": 6263,
+     "mass_ratio_median": 1.0116788321167882,
+     "mass_ratio_p16": 0.9356770617794856,
+     "mass_ratio_p84": 1.0851084238991784,
+     "found": 1.0,
+     "centre_offset_over_R200_median": 0.14350522685032338,
+     "centre_offset_over_R200_p84": 0.24750525276807805,
+     "completeness_median": 0.888996138996139,
+     "purity_median": 0.8778877887788779,
+     "own_particles_centre_offset_over_R200_median": 0.10687779308267767,
+     "own_particles_rms_radius_ratio_median": 1.3196695048399962,
+     "own_particles_rms_radius_ratio_p16": 1.1991103406348695,
+     "own_particles_rms_radius_ratio_p84": 1.4749281103778793
+    },
+    ">1520": {
+     "n": 409,
+     "mass_ratio_median": 1.0016901408450705,
+     "mass_ratio_p16": 0.9409926706912677,
+     "mass_ratio_p84": 1.0638135465832907,
+     "found": 1.0,
+     "centre_offset_over_R200_median": 0.08410070633776376,
+     "centre_offset_over_R200_p84": 0.17206000270819408,
+     "completeness_median": 0.9027777777777778,
+     "purity_median": 0.897160883280757,
+     "own_particles_centre_offset_over_R200_median": 0.05958110267809803,
+     "own_particles_rms_radius_ratio_median": 1.2264001770807593,
+     "own_particles_rms_radius_ratio_p16": 1.1515776843096688,
+     "own_particles_rms_radius_ratio_p84": 1.3339817348902574
+    }
+   }
+  },
+  "1x / 16 + pairs (pp16)": {
+   "particle": {
+    "field": {
+     "n": 101939641,
+     "median": 0.42438573347747155,
+     "p84": 0.7792006365220169,
+     "frac_lt1": 0.9138215525008568,
+     "rms": 0.6437478206175655
+    },
+    "15-45": {
+     "n": 9136700,
+     "median": 0.590212394451211,
+     "p84": 1.0051488033706775,
+     "frac_lt1": 0.837667866954152,
+     "rms": 0.8077240399126252
+    },
+    "45-152": {
+     "n": 10227679,
+     "median": 0.6788315713829863,
+     "p84": 1.1745616222091961,
+     "frac_lt1": 0.7567056025125544,
+     "rms": 0.9253442446320158
+    },
+    "152-456": {
+     "n": 7611148,
+     "median": 0.8376357028312279,
+     "p84": 1.4793223721087854,
+     "frac_lt1": 0.616792893792106,
+     "rms": 1.1459900185555396
+    },
+    "456-1520": {
+     "n": 4431128,
+     "median": 1.057869627789027,
+     "p84": 1.8856144075451662,
+     "frac_lt1": 0.46463789807019795,
+     "rms": 1.4527192181660002
+    },
+    ">1520": {
+     "n": 871432,
+     "median": 1.3803004812496416,
+     "p84": 2.482730948650971,
+     "frac_lt1": 0.3193857925804882,
+     "rms": 1.9124524781163785
+    }
+   },
+   "halo": {
+    "15-45": {
+     "n": 376632,
+     "mass_ratio_median": 1.0,
+     "mass_ratio_p16": 0.7073170731707317,
+     "mass_ratio_p84": 1.3478260869565217,
+     "found": 0.8247652881327131,
+     "centre_offset_over_R200_median": 0.5404058994651476,
+     "centre_offset_over_R200_p84": 1.0661944343710068,
+     "completeness_median": 0.7857142857142857,
+     "purity_median": 0.7777777777777778,
+     "own_particles_centre_offset_over_R200_median": 0.4402440503509929,
+     "own_particles_rms_radius_ratio_median": 1.7015880925615892,
+     "own_particles_rms_radius_ratio_p16": 1.3054500165642,
+     "own_particles_rms_radius_ratio_p84": 2.358961268529476
+    },
+    "45-152": {
+     "n": 133231,
+     "mass_ratio_median": 1.0,
+     "mass_ratio_p16": 0.8333333333333334,
+     "mass_ratio_p84": 1.1692307692307693,
+     "found": 0.9997372983765039,
+     "centre_offset_over_R200_median": 0.3319368984821766,
+     "centre_offset_over_R200_p84": 0.5889969725108624,
+     "completeness_median": 0.8269230769230769,
+     "purity_median": 0.8333333333333334,
+     "own_particles_centre_offset_over_R200_median": 0.25699988168944055,
+     "own_particles_rms_radius_ratio_median": 1.5875017143924355,
+     "own_particles_rms_radius_ratio_p16": 1.3124403761935866,
+     "own_particles_rms_radius_ratio_p84": 1.9715894798665163
+    },
+    "152-456": {
+     "n": 31427,
+     "mass_ratio_median": 0.9886363636363636,
+     "mass_ratio_p16": 0.8849262536873156,
+     "mass_ratio_p84": 1.092967032967033,
+     "found": 1.0,
+     "centre_offset_over_R200_median": 0.21194462130844052,
+     "centre_offset_over_R200_p84": 0.3597300531423058,
+     "completeness_median": 0.847457627118644,
+     "purity_median": 0.8576051779935275,
+     "own_particles_centre_offset_over_R200_median": 0.1606329177286795,
+     "own_particles_rms_radius_ratio_median": 1.4716589420587116,
+     "own_particles_rms_radius_ratio_p16": 1.275260642406521,
+     "own_particles_rms_radius_ratio_p84": 1.72507848971357
+    },
+    "456-1520": {
+     "n": 6263,
+     "mass_ratio_median": 0.9795081967213115,
+     "mass_ratio_p16": 0.904013756337608,
+     "mass_ratio_p84": 1.0501930555179302,
+     "found": 1.0,
+     "centre_offset_over_R200_median": 0.13761422472565563,
+     "centre_offset_over_R200_p84": 0.24398484969567635,
+     "completeness_median": 0.8590947907771136,
+     "purity_median": 0.8785714285714286,
+     "own_particles_centre_offset_over_R200_median": 0.10033791929963287,
+     "own_particles_rms_radius_ratio_median": 1.375188897850131,
+     "own_particles_rms_radius_ratio_p16": 1.2297988133479862,
+     "own_particles_rms_radius_ratio_p84": 1.5746671306691367
+    },
+    ">1520": {
+     "n": 409,
+     "mass_ratio_median": 0.9665112335735481,
+     "mass_ratio_p16": 0.9058773463915122,
+     "mass_ratio_p84": 1.0193910525466692,
+     "found": 1.0,
+     "centre_offset_over_R200_median": 0.08677500060067718,
+     "centre_offset_over_R200_p84": 0.16108258852495888,
+     "completeness_median": 0.8650937689050212,
+     "purity_median": 0.8949487554904831,
+     "own_particles_centre_offset_over_R200_median": 0.057784462975518036,
+     "own_particles_rms_radius_ratio_median": 1.3233003634906286,
+     "own_particles_rms_radius_ratio_p16": 1.1958070035959982,
+     "own_particles_rms_radius_ratio_p84": 1.4583835848631177
+    }
+   }
+  },
+  "1x / 32 + pairs": {
+   "particle": {
+    "field": {
+     "n": 101939641,
+     "median": 0.41826699916493254,
+     "p84": 0.7583788074148116,
+     "frac_lt1": 0.9209193605066748,
+     "rms": 0.6283774624493768
+    },
+    "15-45": {
+     "n": 9136700,
+     "median": 0.5596585782490848,
+     "p84": 0.948667322767705,
+     "frac_lt1": 0.8629525977650574,
+     "rms": 0.7631045135191284
+    },
+    "45-152": {
+     "n": 10227679,
+     "median": 0.6286284798821454,
+     "p84": 1.089070112196315,
+     "frac_lt1": 0.7984277762334935,
+     "rms": 0.8597938288057804
+    },
+    "152-456": {
+     "n": 7611148,
+     "median": 0.7508917691368777,
+     "p84": 1.3331347189498464,
+     "frac_lt1": 0.6854986921815212,
+     "rms": 1.0340655959417158
+    },
+    "456-1520": {
+     "n": 4431128,
+     "median": 0.9158612500685626,
+     "p84": 1.6446378462329274,
+     "frac_lt1": 0.5558474049948455,
+     "rms": 1.2652451819012172
+    },
+    ">1520": {
+     "n": 871432,
+     "median": 1.1420738819305916,
+     "p84": 2.081606587174895,
+     "frac_lt1": 0.4205767059277144,
+     "rms": 1.5964041795875414
+    }
+   },
+   "halo": {
+    "15-45": {
+     "n": 376632,
+     "mass_ratio_median": 1.0434782608695652,
+     "mass_ratio_p16": 0.7894736842105263,
+     "mass_ratio_p84": 1.3888888888888888,
+     "found": 0.8693393020242571,
+     "centre_offset_over_R200_median": 0.531615793734794,
+     "centre_offset_over_R200_p84": 1.0418653549893673,
+     "completeness_median": 0.8260869565217391,
+     "purity_median": 0.7857142857142857,
+     "own_particles_centre_offset_over_R200_median": 0.4409394105016866,
+     "own_particles_rms_radius_ratio_median": 1.565899923573965,
+     "own_particles_rms_radius_ratio_p16": 1.2266997427504833,
+     "own_particles_rms_radius_ratio_p84": 2.1489675432492787
+    },
+    "45-152": {
+     "n": 133231,
+     "mass_ratio_median": 1.0217391304347827,
+     "mass_ratio_p16": 0.8695652173913043,
+     "mass_ratio_p84": 1.1923076923076923,
+     "found": 0.9998949193506016,
+     "centre_offset_over_R200_median": 0.32417004712950653,
+     "centre_offset_over_R200_p84": 0.5719602734011505,
+     "completeness_median": 0.8545454545454545,
+     "purity_median": 0.8363636363636363,
+     "own_particles_centre_offset_over_R200_median": 0.25557183378363824,
+     "own_particles_rms_radius_ratio_median": 1.4661718892411124,
+     "own_particles_rms_radius_ratio_p16": 1.2310743794212884,
+     "own_particles_rms_radius_ratio_p84": 1.8036994217935984
+    },
+    "152-456": {
+     "n": 31427,
+     "mass_ratio_median": 1.0137614678899083,
+     "mass_ratio_p16": 0.9132700247729149,
+     "mass_ratio_p84": 1.11,
+     "found": 1.0,
+     "centre_offset_over_R200_median": 0.2064952224798875,
+     "centre_offset_over_R200_p84": 0.3506693602280882,
+     "completeness_median": 0.874439461883408,
+     "purity_median": 0.8625954198473282,
+     "own_particles_centre_offset_over_R200_median": 0.15868739604530396,
+     "own_particles_rms_radius_ratio_median": 1.3531666000213223,
+     "own_particles_rms_radius_ratio_p16": 1.194537089433136,
+     "own_particles_rms_radius_ratio_p84": 1.554351640103817
+    },
+    "456-1520": {
+     "n": 6263,
+     "mass_ratio_median": 1.004201680672269,
+     "mass_ratio_p16": 0.933651402229352,
+     "mass_ratio_p84": 1.0693430656934306,
+     "found": 1.0,
+     "centre_offset_over_R200_median": 0.13517218249002236,
+     "centre_offset_over_R200_p84": 0.24096245880984993,
+     "completeness_median": 0.8907103825136612,
+     "purity_median": 0.8837876614060258,
+     "own_particles_centre_offset_over_R200_median": 0.09888951892291276,
+     "own_particles_rms_radius_ratio_median": 1.2627035633603534,
+     "own_particles_rms_radius_ratio_p16": 1.1553946730079359,
+     "own_particles_rms_radius_ratio_p84": 1.3999130719800155
+    },
+    ">1520": {
+     "n": 409,
+     "mass_ratio_median": 0.9987012987012988,
+     "mass_ratio_p16": 0.9363931806333105,
+     "mass_ratio_p84": 1.0443804141225548,
+     "found": 1.0,
+     "centre_offset_over_R200_median": 0.0794553469830934,
+     "centre_offset_over_R200_p84": 0.17607972538170905,
+     "completeness_median": 0.8982785602503912,
+     "purity_median": 0.9013824884792627,
+     "own_particles_centre_offset_over_R200_median": 0.05683468328266435,
+     "own_particles_rms_radius_ratio_median": 1.2070625255638363,
+     "own_particles_rms_radius_ratio_p16": 1.131792016070951,
+     "own_particles_rms_radius_ratio_p84": 1.2942677871029733
+    }
+   }
+  }
+ }
+}

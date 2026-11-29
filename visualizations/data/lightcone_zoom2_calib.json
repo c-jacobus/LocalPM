@@ -1,0 +1,44 @@
+{
+ "std_eps": 1.0000234216645911,
+ "sigma8_table": 0.834,
+ "std_deltaL_cell": 2.5721004143176436,
+ "std_deltaL_cell_pred": 2.6139023254720093,
+ "sigma8_field": 0.8321310540690124,
+ "sigma8_pred_band": 0.8339598963014703,
+ "observer_base": [
+  0.0,
+  0.0,
+  500.0
+ ],
+ "chi_ini": 6318.19,
+ "a_ini": 0.1,
+ "mean_xo": 0.7554310143572637,
+ "mean_yo": 1.0614790392393967,
+ "mean_zo": 0.7463347784896618,
+ "sigma_delta_lowz_slice": 3.0298341188132483,
+ "skew_delta_lowz_slice": 28.541141653489376,
+ "max_delta_lowz_slice": 208.14787679515712,
+ "frac_gt10_lowz_slice": 0.006713333333333333,
+ "H": 12.5,
+ "T": 0.4,
+ "n_r": 96,
+ "tiles": 5,
+ "seed": 0,
+ "dx": 1.953125,
+ "parts": 1,
+ "stats": [
+  {
+   "evals": 4,
+   "pure_lpt": 0,
+   "cells": 1940,
+   "t_fwd": 46.02507448196411,
+   "t_slice": 32.645525217056274,
+   "frac_lpt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ ]
+}

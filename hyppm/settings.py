@@ -113,6 +113,29 @@ def new_scope():
     return prev
 
 
+def capture():
+    """this scope as an object (2026-11-22, the nested tiers): the explicit layer, the read record and the engine's module instances.
+    `restore(scope)` makes it the current one again -- needed because the engine still imports some modules lazily, at CALL time: a
+    model built in an earlier scope would otherwise import them fresh under whichever scope is current."""
+    import sys
+    return dict(explicit=dict(_EXPLICIT), source=dict(_SOURCE), read=dict(_READ),
+                modules={n: m for n, m in sys.modules.items() if (n == "hyppm" or n.startswith("hyppm.")) and n not in _KEEP})
+
+
+def restore(scope):
+    import sys
+    for name in [n for n in sys.modules if (n == "hyppm" or n.startswith("hyppm.")) and n not in _KEEP]:
+        del sys.modules[name]
+    sys.modules.update(scope["modules"])
+    for n, m in scope["modules"].items():                 # the parent packages' attributes point at this scope's instances again
+        par, _, leaf = n.rpartition(".")
+        if par in sys.modules:
+            setattr(sys.modules[par], leaf, m)
+    _EXPLICIT.clear(); _EXPLICIT.update(scope["explicit"])
+    _SOURCE.clear(); _SOURCE.update(scope["source"])
+    _READ.clear(); _READ.update(scope["read"])
+
+
 def snapshot():
     """{name: {"value": ..., "source": ...}} for every setting read so far in this process, sorted by name."""
     return {n: dict(value=v, source=s) for n, (v, s) in sorted(_READ.items())}

@@ -1,0 +1,18 @@
+{
+ "3000": {
+  "n": 154796675,
+  "n1": 77403411,
+  "shift": 0.0,
+  "max_abs_diff_vs_existing": 6.0254023992456496e-12,
+  "P_half_difference_lowk": 3.3007904480891193,
+  "expected_2x_shot_sum": 3.2300435532509617
+ },
+ "3001": {
+  "n": 154796675,
+  "n1": 77402382,
+  "shift": 0.0,
+  "max_abs_diff_vs_existing": 3.524291969370097e-12,
+  "P_half_difference_lowk": 3.0497684750405174,
+  "expected_2x_shot_sum": 3.2300435481920147
+ }
+}

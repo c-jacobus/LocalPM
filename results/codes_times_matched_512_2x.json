@@ -1,0 +1,26 @@
+{
+ "Ours (16)": {
+  "t_forward": 16.383743286132812,
+  "t_gradient": 49.03720664978027,
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "source": "/global/u1/c/cjacobus/LocalPM/results/bench_lc_chunk256_full_diffpm_n512_c256_mf2_none.json",
+  "note": "production C = 512 open tile (the whole 1 Gpc/h box), incl. FFT-free ICs; gradient = forward + backward"
+ },
+ "DISCO-DJ (16)": {
+  "t_forward": 6.529388189315796,
+  "t_gradient": null,
+  "hardware": null,
+  "source": "/global/cfs/cdirs/nyx/cjacobus_bench_codes/meta_discodj_m2_n16.json",
+  "note": "not attempted (DJ_NO_GRAD=1): the 2x / 512^3 gradient ran out of memory and killed the process on one A100-80GB (2026-11-18)"
+ },
+ "JaxPM (64)": {
+  "missing": "/global/cfs/cdirs/nyx/cjacobus_bench_codes/meta_jaxpm_m2_n64.json"
+ },
+ "pmwd (16)": {
+  "t_forward": 16.48581624031067,
+  "t_gradient": 55.5710551738739,
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "source": "/global/cfs/cdirs/nyx/cjacobus_bench_codes/meta_pmwd_m2_n16_nojit.json",
+  "note": ""
+ }
+}

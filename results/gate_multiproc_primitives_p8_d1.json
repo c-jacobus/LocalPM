@@ -1,0 +1,24 @@
+{
+ "nproc": 8,
+ "ndev": 8,
+ "local": 1,
+ "slab": {
+  "pre": 0.0,
+  "post": 0.0
+ },
+ "block": {
+  "grid": [
+   4,
+   1,
+   2
+  ],
+  "pre": 0.0,
+  "post": 0.0
+ },
+ "dist_fft": {
+  "rf": 0.0,
+  "irf": 0.0,
+  "output_on_gpu0": true
+ },
+ "pass_frames_fft": true
+}

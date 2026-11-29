@@ -1,0 +1,31 @@
+=== 23:58:44 plref_61722394: -N 1 -n 1 --ntasks-per-node=1 -c 128 --gpus-per-node=4 LH_FRAME=slab LH_NDEV=1 LH_GPU_PER_PROC=1
+[5gpc r0/1] box [500.0, 500.0, 500.0] Mpc/h, frame slab grid (1, 1, 1), owned (0, 0, 0) + (256, 256, 256), local (450, 256, 256), chunks here 8, tiles C 128 B 16, NP 8, stop True, observer [250.0, 250.0, 250.0]; build 22
+[5gpc r0] pass 0: forward 74.8 s
+[5gpc r0] pass 0: forward 74.8 s, gradient 119.8 s; galaxy std 1.7744, finite True
+[5gpc] rank 0 done in 218 s
+[dist] rank 0/1: 1 local / 1 global devices
+=== 00:02:36 plmpi_61722394: -N 2 -n 8 --ntasks-per-node=4 -c 32 --gpus-per-task=1 --gpu-bind=per_task:1 LH_TRANSPORT=mpi LH_FRAME=block LH_PGRID=2,2,2 LH_NDEV=1
+[5gpc r0/8] box [500.0, 500.0, 500.0] Mpc/h, frame block grid (2, 2, 2), owned (0, 0, 0) + (128, 128, 128), local (322, 322, 322), chunks here 1, tiles C 128 B 16, NP 8, stop True, observer [250.0, 250.0, 250.0]; build 2
+[5gpc r0] pass 0: forward 37.1 s
+[5gpc r0] pass 0: forward 37.1 s, gradient 117.9 s; galaxy std 2.1597, finite True
+[5gpc] rank 0 done in 178 s
+[dist] MPI rank 0/8 on nid008297: 1 local device(s), host-staged transport (no jax.distributed)
+[ic] global coarse stages split over 8 GPU(s) (LH_IC_GSPLIT=auto)
+   vs ref: g 7.64e-01 m 7.78e-01 ge 8.10e-01
+=== 00:05:51 plirref_61722394: -N 1 -n 1 --ntasks-per-node=1 -c 128 --gpus-per-node=4 LH_FRAME=slab LH_NDEV=1 LH_GPU_PER_PROC=1 HYPPM_IC_IR=1
+[5gpc r0/1] box [500.0, 500.0, 500.0] Mpc/h, frame slab grid (1, 1, 1), owned (0, 0, 0) + (256, 256, 256), local (450, 256, 256), chunks here 8, tiles C 128 B 16, NP 8, stop True, observer [250.0, 250.0, 250.0]; build 21
+[5gpc r0] pass 0: forward 55.9 s
+[5gpc r0] pass 0: forward 55.9 s, gradient 101.7 s; galaxy std 1.7744, finite True
+[5gpc] rank 0 done in 180 s
+[dist] rank 0/1: 1 local / 1 global devices
+[ic] IR level: k_s 0.0300, one FFT on (16, 16, 16) at 31.25 Mpc/h
+=== 00:08:59 plirmpi_61722394: -N 2 -n 8 --ntasks-per-node=4 -c 32 --gpus-per-task=1 --gpu-bind=per_task:1 LH_TRANSPORT=mpi LH_FRAME=block LH_PGRID=2,2,2 LH_NDEV=1 HYPPM_IC_IR=1
+[5gpc r0/8] box [500.0, 500.0, 500.0] Mpc/h, frame block grid (2, 2, 2), owned (0, 0, 0) + (128, 128, 128), local (322, 322, 322), chunks here 1, tiles C 128 B 16, NP 8, stop True, observer [250.0, 250.0, 250.0]; build 2
+[5gpc r0] pass 0: forward 67.4 s
+[5gpc r0] pass 0: forward 67.4 s, gradient 99.8 s; galaxy std 2.1598, finite True
+[5gpc] rank 0 done in 190 s
+[dist] MPI rank 0/8 on nid008297: 1 local device(s), host-staged transport (no jax.distributed)
+[ic] global coarse stages split over 8 GPU(s) (LH_IC_GSPLIT=auto)
+[ic] IR level: k_s 0.0300, one FFT on (16, 16, 16) at 31.25 Mpc/h
+   vs ref: g 7.64e-01 m 7.78e-01 ge 8.08e-01
+=== 00:12:22 done

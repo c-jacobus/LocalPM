@@ -1,0 +1,62 @@
+=== Thu Nov 19 02:06:31 AM PST 2026 chunk of diffpm_4node_gpudrv_1118 (NCH 8 NZ 1, 8 its) on 4 nodes ===
+[dist] rank 0/4: 4 local / 16 global devices
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[dist] rank 1/4: 4 local / 16 global devices
+[dist] rank 2/4: 4 local / 16 global devices
+[dist] rank 3/4: 4 local / 16 global devices
+[pm] dynamics: CIC (order 2), 2LPT start a = 0.1, 8 BullFrog steps -- stamped in this run
+[pm] long range: lptbc -- stamped in this run
+[pm] tile: OPEN, 16-cell 2LPT ghost layer -- stamped in this run
+[pm] short-range force mesh: dx / 1 -- stamped in this run
+[pm] chunk force: convf -- stamped in this run
+[pm] PGD: off -- stamped in this run
+[pm] HEFT FoG: potential (alpha 1.2, D0 30, w 1.5) -- stamped in this run
+[pm] lightcone crossing: hermite -- stamped in this run; chunk-wise stop on (exact)
+[pm] physics inputs: diffpm -- stamped in this run
+[pm] spectrum: camb_quijote_fiducial -- stamped in this run
+[pm] IC levels: 3 (fine + coarse + BAO level) -- stamped in this run
+[pm] fine IC synthesis: cascade (exact halo) -- stamped in this run
+[pm] chunk buffer B = 16 -- stamped in this run
+[pm] dynamics: CIC (order 2), 2LPT start a = 0.1, 8 BullFrog steps -- stamped in this run
+[pm] long range: lptbc -- stamped in this run
+[pm] tile: OPEN, 16-cell 2LPT ghost layer -- stamped in this run
+[pm] short-range force mesh: dx / 1 -- stamped in this run
+[pm] chunk force: convf -- stamped in this run
+[pm] PGD: off -- stamped in this run
+[pm] HEFT FoG: potential (alpha 1.2, D0 30, w 1.5) -- stamped in this run
+[pm] lightcone crossing: hermite -- stamped in this run; chunk-wise stop on (exact)
+[pm] physics inputs: diffpm -- stamped in this run
+[pm] spectrum: camb_quijote_fiducial -- stamped in this run
+[pm] IC levels: 3 (fine + coarse + BAO level) -- stamped in this run
+[pm] fine IC synthesis: cascade (exact halo) -- stamped in this run
+[pm] dynamics: CIC (order 2), 2LPT start a = 0.1, 8 BullFrog steps -- stamped in this run
+[pm] long range: lptbc -- stamped in this run
+[pm] tile: OPEN, 16-cell 2LPT ghost layer -- stamped in this run
+[pm] short-range force mesh: dx / 1 -- stamped in this run
+[pm] chunk force: convf -- stamped in this run
+[pm] PGD: off -- stamped in this run
+[pm] HEFT FoG: potential (alpha 1.2, D0 30, w 1.5) -- stamped in this run
+[pm] lightcone crossing: hermite -- stamped in this run; chunk-wise stop on (exact)
+[pm] physics inputs: diffpm -- stamped in this run
+[pm] spectrum: camb_quijote_fiducial -- stamped in this run
+[pm] IC levels: 3 (fine + coarse + BAO level) -- stamped in this run
+[pm] fine IC synthesis: cascade (exact halo) -- stamped in this run
+[pm] dynamics: CIC (order 2), 2LPT start a = 0.1, 8 BullFrog steps -- stamped in this run
+[pm] long range: lptbc -- stamped in this run
+[pm] tile: OPEN, 16-cell 2LPT ghost layer -- stamped in this run
+[pm] short-range force mesh: dx / 1 -- stamped in this run
+[pm] chunk force: convf -- stamped in this run
+[pm] PGD: off -- stamped in this run
+[pm] HEFT FoG: potential (alpha 1.2, D0 30, w 1.5) -- stamped in this run
+[pm] lightcone crossing: hermite -- stamped in this run; chunk-wise stop on (exact)
+[pm] physics inputs: diffpm -- stamped in this run
+[pm] spectrum: camb_quijote_fiducial -- stamped in this run
+[pm] IC levels: 3 (fine + coarse + BAO level) -- stamped in this run
+[pm] fine IC synthesis: cascade (exact halo) -- stamped in this run
+[build] short-range force mesh dx / 1 (LH_MF=1)
+[build] prior domain (2048, 2048, 256) cells = [4000. 4000.  500.] Mpc/h; active 8x8x1 chunks of 256 (+16) at chunk offset (0,0,0); long-range source on 16 windows of 288^3; OPEN tile: 16-cell 2LPT ghost layer, mesh 320^3
+[build] prior domain (2048, 2048, 256) cells = [4000. 4000.  500.] Mpc/h; active 8x8x1 chunks of 256 (+16) at chunk offset (0,0,0); long-range source on 16 windows of 288^3; OPEN tile: 16-cell 2LPT ghost layer, mesh 320^3
+[build] prior domain (2048, 2048, 256) cells = [4000. 4000.  500.] Mpc/h; active 8x8x1 chunks of 256 (+16) at chunk offset (0,0,0); long-range source on 16 windows of 288^3; OPEN tile: 16-cell 2LPT ghost layer, mesh 320^3
+[2026-11-19T10:07:01.170] error: *** STEP 61565759.0 ON nid008260 CANCELLED AT 2026-11-19T10:07:01 DUE to SIGNAL Terminated ***
+[2026-11-19T10:07:01.171] error: *** JOB 61565759 ON nid008260 CANCELLED AT 2026-11-19T10:07:01 DUE to SIGNAL Terminated ***
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.

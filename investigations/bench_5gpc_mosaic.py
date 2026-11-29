@@ -62,7 +62,10 @@ TAG = sys.argv[1]
 GATE = os.environ.get("BENCH_GATE", "0") == "1"
 C, B = int(os.environ.get("BENCH_C", 512)), int(os.environ.get("BENCH_B", 16))
 NPASS = int(os.environ.get("BENCH_NPASS", 2))
-GRAD = os.environ.get("BENCH_GRAD", "1") == "1"     # 0: forward only, no caches kept (the full 5^3 cube: 25 tiles' caches exceed a node's host RAM)
+GRAD = os.environ.get("BENCH_GRAD", "1") == "1"
+# BENCH_NOIC=1 (2026-11-26, weak-scaling benchmark vs the untiled codes, IC generation excluded for every code): the IC stage is computed
+# once per pass OUTSIDE the timer (Mdl["ic_stage"]) and handed to forward(ic=); the gradient skips the IC adjoint (ic_adjoint=False)
+NOIC = os.environ.get("BENCH_NOIC", "0") == "1"     # 0: forward only, no caches kept (the full 5^3 cube: 25 tiles' caches exceed a node's host RAM)
 REPO = Path(__file__).resolve().parents[1]
 OUTD = Path("/pscratch/sd/c/cjacobus/hyppm_runs/bench_5gpc_mosaic"); OUTD.mkdir(parents=True, exist_ok=True)
 P, rank = DI.NPROC, DI.RANK
@@ -88,7 +91,14 @@ jax.config.update("jax_default_device", jax.local_devices(backend="cpu")[0])   #
 t_build = time.time() - t_start
 rng = onp.random.default_rng(1000 + rank)
 own = tuple(slice(o_, o_ + n_) for o_, n_ in zip(ORIG, OSH))
-if GATE:                                                  # one global draw, every rank its owned block (frame-independent inputs)
+BN = os.environ.get("BENCH_BN", "0")                       # 2026-11-28 (DIFFPM_DESIGN.md 21.4): 1 = block-owned on-demand noise, every rank the same
+if BN == "1":                                             # global provider (no owned slice: each rank's view is built by unfold); arr = the same
+    from hyppm.ic.block_noise import BlockNoise           # noise as an owned ARRAY (the reference path)
+    eps = BlockNoise(shape, block=int(os.environ.get("BN_BLOCK", 128)), seed=7, stream=0)
+elif BN == "arr":
+    from hyppm.ic.block_noise import BlockNoise
+    eps = jnp.asarray(BlockNoise(shape, block=int(os.environ.get("BN_BLOCK", 128)), seed=7, stream=0).full()[own], LH.DT)
+elif GATE:                                                # one global draw, every rank its owned block (frame-independent inputs)
     eps = jnp.asarray(onp.random.default_rng(7).standard_normal(shape, onp.float32)[own], LH.DT)
 else:
     eps = jnp.asarray(rng.standard_normal(OSH, onp.float32), LH.DT)
@@ -100,8 +110,14 @@ rec = dict(frame=FRAME, grid=list(grid), owned=[list(ORIG), list(OSH)], grad=GRA
 for p in range(NPASS):
     if P > 1:
         DI.allreduce_scalar(0.0)                          # line the ranks up before each timed pass
+    ic_ = None
+    if NOIC:
+        ic_ = Mdl["ic_stage"](eps)
+        jax.block_until_ready(jax.tree_util.tree_leaves(ic_[1]) if isinstance(ic_[1], dict) else ic_)
+        if P > 1:
+            DI.allreduce_scalar(0.0)
     t0 = time.time()
-    _o = Mdl["forward"](eps, keep=GRAD)
+    _o = Mdl["forward"](eps, keep=GRAD, ic=ic_) if NOIC else Mdl["forward"](eps, keep=GRAD)
     g, m, cache = _o[0], _o[1], (_o[2] if GRAD else None)
     del _o
     jax.block_until_ready(g)
@@ -118,15 +134,18 @@ for p in range(NPASS):
                 ct = jnp.asarray(onp.random.default_rng(8).standard_normal(gsh, onp.float32)[(...,) + own] * 1e-3, LH.DT)
             else:
                 ct = jnp.asarray(rng.standard_normal(onp.shape(g), onp.float32) * 1e-3, LH.DT)
-        ge = Mdl["grad_through"](eps, ct, cache)
-        jax.block_until_ready(ge)
+        ge = Mdl["grad_through"](eps, ct, cache, ic_adjoint=False) if NOIC else Mdl["grad_through"](eps, ct, cache)
+        jax.block_until_ready(jax.tree_util.tree_leaves(ge))
+        if NOIC:
+            ge = jnp.zeros(OSH, LH.DT)                    # the IC-free gradient returns window cotangents: not a field to save
     t2 = time.time()
     if GRAD and PF.ON and rank in (0, P // 2) and p == NPASS - 1:
         PF.report(log=lambda *a: print(f"[r{rank}]", *a, flush=True), title=f"gradient pass {p}")
     PF.clear()
     del cache
     gh = onp.asarray(g, onp.float64)
-    rec["passes"].append(dict(t_forward=t1 - t0, t_gradient=(t2 - t1) if GRAD else None, galaxy_std=float(gh.std()),
+    del ic_
+    rec["passes"].append(dict(noic=NOIC, t_forward=t1 - t0, t_gradient=(t2 - t1) if GRAD else None, galaxy_std=float(gh.std()),
                               grad_std=float(onp.asarray(ge).std()) if GRAD else None,
                               finite=bool(onp.isfinite(gh).all() and (not GRAD or onp.isfinite(onp.asarray(ge)).all()))))
     print(f"[5gpc r{rank}] pass {p}: forward {t1 - t0:.1f} s, gradient {(t2 - t1) if GRAD else float('nan'):.1f} s; galaxy std {gh.std():.4f}, finite {rec['passes'][-1]['finite']}",

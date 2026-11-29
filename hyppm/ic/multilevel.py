@@ -37,6 +37,7 @@ from scipy.optimize import linprog
 
 from . import gauss_fit as gf
 from .. import mg as _mg
+from ..settings import ENV
 
 
 # ----------------------------------------------------------------------------- wide Laplacian
@@ -115,7 +116,7 @@ class CoarseSpec:
 def fit_coarse(kind, fit_d, fit_p, pk, F=4, rmax=200.0, dr=6.0, poles_per_decade=4,
                s_min=None, k_max=0.42, n_k=260, n_dir=40, theta_band=0.8 * onp.pi, lap_J=6,
                screen_min=None, n_corner=4000, corner_weight=1.0, target_fn=None, fit=None,
-               nonneg_poles=False, ridge=1e-10, norm_fn=None):
+               nonneg_poles=False, ridge=1e-10, norm_fn=None, k_min=None, return_profile=False, rmax_cells=51.2):
     """Joint lattice-discrete fit of C = F^{-3/2} (T - R) (see module docstring). Poles are
     log-spaced in b from s_min to 1/screen_min^2 (default screen_min = r_max/2: the kernel carries
     every scale shorter than that; smaller screen_min moves short-range structure into the
@@ -128,6 +129,9 @@ def fit_coarse(kind, fit_d, fit_p, pk, F=4, rmax=200.0, dr=6.0, poles_per_decade
     3.4e-2 fit error instead of ~1e-4)."""
     h = fit_d.h
     h_lo = F * h
+    # the kernel radius is capped at 51.2 coarse cells (2026-11-21): rmax = 200 Mpc/h is 25.6 / 51.2 cells at the 512 / 1024 tiers (unchanged);
+    # finer (dx = 0.195 Mpc/h: 256 cells, a 7e7-point ball) the fit's design matrix OOM-killed the host. Beyond it the poles carry the tail.
+    rmax = min(float(rmax), float(rmax_cells) * h_lo)
     taps, lap_err = lap1d_bandopt(theta_band, lap_J)
     if s_min is None:
         s_min = (2 * onp.pi / 6000.0) ** 2 / 100
@@ -139,7 +143,9 @@ def fit_coarse(kind, fit_d, fit_p, pk, F=4, rmax=200.0, dr=6.0, poles_per_decade
     # applied symbol is constrained everywhere the coarse lattice can carry power (a fit stopped at
     # k_max leaves the zone corners free, and they leak through prolongation -- G6 first attempt).
     kNc = onp.pi / h_lo
-    kmag = onp.geomspace(2 * onp.pi / 6000.0, min(k_max, kNc), n_k)
+    # k_min (2026-11-21): the lowest fitted |k|; default 2 pi / 6000 Mpc/h. A box of side L has no modes below 2 pi / L, so a small box's
+    # fit need not (and, with a kernel radius capped in cells, cannot) be accurate there.
+    kmag = onp.geomspace(2 * onp.pi / 6000.0 if k_min is None else float(k_min), min(k_max, kNc), n_k)
     dirs = onp.abs(gf.fibonacci_dirs(n_dir))
     kv = (kmag[:, None, None] * dirs[None]).reshape(-1, 3)
     wrow = onp.ones(len(kv))
@@ -163,9 +169,11 @@ def fit_coarse(kind, fit_d, fit_p, pk, F=4, rmax=200.0, dr=6.0, poles_per_decade
     cols = [1.0 / (b + lam) for b in poles]
     pts, rr, Rc = lattice_ball(rmax, h_lo)
     fns = _bspline_basis(rmax, dr)
-    phase = onp.cos(kv @ pts.T)                                      # (npts_k, npts_x)
-    for f in fns:
-        cols.append(phase @ onp.nan_to_num(f(rr)))
+    # cos(k . x) @ basis in k-BLOCKS (2026-11-21): the dense (npts_k, npts_x) phase matrix was 60 GiB at 51 coarse cells (the 1024 tier
+    # and finer); a block of 512 k-rows is ~2 GiB. Row by row the same products.
+    Bm = onp.stack([onp.nan_to_num(f(rr)) for f in fns], -1)            # (npts_x, n_basis)
+    KB = onp.concatenate([onp.cos(kv[i:i + 512] @ pts.T) @ Bm for i in range(0, len(kv), 512)], 0)
+    cols.extend(KB[:, j] for j in range(KB.shape[1]))
     A = onp.stack(cols, -1)
     W = wrow / (Tn * F ** -1.5)
     Aw = A * W[:, None]
@@ -205,9 +213,12 @@ def fit_coarse(kind, fit_d, fit_p, pk, F=4, rmax=200.0, dr=6.0, poles_per_decade
     if kind == "delta":                                # potentials: the DC is inert (differentiated)
         T0 = 0.0 if target_fn is None else float(onp.asarray(target_fn(onp.array([1e-12])))[0])
         dc = float((T0 - gf.eval_R(onp.full((1, 3), 1e-12), fit)[0]) * F ** -1.5)
-    return CoarseSpec(kind, h_lo, F, poles, a, kern, taps,
+    spec = CoarseSpec(kind, h_lo, F, poles, a, kern, taps,
                       float(onp.abs(res_sh.mean(1)).max()),
                       float(max(onp.abs(res_sh).max(), corner_err)), rmax, dc)
+    if return_profile:                                 # (|k| shells, direction-averaged relative error): diagnostics
+        return spec, (kmag, res_sh.mean(1))
+    return spec
 
 
 def coarse_symbol(spec: CoarseSpec, kv):
@@ -255,11 +266,43 @@ def _vcycle(u, f, b, h, taps, nu=2, omega=0.7, n_coarsest=4):
     return _mg.vcycle(u, f, b, h, taps, "periodic", nu, omega, n_coarsest)
 
 
+def _mg_raw(f, b, h, taps, n_cycles):
+    return jax.lax.fori_loop(0, n_cycles, lambda i, u: _vcycle(u, f, b, h, taps),
+                             jnp.zeros_like(f))
+
+
+# HYPPM_MG_SYMT=1 (2026-11-21; DEFAULT since 2026-11-21, user: "Set these both on by default"; 0 = jax's transpose): the VJP of mg_apply is mg_apply itself. The map f -> u is SYMMETRIC: weighted Jacobi with the
+# same pre- and post-smoother (diagonal, symmetric), full weighting R = P^T / 2 per axis against trilinear P, the same symmetric
+# stencil on every level, and n cycles from zero = sum_j (I - M A)^j M with M, A symmetric. So the exact transpose is one more forward
+# application -- instead of jax's transpose of the fori_loop (transposed rolls / strided slices / stacks, ~2x the forward, and most of
+# the IC adjoint's trace). The pole b gets a ZERO cotangent: nothing differentiates the IC with respect to its poles.
+MG_SYMT = ENV.get("HYPPM_MG_SYMT", "1") == "1"
+_SYM = {}
+
+
+def _mg_sym(h, taps, n_cycles):
+    key = (float(h), tuple(float(t) for t in onp.asarray(taps).ravel()), int(n_cycles))
+    if key not in _SYM:
+        @jax.custom_vjp
+        def f_(f, b):
+            return _mg_raw(f, b, h, taps, n_cycles)
+
+        def fwd(f, b):
+            return _mg_raw(f, b, h, taps, n_cycles), b
+
+        def bwd(b, ct):
+            return _mg_raw(ct, b, h, taps, n_cycles), jnp.zeros_like(b)
+        f_.defvjp(fwd, bwd)
+        _SYM[key] = f_
+    return _SYM[key]
+
+
 def mg_apply(f, b, h, taps, n_cycles):
     """Fixed-count V-cycles from zero (cold start, never a tolerance): linear in f. `b` may be a
     traced scalar; the cycle loop is a fori_loop so the graph does not grow with n_cycles."""
-    return jax.lax.fori_loop(0, n_cycles, lambda i, u: _vcycle(u, f, b, h, taps),
-                             jnp.zeros_like(f))
+    if MG_SYMT:
+        return _mg_sym(h, taps, n_cycles)(f, jnp.asarray(b, f.dtype))
+    return _mg_raw(f, b, h, taps, n_cycles)
 
 
 def conv_kernel_periodic(x, kern):

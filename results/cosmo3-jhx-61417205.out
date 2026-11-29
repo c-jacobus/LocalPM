@@ -1,0 +1,7 @@
+job 61417205 node nid008356 Wed Nov 18 01:16:52 PM PST 2026: RES 256b500 run jpo_s3_k03 seed 1000 data /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm/sbc_data_ph3001.npz chains 4
+response MAPs: 7 of 7  (Wed Nov 18 01:16:53 PM PST 2026)
+c0 200 trajectories
+c1 340 trajectories
+c2 250 trajectories
+c3 400 trajectories
+done Wed Nov 18 05:12:23 PM PST 2026

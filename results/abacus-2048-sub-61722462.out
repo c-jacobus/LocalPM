@@ -1,0 +1,7 @@
+dump np8 12:03 [run] dumped PW_k (8, 512, 512, 512) for the 2x-finer lattice to /pscratch/sd/c/cjacobus/hyppm_runs/quijote_hr_matched/a
+dump np16 12:08 [run] dumped PW_k (16, 512, 512, 512) for the 2x-finer lattice to /pscratch/sd/c/cjacobus/hyppm_runs/quijote_hr_matched/
+dump np32 12:16 [run] dumped PW_k (32, 512, 512, 512) for the 2x-finer lattice to /pscratch/sd/c/cjacobus/hyppm_runs/quijote_hr_matched/
+AB 1x8 12:20 [run] SUB-VOLUME done: 8 chunks, dynamics 40 s | [hc_ab2048_1x8] 195425 haloes in the (480 Mpc/h)^3 cube, m_p 8.147e+10; >= 1e13: 40148
+AB pp16 12:25 [run] SUB-VOLUME done: 8 chunks, dynamics 76 s | [hc_ab2048_pp16] 398675 haloes in the (480 Mpc/h)^3 cube, m_p 8.147e+10; >= 1e13: 51743
+AB 2x16 12:30 [run] SUB-VOLUME done: 8 chunks, dynamics 60 s | [hc_ab2048_2x16] 325472 haloes in the (480 Mpc/h)^3 cube, m_p 8.147e+10; >= 1e13: 49604
+AB pp32 12:35 [run] SUB-VOLUME done: 8 chunks, dynamics 124 s | [hc_ab2048_pp32] 423299 haloes in the (480 Mpc/h)^3 cube, m_p 8.147e+10; >= 1e13: 53656

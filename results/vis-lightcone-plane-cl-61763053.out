@@ -1,0 +1,10 @@
+/var/spool/slurmd/job61763053/slurm_script: line 24: 1849727 Killed                  env CUDA_VISIBLE_DEVICES=$z VIS_RANK=0 VIS_NRANK=1 $ZZ python visualizations/make_data_lightcone_cube.py > results/vis-lightcone-plane-cl${z}.log 2>&1
+  File "/global/u1/c/cjacobus/LocalPM/visualizations/make_data_lightcone_cube.py", line 154, in merge
+    assert parts, "no partial maps"
+           ^^^^^
+AssertionError: no partial maps
+  File "/global/u1/c/cjacobus/LocalPM/visualizations/make_data_lightcone_cube.py", line 193, in merge
+    assert abs(calib[k] - 1) < MEAN_TOL, f"{k} = {calib[k]:.4f}: mass normalisation of the slice is off"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: mean_zc = nan: mass normalisation of the slice is off
+[2026-11-22T02:47:06.506] error: Detected 1 oom_kill event in StepId=61763053.batch. Some of the step tasks have been OOM Killed.

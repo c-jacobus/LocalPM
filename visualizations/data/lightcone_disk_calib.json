@@ -1,0 +1,26 @@
+{
+ "std_eps": 1.0000234216645911,
+ "sigma8_table": 0.834,
+ "std_deltaL_cell": 2.5721004143176436,
+ "std_deltaL_cell_pred": 2.6139023254720093,
+ "sigma8_field": 0.8321310540690124,
+ "sigma8_pred_band": 0.8339598963014703,
+ "sigma_delta_lowz": 2.5464694499969482,
+ "skew_delta_lowz": 21.299911499023438,
+ "max_delta_lowz": 463.3990173339844,
+ "frac_gt10_lowz": 0.007244476900747108,
+ "sheet_found_in_disk": 1.0,
+ "rms_disp_inplane": 3.7341748659813554,
+ "observer": [
+  0.0,
+  0.0,
+  500.0
+ ],
+ "tiles": 5,
+ "C": 512,
+ "B": 16,
+ "dx": 1.953125,
+ "seed": 0,
+ "steps": 8,
+ "a_ini": 0.1
+}

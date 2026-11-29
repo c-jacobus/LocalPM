@@ -1,0 +1,28 @@
+[build] short-range force mesh dx / 1 (LH_MF=1)
+[build] force convf: far field 28 Gaussians on 7 levels of the 160^3 window, short range multilevel on 608^3; transpose dot-product tests rel 1.7e-06 (field), 9.2e-07 (B_k)
+[build] chunk force convf; long-range source deposits order 2; PGD off
+[build] prior domain (512, 512, 512) cells = [500. 500. 500.] Mpc/h; active 1x1x1 chunks of 512 (+16) at chunk offset (0,0,0); long-range source on 1 windows of 544^3; OPEN tile: 32-cell 2LPT ghost layer, mesh 608^3
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 195^3 coarse windows (191^3 interior; 17 cells = 66 Mpc/h beyond the 160^3 potential window), no global solve; WARNING: windows exceed the periodic box along [0, 1, 2] (they wrap)
+[build] memory layout at MF 1: resident (fused backward) -- plans (GiB) fwd 32.6, bwd 54.7 | split 15.4 / 49.8 / 30.6; resident layout needs 61.2, lean 56.3 (incl. inputs 4.5, other caches 0.0, margin 2.0) vs device 78.4
+[build] device-resident mode: full (GPU 80 GiB); serial paint levels True, prefix recompute True; lightcone cache parked on the host False
+[diffpm] 1024 per Gpc/h (dx 0.976562), mesh 1x, 16 steps from a = 0.05, tile 512 + 16 buffer + 32 ghost, tracer none, IC stage in the model; prior domain (512, 512, 512)
+[hr] standalone: tier 1024 (dx 0.9766), box 500 h^-1 Mpc at base cells [-128, -128, 250] (origin [-250.0, -250.0, 488.28]); observer in the box [250.0, 250.0, 11.72] (engine [250.0, 250.0, 250.0]); zoom centre in the box [250.0, 250.0, 249.22]
+[hr] fine noise (512, 512, 512) std 1.00001; restriction vs the universe's noise (interior) max |diff| 1.55e-06; 10.9 s
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/visualizations/make_data_lightcone_hr.py", line 229, in <module>
+    m.forward(eps)
+  File "/global/u1/c/cjacobus/LocalPM/diffpm/model.py", line 100, in forward
+    return self._m["forward"](eps, keep=keep, ic=ic, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/lightcone/lightcone_hmc_mosaic.py", line 2357, in forward
+    Wg, icc = ic_groups(eps) if ic is None else ic
+              ^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/lightcone/lightcone_hmc_mosaic.py", line 2313, in ic_groups
+    icf["m"] = FIC.make(C, B, frame, chunks, DX, mk_io=make_io, sh=sh, to0=to0, toH=toH,
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/ic/fftfree_ic_chunked.py", line 257, in make
+    assert BAO is None or LB in (0, 1, 2), ("the BAO level is built for 512, 256 and 128 per Gpc/h (LB = 2, 1, 0)", LB)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('the BAO level is built for 512, 256 and 128 per Gpc/h (LB = 2, 1, 0)', 3)
+srun: error: nid008389: task 0: Exited with exit code 1
+srun: Terminating StepId=61746419.0

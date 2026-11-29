@@ -1,0 +1,26 @@
+06:26:38 [start] SIMBA_1P_p3_n1 summary: n 256 steps 96; start = SIMBA_1P_p3_n1_s96 fit: eps_star=0.0392 eps_sn=1.2 sn_kin_frac=0.871 dT_kin_sn=5.03e+07 f_bh=0.0187 eps_rf=0.00052 eps_kin=0.00465 dT_kin=1.88e+08 log10_m_kin=10.7
+06:28:33 [schedule] cfl 0.6: Strang pairs per drift max 6, sum 460, steps with > 8: 0
+06:29:42 [data] {"bands": [0.5974969600447207, 0.8442428463389303, 1.1928863764279436, 1.685507805293407, 2.3815650994456674, 3.365070339683367], "n_data": 21}
+06:35:31 [newton 0] U 4298.87 |g| 4.16e+03 chi2 S 38.8 bh 3.7 gas 2588.8 mean_p 0.4 press 5951.7 star 2.9 courant 0.60 (348 s)
+06:49:31 [hessian] eigenvalues [-1.593e+02 -7.687e+01  1.243e+00  5.803e+02  1.004e+03  1.237e+03
+  5.091e+03  2.657e+04  7.124e+04]
+06:51:05 [newton] line search lam 1.0000: U 4169.639 (from 4298.870) courant 0.58
+06:52:38 [newton 1] U 4169.65 |g| 1.3e+03 chi2 S 38.8 bh 4.8 gas 2497.5 mean_p 0.4 press 5785.8 star 0.1 courant 0.58 (93 s)
+06:54:12 [newton] line search lam 1.0000: U 4159.530 (from 4169.646) courant 0.58
+06:55:45 [newton 2] U 4159.54 |g| 2.36e+03 chi2 S 38.8 bh 3.8 gas 2533.8 mean_p 0.4 press 5730.0 star 0.0 courant 0.58 (94 s)
+06:57:18 [newton] line search lam 1.0000: U 4124.669 (from 4159.539) courant 0.55
+06:58:52 [newton 3] U 4124.67 |g| 792 chi2 S 39.0 bh 5.8 gas 2413.5 mean_p 0.4 press 5778.4 star 0.0 courant 0.55 (94 s)
+07:12:54 [hessian] eigenvalues [-9.276e+03 -2.076e+02  1.235e+00  1.622e+01  2.103e+02  3.452e+02
+  8.485e+02  7.783e+03  2.088e+04]
+07:14:28 [newton] line search lam 1.0000: U 3948.659 (from 4124.671) courant 0.54
+07:16:01 [newton 4] U 3948.66 |g| 2.13e+03 chi2 S 39.1 bh 6.1 gas 2350.3 mean_p 0.4 press 5488.9 star 0.1 courant 0.54 (94 s)
+07:17:35 [newton] line search lam 1.0000: U 3816.927 (from 3948.656) courant 0.48
+07:19:09 [newton 5] U 3816.92 |g| 2.79e+03 chi2 S 39.4 bh 1.8 gas 2069.0 mean_p 0.5 press 5509.9 star 0.1 courant 0.48 (94 s)
+07:20:42 [newton] line search lam 1.0000: U 3956.993 (from 3816.924) courant 0.56
+07:22:16 [newton] line search lam 0.5000: U 3774.088 (from 3816.924) courant 0.49
+07:23:49 [newton 6] U 3774.09 |g| 1.93e+03 chi2 S 39.1 bh 3.6 gas 2245.5 mean_p 0.4 press 5246.6 star 0.0 courant 0.49 (94 s)
+07:37:52 [hessian] eigenvalues [-1.934e+03 -2.176e+02 -7.263e+00  1.237e+00  2.637e+01  1.058e+02
+  7.587e+02  4.897e+03  1.729e+04]
+07:37:52 [map] eps_star=0.1005 eps_sn=0.4486 sn_kin_frac=0.9199 dT_kin_sn=6.087e+06 f_bh=0.01337 eps_rf=0.0005553 eps_kin=0.004811 dT_kin=3.865e+08 log10_m_kin=10.82
+07:37:52 [laplace] sigma(q) eps_star 0.636 eps_sn 0.636 sn_kin_frac 0.197 dT_kin_sn 0.052 f_bh 0.189 eps_rf 0.227 eps_kin 0.175 dT_kin 0.176 log10_m_kin 0.017
+07:39:25 [map-only] U 3774.09 (max Courant 0.49) recorded under map256_SIMBA_1P_p3_n1_summary

@@ -96,6 +96,8 @@ def analysis_delta(pos):
 
 def save_result(tag, pos, rec):
     OUT.mkdir(parents=True, exist_ok=True)
+    if RES != 512:
+        tag = f"{tag}_r{RES}"                                   # 2026-11-18: coarser particle grids keep their own records
     pos = onp.mod(onp.asarray(pos, onp.float64).reshape(-1, 3), BOX)
     assert onp.isfinite(pos).all(), "non-finite positions"
     if os.environ.get("BENCH_POS_DIR"):                        # 2026-11-03: keep the final particles, LATTICE order (bench_codes_galaxies.py)
@@ -191,7 +193,14 @@ def prep():
 
 
 def load_dL():
-    return onp.load(OUT0 / f"dL_{BSET}_512.npy")
+    d = onp.load(OUT0 / f"dL_{BSET}_512.npy")
+    if RES != 512:                                            # 2026-11-18: coarser particle grids get the EXACT Fourier truncation of the shared field
+        A = onp.fft.rfftn(d.astype(onp.float64))
+        i = onp.r_[0:RES // 2, 512 - RES // 2:512]
+        A = A[i][:, i][:, :, :RES // 2 + 1].copy()
+        A[RES // 2], A[:, RES // 2], A[:, :, RES // 2] = 0.0, 0.0, 0.0
+        d = (onp.fft.irfftn(A, s=(RES,) * 3) * (RES / 512) ** 3).astype(onp.float32)
+    return d
 
 
 # ---------------------------------------------------------------- pmwd
@@ -289,6 +298,26 @@ def run_jaxpm(nstep, mf=1):
         to_pos = lambda o: (q0 + onp.asarray(o, onp.float64)) * DX
         ct_shape = mesh + (3,)
     else:
+        # 2026-11-18: JaxPM 0.1.6's cic_read / cic_paint reshape the particles to the MESH's shape (written for 1 particle per cell, for
+        # its sharded path), so a 2x force mesh cannot run as shipped ("cannot reshape (N_p, 3) into (N_m, N_m, N_m, 3)"). Single device,
+        # no sharding: route both through JaxPM's own flat-list kernels (_cic_read_impl / _cic_paint_impl), arithmetic unchanged.
+        import jaxpm.painting as _JP
+        import jaxpm.pm as _JPM
+
+        def _read(grid_mesh, positions, halo_size=0, sharding=None):
+            assert sharding is None
+            return _JP._cic_read_impl(grid_mesh, positions.reshape(-1, 3)).reshape(positions.shape[:-1])
+
+        def _paint(grid_mesh, positions, weight=1., halo_size=0, sharding=None):
+            # JaxPM assumes 1 particle per mesh cell (mean painted density 1, which its force normalisation relies on); with mf^3
+            # cells per particle each particle carries the mass of mf^3 cells (first run without this: power low by 8x at all k)
+            assert sharding is None
+            return _JP._cic_paint_impl(grid_mesh, positions.reshape(-1, 3), weight * float(mf ** 3))
+        for _m in (_JP, _JPM):
+            if hasattr(_m, "cic_read"):
+                _m.cic_read = _read
+            if hasattr(_m, "cic_paint"):
+                _m.cic_paint = _paint
         term = ODETerm(make_diffrax_ode(mesh, paint_absolute_pos=True))
         qg = jnp.asarray((onp.stack(onp.meshgrid(*[onp.arange(RES, dtype=onp.float32) * mf] * 3, indexing="ij"), -1)).reshape(-1, 3))
 
@@ -313,6 +342,8 @@ def run_jaxpm(nstep, mf=1):
         tg1 = tgw = None
         print(f"jaxpm gradient failed: {type(e).__name__}: {str(e)[:300]}", flush=True)
     rec = dict(code="JaxPM", mesh=f"{mf}x ({NM}^3)", nstep=nstep, a_start=a0, lpt="2LPT",
+               patch=("cic_read / cic_paint routed through JaxPM's flat-list kernels (0.1.6 reshapes particles to the mesh shape); particle mass "
+                      "= mf^3 mesh cells (JaxPM's force normalisation assumes mean painted density 1)" if mf > 1 else None),
                integrator="diffrax LeapfrogMidpoint, constant steps", t_forward=tw, t_forward_first=t1, t_lpt=t_lpt,
                t_grad=tgw, t_grad_first=tg1, gpu_peak_fwd_gib=peak_fwd, gpu_peak_gib=gpu_peak())
     save_result(f"jaxpm{'_m%d' % mf if mf > 1 else ''}_n{nstep}", pos.reshape(-1, 3), rec)

@@ -1,0 +1,43 @@
+=== Wed Nov 18 01:13:51 PM PST 2026 chunk of diffpm_prod_1118 (NCH 6 NZ 1, 100 its) on nid008504 ===
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[pm] dynamics: CIC (order 2), 2LPT start a = 0.1, 8 BullFrog steps -- new run
+[pm] long range: lptbc -- from the environment / module default, now stamped
+[pm] tile: OPEN, 16-cell 2LPT ghost layer -- from the environment / module default, now stamped
+[pm] short-range force mesh: dx / 1 -- from the environment / module default, now stamped
+[pm] chunk force: convf -- from the environment / module default, now stamped (auto -> convf)
+[pm] PGD: off -- from the environment / module default, now stamped
+[pm] HEFT FoG: potential (alpha 1.2, D0 30, w 1.5) -- new run
+[pm] lightcone crossing: hermite -- new run; chunk-wise stop on (exact)
+[pm] physics inputs: diffpm -- new run
+[pm] spectrum: camb_quijote_fiducial -- new run
+[pm] IC levels: 3 (fine + coarse + BAO level) -- new run
+[pm] fine IC synthesis: cascade (exact halo) -- new run
+[pm] chunk buffer B = 16 -- new run -> the production default 16
+[build] short-range force mesh dx / 1 (LH_MF=1)
+[build] force convf: far field 24 Gaussians on 6 levels of the 88^3 window, short range multilevel on 320^3; transpose dot-product tests rel 4.2e-07 (field), 7.4e-07 (B_k)
+[build] chunk force convf; long-range source deposits order 2; PGD off; HEFT FoG = POTENTIAL width (alpha 1.2, D0 30, w 1.5; band k_l 0.35 k_s 1.6)
+[build] prior domain (1536, 1536, 256) cells = [3000. 3000.  500.] Mpc/h; active 6x6x1 chunks of 256 (+16) at chunk offset (0,0,0); long-range source on 36 windows of 288^3; OPEN tile: 16-cell 2LPT ghost layer, mesh 320^3
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 115^3 coarse windows (111^3 interior; 13 cells = 102 Mpc/h beyond the 88^3 potential window), no global solve; WARNING: windows exceed the periodic box along [2] (they wrap)
+[build] memory layout at MF 1: resident (fused backward) -- C = 256 on a 75 GiB device (resident measured to fit: 23 GiB at the 2x mesh)
+[build] device-resident mode: full (GPU 75 GiB); serial paint levels True, prefix recompute True; lightcone cache parked on the host False
+[shard] 1 rank(s); box (1536, 1536, 256) = [3000. 3000.  500.] Mpc/h; rank 0 owns x [0, 1536) + halo 97; 36 chunks per rank; spectrum k_y-slab 1536
+[lc] R_obs 1500 Mpc/h (f_obs 0.7781); gbar(r) at 0.1/0.5/0.9 R_obs: 0.999 1.004 0.993  (331s)
+[calib] truth sigma_8 0.8342 (expected 0.8339); lightcone matter in the observed region: sigma 2.189 skew +19.09 max 549
+[lc] mock noise: unit-noise std in the footprint 1.000 (1.000 white, 0.544 CIC-deposited; LH_NOISE_CIC=0)
+[lc] whitened response R_h(k) 8.65e+01 -4.88e-01 1.98e+00 1.01e+00 8.93e-02 -1.70e-04 | S/N 0.04 0.00 0.65 0.69 0.01 0.00  (498s)
+[tracer] 5 channels (0 mass hats over levels 4-13); c0 1.00 0.00 0.00 0.00 0.00; coefficients profiled, prior sd 0.5 about c0, c >= 0
+  [fisher] k [0.0021, 0.0250): F = -3.5722e+01  (914s)
+  [fisher] k [0.0250, 0.0580): F = -3.1672e+01  (1019s)
+  [fisher] k [0.0580, 0.1330): F = 6.1660e+00  (1121s)
+  [fisher] k [0.1330, 0.3050): F = 1.1675e+00  (1227s)
+  [fisher] k [0.3050, 0.7010): F = -1.3554e-02  (1343s)
+  [fisher] k [0.7010, 2.7888): F = -5.0368e-04  (1452s)
+[fisher] dropped 2 non-positive shell(s); interpolated from the positive ones
+[setup] cached to /pscratch/sd/c/cjacobus/hyppm_runs/lightcone_map_sharded_diffpm_prod_1118/setup_r0.npz  (1499s)
+[anneal] tblur: k_max 0.050 -> 0.402 (25 stops, 60%) -> 0.4 (24 stops); freeze cap 0.4; mass 1 + F_start
+[tracer] coefficients held at c0 at iteration 0; profiled from 60% of the schedule
+    obs r +0.87 +0.78 +0.62 +0.45 +0.26 +0.12 +0.05 +0.01 +0.00 +0.00 | A 0.77 0.76 0.60 0.43 0.25 0.11 0.05 0.01 0.00 0.00   (observed region, shells 0.025 0.058 0.093 0.133 0.180 0.250 0.305 0.400 0.500 0.600 0.701)
+    real r +0.73 +0.63 +0.39 +0.20 +0.07 +0.01 +0.00 +0.00 -0.00 -0.00 | A 0.92 0.94 0.94 0.96 0.98 1.00 1.00 1.00 1.00 1.00 | kurt +0.00 | A outside 1.04 1.02 1.00 1.01 1.00 1.01 1.00 1.00 1.00 1.00
+[anneal] start: stop k_max 0.050 U 95745.3 r +0.71 +0.58 +0.25 +0.02 +0.00 (1655s)
+[2026-11-18T21:43:47.230] error: *** STEP 61541554.0 ON nid008504 CANCELLED AT 2026-11-18T21:43:47 DUE TO TIME LIMIT ***
+[2026-11-18T21:43:47.231] error: *** JOB 61541554 ON nid008504 CANCELLED AT 2026-11-18T21:43:47 DUE TO TIME LIMIT ***

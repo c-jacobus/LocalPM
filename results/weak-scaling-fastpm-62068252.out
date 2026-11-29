@@ -1,0 +1,9 @@
+=== cola nodes 8 nc 1024 box 2000 arm full: exit 0 wall 62.533047604
+[ 0000046.9949 ]: -------------------------------------------------------------------------- [ prof.c:160 ]
+[ 0000046.9949 ]:     0.00     0.00     0.00  aftertransit : fastpm_solver_evolve : solver.c  [ prof.c:88 ]
+[ 0000046.9950 ]:     0.11     2.43     0.54  beforetransit : fastpm_solver_evolve : solver.c  [ prof.c:88 ]
+=== cola nodes 8 nc 1024 box 2000 arm ic: exit 0 wall 18.414835474
+[ 0000009.5756 ]: -------------------------------------------------------------------------- [ prof.c:160 ]
+[ 0000009.5756 ]:     0.00     0.00     0.00  aftertransit : fastpm_solver_evolve : solver.c  [ prof.c:88 ]
+[ 0000009.5758 ]:     0.00     0.01     0.00  beforetransit : fastpm_solver_evolve : solver.c  [ prof.c:88 ]
+{'code': 'cola', 'nodes': 8, 'nc': 1024, 'box': 2000, 'wall_full': 62.533047604, 'wall_ic_one_step': 18.414835474, 'evolution_wall': 44.118212129999996, 'node_s': 352.94569703999997, 'exit': [0, 0]}

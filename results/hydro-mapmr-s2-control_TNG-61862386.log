@@ -1,0 +1,15 @@
+04:28:27 [hydro-map] target control_TNG tag hmr256_control_TNG: n 256, steps 96, iters 80, stops 8, k_cap 1.5; sub-grid theta of TNG_s96: eps_star=0.026 eps_sn=0.841 sn_kin_frac=0.165 dT_kin_sn=8.93e+06 f_bh=0.000631 eps_rf=1.26e-05 eps_kin=0.000186 dT_kin=2.15e+07 log10_m_kin=13.6
+04:28:30 [absolute] true linear field: sigma_8 0.4319 vs band-limited CAMELS input 0.5295 (ratio 0.8157); whitened truth std 0.9959 (expect ~1)
+04:28:30 [schedule] monotone pair schedule: False
+/pscratch/sd/c/cjacobus/conda-envs/hyperion/lib/python3.12/site-packages/jax/_src/ops/scatter.py:104: FutureWarning: scatter inputs have incompatible types: cannot safely cast value from dtype=float64 to dtype=float32 with jax_numpy_dtype_promotion=standard. In future JAX releases this will result in an error.
+  warnings.warn(
+/global/u1/c/cjacobus/LocalPM/investigations/hydro_map.py:203: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  d_k = onp.fft.rfftn(onp.fft.irfftn(d_k, s=(n,) * 3))                  # hermitian-consistent
+04:30:38 [data] CONTROL: our forward at the true ICs + Gaussian noise with the inter-code N_k
+/global/u1/c/cjacobus/LocalPM/investigations/hydro_map.py:208: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  d_real = onp.fft.irfftn(d_k, s=(n,) * 3)
+04:30:38 [absolute] data 1 + delta_gas: std 10.783, skew 18.27, max 1771.1 -- a z = 0 hydro field must be strongly non-Gaussian
+04:30:38 [noise] N_k / P_d by shell: k=0.28:0.010 k=0.34:0.010 k=0.42:0.020 k=0.51:0.041 k=0.63:0.042 k=0.77:0.066 k=0.94:0.083 k=1.15:0.095 k=1.41:0.119 k=1.72:0.146 k=2.11:0.163 k=2.58:0.189 k=3.16:0.222 k=3.87:0.275 k=4.74:0.343 k=5.80:0.453 k=7.10:0.608 k=8.69:0.774 k=10.64:0.908 k=13.02:0.980 k=15.94:0.997 k=19.51:1.001 k=23.88:0.961 k=29.23:0.826
+04:30:38 [resume] iteration 80, stop 7, pcn n 7
+04:30:58 [final] IC r 0.28:0.823 0.42:0.995 0.63:0.941 0.94:0.615 1.41:0.126 2.11:0.033 3.16:0.012 4.74:0.017 | A 1.17 0.89 0.90 0.69 0.93 0.99 1.00 0.99 | kurt +0.0002
+04:30:58 [done]

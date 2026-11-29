@@ -1,0 +1,7 @@
+[vis] forward 354.7 s; {"evals": 69, "pure_lpt": 28, "cells": 107886521, "t_fwd": 113.02316427230835, "t_slice": 19.5346
+[vis] forward 373.3 s; {"evals": 69, "pure_lpt": 28, "cells": 107800889, "t_fwd": 115.30473947525024, "t_slice": 19.2897
+[vis] forward 356.8 s; {"evals": 69, "pure_lpt": 28, "cells": 107916637, "t_fwd": 113.1365237236023, "t_slice": 19.70901
+[vis] forward 358.3 s; {"evals": 69, "pure_lpt": 28, "cells": 107850083, "t_fwd": 114.00800848007202, "t_slice": 18.9904
+[vis] forward 326.5 s; {"evals": 2, "pure_lpt": 0, "cells": 41594, "t_fwd": 15.61067247390747, "t_slice": 90.38154745101
+[vis] wrote /pscratch/sd/c/cjacobus/hyppm_runs/visualizations/lightcone_plane_hr_maps.npz and /global/u1/c/cjacobus/LocalPM/visualizations/data/lightcone_plane_hr_calib.json
+[vis] wrote /pscratch/sd/c/cjacobus/hyppm_runs/visualizations/lightcone_plane_alt1t5hr_maps.npz and /global/u1/c/cjacobus/LocalPM/visualizations/data/lightcone_plane_alt1t5hr_calib.json

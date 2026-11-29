@@ -17,23 +17,100 @@ def build(g, late, CH, CONVF, G, Lp, PYR, R, nwin, s0, src):
     NF, PADF = FC * nwin, FC * HCW                    # padded fine mesh: coarse node i at fine FC i (the force window's frame)
     assert NF == Lp + 2 * PADF, (NF, Lp)
     SIG_A = 2.0 * DX                                  # anti-alias Gaussian before the F = 4 restriction
-    _Sg, _Wg = MLC.tail_gaussians(float(onp.sqrt((1.8 * FC * DX) ** 2 - SIG_A ** 2)), nwin * FC * DX)
+    # EXPERIMENT switches (2026-11-18, "how many kernels do we need": PM_CONVOLUTION_DESIGN.md "Kernel count"); defaults = the gated sets.
+    # LH_FAR_QUAD=panels:nodes -- the far field's Gauss-Legendre rule per octave (2:2 = 4 Gaussians per octave); LH_SR_TOL -- the
+    # short-range Gaussian-sum fit tolerance (1e-3: 7 terms at 1x, 10 at 2x).
+    _fq = [float(v) for v in ENV.get("LH_FAR_QUAD", "2:2").split(":")]
+    _srtol = float(ENV.get("LH_SR_TOL", 1e-3))
+    _Sg, _Wg = MLC.tail_gaussians(float(onp.sqrt((1.8 * FC * DX) ** 2 - SIG_A ** 2)), nwin * FC * DX, _fq[0], int(_fq[1]))
+    # LH_FAR_FREE=N / LH_SR_FREE=N: N Gaussians with FREE widths (investigations/convf_kernel_count.py -> results/convf_kernel_count.json)
+    _kc = None
+    if ENV.get("LH_FAR_FREE", "") or ENV.get("LH_SR_FREE", ""):
+        import json as _json
+        from pathlib import Path as _Path
+        _kc = _json.load(open(_Path(__file__).resolve().parents[2] / "results" / "convf_kernel_count.json"))
+    if ENV.get("LH_FAR_FREE", ""):
+        _e = _kc[f"far{nwin}_free_{int(ENV['LH_FAR_FREE'])}"]
+        _Sg, _Wg = onp.asarray(_e["sigmas"]), onp.asarray(_e["weights"])
+    _Sg = M.sg.soft_widths(_Sg, DX / CH["MF"])                  # SR_SOFT (opt-in): the long range smoothed like the short range
     far, far_info = MLC.make(nwin, FC * DX, _Sg, _Wg)
     if PYR:
         from hyppm.gravity.split import pyramid_sr as PYM
         Lm = CH["Lm"]
-        _sd2, _ = M.sg.fit_kernel_potential(1.8 * 2, DX / 2)
+        _sd2, _ = M.sg.fit_kernel_potential(1.8 * 2, DX / 2, tol=_srtol)
         pyr_force, pyr_info = PYM.make_fast(_sd2, Lm, s_r=float(ENV.get("LH_PYR_SR", 1.2)))
         assert pyr_info["halos"][1] == FC * HCW, (pyr_info["halos"], FC * HCW)   # level 1 = the lattice mesh = prolong(w)'s NF^3
     else:
-        _sd, _ = M.sg.fit_kernel_potential(1.8, DX)
+        _sd, _ = M.sg.fit_kernel_potential(1.8, DX, tol=_srtol)
+        if ENV.get("LH_SR_FREE", ""):
+            _e = _kc[f"x1_free_{int(ENV['LH_SR_FREE'])}"]
+            assert abs(DX - 1.953125) < 1e-6, "the free short-range sets were fitted at dx = 1.953"
+            _sd, _ = M.sg.fit_kernel_potential(1.8, DX, tol=_srtol, sig_coef=(onp.asarray(_e["sigmas_over_h"]) * DX, onp.asarray(_e["weights"])))
         _, _si = M.sg.make_open_multilevel(_sd, Lp)
         sr_pot, sr_der = _si["potential"], _si["deriv"]
     GDL, GDF, BOXLp, BOXF = G * DX, (G + PADF) * DX, Lp * DX, NF * DX
     SRCJ = jnp.asarray(src, DT)
-    chs = 2 ** 21
+    chs = int(ENV.get("LH_CONVF_CHUNK", 2 ** 21))       # particles per scan chunk of the XLA deposit / gather-VJP paths (2026-11-28: a setting)
     C4 = (1.0 / 12, -8.0 / 12, 0.0, 8.0 / 12, -1.0 / 12)
     E4 = Lp + 2 * HF4
+
+    # ---- LH_PP (opt-in, 2026-11-21; P3M_HALO_CORRECTION_DESIGN.md sec 14): the P3M pair correction (hyppm/gravity/p3m.py) added to the 1x
+    # convf force at the step's midpoint -- every evolved particle inside the lattice frame, all pairs within r_cut, C^1 Hermite Delta_F of
+    # THIS operator's measured mesh pair force (results/pp_pairforce_dx{DX}.json, pp_phase0_pairforce.py). A kick that depends only on
+    # x_mid, so the reversible adjoint stays exact; its VJP is the kernel's exact derivative. "1" = eps 0.15 dx, r_cut 2 dx (sec 14.9);
+    # "eps:rcut" in units of dx. Pinned per run (pm_order.json "pp", stamped explicitly as "eps:rcut").
+    PP = str(ENV.get("LH_PP", "0"))
+    pp_force = None
+    if PP not in ("", "0"):
+        # (2026-11-21) also on the 2x mesh (the pyramid force): its own measured table (pp_pairforce_tile.py -> ..._mf2.json) and a shorter
+        # cut, since the 2x mesh reaches Newton within ~1.5 dx (DIFFPM_DESIGN.md 16.8)
+        MF_ = int(CH["MF"])
+        assert ENV.get("LH_BWD_FCACHE", "0") != "1", "LH_PP with LH_BWD_FCACHE: the cached-field backward has no pair term"
+        from pathlib import Path as _Pth
+        from hyppm.gravity import pp as _PPM, p3m as _P3M
+        # "1" = eps 0.15 dx, r_cut 2 dx since 2026-11-21 (sec 14.9: more haloes than 0.1 dx AND an exact adjoint as tame as the mesh's)
+        _eps_dx, _rc_dx = ((0.15, 2.0) if MF_ == 1 else (0.15, float(ENV.get("LH_PP_RCUT2X", 1.5)))) if PP == "1" else tuple(float(v) for v in PP.split(":"))
+        _tabf = _Pth(__file__).resolve().parents[2] / "results" / (f"pp_pairforce_dx{DX:.4f}.json" if MF_ == 1 else f"pp_pairforce_dx{DX:.4f}_mf{MF_}.json")
+        assert _tabf.exists(), (f"LH_PP: no measured pair table for dx = {DX:.4f} at MF {MF_} ({_tabf}; make it with "
+                                + ("pp_phase0_pairforce.py)" if MF_ == 1 else "pp_pairforce_tile.py)"))
+        _r_ext, _dF_ext, _rc, _ = _PPM.load_table(_tabf, _eps_dx * DX, r_cut=_rc_dx * DX)
+        # LH_PP_GRAD=eps (in dx; opt-in): the pair term's ADJOINT from the pair kernel at that softening (the forward keeps its own) --
+        # a smoothed surrogate gradient for the stiff forward (sec 14.3); unset = the exact adjoint
+        _ge = ENV.get("LH_PP_GRAD", "")
+        _gt = None
+        if _ge:
+            _rb, _db, _, _ = _PPM.load_table(_tabf, float(_ge) * DX, r_cut=_rc_dx * DX)
+            _gt = (_rb, _db)
+        # LH_PP_GW=w:r1:r2 (in dx; opt-in, 2026-11-22, DIFFPM_DESIGN.md sec 17): the LEVEL-WEIGHTED adjoint -- the pair term decomposed by
+        # separation with a smooth partition of unity in r, and the adjoint of the TIGHT level (r < r1) scaled by w, ramping (smoothstep)
+        # to the exact adjoint at r2. The forward is the exact pair force; the gradient is a surrogate (w = 1: exact). The tight pairs of
+        # bound halo cores are where the exact adjoint's chaotic growth lives (sec 14.3: eps 0.1 dx).
+        _gw = ENV.get("LH_PP_GW", "")
+        if _gw:
+            assert not _ge, "LH_PP_GW and LH_PP_GRAD are alternatives"
+            _w, _r1, _r2 = (float(v) for v in _gw.split(":"))
+            _t = onp.clip((_r_ext / DX - _r1) / max(_r2 - _r1, 1e-9), 0.0, 1.0)
+            _W = _w + (1.0 - _w) * _t * _t * (3 - 2 * _t)
+            _gt = (_r_ext, _dF_ext * _W)
+        _p3 = _P3M.make_p3m(_r_ext, _dF_ext, _rc, float(BOXLp), grad_table=_gt)
+
+        def pp_force(x_mid):
+            xm = x_mid + GDL
+            inside = jnp.all((xm >= 0.0) & (xm < BOXLp), axis=-1)
+            pos = jnp.where(inside[:, None], xm, 0.5 * BOXLp)
+            return _p3(pos.astype(jnp.float32), jax.lax.stop_gradient(inside.astype(jnp.float32))).astype(DT)
+
+        def pp_vjp(x_mid, ct):
+            """the VJP of pp_force at x_mid alone (no forward kernel): pos = where(inside, x_mid + GDL, const) passes ct's position
+            cotangent through on the inside particles only."""
+            xm = x_mid + GDL
+            inside = jnp.all((xm >= 0.0) & (xm < BOXLp), axis=-1)
+            pos = jnp.where(inside[:, None], xm, 0.5 * BOXLp)
+            g = _p3.vjp_only(pos.astype(jnp.float32), inside.astype(jnp.float32), ct.astype(jnp.float32)).astype(DT)
+            return jnp.where(inside[:, None], g, 0.0)
+        if DI.RANK == 0:
+            print(f"[build] LH_PP (MF {MF_}): P3M pair correction eps {_eps_dx:g} dx ({_eps_dx * DX:.3f} Mpc/h), r_cut {_rc_dx:g} dx, table {_tabf.name}, "
+                  f"frame {float(BOXLp):.1f} Mpc/h; adjoint {('level-weighted ' + _gw) if _gw else ('exact' if not _ge else 'softened to eps ' + _ge + ' dx')}", flush=True)
 
     def dep_nf(xl, gpos):
         """evolved particles (local frame) inside the NF mesh + the ghost shell (Lp mesh frame), one CIC/TSC deposit on NF^3."""
@@ -127,7 +204,8 @@ def build(g, late, CH, CONVF, G, Lp, PYR, R, nwin, s0, src):
         xm = x_mid + GDL
         inside = jnp.all((xm >= 0.0) & (xm < BOXLp), axis=-1)
         pos = jnp.where(inside[:, None], xm, 0.5 * BOXLp)
-        return M.gather_multi(F, pos, Lp, BOXLp, chs, M.PM_ORDER) * inside[:, None].astype(DT)
+        A = M.gather_multi(F, pos, Lp, BOXLp, chs, M.PM_ORDER) * inside[:, None].astype(DT)
+        return A if pp_force is None else A + pp_force(x_mid)
 
     def dep_fine(xl, gpos):
         """MF = 2: evolved particles inside the Lp mesh + the ghost shell, one CIC/TSC deposit on the fine Lm^3 mesh, minus 1."""
@@ -175,7 +253,7 @@ def build(g, late, CH, CONVF, G, Lp, PYR, R, nwin, s0, src):
                 cols[-1] = ca
         return jnp.stack(cols, -1) * inside[:, None].astype(DT)
 
-    def accel(x_mid, gpos, Bk):
+    def accel_mesh(x_mid, gpos, Bk):
         if PYR:
             return accel_pyr(x_mid, gpos, Bk)
         m = dep_nf(x_mid, gpos)
@@ -184,6 +262,10 @@ def build(g, late, CH, CONVF, G, Lp, PYR, R, nwin, s0, src):
         inside = jnp.all((xm >= 0.0) & (xm < BOXLp), axis=-1)
         pos = jnp.where(inside[:, None], xm, 0.5 * BOXLp)
         return M.gather_multi(F, pos, Lp, BOXLp, chs, M.PM_ORDER) * inside[:, None].astype(DT)
+
+    def accel(x_mid, gpos, Bk):
+        A = accel_mesh(x_mid, gpos, Bk)
+        return A if pp_force is None else A + pp_force(x_mid)
 
     def gat_F(F, x_mid):
         xm = x_mid + GDL
@@ -220,12 +302,43 @@ def build(g, late, CH, CONVF, G, Lp, PYR, R, nwin, s0, src):
     else:
         farRS = farRS_lin
 
+    # LH_BK_COARSE=1 (OPT-IN, 2026-11-28; DIFFPM_DESIGN.md 21.2): the 2LPT lattice of B_k is deposited on the 2x COARSER mesh (NF / 2, cell 2 dx)
+    # and restricted with sigma_c = sqrt(SIG_A^2 - dx^2 / 2) (the CIC window's variance grows by dx^2 / 2 per axis from dx to 2 dx), F = FC / 2,
+    # / 8 -- the same trick as LH_LP_COARSE=2 -- instead of the fine NF^3 deposit restricted by GR(SIG_A, dx, FC). The background is restricted
+    # once on the fine mesh (RS(M1), the same constant either way). The evolved term keeps the fine deposit (it is shared with the short range),
+    # so the two 2LPT-vs-evolved operators differ by the coarse deposit's window: gate it (P, r, FD gradient) before trusting it.
+    BKC = ENV.get("LH_BK_COARSE", "0") == "1"
+    if BKC:
+        assert NF % 2 == 0 and FC % 2 == 0 and M.PM_ORDER == 2, (NF, FC, M.PM_ORDER)
+        NF2, FC2 = NF // 2, FC // 2
+        SIG_BKC = float(onp.sqrt(SIG_A ** 2 - 0.5 * DX ** 2))
+
+        def dep_nf2(xl, gpos):
+            xm = xl + GDF
+            ins = jnp.all((xm >= 0.0) & (xm < BOXF), axis=-1)
+            pos = jnp.concatenate([jnp.where(ins[:, None], xm, 0.5 * BOXF), gpos + PADF * DX])
+            w = jnp.concatenate([ins.astype(DT), jnp.ones(gpos.shape[0], DT)])[:, None]
+            return M.scatter_multi_scan(pos, w, NF2, BOXF, chs, M.PM_ORDER)[0].reshape((NF2,) * 3)
+
+        def farRSc_lin(m2):
+            return far(GR(m2, SIG_BKC, 2 * DX, FC2) * (1.0 / 8.0)).astype(DT)
+
+        @jax.custom_vjp
+        def farRSc(m2):
+            return farRSc_lin(m2)
+        farRSc.defvjp(lambda m2: (farRSc_lin(m2), None),
+                      lambda _r, g: ((PG(far(g).astype(DT), FC2, SIG_BKC, 2 * DX) / (FC2 ** 3 * 8.0)).astype(DT),))
+
     def prep(p1, p2, p1g, p2g, FL, q, kgeo=None):
         """B_k = PW_k - far(RS(2LPT lattice + ghosts at epoch k)) for every epoch, rematerialised per epoch in the backward.
         kgeo (forward, LC_STOP): epochs k > kgeo are never stepped -- their B_k is not computed (zeros)."""
+        farM1 = far(RS_raw(M1())).astype(DT) if BKC else None     # far is linear: far(RSc(m2) - RS(M1)) = farRSc(m2) - far(RS(M1))
+
         def bk(args):
             pw, k = args
             de = SRCJ[k]
+            if BKC:
+                return pw - (farRSc(dep_nf2((q + de[0] * p1 + de[1] * p2).astype(DT), R["ghost_pos"](p1g, p2g, k))) - farM1)
             m = dep_nf((q + de[0] * p1 + de[1] * p2).astype(DT), R["ghost_pos"](p1g, p2g, k))
             return pw - farRS(m - M1())
         bkc = jax.checkpoint(bk)
@@ -237,6 +350,8 @@ def build(g, late, CH, CONVF, G, Lp, PYR, R, nwin, s0, src):
     def bk_lin(p1, p2, p1g, p2g, q, k):
         """the psi-dependent part of epoch k's B_k (B_k = PW_k + this)."""
         de = SRCJ[k]
+        if BKC:                                         # (only its VJP is used: the constant background term does not enter)
+            return -farRSc(dep_nf2((q + de[0] * p1 + de[1] * p2).astype(DT), R["ghost_pos"](p1g, p2g, k)))
         return -farRS(dep_nf((q + de[0] * p1 + de[1] * p2).astype(DT), R["ghost_pos"](p1g, p2g, k)) - M1())
 
     def make_prep_vjp(p1, p2, p1g, p2g, q, FL_like):
@@ -302,4 +417,4 @@ def build(g, late, CH, CONVF, G, Lp, PYR, R, nwin, s0, src):
         del _m, _B, _G, _mT, _BT
     # a name some configuration's branch never binds comes back as None (in the closure: an unbound local that path never touched)
     _loc = locals()
-    return {_k: _loc.get(_k) for _k in ('BOXLp', 'D4', 'E4', 'FCACHE', 'GDL', 'M1', 'NF', 'NW3', 'PADF', 'RS_raw', '_l', 'accel', 'accel_g', 'accel_uw', 'chs', 'dep_nf', 'far', 'field', 'field_from', 'field_lin', 'field_lin_T', 'field_parts', 'gat_F', 'make_prep_vjp', 'prep', 'sr_der', 'sr_pot', 'step_cf')}
+    return {_k: _loc.get(_k) for _k in ('BOXLp', 'D4', 'E4', 'FCACHE', 'GDL', 'M1', 'NF', 'NW3', 'PADF', 'RS_raw', '_l', 'accel', 'accel_g', 'accel_uw', 'chs', 'dep_nf', 'far', 'field', 'field_from', 'field_lin', 'field_lin_T', 'field_parts', 'gat_F', 'make_prep_vjp', 'prep', 'sr_der', 'sr_pot', 'step_cf', 'pp_force', 'accel_mesh', 'pp_vjp')}

@@ -29,8 +29,21 @@ if NOIC:
     for _r in range(2):
         _t = time.time(); IC = Mdl["ic_stage"](eps); jax.block_until_ready(IC); t_ic = time.time() - _t
     print(f"IC stage alone: {t_ic:.2f} s", flush=True)
+# BENCH_NSYS=1 (2026-11-28): bracket the LAST repetition with cudaProfilerStart / Stop, so `nsys profile --capture-range=cudaProfilerApi`
+# records one warm forward + gradient only (kernel summary: nsys stats --report cuda_gpu_kern_sum)
+_NSYS = os.environ.get("BENCH_NSYS") == "1"
+if _NSYS:
+    import ctypes, glob as _glob
+    _crt = None
+    for _lib in ["libcudart.so", "libcudart.so.12"] + sorted(_glob.glob("/pscratch/sd/c/cjacobus/conda-envs/hyperion/lib/python3*/site-packages/nvidia/cuda_runtime/lib/libcudart.so*")):
+        try:
+            _crt = ctypes.CDLL(_lib); break
+        except OSError:
+            pass
 for rep in range(3):
     PF.clear()
+    if _NSYS and rep == 2:
+        jax.block_until_ready(eps); _crt.cudaProfilerStart()
     t1 = time.time()
     # BENCH_COMBINE=1: S3 held-coefficient forward (forward(cvec=c0): one combined field painted per chunk)
     KEEP = os.environ.get("BENCH_FWD_ONLY") != "1"
@@ -43,16 +56,27 @@ for rep in range(3):
     if os.environ.get("BENCH_FWD_ONLY") == "1":        # the forward alone (no gradient, no cache kept for it)
         ge = None; t3 = t2
     else:
-        ge = Mdl["grad_through"](eps, ct, cache, ic_adjoint=not NOIC)
+        if os.environ.get("BENCH_CPROF") == "1" and rep == 2:      # host-side profile of the gradient call (2026-11-28)
+            import cProfile, pstats
+            _pr = cProfile.Profile(); _pr.enable()
+            ge = Mdl["grad_through"](eps, ct, cache, ic_adjoint=not NOIC); jax.block_until_ready(ge)
+            _pr.disable(); pstats.Stats(_pr).sort_stats("tottime").print_stats(18)
+        else:
+            ge = Mdl["grad_through"](eps, ct, cache, ic_adjoint=not NOIC)
         jax.block_until_ready(ge)
         if NOIC:
             ge = None
         t3 = time.time()
     tf.append(t2 - t1); tg.append(t3 - t2)
+    if _NSYS and rep == 2:
+        _crt.cudaProfilerStop()
     if rep == 2:                                       # checksums: compare configurations that must agree (e.g. LH_HOST)
         import numpy as _np
         _cs = lambda a: (float(_np.asarray(a, _np.float64).sum()), float((_np.asarray(a, _np.float64) ** 2).sum())) if a is not None else None
         print(f"[checksum] g {_cs(g)} m {_cs(m)} ge {_cs(ge)}", flush=True)
+        if os.environ.get("BENCH_SAVE") and ge is not None:      # the gradient + field, for layout equivalence gates (2026-11-28)
+            _np.save(os.environ["BENCH_SAVE"] + "_ge.npy", _np.asarray(ge.full() if hasattr(ge, "add_window") else ge, _np.float32))
+            _np.save(os.environ["BENCH_SAVE"] + "_m.npy", _np.asarray(m, _np.float32))
     del cache, ge
     print(f"rep {rep}: forward {t2 - t1:.1f} s, gradient {t3 - t2:.1f} s", flush=True)
     if PF.ON and rep == 2:                             # LH_PROF=1: the last repetition's sections (forward + gradient)

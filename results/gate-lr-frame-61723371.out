@@ -1,0 +1,37 @@
+=== 00:37:07 lrref_61723371: LH_FRAME=slab LH_NDEV=1 LH_GPU_PER_PROC=1
+[5gpc r0/1] box [500.0, 500.0, 500.0] Mpc/h, frame slab grid (1, 1, 1), owned (0, 0, 0) + (256, 256, 256), local (450, 256, 256), chunks here 8, tiles C 128 B 16, NP 8, stop True, observer [250.0, 250
+[5gpc r0] pass 0: forward 74.6 s
+[5gpc r0] pass 0: forward 74.6 s, gradient 119.4 s; galaxy std 2.1327, finite True
+[5gpc] rank 0 done in 218 s
+[build] chunk force convf; long-range source deposits order 2; PGD off; HEFT FoG = POTENTIAL width (alpha 1.2, D0 30, w 1.5; band k_l 0.35 k_s 1.6)
+[build] prior domain (256, 256, 256) cells = [500. 500. 500.] Mpc/h; active 2x2x1 chunks of 128 (+16) at chunk offset (0,0,0); long-range source on 8 windows of 160^3; OPEN tile: 8-cell 2LPT ghost lay
+[dist] rank 0/1: 1 local / 1 global devices
+=== 00:41:00 lrmpi_61723371: LH_TRANSPORT=mpi LH_FRAME=block LH_PGRID=2,2,2 LH_NDEV=1 LH_LR_FRAME=1
+[5gpc r0/8] box [500.0, 500.0, 500.0] Mpc/h, frame block grid (2, 2, 2), owned (0, 0, 0) + (128, 128, 128), local (322, 322, 322), chunks here 1, tiles C 128 B 16, NP 8, stop True, observer [250.0, 25
+[5gpc r0] pass 0: forward 38.4 s
+[5gpc r0] pass 0: forward 38.4 s, gradient 118.4 s; galaxy std 2.1482, finite True
+[5gpc] rank 0 done in 179 s
+[build] chunk force convf; long-range source deposits order 2; PGD off; HEFT FoG = POTENTIAL width (alpha 1.2, D0 30, w 1.5; band k_l 0.35 k_s 1.6)
+[build] long-range source on a coarse frame: block (32, 32, 32) + halo 24 of the (64, 64, 64) coarse grid, neighbour exchange (LH_LR_FRAME=1)
+[build] prior domain (256, 256, 256) cells = [500. 500. 500.] Mpc/h; active 2x2x1 chunks of 128 (+16) at chunk offset (0,0,0); long-range source on 1 windows of 160^3; OPEN tile: 8-cell 2LPT ghost lay
+[dist] MPI rank 0/8 on nid008208: 1 local device(s), host-staged transport (no jax.distributed)
+   vs ref: g 1.84e-05 m 1.46e-05 ge 6.25e-04
+=== 00:44:16 lrplref_61723371: LH_FRAME=slab LH_NDEV=1 LH_GPU_PER_PROC=1 LH_PAINT_LOCAL=1
+[5gpc r0/1] box [500.0, 500.0, 500.0] Mpc/h, frame slab grid (1, 1, 1), owned (0, 0, 0) + (256, 256, 256), local (450, 256, 256), chunks here 8, tiles C 128 B 16, NP 8, stop True, observer [250.0, 250
+[5gpc r0] pass 0: forward 69.6 s
+[5gpc r0] pass 0: forward 69.6 s, gradient 113.8 s; galaxy std 2.1461, finite True
+[5gpc] rank 0 done in 206 s
+[build] chunk force convf; long-range source deposits order 2; PGD off; HEFT FoG = POTENTIAL width (alpha 1.2, D0 30, w 1.5; band k_l 0.35 k_s 1.6)
+[build] prior domain (256, 256, 256) cells = [500. 500. 500.] Mpc/h; active 2x2x1 chunks of 128 (+16) at chunk offset (0,0,0); long-range source on 8 windows of 160^3; OPEN tile: 8-cell 2LPT ghost lay
+[dist] rank 0/1: 1 local / 1 global devices
+=== 00:47:54 lrplmpi_61723371: LH_TRANSPORT=mpi LH_FRAME=block LH_PGRID=2,2,2 LH_NDEV=1 LH_LR_FRAME=1 LH_PAINT_LOCAL=1
+[5gpc r0/8] box [500.0, 500.0, 500.0] Mpc/h, frame block grid (2, 2, 2), owned (0, 0, 0) + (128, 128, 128), local (322, 322, 322), chunks here 1, tiles C 128 B 16, NP 8, stop True, observer [250.0, 25
+[5gpc r0] pass 0: forward 37.4 s
+[5gpc r0] pass 0: forward 37.4 s, gradient 117.3 s; galaxy std 2.1597, finite True
+[5gpc] rank 0 done in 177 s
+[build] chunk force convf; long-range source deposits order 2; PGD off; HEFT FoG = POTENTIAL width (alpha 1.2, D0 30, w 1.5; band k_l 0.35 k_s 1.6)
+[build] long-range source on a coarse frame: block (32, 32, 32) + halo 24 of the (64, 64, 64) coarse grid, neighbour exchange (LH_LR_FRAME=1)
+[build] prior domain (256, 256, 256) cells = [500. 500. 500.] Mpc/h; active 2x2x1 chunks of 128 (+16) at chunk offset (0,0,0); long-range source on 1 windows of 160^3; OPEN tile: 8-cell 2LPT ghost lay
+[dist] MPI rank 0/8 on nid008208: 1 local device(s), host-staged transport (no jax.distributed)
+   vs ref: g 1.83e-05 m 1.46e-05 ge 6.83e-04
+=== 00:51:06 done

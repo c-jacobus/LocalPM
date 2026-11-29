@@ -1,0 +1,456 @@
+{
+ "box_per_gpc3_s": {
+  "Ours (8)": {
+   "forward": 2.510745048522949,
+   "gradient": 5.925946235656738,
+   "cpu": false,
+   "estimated": false
+  },
+  "DISCO-DJ (8)": {
+   "forward": 2.420280361175537,
+   "gradient": 17.736176406860352,
+   "cpu": false,
+   "estimated": false
+  },
+  "JaxPM (64)": {
+   "forward": 43.962021187782284,
+   "gradient": 471.56285095214844,
+   "cpu": false,
+   "estimated": false
+  },
+  "pmwd (16)": {
+   "forward": 12.040597123146057,
+   "gradient": 55.15670979118347,
+   "cpu": false,
+   "estimated": false
+  },
+  "FastPM (16)": {
+   "forward": 46.549490458,
+   "gradient": null,
+   "cpu": true,
+   "estimated": false
+  },
+  "COLA (20, BORG-like)": {
+   "forward": 47.374469098,
+   "gradient": null,
+   "cpu": true,
+   "estimated": false
+  },
+  "RAMSES (AMR)": {
+   "forward": 7587.0,
+   "gradient": null,
+   "cpu": true,
+   "estimated": false
+  },
+  "Gadget-4 (TreePM)": {
+   "forward": 8508.0,
+   "gradient": null,
+   "cpu": true,
+   "estimated": false
+  }
+ },
+ "lightcone_s": {
+  "Ours (8)": {
+   "uniform512": 968.2932027529273,
+   "nested": 498.6751718521118,
+   "cpu": false,
+   "estimated": [
+    false,
+    false
+   ]
+  },
+  "DISCO-DJ (8)": {
+   "uniform512": 1662.5750024318695,
+   "nested": null,
+   "cpu": false,
+   "estimated": [
+    false,
+    true
+   ]
+  },
+  "JaxPM (64)": {
+   "uniform512": 26955.20381808281,
+   "nested": null,
+   "cpu": false,
+   "estimated": [
+    false,
+    true
+   ]
+  },
+  "pmwd (16)": {
+   "uniform512": 4165.909876346588,
+   "nested": null,
+   "cpu": false,
+   "estimated": [
+    false,
+    true
+   ]
+  },
+  "FastPM (16)": {
+   "uniform512": 24373.256208533498,
+   "nested": null,
+   "cpu": true,
+   "estimated": [
+    true,
+    true
+   ]
+  },
+  "sCOLA (10)": {
+   "uniform512": 19406.25,
+   "nested": null,
+   "cpu": true,
+   "estimated": [
+    true,
+    true
+   ]
+  },
+  "RAMSES (AMR)": {
+   "uniform512": 3972543.9104642933,
+   "nested": 1698323.4618120154,
+   "cpu": true,
+   "estimated": [
+    true,
+    true
+   ]
+  },
+  "Gadget-4 (TreePM)": {
+   "uniform512": 4454778.382790327,
+   "nested": 1860816.2877252954,
+   "cpu": true,
+   "estimated": [
+    true,
+    true
+   ]
+  }
+ },
+ "ours_lightcone_tiers": [
+  {
+   "tier": 256,
+   "record": "onion_timing_full_tier0_graded.json",
+   "warm_tile_pass_s": 177.56978464126587,
+   "ic_windows_in_pass_s": 125.9672200679779,
+   "first_pass_s": 186.11928415298462,
+   "ic_stage_warm_s": 91.0191445350647,
+   "gpus": [
+    "NVIDIA A100-SXM4-80GB, 81920 MiB",
+    "NVIDIA A100-SXM4-80GB, 81920 MiB",
+    "NVIDIA A100-SXM4-80GB, 81920 MiB",
+    "NVIDIA A100-SXM4-80GB, 81920 MiB"
+   ]
+  },
+  {
+   "tier": 512,
+   "record": "onion_timing_full_tier1_graded.json",
+   "warm_tile_pass_s": 19.5656681060791,
+   "ic_windows_in_pass_s": 8.562829732894897,
+   "first_pass_s": 37.618274211883545,
+   "ic_stage_warm_s": 12.738368272781372,
+   "gpus": null
+  },
+  {
+   "tier": 1024,
+   "record": "onion_timing_full_tier2_graded.json",
+   "warm_tile_pass_s": 27.097851276397705,
+   "ic_windows_in_pass_s": 11.097211837768555,
+   "first_pass_s": 44.51499533653259,
+   "ic_stage_warm_s": 41.271093130111694,
+   "gpus": null
+  },
+  {
+   "tier": 2048,
+   "record": "onion_timing_full_tier3_graded.json",
+   "warm_tile_pass_s": 95.1688928604126,
+   "ic_windows_in_pass_s": 49.10614228248596,
+   "first_pass_s": 117.01526284217834,
+   "ic_stage_warm_s": 76.24076843261719,
+   "gpus": null
+  }
+ ],
+ "nbody_tiers": {
+  "Gadget-4": {
+   "per_particle_256cubed": {
+    "256": 6.222724914550781e-05,
+    "512": 6.207287311553956e-05,
+    "1024": 8.011043071746826e-05,
+    "2048": 0.000116538405418396
+   },
+   "calibration_512": 1.0212116265447806,
+   "nested_node_s": 1860816.2877252954,
+   "est": true,
+   "note": "tiers measured on 256^3 uniform boxes, calibrated to the measured 512^3 box at the 512 tier"
+  },
+  "RAMSES": {
+   "per_particle_256cubed": {
+    "256": 1.0243058204650879e-05,
+    "512": 3.396153450012207e-05,
+    "1024": 7.925748825073242e-05,
+    "2048": 0.0001393890380859375
+   },
+   "calibration_512": 1.6644582119414513,
+   "nested_node_s": 1698323.4618120154,
+   "est": true,
+   "note": "tiers measured on 256^3 uniform boxes, calibrated to the measured 512^3 box at the 512 tier"
+  }
+ },
+ "nested_particles": {
+  "256": 15250489344.0,
+  "512": 3170893824,
+  "1024": 3170893824,
+  "2048": 3623878656
+ },
+ "ours_uniform512_classes": {
+  "tiles256": [
+   {
+    "cls": "d0",
+    "record": "onion_timing_uni512_tier0_d0v2.json",
+    "d_gpc": 0.0,
+    "mean_r_gpc": 1.4407226599965102,
+    "warm_tile_pass_s": 74.18959856033325,
+    "ic_windows_in_pass_s": 41.38341283798218,
+    "ic_stage_warm_s": 29.750469207763672,
+    "gpu_s_per_gpc3": 4.86017566257053,
+    "gpus": "NVIDIA A100-SXM4-40GB, 40960 MiB",
+    "sections": {
+     "f.unfold": 9.131431579589844e-05,
+     "f.ic_coarse": 1.9550323486328125e-05,
+     "icw.dev": 41.460121870040894,
+     "f.icwin": 1.0103743076324463,
+     "f.lp": 7.524317979812622,
+     "f.solve": 2.885786294937134,
+     "f.lc": 20.80766773223877,
+     "f.plc_async": 0.01825118064880371,
+     "f.misc": 0.00013017654418945312,
+     "f.plc_drain": 0.42723655700683594
+    }
+   },
+   {
+    "cls": "d1p5",
+    "record": "onion_timing_uni512_tier0_d1p5v2.json",
+    "d_gpc": 1.5,
+    "mean_r_gpc": 2.001808702622809,
+    "warm_tile_pass_s": 74.51047873497009,
+    "ic_windows_in_pass_s": 41.38341283798218,
+    "ic_stage_warm_s": 29.152905225753784,
+    "gpu_s_per_gpc3": 4.907713466220432,
+    "gpus": "NVIDIA A100-SXM4-40GB, 40960 MiB",
+    "sections": {
+     "f.unfold": 8.106231689453125e-05,
+     "f.ic_coarse": 2.2411346435546875e-05,
+     "icw.dev": 42.44140124320984,
+     "f.icwin": 0.9375288486480713,
+     "f.lp": 7.498210668563843,
+     "f.solve": 2.9367244243621826,
+     "f.lc": 20.193565845489502,
+     "f.plc_async": 0.014473438262939453,
+     "f.misc": 0.00010132789611816406,
+     "f.plc_drain": 0.43117499351501465
+    }
+   },
+   {
+    "cls": "d3",
+    "record": "onion_timing_uni512_tier0_d3v2.json",
+    "d_gpc": 3.0,
+    "mean_r_gpc": 3.2540892627417364,
+    "warm_tile_pass_s": 71.85513997077942,
+    "ic_windows_in_pass_s": 41.38341283798218,
+    "ic_stage_warm_s": 30.68763542175293,
+    "gpu_s_per_gpc3": 4.5143299455995916,
+    "gpus": "NVIDIA A100-SXM4-40GB, 40960 MiB",
+    "sections": {
+     "f.unfold": 0.00010466575622558594,
+     "f.ic_coarse": 2.193450927734375e-05,
+     "icw.dev": 43.17212700843811,
+     "f.icwin": 0.9744315147399902,
+     "f.lp": 7.494971990585327,
+     "f.solve": 3.029367208480835,
+     "f.lc": 16.69606065750122,
+     "f.plc_async": 0.014095783233642578,
+     "f.misc": 0.00011157989501953125,
+     "f.plc_drain": 0.4147648811340332
+    }
+   },
+   {
+    "cls": "d4p5",
+    "record": "onion_timing_uni512_tier0_d4p5v2.json",
+    "d_gpc": 4.5,
+    "mean_r_gpc": 4.668188671425093,
+    "warm_tile_pass_s": 66.7155749797821,
+    "ic_windows_in_pass_s": 41.38341283798218,
+    "ic_stage_warm_s": 30.346951246261597,
+    "gpu_s_per_gpc3": 3.7529129098962852,
+    "gpus": "NVIDIA A100-SXM4-40GB, 40960 MiB",
+    "sections": {
+     "f.unfold": 0.00010228157043457031,
+     "f.ic_coarse": 2.7418136596679688e-05,
+     "icw.dev": 41.930843114852905,
+     "f.icwin": 0.9890902042388916,
+     "f.lp": 7.455489158630371,
+     "f.solve": 2.952364444732666,
+     "f.lc": 12.896198511123657,
+     "f.plc_async": 0.014858245849609375,
+     "f.misc": 0.00012755393981933594,
+     "f.plc_drain": 0.41556406021118164
+    }
+   }
+  ],
+  "tiles256_gpu_s": 2200.128705066548,
+  "tiles512": [
+   {
+    "cls": "d0",
+    "record": "onion_timing_uni512big_tier0_c512_d0_bfc.json",
+    "d_gpc": 0.0,
+    "mean_r_gpc": 1.9209635466620139,
+    "warm_tile_pass_s": 80.08310151100159,
+    "ic_windows_in_pass_s": 40.05938649177551,
+    "ic_stage_warm_s": 43.073280572891235,
+    "gpu_s_per_gpc3": 2.5014821887016296,
+    "gpus": "NVIDIA A100-SXM4-80GB, 81920 MiB",
+    "sections": {
+     "f.unfold": 8.96453857421875e-05,
+     "f.ic_coarse": 2.2411346435546875e-05,
+     "icw.dev": 40.052085876464844,
+     "f.icwin": 0.007300615310668945,
+     "f.lp": 7.9262824058532715,
+     "f.solve": 1.1518142223358154,
+     "f.lc": 28.609543800354004,
+     "f.plc_async": 0.006506681442260742,
+     "f.misc": 4.982948303222656e-05,
+     "f.plc_drain": 2.3287928104400635
+    }
+   },
+   {
+    "cls": "d2p5",
+    "record": "onion_timing_uni512big_tier0_c512_d2p5_bfc.json",
+    "d_gpc": 2.5,
+    "mean_r_gpc": 3.0423783312221473,
+    "warm_tile_pass_s": 81.79286909103394,
+    "ic_windows_in_pass_s": 40.73923182487488,
+    "ic_stage_warm_s": 40.07509088516235,
+    "gpu_s_per_gpc3": 2.565852329134941,
+    "gpus": "NVIDIA A100-SXM4-80GB, 81920 MiB",
+    "sections": {
+     "f.unfold": 9.632110595703125e-05,
+     "f.ic_coarse": 2.9087066650390625e-05,
+     "icw.dev": 40.72035241127014,
+     "f.icwin": 0.018879413604736328,
+     "f.lp": 7.939815998077393,
+     "f.solve": 1.157315969467163,
+     "f.lc": 29.403311491012573,
+     "f.plc_async": 0.007881641387939453,
+     "f.misc": 5.4836273193359375e-05,
+     "f.plc_drain": 2.544414520263672
+    }
+   },
+   {
+    "cls": "d4p5",
+    "record": "onion_timing_uni512big_tier0_c512_d4p5.json",
+    "d_gpc": 4.5,
+    "mean_r_gpc": 4.800497824021959,
+    "warm_tile_pass_s": 105.91638493537903,
+    "ic_windows_in_pass_s": 59.34501671791077,
+    "ic_stage_warm_s": 44.69953727722168,
+    "gpu_s_per_gpc3": 2.9107105135917664,
+    "gpus": "NVIDIA A100-SXM4-80GB, 81920 MiB",
+    "sections": {
+     "f.unfold": 8.106231689453125e-05,
+     "f.ic_coarse": 2.3126602172851562e-05,
+     "icw.dev": 58.47261095046997,
+     "f.icwin": 0.8724057674407959,
+     "f.lp": 9.632487058639526,
+     "f.solve": 1.709810733795166,
+     "f.lc": 32.03635120391846,
+     "f.plc_async": 0.3681793212890625,
+     "f.misc": 3.9577484130859375e-05,
+     "f.plc_drain": 2.787931442260742
+    }
+   }
+  ],
+  "tiles512_gpu_s": 1428.2264534281599,
+  "tile_classes": [
+   {
+    "cls": "d0",
+    "d_gpc": 0.0,
+    "t_forward": 2.274895429611206,
+    "forward_only_program": true,
+    "t_gradient": 6.133445978164673,
+    "gpu": "NVIDIA A100-SXM4-80GB"
+   },
+   {
+    "cls": "d0p5",
+    "d_gpc": 0.5,
+    "t_forward": 2.2760696411132812,
+    "forward_only_program": true,
+    "t_gradient": 6.126754522323608,
+    "gpu": "NVIDIA A100-SXM4-80GB"
+   },
+   {
+    "cls": "d1",
+    "d_gpc": 1.0,
+    "t_forward": 2.085320234298706,
+    "forward_only_program": true,
+    "t_gradient": 5.519387245178223,
+    "gpu": "NVIDIA A100-SXM4-80GB"
+   },
+   {
+    "cls": "d2",
+    "d_gpc": 2.0,
+    "t_forward": 1.5990653038024902,
+    "forward_only_program": true,
+    "t_gradient": 4.223267078399658,
+    "gpu": "NVIDIA A100-SXM4-80GB"
+   },
+   {
+    "cls": "d3",
+    "d_gpc": 3.0,
+    "t_forward": 1.4264419078826904,
+    "forward_only_program": true,
+    "t_gradient": 3.6416428089141846,
+    "gpu": "NVIDIA A100-SXM4-80GB"
+   },
+   {
+    "cls": "d4",
+    "d_gpc": 4.0,
+    "t_forward": 1.2354681491851807,
+    "forward_only_program": true,
+    "t_gradient": 3.0619020462036133,
+    "gpu": "NVIDIA A100-SXM4-80GB"
+   },
+   {
+    "cls": "d4p5",
+    "d_gpc": 4.5,
+    "t_forward": 1.0719618797302246,
+    "forward_only_program": true,
+    "t_gradient": 2.490689516067505,
+    "gpu": "NVIDIA A100-SXM4-80GB"
+   },
+   {
+    "tiles": 720
+   }
+  ],
+  "tile_classes_gpu_s": {
+   "forward": 968.2932027529273,
+   "gradient": 2428.5204910514944
+  }
+ },
+ "lightcone_scaling": {
+  "uniform_512_box_equivalents": 523.5987755982989
+ },
+ "nbody_reference": {
+  "zoom": {
+   "gadget_node_s": 2802.5,
+   "ramses_node_s": 317.25,
+   "particles": 31457280,
+   "fine": 16777216
+  },
+  "Gadget-4": {
+   "node_s": 8508.0,
+   "est": false,
+   "note": "measured: one CPU node, 128 ranks, uniform 512^3"
+  },
+  "RAMSES": {
+   "node_s": 7587.0,
+   "est": false,
+   "note": "measured: one CPU node, 128 ranks, uniform 512^3"
+  }
+ }
+}

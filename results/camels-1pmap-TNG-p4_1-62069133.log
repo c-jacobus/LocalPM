@@ -1,0 +1,27 @@
+03:30:09 [start] TNG_1P_p4_1 summary: n 256 steps 96; start = TNG_1P_p4_1_s96 fit: eps_star=0.026 eps_sn=0.841 sn_kin_frac=0.165 dT_kin_sn=8.93e+06 f_bh=0.000631 eps_rf=1.26e-05 eps_kin=0.000186 dT_kin=2.15e+07 log10_m_kin=13.6
+03:31:29 [schedule] cfl 0.6: Strang pairs per drift max 3, sum 191, steps with > 8: 0
+03:32:36 [data] {"bands": [0.5974969600447207, 0.8442428463389303, 1.1928863764279436, 1.685507805293407, 2.3815650994456674, 3.365070339683367], "n_data": 21}
+03:36:55 [newton 0] U 144.36 |g| 129 chi2 S 0.1 bh 2.9 gas 42.4 mean_p 0.0 press 231.5 star 0.4 courant 0.51 (258 s)
+03:44:59 [hessian] eigenvalues [ -0.314  -0.173   0.298   0.528   0.96    1.235   9.578  80.42  164.732]
+03:45:52 [newton] line search lam 1.0000: U 123.347 (from 144.361) courant 0.51
+03:46:46 [newton 1] U 123.35 |g| 102 chi2 S 0.3 bh 1.6 gas 26.5 mean_p 0.0 press 206.5 star 0.2 courant 0.51 (53 s)
+03:47:39 [newton] line search lam 1.0000: U 106.110 (from 123.347) courant 1.95
+03:48:31 [newton] line search lam 0.5000: U 114.115 (from 123.347) courant 0.51
+03:49:23 [newton 2] U 114.12 |g| 88.1 chi2 S 0.4 bh 1.0 gas 20.2 mean_p 0.0 press 194.4 star 0.1 courant 0.51 (52 s)
+03:50:16 [newton] line search lam 1.0000: U 99.353 (from 114.115) courant 0.89
+03:51:08 [newton 3] U 99.35 |g| 64.8 chi2 S 0.7 bh 0.2 gas 11.7 mean_p 0.0 press 172.5 star 0.0 courant 0.89 (52 s)
+03:52:52 [hessian] column 0 (eps_star): both one-sided steps non-finite / Courant > 0.9 -> prior precision only
+03:54:35 [hessian] column 1 (eps_sn): both one-sided steps non-finite / Courant > 0.9 -> prior precision only
+03:56:18 [hessian] column 2 (sn_kin_frac): both one-sided steps non-finite / Courant > 0.9 -> prior precision only
+04:01:31 [hessian] eigenvalues [-1.345e+01 -1.734e+00 -3.892e-03 -2.501e-06  5.063e-01  8.132e-01
+  6.213e+00  1.472e+01  2.635e+01]
+04:03:42 [newton] line search lam 1.0000: U nan (from 99.353) courant nan
+04:05:57 [newton] line search lam 0.5000: U nan (from 99.353) courant nan
+04:08:10 [newton] line search lam 0.2500: U nan (from 99.353) courant nan
+04:09:03 [newton] line search lam 0.1250: U 90.070 (from 99.353) courant 3.55
+04:11:17 [newton] line search lam 0.0625: U nan (from 99.353) courant nan
+04:12:10 [newton] line search lam 0.0312: U 96.653 (from 99.353) courant 4.08
+04:12:10 [newton] no descent; stopping the polish
+04:12:10 [map] eps_star=0.01313 eps_sn=0.8793 sn_kin_frac=0.707 dT_kin_sn=2.554e+08 f_bh=0.000223 eps_rf=2.703e-05 eps_kin=0.0001175 dT_kin=2.875e+07 log10_m_kin=13.37
+04:12:10 [laplace] sigma(q) eps_star 1.639 eps_sn 1.639 sn_kin_frac 2.297 dT_kin_sn 0.292 f_bh 0.664 eps_rf 0.881 eps_kin 0.802 dT_kin 1.410 log10_m_kin 0.380
+04:13:02 [map-only] U 99.35 (max Courant 0.89) recorded under map256_TNG_1P_p4_1_summary

@@ -1,0 +1,85 @@
+{
+ "what": "graded light cone (256 > 512 > 1024 > 2048 per Gpc/h; 2560 / 1280 / 1280 / 1536 cubed; C 320/320/320/384), 4 x A100-80GB, BFC, warm pass 1 per tier, one tier per process",
+ "on_demand_run": "hyppm_runs/onion/graded_e2e (2026-11-28, ON_BLOCK_NOISE=1, owner placement auto: tiers 1-2 on the GPUs, tier 3 pinned host)",
+ "host_array_reference": "tiers 1-3: results/onion_timing_graded_tier{1,2,3}_host_1127.json (same node class); root: debug job 62108177 (21.1)",
+ "per_tier_s": {
+  "on_demand": {
+   "0": {
+    "ic_stage": 45.2,
+    "tile_pass": 112.7,
+    "icw_dev": 45.5,
+    "host_peak_gib": 155
+   },
+   "1": {
+    "ic_stage": 5.6,
+    "tile_pass": 13.5,
+    "icw_dev": 2.5,
+    "host_peak_gib": 89
+   },
+   "2": {
+    "ic_stage": 34.5,
+    "tile_pass": 20.1,
+    "icw_dev": 4.1,
+    "host_peak_gib": 81
+   },
+   "3": {
+    "ic_stage": 71.6,
+    "tile_pass": 88.9,
+    "icw_dev": 42.6,
+    "host_peak_gib": 105
+   }
+  },
+  "host_array": {
+   "0": {
+    "ic_stage": 92.4,
+    "tile_pass": 198.1,
+    "icw_dev": 105.3,
+    "host_peak_gib": 198
+   },
+   "1": {
+    "ic_stage": 11.9,
+    "tile_pass": 18.7,
+    "icw_dev": 7.7,
+    "host_peak_gib": 98
+   },
+   "2": {
+    "ic_stage": 41.5,
+    "tile_pass": 27.2,
+    "icw_dev": 11.2,
+    "host_peak_gib": 101
+   },
+   "3": {
+    "ic_stage": 74.2,
+    "tile_pass": 95.2,
+    "icw_dev": 49.2,
+    "host_peak_gib": 116
+   }
+  }
+ },
+ "with_ics": {
+  "on_demand_s_per_gpu": 392.1,
+  "on_demand_gpu_h": 0.436,
+  "host_array_s_per_gpu": 559.2,
+  "host_array_gpu_h": 0.621
+ },
+ "ic_free_tiles_gpu_h": {
+  "on_demand": 0.156,
+  "host_array": 0.184,
+  "note": "tile pass minus its IC-window section (the code-comparison metric); the noise path only changes the IC work"
+ },
+ "cold_end_to_end_wall_s": {
+  "tier0": 774,
+  "tier1": 529,
+  "tier2": 583,
+  "tier3": 818,
+  "total": 2704,
+  "note": "build + compile + 2 passes + hand-over I/O, one process per tier"
+ },
+ "absolute_inner_shell_mean": [
+  0.8494,
+  0.8578,
+  0.8619,
+  0.8622
+ ],
+ "tier3_absolute": "sigma(delta) 6.1-7.5, skewness +50 .. +57, max 3443 (z ~ 0 at 2048 per Gpc/h)"
+}

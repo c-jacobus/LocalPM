@@ -1,0 +1,15 @@
+{
+ "std_eps": 1.0000125731733924,
+ "sigma8_table": 0.834,
+ "std_deltaL_cell": 2.5717322392587803,
+ "std_deltaL_cell_pred": 2.6139023254720093,
+ "sigma8_field": 0.8321224011376289,
+ "sigma8_pred_band": 0.8339598963014703,
+ "observer_base": [
+  0.0,
+  0.0,
+  500.0
+ ],
+ "chi_ini": 6318.19,
+ "a_ini": 0.1
+}

@@ -57,7 +57,8 @@ def poisson_spec(fit2):
 def fit_poisson_coarse(fit2, pk, F=4, **kw):
     kw = dict(dict(rmax=200.0, dr=6.0, screen_min=5.0, poles_per_decade=3, corner_weight=0.3,
                    k_max=onp.pi / (4 * fit2.h)), **kw)
-    return ml.fit_coarse("phi", fit2, fit2, pk, F=F, target_fn=inv_lap_target, fit=fit2, **kw)
+    tf = kw.pop("target_fn", inv_lap_target)               # a BAND target (irlevel: 1 / k^2 (1 - S)) passes its own, with norm_fn
+    return ml.fit_coarse("phi", fit2, fit2, pk, F=F, target_fn=tf, fit=fit2, **kw)
 
 
 def tidal_taps(h, J=10):

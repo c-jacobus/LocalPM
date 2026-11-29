@@ -1,62 +1,62 @@
 {
  "cosmology": {
   "ok": true,
-  "seconds": 10.1
+  "seconds": 2.0
  },
  "pins": {
   "ok": true,
-  "seconds": 52.5
+  "seconds": 35.0
  },
  "ladder": {
   "ok": true,
-  "seconds": 9.0
+  "seconds": 7.7
  },
  "settings": {
   "ok": true,
-  "seconds": 40.4
+  "seconds": 28.5
  },
  "no_discodj": {
   "ok": true,
-  "seconds": 175.2
+  "seconds": 109.0
  },
  "lp_bwd": {
   "ok": true,
-  "seconds": 22.6
+  "seconds": 13.4
  },
  "ic_vs_fft": {
   "ok": true,
-  "seconds": 70.7
+  "seconds": 50.5
  },
  "ic_adjoint": {
   "ok": true,
-  "seconds": 127.7
+  "seconds": 83.3
  },
  "calibration": {
   "ok": true,
-  "seconds": 96.2
+  "seconds": 66.4
  },
  "tiles": {
   "ok": true,
-  "seconds": 203.1
+  "seconds": 151.6
  },
  "grad_f64": {
   "ok": true,
-  "seconds": 363.4
+  "seconds": 249.1
  },
  "grad_f64_heft": {
   "ok": true,
-  "seconds": 506.1
+  "seconds": 362.2
  },
  "cosmology_config": {
   "ok": true,
-  "seconds": 95.3
+  "seconds": 72.1
  },
  "ic_vs_fft_w0wa": {
   "ok": true,
-  "seconds": 60.0
+  "seconds": 49.0
  },
  "multi_config": {
   "ok": true,
-  "seconds": 306.5
+  "seconds": 233.8
  }
 }

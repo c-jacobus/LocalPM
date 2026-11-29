@@ -40,9 +40,14 @@
      },
      "crossing": "hermite",
      "ic_cascade": "1",
+     "sr_cicc": "0",
+     "pp": "0",
      "physics": "diffpm",
      "spectrum": "camb_quijote_fiducial",
-     "ic_levels": 3
+     "ic_levels": 3,
+     "ic_ir": 0,
+     "paint_nowrap": 1,
+     "paint_ext": 0
     }
    },
    "ok": true
@@ -88,9 +93,14 @@
      },
      "crossing": "hermite",
      "ic_cascade": "1",
+     "sr_cicc": "0",
+     "pp": "0",
      "physics": "diffpm",
      "spectrum": "camb_quijote_fiducial",
-     "ic_levels": 2
+     "ic_levels": 2,
+     "ic_ir": 0,
+     "paint_nowrap": 1,
+     "paint_ext": 0
     }
    },
    "ok": true
@@ -136,9 +146,14 @@
      },
      "crossing": "hermite",
      "ic_cascade": "1",
+     "sr_cicc": "0",
+     "pp": "0",
      "physics": "legacy",
      "spectrum": "eh_quijote",
-     "ic_levels": 3
+     "ic_levels": 3,
+     "ic_ir": 0,
+     "paint_nowrap": 1,
+     "paint_ext": 0
     }
    },
    "ok": true
@@ -179,9 +194,14 @@
      },
      "crossing": "linear",
      "ic_cascade": "0",
+     "sr_cicc": "0",
+     "pp": "0",
      "physics": "legacy",
      "spectrum": "eh_quijote",
-     "ic_levels": 2
+     "ic_levels": 2,
+     "ic_ir": 0,
+     "paint_nowrap": 0,
+     "paint_ext": 0
     }
    },
    "ok": true
@@ -234,9 +254,14 @@
      },
      "crossing": "linear",
      "ic_cascade": "0",
+     "sr_cicc": "0",
+     "pp": "0",
      "physics": "legacy",
      "spectrum": "eh_quijote",
-     "ic_levels": 2
+     "ic_levels": 2,
+     "ic_ir": 0,
+     "paint_nowrap": 0,
+     "paint_ext": 0
     }
    },
    "ok": true
@@ -259,7 +284,7 @@
    },
    "want": "refused",
    "got": "refused",
-   "message": "HYPPM_PHYSICS=diffpm but /tmp/tmpc1xbl4rc was made before 2026-11-16 (legacy physics); use a new tag",
+   "message": "HYPPM_PHYSICS=diffpm but /tmp/tmpus73kgop was made before 2026-11-16 (legacy physics); use a new tag",
    "ok": true
   },
   {
@@ -280,7 +305,7 @@
    },
    "want": "refused",
    "got": "refused",
-   "message": "IC_CASCADE=1 but /tmp/tmpd84wgnxh was made before the cascade synthesis (the original passes); use a new tag",
+   "message": "IC_CASCADE=1 but /tmp/tmpymqfa30j was made before the cascade synthesis (the original passes); use a new tag",
    "ok": true
   },
   {
@@ -301,7 +326,7 @@
    },
    "want": "refused",
    "got": "refused",
-   "message": "HYPPM_IC_LEVELS=3 but /tmp/tmpvvqtau74 was made before the BAO level (two IC levels); use a new tag",
+   "message": "HYPPM_IC_LEVELS=3 but /tmp/tmpwv35riq8 was made before the BAO level (two IC levels); use a new tag",
    "ok": true
   },
   {
@@ -355,8 +380,13 @@
       "fuse": true
      },
      "crossing": "linear",
+     "sr_cicc": "0",
+     "pp": "0",
      "spectrum": "camb_quijote_fiducial",
-     "ic_levels": 2
+     "ic_levels": 2,
+     "ic_ir": 0,
+     "paint_nowrap": 0,
+     "paint_ext": 0
     }
    },
    "ok": true
@@ -414,7 +444,12 @@
       "fuse": true
      },
      "crossing": "linear",
-     "spectrum": "camb_quijote_fiducial"
+     "sr_cicc": "0",
+     "pp": "0",
+     "spectrum": "camb_quijote_fiducial",
+     "ic_ir": 0,
+     "paint_nowrap": 0,
+     "paint_ext": 0
     }
    },
    "ok": true
@@ -476,7 +511,12 @@
       "fuse": true
      },
      "crossing": "linear",
-     "spectrum": "camb_quijote_fiducial"
+     "sr_cicc": "0",
+     "pp": "0",
+     "spectrum": "camb_quijote_fiducial",
+     "ic_ir": 0,
+     "paint_nowrap": 0,
+     "paint_ext": 0
     }
    },
    "ok": true
@@ -502,7 +542,7 @@
    },
    "want": "refused",
    "got": "refused",
-   "message": "HYPPM_IC_LEVELS=2 but /tmp/tmpkad1ekuv was made with 3 IC levels (stamped); use a new tag",
+   "message": "HYPPM_IC_LEVELS=2 but /tmp/tmp8esu2pb_ was made with 3 IC levels (stamped); use a new tag",
    "ok": true
   },
   {
@@ -526,7 +566,7 @@
    },
    "want": "refused",
    "got": "refused",
-   "message": "HYPPM_PHYSICS=legacy but /tmp/tmp0w6x730u was made with physics 'diffpm' (stamped); use a new tag",
+   "message": "HYPPM_PHYSICS=legacy but /tmp/tmpq_v8_7sq was made with physics 'diffpm' (stamped); use a new tag",
    "ok": true
   },
   {
@@ -550,7 +590,7 @@
    },
    "want": "refused",
    "got": "refused",
-   "message": "IC_CASCADE=0 but /tmp/tmp6i0biwt7 was made with IC_CASCADE=1 (stamped); use a new tag",
+   "message": "IC_CASCADE=0 but /tmp/tmpkwdc3rhu was made with IC_CASCADE=1 (stamped); use a new tag",
    "ok": true
   },
   {
@@ -606,7 +646,12 @@
       "fuse": true
      },
      "crossing": "linear",
-     "spectrum": "camb_quijote_fiducial"
+     "sr_cicc": "0",
+     "pp": "0",
+     "spectrum": "camb_quijote_fiducial",
+     "ic_ir": 0,
+     "paint_nowrap": 0,
+     "paint_ext": 0
     }
    },
    "ok": true

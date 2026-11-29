@@ -1,0 +1,31 @@
+08:19:12 [hydro-map] target Astrid tag hmr256_Astrid: n 256, steps 96, iters 80, stops 8, k_cap 1.5; sub-grid theta of Astrid_s96: eps_star=0.0135 eps_sn=0.422 sn_kin_frac=0.498 dT_kin_sn=3.36e+06 f_bh=0.00101 eps_rf=2.28e-05 eps_kin=0.000259 dT_kin=8.35e+06 log10_m_kin=13.2
+08:19:14 [absolute] true linear field: sigma_8 0.4319 vs band-limited CAMELS input 0.5295 (ratio 0.8157); whitened truth std 0.9959 (expect ~1)
+08:19:14 [schedule] monotone pair schedule: True
+/pscratch/sd/c/cjacobus/conda-envs/hyperion/lib/python3.12/site-packages/jax/_src/ops/scatter.py:104: FutureWarning: scatter inputs have incompatible types: cannot safely cast value from dtype=float64 to dtype=float32 with jax_numpy_dtype_promotion=standard. In future JAX releases this will result in an error.
+  warnings.warn(
+08:21:41 [data] Astrid z = 0 gas density (CIC, Fourier-truncated to 256^3)
+/global/u1/c/cjacobus/LocalPM/investigations/hydro_map.py:208: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  d_real = onp.fft.irfftn(d_k, s=(n,) * 3)
+08:21:41 [absolute] data 1 + delta_gas: std 15.720, skew 127.55, max 8648.2 -- a z = 0 hydro field must be strongly non-Gaussian
+08:21:42 [noise] N_k / P_d by shell: k=0.28:0.010 k=0.34:0.010 k=0.42:0.019 k=0.51:0.039 k=0.63:0.041 k=0.77:0.061 k=0.94:0.076 k=1.15:0.085 k=1.41:0.101 k=1.72:0.120 k=2.11:0.129 k=2.58:0.137 k=3.16:0.147 k=3.87:0.158 k=4.74:0.171 k=5.80:0.185 k=7.10:0.200 k=8.69:0.215 k=10.64:0.231 k=13.02:0.243 k=15.94:0.249 k=19.51:0.258 k=23.88:0.270 k=29.23:0.303
+/global/u1/c/cjacobus/LocalPM/investigations/hydro_map.py:94: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  return onp.fft.irfftn(X, s=(n,) * 3).astype(onp.float32)
+08:21:43 [multires] embedded the 128^3 solution of /pscratch/sd/c/cjacobus/hyppm_runs/hydro_map/hmr128_Astrid into 256^3 (fine modes from the prior draw)
+08:23:32 [start (WF-CR)] IC r 0.28:nan 0.42:nan 0.63:nan 0.94:nan 1.41:nan 2.11:nan 3.16:nan 4.74:nan | A nan nan nan nan nan nan nan nan | kurt +nan
+08:37:11   [fisher] k [0.251, 0.503): F = nan
+08:42:11   [fisher] k [0.503, 1.005): F = nan
+08:47:10   [fisher] k [1.005, 2.011): F = nan
+08:52:09   [fisher] k [2.011, 4.021): F = nan
+08:57:08   [fisher] k [4.021, 8.042): F = nan
+09:02:07   [fisher] k [8.042, 16.085): F = nan
+09:07:06   [fisher] k [16.085, 32.170): F = nan
+09:07:07 [stop 0 k_max 0.750] IC r 0.28:nan 0.42:nan 0.63:nan 0.94:nan 1.41:nan 2.11:nan 3.16:nan 4.74:nan | A nan nan nan nan nan nan nan nan | kurt +nan
+09:30:11 it    0 stop  0 k_max 0.750 U nan lik nan lr 0.000244 courant nan (1385 s)
+09:47:20 it    1 stop  0 k_max 0.750 U nan lik nan lr 0.000244 courant nan (1029 s)
+10:04:29 it    2 stop  0 k_max 0.750 U nan lik nan lr 0.000244 courant nan (1030 s)
+10:21:49 it    3 stop  0 k_max 0.750 U nan lik nan lr 0.000244 courant nan (1039 s)
+10:39:00 it    4 stop  0 k_max 0.750 U nan lik nan lr 0.000244 courant nan (1032 s)
+10:56:09 it    5 stop  0 k_max 0.750 U nan lik nan lr 0.000244 courant nan (1029 s)
+10:56:11 [stop 1 k_max 0.828] IC r 0.28:nan 0.42:nan 0.63:nan 0.94:nan 1.41:nan 2.11:nan 3.16:nan 4.74:nan | A nan nan nan nan nan nan nan nan | kurt +nan
+11:18:18 it    6 stop  1 k_max 0.828 U nan lik nan lr 0.000244 courant nan (1328 s)
+11:18:18 [chunk] stopping before the job's end time; resume with the same TAG

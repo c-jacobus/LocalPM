@@ -1,0 +1,5 @@
+rc 0
+ Fine step=    887 t= 0.00000E+00 dt= 1.615E-03 a= 1.000E+00 mem=15.9%  8.2%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 22:09.72
+	Maximum resident set size (kbytes): 13688
+	Exit status: 0

@@ -1,0 +1,17 @@
+NVIDIA A100-SXM4-80GB, 81920 MiB
+class d4 (obsz -4.0) exit 0
+class d3 (obsz -3.0) exit 0
+class d2 (obsz -2.0) exit 0
+class d1 (obsz -1.0) exit 0
+== d1
+IC stage alone: 1.33 s
+{"ic_sigma8": 0.8332846600010002, "ic_sigma8_expected": 0.8339182612933377, "ic_band_power_ratio": {"0.0-0.1": 0.9915474951185902, "0.1-0.3": 0.9993096077664998, "0.3-0.6": 1.0009159450396239, "0.6-1.2": 1.0001396309208095}, "C": 512, "B": 16, "tracer": "none", "pm_order": 2, "devcache": "full", "t_build": 72.13351368904114, "t_forward_warm": 2.72676944732666, "t_gradient_warm": 4.529454231262207,
+== d2
+IC stage alone: 1.34 s
+{"ic_sigma8": 0.8332846600010002, "ic_sigma8_expected": 0.8339182612933377, "ic_band_power_ratio": {"0.0-0.1": 0.9915474951185902, "0.1-0.3": 0.9993096077664998, "0.3-0.6": 1.0009159450396239, "0.6-1.2": 1.0001396309208095}, "C": 512, "B": 16, "tracer": "none", "pm_order": 2, "devcache": "full", "t_build": 69.2779893875122, "t_forward_warm": 2.147372007369995, "t_gradient_warm": 3.788585901260376,
+== d3
+IC stage alone: 1.33 s
+{"ic_sigma8": 0.8332846600010002, "ic_sigma8_expected": 0.8339182612933377, "ic_band_power_ratio": {"0.0-0.1": 0.9915474951185902, "0.1-0.3": 0.9993096077664998, "0.3-0.6": 1.0009159450396239, "0.6-1.2": 1.0001396309208095}, "C": 512, "B": 16, "tracer": "none", "pm_order": 2, "devcache": "full", "t_build": 69.64499115943909, "t_forward_warm": 2.0671098232269287, "t_gradient_warm": 3.36069416999816
+== d4
+IC stage alone: 1.34 s
+{"ic_sigma8": 0.8332846600010002, "ic_sigma8_expected": 0.8339182612933377, "ic_band_power_ratio": {"0.0-0.1": 0.9915474951185902, "0.1-0.3": 0.9993096077664998, "0.3-0.6": 1.0009159450396239, "0.6-1.2": 1.0001396309208095}, "C": 512, "B": 16, "tracer": "none", "pm_order": 2, "devcache": "full", "t_build": 69.6424572467804, "t_forward_warm": 1.7857742309570312, "t_gradient_warm": 3.109086513519287

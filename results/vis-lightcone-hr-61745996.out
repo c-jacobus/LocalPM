@@ -1,0 +1,8 @@
+[build] short-range force mesh dx / 1 (LH_MF=1)
+[build] force convf: far field 28 Gaussians on 7 levels of the 160^3 window, short range multilevel on 608^3; transpose dot-product tests rel 1.7e-06 (field), 9.2e-07 (B_k)
+[build] chunk force convf; long-range source deposits order 2; PGD off
+[build] prior domain (512, 512, 512) cells = [500. 500. 500.] Mpc/h; active 1x1x1 chunks of 512 (+16) at chunk offset (0,0,0); long-range source on 1 windows of 544^3; OPEN tile: 32-cell 2LPT ghost layer, mesh 608^3
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 195^3 coarse windows (191^3 interior; 17 cells = 66 Mpc/h beyond the 160^3 potential window), no global solve; WARNING: windows exceed the periodic box along [0, 1, 2] (they wrap)
+W1121 11:36:50.377443 1535324 hlo_rematerialization.cc:3204] Can't reduce memory use below 48.68GiB (52271708887 bytes) by rematerialization; only reduced to 48.95GiB (52563111533 bytes), down from 53.65GiB (57608105677 bytes) originally
+[2026-11-21T19:37:04.026] error: *** STEP 61745996.0 ON nid008384 CANCELLED AT 2026-11-21T19:37:04 DUE to SIGNAL Terminated ***
+[2026-11-21T19:37:04.029] error: *** JOB 61745996 ON nid008384 CANCELLED AT 2026-11-21T19:37:04 DUE to SIGNAL Terminated ***

@@ -1,0 +1,291 @@
+{
+ "tier": 2,
+ "n_per_gpc": 1024,
+ "n": 1280,
+ "dx": 0.9765625,
+ "box_mpc": 1250.0,
+ "tiles": 64,
+ "core": 320,
+ "buffer": 32,
+ "ghost": 32,
+ "r_science": 500.0,
+ "t_synth_s": 0.0,
+ "wavelet": {
+  "scaling_max_abs": 1.5738445444668514e-06,
+  "detail7_max_abs": 1.303238412742047e-06,
+  "detail1_max_abs": 1.4930190603834603e-06,
+  "detail4_max_abs": 1.2780142815138618e-06,
+  "whole_box": false,
+  "slab": [
+   96,
+   160
+  ],
+  "provider": true,
+  "t_check_s": 74.78875923156738
+ },
+ "t_root_s": 7.916654109954834,
+ "t_noise_s": 82.75519871711731,
+ "noise": {
+  "mean": -0.00011842478846451699,
+  "std": 1.0000943099937203,
+  "skew": -0.000648794950077461,
+  "exkurt": -0.0004902921819116557
+ },
+ "passes": [
+  {
+   "ic_coarse_s": 263.5922656059265,
+   "forward_s": 35.0121214389801,
+   "host_rss_gib": 78.78413009643555,
+   "host_peak_gib": 79.77712631225586,
+   "prof": {
+    "f.unfold": 1.6927719116210938e-05,
+    "f.ic_coarse": 3.1948089599609375e-05,
+    "icw.dev": 4.915939807891846,
+    "f.icwin": 0.023625850677490234,
+    "f.lp": 2.3203678131103516,
+    "f.solve": 4.262630939483643,
+    "f.lc": 22.647966623306274,
+    "f.plc_async": 0.003753185272216797,
+    "f.misc": 5.14984130859375e-05,
+    "f.plc_drain": 0.8370230197906494
+   }
+  },
+  {
+   "ic_coarse_s": 33.623663663864136,
+   "forward_s": 20.091569662094116,
+   "host_rss_gib": 78.81947708129883,
+   "host_peak_gib": 81.13847732543945,
+   "prof": {
+    "f.unfold": 1.1920928955078125e-05,
+    "f.ic_coarse": 2.5987625122070312e-05,
+    "icw.dev": 4.072441577911377,
+    "f.icwin": 0.01739501953125,
+    "f.lp": 1.3863890171051025,
+    "f.solve": 0.8098957538604736,
+    "f.lc": 12.977233409881592,
+    "f.plc_async": 0.0026023387908935547,
+    "f.misc": 3.218650817871094e-05,
+    "f.plc_drain": 0.8247790336608887
+   }
+  },
+  {
+   "ic_coarse_s": 33.59393763542175,
+   "forward_s": 20.091243982315063,
+   "host_rss_gib": 78.82362747192383,
+   "host_peak_gib": 81.14385223388672,
+   "prof": {
+    "f.unfold": 2.5272369384765625e-05,
+    "f.ic_coarse": 3.3855438232421875e-05,
+    "icw.dev": 4.073460578918457,
+    "f.icwin": 0.013427734375,
+    "f.lp": 1.3868770599365234,
+    "f.solve": 0.8040802478790283,
+    "f.lc": 12.977296829223633,
+    "f.plc_async": 0.0025157928466796875,
+    "f.misc": 5.412101745605469e-05,
+    "f.plc_drain": 0.8326330184936523
+   }
+  }
+ ],
+ "absolute": {
+  "mean": 0.9999999820741733,
+  "max": 2097.82470703125
+ },
+ "gpus": [
+  "NVIDIA A100-SXM4-80GB, 81920 MiB",
+  "NVIDIA A100-SXM4-80GB, 81920 MiB",
+  "NVIDIA A100-SXM4-80GB, 81920 MiB",
+  "NVIDIA A100-SXM4-80GB, 81920 MiB"
+ ],
+ "provider_stats": [
+  [
+   {
+    "kind": "BlockNoise",
+    "calls": 343,
+    "generated": 786,
+    "t_window": 6.47,
+    "sizes": 1,
+    "top_sizes": [
+     [
+      [
+       0,
+       136,
+       136,
+       136
+      ],
+      343
+     ]
+    ]
+   },
+   {
+    "kind": "ComposedNoise",
+    "calls": 344,
+    "generated": 125,
+    "t_window": 22.26,
+    "sizes": 2,
+    "top_sizes": [
+     [
+      [
+       0,
+       136,
+       136,
+       136
+      ],
+      343
+     ],
+     [
+      [
+       0,
+       64,
+       640,
+       640
+      ],
+      1
+     ]
+    ]
+   },
+   {
+    "kind": "BlockNoise",
+    "calls": 343,
+    "generated": 530,
+    "t_window": 5.88,
+    "sizes": 1,
+    "top_sizes": [
+     [
+      [
+       1,
+       136,
+       136,
+       136
+      ],
+      343
+     ]
+    ]
+   },
+   {
+    "kind": "ComposedNoise",
+    "calls": 205,
+    "generated": 125,
+    "t_window": 38.62,
+    "sizes": 3,
+    "top_sizes": [
+     [
+      [
+       0,
+       578,
+       578,
+       578
+      ],
+      140
+     ],
+     [
+      [
+       0,
+       384,
+       384,
+       384
+      ],
+      64
+     ],
+     [
+      [
+       0,
+       144,
+       1280,
+       1280
+      ],
+      1
+     ]
+    ]
+   },
+   {
+    "kind": "BlockNoise",
+    "calls": 344,
+    "generated": 365,
+    "t_window": 6.22,
+    "sizes": 2,
+    "top_sizes": [
+     [
+      [
+       1,
+       136,
+       136,
+       136
+      ],
+      343
+     ],
+     [
+      [
+       1,
+       64,
+       640,
+       640
+      ],
+      1
+     ]
+    ]
+   }
+  ],
+  [
+   {
+    "kind": "BlockNoise",
+    "calls": 0,
+    "generated": 0,
+    "t_window": 0.0,
+    "sizes": 0,
+    "top_sizes": []
+   },
+   {
+    "kind": "ComposedNoise",
+    "calls": 0,
+    "generated": 0,
+    "t_window": 0.0,
+    "sizes": 0,
+    "top_sizes": []
+   },
+   {
+    "kind": "BlockNoise",
+    "calls": 0,
+    "generated": 0,
+    "t_window": 0.0,
+    "sizes": 0,
+    "top_sizes": []
+   },
+   {
+    "kind": "ComposedNoise",
+    "calls": 204,
+    "generated": 0,
+    "t_window": 0.41,
+    "sizes": 2,
+    "top_sizes": [
+     [
+      [
+       0,
+       578,
+       578,
+       578
+      ],
+      140
+     ],
+     [
+      [
+       0,
+       384,
+       384,
+       384
+      ],
+      64
+     ]
+    ]
+   },
+   {
+    "kind": "BlockNoise",
+    "calls": 0,
+    "generated": 0,
+    "t_window": 0.0,
+    "sizes": 0,
+    "top_sizes": []
+   }
+  ]
+ ]
+}

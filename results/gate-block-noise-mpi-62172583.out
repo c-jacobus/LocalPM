@@ -1,0 +1,85 @@
+=== 12:50:45 arr_62172583: LH_DIST=0 LH_FRAME=slab LH_NDEV=1 BENCH_BN=arr
+[5gpc r0] pass 0: forward 133.3 s
+[5gpc r0] pass 0: forward 133.3 s, gradient 211.9 s; galaxy std 2.1112, finite True
+=== 12:57:55 bn_62172583: LH_DIST=0 LH_FRAME=slab LH_NDEV=1 BENCH_BN=1
+[5gpc r0] pass 0: forward 110.1 s
+[5gpc r0] pass 0: forward 110.1 s, gradient 178.7 s; galaxy std 2.1112, finite True
+=== 13:03:23 bnblk4_62172583: LH_DIST=1 LH_TRANSPORT=mpi LH_FRAME=block LH_PGRID=2,2,1 LH_NDEV=1 BENCH_BN=1
+[5gpc r0] pass 0: forward 129.4 s
+[5gpc r0] pass 0: forward 129.4 s, gradient 201.4 s; galaxy std 2.0587, finite True
+=== 13:10:05 arrblk4_62172583: LH_DIST=1 LH_TRANSPORT=mpi LH_FRAME=block LH_PGRID=2,2,1 LH_NDEV=1 BENCH_BN=arr
+[5gpc r0] pass 0: forward 96.7 s
+[5gpc r0] pass 0: forward 96.7 s, gradient 168.1 s; galaxy std 2.0587, finite True
+=== 13:15:04 bnslab2_62172583: LH_DIST=1 LH_TRANSPORT=mpi LH_FRAME=slab LH_NDEV=1 BENCH_BN=1
+[5gpc r0] pass 0: forward 75.8 s
+[5gpc r0] pass 0: forward 75.8 s, gradient 108.6 s; galaxy std 2.0992, finite True
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/pscratch/sd/c/cjacobus/conda-envs/hyperion/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/hyperion/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/hyperion/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/hyperion/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 2 (char 1)
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/pscratch/sd/c/cjacobus/conda-envs/hyperion/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/hyperion/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/hyperion/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/hyperion/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 2 (char 1)
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/pscratch/sd/c/cjacobus/conda-envs/hyperion/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/hyperion/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/hyperion/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/hyperion/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 2 (char 1)
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/pscratch/sd/c/cjacobus/conda-envs/hyperion/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/hyperion/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/hyperion/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/hyperion/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 2 (char 1)
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/pscratch/sd/c/cjacobus/conda-envs/hyperion/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/hyperion/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/hyperion/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/hyperion/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 2 (char 1)

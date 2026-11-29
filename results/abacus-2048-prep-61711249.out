@@ -1,0 +1,17 @@
+               total        used        free      shared  buff/cache   available
+Mem:             251          31         163           0          69         219
+[    45 s] ic_dens_N2048 read: mean -2.160e-11 std 4.2288e-02
+/global/u1/c/cjacobus/LocalPM/investigations/abacus_2048_prep.py:77: RuntimeWarning: invalid value encountered in scalar divide
+  rows.append((lo, hi, ab / onp.sqrt(aa * bb), onp.sqrt(bb / aa)))
+[    77 s] before alignment: r / amplitude ratio (1024 / 2048) per band: 0.0-0.05: r 1.000000 a 78.79232; 0.05-0.1: r 1.000000 a 78.79232; 0.1-0.2: r 1.000000 a 78.79231; 0.2-0.5: r 1.000000 a 78.79232; 0.5-1.0: r 1.000000 a 78.79232; 1.0-1.5: r nan a nan
+[    78 s] fitted offset of the 2048 grid vs the 1024 grid: [-2.23032443e-08 -1.22986416e-09  1.61125524e-08] Mpc/h (cells: [-2.28385222e-08 -1.25938090e-09  1.64992537e-08])
+[    94 s] after alignment:  r / amplitude ratio (1024 / 2048) per band: 0.0-0.05: r 1.000000 a 78.79232; 0.05-0.1: r 1.000000 a 78.79232; 0.1-0.2: r 1.000000 a 78.79231; 0.2-0.5: r 1.000000 a 78.79232; 0.5-1.0: r 1.000000 a 78.79232; 1.0-1.5: r nan a nan
+[    94 s] amplitude 1024 / 2048 = 78.792315 (flat within 8.57e-09 over k 0.05-1)
+[   286 s] ABSOLUTE: sigma_8 of the 2048 field 0.81225 vs abacus2gcb's 1024 field 0.81219 (ratio 1.00008); std(delta_L) 2048 3.2937 vs 1024 2.5379 (more small-scale power: must be larger)
+[   905 s] psi_1[0] written: std 5.8035 Mpc/h
+[  1552 s] psi_1[1] written: std 5.7813 Mpc/h
+[  2185 s] psi_1[2] written: std 5.8920 Mpc/h
+[  2776 s] psi_2[0] written: std 2.2933 Mpc/h (1024: 2.2927)
+[  3420 s] psi_2[1] written: std 2.2935 Mpc/h (1024: 2.2943)
+[  4040 s] psi_2[2] written: std 2.2932 Mpc/h (1024: 2.2929)
+[  4042 s] done

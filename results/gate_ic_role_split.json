@@ -1,0 +1,22 @@
+{
+ "note": "IC / N-body role split (DIFFPM_DESIGN.md 20.6): C = 256 tile at 512 per Gpc/h, one A100-40GB per role, BFC, roles in separate processes exchanging host arrays",
+ "peak_gib": {
+  "combined": 10.84,
+  "ic_fwd": 7.22,
+  "nbody": 10.44,
+  "ic_bwd": 7.7
+ },
+ "warm_s": {
+  "combined": 1.9610981941223145,
+  "ic_stage": 0.1935901641845703,
+  "nbody_fwd_grad_incl_host_windows": 3.335296392440796,
+  "ic_adjoint": 0.6274809837341309
+ },
+ "exchanged_gib_per_tile": {
+  "windows_to_nbody": 0.8262939676642418,
+  "cotangents_to_ic": 0.8233642578125
+ },
+ "gradient_split_vs_combined_rel": 0.00014501199151112595,
+ "combined_run_to_run_rel": 0.0001494,
+ "verdict": "EQUAL at the run-to-run floor"
+}

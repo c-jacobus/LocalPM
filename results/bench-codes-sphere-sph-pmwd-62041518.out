@@ -1,0 +1,37 @@
+=== 07:36:29 pmwd core 384 nstep 16 on 16 GPUs
+[sphere pmwd w3] tile 512^3: finite True, rms displacement 9.98 Mpc/h (z = 0: expect ~5-7)
+[sphere pmwd w2] tile 512^3: finite True, rms displacement 9.98 Mpc/h (z = 0: expect ~5-7)
+[sphere pmwd w1] tile 512^3: finite True, rms displacement 9.98 Mpc/h (z = 0: expect ~5-7)
+[sphere pmwd w0] tile 512^3: finite True, rms displacement 9.98 Mpc/h (z = 0: expect ~5-7)
+[sphere pmwd w11] tile 512^3: finite True, rms displacement 9.98 Mpc/h (z = 0: expect ~5-7)
+[sphere pmwd w10] tile 512^3: finite True, rms displacement 9.98 Mpc/h (z = 0: expect ~5-7)
+[sphere pmwd w13] tile 512^3: finite True, rms displacement 9.98 Mpc/h (z = 0: expect ~5-7)
+[sphere pmwd w9] tile 512^3: finite True, rms displacement 9.98 Mpc/h (z = 0: expect ~5-7)
+[sphere pmwd w14] tile 512^3: finite True, rms displacement 9.98 Mpc/h (z = 0: expect ~5-7)
+[sphere pmwd w12] tile 512^3: finite True, rms displacement 9.98 Mpc/h (z = 0: expect ~5-7)
+[sphere pmwd w8] tile 512^3: finite True, rms displacement 9.98 Mpc/h (z = 0: expect ~5-7)
+[sphere pmwd w15] tile 512^3: finite True, rms displacement 9.98 Mpc/h (z = 0: expect ~5-7)
+[sphere pmwd w4] tile 512^3: finite True, rms displacement 9.98 Mpc/h (z = 0: expect ~5-7)
+[sphere pmwd w5] tile 512^3: finite True, rms displacement 9.98 Mpc/h (z = 0: expect ~5-7)
+[sphere pmwd w7] tile 512^3: finite True, rms displacement 9.98 Mpc/h (z = 0: expect ~5-7)
+[sphere pmwd w6] tile 512^3: finite True, rms displacement 9.98 Mpc/h (z = 0: expect ~5-7)
+[sphere pmwd w13] done: 105 tiles in 343 s
+[sphere pmwd w9] done: 105 tiles in 343 s
+[sphere pmwd w11] done: 105 tiles in 343 s
+[sphere pmwd w15] done: 105 tiles in 344 s
+[sphere pmwd w12] done: 105 tiles in 344 s
+[sphere pmwd w14] done: 105 tiles in 344 s
+[sphere pmwd w8] done: 105 tiles in 345 s
+[sphere pmwd w4] done: 106 tiles in 346 s
+[sphere pmwd w2] done: 106 tiles in 347 s
+[sphere pmwd w6] done: 106 tiles in 347 s
+[sphere pmwd w3] done: 106 tiles in 347 s
+[sphere pmwd w5] done: 106 tiles in 347 s
+[sphere pmwd w1] done: 106 tiles in 348 s
+[sphere pmwd w7] done: 106 tiles in 348 s
+[sphere pmwd w0] done: 106 tiles in 349 s
+[sphere pmwd w10] done: 105 tiles in 380 s
+DISCO-DJ  core 512 tile 640^3, 8 steps: 720 / 720 tiles on 8 GPUs, 1663 GPU-s = 0.462 GPU-h warm (forward 1634 + LS 29); wall 324 s
+JaxPM     core 384 tile 512^3, 64 steps: 976 / 1688 tiles on 16 GPUs, 15606 GPU-s = 4.335 GPU-h warm (forward 15573 + LS 33); wall 1034 s
+pmwd      core 384 tile 512^3, 16 steps: 1688 / 1688 tiles on 16 GPUs, 4166 GPU-s = 1.157 GPU-h warm (forward 4106 + LS 60); wall 380 s
+=== 07:42:53 exit

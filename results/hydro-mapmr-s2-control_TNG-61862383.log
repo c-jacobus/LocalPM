@@ -1,0 +1,129 @@
+08:19:12 [hydro-map] target control_TNG tag hmr256_control_TNG: n 256, steps 96, iters 80, stops 8, k_cap 1.5; sub-grid theta of TNG_s96: eps_star=0.026 eps_sn=0.841 sn_kin_frac=0.165 dT_kin_sn=8.93e+06 f_bh=0.000631 eps_rf=1.26e-05 eps_kin=0.000186 dT_kin=2.15e+07 log10_m_kin=13.6
+08:19:14 [absolute] true linear field: sigma_8 0.4319 vs band-limited CAMELS input 0.5295 (ratio 0.8157); whitened truth std 0.9959 (expect ~1)
+08:19:14 [schedule] monotone pair schedule: True
+/pscratch/sd/c/cjacobus/conda-envs/hyperion/lib/python3.12/site-packages/jax/_src/ops/scatter.py:104: FutureWarning: scatter inputs have incompatible types: cannot safely cast value from dtype=float64 to dtype=float32 with jax_numpy_dtype_promotion=standard. In future JAX releases this will result in an error.
+  warnings.warn(
+/global/u1/c/cjacobus/LocalPM/investigations/hydro_map.py:203: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  d_k = onp.fft.rfftn(onp.fft.irfftn(d_k, s=(n,) * 3))                  # hermitian-consistent
+08:21:23 [data] CONTROL: our forward at the true ICs + Gaussian noise with the inter-code N_k
+/global/u1/c/cjacobus/LocalPM/investigations/hydro_map.py:208: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  d_real = onp.fft.irfftn(d_k, s=(n,) * 3)
+08:21:24 [absolute] data 1 + delta_gas: std 10.783, skew 18.27, max 1771.1 -- a z = 0 hydro field must be strongly non-Gaussian
+08:21:24 [noise] N_k / P_d by shell: k=0.28:0.010 k=0.34:0.010 k=0.42:0.020 k=0.51:0.041 k=0.63:0.042 k=0.77:0.066 k=0.94:0.083 k=1.15:0.095 k=1.41:0.119 k=1.72:0.146 k=2.11:0.163 k=2.58:0.189 k=3.16:0.222 k=3.87:0.275 k=4.74:0.343 k=5.80:0.453 k=7.10:0.608 k=8.69:0.774 k=10.64:0.908 k=13.02:0.980 k=15.94:0.997 k=19.51:1.001 k=23.88:0.961 k=29.23:0.826
+/global/u1/c/cjacobus/LocalPM/investigations/hydro_map.py:94: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  return onp.fft.irfftn(X, s=(n,) * 3).astype(onp.float32)
+08:21:25 [multires] embedded the 128^3 solution of /pscratch/sd/c/cjacobus/hyppm_runs/hydro_map/hmr128_control_TNG into 256^3 (fine modes from the prior draw)
+08:21:45 [start (WF-CR)] IC r 0.28:0.960 0.42:0.993 0.63:0.950 0.94:0.660 1.41:0.139 2.11:-0.001 3.16:0.002 4.74:0.023 | A 1.00 0.89 0.93 0.76 0.90 0.99 0.99 1.00 | kurt +0.0011
+08:26:39   [fisher] k [0.251, 0.503): F = 7.3370e+03
+08:27:56   [fisher] k [0.503, 1.005): F = 1.6338e+02
+08:29:14   [fisher] k [1.005, 2.011): F = 5.0230e+00
+08:30:32   [fisher] k [2.011, 4.021): F = -2.3481e-01
+08:31:50   [fisher] k [4.021, 8.042): F = -5.0391e-02
+08:33:09   [fisher] k [8.042, 16.085): F = 3.2211e-04
+08:34:26   [fisher] k [16.085, 32.170): F = -1.3108e-04
+08:34:27 [stop 0 k_max 0.750] IC r 0.28:0.960 0.42:0.993 0.63:0.950 0.94:0.660 1.41:0.139 2.11:-0.001 3.16:0.002 4.74:0.023 | A 1.00 0.89 0.93 0.76 0.90 0.99 0.99 1.00 | kurt +0.0011
+08:37:55 it    0 stop  0 k_max 0.750 U 5.213793e+02 lik 1.5155e+02 lr 1 courant 0.35 (209 s)
+08:39:30 it    1 stop  0 k_max 0.750 U 4.098073e+02 lik 1.7674e+02 lr 1 courant 0.38 (95 s)
+08:41:06 it    2 stop  0 k_max 0.750 U 3.814487e+02 lik 1.5424e+02 lr 1 courant 0.37 (96 s)
+08:42:43 it    3 stop  0 k_max 0.750 U 3.639196e+02 lik 1.4290e+02 lr 1 courant 0.37 (97 s)
+08:44:18 it    4 stop  0 k_max 0.750 U 3.513218e+02 lik 1.3746e+02 lr 1 courant 0.36 (95 s)
+08:45:53 it    5 stop  0 k_max 0.750 U 3.387562e+02 lik 1.3585e+02 lr 1 courant 0.36 (96 s)
+08:45:55 [stop 1 k_max 0.828] IC r 0.28:0.906 0.42:0.994 0.63:0.940 0.94:0.548 1.41:0.009 2.11:-0.016 3.16:0.008 4.74:0.021 | A 1.06 0.89 0.90 0.71 0.96 0.99 0.98 0.99 | kurt +0.0010
+08:48:47 it    6 stop  1 k_max 0.828 U 5.414042e+02 lik 1.9762e+02 lr 1 courant 0.34 (173 s)
+08:50:21 it    7 stop  1 k_max 0.828 U 4.367234e+02 lik 1.8606e+02 lr 1 courant 0.34 (95 s)
+08:51:56 it    8 stop  1 k_max 0.828 U 4.113779e+02 lik 1.8999e+02 lr 1 courant 0.34 (95 s)
+08:53:32 it    9 stop  1 k_max 0.828 U 3.933855e+02 lik 1.7929e+02 lr 1 courant 0.34 (96 s)
+08:55:07 it   10 stop  1 k_max 0.828 U 3.882460e+02 lik 1.7876e+02 lr 1 courant 0.34 (95 s)
+08:56:42 it   11 stop  1 k_max 0.828 U 3.834645e+02 lik 1.8052e+02 lr 1 courant 0.34 (95 s)
+08:56:44 [stop 2 k_max 0.914] IC r 0.28:0.993 0.42:0.994 0.63:0.936 0.94:0.497 1.41:0.034 2.11:-0.006 3.16:0.018 4.74:0.019 | A 0.97 0.89 0.88 0.70 0.94 1.00 0.99 0.99 | kurt -0.0007
+08:59:36 it   12 stop  2 k_max 0.914 U 5.979836e+02 lik 2.6630e+02 lr 1 courant 0.32 (174 s)
+09:01:11 it   13 stop  2 k_max 0.914 U 5.596838e+02 lik 2.5392e+02 lr 1 courant 0.32 (95 s)
+09:03:05 it   14 stop  2 k_max 0.914 U 4.888351e+02 lik 2.4416e+02 lr 0.5 courant 0.31 (115 s)
+09:04:40 it   15 stop  2 k_max 0.914 U 4.699896e+02 lik 2.4179e+02 lr 1 courant 0.30 (95 s)
+09:06:15 it   16 stop  2 k_max 0.914 U 4.603607e+02 lik 2.3586e+02 lr 1 courant 0.31 (95 s)
+09:07:51 it   17 stop  2 k_max 0.914 U 4.547293e+02 lik 2.3479e+02 lr 1 courant 0.30 (95 s)
+09:07:52 [stop 3 k_max 1.009] IC r 0.28:0.993 0.42:0.994 0.63:0.935 0.94:0.476 1.41:0.088 2.11:0.005 3.16:0.024 4.74:0.020 | A 0.97 0.89 0.88 0.69 0.93 1.01 1.00 0.99 | kurt -0.0003
+09:10:43 it   18 stop  3 k_max 1.009 U 7.053156e+02 lik 3.4334e+02 lr 1 courant 0.34 (173 s)
+09:12:18 it   19 stop  3 k_max 1.009 U 6.466404e+02 lik 3.3328e+02 lr 1 courant 0.35 (95 s)
+09:13:53 it   20 stop  3 k_max 1.009 U 5.964194e+02 lik 3.2859e+02 lr 1 courant 0.40 (95 s)
+09:15:29 it   21 stop  3 k_max 1.009 U 5.861208e+02 lik 3.0994e+02 lr 1 courant 0.41 (95 s)
+09:17:04 it   22 stop  3 k_max 1.009 U 5.598044e+02 lik 3.0948e+02 lr 1 courant 0.41 (95 s)
+09:18:39 it   23 stop  3 k_max 1.009 U 5.513288e+02 lik 3.1393e+02 lr 1 courant 0.41 (96 s)
+09:21:15   [fisher] k [0.251, 0.503): F = 4.7420e+03
+09:22:32   [fisher] k [0.503, 1.005): F = 1.4873e+02
+09:23:50   [fisher] k [1.005, 2.011): F = 2.4338e+00
+09:25:08   [fisher] k [2.011, 4.021): F = 5.4861e-01
+09:26:26   [fisher] k [4.021, 8.042): F = 3.2799e-03
+09:27:44   [fisher] k [8.042, 16.085): F = -9.9170e-05
+09:29:01   [fisher] k [16.085, 32.170): F = 1.5893e-04
+09:29:01 [refresh] Fisher re-measured at iteration 24; L-BFGS history reset
+09:29:02 [stop 4 k_max 1.114] IC r 0.28:0.991 0.42:0.995 0.63:0.934 0.94:0.487 1.41:0.106 2.11:0.014 3.16:0.027 4.74:0.021 | A 0.97 0.89 0.88 0.69 0.93 0.99 1.00 0.99 | kurt +0.0007
+09:32:49 it   24 stop  4 k_max 1.114 U 8.550566e+02 lik 4.5562e+02 lr 0.125 courant 0.39 (849 s)
+09:34:24 it   25 stop  4 k_max 1.114 U 8.247112e+02 lik 4.5436e+02 lr 1 courant 0.39 (95 s)
+09:35:59 it   26 stop  4 k_max 1.114 U 7.896973e+02 lik 4.4053e+02 lr 1 courant 0.38 (95 s)
+09:37:34 it   27 stop  4 k_max 1.114 U 7.391219e+02 lik 4.3340e+02 lr 1 courant 0.39 (95 s)
+09:39:09 it   28 stop  4 k_max 1.114 U 7.034865e+02 lik 4.2194e+02 lr 1 courant 0.37 (95 s)
+09:40:44 it   29 stop  4 k_max 1.114 U 6.897845e+02 lik 4.1486e+02 lr 1 courant 0.37 (95 s)
+09:40:46 [stop 5 k_max 1.231] IC r 0.28:0.991 0.42:0.995 0.63:0.935 0.94:0.508 1.41:0.120 2.11:0.025 3.16:0.031 4.74:0.017 | A 0.97 0.89 0.88 0.69 0.91 0.98 1.00 0.99 | kurt -0.0004
+09:43:37 it   30 stop  5 k_max 1.231 U 1.037209e+03 lik 5.9711e+02 lr 1 courant 0.33 (173 s)
+09:45:12 it   31 stop  5 k_max 1.231 U 1.009575e+03 lik 5.9175e+02 lr 1 courant 0.33 (95 s)
+09:46:48 it   32 stop  5 k_max 1.231 U 9.741074e+02 lik 5.8038e+02 lr 1 courant 0.33 (95 s)
+09:48:23 it   33 stop  5 k_max 1.231 U 9.158906e+02 lik 5.7634e+02 lr 1 courant 0.33 (95 s)
+09:49:58 it   34 stop  5 k_max 1.231 U 8.937393e+02 lik 5.7227e+02 lr 1 courant 0.35 (95 s)
+09:51:33 it   35 stop  5 k_max 1.231 U 8.619015e+02 lik 5.4582e+02 lr 1 courant 0.35 (95 s)
+09:51:35 [stop 6 k_max 1.359] IC r 0.28:0.906 0.42:0.995 0.63:0.938 0.94:0.540 1.41:0.128 2.11:0.021 3.16:0.024 4.74:0.015 | A 1.07 0.88 0.89 0.68 0.90 0.97 1.00 0.99 | kurt -0.0006
+09:54:25 it   36 stop  6 k_max 1.359 U 1.300707e+03 lik 7.9953e+02 lr 1 courant 0.33 (173 s)
+09:56:01 it   37 stop  6 k_max 1.359 U 1.274711e+03 lik 7.9303e+02 lr 1 courant 0.32 (95 s)
+09:57:36 it   38 stop  6 k_max 1.359 U 1.242809e+03 lik 7.6804e+02 lr 1 courant 0.32 (95 s)
+09:59:11 it   39 stop  6 k_max 1.359 U 1.215774e+03 lik 7.5580e+02 lr 1 courant 0.33 (95 s)
+10:00:46 it   40 stop  6 k_max 1.359 U 1.186038e+03 lik 7.4609e+02 lr 1 courant 0.34 (95 s)
+10:02:21 it   41 stop  6 k_max 1.359 U 1.156849e+03 lik 7.5731e+02 lr 1 courant 0.35 (95 s)
+10:02:23 [stop 7 k_max 1.500] IC r 0.28:0.823 0.42:0.995 0.63:0.941 0.94:0.563 1.41:0.129 2.11:0.024 3.16:0.014 4.74:0.017 | A 1.18 0.88 0.89 0.68 0.88 0.97 0.99 0.99 | kurt +0.0002
+10:05:14 it   42 stop  7 k_max 1.500 U 1.636933e+03 lik 1.0634e+03 lr 1 courant 0.35 (173 s)
+10:06:49 it   43 stop  7 k_max 1.500 U 1.596431e+03 lik 1.0312e+03 lr 1 courant 0.35 (95 s)
+10:08:25 it   44 stop  7 k_max 1.500 U 1.566903e+03 lik 1.0145e+03 lr 1 courant 0.35 (96 s)
+10:10:01 it   45 stop  7 k_max 1.500 U 1.532244e+03 lik 1.0025e+03 lr 1 courant 0.36 (95 s)
+10:11:37 it   46 stop  7 k_max 1.500 U 1.496828e+03 lik 1.0002e+03 lr 1 courant 0.36 (96 s)
+10:13:12 it   47 stop  7 k_max 1.500 U 1.465563e+03 lik 9.8107e+02 lr 1 courant 0.36 (96 s)
+10:15:49   [fisher] k [0.251, 0.503): F = 4.6745e+03
+10:17:06   [fisher] k [0.503, 1.005): F = 1.9539e+02
+10:18:25   [fisher] k [1.005, 2.011): F = 1.5806e+00
+10:19:42   [fisher] k [2.011, 4.021): F = 6.1857e-02
+10:21:01   [fisher] k [4.021, 8.042): F = -1.5796e-03
+10:22:19   [fisher] k [8.042, 16.085): F = 2.3831e-04
+10:23:37   [fisher] k [16.085, 32.170): F = -2.3943e-05
+10:23:37 [refresh] Fisher re-measured at iteration 48; L-BFGS history reset
+10:27:44 it   48 stop  7 k_max 1.500 U 1.437962e+03 lik 9.6639e+02 lr 0.0625 courant 0.37 (872 s)
+10:29:19 it   49 stop  7 k_max 1.500 U 1.431899e+03 lik 9.7040e+02 lr 1 courant 0.37 (95 s)
+10:30:54 it   50 stop  7 k_max 1.500 U 1.418996e+03 lik 9.5947e+02 lr 1 courant 0.37 (95 s)
+10:32:29 it   51 stop  7 k_max 1.500 U 1.411533e+03 lik 9.5740e+02 lr 1 courant 0.37 (95 s)
+10:34:04 it   52 stop  7 k_max 1.500 U 1.399714e+03 lik 9.5818e+02 lr 1 courant 0.37 (95 s)
+10:35:39 it   53 stop  7 k_max 1.500 U 1.385934e+03 lik 9.6152e+02 lr 1 courant 0.37 (95 s)
+10:37:14 it   54 stop  7 k_max 1.500 U 1.373414e+03 lik 9.6197e+02 lr 1 courant 0.37 (95 s)
+10:38:49 it   55 stop  7 k_max 1.500 U 1.360106e+03 lik 9.5100e+02 lr 1 courant 0.37 (95 s)
+10:40:25 it   56 stop  7 k_max 1.500 U 1.353244e+03 lik 9.4605e+02 lr 1 courant 0.37 (95 s)
+10:42:00 it   57 stop  7 k_max 1.500 U 1.344474e+03 lik 9.4033e+02 lr 1 courant 0.37 (95 s)
+10:43:35 it   58 stop  7 k_max 1.500 U 1.339000e+03 lik 9.3395e+02 lr 1 courant 0.37 (95 s)
+10:45:10 it   59 stop  7 k_max 1.500 U 1.335549e+03 lik 9.3118e+02 lr 1 courant 0.37 (95 s)
+10:46:45 it   60 stop  7 k_max 1.500 U 1.333036e+03 lik 9.2917e+02 lr 1 courant 0.37 (95 s)
+10:48:20 it   61 stop  7 k_max 1.500 U 1.328910e+03 lik 9.2574e+02 lr 1 courant 0.37 (95 s)
+10:49:55 it   62 stop  7 k_max 1.500 U 1.327059e+03 lik 9.2379e+02 lr 1 courant 0.37 (95 s)
+10:51:30 it   63 stop  7 k_max 1.500 U 1.325319e+03 lik 9.2270e+02 lr 1 courant 0.37 (95 s)
+10:53:05 it   64 stop  7 k_max 1.500 U 1.323070e+03 lik 9.2114e+02 lr 1 courant 0.37 (95 s)
+10:54:41 it   65 stop  7 k_max 1.500 U 1.320573e+03 lik 9.1944e+02 lr 1 courant 0.37 (95 s)
+10:56:16 it   66 stop  7 k_max 1.500 U 1.318602e+03 lik 9.1848e+02 lr 1 courant 0.37 (95 s)
+10:57:51 it   67 stop  7 k_max 1.500 U 1.316374e+03 lik 9.1657e+02 lr 1 courant 0.36 (95 s)
+10:59:26 it   68 stop  7 k_max 1.500 U 1.314881e+03 lik 9.1585e+02 lr 1 courant 0.36 (95 s)
+11:01:01 it   69 stop  7 k_max 1.500 U 1.313697e+03 lik 9.1506e+02 lr 1 courant 0.36 (95 s)
+11:02:36 it   70 stop  7 k_max 1.500 U 1.311448e+03 lik 9.1350e+02 lr 1 courant 0.36 (95 s)
+11:04:11 it   71 stop  7 k_max 1.500 U 1.309079e+03 lik 9.1214e+02 lr 1 courant 0.36 (95 s)
+11:05:46 it   72 stop  7 k_max 1.500 U 1.307268e+03 lik 9.1071e+02 lr 1 courant 0.36 (95 s)
+11:07:21 it   73 stop  7 k_max 1.500 U 1.305609e+03 lik 9.0970e+02 lr 1 courant 0.36 (95 s)
+11:08:56 it   74 stop  7 k_max 1.500 U 1.303390e+03 lik 9.0835e+02 lr 1 courant 0.36 (95 s)
+11:10:31 it   75 stop  7 k_max 1.500 U 1.301450e+03 lik 9.0667e+02 lr 1 courant 0.36 (95 s)
+11:12:07 it   76 stop  7 k_max 1.500 U 1.299671e+03 lik 9.0504e+02 lr 1 courant 0.36 (96 s)
+11:13:43 it   77 stop  7 k_max 1.500 U 1.298125e+03 lik 9.0342e+02 lr 1 courant 0.36 (96 s)
+11:15:18 it   78 stop  7 k_max 1.500 U 1.295377e+03 lik 9.0045e+02 lr 1 courant 0.36 (95 s)
+11:16:54 it   79 stop  7 k_max 1.500 U 1.294302e+03 lik 8.9962e+02 lr 1 courant 0.36 (95 s)
+11:16:55 [final] IC r 0.28:0.823 0.42:0.995 0.63:0.941 0.94:0.615 1.41:0.126 2.11:0.033 3.16:0.012 4.74:0.017 | A 1.17 0.89 0.90 0.69 0.93 0.99 1.00 0.99 | kurt +0.0002
+11:16:55 [done]

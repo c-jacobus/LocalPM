@@ -1,0 +1,78 @@
+{
+ "mb": 64,
+ "ranks": 8,
+ "nodes": 2,
+ "bit_exact": true,
+ "rate_all_GBps_min": 3.3615207449821027,
+ "rate_all_GBps_med": 3.7921070348997636,
+ "rate_wire_GBps_min": 6.784155275719175,
+ "mpi": "MPI VERSION    : CRAY MPICH version 9.1.0.794 (ANL base 4.3.0a1)",
+ "jax": "0.9.0",
+ "python": "/pscratch/sd/c/cjacobus/conda-envs/hyperion/bin/python",
+ "per_rank": [
+  {
+   "rank": 0,
+   "host": "nid008421",
+   "device": "cuda:0",
+   "max_err": 0.0,
+   "rate_all": 3.7922902436755077,
+   "rate_wire": 7.927331922511483
+  },
+  {
+   "rank": 1,
+   "host": "nid008421",
+   "device": "cuda:0",
+   "max_err": 0.0,
+   "rate_all": 3.3615207449821027,
+   "rate_wire": 6.788562833408291
+  },
+  {
+   "rank": 2,
+   "host": "nid008421",
+   "device": "cuda:0",
+   "max_err": 0.0,
+   "rate_all": 3.3960117871513216,
+   "rate_wire": 6.784155275719175
+  },
+  {
+   "rank": 3,
+   "host": "nid008421",
+   "device": "cuda:0",
+   "max_err": 0.0,
+   "rate_all": 4.011239789799897,
+   "rate_wire": 8.014830605393147
+  },
+  {
+   "rank": 4,
+   "host": "nid008424",
+   "device": "cuda:0",
+   "max_err": 0.0,
+   "rate_all": 3.821052269687228,
+   "rate_wire": 7.760923659893881
+  },
+  {
+   "rank": 5,
+   "host": "nid008424",
+   "device": "cuda:0",
+   "max_err": 0.0,
+   "rate_all": 3.739357677035134,
+   "rate_wire": 7.697569964047001
+  },
+  {
+   "rank": 6,
+   "host": "nid008424",
+   "device": "cuda:0",
+   "max_err": 0.0,
+   "rate_all": 3.79192382612402,
+   "rate_wire": 7.7550107808335085
+  },
+  {
+   "rank": 7,
+   "host": "nid008424",
+   "device": "cuda:0",
+   "max_err": 0.0,
+   "rate_all": 3.832475935202276,
+   "rate_wire": 7.78163218107531
+  }
+ ]
+}

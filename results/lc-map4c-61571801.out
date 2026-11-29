@@ -1,0 +1,110 @@
+=== Thu Nov 19 04:07:17 AM PST 2026 chunk of diffpm_4node_gpudrv_1118 (NCH 8 NZ 1, 8 its) on 4 nodes ===
+[dist] rank 0/4: 4 local / 16 global devices
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[dist] rank 3/4: 4 local / 16 global devices
+[dist] rank 1/4: 4 local / 16 global devices
+[dist] rank 2/4: 4 local / 16 global devices
+[pm] dynamics: CIC (order 2), 2LPT start a = 0.1, 8 BullFrog steps -- stamped in this run
+[pm] long range: lptbc -- stamped in this run
+[pm] tile: OPEN, 16-cell 2LPT ghost layer -- stamped in this run
+[pm] short-range force mesh: dx / 1 -- stamped in this run
+[pm] chunk force: convf -- stamped in this run
+[pm] PGD: off -- stamped in this run
+[pm] HEFT FoG: potential (alpha 1.2, D0 30, w 1.5) -- stamped in this run
+[pm] lightcone crossing: hermite -- stamped in this run; chunk-wise stop on (exact)
+[pm] physics inputs: diffpm -- stamped in this run
+[pm] spectrum: camb_quijote_fiducial -- stamped in this run
+[pm] IC levels: 3 (fine + coarse + BAO level) -- stamped in this run
+[pm] fine IC synthesis: cascade (exact halo) -- stamped in this run
+[pm] chunk buffer B = 16 -- stamped in this run
+[pm] dynamics: CIC (order 2), 2LPT start a = 0.1, 8 BullFrog steps -- stamped in this run
+[pm] long range: lptbc -- stamped in this run
+[pm] tile: OPEN, 16-cell 2LPT ghost layer -- stamped in this run
+[pm] short-range force mesh: dx / 1 -- stamped in this run
+[pm] chunk force: convf -- stamped in this run
+[pm] PGD: off -- stamped in this run
+[pm] HEFT FoG: potential (alpha 1.2, D0 30, w 1.5) -- stamped in this run
+[pm] lightcone crossing: hermite -- stamped in this run; chunk-wise stop on (exact)
+[pm] physics inputs: diffpm -- stamped in this run
+[pm] spectrum: camb_quijote_fiducial -- stamped in this run
+[pm] IC levels: 3 (fine + coarse + BAO level) -- stamped in this run
+[pm] fine IC synthesis: cascade (exact halo) -- stamped in this run
+[pm] dynamics: CIC (order 2), 2LPT start a = 0.1, 8 BullFrog steps -- stamped in this run
+[pm] long range: lptbc -- stamped in this run
+[pm] tile: OPEN, 16-cell 2LPT ghost layer -- stamped in this run
+[pm] short-range force mesh: dx / 1 -- stamped in this run
+[pm] chunk force: convf -- stamped in this run
+[pm] PGD: off -- stamped in this run
+[pm] HEFT FoG: potential (alpha 1.2, D0 30, w 1.5) -- stamped in this run
+[pm] lightcone crossing: hermite -- stamped in this run; chunk-wise stop on (exact)
+[pm] physics inputs: diffpm -- stamped in this run
+[pm] spectrum: camb_quijote_fiducial -- stamped in this run
+[pm] IC levels: 3 (fine + coarse + BAO level) -- stamped in this run
+[pm] fine IC synthesis: cascade (exact halo) -- stamped in this run
+[pm] dynamics: CIC (order 2), 2LPT start a = 0.1, 8 BullFrog steps -- stamped in this run
+[pm] long range: lptbc -- stamped in this run
+[pm] tile: OPEN, 16-cell 2LPT ghost layer -- stamped in this run
+[pm] short-range force mesh: dx / 1 -- stamped in this run
+[pm] chunk force: convf -- stamped in this run
+[pm] PGD: off -- stamped in this run
+[pm] HEFT FoG: potential (alpha 1.2, D0 30, w 1.5) -- stamped in this run
+[pm] lightcone crossing: hermite -- stamped in this run; chunk-wise stop on (exact)
+[pm] physics inputs: diffpm -- stamped in this run
+[pm] spectrum: camb_quijote_fiducial -- stamped in this run
+[pm] IC levels: 3 (fine + coarse + BAO level) -- stamped in this run
+[pm] fine IC synthesis: cascade (exact halo) -- stamped in this run
+[build] short-range force mesh dx / 1 (LH_MF=1)
+[build] prior domain (2048, 2048, 256) cells = [4000. 4000.  500.] Mpc/h; active 8x8x1 chunks of 256 (+16) at chunk offset (0,0,0); long-range source on 16 windows of 288^3; OPEN tile: 16-cell 2LPT ghost layer, mesh 320^3
+[build] prior domain (2048, 2048, 256) cells = [4000. 4000.  500.] Mpc/h; active 8x8x1 chunks of 256 (+16) at chunk offset (0,0,0); long-range source on 16 windows of 288^3; OPEN tile: 16-cell 2LPT ghost layer, mesh 320^3
+[build] prior domain (2048, 2048, 256) cells = [4000. 4000.  500.] Mpc/h; active 8x8x1 chunks of 256 (+16) at chunk offset (0,0,0); long-range source on 16 windows of 288^3; OPEN tile: 16-cell 2LPT ghost layer, mesh 320^3
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 115^3 coarse windows (111^3 interior; 13 cells = 102 Mpc/h beyond the 88^3 potential window), no global solve; WARNING: windows exceed the periodic box along [2] (they wrap)
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 115^3 coarse windows (111^3 interior; 13 cells = 102 Mpc/h beyond the 88^3 potential window), no global solve; WARNING: windows exceed the periodic box along [2] (they wrap)
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 115^3 coarse windows (111^3 interior; 13 cells = 102 Mpc/h beyond the 88^3 potential window), no global solve; WARNING: windows exceed the periodic box along [2] (they wrap)
+[build] force convf: far field 24 Gaussians on 6 levels of the 88^3 window, short range multilevel on 320^3; transpose dot-product tests rel 4.2e-07 (field), 7.4e-07 (B_k)
+[build] chunk force convf; long-range source deposits order 2; PGD off; HEFT FoG = POTENTIAL width (alpha 1.2, D0 30, w 1.5; band k_l 0.35 k_s 1.6)
+[build] prior domain (2048, 2048, 256) cells = [4000. 4000.  500.] Mpc/h; active 8x8x1 chunks of 256 (+16) at chunk offset (0,0,0); long-range source on 16 windows of 288^3; OPEN tile: 16-cell 2LPT ghost layer, mesh 320^3
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 115^3 coarse windows (111^3 interior; 13 cells = 102 Mpc/h beyond the 88^3 potential window), no global solve; WARNING: windows exceed the periodic box along [2] (they wrap)
+[build] memory layout at MF 1: resident (fused backward) -- C = 256 on a 75 GiB device (resident measured to fit: 23 GiB at the 2x mesh)
+[build] device-resident mode: full (GPU 75 GiB); serial paint levels True, prefix recompute True; lightcone cache parked on the host False
+E1119 04:08:00.654413 1022615 rendezvous.cc:92] [id=2] This thread has been waiting for `initialize clique for rank 13; clique=devices=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]; is_p2p=0; root_device=-1; num_local_participants=4; incarnations=[]; run_id=1898204899` for 10 seconds and may be stuck. All 4 threads joined the rendezvous, however the leader has not marked the rendezvous as completed. Leader can be deadlocked inside the rendezvous callback.
+E1119 04:08:00.654412 1022618 rendezvous.cc:92] [id=1] This thread has been waiting for `initialize clique for rank 14; clique=devices=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]; is_p2p=0; root_device=-1; num_local_participants=4; incarnations=[]; run_id=1898204899` for 10 seconds and may be stuck. All 4 threads joined the rendezvous, however the leader has not marked the rendezvous as completed. Leader can be deadlocked inside the rendezvous callback.
+E1119 04:08:00.654412 1022621 rendezvous.cc:92] [id=0] This thread has been waiting for `initialize clique for rank 15; clique=devices=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]; is_p2p=0; root_device=-1; num_local_participants=4; incarnations=[]; run_id=1898204899` for 10 seconds and may be stuck. All 4 threads joined the rendezvous, however the leader has not marked the rendezvous as completed. Leader can be deadlocked inside the rendezvous callback.
+E1119 04:08:00.737715  833670 rendezvous.cc:92] [id=2] This thread has been waiting for `initialize clique for rank 6; clique=devices=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]; is_p2p=0; root_device=-1; num_local_participants=4; incarnations=[]; run_id=1898204899` for 10 seconds and may be stuck. All 4 threads joined the rendezvous, however the leader has not marked the rendezvous as completed. Leader can be deadlocked inside the rendezvous callback.
+E1119 04:08:00.737719  833673 rendezvous.cc:92] [id=1] This thread has been waiting for `initialize clique for rank 7; clique=devices=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]; is_p2p=0; root_device=-1; num_local_participants=4; incarnations=[]; run_id=1898204899` for 10 seconds and may be stuck. All 4 threads joined the rendezvous, however the leader has not marked the rendezvous as completed. Leader can be deadlocked inside the rendezvous callback.
+E1119 04:08:00.737715  833667 rendezvous.cc:92] [id=0] This thread has been waiting for `initialize clique for rank 5; clique=devices=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]; is_p2p=0; root_device=-1; num_local_participants=4; incarnations=[]; run_id=1898204899` for 10 seconds and may be stuck. All 4 threads joined the rendezvous, however the leader has not marked the rendezvous as completed. Leader can be deadlocked inside the rendezvous callback.
+E1119 04:08:00.823774  840288 rendezvous.cc:92] [id=2] This thread has been waiting for `initialize clique for rank 9; clique=devices=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]; is_p2p=0; root_device=-1; num_local_participants=4; incarnations=[]; run_id=1898204899` for 10 seconds and may be stuck. All 4 threads joined the rendezvous, however the leader has not marked the rendezvous as completed. Leader can be deadlocked inside the rendezvous callback.
+E1119 04:08:00.823780  840291 rendezvous.cc:92] [id=1] This thread has been waiting for `initialize clique for rank 10; clique=devices=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]; is_p2p=0; root_device=-1; num_local_participants=4; incarnations=[]; run_id=1898204899` for 10 seconds and may be stuck. All 4 threads joined the rendezvous, however the leader has not marked the rendezvous as completed. Leader can be deadlocked inside the rendezvous callback.
+E1119 04:08:00.823779  840294 rendezvous.cc:92] [id=0] This thread has been waiting for `initialize clique for rank 11; clique=devices=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]; is_p2p=0; root_device=-1; num_local_participants=4; incarnations=[]; run_id=1898204899` for 10 seconds and may be stuck. All 4 threads joined the rendezvous, however the leader has not marked the rendezvous as completed. Leader can be deadlocked inside the rendezvous callback.
+[shard] 4 rank(s); box (2048, 2048, 256) = [4000. 4000.  500.] Mpc/h; rank 0 owns x [0, 512) + halo 97; 16 chunks per rank; spectrum k_y-slab 512
+E1119 04:08:02.689319  840291 rendezvous.cc:110] Thread is unstuck! Warning above was a false-positive. Perhaps the timeout is too short.
+E1119 04:08:02.689322  840294 rendezvous.cc:110] Thread is unstuck! Warning above was a false-positive. Perhaps the timeout is too short.
+E1119 04:08:02.689318  840288 rendezvous.cc:110] Thread is unstuck! Warning above was a false-positive. Perhaps the timeout is too short.
+E1119 04:08:02.691189 1022621 rendezvous.cc:110] Thread is unstuck! Warning above was a false-positive. Perhaps the timeout is too short.
+E1119 04:08:02.691187 1022618 rendezvous.cc:110] Thread is unstuck! Warning above was a false-positive. Perhaps the timeout is too short.
+E1119 04:08:02.691187 1022615 rendezvous.cc:110] Thread is unstuck! Warning above was a false-positive. Perhaps the timeout is too short.
+E1119 04:08:02.732454  833670 rendezvous.cc:110] Thread is unstuck! Warning above was a false-positive. Perhaps the timeout is too short.
+E1119 04:08:02.732456  833667 rendezvous.cc:110] Thread is unstuck! Warning above was a false-positive. Perhaps the timeout is too short.
+E1119 04:08:02.733091  833673 rendezvous.cc:110] Thread is unstuck! Warning above was a false-positive. Perhaps the timeout is too short.
+[calib] (cached setup) truth sigma_8 0.8336 (expected 0.8339); evolved matter skew +18.24 max 515  (43s)
+[tracer] 5 channels (0 mass hats over levels 4-13); c0 1.00 0.00 0.00 0.00 0.00; coefficients profiled, prior sd 0.5 about c0, c >= 0
+[fisher] dropped 2 non-positive shell(s); interpolated from the positive ones
+[anneal] tblur: k_max 0.050 -> 0.402 (25 stops, 60%) -> 0.4 (24 stops); freeze cap 0.4; mass 1 + F_start
+[anneal] resumed at iteration 2
+[anneal] prior centre replayed to stop 1
+[tracer] coefficients held at c0 at iteration 2; profiled from 60% of the schedule
+[ic] global coarse stages split over 16 GPU(s) (LH_IC_GSPLIT=auto)
+[ic] global coarse stages split over 16 GPU(s) (LH_IC_GSPLIT=auto)
+[ic] global coarse stages split over 16 GPU(s) (LH_IC_GSPLIT=auto)
+[ic] global coarse stages split over 16 GPU(s) (LH_IC_GSPLIT=auto)
+    obs r +0.82 +0.69 +0.38 +0.17 +0.06 +0.02 +0.00 +0.00 -0.00 -0.00 | A 0.75 0.44 0.25 0.14 0.05 0.02 0.01 0.01 0.01 0.00   (observed region, shells 0.025 0.058 0.093 0.133 0.180 0.250 0.305 0.400 0.500 0.600 0.701)
+    real r +0.74 +0.36 +0.10 +0.02 +0.00 -0.00 +0.00 -0.00 -0.00 -0.00 | A 0.84 0.83 0.91 0.97 0.99 0.99 1.00 1.00 1.00 1.00 | kurt -0.00 | A outside 1.00 1.00 1.00 1.01 1.00 1.00 1.00 1.00 1.00 1.00
+[anneal] start: stop k_max 0.124 U 241295.5 r +0.68 +0.41 +0.07 +0.00 -0.00 (398s)
+    obs r +0.82 +0.73 +0.46 +0.23 +0.09 +0.02 +0.00 +0.00 -0.00 +0.00 | A 0.75 0.45 0.25 0.14 0.05 0.02 0.02 0.01 0.01 0.00
+    real r +0.75 +0.41 +0.13 +0.03 +0.00 -0.00 +0.00 -0.00 -0.00 -0.00 | A 0.82 0.79 0.88 0.95 0.98 0.99 0.99 1.00 1.00 1.00 | kurt -0.00 | A outside 0.99 1.00 1.01 1.01 1.01 1.00 1.00 1.00 1.00 1.00
+it 2 k_max 0.197 k_pin 0.197 U 752961.6 lr 0.0412 |hist| 1 c 1.000 0.000 0.000 0.000 0.000 r +0.68 +0.45 +0.10 +0.00 -0.00 A 0.70 0.35 0.08 0.01 0.00 (285s, total 683s)
+[map-time] it 2: 4 forwards 117.1 s, 2 gradients 19.0 s, driver 148.8 s; total 284.8 s | model sections f.fold 55.3 f.plc_xfer 20.9 f.plc 17.1 f.lc 6.6 ic.pass1 5.3 b.lc_bwd 5.0 f.solve 4.2 b.solve 3.3 ic.coarse1 2.5 ic.coarse2 2.4 ica.coarse1_b 2.3 f.unfold 2.1 ic.p2kern 2.0 ica.pass2_b 1.9 ica.coarse2_b 1.7 b.unfold 1.6 f.lp 1.5 f.icwin 1.4 f.own_dL 1.3 b.fold 1.0 b.lp 0.7 b.toH 0.4
+[anneal] stopping for the wall clock after iteration 2 (18 min left); the next chunk resumes at 3
+W1119 04:19:10.049522 1982736 pjrt_client.cc:1547] WatchJobStateAsync failed for task goo.gle/debugstr  job_name: "jax_worker": UNAVAILABLE: Cancelling all calls
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"Cancelling all calls"}
+=== Thu Nov 19 04:19:14 AM PST 2026 exit 0 ===

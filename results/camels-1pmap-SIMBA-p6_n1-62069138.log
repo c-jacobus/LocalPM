@@ -1,0 +1,20 @@
+07:38:02 [start] SIMBA_1P_p6_n1 summary: n 256 steps 96; start = SIMBA_1P_p6_n1_s96 fit: eps_star=0.0392 eps_sn=1.2 sn_kin_frac=0.871 dT_kin_sn=5.03e+07 f_bh=0.0187 eps_rf=0.00052 eps_kin=0.00465 dT_kin=1.88e+08 log10_m_kin=10.7
+07:39:57 [schedule] cfl 0.6: Strang pairs per drift max 6, sum 460, steps with > 8: 0
+07:41:08 [data] {"bands": [0.5974969600447207, 0.8442428463389303, 1.1928863764279436, 1.685507805293407, 2.3815650994456674, 3.365070339683367], "n_data": 21}
+07:47:03 [newton 0] U 6008.35 |g| 4.83e+03 chi2 S 65.3 bh 2.6 gas 4130.8 mean_p 0.4 press 7802.7 star 3.4 courant 0.60 (355 s)
+08:01:05 [hessian] eigenvalues [-1.904e+02 -8.274e+01  1.246e+00  6.459e+02  1.134e+03  1.400e+03
+  5.733e+03  3.042e+04  8.123e+04]
+08:02:39 [newton] line search lam 1.0000: U 5857.029 (from 6008.350) courant 0.58
+08:04:12 [newton 1] U 5857.02 |g| 1.74e+03 chi2 S 65.3 bh 3.4 gas 4025.1 mean_p 0.4 press 7607.8 star 0.2 courant 0.58 (93 s)
+08:05:46 [newton] line search lam 1.0000: U 5834.401 (from 5857.020) courant 0.58
+08:07:20 [newton 2] U 5834.40 |g| 2.46e+03 chi2 S 65.3 bh 2.8 gas 4054.8 mean_p 0.4 press 7533.0 star 0.0 courant 0.58 (94 s)
+08:08:53 [newton] line search lam 1.0000: U 5806.700 (from 5834.397) courant 0.54
+08:10:27 [newton 3] U 5806.70 |g| 1.1e+03 chi2 S 65.6 bh 4.3 gas 3909.7 mean_p 0.4 press 7621.0 star 0.0 courant 0.54 (93 s)
+08:24:29 [hessian] eigenvalues [-8.205e+03 -1.202e+03 -1.702e+02  1.226e+00  6.938e+00  3.148e+02
+  5.512e+02  7.157e+03  1.893e+04]
+08:26:02 [newton] line search lam 1.0000: U 5293.036 (from 5806.697) courant 0.54
+08:27:36 [newton 4] U 5293.04 |g| 1.6e+03 chi2 S 65.0 bh 4.5 gas 3759.5 mean_p 0.5 press 6741.4 star 0.8 courant 0.54 (93 s)
+08:29:09 [newton] line search lam 1.0000: U 5150.159 (from 5293.037) courant 0.66
+08:30:43 [newton 5] U 5150.15 |g| 986 chi2 S 64.7 bh 11.6 gas 3517.9 mean_p 0.6 press 6690.4 star 0.3 courant 0.66 (93 s)
+08:32:16 [newton] line search lam 1.0000: U 4775.423 (from 5150.150) courant 0.53
+08:33:49 [newton 6] U 4775.42 |g| 3.94e+03 chi2 S 63.1 bh 6.5 gas 3505.7 mean_p 0.7 press 5958.1 star 1.0 courant 0.53 (93 s)

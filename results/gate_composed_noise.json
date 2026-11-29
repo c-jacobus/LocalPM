@@ -1,0 +1,21 @@
+{
+ "t_child_full_s": 1.757136583328247,
+ "child_vs_synth_blocked_maxabs": 0.0,
+ "child_vs_periodic_maxabs": 0.0,
+ "child_stats": {
+  "mean": -8.850287028223561e-06,
+  "std": 1.0001025146751261,
+  "exkurt": -0.0004726484990715818
+ },
+ "child_window_vs_full_maxabs": 0.0,
+ "grandchild_vs_host_chain_maxabs": 0.0,
+ "grandchild_analysis_scaling_maxabs": 1.9073486328125e-06,
+ "grandchild_analysis_detail_maxabs": 2.1457672119140625e-06,
+ "two_gpus_identical": true,
+ "t_window_416_cold_s": 0.058976173400878906,
+ "t_window_416_upload_pageable_s": 0.13541626930236816,
+ "t_window_512_cold_s": 0.6649770736694336,
+ "t_window_512_upload_pageable_s": 0.04821467399597168,
+ "whole_child_1280_gib": 7.8125,
+ "verdict": "PASS"
+}

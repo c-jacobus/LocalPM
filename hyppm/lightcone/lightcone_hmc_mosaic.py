@@ -30,6 +30,7 @@ same calibration (the lightcone's own Fisher, not the z = 0 box's).
 Env: LH_NCH (4), LH_NP (12), LH_ROBS (0 = the in-plane half width), LH_OBSZ (0.5).
 """
 from hyppm.settings import ENV  # the engine's settings layer (explicit Config settings -> environment -> default)
+# (the persistent compile-cache keys of this module's programs do not depend on its line numbers: hyppm/jaxcache.py)
 import json
 from functools import partial
 import os
@@ -398,6 +399,63 @@ def crossing_vjp(gxl, gpl, gDl, x0, p0, x1, p1, rh, rp, t, dD):
     return tuple(X[j][:, None] * jx + P[j][:, None] * gpl for j in range(4))
 
 
+def _slot_map(f, v):
+    """f on a cache entry -- except the host-resident pair-acceleration cache of LH_PP_CACHE, which the B_k slot carries as (B_k, APP):
+    f (pin / unpin / place) applies to B_k only, APP stays where the forward put it."""
+    return ((f(v[0]),) + tuple(v[1:])) if isinstance(v, tuple) else f(v)
+
+
+# ---- the memory planner's on-disk memo (LH_PLAN_CACHE, 2026-11-21) ----
+_PLAN_PREFIX = ("LH_", "CH_", "PG_", "HYPPM_", "IC_", "SEPCONV_", "SR_", "PYR_", "PP_", "XLA_", "JAX_", "TF_", "NVIDIA_", "CUDA_VISIBLE")
+_SRC_HASH = []
+
+
+def _src_hash():
+    """sha256 over every engine source file (hyppm/, diffpm/): any code change is a new key (computed once per process, ~0.1 s)."""
+    if not _SRC_HASH:
+        import hashlib
+        h = hashlib.sha256()
+        root = Path(__file__).resolve().parents[2]
+        for pkg in ("hyppm", "diffpm"):
+            for f in sorted((root / pkg).rglob("*.py")):
+                h.update(str(f.relative_to(root)).encode()); h.update(f.read_bytes())
+        _SRC_HASH.append(h.hexdigest())
+    return _SRC_HASH[0]
+
+
+def _plan_key(fused, geo):
+    """the key: source hash, the explicit settings layer, every engine-prefixed environment variable (switches read at TRACE time are
+    covered by the environment, not only by the read record), the settings read so far, the geometry, device kind and jax version."""
+    import hashlib
+    from hyppm import settings as _S
+    env = {k: v for k, v in os.environ.items() if k.startswith(_PLAN_PREFIX)}
+    rd = {k: v["value"] for k, v in _S.snapshot().items()}
+    rec = dict(src=_src_hash(), explicit=_S.explicit(), env=env, read=rd, geo=repr(geo), fused=bool(fused), jax=jax.__version__,
+               dev=jax.devices()[0].device_kind, x64=bool(jax.config.jax_enable_x64))
+    return hashlib.sha256(json.dumps(rec, sort_keys=True, default=str).encode()).hexdigest()[:32]
+
+
+def _plan_dir():
+    from hyppm import _data
+    return _data.scratch() / "hyppm_plan_cache"
+
+
+def _plan_load(key):
+    try:
+        return json.loads((_plan_dir() / f"{key}.json").read_text())
+    except Exception:  # noqa: BLE001  (missing / unreadable: plan afresh)
+        return None
+
+
+def _plan_store(key, out):
+    try:
+        d = _plan_dir(); d.mkdir(parents=True, exist_ok=True)
+        tmp = d / f"{key}.json.{os.getpid()}"
+        tmp.write_text(json.dumps(out)); os.replace(tmp, d / f"{key}.json")
+    except Exception:  # noqa: BLE001  (a read-only scratch must not fail the build)
+        pass
+
+
 from hyppm.lightcone import lc_lut, lc_convf, lc_heft_fog  # noqa: E402  (blocks split out of make_lc_chunk)
 
 
@@ -529,10 +587,28 @@ def make_lc_chunk(C, B, cosmo, sched, src, T, mf=None):
     # ---- LH_FORCE=convf: the convolution-shaped step (see FORCE at the top; ported from investigations/convf_grad_c512.py)
     CONVF = FORCE in ("convf", "pyr") or (FORCE == "auto" and G > 0)
     PYR = CONVF and CH["MF"] == 2
+    FCACHE = False                                         # (bound by lc_convf below; the memory planner's cache key reads it on every path)
     if CONVF:
         # moved to hyppm/lightcone/lc_convf.py (2026-11-17): the convolution-shaped force (LH_FORCE = convf / pyr): deposit, multilevel short range, far field + B_k, explicit transposes
         _o = lc_convf.build(sys.modules[__name__], _late, CH, CONVF, G, Lp, PYR, R, nwin, s0, src)
+        _cvo = _o                                          # (kept: `_o` is reused below)
         BOXLp, D4, E4, FCACHE, GDL, M1, NF, NW3, PADF, RS_raw, _l, accel, accel_g, accel_uw, chs, dep_nf, far, field, field_from, field_lin, field_lin_T, field_parts, gat_F, make_prep_vjp, prep, sr_der, sr_pot, step_cf = (_o[_k] for _k in ('BOXLp', 'D4', 'E4', 'FCACHE', 'GDL', 'M1', 'NF', 'NW3', 'PADF', 'RS_raw', '_l', 'accel', 'accel_g', 'accel_uw', 'chs', 'dep_nf', 'far', 'field', 'field_from', 'field_lin', 'field_lin_T', 'field_parts', 'gat_F', 'make_prep_vjp', 'prep', 'sr_der', 'sr_pot', 'step_cf'))
+
+    # LH_PP_CACHE (2026-11-21; auto = on with LH_PP on GPU since the same day, user; P3M only): the forward scan emits each step's pair acceleration into PINNED HOST memory (XLA
+    # streams the scan output at ~24 GB/s, 2.3 GB per step at C = 512), and the reverse scan rebuilds the step from that value -- running
+    # only the pair VJP kernel instead of the forward pair kernel + its VJP. The cache rides in the B_k slot as the pair (B_k, APP).
+    pp_force_L = _cvo.get("pp_force") if CONVF else None
+    _ppc = ENV.get("LH_PP_CACHE", "auto")                  # DEFAULT since 2026-11-21 (user): auto = on with LH_PP on a GPU backend (pinned host)
+    PPC = pp_force_L is not None and (_ppc == "1" or (_ppc == "auto" and jax.default_backend() == "gpu" and DEVMODE != "off"))
+    # LH_STATE_CACHE=1 (2026-11-22, opt-in; DIFFPM_DESIGN.md sec 17): the forward scan also streams each step's START state (x, pi) to pinned
+    # host memory, and the reverse scan takes the exact states instead of RECONSTRUCTING them backwards from a recomputed force: every VJP is
+    # then evaluated on the true trajectory. The reconstruction error, amplified by the stiff pair forces of bound cores, was most of the
+    # "chaotic adjoint" at small softening (sec 17.2: the pair cache alone cut the eps 0.1 dx HMC energy error 10x). 2 x 12 n B per step.
+    SC = CONVF and ENV.get("LH_STATE_CACHE", "0") == "1"
+    XC = PPC or SC                                         # the B_k slot carries (B_k, APP | None, X | None, PI | None)
+    if XC:
+        accel_mesh_L, pp_vjp_L = _cvo["accel_mesh"], _cvo["pp_vjp"]
+        assert G > 0 and not FCACHE, "LH_PP_CACHE / LH_STATE_CACHE: the open convf tile without LH_BWD_FCACHE"
 
     def geo_kmax(obs):
         """the last bracket any particle of this chunk can still cross in (LC_STOP; NP - 1 otherwise): the chunk mesh [0, L DX)^3 (local
@@ -543,7 +619,10 @@ def make_lc_chunk(C, B, cosmo, sched, src, T, mf=None):
         rk = jnp.interp(allD[:NP], Dt, rt)
         return jnp.maximum(jnp.sum(rk >= dmin - LC_MARGIN) - 1, 0).astype(jnp.int32)
 
-    def dynamics_lc(p1, p2, FL, q, obs, pga=None):
+    def dynamics_lc(p1, p2, FL, q, obs, pga=None, ppc=None):
+        PPC_ = PPC if ppc is None else ppc             # ppc=False: the forward-only program (no pair cache to stream)
+        SC_ = SC if ppc is None else (SC and ppc)       # ... and no state cache either
+        XC_ = PPC_ or SC_
         (p1, p1g), (p2, p2g) = R["psi_split"](p1), R["psi_split"](p2)
         x0, pi0 = growth_is(q, p1, p2)
         st0 = (jnp.zeros_like(x0), jnp.zeros_like(pi0), jnp.zeros(n, DT), jnp.zeros(n, DT),
@@ -565,6 +644,13 @@ def make_lc_chunk(C, B, cosmo, sched, src, T, mf=None):
                     pi1 = c[2] * pi + c[3] * A
                     x1 = x_mid + c[1] * pi1
                     return (x1, pi1, select(x, pi, x1, pi1, allD[k], allD[k + 1], st, obs, k)), uw
+                if PPC_:                                 # step_cf's arithmetic, the pair term kept as this step's output
+                    x_mid = x + c[0] * pi
+                    app = pp_force_L(x_mid)
+                    A = accel_mesh_L(x_mid, R["ghost_pos"](p1g, p2g, k), FLn) + app
+                    pi1 = c[2] * pi + c[3] * A
+                    x1 = x_mid + c[1] * pi1
+                    return (x1, pi1, select(x, pi, x1, pi1, allD[k], allD[k + 1], st, obs, k)), app
                 if CONVF:
                     x1, pi1 = step_cf(x, pi, FLn, c, R["ghost_pos"](p1g, p2g, k), (pga * PGD_MASK[k]) if PGDLOOP else None)
                 else:
@@ -574,12 +660,24 @@ def make_lc_chunk(C, B, cosmo, sched, src, T, mf=None):
                 if LC_STOP:
                     return jax.lax.cond(jnp.all(st[5]) | (k > kgeo), lambda: ((x, pi, st), jnp.zeros(NW3 + Lp ** 3, DT)), run)
                 return run()
+            if XC_:                                      # + the step's pair acceleration and / or its START state, streamed to pinned host
+                def run_x():
+                    o_ = run()
+                    return o_ if PPC_ else (o_, None)
+                if LC_STOP:
+                    cr, app = jax.lax.cond(jnp.all(st[5]) | (k > kgeo), lambda: ((x, pi, st), jnp.zeros_like(x) if PPC_ else None), run_x)
+                else:
+                    cr, app = run_x()
+                H_ = lambda a: jax.device_put(a, jax.memory.Space.Host)
+                return cr, (H_(app) if PPC_ else None, H_(x) if SC_ else None, H_(pi) if SC_ else None)
             if LC_STOP:                                 # the chunk-wise stop: no step once every particle of the chunk has crossed
                 return jax.lax.cond(jnp.all(st[5]) | (k > kgeo), lambda: (x, pi, st), run), None
             return run(), None
         (x, pi, st), UW = jax.lax.scan(body, (x0, pi0, st0), (CONSTS, FL, jnp.arange(NP, dtype=jnp.int32)))
         if FC_ON:
             return x, pi, st, UW                        # (NP, nwin^3 + Lp^3) in B_k's slot (LH_BWD_FCACHE)
+        if XC_:
+            return x, pi, st, (FL,) + tuple(UW)         # (B_k, APP, X, PI): the caches (NP, n, 3) in pinned host memory (None if off)
         return (x, pi, st, FL) if CONVF else (x, pi, st)          # convf: FL is B_k here (cached for the backward)
 
     # ---- painting on the lightcone: radial RSD, radial FoG (fixed per-level Gaussian draws: the model
@@ -615,8 +713,11 @@ def make_lc_chunk(C, B, cosmo, sched, src, T, mf=None):
     # the 1x mesh (2026-11-02 .. 11-13). LH_PGD=on still builds it; runs stamped with PGD on keep it (pin_run).
     PGDON = PGD_MODE == "on"
     PGDLOOP = PGDON and PGD_KIND in ("loop", "bank")
+    assert not (SC and PGDLOOP), "LH_STATE_CACHE is not wired into the in-loop PGD reverse step"
     PGDBANK = PGDON and PGD_KIND == "bank"
     assert not PGDLOOP or CONVF, "LH_PGD_KIND=loop / bank is built for the convf / pyr chunk force (the open tile); use LH_PGD_KIND=post elsewhere"
+    assert str(ENV.get("LH_PP", "0")) in ("", "0") or CONVF, \
+        "LH_PP (P3M pair correction) is built for the convf / pyramid force on the open tile (CH_GHOST > 0); this chunk uses another force"
     PGDPOST = PGDON and not PGDLOOP
     if PGDON:
         from ..gravity import pgd as PGDM                  # (not `PG`: that name is the module-level paint_gather alias)
@@ -803,8 +904,31 @@ def make_lc_chunk(C, B, cosmo, sched, src, T, mf=None):
         ops = HLc.operators(dL, p1.reshape((L,) * 3 + (3,)), DX, HEFT_RS, ortho=HEFT_ORTHO).reshape(5, -1)
         return ops * HLc.growth_weights(Dl / D1)
 
+    # The tile's tracer deposit and its window (2026-11-22; DIFFPM_DESIGN.md 14.4). A tile deposits its core-owned particles on its own
+    # PERIODIC window; a tracer particle whose redshift-space position (displacement + RSD + FoG) leaves the window used to be WRAPPED to
+    # the tile's opposite side: a phantom clump one window away from where it belongs (~12 per Gpc^3 above 15 particles at B = 16 with
+    # the potential FoG).
+    #   LH_PAINT_NOWRAP=1 (DEFAULT since 2026-11-22, user: "Make NOWRAP default and pin it"; pinned per run as `paint_nowrap`): a
+    #     particle outside the window is not painted (a stop-gradient factor on its weight): missing at its true place instead of
+    #     added at a wrong one.
+    #   LH_PAINT_EXT=1 (opt-in, pinned `paint_ext`; HEFT with the potential FoG on the open tile): the tracer is deposited on the
+    #     GHOST-EXTENDED window Lg = L + 2 G (the room is B + G cells past the core instead of B) and the mosaic overlap-adds / cuts
+    #     windows of that size for the tracer field; the matter field keeps the L window (real-space displacements stay inside B).
+    _NOWRAP = ENV.get("LH_PAINT_NOWRAP", "1") == "1"
+    EXT = G if (ENV.get("LH_PAINT_EXT", "0") == "1" and HEFT and FOG_POT and G > 0 and not PAINT_LOCAL) else 0
+    Lg = L + 2 * EXT
+    if EXT:
+        dep_g = lambda pos, w: M.scatter_multi_scan(pos + EXT * DX, w, Lg, Lg * DX, ch)[0].reshape((Lg,) * 3)
+    else:
+        dep_g = dep
+
+    def _inwin(s):
+        return jax.lax.stop_gradient(jnp.all((s >= (0.5 - EXT) * DX) & (s < BOXL + (EXT - 1.0) * DX), axis=-1).astype(DT))
+
     def heft_cen(s, w):
-        return dep(s, w.reshape(-1, 1))
+        if _NOWRAP:
+            w = w * _inwin(s)
+        return dep_g(s, w.reshape(-1, 1))
 
     def heft_sat(s, rh, sgp, w):
         return fog_dep(s, rh, sgp, w.reshape(-1, 1))
@@ -816,6 +940,10 @@ def make_lc_chunk(C, B, cosmo, sched, src, T, mf=None):
     depm = lambda pos, W: M.scatter_multi_scan(pos, W, L, BOXL, ch).reshape((W.shape[1],) + (L,) * 3)
 
     def heft_cen5(s, W):
+        if _NOWRAP:
+            W = W * _inwin(s)[None, :]
+        if EXT:
+            return M.scatter_multi_scan(s + EXT * DX, W.T, Lg, Lg * DX, ch).reshape((W.shape[0],) + (Lg,) * 3)
         return depm(s, W.T)
 
     def heft_sat5(s, rh, sgp, W):
@@ -911,15 +1039,18 @@ def make_lc_chunk(C, B, cosmo, sched, src, T, mf=None):
         gxl = jax.vjp(lambda x_: M.scatter_multi_scan(x_, own.reshape(-1, 1), L, BOXL, ch)[0].reshape((L,) * 3), xs)[1](gct.reshape((L,) * 3))[0]
         return gxl, jnp.zeros_like(pl), jnp.zeros_like(Dl), jnp.zeros_like(dL)
 
-    def chunk_fwd(p1, p2, dL, FL, q, own, obs, key, fog=None, cv=None, pga=None):
+    def chunk_fwd(p1, p2, dL, FL, q, own, obs, key, fog=None, cv=None, pga=None, ppc=None):
         if QGRAPH:
             q, own = lattice_q_own(L, B, C, p1.reshape(-1)[0])
-        x, pi, st, *Bc = dynamics_lc(p1, p2, FL, q, obs, pga)
+        x, pi, st, *Bc = dynamics_lc(p1, p2, FL, q, obs, pga, ppc)
         xl, pl, Dl, tt, bb, found = st
         p1i = R["psi_split"](p1)[0]                      # the evolved window's psi_1 (HEFT's tidal operator)
         xs = pgd_shift(xl, pga) if PGDPOST else xl       # post-hoc PGD: the painted positions; xl (the crossing positions) stays the cache
+        own, cmask = paint_own(own, L)
         m = M.scatter_multi_scan(xs, own.reshape(-1, 1), L, BOXL, ch)[0].reshape((L,) * 3)
         g = m if NOTRACER else (paint_heft(xs, pl, Dl, dL, p1i, own, obs, fog) if HEFT else paint(xs, pl, Dl, dL, own, obs, key, cv))
+        if cmask is not None:                            # LH_PAINT_LOCAL: keep the core cells only
+            m, g = m * cmask, g * cmask
         return (g, m, x, pi, xl, pl, Dl, tt, bb, jnp.sum(~found)) + tuple(Bc)    # convf: + B_k (NP, nwin^3) at index 10
 
     def paint_vjp(xl, pl, Dl, dL, own, obs, key, gct, cvec=None):
@@ -1067,7 +1198,8 @@ def make_lc_chunk(C, B, cosmo, sched, src, T, mf=None):
         def body(carry, xs):
             if LC_STOP:
                 return jax.lax.cond(xs[2] <= kmax, lambda: body_run(carry, xs),
-                                    lambda: (carry, jnp.zeros((nwin,) * 3, DT) if (CONVF and FCACHE and not PGDLOOP) else jnp.zeros_like(xs[1])))
+                                    lambda: (carry, jnp.zeros((nwin,) * 3, DT) if (CONVF and FCACHE and not PGDLOOP) else
+                                             jnp.zeros_like(xs[1][0] if XC else xs[1])))
             return body_run(carry, xs)
 
         def body_run(carry, xs):
@@ -1096,14 +1228,30 @@ def make_lc_chunk(C, B, cosmo, sched, src, T, mf=None):
                     mb, wb = field_lin_T(Gc)
                     gx2, da_, db_ = jax.vjp(lambda xm, a, b: dep_nf(xm, R["ghost_pos"](a, b, k)), x_mid, p1g, p2g)[1](mb)
                     return gx1 + gx2, wb, da_, db_
+            elif CONVF and XC:                              # FLn = (B_k, APP, X, PI): the mesh VJP + the pair VJP only
+                Bk_ = FLn[0]
+                Dv_ = lambda a: jax.device_put(a, jax.memory.Space.Device)
+                if SC:                                      # the exact start state of this step: no reconstruction
+                    x0c, pi0c = Dv_(FLn[2]), Dv_(FLn[3])
+                    x_mid = x0c + d1 * pi0c
+                A_m, vjp_m = jax.vjp(lambda xm, w, a, b: accel_mesh_L(xm, R["ghost_pos"](a, b, k), w), x_mid, Bk_, p1g, p2g)
+                A_ = A_m + Dv_(FLn[1]) if PPC else A_m      # (only used to reconstruct, i.e. without the state cache)
+                _ppv = pp_force_L is not None
+
+                def vjp(ct):
+                    gx_, gw_, ga_, gb_ = vjp_m(ct)
+                    return (gx_ + pp_vjp_L(x_mid, ct) if _ppv else gx_), gw_, ga_, gb_
             elif CONVF:                                     # FLn is B_k here; its cotangent goes to prep's VJP in chunk_bwd
                 A_, vjp = jax.vjp(lambda xm, w, a, b: accel(xm, R["ghost_pos"](a, b, k), w), x_mid, FLn, p1g, p2g)
             elif G:
                 A_, vjp = jax.vjp(lambda xm, w, a, b: R["acc"](xm, fwin(w), R["ghost_pos"](a, b, k)), x_mid, FLn, p1g, p2g)
             else:
                 A_, vjp = jax.vjp(lambda xm, w: R["acc"](xm, fwin(w)), x_mid, FLn)
-            pi0 = (pi - be * A_) / al
-            x0 = x_mid - d1 * pi0
+            if CONVF and SC:
+                x0, pi0 = x0c, pi0c
+            else:
+                pi0 = (pi - be * A_) / al
+                x0 = x_mid - d1 * pi0
             if BLC_RECOMP:
                 rh, rp = rh_rp_step(x0, pi0, x, pi, k)
                 if ENV.get("LH_BLC_BARRIER", "1") == "1":     # default since 2026-11-16: materialise rh / rp once per step (CODE_AUDIT addendum 2026-11-15)
@@ -1136,6 +1284,8 @@ def make_lc_chunk(C, B, cosmo, sched, src, T, mf=None):
     def chunk_bwd(p1, p2, dL, FL, x, pi, xl, pl, Dl, tt, bb, gct, q, own, obs, key, cvec=None, fog=None, pga=None):
         if QGRAPH:
             q, own = lattice_q_own(L, B, C, p1.reshape(-1)[0])
+        own, cmask = paint_own(own, L)
+        gct = gct if cmask is None else gct * cmask       # LH_PAINT_LOCAL: the cotangent of the kept (core) cells only
         (p1i, p1g), (p2i, p2g) = R["psi_split"](p1), R["psi_split"](p2)
         if PGDPOST:                                       # the painted positions and the PGD chain (to xl and to alpha)
             xs, vjp_shift = jax.vjp(pgd_shift, xl, pga)
@@ -1163,7 +1313,7 @@ def make_lc_chunk(C, B, cosmo, sched, src, T, mf=None):
             # FL IS the forward's cached B_k here (the mosaic passes it instead of the potential windows): the precompute's primal
             # is unused, so XLA drops its deposits / restriction / far field and keeps only the VJP (B_k is affine in the windows:
             # their values do not enter it)
-            prep_vjp = make_prep_vjp(p1i, p2i, p1g, p2g, q, FL)
+            prep_vjp = make_prep_vjp(p1i, p2i, p1g, p2g, q, FL[0] if XC else FL)
         FLk = FL
         xb0, pib0, gFL, ga, gb, gpgl = back_lc(x, pi, FLk, (gxl, gpl, gDl, xl, Dl, tt, bb), obs, p1g, p2g, pga)
         gpga = gpga + gpgl                                 # in-loop PGD: dU/dg from the reverse scan (0 for post / off)
@@ -1171,7 +1321,7 @@ def make_lc_chunk(C, B, cosmo, sched, src, T, mf=None):
             p1_, p2_, xb0 = jax.lax.optimization_barrier((p1, p2, xb0))
             (p1i, p1g), (p2i, p2g) = R["psi_split"](p1_), R["psi_split"](p2_)
             if CONVF:
-                prep_vjp = make_prep_vjp(p1i, p2i, p1g, p2g, q, FL)
+                prep_vjp = make_prep_vjp(p1i, p2i, p1g, p2g, q, FL[0] if XC else FL)
         _, vjp_is = jax.vjp(lambda a, b: growth_is(q, a, b), p1i, p2i)
         gp1, gp2 = vjp_is((xb0, pib0))
         if CONVF:
@@ -1191,6 +1341,8 @@ def make_lc_chunk(C, B, cosmo, sched, src, T, mf=None):
     def bwd_paint(p1, p2, dL, xl, pl, Dl, gct, q, own, obs, key, cvec=None, fog=None, pga=None):
         if QGRAPH:
             q, own = lattice_q_own(L, B, C, p1.reshape(-1)[0])
+        own, cmask = paint_own(own, L)
+        gct = gct if cmask is None else gct * cmask
         (p1i, p1g), (p2i, p2g) = R["psi_split"](p1), R["psi_split"](p2)
         if PGDPOST:
             xs, vjp_shift = jax.vjp(pgd_shift, xl, pga)
@@ -1238,15 +1390,28 @@ def make_lc_chunk(C, B, cosmo, sched, src, T, mf=None):
         pw_shape = (NP,) + ((nwin,) * 3 if CONVF else tuple(CH.get("pw_shape", (nwin,) * 3)))
         W = SD((Lp ** 3, 3), DT)
         dL_ = SD((L, L, L), DT)
+        gct_ = SD((Lg, Lg, Lg), DT)                         # the painted field's cotangent window (LH_PAINT_EXT: the ghost-extended one)
         FL_ = SD(pw_shape, DT)
         _fc = CONVF and FCACHE and not PGDLOOP              # LH_BWD_FCACHE: the cached slot is (NP, nwin^3 + Lp^3), not B_k's shape
         FLc_ = SD((NP, nwin ** 3 + Lp ** 3), DT) if _fc else FL_
+        if XC:                                              # LH_PP_CACHE / LH_STATE_CACHE: the slot is (B_k, APP, X, PI), the caches in pinned host
+            _hsd = SD((NP, n_, 3), DT, sharding=jax.sharding.SingleDeviceSharding(jax.devices()[0], memory_kind="pinned_host"))
+            FLc_ = (FL_, _hsd if PPC else None, _hsd if SC else None, _hsd if SC else None)
         q_, own_ = SD((1, 3), DT), SD((1,), DT)
         obs_ = SD((3,), DT)
         key_ = jax.random.PRNGKey(0)
         fog_ = SD((2,), DT)
         pga_ = SD(onp.shape(PGD_ALPHA0), DT)
         out = {}
+        # LH_PLAN_CACHE=1 (default, 2026-11-21): the plan is a pure function of (engine source, settings, chunk geometry, device kind, jax),
+        # so it is memoised on disk under that key. Each plan lowers a full chunk program (~12 s of tracing per plan at C = 512 even when
+        # the compile itself hits the persistent cache): a warm relaunch's build went 64 -> ~5 s.
+        _pkey = None
+        if ENV.get("LH_PLAN_CACHE", "1") == "1":
+            _pkey = _plan_key(fused, (L, Lg, _NOWRAP, Lp, nwin, NP, pw_shape, str(DT), CONVF, FCACHE, PGDLOOP, HEFT, onp.shape(PGD_ALPHA0)))
+            _hit = _plan_load(_pkey)
+            if _hit is not None:
+                return _hit
 
         def pl(name, f, *a):
             try:
@@ -1259,15 +1424,17 @@ def make_lc_chunk(C, B, cosmo, sched, src, T, mf=None):
         pl("fwd", (lambda *a: chunk_fwd(*a[:8], fog=a[8], pga=a[9])) if HEFT else (lambda *a: chunk_fwd(*a[:8], pga=a[8])), *fargs)
         v3, v1 = SD((n_, 3), DT), SD((n_,), DT)
         pl("bwd_paint", lambda *a: bwd_paint(*a[:11], cvec=None, fog=a[11], pga=a[12]),
-           W, W, dL_, v3, v3, v1, dL_, q_, own_, obs_, key_, fog_, pga_)
+           W, W, dL_, v3, v3, v1, gct_, q_, own_, obs_, key_, fog_, pga_)
         pl("bwd_nbody", bwd_nbody, FLc_, v3, v3, v1, SD((n_,), jnp.int32), v3, v3, v1, obs_, SD((ng_, 3), DT), SD((ng_, 3), DT), pga_)
         pl("bwd_end", bwd_end, W, W, q_, v3, v3, FL_, SD((ng_, 3), DT), SD((ng_, 3), DT), SD((1,), DT))
         if fused:                                           # the one-call backward with the cache resident (x, pi, xl, pl, Dl, tt, bb)
             pl("bwd", (lambda *a: chunk_bwd(*a[:16], cvec=None, fog=a[16], pga=a[17])) if HEFT else
                (lambda *a: chunk_bwd(*a[:16], cvec=None, pga=a[16])),
-               W, W, dL_, FLc_, v3, v3, v3, v3, v1, v1, SD((n_,), jnp.int32), dL_, q_, own_, obs_, key_, *((fog_,) if HEFT else ()), pga_)
+               W, W, dL_, FLc_, v3, v3, v3, v3, v1, v1, SD((n_,), jnp.int32), gct_, q_, own_, obs_, key_, *((fog_,) if HEFT else ()), pga_)
         # bytes of one chunk's forward cache (x, pi, xl, pl, Dl, tt, bb + FL): what stays on the GPU per chunk when it is NOT parked
-        out["cache"] = (4 * n_ * 3 * 4 + 3 * n_ * 4 + int(onp.prod(FLc_.shape)) * 4) / 2 ** 30
+        out["cache"] = (4 * n_ * 3 * 4 + 3 * n_ * 4 + int(onp.prod((FLc_[0] if XC else FLc_).shape)) * 4) / 2 ** 30   # device bytes (APP is on the host)
+        if _pkey is not None and not any(k.endswith("_error") for k in out):
+            _plan_store(_pkey, out)
         return out
 
     _dv = DI.local_devices(NDEV)
@@ -1282,8 +1449,13 @@ def make_lc_chunk(C, B, cosmo, sched, src, T, mf=None):
     # the PGD alpha is the LAST positional argument of every pmapped function (broadcast); explicit wrappers keep the keyword slots
     _fwd_pm = (lambda *a: chunk_fwd(*a[:8], fog=a[8], pga=a[9])) if HEFT else (lambda *a: chunk_fwd(*a[:8], pga=a[8]))
     _bwd_pm = (lambda *a: chunk_bwd(*a[:17], fog=a[17], pga=a[18])) if HEFT else (lambda *a: chunk_bwd(*a[:17], pga=a[17]))
-    return dict(L=L, Lp=Lp, G=G, CH=CH, nwin=nwin, convf=CONVF, pgd=PGDON, pgd_kind=(PGD_KIND if PGDON else None), pgd_fused=PGD_FUSE,
+    return dict(sc=SC, accel_mesh=(_cvo["accel_mesh"] if CONVF else None), pp_force=(_cvo.get("pp_force") if CONVF else None), R=R,
+                frame_geo=(dict(GDL=_cvo["GDL"], BOXLp=float(_cvo["BOXLp"])) if CONVF else None),   # (2026-11-21) for pair-force measurements
+                L=L, Lg=Lg, paint_nowrap=_NOWRAP, Lp=Lp, G=G, CH=CH, nwin=nwin, convf=CONVF, ppc=PPC, pgd=PGDON, pgd_kind=(PGD_KIND if PGDON else None), pgd_fused=PGD_FUSE,
                 fwd=jax.pmap(_fwd_pm, in_axes=ax8 + fax + (None,), devices=DI.local_devices(NDEV), axis_name="gpu"),
+                # LH_PP_CACHE: the same forward WITHOUT the pair cache, for forward-only calls (keep=False): no 2.3 GB / step to the host
+                fwd_nc=(jax.pmap((lambda *a: chunk_fwd(*a[:8], fog=a[8], pga=a[9], ppc=False)) if HEFT else (lambda *a: chunk_fwd(*a[:8], pga=a[8], ppc=False)),
+                                 in_axes=ax8 + fax + (None,), devices=DI.local_devices(NDEV), axis_name="gpu") if XC else None),
                 # S3 with HELD coefficients: the combined field per chunk (one L^3 output instead of NCHAN; forward(cvec=))
                 fwd_c=(jax.pmap(lambda *a: chunk_fwd(*a[:8], None, a[8], a[9]), in_axes=ax8 + (None, None),
                                 devices=DI.local_devices(NDEV), axis_name="gpu") if NCHAN and TRACER_SPLIT and not HEFT else None),
@@ -1550,6 +1722,50 @@ def pin_run(stamp, legacy, write=True):
     if write and stamp.exists():
         stamp.write_text(json.dumps(dict(json.load(open(stamp)), ic_cascade=ci)))
     d["ic_cascade"] = ci
+    # the short range's CIC-window compensation (SR_CICC, gravity/split/short_range_gsum.py; 2026-11-19), pinned the same way: it changes
+    # the force operator, so a run keeps the kernel it started with; a run stamped before it keeps the uncompensated fit ("0")
+    from hyppm.gravity.split import short_range_gsum as _sgm
+    envk = ENV.get("SR_CICC")
+    cur = json.load(open(stamp)) if stamp.exists() else {}
+    if "sr_cicc" in cur:
+        ck_, whyk = str(cur["sr_cicc"]), "stamped in this run"
+        if envk is not None and envk != ck_:
+            raise SystemExit(f"SR_CICC={envk} but {stamp.parent} was made with SR_CICC={ck_} (stamped); use a new tag")
+    elif legacy or _stamp_existed:
+        if envk is not None and envk != "0":
+            raise SystemExit(f"SR_CICC={envk} but {stamp.parent} was made before the CIC-compensated short range; use a new tag")
+        ck_, whyk = "0", "run made before 2026-11-19 -> the uncompensated short range, now stamped"
+    else:
+        ck_, whyk = str(_sgm.SR_CICC), "new run"
+    _sgm.SR_CICC = ck_
+    if write and stamp.exists():
+        stamp.write_text(json.dumps(dict(json.load(open(stamp)), sr_cicc=ck_)))
+    d["sr_cicc"] = ck_
+    print(f"[pm] short-range CIC compensation: {ck_} -- {whyk}", flush=True)
+    # the P3M pair correction (LH_PP, opt-in, 2026-11-21; P3M_HALO_CORRECTION_DESIGN.md sec 14): it changes the dynamics, so a run keeps
+    # the setting it started with; runs stamped before it are "0"
+    envp = ENV.get("LH_PP")
+    cur = json.load(open(stamp)) if stamp.exists() else {}
+    if "pp" in cur:
+        pp_, whyp = str(cur["pp"]), "stamped in this run"
+        if envp is not None and envp != pp_:
+            raise SystemExit(f"LH_PP={envp} but {stamp.parent} was made with LH_PP={pp_} (stamped); use a new tag")
+    elif legacy or _stamp_existed:
+        if envp not in (None, "0"):
+            raise SystemExit(f"LH_PP={envp} but {stamp.parent} was made before the P3M option; use a new tag")
+        pp_, whyp = "0", "run made before 2026-11-21 -> no pair correction, now stamped"
+    else:
+        pp_, whyp = str(envp or "0"), "new run"
+        if pp_ == "1":                                  # stamp the explicit setting, so "1" can change meaning without touching old runs
+            pp_ = "0.15:2" if int(d.get("mf", 1)) == 1 else f"0.15:{float(ENV.get('LH_PP_RCUT2X', 1.5)):g}"   # (2x mesh: 16.8)
+    ENV["LH_PP"] = pp_
+    # LH_PP_GRAD (the softened adjoint) changes only the gradient, not the model: recorded, not pinned
+    d["pp_grad"] = str(ENV.get("LH_PP_GRAD", ""))
+    d["pp_gw"] = str(ENV.get("LH_PP_GW", ""))           # (2026-11-22) the level-weighted adjoint: gradient only, recorded, not pinned
+    if write and stamp.exists():
+        stamp.write_text(json.dumps(dict(json.load(open(stamp)), pp=pp_)))
+    d["pp"] = pp_
+    print(f"[pm] P3M pair correction: {pp_} -- {whyp}", flush=True)
     # the physics inputs (HYPPM_PHYSICS, default "diffpm" since 2026-11-16: hyppm/physics.py -- DiffPM cosmology + BullFrog
     # coefficients + CAMB spectrum + IC kernels refitted to it), pinned the same way: a run made before keeps "legacy"
     from hyppm import physics as _phy
@@ -1605,7 +1821,43 @@ def pin_run(stamp, legacy, write=True):
         stamp.write_text(json.dumps(dict(json.load(open(stamp)), ic_levels=int(il))))
     d["ic_levels"] = int(il)
     print(f"[pm] IC levels: {il} ({'fine + coarse + BAO level' if int(il) == 3 else 'fine + coarse'}) -- {whyl}", flush=True)
+    # the IR level (HYPPM_IC_IR, hyppm/physics.ic_ir; opt-in since 2026-11-20): a different coarse operator (band refit + one FFT at
+    # 16 dx), so pinned like the level count -- a run stamped without it stays without it
+    envr = ENV.get("HYPPM_IC_IR")
+    cur = json.load(open(stamp)) if stamp.exists() else {}
+    if "ic_ir" in cur:
+        ir_, whyr = int(cur["ic_ir"]), "stamped in this run"
+    elif legacy or _stamp_existed:
+        ir_, whyr = 0, "run made before the IR level, now stamped"
+    else:
+        ir_, whyr = int(_phy.ic_ir()), "new run"
+    if envr is not None and int(envr) != ir_:
+        raise SystemExit(f"HYPPM_IC_IR={envr} but {stamp.parent} has ic_ir = {ir_} ({whyr}); use a new tag")
+    ENV["HYPPM_IC_IR"] = str(ir_)
+    if write and stamp.exists():
+        stamp.write_text(json.dumps(dict(json.load(open(stamp)), ic_ir=ir_)))
+    d["ic_ir"] = ir_
+    print(f"[pm] IC IR level: {'on (band-refit coarse + one FFT at 16 dx)' if ir_ else 'off'} -- {whyr}", flush=True)
     print(f"[pm] fine IC synthesis: {'cascade (exact halo)' if ci == '1' else 'cascade (zero-filled)' if ci == 'zf' else 'original passes'} -- {whyi}", flush=True)
+    # the tracer deposit's window rule (2026-11-22, DIFFPM_DESIGN.md 14.4): LH_PAINT_NOWRAP (default 1 for a new run: a particle outside
+    # the tile's window is not painted instead of wrapped) and LH_PAINT_EXT (opt-in: the ghost-extended tracer window). Both change the
+    # tracer field (1e-3 rel rms in a few cells), so both are pinned; a run made before them keeps the wrapping L window.
+    for nm_, key_, new_ in (("LH_PAINT_NOWRAP", "paint_nowrap", "1"), ("LH_PAINT_EXT", "paint_ext", "0")):
+        envp = ENV.get(nm_)
+        cur = json.load(open(stamp)) if stamp.exists() else {}
+        if key_ in cur:
+            pv, whyp = str(int(cur[key_])), "stamped in this run"
+        elif legacy or _stamp_existed:
+            pv, whyp = "0", "run made before the window rule, now stamped"
+        else:
+            pv, whyp = (envp if envp is not None else new_), "new run"
+        if envp is not None and str(envp) != pv:
+            raise SystemExit(f"{nm_}={envp} but {stamp.parent} has {key_} = {pv} ({whyp}); use a new tag")
+        ENV[nm_] = pv
+        if write and stamp.exists():
+            stamp.write_text(json.dumps(dict(json.load(open(stamp)), **{key_: int(pv)})))
+        d[key_] = int(pv)
+        print(f"[pm] tracer deposit, {key_}: {pv} -- {whyp}", flush=True)
     return d
 
 
@@ -1614,6 +1866,21 @@ def pin_run(stamp, legacy, write=True):
 # Anchored on a traced input (0 x one element), like the ghost lattice, so XLA cannot constant-fold them into the executable (the
 # reason they became arguments in the first place). The caller then passes (1, 3) / (1,) placeholders. Values identical to q_host / own_host.
 QGRAPH = ENV.get("LH_QGRAPH", "1") == "1"
+
+
+# LH_PAINT_LOCAL=1 (OPT-IN, 2026-11-20; DIFFPM_DESIGN.md sec 14 step 3; user: "painting should be per-tile and absolutely local"): a tile
+# paints EVERY particle it evolves (core + buffer) and keeps only its CORE cells, instead of painting its core-owned particles into the
+# whole window and folding the buffer cells into the neighbours. The output windows are then zero outside the core and the cotangent is
+# read on the core only, so nothing a tile paints is needed by another tile (the fold of zeros stays until the tile runtime drops it).
+# Not the same field: a particle that travels further than the buffer (displacement + RSD + FoG) is lost / gained at the seam -- gated.
+PAINT_LOCAL = ENV.get("LH_PAINT_LOCAL", "0") == "1"
+
+
+def paint_own(own, L_):
+    """(the painting weight of the window's particles, the mask of kept cells or None). own: the core mask on the L_^3 lattice."""
+    if not PAINT_LOCAL:
+        return own, None
+    return jnp.ones_like(own), own.reshape((L_,) * 3)
 
 
 def lattice_q_own(L_, B_, C_, anchor):
@@ -1636,10 +1903,49 @@ def make_lpt_coarse(T, BT, src):
     own[BT:BT + T, BT:BT + T, BT:BT + T] = 1.0
     SRC = jnp.asarray(src, DT)
     ch = min(LT ** 3, 2 ** 21)
+    # LH_LP_COARSE=1 (opt-in, 2026-11-26; the forward-cost item "cheaper long-range source deposits"): the source is deposited from 2^3-BLOCK
+    # particles -- each block's mean psi_1 / psi_2 at the block centre, carrying the block's owned mass -- on a 2x coarser grid, then smoothed
+    # (the same SIG_LR = 14 Mpc/h Gaussian) and restricted by FC / 2 to the same L0 grid. 8x fewer particles and an 8x smaller grid per
+    # epoch; the operator changes only below ~2 dx, where the 14 Mpc/h smoothing has already removed the source. Gates:
+    # results/gate_lp_coarse_*.json. Its VJP is autodiff through the block means (the tape is 8x smaller than the fine one).
+    # LH_LP_COARSE=2: every particle (no block mean) deposited on the 2x coarser grid -- the block mean of =1 also drops the displacement spread
+    # INSIDE a block, a smoothing that grows with D^2 (=1 with the moment fix: still -0.48% matter power at k 0.05-0.2); =2 keeps the scatter's
+    # cost, saves the 8x larger smoothing grid, and its kernel difference is a pure second moment (CIC(2 dx) - CIC(dx) = dx^2 / 2 per axis).
+    _lpcm = ENV.get("LH_LP_COARSE", "0")
+    LPC, LPC2 = _lpcm in ("1", "2"), _lpcm == "2"
+    if LPC:
+        assert LT % 2 == 0 and BT % 2 == 0 and PADLR % 2 == 0 and FC % 2 == 0, (LT, BT, PADLR, FC)
+    LTc = LT // 2
+
+    def _blk(a, red):                                       # (LT^3, k) -> (LTc^3, k): block mean (red = mean) or sum
+        k_ = a.shape[-1]
+        a6 = a.reshape(LTc, 2, LTc, 2, LTc, 2, k_)
+        return (a6.mean if red == "mean" else a6.sum)(axis=(1, 3, 5)).reshape(-1, k_)
 
     def dep(p1, p2, q, own):
         if QGRAPH:
             q, own = lattice_q_own(LT, BT, T, p1.reshape(-1)[0])
+        if LPC2:
+            SIG_C2 = float(onp.sqrt(SIG_LR ** 2 - 0.5 * DX ** 2))
+
+            def one(de):
+                d = M.scatter_multi_scan(q + de[0] * p1 + de[1] * p2, own.reshape(-1, 1), LTc, LT * DX, ch, LP_ORDER)[0].reshape((LTc,) * 3)
+                return GR(jnp.pad(d, PADLR // 2), SIG_C2, 2 * DX, FC // 2) * (1.0 / 8.0)
+            return jax.lax.map(one, SRC)
+        if LPC:
+            qc, p1c, p2c = _blk(q, "mean"), _blk(p1.reshape(-1, 3), "mean"), _blk(p2.reshape(-1, 3), "mean")
+            wc = _blk(own.reshape(-1, 1), "sum")
+            # second-moment match: 8 particles at +-dx/2 deposited with CIC(dx) spread the block by 5 dx^2 / 12 per axis, one particle with
+            # CIC(2 dx) by 8 dx^2 / 12 -> the Gaussian narrows by dx^2 / 4 (first version without it: -0.7% matter power at k 0.05-0.2;
+            # the source must match the fine deposit B_k's 2LPT reference subtracts). LH_LP_COARSE_SIGFIX=0: without.
+            SIG_C = float(onp.sqrt(SIG_LR ** 2 - (0.25 * DX ** 2 if ENV.get("LH_LP_COARSE_SIGFIX", "1") == "1" else 0.0)))
+            chc = min(LTc ** 3, 2 ** 21)
+
+            def one(de):
+                d = M.scatter_multi_scan(qc + de[0] * p1c + de[1] * p2c, wc, LTc, LT * DX, chc, LP_ORDER)[0].reshape((LTc,) * 3)
+                return GR(jnp.pad(d, PADLR // 2), SIG_C, 2 * DX, FC // 2) * (1.0 / 8.0)     # density per FINE cell, as the fine deposit
+            return jax.lax.map(one, SRC)
+
         def one(de):
             d = M.scatter_multi_scan(q + de[0] * p1 + de[1] * p2, own.reshape(-1, 1), LT, LT * DX, ch, LP_ORDER)[0].reshape((LT,) * 3)
             return GR(jnp.pad(d, PADLR), SIG_LR, DX, FC)
@@ -1652,7 +1958,7 @@ def make_lpt_coarse(T, BT, src):
     # where "vjp" cannot run; the two agree to float32 summation order (gate: investigations/gate_lp_bwd_scan.py).
     _lpb = ENV.get("LH_LP_BWD", "auto")
     assert _lpb in ("auto", "vjp", "scan"), _lpb
-    LP_BWD_SCAN = _lpb == "scan" or (_lpb == "auto" and len(src) * 3 * LT ** 3 > 2 ** 32)
+    LP_BWD_SCAN = (_lpb == "scan" or (_lpb == "auto" and len(src) * 3 * LT ** 3 > 2 ** 32)) and not LPC   # coarse: the vjp of dep (8x smaller tape)
 
     def dep_bwd(p1, p2, gd, q, own):
         if not LP_BWD_SCAN:
@@ -1719,9 +2025,12 @@ def plan_mem(LC, C, B, chunks_per_dev):
     # BFC CONTIGUITY (2026-11-13): the resident layout's fused backward needs ONE contiguous temporary of ~p["bwd"]; on the BFC pool, with the
     # resident caches already placed, that block failed at C = 512 without the in-loop PGD (B = 16: 47.0 GiB, fatal; B = 24: 39.8 GiB, a slow
     # recovery) although the flat allowance passed. Measured fractions p["bwd"] / (device - inputs - margin): B = 8 0.68 (ran), 16 0.76, 24 0.82.
-    # Above LH_MEM_BFC_BWD_FRAC (0.72) on BFC the lean layout is taken (its three backward calls are ~1/3 smaller each).
+    # Above LH_MEM_BFC_BWD_FRAC on BFC the lean layout is taken (its three backward calls are ~1/3 smaller each). 0.755 since 2026-11-28 (was
+    # 0.72): the C = 512, B = 16, 1x tile at fraction 0.75 ran the resident layout cleanly in 4 configurations (distance classes centre / at the
+    # observer / 1 Gpc/h below, with and without the IC stage + adjoint; peak 60.2-61.4 GiB of 75.3) and is 0.65 s faster per forward + gradient
+    # than lean (DIFFPM_DESIGN.md 21.2); 0.76 is the recorded fatal case above, so the cap stays below it.
     bwd_frac = p["bwd"] / max(dev_gib - resid - margin, 1e-9)
-    bfc_cap = float(ENV.get("LH_MEM_BFC_BWD_FRAC", 0.72))
+    bfc_cap = float(ENV.get("LH_MEM_BFC_BWD_FRAC", 0.755))
     if bfc and bwd_frac > bfc_cap:
         return True, why + f" -- BFC: the fused backward's temporary is {bwd_frac:.2f} of the free pool (> {bfc_cap}), lean layout"
     if need_res <= dev_gib:
@@ -1770,6 +2079,31 @@ def build(C, B, seed=0, frame=None):
     mine = (lambda v: list(v)) if SHARD else DI.mine
     assert len(chunks) % NDEV == 0 and jax.local_device_count() >= NDEV
     groups = mine([chunks[i:i + NDEV] for i in range(0, len(chunks), NDEV)])     # THIS rank's groups
+    # LH_ZOOM_RING=k (2026-11-22, with LH_ZOOM; DIFFPM_DESIGN.md sec 19): only the tiles within k tiles (periodic) of the zoom get IC windows
+    # and 2LPT long-range deposits -- an active tile's local long-range solve reads the source only within its own window (asserted
+    # below); the source's box mean, the one global number, is exactly 1 (mass-conserving deposits of a density) and taken as that.
+    ZRING, ZLP = None, None
+    if ENV.get("LH_ZOOM", "") and ENV.get("LH_ZOOM_RING", "") != "":
+        _zr0 = [tuple(int(v) for v in a.split(":")) for a in ENV["LH_ZOOM"].split(",")]
+        _zr0 = _zr0 * 3 if len(_zr0) == 1 else _zr0
+        ZRING = int(ENV["LH_ZOOM_RING"])
+        _nch = [shape[a] // C for a in range(3)]
+
+        def _near(c):
+            for a in range(3):
+                lo_, hi_ = _zr0[a]
+                d_ = min(min((lo_ - c[a]) % _nch[a], (c[a] - hi_ + 1) % _nch[a]) if not (lo_ <= c[a] < hi_) else 0, _nch[a])
+                if d_ > ZRING:
+                    return False
+            return True
+        ZLP = [all(_near(c) for c in g) for g in groups]   # the groups whose 2LPT long-range deposits are made (their ICs always are:
+        assert not SHARD, "LH_ZOOM_RING: single-process frames only (so far)"      # the IC's global coarse stages sum EVERY tile's passes)
+        # LH_ZOOM_ICEXT=1 (2026-11-23, DIFFPM_DESIGN.md 19.2): the IC runs on the zoom + ring tiles ONLY; the outside tiles' coarse
+        # contributions (pass-1 noise restriction, pass-2 coarse 2LPT source, box sums) come from the caller through
+        # fftfree_ic_chunked.ZEXT (a parent tier, or a reference), and their cotangents go back through it
+        if ENV.get("LH_ZOOM_ICEXT", "0") == "1":
+            groups = [g for g, k_ in zip(groups, ZLP) if k_]
+            ZLP = [True] * len(groups)
     chunks = [c for g in groups for c in g]
     lshape = frame.lshape                                  # the fine arrays this rank holds
     cshape = tuple(n_ // FC for n_ in shape)
@@ -1878,12 +2212,23 @@ def build(C, B, seed=0, frame=None):
         return st, lens
     SLAB = ENV.get("LH_PLC_SLABS", "1") == "1"
     slab_plans = [make_slab_plan(f) for f in fl_grp] if SLAB else None
+    # LH_PAINT_EXT: the tracer field's windows are the ghost-extended ones (Lg = L + 2 EXTm, origin EXTm cells further out); the
+    # frame's halo must hold them (frame.axes asserts it)
+    Lg = LC["Lg"]
+    EXTm = (Lg - L) // 2
+    if EXTm:
+        flg_grp = [onp.stack([frame.axes((c[0] * C - B - EXTm, c[1] * C - B - EXTm, c[2] * C - B - EXTm), Lg) for c in grp]) for grp in groups]
+        slab_plans_g = [make_slab_plan(f) for f in flg_grp] if SLAB else None
+        ext_g, plc_g, _, _ = make_io(Lg)
+        print(f"[build] tracer deposit on the ghost-extended window {Lg}^3 (LH_PAINT_EXT: {B + EXTm} cells past the core)", flush=True)
+    else:
+        flg_grp, slab_plans_g, ext_g, plc_g = fl_grp, slab_plans, ext, plc
 
-    def plc_out(out, loc, i):
-        """overlap-add group i's output windows (galaxy channels / matter) into the global host field."""
+    def plc_out(out, loc, i, gal=False):
+        """overlap-add group i's output windows (galaxy channels / matter) into the global host field. gal: the TRACER field's windows."""
         if not SLAB:
-            return plc(out, loc, fl_L[i])
-        st, lens = slab_plans[i]
+            return (plc_g(out, loc, flg_L[i]) if gal else plc(out, loc, fl_L[i]))
+        st, lens = (slab_plans_g if gal else slab_plans)[i]
         # the slab starts on the ACCUMULATOR's device: under the GPU driver the default device is GPU 0, and a GPU-resident
         # index array dragged the host overlap-add 4x slower (2026-10-27)
         return _plc_slabs(out, loc, jax.device_put(st, next(iter(out.devices()))), lens)
@@ -1907,6 +2252,53 @@ def build(C, B, seed=0, frame=None):
         cb_grp = [jnp.stack([ravel(window_idx(tuple(o - off_s - HB for o in o_pw(c)), WT + 2 * HB, cshape), cshape)
                              for c in grp]).astype(jnp.int32) for grp in groups]
         ext_sw, plc_sw, _, _ = make_io(n_s, cshape)                    # interior source windows
+        if ZRING is not None:                                # every ZOOM tile's source window inside the deposited tiles' cores (- B)
+            _cov = [((_zr0[a][0] - ZRING) * C + B, (_zr0[a][1] + ZRING) * C - B) for a in range(3)]
+            for grp in groups:
+                for c in grp:
+                    if all(_zr0[a][0] <= c[a] < _zr0[a][1] for a in range(3)):
+                        o_ = o_pw(c)
+                        for a in range(3):
+                            w0 = FC * (o_[a] - off_s + LBC.J); w1 = w0 + FC * n_s
+                            assert _cov[a][0] <= w0 and w1 <= _cov[a][1], ("LH_ZOOM_RING too small: a zoom tile's long-range source window "
+                                                                          "reaches tiles without deposits", c, a, (w0, w1), _cov[a])
+            if DI.RANK == 0:
+                print(f"[build] LH_ZOOM_RING={ZRING}: {sum(ZLP)} of {len(groups)} tile groups make 2LPT long-range deposits (all make ICs); zoom source windows reach "
+                      f"{(FC * n_s - C) // 2} cells beyond a tile core (covered: ring {ZRING * C} - B {B})", flush=True)
+        # LH_LR_FRAME=1 (OPT-IN, 2026-11-21; DIFFPM_DESIGN.md 14.1 "long-range source on a coarse frame"): the 2LPT long-range source is
+        # assembled on THIS RANK's block of the coarse grid extended by a halo (the fine frame's class on the coarse lattice) and completed
+        # by a NEIGHBOUR exchange (fold the halo onto its owners, refill it), instead of a (N_P, whole coarse grid) array per rank and a
+        # global allreduce (1.7 GiB through the collective at the 5 x 5 x 1 Gpc/h layer: the profile's f.solve 4.5 s / b.solve 5.2 s).
+        # The same sum, so the same values up to summation order. The source's box mean stays one scalar per epoch (a reduction).
+        LRF = None
+        if ENV.get("LH_LR_FRAME", "0") == "1":
+            assert SHARD and PAD == 0 and PADZ == 0, "LH_LR_FRAME needs a sharded frame on the periodic plane"
+            from hyppm.lightcone import shard as _SH
+            _blk = isinstance(frame, _SH.BlockFrame)
+            _oc = tuple(v // FC for v in ((frame.x0, frame.y0, frame.z0) if _blk else (frame.x0, 0, 0)))
+            _nc = tuple(v // FC for v in (frame.n if _blk else (frame.nx,) + tuple(shape[1:])))
+            _extc = frame.ext if _blk else (True, False, False)
+            _wins = [(tuple((v - PADLR) // FC for v in o), LP["Lc"]) for grp in lp_orig for o in grp] + \
+                    [(tuple(o - off_s + LBC.J for o in o_pw(c)), n_s) for grp in groups for c in grp]
+            _Hc = max([max(_oc[a_] - lo[a_], lo[a_] + n_ - (_oc[a_] + _nc[a_])) for lo, n_ in _wins for a_ in range(3) if _extc[a_]] + [1])
+            cfr = (_SH.BlockFrame(cshape, frame.grid, frame.coord, _Hc) if _blk else _SH.SlabFrame(cshape, _oc[0], _nc[0], _Hc))
+            _cax = lambda lo, n_: jnp.asarray(onp.asarray(cfr.axes(tuple(int(v) for v in lo), n_)).astype(onp.int32))
+            LRF = dict(frame=cfr, H=_Hc,
+                       lpc=[jnp.stack([_cax(tuple((v - PADLR) // FC for v in o), LP["Lc"]) for o in grp]) for grp in lp_orig],
+                       sw=[jnp.stack([_cax(tuple(o - off_s + LBC.J for o in o_pw(c)), n_s) for c in grp]) for grp in groups])
+            _ncell = float(onp.prod(cshape))
+
+            def lr_sync(a_ext):
+                """extended raw sums -> the complete source on the extended block, box mean removed: fold onto the owners, subtract the
+                global mean (one scalar per epoch), refill the halo. Symmetric (pre o post), so it is its own adjoint."""
+                own_ = cfr.post_dev(a_ext)
+                sm = DI.allreduce(onp.asarray(jnp.sum(own_, axis=(1, 2, 3), dtype=jnp.float64 if jax.config.jax_enable_x64 else jnp.float32),
+                                              onp.float64))
+                own_ = own_ - jnp.asarray(sm / _ncell, DT)[:, None, None, None]
+                return cfr.pre_dev(own_)
+            LRF["sync"] = lr_sync
+            print(f"[build] long-range source on a coarse frame: block {_nc} + halo {_Hc} of the {cshape} coarse grid, neighbour exchange "
+                  f"(LH_LR_FRAME=1)", flush=True)
         ext_cb, plc_cb, _, _ = make_io(WT + 2 * HB, cshape)            # IC coarse coefficient windows (+ halo)
         DE_ = jnp.asarray(onp.asarray(G["src"], onp.float64), DT)
         # LH_LR_NV / LH_LR_NDC: the local Dirichlet solve's V-cycles / defect corrections (default lpt_bc.NV, NDC = 2, 2 since 2026-10-22)
@@ -1947,7 +2339,11 @@ def build(C, B, seed=0, frame=None):
     # observed-region geometry on the global grid: distance from the observer (true offsets inside the
     # active slab), and the active z slab itself (the whole z range on the periodic plane)
     r_glob = slab = active = None
-    if not SHARD:                                          # the sharded driver builds its own (owned slab) geometry
+    # LH_FWD_LEAN=1 (opt-in, 2026-11-23; DIFFPM_DESIGN.md sec 20: forward-only runs of very large boxes in one process): no whole-box
+    # host arrays beyond the noise and ONE output field -- the global radius / active masks are not built, the delta_L cores are not
+    # collected, with LH_TRACER=none the tracer output IS the matter array (one accumulator), and the outputs stay on the host.
+    FWD_LEAN = ENV.get("LH_FWD_LEAN", "0") == "1"
+    if not SHARD and not FWD_LEAN:                         # the sharded driver builds its own (owned slab) geometry
         X = [(onp.arange(n_) + 0.5) * DX - o for n_, o in zip(shape, obs_g)]
         X = [x_.astype(onp.float32) for x_ in X]
         r_glob = onp.sqrt(X[0][:, None, None] ** 2 + X[1][None, :, None] ** 2 + X[2][None, None, :] ** 2)   # float32
@@ -1984,6 +2380,7 @@ def build(C, B, seed=0, frame=None):
         return jax.device_put(a, cpu)
     toH = _toH if host_mode else to0
     fl_H = [toH(f) for f in fl_grp]
+    flg_L = [toH(f) for f in flg_grp] if EXTm else fl_H     # the painted (tracer) field's windows, this rank's
     _fl_dev = {}
 
     def fl_dev(i, fl):
@@ -1991,6 +2388,7 @@ def build(C, B, seed=0, frame=None):
         if i not in _fl_dev:
             _fl_dev[i] = to0(jnp.asarray(onp.asarray(fl)))
         return _fl_dev[i]
+    _gal_out = EXTm > 0 and not NOTRACER
     lp_H = [toH(f) for f in lp_grp]
     park = (lambda t: tuple(onp.asarray(v) for v in t)) if host_mode else (lambda t: t)
 
@@ -2085,14 +2483,92 @@ def build(C, B, seed=0, frame=None):
     # this rank's chunk groups (all of them unless LH_DIST): every loop below runs over these, and the host
     # sums over groups are completed by DI.allreduce
     fl_L, pw_L, OBS_L, lpc_L, lp_L, grp_L = fl_H, pw_grp, OBS, lpc_grp, lp_H, groups    # already this rank's
+    # LH_ZOOM=x0:x1,y0:y1,z0:z1 (2026-11-22, the seamless zoom; DIFFPM_DESIGN.md sec 19): only the tiles with x0 <= cx < x1 (etc.) run the
+    # N-body, crossing and painting; EVERY tile of the plane still gives its IC windows and its 2LPT long-range deposit (forward and
+    # adjoint), so an active tile is computed exactly as in the all-tile mosaic: no apron at the zoom's faces, nothing periodic there.
+    _zm = ENV.get("LH_ZOOM", "")
+    if _zm:
+        _zr = [tuple(int(v) for v in a.split(":")) for a in _zm.split(",")]
+        _zr = _zr * 3 if len(_zr) == 1 else _zr
+        _in = lambda c: all(_zr[a][0] <= c[a] < _zr[a][1] for a in range(3))
+        ZACT = [_in(grp[0]) for grp in grp_L]
+        assert all(all(_in(c) == ZACT[i] for c in grp) for i, grp in enumerate(grp_L)), "LH_ZOOM: a device group mixes zoom and outside tiles"
+        assert any(ZACT), "LH_ZOOM: no tile of this rank in the zoom"
+        if DI.RANK == 0:
+            print(f"[build] LH_ZOOM: {sum(ZACT)} of {len(ZACT)} tile groups active (tiles {_zr}); every tile gives its ICs and 2LPT "
+                  f"long-range deposit, only the active ones evolve", flush=True)
+    else:
+        ZACT = [True] * len(grp_L)
+    # LH_ACTIVE_R=<Mpc/h> (opt-in, 2026-11-23; sec 20): a full-sky lightcone on the periodic plane -- only the tile groups with a tile
+    # whose core comes within R of the observer run the N-body, crossing and painting; every tile still gives its ICs and its 2LPT
+    # long-range deposit (as LH_ZOOM). Particles of the far tiles that never cross the light shell are counted, not asserted.
+    _ar = float(ENV.get("LH_ACTIVE_R", 0) or 0)
+    if _ar > 0:
+        def _dmin(c):
+            lo = onp.array([c[0] * C, c[1] * C, c[2] * C]) * DX - obs_g
+            d = onp.maximum(onp.maximum(lo, -(lo + C * DX)), 0.0)
+            return float(onp.sqrt((d ** 2).sum()))
+        ZACT = [za and any(_dmin(c) < _ar for c in grp) for za, grp in zip(ZACT, grp_L)]
+        if DI.RANK == 0:
+            print(f"[build] LH_ACTIVE_R = {_ar:.0f} Mpc/h: {sum(ZACT)} of {len(ZACT)} tile groups active", flush=True)
     ar_dev = lambda a: to0(jnp.asarray(DI.allreduce(onp.asarray(a)))) if DI.NPROC > 1 else a
     # fine outputs: sharded -> fold the halo back onto the owners; round-robin -> sum over ranks
     _fold0 = (lambda a: jax.device_put(frame.post(onp.asarray(a)), cpu)) if SHARD else \
         ((lambda a: toH(jnp.asarray(DI.allreduce(onp.asarray(a))))) if DI.NPROC > 1 else (lambda a: a))
 
-    def fold(a):
+    # LH_FOLD_DEV (2026-11-18, default 1; multi-process sharded frames): fold / unfold on the rank's GPU 0 -- the halo slabs go device to
+    # device by ppermute (shard.*.post_dev / pre_dev) and only the OWNED block is moved to the host, channel by channel (the host numpy
+    # fold of the halo-extended 5-channel field was 6 s of a 32 s C = 512 forward in the 25-rank layer, 2026-11-14). Same values.
+    _FOLD_DEV = SHARD and DI.NPROC > 1 and ENV.get("LH_FOLD_DEV", "1") == "1"
+
+    def _fold_dev(a):
+        a = a if _on0(a) else jax.device_put(jnp.asarray(a), dev0)
+        if a.ndim == 3:
+            return jax.device_put(onp.asarray(frame.post_dev(a)), cpu)
+        out = None                                         # channel by channel: one extended channel of device scratch, not all of them
+        for i in range(a.shape[0]):
+            o = onp.asarray(frame.post_dev(a[i]))
+            if out is None:
+                out = onp.empty((a.shape[0],) + o.shape, o.dtype)
+            out[i] = o
+        return jax.device_put(out, cpu)
+
+    # LH_PAINT_LOCAL (2026-11-20): every tile's painted window is zero outside its core and its cotangent is read on the core only, so the
+    # halo of the extended frame holds zeros (outputs) / is never read (cotangent): the fold is a CROP of the owned block and the unfold a
+    # zero PAD -- no halo exchange, nothing crosses processes. Exactly the values of post / pre on such arrays.
+    # ONLY when every core cell maps to its OWNED slot of the extended array: a window cell g sits at (g - o + H) mod N along an extended
+    # axis, which is the owned slot g - o + H iff n + H <= N. One process on a whole axis (n = N) fails this -- its extended array aliases
+    # onto itself and core cells land in "halo" slots (found by the first run of slurm/gate_tile_local.sbatch: the one-process reference
+    # lost them, galaxy std 1.77 instead of 2.16) -- and keeps the regular fold / unfold, which are still exact there.
+    _LOCAL_CROP = SHARD and PAINT_LOCAL and all(
+        frame.oshape[a_] + frame.H <= shape[a_] for a_ in range(3) if frame.lshape[a_] != frame.oshape[a_])
+
+    def _lsl(a, inner):
+        nd = a.ndim
+        return tuple(slice(None) if i < nd - 3 or frame.lshape[i - nd + 3] == frame.oshape[i - nd + 3] else
+                     (slice(frame.H, frame.H + frame.oshape[i - nd + 3]) if inner else slice(None)) for i in range(nd))
+
+    def _crop_local(a):
+        o = a[_lsl(a, True)]
+        return o if _gio(a) else jax.device_put(onp.asarray(o), cpu)
+
+    def _pad_local(a):
+        nd = a.ndim
+        pw = [(0, 0) if i < nd - 3 or frame.lshape[i - nd + 3] == frame.oshape[i - nd + 3] else (frame.H, frame.H) for i in range(nd)]
+        if _gio(a):
+            return jnp.pad(a, pw)
+        return jax.device_put(onp.pad(onp.asarray(a), pw), cpu)
+
+    def fold(a, painted=False):
+        # painted=True: a PAINTED output (g, m). Only those are zero outside the owned block under local painting; the noise gradient and
+        # the IC-field cotangents carry real halo contributions and always take the true fold (the first version cropped them too: the
+        # 8-rank noise gradient was off by 18%, gate job 61722946).
+        if painted and _LOCAL_CROP:
+            return _crop_local(a)
         if SHARD and _post_d is not None and _gio(a):
             return _post_d(a)
+        if _FOLD_DEV and isinstance(a, jax.Array):
+            return _fold_dev(a)
         return _fold0(a)
     # device modes: noise the caller already holds on GPU 0 stays there (the IC cuts its windows on GPU 0 anyway,
     # LH_IC_EPSDEV): no host round trip, and no second 2 GiB copy on GPU 0 at 2 x 2 x 1 Gpc/h
@@ -2100,14 +2576,23 @@ def build(C, B, seed=0, frame=None):
     _eps_gpu = DEVC and (_epsdev == "1" or (_epsdev == "auto" and N * 4 <= 6e9))
     _on0 = lambda a: isinstance(a, jax.Array) and a.devices() == {dev0}
     # LH_OUT_GPU=1 (set by the driver's LA_DRIVER_DEV=gpu, one process): arrays handed over on GPU 0 are framed / folded there
-    _gio = lambda a: ENV.get("LH_OUT_GPU") == "1" and DI.NPROC == 1 and _on0(a)
-    _pre_d = jax.jit(frame.pre_dev) if SHARD and DI.NPROC == 1 else None
-    _post_d = jax.jit(frame.post_dev) if SHARD and DI.NPROC == 1 else None
+    # (2026-11-18: any number of processes -- several: the frame's device halo exchange, shard.*.pre_dev / post_dev, not jitted as a
+    # whole because it calls the exchange's pmap)
+    _gio = lambda a: ENV.get("LH_OUT_GPU") == "1" and _on0(a)
+    _pre_d = (jax.jit(frame.pre_dev) if DI.NPROC == 1 else frame.pre_dev) if SHARD else None
+    _post_d = (jax.jit(frame.post_dev) if DI.NPROC == 1 else frame.post_dev) if SHARD else None
 
     def unfold(a):
+        if hasattr(a, "window") and hasattr(a, "block"):    # block-owned on-demand noise (hyppm/ic/block_noise.py): nothing to move
+            if SHARD and not hasattr(a, "make_grad"):       # a sharded rank sees it through its halo-extended frame (sec 21.4)
+                from hyppm.ic.block_noise import LocalView
+                return LocalView(a, frame)
+            return a
         if SHARD:
             if _pre_d is not None and _gio(a):
                 return _pre_d(a)
+            if _FOLD_DEV:                                  # the halo by device ppermute; the extended array handed back on the host as before
+                return jax.device_put(frame.pre_dev(jax.device_put(jnp.asarray(a), dev0)), cpu)
             return jax.device_put(frame.pre(onp.asarray(a)), cpu)   # explicitly the host: never the (GPU) default device
         return a if (_eps_gpu and _on0(a)) else toH(a)
     last = {}
@@ -2134,14 +2619,19 @@ def build(C, B, seed=0, frame=None):
                 out[x:x + C, y:y + C, z:z + C] = DLc[i]
         return out if SHARD else DI.allreduce(out)
 
+    def _icm():
+        """the chunked FFT-free IC model, built on first use (also by an IC-adjoint-only caller: the role split, sec 20.6)"""
+        if "m" not in icf:
+            from hyppm.ic import fftfree_ic_chunked as FIC
+            icf["m"] = FIC.make(C, B, frame, chunks, DX, mk_io=make_io, sh=sh, to0=to0, toH=toH,
+                                round_robin=not SHARD, G=LC["G"])
+        return icf["m"]
+
     def ic_groups(eps):
         """(per LOCAL group (P1 (4, L^3, 3), P2, DLw (4, L, L, L)), cache for the adjoint)."""
         if IC_MODE == "fftfree":
             assert plane, "the chunked FFT-free ICs are wired for the periodic plane only (so far)"
-            if "m" not in icf:
-                from hyppm.ic import fftfree_ic_chunked as FIC
-                icf["m"] = FIC.make(C, B, frame, chunks, DX, mk_io=make_io, sh=sh, to0=to0, toH=toH,
-                                    round_robin=not SHARD, G=LC["G"])
+            _icm()
             if DEVC:
                 return icf["m"]["forward"](eps, keep_windows=DEVFULL, device=True)
             outs, icc = icf["m"]["forward"](eps, keep_windows=not RECOMP)
@@ -2187,13 +2677,28 @@ def build(C, B, seed=0, frame=None):
         Wg, icc = ic_groups(eps) if ic is None else ic
         PF.mark("f.ic_coarse", icc)
         win = (lambda i: Wg[i]) if Wg is not None else (lambda i: ic_window(eps, i, icc))
-        acc = to0(jnp.zeros((NP,) + cshape, DT))
+        _lrf = LRF if LPTBC else None
+        acc = to0(jnp.zeros((NP,) + (tuple(_lrf["frame"].lshape) if _lrf else cshape), DT))
+        # LH_FWD_ICW_CACHE_GIB=<GiB per GPU> (opt-in, 2026-11-26; forward-only lean runs with regenerated IC windows): the windows made for
+        # the 2LPT long-range deposits are KEPT on the GPUs for the tile pass instead of being made a second time (in lean mode every
+        # group's windows were generated twice: ~0.38 s of a C = 256 group's ~1.4 s pass). As many groups as fit the budget are kept (the
+        # rest regenerate); the same arrays, so the output is unchanged.
+        _icwc, _icw_budget = {}, float(ENV.get("LH_FWD_ICW_CACHE_GIB", 0) or 0) * 2 ** 30
+        _icw_on = _icw_budget > 0 and FWD_LEAN and not keep and Wg is None and plane
+        _icw_used = 0.0
         if plane:                                           # the source windows ARE the chunk windows
-            for i, flc in enumerate(lpc_L):
+            for i, flc in enumerate(_lrf["lpc"] if _lrf else lpc_L):
+                if ZLP is not None and not ZLP[i]:
+                    continue
                 P1, P2, _ = win(i)
                 PF.mark("f.icwin", P1, P2)
                 acc = plc_lc(acc, to0(LP["fwd"](pin_p(sh(P1)), pin_p(sh(P2)), LP["q"], LP["own"])), flc)
                 PF.mark("f.lp", acc)
+                if _icw_on and ZACT[i]:
+                    _b = sum(float(onp.prod(x.shape)) * onp.dtype(x.dtype).itemsize for x in (P1, P2, _)) / NDEV
+                    if _icw_used + _b <= _icw_budget:
+                        _icwc[i] = (P1, P2, _)
+                        _icw_used += _b
                 del P1, P2, _                             # 2026-11-04: not alive while the chunk loop re-uploads the next windows
         else:
             _, p1g, p2g = icc
@@ -2202,12 +2707,58 @@ def build(C, B, seed=0, frame=None):
         if LPTBC:                                            # per chunk, no global solve: (source sum, its potential windows)
             # the deposits are DENSITY (mean ~1); the global solve subtracts the box mean (solve_periodic), so the local
             # source is the contrast: one SCALAR per epoch, a reduction -- not a global solve
-            acc = ar_dev(acc)
-            acc = acc - jnp.mean(acc, axis=(1, 2, 3), keepdims=True)
-            PHI = (acc, [LOC(sh(ext_sw(acc, sw)), sh(ext_cb(_cp_lr(icc), cb)), sh(ext_cb(icc["c2"], cb)))
-                         for sw, cb in zip(sw_grp, cb_grp)])
+            if _lrf:
+                acc = _lrf["sync"](acc)
+            else:
+                acc = ar_dev(acc)
+                if ENV.get("LH_ZOOM_MEANDBG", "0") == "1":
+                    print(f"[zoom-dbg] 2LPT source box mean per epoch (first / mid / last): "
+                          f"{onp.asarray(jnp.mean(acc, axis=(1, 2, 3)))[[0, NP // 2, -1]]}", flush=True)
+                acc = acc - (1.0 if ZRING is not None else jnp.mean(acc, axis=(1, 2, 3), keepdims=True))
+            if ENV.get("LH_LR_SRCTEST", "") == "":
+                PHI = (acc, [LOC(sh(ext_sw(acc, sw)), sh(ext_cb(_cp_lr(icc), cb)), sh(ext_cb(icc["c2"], cb)))
+                             for sw, cb in zip(_lrf["sw"] if _lrf else sw_grp, cb_grp)])
+            else:
+                # EXPERIMENT, forward only (2026-11-18, "is a halo exchange needed?"; DIFFPM_DESIGN.md section 11): LH_LR_SRCTEST=d:fill.
+                # Each chunk keeps the assembled 2LPT source only within d coarse cells of its own potential window (d < 0: inside
+                # it) and fills the rest of its Dirichlet window with `fill`: zero | lin (D lap phi_1 of the coarse IC field, smoothed
+                # like the source) -- what a tile could build with NO data from its neighbours.
+                assert not _lrf, "LH_LR_SRCTEST is an experiment on the global source array (LH_LR_FRAME=0)"
+                _d, _fill = ENV["LH_LR_SRCTEST"].split(":")
+                _d = int(_d)
+                _lo, _hi = off_s - LBC.J - _d, off_s - LBC.J + nwin_ + _d
+                _i = onp.arange(n_s)
+                _m1 = ((_i >= _lo) & (_i < _hi)).astype(onp.float32)
+                _mk = jnp.asarray(_m1[:, None, None] * _m1[None, :, None] * _m1[None, None, :], DT)
+                _hc = FC * DX
+
+                def _lap4(v):
+                    out = 0.0
+                    for ax in range(3):
+                        n_ = v.shape[ax] - 4
+                        sl = lambda o: tuple(slice(o, o + n_) if a == ax else slice(2, v.shape[a] - 2) for a in range(3))
+                        out = out + (-v[sl(0)] + 16.0 * v[sl(1)] - 30.0 * v[sl(2)] + 16.0 * v[sl(3)] - v[sl(4)]) / (12.0 * _hc * _hc)
+                    return out
+
+                def _src(sw, cb):
+                    r_ = ext_sw(acc, sw)                                    # (chunks, NP, n_s^3)
+                    if _fill == "zero":
+                        return r_ * _mk
+                    cpw = ext_cb(_cp_lr(icc), cb)                           # (chunks, (WT + 2 HB)^3)
+                    ph = jax.vmap(lambda c_: LBC.sep_conv_valid(LBC.sep_conv_valid(-c_, pt_taps), g_taps))(cpw)
+                    dl = jax.vmap(_lap4)(ph)[:, LBC.J:-LBC.J, LBC.J:-LBC.J, LBC.J:-LBC.J]      # lap phi_1 on the n_s^3 interior
+                    lin = DE_[None, :, 0, None, None, None] * dl[:, None]
+                    if ENV.get("LH_LR_SRCTEST_PRINT", "1") == "1":
+                        a_, b_ = onp.asarray(r_, onp.float64), onp.asarray(lin, onp.float64)
+                        for kk in (0, NP // 2, NP - 1):
+                            print(f"[lr-srctest] epoch {kk}: true source rms {a_[:, kk].std():.4f}, linear rms {b_[:, kk].std():.4f}, corr "
+                                  f"{onp.corrcoef(a_[:, kk].ravel(), b_[:, kk].ravel())[0, 1]:+.4f}; kept fraction {float(_mk.mean()):.3f}", flush=True)
+                    return r_ * _mk + lin * (1.0 - _mk)
+                PHI = (acc, [LOC(sh(_src(sw, cb)), sh(ext_cb(_cp_lr(icc), cb)), sh(ext_cb(icc["c2"], cb)))
+                             for sw, cb in zip(sw_grp, cb_grp)])
             PF.mark("f.solve", PHI[1])
             if ENV.get("LH_LR_DEBUG", "0") == "1":
+                assert not _lrf, "LH_LR_DEBUG compares with a global solve of the global source array (LH_LR_FRAME=0)"
                 # diagnostic: each group's local windows against the GLOBAL solve, and the LPT boundary values against
                 # the global potential on the window shell, at the first, middle and last epoch
                 PHg = solve_all(acc)
@@ -2235,44 +2786,115 @@ def build(C, B, seed=0, frame=None):
             PHI = solve_all(ar_dev(acc))
             PF.mark("f.solve", PHI)
         del acc
+        # Forward-only lean run (2026-11-24, live-array probe of a C = 512 tile on a 40 GiB card): the long-range source SUM stayed alive on
+        # GPU 0 inside PHI through the whole tile loop (4.0 GiB at 2048^3; only the backward reads it), and every group's potential windows
+        # until the end. Dropped here / after their group's N-body.
+        _lean_phi = FWD_LEAN and LPTBC and not keep
+        if _lean_phi:
+            PHI = (None, PHI[1])
         # LH_PLC_DEV=1 (2026-10-15): accumulate the output fields on GPU 0 and move them to the host ONCE, instead of moving
         # every chunk window (6 x 576^3 at C = 512) to the host and adding there; needs the rank's output fields on GPU 0
         accH = to0 if (PLC_DEV_C if comb else PLC_DEV) else toH
-        g = accH(jnp.zeros(((NCHAN,) if NCHAN and not comb else ()) + lshape, DT))
+        _alias = FWD_LEAN and NOTRACER                      # one accumulator: the tracer field is the matter field
+        g = None if _alias else accH(jnp.zeros(((NCHAN,) if NCHAN and not comb else ()) + lshape, DT))
         cva = jnp.asarray(cvec, DT) if comb else None
-        m = accH(jnp.zeros(lshape, DT))
+        # LH_FWD_LEAN: the accumulator is created ON THE HOST (jnp.zeros makes it on the default GPU first: 62.5 GiB at 2560^3)
+        m = jax.device_put(onp.zeros(lshape, onp.dtype(DT)), cpu) if (FWD_LEAN and accH is toH) else accH(jnp.zeros(lshape, DT))
         cache, nmiss, dls = [], 0, []
+        # LH_FWD_ASYNC (default on in the lean no-tracer forward, 2026-11-24): the painted windows' device -> host transfer and the host
+        # overlap-add run BEHIND the next groups' GPU work -- transfers on a small thread pool, the overlap-add on ONE thread in group
+        # order (the same sums in the same order as the inline path; gate results/gate_fwd_async_assembly.json: equal at the forward's run-to-run floor). Profile of the R = 5 Gpc/h onion's warm IC-free
+        # pass: f.plc_xfer + f.plc were 36% (512 tier) .. 49% (256 tier) of it, the GPUs idle meanwhile. At most _ASYNC_Q groups' outputs
+        # are in flight (4 windows each on their devices).
+        _async = _alias and accH is toH and ENV.get("LH_FWD_ASYNC", "1") == "1"
+        if _async:
+            from concurrent.futures import ThreadPoolExecutor
+            _exA, _exB = ThreadPoolExecutor(int(ENV.get("LH_FWD_ASYNC_XFER", 3))), ThreadPoolExecutor(1)
+            _ASYNC_Q, _futs, _mbox, _nm = int(ENV.get("LH_FWD_ASYNC_Q", 4)), [], [m], []
+            del m
+
+            def _asm(fa, i_):
+                _mbox[0] = plc_out(_mbox[0], fa.result(), i_)
         for i, (fl, pw, ob) in enumerate(zip(fl_L, pw_L, OBS_L)):
-            P1, P2, DLw = win(i)
+            if not ZACT[i]:                                 # LH_ZOOM: outside the zoom, no N-body (its ICs fed the long range above)
+                if keep:
+                    cache.append(None)
+                continue
+            P1, P2, DLw = _icwc.pop(i) if i in _icwc else win(i)
             PF.mark("f.icwin", P1, P2, DLw)
-            dls.append((grp_L[i], core_p(DLw) if DEVC else DLw))
-            if DEVC:                                        # the diagnostics' delta_L cores: to the host behind the chunk work
+            if i == 0 and ENV.get("LH_FWD_MEMDBG", "0") == "1":     # what is alive on each device before the first tile group's N-body
+                _by = {}
+                for a_ in jax.live_arrays():
+                    for d_ in a_.devices():
+                        _by.setdefault(str(d_), []).append((a_.nbytes / len(a_.devices()) / 2 ** 30, tuple(a_.shape), str(a_.dtype)))
+                for d_, v_ in sorted(_by.items()):
+                    v_.sort(reverse=True)
+                    print(f"[memdbg] {d_}: {sum(x[0] for x in v_):.2f} GiB live in {len(v_)} arrays; largest: " + ", ".join(f"{x[0]:.2f} {x[1]}" for x in v_[:8]), flush=True)
+                try:
+                    print("[memdbg] allocator: " + "; ".join(f"{d_.id}: in use {(d_.memory_stats() or {}).get('bytes_in_use', 0) / 2 ** 30:.2f}" for d_ in jax.local_devices()), flush=True)
+                except Exception:
+                    pass
+            if not FWD_LEAN:
+                dls.append((grp_L[i], core_p(DLw) if DEVC else DLw))
+            if DEVC and not FWD_LEAN:                                        # the diagnostics' delta_L cores: to the host behind the chunk work
                 dls[-1][1].copy_to_host_async()
             out = (LC["fwd_c"](sh(P1), sh(P2), sh(DLw), pw_of(PHI, i, pw), *QO, sh(ob), key, cva, pga) if comb else
-                   LC["fwd"](sh(P1), sh(P2), sh(DLw), pw_of(PHI, i, pw), *QO, sh(ob), key, *fogarg(), pga))
+                   (LC["fwd"] if (keep or LC.get("fwd_nc") is None) else LC["fwd_nc"])(sh(P1), sh(P2), sh(DLw), pw_of(PHI, i, pw), *QO, sh(ob), key, *fogarg(), pga))
             PF.mark("f.lc", out)
-            o0, o1 = accH(out[0]), accH(out[1])
-            PF.mark("f.plc_xfer", o0, o1)
-            g = plc_out(g, o0, i)
-            m = plc_out(m, o1, i)
-            del o0, o1
-            PF.mark("f.plc", g, m)
-            nmiss += int(onp.asarray(out[9]).sum())
+            if _lean_phi:
+                PHI[1][i] = None
+            if _async:
+                # the transfer thread takes the whole group output: its device buffers are then released THERE (on the platform allocator a
+                # free behind a running transfer blocked the main thread ~0.1 s per group: f.misc)
+                _futs.append(_exB.submit(_asm, _exA.submit(lambda o_: accH(o_[1]), out), i))
+                while len(_futs) > _ASYNC_Q:
+                    _futs.pop(0).result()
+                PF.mark("f.plc_async")
+            else:
+                o0, o1 = (None if _alias else accH(out[0])), accH(out[1])
+                PF.mark("f.plc_xfer", o1)
+                if not _alias:
+                    g = plc_out(g, o0, i, gal=_gal_out)
+                m = plc_out(m, o1, i)
+                del o0, o1
+                PF.mark("f.plc", m)
+            if _async:                                      # read at the end: a small device -> host read here queues behind the
+                _nm.append(out[9])                          # window transfers on the same device (0.1 s per group measured)
+            else:
+                nmiss += int(onp.asarray(out[9]).sum())
             if keep and (DEVC or not RECOMP):
                 _c = tuple(out[2:9]) + ((out[10],) if LC["convf"] else ())  # x, pi, xl, pl, Dl, tt, bb (+ convf's B_k)
                 # LH_LCCACHE_PARK (2026-11-04 memory audit item 4): in a device mode, park this cache in PINNED host memory between
                 # the forward and the backward instead of holding it on the GPU (C = 512 at 2x: ~11 GiB; ~6 GiB/s down, ~25 back up).
                 # auto = on at MF = 2 (where the device memory binds), 1 / 0 force.
-                cache.append((tuple(FICP._pin(v) for v in _c) if LCPARK else _c) if DEVC else park(_c))
+                assert DEVC or not LC.get("ppc"), "LH_PP_CACHE needs a device-resident mode (LH_DEVCACHE full / lite)"
+                cache.append((tuple(_slot_map(FICP._pin, v) for v in _c) if LCPARK else _c) if DEVC else park(_c))
                 del _c
             del out
             PF.mark("f.misc")
+        if _async:
+            for f_ in _futs:
+                f_.result()
+            _exA.shutdown(); _exB.shutdown()
+            m = _mbox.pop()
+            nmiss += sum(int(onp.asarray(v).sum()) for v in _nm)
+            del _nm
+            PF.mark("f.plc_drain", m)
         nmiss = int(DI.allreduce_scalar(nmiss))
-        assert nmiss == 0, f"{nmiss} particles never crossed the light shell"
-        if ENV.get("LH_OUT_GPU") == "1" and DI.NPROC == 1 and accH is to0:
-            g, m = fold(g), fold(m)               # 2026-10-24: the driver's arithmetic is on GPU 0 (LA_DRIVER_DEV=gpu): no host round trip
+        if _ar > 0:
+            last["nmiss"] = nmiss
+            if nmiss and DI.RANK == 0:
+                print(f"[fwd] LH_ACTIVE_R: {nmiss} particles (far tiles) never crossed the light shell", flush=True)
         else:
-            g, m = fold(toH(g)), fold(toH(m))
+            assert nmiss == 0, f"{nmiss} particles never crossed the light shell"
+        if _alias:
+            m = fold(toH(m), True)
+            last["dL"], last["dL_pairs"] = None, []
+            return (m, m, (PHI, cache, Wg, icc, [eps] if LCPARK else eps)) if keep else (m, m)
+        if (ENV.get("LH_OUT_GPU") == "1" or _FOLD_DEV) and accH is to0:
+            g, m = fold(g, True), fold(m, True)   # 2026-10-24: the driver's arithmetic is on GPU 0 (LA_DRIVER_DEV=gpu): no host round trip
+        else:
+            g, m = fold(toH(g), True), fold(toH(m), True)
         PF.mark("f.fold", g, m)
         if DI.NPROC == 1:                                   # assembled only when asked for (last_dL): no collective to keep in step
             last["dL"], last["dL_pairs"] = None, [(g_, onp.asarray(d_)) for g_, d_ in dls]
@@ -2283,7 +2905,7 @@ def build(C, B, seed=0, frame=None):
         if NCHAN and not channels and not comb:
             # the reference coefficients (galaxy channels 1, matter 0): the old single field exactly
             g = sum(float(c_) * g[i_] for i_, c_ in enumerate(TRACER_C0) if c_ != 0.0)
-        if not host_mode:
+        if not host_mode and not FWD_LEAN:
             g, m = to0(g), to0(m)
         # the noise frame in a mutable box, so grad_through can park it on the host while the chunk backwards run (LCPARK)
         return (g, m, (PHI, cache, Wg, icc, [eps] if LCPARK else eps)) if keep else (g, m)
@@ -2317,15 +2939,22 @@ def build(C, B, seed=0, frame=None):
         PF.reset()
         # LH_OUT_GPU (2026-10-24, the GPU driver): a cotangent handed over on GPU 0 stays there and the windows are cut on GPU 0
         # (device copies of the window indices), instead of a host copy and a CPU-backend gather
-        _g0 = ENV.get("LH_OUT_GPU") == "1" and DI.NPROC == 1 and _on0(gct_global)
-        if _g0:
+        # LH_CT_GPU (2026-11-28, default 1): the same for ANY caller -- a cotangent already on GPU 0 is cut there; what the caller gets back
+        # is unchanged (LH_OUT_GPU still decides that). The host copy + CPU-backend window cut was 0.54 s of GPU idle before the reverse scan of
+        # a C = 512 tile (nsys, DIFFPM_DESIGN.md 21.2); a host (numpy / CPU) cotangent takes the old path.
+        _g0 = ((ENV.get("LH_OUT_GPU") == "1" or ENV.get("LH_CT_GPU", "1") == "1") and (SHARD or DI.NPROC == 1)
+               and _on0(gct_global))
+        if _LOCAL_CROP:
+            gct_global = _pad_local(gct_global)                             # local painting: the halo is never read -- zeros, no exchange
+        elif _g0:
             gct_global = unfold(gct_global) if SHARD else gct_global         # framed on GPU 0
         else:
             gct_global = unfold(gct_global) if SHARD else toH(gct_global)   # the window cuts below run on the host
         PF.mark("b.unfold", gct_global)
         if LPTBC:
             acc_f = PHI[0]
-            gacc_l = to0(jnp.zeros((NP,) + cshape, DT))
+            _lrf = LRF
+            gacc_l = to0(jnp.zeros((NP,) + (tuple(_lrf["frame"].lshape) if _lrf else cshape), DT))
             gcpx, gc2x = to0(jnp.zeros(cshape, DT)), to0(jnp.zeros(cshape, DT))
         else:
             gPHI = to0(jnp.zeros((NP,) + cshape, DT))
@@ -2343,6 +2972,12 @@ def build(C, B, seed=0, frame=None):
         for i, (fl, pw, ob) in enumerate(zip(fl_L, pw_L, OBS_L)):
             P1, P2, DLw = win(i)
             PF.mark("b.icwin", P1, P2, DLw)
+            if not ZACT[i]:                                 # LH_ZOOM: no chunk backward; zero cotangents of this group's windows
+                z1, z2, zd = jnp.zeros_like(sh(P1)), jnp.zeros_like(sh(P2)), jnp.zeros_like(sh(DLw))
+                del P1, P2, DLw
+                gW.append([unparts_p(z1), unparts_p(z2), zd] if DEVC else [toH(unparts(toH(z1))), toH(unparts(toH(z2))), toH(zd)])
+                del z1, z2, zd
+                continue
             if RECOMP and not DEVC:                         # regenerate this group's lightcone cache
                 _o = LC["fwd"](sh(P1), sh(P2), sh(DLw), pw_of(PHI, i, pw), *QO, sh(ob), key, *fogarg(), pga)
                 st = tuple(_o[2:9]) + ((_o[10],) if LC["convf"] else ())
@@ -2350,13 +2985,13 @@ def build(C, B, seed=0, frame=None):
             elif SPLITB:
                 st = None                                   # the split backward unparks its pieces one call at a time
             else:
-                st = tuple((sh(FICP._unpin(v, sh)) if LCPARK else sh(v)) for v in cc[i])
+                st = tuple(_slot_map((lambda a: sh(FICP._unpin(a, sh))) if LCPARK else sh, v) for v in cc[i])
                 cc[i] = None                                # frees the GPU-resident cache as the adjoint goes
             # convf: the chunk backward takes the forward's B_k in the potential-window slot (its gradient wrt the windows is
             # the B_k cotangent itself)
             if SPLITB:
-                gx = sh(ext(gct_global, fl_dev(i, fl) if _g0 else fl))
-                up = lambda j: sh(FICP._unpin(cc[i][j], sh)) if LCPARK else sh(cc[i][j])
+                gx = sh(ext_g(gct_global, fl_dev(i, flg_L[i]) if _g0 else flg_L[i]))
+                up = lambda j: _slot_map((lambda a: sh(FICP._unpin(a, sh))) if LCPARK else sh, cc[i][j])
                 xl_, pl_, Dl_ = up(2), up(3), up(4)
                 o1 = LC["bwd_split"]["paint"](sh(P1), sh(P2), sh(DLw), xl_, pl_, Dl_, gx, *QO, sh(ob), key, cv,
                                               fogarg()[0] if HEFT else jnp.zeros(2, DT), pga)
@@ -2381,7 +3016,7 @@ def build(C, B, seed=0, frame=None):
             else:
                 FLb, st = (st[7], st[:7]) if LC["convf"] else (pw_of(PHI, i, pw), st)
                 PF.mark("b.lc_fwd", st)
-                gx = sh(ext(gct_global, fl_dev(i, fl) if _g0 else fl))
+                gx = sh(ext_g(gct_global, fl_dev(i, flg_L[i]) if _g0 else flg_L[i]))
                 PF.mark("b.ext", gx)
                 _bw = LC["bwd_dw"] if (Wg is None and ENV.get("LH_BWD_DONATE", "1") == "1") else LC["bwd"]
                 outb = _bw(sh(P1), sh(P2), sh(DLw), FLb, *st, gx, *QO, sh(ob), key, cv, *fogarg(), pga)
@@ -2396,9 +3031,10 @@ def build(C, B, seed=0, frame=None):
             # window form straight away (the IC adjoint's layout): one copy per group, not three
             gW.append([unparts_p(gp1), unparts_p(gp2), gdL] if DEVC else [toH(unparts(toH(gp1))), toH(unparts(toH(gp2))), toH(gdL)])
             if LPTBC:
-                g_r, g_a, g_b = LOC_B(sh(ext_sw(acc_f, sw_grp[i])), sh(ext_cb(_cp_lr(icc), cb_grp[i])),
+                _swi = _lrf["sw"][i] if _lrf else sw_grp[i]
+                g_r, g_a, g_b = LOC_B(sh(ext_sw(acc_f, _swi)), sh(ext_cb(_cp_lr(icc), cb_grp[i])),
                                       sh(ext_cb(icc["c2"], cb_grp[i])), gpw)
-                gacc_l = plc_sw(gacc_l, to0(g_r), sw_grp[i])
+                gacc_l = plc_sw(gacc_l, to0(g_r), _swi)
                 gcpx = plc_cb(gcpx, to0(g_a), cb_grp[i])
                 gc2x = plc_cb(gc2x, to0(g_b), cb_grp[i])
                 del g_r, g_a, g_b
@@ -2407,8 +3043,12 @@ def build(C, B, seed=0, frame=None):
             PF.mark("b.toH", gW[-1], gacc_l if LPTBC else gPHI)
             del gp1, gp2, gdL, gpw
         if LPTBC:                                            # the local solves' adjoints were applied per group above
-            gacc = ar_dev(gacc_l)
-            gacc = gacc - jnp.mean(gacc, axis=(1, 2, 3), keepdims=True)      # adjoint of the mean subtraction
+            if _lrf:
+                gacc = _lrf["sync"](gacc_l)                 # fold, mean removed, halo refilled: the forward's symmetric map
+            else:
+                gacc = ar_dev(gacc_l)
+                if ZRING is None:
+                    gacc = gacc - jnp.mean(gacc, axis=(1, 2, 3), keepdims=True)      # adjoint of the mean subtraction (LH_ZOOM_RING: a constant)
             ic_extra = dict(cp=ar_dev(gcpx), c2=ar_dev(gc2x))
             if ENV.get("LH_LR_DEBUG_NOBC", "0") == "1":     # diagnostic only: drop the boundary's IC-coarse path
                 ic_extra = None
@@ -2420,7 +3060,9 @@ def build(C, B, seed=0, frame=None):
         PF.mark("b.solve", gacc)
         extra1 = extra2 = None
         if plane:
-            for i, flc in enumerate(lpc_L):
+            for i, flc in enumerate(LRF["lpc"] if (LPTBC and LRF) else lpc_L):
+                if ZLP is not None and not ZLP[i]:
+                    continue
                 P1, P2, _ = win(i)
                 PF.mark("b.icwin", P1, P2)
                 a1, a2 = LP["bwd"](pin_p(sh(P1)), pin_p(sh(P2)), sh(ext_lc(gacc, flc)), LP["q"], LP["own"])
@@ -2459,6 +3101,12 @@ def build(C, B, seed=0, frame=None):
                 eps = FICP._unpin(epsbox[0], sh)
                 epsbox[0] = eps
             ge = icf["m"]["adjoint"](eps, gouts, icc, device=DEVC, extra=ic_extra)     # consumes gouts in place
+            if hasattr(ge, "add_window"):                  # block-owned noise: the gradient stays owned per block (BlockGrad, sec 21.1)
+                if SHARD:                                   # sharded: every rank's partial blocks summed onto the owned boxes (sec 21.4)
+                    assert DI.NPROC == 1 or DI.MPI_ON, "block-owned noise on several processes needs LH_TRANSPORT=mpi (the owner reduction)"
+                    ge = ge.owned(frame, DI.NPROC, DI.COMM if DI.MPI_ON else None)
+                    PF.mark("b.fold", ge)
+                return ge
             PF.mark("b.ic_adjoint", ge)
             ge = fold(ge)
             PF.mark("b.fold", ge)
@@ -2484,12 +3132,16 @@ def build(C, B, seed=0, frame=None):
         Wg, icc = ic_groups(e)
         return own_dL([(grp, Wg[gi][2] if Wg is not None else ic_window(e, gi, icc)[2]) for gi, grp in enumerate(grp_L)]), None, None
 
-    return dict(G=G, T=T, forward=forward, grad_through=grad_through, ic_stage=ic_stage, combine=LC["fwd_c"] is not None, last=last, shape=shape, r=r_glob, obs=obs_g, pgd=LC["pgd"],
+    return dict(lc=LC, G=G, T=T, forward=forward, grad_through=grad_through, ic_stage=ic_stage, combine=LC["fwd_c"] is not None, last=last, shape=shape, r=r_glob, obs=obs_g, pgd=LC["pgd"],
                 frame=frame, chunks=chunks, last_dL=last_dL,
                 ics=ics_global, slab=slab, active=active, ic_groups=ic_groups,
-                ic_adjoint=lambda e, gW, icc, device=False: icf["m"]["adjoint"](
-                    e, [(gd, (unparts_p if device else unparts)(g1), (unparts_p if device else unparts)(g2)) for g1, g2, gd in gW],
-                    icc, device=device),
+                # the IC stage's adjoint on its own (2026-11-27: the IC / N-body role split, DIFFPM_DESIGN.md 20.6): gW = grad_through(...,
+                # ic_adjoint=False)["windows"] in the layout grad_through produced it (raw=True: as grad_through's own IC branch passes it on),
+                # extra = its ["coarse"] cotangents of the coarse IC fields the long range read (dropping them loses the long range's IC path)
+                ic_adjoint=lambda e, gW, icc, device=False, extra=None, raw=False: _icm()["adjoint"](
+                    e, ([(gd, g1, g2) for g1, g2, gd in gW] if raw else
+                        [(gd, (unparts_p if device else unparts)(g1), (unparts_p if device else unparts)(g2)) for g1, g2, gd in gW]),
+                    icc, device=device, extra=extra),
                 devc=DEVC, L=L)
 
 

@@ -1,0 +1,20 @@
+=== 15:37:47 RES 512 MF 2 NP 16 C 256 B 16 G 16 z 3.0
+[run] end epoch a = 0.2500 (z = 3)
+[run] dynamics total 47 s (5.82 s per chunk, 4 in parallel); forward 93 s
+[model] evolved field: sigma 0.753 skew +3.7 max 112 frac(delta > 10) 0.0001
+=== 15:39:53 RES 512 MF 2 NP 16 C 256 B 16 G 16 z 2.0
+[run] end epoch a = 0.3333 (z = 2)
+[run] dynamics total 48 s (5.94 s per chunk, 4 in parallel); forward 89 s
+[model] evolved field: sigma 1.133 skew +7.6 max 254 frac(delta > 10) 0.0012
+=== 15:41:45 RES 512 MF 2 NP 16 C 256 B 16 G 16 z 1.0
+[run] end epoch a = 0.5000 (z = 1)
+[run] dynamics total 47 s (5.89 s per chunk, 4 in parallel); forward 88 s
+[model] evolved field: sigma 2.067 skew +18.8 max 561 frac(delta > 10) 0.0051
+=== 15:43:36 RES 512 MF 2 NP 16 C 256 B 16 G 16 z 0.5
+[run] end epoch a = 0.6667 (z = 0.5)
+[run] dynamics total 47 s (5.90 s per chunk, 4 in parallel); forward 88 s
+[model] evolved field: sigma 2.972 skew +31.9 max 1327 frac(delta > 10) 0.0080
+=== 15:45:28 RES 512 MF 2 NP 16 C 256 B 16 G 16 z 0
+[run] dynamics total 48 s (5.94 s per chunk, 4 in parallel); forward 89 s
+[model] evolved field: sigma 4.286 skew +46.9 max 2773 frac(delta > 10) 0.0107
+=== done 15:47:22

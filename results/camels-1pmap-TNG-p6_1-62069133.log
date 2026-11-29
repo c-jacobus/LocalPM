@@ -1,0 +1,25 @@
+04:13:08 [start] TNG_1P_p6_1 summary: n 256 steps 96; start = TNG_1P_p6_1_s96 fit: eps_star=0.026 eps_sn=0.841 sn_kin_frac=0.165 dT_kin_sn=8.93e+06 f_bh=0.000631 eps_rf=1.26e-05 eps_kin=0.000186 dT_kin=2.15e+07 log10_m_kin=13.6
+04:14:27 [schedule] cfl 0.6: Strang pairs per drift max 3, sum 191, steps with > 8: 0
+04:15:36 [data] {"bands": [0.5974969600447207, 0.8442428463389303, 1.1928863764279436, 1.685507805293407, 2.3815650994456674, 3.365070339683367], "n_data": 21}
+04:19:57 [newton 0] U 79.32 |g| 76.2 chi2 S 0.9 bh 2.7 gas 11.8 mean_p 0.0 press 131.6 star 0.4 courant 0.51 (261 s)
+04:27:39 [hessian] eigenvalues [-1.100e-01  7.911e-04  3.724e-01  5.276e-01  9.271e-01  1.236e+00
+  6.480e+00  5.229e+01  1.342e+02]
+04:28:30 [newton] line search lam 1.0000: U 57.855 (from 79.325) courant 0.51
+04:29:21 [newton 1] U 57.85 |g| 35.5 chi2 S 1.8 bh 0.1 gas 5.1 mean_p 0.0 press 97.2 star 0.1 courant 0.51 (51 s)
+04:30:12 [newton] line search lam 1.0000: U 53.477 (from 57.855) courant 0.52
+04:31:03 [newton 2] U 53.48 |g| 25.4 chi2 S 2.2 bh 0.0 gas 6.4 mean_p 0.0 press 86.3 star 0.0 courant 0.52 (51 s)
+04:31:54 [newton] line search lam 1.0000: U 51.230 (from 53.477) courant 0.61
+04:32:46 [newton 3] U 51.23 |g| 14.7 chi2 S 2.6 bh 0.2 gas 8.5 mean_p 0.0 press 77.9 star 0.0 courant 0.61 (51 s)
+04:40:26 [hessian] eigenvalues [ 0.116  0.364  0.488  0.541  0.701  1.234  1.915  3.029 89.008]
+04:41:18 [newton] line search lam 1.0000: U 48.791 (from 51.230) courant 0.90
+04:42:09 [newton 4] U 48.79 |g| 9.19 chi2 S 2.8 bh 0.0 gas 10.1 mean_p 0.0 press 73.1 star 0.0 courant 0.90 (51 s)
+04:43:00 [newton] line search lam 1.0000: U 47.826 (from 48.791) courant 0.95
+04:43:51 [newton] line search lam 0.5000: U 48.205 (from 48.791) courant 0.71
+04:44:42 [newton 5] U 48.20 |g| 7.67 chi2 S 2.8 bh 0.0 gas 10.6 mean_p 0.0 press 71.8 star 0.0 courant 0.71 (51 s)
+04:45:34 [newton] line search lam 1.0000: U 47.349 (from 48.205) courant 0.57
+04:46:25 [newton 6] U 47.35 |g| 6.29 chi2 S 2.8 bh 0.0 gas 10.9 mean_p 0.0 press 70.1 star 0.0 courant 0.59 (51 s)
+04:49:49 [hessian] column 2 (sn_kin_frac): both one-sided steps non-finite / Courant > 0.9 -> prior precision only
+04:55:48 [hessian] eigenvalues [-4.79  -2.138  0.53   0.663  1.232  2.517  3.398  4.618 29.12 ]
+04:55:48 [map] eps_star=0.01013 eps_sn=0.6447 sn_kin_frac=0.4589 dT_kin_sn=3.805e+07 f_bh=0.0001779 eps_rf=0.0003389 eps_kin=3.899e-05 dT_kin=1.152e+07 log10_m_kin=11.91
+04:55:48 [laplace] sigma(q) eps_star 0.666 eps_sn 0.647 sn_kin_frac 0.491 dT_kin_sn 0.499 f_bh 0.743 eps_rf 0.774 eps_kin 1.087 dT_kin 1.366 log10_m_kin 0.525
+04:56:39 [map-only] U 47.35 (max Courant 0.59) recorded under map256_TNG_1P_p6_1_summary

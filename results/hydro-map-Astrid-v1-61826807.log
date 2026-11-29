@@ -1,0 +1,28 @@
+04:27:04 [hydro-map] target Astrid tag hmap_Astrid_v1: n 256, steps 96, iters 150, stops 25, k_cap 1.5; sub-grid theta of Astrid_s96: eps_star=0.0135 eps_sn=0.422 sn_kin_frac=0.498 dT_kin_sn=3.36e+06 f_bh=0.00101 eps_rf=2.28e-05 eps_kin=0.000259 dT_kin=8.35e+06 log10_m_kin=13.2
+04:27:06 [absolute] true linear field: sigma_8 0.4319 vs band-limited CAMELS input 0.5295 (ratio 0.8157); whitened truth std 0.9959 (expect ~1)
+04:27:06 [schedule] monotone pair schedule: False
+/pscratch/sd/c/cjacobus/conda-envs/hyperion/lib/python3.12/site-packages/jax/_src/ops/scatter.py:104: FutureWarning: scatter inputs have incompatible types: cannot safely cast value from dtype=float64 to dtype=float32 with jax_numpy_dtype_promotion=standard. In future JAX releases this will result in an error.
+  warnings.warn(
+04:29:32 [data] Astrid z = 0 gas density (CIC, Fourier-truncated to 256^3)
+/global/u1/c/cjacobus/LocalPM/investigations/hydro_map.py:208: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  d_real = onp.fft.irfftn(d_k, s=(n,) * 3)
+04:29:33 [absolute] data 1 + delta_gas: std 15.720, skew 127.55, max 8648.2 -- a z = 0 hydro field must be strongly non-Gaussian
+04:29:33 [noise] N_k / P_d by shell: k=0.28:0.010 k=0.34:0.010 k=0.42:0.019 k=0.51:0.039 k=0.63:0.041 k=0.77:0.061 k=0.94:0.076 k=1.15:0.085 k=1.41:0.101 k=1.72:0.120 k=2.11:0.129 k=2.58:0.137 k=3.16:0.147 k=3.87:0.158 k=4.74:0.171 k=5.80:0.185 k=7.10:0.200 k=8.69:0.215 k=10.64:0.231 k=13.02:0.243 k=15.94:0.249 k=19.51:0.258 k=23.88:0.270 k=29.23:0.303
+04:29:33 [resume] iteration 15, stop 3, pcn n 3
+04:32:00 [stop 4 k_max 0.265] IC r 0.28:nan 0.42:nan 0.63:nan 0.94:nan 1.41:nan 2.11:nan 3.16:nan 4.74:nan | A nan nan nan nan nan nan nan nan | kurt +nan
+04:57:21 it   15 stop  4 k_max 0.265 U nan lik nan lr 0.000244 courant nan (1522 s)
+05:10:18 it   16 stop  4 k_max 0.265 U nan lik nan lr 0.000244 courant nan (778 s)
+05:23:16 it   17 stop  4 k_max 0.265 U nan lik nan lr 0.000244 courant nan (778 s)
+05:23:18 [stop 5 k_max 0.289] IC r 0.28:nan 0.42:nan 0.63:nan 0.94:nan 1.41:nan 2.11:nan 3.16:nan 4.74:nan | A nan nan nan nan nan nan nan nan | kurt +nan
+05:39:32 it   18 stop  5 k_max 0.289 U nan lik nan lr 0.000244 courant nan (976 s)
+05:52:30 it   19 stop  5 k_max 0.289 U nan lik nan lr 0.000244 courant nan (778 s)
+06:05:28 it   20 stop  5 k_max 0.289 U nan lik nan lr 0.000244 courant nan (778 s)
+06:18:25 it   21 stop  5 k_max 0.289 U nan lik nan lr 0.000244 courant nan (777 s)
+06:18:27 [stop 6 k_max 0.315] IC r 0.28:nan 0.42:nan 0.63:nan 0.94:nan 1.41:nan 2.11:nan 3.16:nan 4.74:nan | A nan nan nan nan nan nan nan nan | kurt +nan
+06:34:41 it   22 stop  6 k_max 0.315 U nan lik nan lr 0.000244 courant nan (975 s)
+06:47:39 it   23 stop  6 k_max 0.315 U nan lik nan lr 0.000244 courant nan (778 s)
+07:00:36 it   24 stop  6 k_max 0.315 U nan lik nan lr 0.000244 courant nan (777 s)
+07:13:34 it   25 stop  6 k_max 0.315 U nan lik nan lr 0.000244 courant nan (778 s)
+07:13:35 [stop 7 k_max 0.344] IC r 0.28:nan 0.42:nan 0.63:nan 0.94:nan 1.41:nan 2.11:nan 3.16:nan 4.74:nan | A nan nan nan nan nan nan nan nan | kurt +nan
+07:29:50 it   26 stop  7 k_max 0.344 U nan lik nan lr 0.000244 courant nan (976 s)
+07:29:50 [chunk] stopping before the job's end time; resume with the same TAG

@@ -1,0 +1,8 @@
+[ic] IR level: k_s 0.0250, one FFT on (32, 32, 32) at 31.25 Mpc/h
+[nestf] outer 512^3 saved: matter mean 1.00000; ABSOLUTE: sigma(delta) 2.519, skewness +20.31, max delta 472.2
+[ext] [ic] IR level: EXTERNAL fields on the coarse grid (64, 64, 64) (k_s 0.0250)
+[ext] Traceback (most recent call last):
+[ext] ValueError: INTERNAL: Failed to retrieve branch_index value on stream 0x559d811c47b0: CUDA error: Could not synchronize CUDA stream: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered.
+[int] [ic] IR level: k_s 0.0250, one FFT on (16, 16, 16) at 31.25 Mpc/h
+[int] [nestf] inner 256^3 in the outer, INTERNAL IR level: matter by distance to the inner face (Mpc/h: rel rms | 1 - r | mean ratio - 1): 0-16: 1.4e+00 | 8.9e-01 | +4.2e-03  16-31: 1.3e+00 | 8.0e-01 | -6.7e-03  31-62: 1.2e+00 | 7.2e-01 | -1.1e-03  62-94: 1.1e+00 | 6.0e-01 | -2.2e-03  94-125: 9.4e-01 | 4.4e-01 | -2.5e-03  125-156: 8.1e-01 | 3.3e-01 | -7.2e-04  156-188: 6.2e-01 | 1.9e-01 | -3.3e-03  188-219: 5.3e-01 | 1.4e-01 | -1.9e-03  219-250: 4.7e-01 | 1.1e-01 | +1.4e-03
+=== 01:17:15 done

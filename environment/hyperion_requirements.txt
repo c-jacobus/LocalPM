@@ -1,0 +1,19 @@
+# hyperion: the HYP-PM / DiffPM project environment (created 2026-11-20). Versions pinned to the LagrangianCA stack
+# through the constraints file, so gates stay at the same floor. mpi4py is built separately against cray-mpich.
+jax[cuda12]==0.9.0
+numpy==2.3.5
+scipy==1.17.1
+PyWavelets
+matplotlib
+cmocean
+colorspacious
+h5py
+hdf5plugin
+asdf
+astropy
+healpy
+fitsio
+camb==1.6.5
+pytest
+ipykernel
+cmap                     # hyppm/balance_cmaps.py (the project's density colormaps); added 2026-11-22

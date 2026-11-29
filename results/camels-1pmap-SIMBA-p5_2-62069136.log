@@ -1,0 +1,21 @@
+07:39:39 [start] SIMBA_1P_p5_2 summary: n 256 steps 96; start = SIMBA_1P_p5_2_s96 fit: eps_star=0.0392 eps_sn=1.2 sn_kin_frac=0.871 dT_kin_sn=5.03e+07 f_bh=0.0187 eps_rf=0.00052 eps_kin=0.00465 dT_kin=1.88e+08 log10_m_kin=10.7
+07:41:37 [schedule] cfl 0.6: Strang pairs per drift max 6, sum 460, steps with > 8: 0
+07:42:47 [data] {"bands": [0.5974969600447207, 0.8442428463389303, 1.1928863764279436, 1.685507805293407, 2.3815650994456674, 3.365070339683367], "n_data": 21}
+07:48:46 [newton 0] U 14720.57 |g| 7.51e+03 chi2 S 148.9 bh 13.3 gas 9187.4 mean_p 0.1 press 20079.1 star 0.8 courant 0.60 (359 s)
+08:02:50 [hessian] eigenvalues [-3.636e+02 -1.331e+02  1.238e+00  9.402e+02  1.711e+03  2.163e+03
+  8.478e+03  4.736e+04  1.262e+05]
+08:04:24 [newton] line search lam 1.0000: U 14406.138 (from 14720.568) courant 0.58
+08:05:57 [newton 1] U 14406.11 |g| 3.14e+03 chi2 S 149.0 bh 14.7 gas 9028.8 mean_p 0.1 press 19607.6 star 0.0 courant 0.58 (94 s)
+08:07:31 [newton] line search lam 1.0000: U 14306.372 (from 14406.114) courant 0.57
+08:09:05 [newton 2] U 14306.38 |g| 1.92e+03 chi2 S 149.1 bh 15.6 gas 8927.5 mean_p 0.1 press 19508.4 star 0.0 courant 0.57 (94 s)
+08:10:38 [newton] line search lam 1.0000: U 14261.712 (from 14306.377) courant 0.57
+08:12:12 [newton 3] U 14261.71 |g| 4.6e+03 chi2 S 149.2 bh 14.8 gas 8983.5 mean_p 0.1 press 19363.3 star 0.0 courant 0.57 (94 s)
+08:26:15 [hessian] eigenvalues [-1.435e+04 -6.329e+03 -1.028e+03 -9.250e+01  1.233e+00  6.775e+01
+  3.759e+02  1.390e+03  1.916e+04]
+08:27:49 [newton] line search lam 1.0000: U 13009.867 (from 14261.707) courant 0.63
+08:29:22 [newton 4] U 13009.87 |g| 1.95e+03 chi2 S 148.2 bh 17.2 gas 8336.1 mean_p 0.2 press 17501.2 star 1.1 courant 0.63 (94 s)
+08:32:06 [newton] line search lam 1.0000: U nan (from 13009.872) courant nan
+08:33:40 [newton] line search lam 0.5000: U 12671.176 (from 13009.872) courant 0.70
+08:35:13 [newton 5] U 12671.17 |g| 2.72e+03 chi2 S 147.6 bh 17.8 gas 8200.1 mean_p 0.2 press 16959.8 star 0.2 courant 0.70 (94 s)
+08:36:46 [newton] line search lam 1.0000: U 10148.932 (from 12671.171) courant 0.81
+08:38:20 [newton 6] U 10148.94 |g| 5.51e+03 chi2 S 139.4 bh 29.5 gas 7290.8 mean_p 0.3 press 12822.0 star 0.1 courant 0.81 (93 s)

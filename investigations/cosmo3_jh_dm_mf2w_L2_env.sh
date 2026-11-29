@@ -4,3 +4,10 @@ export OM_MF=2 MU_DM=1 MU_LIK=pyr OM_LIK_GPYR=2 OM_NBAR=0.1435 MU_FREE=0,1,2 MU_
 export MU_P0=0.14302696453119998,3.0366466285505247,0.6736,0,0,0,0
 export OM_FISHER=/pscratch/sd/c/cjacobus/hyppm_runs/omega_fisher_per128_b500_dm_mf2_pyrL2.npy MU_J_S0=/pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_sbi_jh128/s0_small_128.npy
 export MU_J_WARMPM=1 MU_J_NITPM=250
+# 9.161 (2026-11-18): cosmology-only Metropolis moves after every trajectory, from trajectory 150 on (phases settled); proposal shape = the P(k)-only
+# posterior covariance of the same mock (cosmo3_dm_pk_baseline.py; external data: the seed-1000 mock's shape -- a proposal shape only, never in the target).
+# The theta mass is re-measured at the resumed state by the sampler itself (MU_J_HY_EQ, default on).
+export MU_J_TMOVE=${MU_J_TMOVE:-8} MU_J_TMOVE_T0=${MU_J_TMOVE_T0:-150}
+_pkb=/pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm_pk_baseline_mf2/samples_${MU_J_DSEED:-1000}.npz
+[ -n "${MU_J_DATA:-}" ] && _pkb=/pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm_pk_baseline_mf2/samples_1000.npz
+[ -f "$_pkb" ] && export MU_J_PKPOST=${MU_J_PKPOST:-$_pkb}

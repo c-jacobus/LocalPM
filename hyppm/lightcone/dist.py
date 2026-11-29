@@ -15,12 +15,27 @@ import numpy as onp
 DIST = ENV.get("LH_DIST", "0") == "1"
 RANK, NPROC = 0, 1
 _psum = None
+# LH_TRANSPORT=mpi (OPT-IN, 2026-11-20; DIFFPM_DESIGN.md sec 14 step 4; user: "Try host-staged MPI"): the processes are MPI ranks
+# (mpi4py on cray-mpich, the hyperion environment) and JAX never learns about the other processes -- no jax.distributed, no NCCL, no
+# compiled program spanning processes. Each process uses the GPUs it can see (srun --gpus-per-task=1 --gpu-bind=per_task:1 for one GPU per
+# process; one process per node sees its 4). Every cross-process operation is a host buffer through MPI: allreduce -> COMM.Allreduce,
+# the frames' halo swaps -> Sendrecv (shard.py). Gate: tests/diffpm/mpi_ring_check.py (bit-exact, 3.4-4.2 GB/s whole path).
+TRANSPORT = ENV.get("LH_TRANSPORT", "jax")
+assert TRANSPORT in ("jax", "mpi"), TRANSPORT
+MPI_ON, COMM, _MPI = False, None, None
 
 
 def init():
     """call before anything touches a JAX device."""
-    global RANK, NPROC
+    global RANK, NPROC, MPI_ON, COMM, _MPI
     import jax
+    if DIST and TRANSPORT == "mpi":
+        from mpi4py import MPI
+        _MPI, COMM = MPI, MPI.COMM_WORLD
+        RANK, NPROC, MPI_ON = COMM.Get_rank(), COMM.Get_size(), True
+        print(f"[dist] MPI rank {RANK}/{NPROC} on {MPI.Get_processor_name()}: {jax.local_device_count()} local device(s), host-staged "
+              f"transport (no jax.distributed)", flush=True)
+        return RANK, NPROC
     if DIST:
         # one process per NODE with all its GPUs: JAX's Slurm auto-detection otherwise assumes one process per
         # GPU and gives each process only device SLURM_LOCALID (the first 2-node test saw 1 local device)
@@ -63,6 +78,10 @@ def allreduce(x, piece=1 << 26):
     xn = onp.ascontiguousarray(onp.asarray(x))
     flat = xn.reshape(-1)
     out = onp.empty_like(flat)
+    if MPI_ON:
+        for o in range(0, flat.size, piece):
+            COMM.Allreduce(flat[o:o + piece], out[o:o + piece], op=_MPI.SUM)
+        return out.reshape(shp)
     nloc = jax.local_device_count()
     # the data sit in row 0 (local device 0) and the other local rows are zero: the psum over all global
     # devices is then exactly the sum over ranks (every device ends up with it; read device 0's shard)
@@ -78,3 +97,15 @@ def allreduce(x, piece=1 << 26):
 
 def allreduce_scalar(v):
     return float(allreduce(onp.asarray([v], onp.float64))[0]) if NPROC > 1 else float(v)
+
+
+def swap(fwd, bwd, to_plus, to_minus):
+    """MPI transport: the halo swap of the frames. fwd / bwd: (source rank, destination rank) pairs of the +axis / -axis shifts (the
+    ppermute tables of the JAX transport). Sends `to_plus` along fwd and `to_minus` along bwd; returns (from_minus, from_plus), host
+    arrays of the same shapes (equal blocks). Two Sendrecv: deadlock-free, and correct when both neighbours are the same rank."""
+    plus, minus = dict(fwd)[RANK], dict(bwd)[RANK]
+    a, b = onp.ascontiguousarray(to_plus), onp.ascontiguousarray(to_minus)
+    fm, fp = onp.empty_like(a), onp.empty_like(b)
+    COMM.Sendrecv(a, dest=plus, sendtag=11, recvbuf=fm, source=minus, recvtag=11)
+    COMM.Sendrecv(b, dest=minus, sendtag=12, recvbuf=fp, source=plus, recvtag=12)
+    return fm, fp

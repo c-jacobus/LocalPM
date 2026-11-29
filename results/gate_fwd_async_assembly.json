@@ -1,0 +1,21 @@
+{
+ "gate": "LH_FWD_ASYNC (lean forward: transfers + host overlap-add behind the GPU work) vs the inline path, onion pilot tier 0 (256 per Gpc/h, 1024^3, 64 tiles, 4 GPUs)",
+ "inline_vs_async": {
+  "max_abs": 0.000427,
+  "rel_rms": 5.62e-06
+ },
+ "inline_vs_inline_floor": {
+  "max_abs": 0.00037,
+  "rel_rms": 4.64e-06
+ },
+ "absolute": {
+  "mean": 0.9999999996,
+  "sigma": 0.8691,
+  "max": 146.04
+ },
+ "warm_tile_pass_s": {
+  "inline": 16.7,
+  "async_": 12.2
+ },
+ "verdict": "PASS: equal at the run-to-run floor (the forward itself is not bit-reproducible: GPU scatter order)"
+}

@@ -1,0 +1,16 @@
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[build] short-range force mesh dx / 1 (LH_MF=1)
+[build] force convf: far field 20 Gaussians on 5 levels of the 46^3 window, short range multilevel on 152^3; transpose dot-product tests rel 3.8e-06 (field), 1.0e-07 (B_k)
+[build] chunk force convf; long-range source deposits order 2; PGD off; HEFT FoG = POTENTIAL width (alpha 2.2, D0 10, w 0.5; band k_l 0.35 k_s 1.6)
+[build] prior domain (256, 256, 128) cells = [1000. 1000.  500.] Mpc/h; active 2x2x1 chunks of 128 (+8) at chunk offset (0,0,0); long-range source on 4 windows of 144^3; OPEN tile: 4-cell 2LPT ghost layer, mesh 152^3
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 83^3 coarse windows (79^3 interior; 18 cells = 281 Mpc/h beyond the 46^3 potential window), no global solve; WARNING: windows exceed the periodic box along [0, 1, 2] (they wrap)
+[build] memory layout at MF 1: resident (fused backward) -- C = 128 on a 75 GiB device (resident measured to fit: 23 GiB at the 2x mesh)
+[build] device-resident mode: full (GPU 75 GiB); serial paint levels True, prefix recompute True; lightcone cache parked on the host False
+rep 0: forward 124.43s gradient 176.50s
+rep 1: forward 0.25s gradient 0.39s
+rep 2: forward 0.21s gradient 0.34s
+g: max rel 1.11e-05  rms rel 9.42e-06  max |P-1| 3.52e-07  max 1-r 2.39e-09
+m: max rel 6.96e-06  rms rel 6.73e-06  max |P-1| 2.46e-07  max 1-r 4.83e-10
+ge: max rel 9.62e-03  rms rel 4.58e-04  max |P-1| 1.28e-04  max 1-r 1.08e-06
+forward 0.62 -> 0.21s; gradient 0.98 -> 0.34s
+=== exit 0 Wed Nov 18 12:40:58 PM PST 2026 ===

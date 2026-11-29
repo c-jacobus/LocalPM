@@ -1,0 +1,39 @@
+=== 19:55:08 frames, 8 MPI ranks
+[mpif r0/8] slab: pre vs the global field host 0.0e+00 / device 0.0e+00; adjoint identity host 2.6e-07 / device 2.6e-07
+[mpif r0/8] block(4, 1, 2): pre vs the global field host 0.0e+00 / device 0.0e+00; adjoint identity host 3.7e-08 / device 3.7e-08
+[mpif r0/8] allreduce vs the closed form 0.0e+00
+[mpif r0/8] PASS
+=== 19:55:19 coarse split, 8 MPI ranks
+[coarse_dist r0] coarse1: forward rel 6.49e-15, adjoint rel 7.09e-15
+[coarse_dist r0] c2: forward rel 2.51e-13, adjoint rel 7.28e-14
+[coarse_dist r0] bao: forward rel 6.26e-16, adjoint rel 6.47e-16
+[coarse_dist r0] PASS
+=== 20:00:32 ref_61712641: -N 1 -n 1 --ntasks-per-node=1 -c 128 --gpus-per-node=4 LH_FRAME=slab LH_NDEV=1 LH_GPU_PER_PROC=1
+[5gpc r0/1] box [500.0, 500.0, 500.0] Mpc/h, frame slab grid (1, 1, 1), owned (0, 0, 0) + (256, 256, 256), local (450, 256, 256), chunks here 8, tiles C 128 B 16, NP 8, stop True, observer [250.0, 250.0, 250.0]; build 22
+[5gpc r0] pass 0: forward 79.4 s
+[5gpc r0] pass 0: forward 79.4 s, gradient 122.5 s; galaxy std 2.1327, finite True
+[5gpc] rank 0 done in 225 s
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+[dist] rank 0/1: 1 local / 1 global devices
+:UNKNOWN:Error received from peer  {grpc_message:"Cancelling all calls", grpc_status:14}
+=== 20:04:30 b222_mpi_61712641: -N 2 -n 8 --ntasks-per-node=4 -c 32 --gpus-per-task=1 --gpu-bind=per_task:1 LH_TRANSPORT=mpi LH_FRAME=block LH_PGRID=2,2,2 LH_NDEV=1
+[5gpc r0/8] box [500.0, 500.0, 500.0] Mpc/h, frame block grid (2, 2, 2), owned (0, 0, 0) + (128, 128, 128), local (322, 322, 322), chunks here 1, tiles C 128 B 16, NP 8, stop True, observer [250.0, 250.0, 250.0]; build 2
+[5gpc r0] pass 0: forward 63.4 s
+[5gpc r0] pass 0: forward 63.4 s, gradient 163.8 s; galaxy std 2.1482, finite True
+[5gpc] rank 0 done in 251 s
+[dist] MPI rank 0/8 on nid008292: 1 local device(s), host-staged transport (no jax.distributed)
+[ic] global coarse stages split over 1 GPU(s) (LH_IC_GSPLIT=auto)
+   vs ref: {"a": "b222_mpi_61712641", "b": "ref_61712641", "nproc": [8, 1], "g": {"rel_rms": 1.8291532049147657e-05, "max_abs": 0.0036907196044921875, "ref_rms": 2.355508326209769}, "m": {"rel_rms": 1.451955419643915e-05, "max_abs": 0.0067291259765625, "ref_rms": 2.866263552027687}, "ge": {"rel_rms": 0.000632018635514557, "max_abs": 0.0007117204368114471, "ref_rms": 0.010818679369035557}}
+=== 20:08:58 b222_jax_61712641: -N 2 -n 8 --ntasks-per-node=4 -c 32 --gpus-per-node=4 LH_FRAME=block LH_PGRID=2,2,2 LH_NDEV=1 LH_GPU_PER_PROC=1
+[5gpc r0/8] box [500.0, 500.0, 500.0] Mpc/h, frame block grid (2, 2, 2), owned (0, 0, 0) + (128, 128, 128), local (322, 322, 322), chunks here 1, tiles C 128 B 16, NP 8, stop True, observer [250.0, 250.0, 250.0]; build 2
+[5gpc r0] pass 0: forward 105.0 s
+[5gpc r0] pass 0: forward 105.0 s, gradient 163.0 s; galaxy std 2.1482, finite True
+[5gpc] rank 0 done in 291 s
+Additional GRPC error information from remote target coordination_service while calling /tensorflow.CoordinationService/WatchJobState:
+[dist] rank 0/8: 1 local / 8 global devices
+[ic] global coarse stages split over 8 GPU(s) (LH_IC_GSPLIT=auto)
+:UNKNOWN:Error received from peer  {grpc_message:"CANCELLED", grpc_status:1} [type.googleapis.com/tensorflow.DerivedStatus='']
+:UNKNOWN:Error received from peer  {grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.129:63745: Failed to connect to remote host: Connection refused", grpc_status:14}
+:UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:"failed to connect to all addresses; last error: UNKNOWN: ipv4:128.55.82.129:63745: Failed to connect to remote host: Connection refused"}
+   vs ref: {"a": "b222_jax_61712641", "b": "ref_61712641", "nproc": [8, 1], "g": {"rel_rms": 1.839374972435724e-05, "max_abs": 0.0045490264892578125, "ref_rms": 2.355508326209769}, "m": {"rel_rms": 1.4680972235116807e-05, "max_abs": 0.00620269775390625, "ref_rms": 2.866263552027687}, "ge": {"rel_rms": 0.0007436830699584759, "max_abs": 0.0011643227189779282, "ref_rms": 0.010818679369035557}}
+=== 20:14:06 done

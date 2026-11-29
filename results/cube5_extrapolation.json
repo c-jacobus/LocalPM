@@ -1,0 +1,331 @@
+{
+ "rules": "Run time of the 5 Gpc/h cube for each code of the matched-resolution comparison (2026-11-18, user: \"extrapolate runtimes to the 5 Gpc Cube,\nusing the established aperiodic chunk losses\"). Measured per-tile / per-box times x the tile count each code needs, with the established\nstitching rules; nothing here is a new measurement.\n\nRules (CODE_AUDIT_2026-11-02.md addenda 2026-11-13 and (d)):\n  ours        open tiles (Lagrangian ownership, 2LPT ghosts): the core volumes tile the cube exactly; cost = the production tile record per Gpc^3\n              (DIFFPM_DESIGN.md 7.3; B = 16 at 512 / Gpc, 8 at 256) x 125 Gpc^3. Includes the FFT-free ICs and their gradient: no global stage.\n  periodic    (DISCO-DJ, pmwd, JaxPM): tile = core + a 125 Mpc/h buffer each side (64 cells at 512 / Gpc -- the validated \"B = 64 + large-scale\n              correction\" mosaic, stitching < 10% of each code's own error; 32 cells at 256 / Gpc = the same physical width, ASSUMED to carry\n              over), evolved as its own periodic box; tiles = ceil(N_cube / core)^3; + the large-scale correction per tile (measured) + ONE global\n              stage for the cube's linear field and psi_1 (2560^3: 253 s on a CPU node, bench_global_ic_2560.json; 1280^3 scaled N^3 log N).\n              Each code uses the LARGEST tile it can run on one A100-80GB -- separately for the forward and the gradient (memory differs).\n  gradient    one gradient evaluation from scratch: jax.vjp for the FFT codes (it includes the forward), forward + backward for ours.\nWall time = GPU-h / number of GPUs (tiles are independent after the global stage).\n    python cube5_extrapolate.py   -> results/cube5_extrapolation.json",
+ "configs": {
+  "512_1x": {
+   "cube_particles": 2560,
+   "codes": {
+    "Ours (8)": {
+     "forward": {
+      "gpu_s": 478.34837436676025,
+      "s_per_gpc3": 3.826786994934082,
+      "source": "bench_lc_chunk512_full_diffpm_n512_c512_mf1_none.json",
+      "particles_evolved_over_cube": 1.199462890625
+     },
+     "gradient": {
+      "gpu_s": 1649.1383612155914,
+      "s_per_gpc3": 13.193106889724731,
+      "source": "bench_lc_chunk512_full_diffpm_n512_c512_mf1_none.json",
+      "particles_evolved_over_cube": 1.199462890625
+     },
+     "note": "open tiles C = 512, B = 16: cores tile the cube; per-Gpc^3 production record x 125"
+    },
+    "DISCO-DJ (8)": {
+     "forward": {
+      "tile": 640,
+      "core": 512,
+      "tiles": 125,
+      "s_per_tile": 2.420280361175537,
+      "gpu_s": 302.53504514694214,
+      "particles_evolved_over_cube": 1.953125,
+      "source": "5 Gpc run, 640^3 tiles (BFC)",
+      "note": "measured on the real cube"
+     },
+     "gradient": {
+      "tile": 512,
+      "core": 384,
+      "tiles": 343,
+      "s_per_tile": 6.463621139526367,
+      "gpu_s": 2217.022050857544,
+      "particles_evolved_over_cube": 2.744,
+      "source": "5 Gpc run, 512^3 tiles: the 640^3 gradient asks 162 GiB",
+      "note": "vjp, measured on the real cube"
+     }
+    },
+    "pmwd (16)": {
+     "forward": {
+      "tile": 512,
+      "core": 384,
+      "tiles": 343,
+      "s_per_tile": 4.387972712516785,
+      "gpu_s": 1505.0746403932571,
+      "particles_evolved_over_cube": 2.744,
+      "source": "bench_mosaic_time_pmwd_n16_T512",
+      "note": ""
+     },
+     "gradient": {
+      "tile": 512,
+      "core": 384,
+      "tiles": 343,
+      "s_per_tile": 20.100841760635376,
+      "gpu_s": 6894.588723897934,
+      "particles_evolved_over_cube": 2.744,
+      "source": "bench_mosaic_time_pmwd_n16_T512",
+      "note": "vjp"
+     }
+    },
+    "JaxPM (64)": {
+     "forward": {
+      "tile": 512,
+      "core": 384,
+      "tiles": 343,
+      "s_per_tile": 16.02114474773407,
+      "gpu_s": 5495.252648472786,
+      "particles_evolved_over_cube": 2.744,
+      "source": "bench_mosaic_time_jaxpm_n64_T512",
+      "note": ""
+     },
+     "gradient": {
+      "tile": 256,
+      "core": 128,
+      "tiles": 8000,
+      "s_per_tile": 7.368169546127319,
+      "gpu_s": 58945.356369018555,
+      "particles_evolved_over_cube": 8.0,
+      "source": "bench_mosaic_time_jaxpm_n64_T256",
+      "note": "vjp; the 512^3 gradient asks 348 GiB, 384^3 137 GiB"
+     }
+    }
+   }
+  },
+  "512_2x": {
+   "cube_particles": 2560,
+   "codes": {
+    "Ours (16)": {
+     "forward": {
+      "gpu_s": 2047.9679107666016,
+      "s_per_gpc3": 16.383743286132812,
+      "source": "bench_lc_chunk256_full_diffpm_n512_c256_mf2_none.json",
+      "particles_evolved_over_cube": 1.423828125
+     },
+     "gradient": {
+      "gpu_s": 6129.650831222534,
+      "s_per_gpc3": 49.03720664978027,
+      "source": "bench_lc_chunk256_full_diffpm_n512_c256_mf2_none.json",
+      "particles_evolved_over_cube": 1.423828125
+     },
+     "note": "open tiles C = 256, B = 16: cores tile the cube; per-Gpc^3 production record x 125"
+    },
+    "DISCO-DJ (16)": {
+     "forward": {
+      "tile": 512,
+      "core": 384,
+      "tiles": 343,
+      "s_per_tile": 6.529388189315796,
+      "gpu_s": 2239.580148935318,
+      "particles_evolved_over_cube": 2.744,
+      "source": "meta_discodj_m2_n16 (512^3 box on 1024^3 mesh as a tile)",
+      "note": "LS not included (~0.03 s)"
+     },
+     "gradient": {
+      "tile": 256,
+      "core": 128,
+      "tiles": 8000,
+      "s_per_tile": 2.6016364097595215,
+      "gpu_s": 20813.091278076172,
+      "particles_evolved_over_cube": 8.0,
+      "source": "bench_discodj_matched_mf2_n16_r256 (256^3 on 512^3: same arrays as a 256^3 tile)",
+      "note": "vjp; the 512^3 2x gradient runs out of memory; 384^3 not tried -> upper bound"
+     }
+    },
+    "JaxPM (64)": {
+     "forward": {
+      "tile": 256,
+      "core": 128,
+      "tiles": 8000,
+      "s_per_tile": 2.5896599292755127,
+      "gpu_s": 20717.2794342041,
+      "particles_evolved_over_cube": 8.0,
+      "source": "meta_jaxpm_m2_n64_r256 (patched 2x)",
+      "note": "the 512^3 2x forward asks 70 GiB"
+     },
+     "gradient": {
+      "tile": 256,
+      "core": 128,
+      "tiles": 8000,
+      "s_per_tile": 13.445707082748413,
+      "gpu_s": 107565.6566619873,
+      "particles_evolved_over_cube": 8.0,
+      "source": "meta_jaxpm_m2_n64_r256",
+      "note": "vjp"
+     }
+    }
+   }
+  },
+  "256_2x": {
+   "cube_particles": 1280,
+   "codes": {
+    "Ours (16)": {
+     "forward": {
+      "gpu_s": 209.81448888778687,
+      "s_per_gpc3": 1.678515911102295,
+      "source": "bench_lc_chunk256_full_diffpm_n256_c256_mf2_none.json",
+      "particles_evolved_over_cube": 1.199462890625
+     },
+     "gradient": {
+      "gpu_s": 636.5464329719543,
+      "s_per_gpc3": 5.092371463775635,
+      "source": "bench_lc_chunk256_full_diffpm_n256_c256_mf2_none.json",
+      "particles_evolved_over_cube": 1.199462890625
+     },
+     "note": "open tiles C = 256, B = 8: cores tile the cube; per-Gpc^3 production record x 125"
+    },
+    "DISCO-DJ (16)": {
+     "forward": {
+      "tile": 512,
+      "core": 448,
+      "tiles": 27,
+      "s_per_tile": 6.529388189315796,
+      "gpu_s": 176.2934811115265,
+      "particles_evolved_over_cube": 1.728,
+      "source": "meta_discodj_m2_n16 (a 512^3 2x tile: same arrays)",
+      "note": ""
+     },
+     "gradient": {
+      "tile": 256,
+      "core": 192,
+      "tiles": 343,
+      "s_per_tile": 2.6016364097595215,
+      "gpu_s": 892.3612885475159,
+      "particles_evolved_over_cube": 2.744,
+      "source": "bench_discodj_matched_mf2_n16_r256",
+      "note": "vjp; the 512^3 2x gradient runs out of memory"
+     }
+    },
+    "JaxPM (64)": {
+     "forward": {
+      "tile": 256,
+      "core": 192,
+      "tiles": 343,
+      "s_per_tile": 2.5896599292755127,
+      "gpu_s": 888.2533557415009,
+      "particles_evolved_over_cube": 2.744,
+      "source": "meta_jaxpm_m2_n64_r256",
+      "note": "the 512^3 2x forward asks 70 GiB"
+     },
+     "gradient": {
+      "tile": 256,
+      "core": 192,
+      "tiles": 343,
+      "s_per_tile": 13.445707082748413,
+      "gpu_s": 4611.877529382706,
+      "particles_evolved_over_cube": 2.744,
+      "source": "meta_jaxpm_m2_n64_r256",
+      "note": "vjp"
+     }
+    }
+   }
+  }
+ },
+ "table": [
+  {
+   "config": "512_1x",
+   "code": "Ours (8)",
+   "fwd_gpu_h": 0.13287454843521118,
+   "grad_gpu_h": 0.4580939892265532,
+   "fwd_tiles": null,
+   "grad_tiles": null,
+   "overhead_fwd": 1.199462890625,
+   "overhead_grad": 1.199462890625,
+   "global_stage_cpu_s": null
+  },
+  {
+   "config": "512_1x",
+   "code": "DISCO-DJ (8)",
+   "fwd_gpu_h": 0.08403751254081726,
+   "grad_gpu_h": 0.61583945857154,
+   "fwd_tiles": 125,
+   "grad_tiles": 343,
+   "overhead_fwd": 1.953125,
+   "overhead_grad": 2.744,
+   "global_stage_cpu_s": 253.0132131576538
+  },
+  {
+   "config": "512_1x",
+   "code": "pmwd (16)",
+   "fwd_gpu_h": 0.418076288998127,
+   "grad_gpu_h": 1.9151635344160927,
+   "fwd_tiles": 343,
+   "grad_tiles": 343,
+   "overhead_fwd": 2.744,
+   "overhead_grad": 2.744,
+   "global_stage_cpu_s": 253.0132131576538
+  },
+  {
+   "config": "512_1x",
+   "code": "JaxPM (64)",
+   "fwd_gpu_h": 1.5264590690202182,
+   "grad_gpu_h": 16.373710102505154,
+   "fwd_tiles": 343,
+   "grad_tiles": 8000,
+   "overhead_fwd": 2.744,
+   "overhead_grad": 8.0,
+   "global_stage_cpu_s": 253.0132131576538
+  },
+  {
+   "config": "512_2x",
+   "code": "Ours (16)",
+   "fwd_gpu_h": 0.5688799752129449,
+   "grad_gpu_h": 1.7026807864507039,
+   "fwd_tiles": null,
+   "grad_tiles": null,
+   "overhead_fwd": 1.423828125,
+   "overhead_grad": 1.423828125,
+   "global_stage_cpu_s": null
+  },
+  {
+   "config": "512_2x",
+   "code": "DISCO-DJ (16)",
+   "fwd_gpu_h": 0.6221055969264773,
+   "grad_gpu_h": 5.7814142439100475,
+   "fwd_tiles": 343,
+   "grad_tiles": 8000,
+   "overhead_fwd": 2.744,
+   "overhead_grad": 8.0,
+   "global_stage_cpu_s": 253.0132131576538
+  },
+  {
+   "config": "512_2x",
+   "code": "JaxPM (64)",
+   "fwd_gpu_h": 5.754799842834473,
+   "grad_gpu_h": 29.87934907277425,
+   "fwd_tiles": 8000,
+   "grad_tiles": 8000,
+   "overhead_fwd": 8.0,
+   "overhead_grad": 8.0,
+   "global_stage_cpu_s": 253.0132131576538
+  },
+  {
+   "config": "256_2x",
+   "code": "Ours (16)",
+   "fwd_gpu_h": 0.058281802468829684,
+   "grad_gpu_h": 0.17681845360332066,
+   "fwd_tiles": null,
+   "grad_tiles": null,
+   "overhead_fwd": 1.199462890625,
+   "overhead_grad": 1.199462890625,
+   "global_stage_cpu_s": null
+  },
+  {
+   "config": "256_2x",
+   "code": "DISCO-DJ (16)",
+   "fwd_gpu_h": 0.04897041141986847,
+   "grad_gpu_h": 0.2478781357076433,
+   "fwd_tiles": 27,
+   "grad_tiles": 343,
+   "overhead_fwd": 1.728,
+   "overhead_grad": 2.744,
+   "global_stage_cpu_s": 28.833253613943015
+  },
+  {
+   "config": "256_2x",
+   "code": "JaxPM (64)",
+   "fwd_gpu_h": 0.246737043261528,
+   "grad_gpu_h": 1.281077091495196,
+   "fwd_tiles": 343,
+   "grad_tiles": 343,
+   "overhead_fwd": 2.744,
+   "overhead_grad": 2.744,
+   "global_stage_cpu_s": 28.833253613943015
+  }
+ ]
+}

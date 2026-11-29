@@ -1,0 +1,5 @@
+=== 18:59:36 64 MB
+[mpi-ring] ranks 8 nodes 2  64 MB  bit_exact True  whole path 3.36 GB/s (min) 3.79 (median)  wire 6.78 GB/s (min)
+=== 18:59:48 512 MB
+[mpi-ring] ranks 8 nodes 2  512 MB  bit_exact True  whole path 4.15 GB/s (min) 4.16 (median)  wire 8.35 GB/s (min)
+=== 18:59:57 done

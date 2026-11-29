@@ -1,0 +1,26 @@
+{
+ "3002": {
+  "n": 154796675,
+  "n1": 77398561,
+  "shift": 0.0,
+  "max_abs_diff_vs_existing": 3.353761712787673e-12,
+  "P_half_difference_lowk": 3.07652828627644,
+  "expected_2x_shot_sum": 3.2300435393988227
+ },
+ "3003": {
+  "n": 154796675,
+  "n1": 77387913,
+  "shift": 0.0,
+  "max_abs_diff_vs_existing": 3.865352482534945e-12,
+  "P_half_difference_lowk": 2.902377314765059,
+  "expected_2x_shot_sum": 3.230043597966218
+ },
+ "3004": {
+  "n": 154796675,
+  "n1": 77395041,
+  "shift": 0.0,
+  "max_abs_diff_vs_existing": 3.296918293926865e-12,
+  "P_half_difference_lowk": 3.2212148060031494,
+  "expected_2x_shot_sum": 3.230043545231264
+ }
+}

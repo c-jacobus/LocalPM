@@ -23,6 +23,9 @@ from hyppm.lightcone import lightcone_hmc_mosaic as LH  # noqa: E402
 import jax  # noqa: E402
 import jax.numpy as jnp  # noqa: E402
 
+if os.environ.get("SNAPSHOT", "0") == "1":             # 2026-11-20: the flat-sky single-epoch variant (parallel line of sight: a periodic box
+    from hyppm.lightcone import snapshot_overrides as _SO     # is then self-consistent -- an observer INSIDE a periodic box is not, at its wrap seams)
+    _SO.apply()
 C, B = int(os.environ.get("GATE_C", 128)), int(os.environ.get("GATE_B", 32))   # GATE_C, GATE_B: chunk core and buffer (2026-10-15 lptbc + buffer sweep)
 OUT = Path("/pscratch/sd/c/cjacobus/hyppm_runs/speed_gate")
 REPO = Path(__file__).resolve().parents[1]

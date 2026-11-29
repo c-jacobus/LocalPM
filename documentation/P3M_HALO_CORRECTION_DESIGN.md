@@ -976,3 +976,736 @@ measured kernels on the real state: stencil w3 0.24 + 0.45 = 0.69 s, w4 0.48 + 0
 Memory: P3M's backward holds one cotangent accumulator beside the forward's (2 x 2.1 GB at C = 512; the list adds ~5 GB of sorted
 copies); PGD one mesh and one displacement field (~2.5 GB). So in gradient time PGD is free and P3M is the whole bill; the list kernel's
 efficiency (11.6) is what sets how much of that bill an inference run can afford.
+
+## 12. The faster all-pairs kernel, and the correction against production at the 1x and 2x mesh (2026-11-19)
+
+User: "build the faster pair-list kernel, try and gate this on all metrics, relative to prod at 1x and 2x force mesh".
+
+### 12.1 The kernel (`hyppm/gravity/pp_list.py`, same pairs / arithmetic / VJP)
+* What did NOT help: the sec 11.6 plan (cells of r_cut / 2, 125 neighbours) -- slower at every tile shape (1.41 / 1.31 s vs 0.66); a
+  cluster layout (`hyppm/gravity/pp_cluster.py`: Morton i-tiles, z-sorted columns, binary search or cell starts) -- correct to 1.7e-7 but
+  2.7-5.7 s: on the real state it examines 8.0x the useful pairs against the cell list's 4.9x (sparse halo edges give column runs of
+  median 1 particle); an arithmetic f(r) in place of the table gather -- 20% SLOWER (the gather is not the bottleneck).
+* What did: the tile shape and warp count. (32, 32) / 4 warps (the original) 2.22 s; (32, 32) / 8 warps 1.01 s; (16, 16) / 4 warps
+  0.76 s; and the 27-neighbour loop as a dynamic fori_loop over an offset table instead of unrolled code (compile time, and 0.76 ->
+  0.66 s). Now the default: TI = TJ = 16, 4 warps, cell = r_cut, dynamic neighbour loop (`neighbours(cell, r_cut)` also supports
+  smaller cells; measured slower).
+* Gate (`investigations/gate_pp_list.py` -> `results/gate_pp_list.json`): forward vs brute force (float64) rms 1.29e-6, max 4.1e-6;
+  VJP x 1.33e-5 rms, w 1.5e-6; momentum ~1e-8; inactive outputs exactly 0. On the fid512 z = 0 state (134M particles, window on 43%):
+  forward 2.22 -> **0.66 s** (3.3x), VJP 4.01 -> **0.90 s** (4.5x), list build 0.26 s.
+* The 2x mesh's pair force measured for the first time (`pp_phase0_pairforce.py PP_DX=0.9766 PP_ALPHA=3.6` ->
+  `results/pp_pairforce_dx0.9766_a3.6.json`; approximation: its long range is built from the fine deposit, the harness's from the
+  lattice deposit -- immaterial below 2 fine cells). The harness picks the table by QH_MF.
+
+### 12.2 Against production (Quijote fid512, matched phases, harness at the production settings: C 256 / B 16 / G 16, a = 0.1, diffpm,
+window = density smoothstep 3 -> 10, list kernel; warm forward per C = 256 chunk; P / P_Q - 1 and 1 - r)
+
+| run | s / chunk | P at k 0.2-0.3 / 0.3-0.5 / 0.5-0.75 / 0.75-1 | 1 - r at 0.3-0.5 / 0.5-0.75 / 0.75-1 |
+|---|---|---|---|
+| 1x / 8, production | 1.7 | -2.77 / -6.69 / -13.7 / -22.4% | 2.44e-3 / 7.40e-3 / 1.79e-2 |
+| 1x / 8 + pairs eps 0.6, M 1, from step 4 | 2.1 | -2.63 / -6.45 / -12.9 / -19.9% | 2.55e-3 / 7.65e-3 / 1.79e-2 |
+| 1x / 8 + pairs eps 0.2, M 8, from step 4 | 4.6 | -2.37 / -5.73 / -11.2 / -16.9% | 2.53e-3 / 7.41e-3 / 1.69e-2 |
+| 1x / 8 + pairs eps 0.2, M 8, from step 1 | 5.4 | -2.16 / -5.22 / -10.3 / -15.8% | 2.37e-3 / 6.87e-3 / 1.58e-2 |
+| (same, r_cut 3 dx) | 5.8 | identical to 1e-4 | identical |
+| 1x / 12, production | 1.9 | -2.74 / -6.68 / -13.9 / -23.0% | 2.33e-3 / 7.10e-3 / 1.74e-2 |
+| **1x / 12 + pairs eps 0.2, M 8, from step 5** | **6.5** | **-1.81 / -4.26 / -8.2 / -12.5%** | **2.12e-3 / 6.00e-3 / 1.37e-2** |
+| 2x / 16, production | 4.0 | -0.78 / -2.14 / -4.9 / -8.9% | 2.41e-3 / 6.21e-3 / 1.37e-2 |
+| 2x / 16 + pairs eps 0.2, M 4, from step 7, r_cut 1.5 dx | 7.0 | -0.72 / -2.00 / -4.6 / -8.1% | 2.41e-3 / 6.21e-3 / 1.36e-2 |
+
+Large scales unchanged in every run (k < 0.1: within 5e-4 in P, 1 - r identical). Switch-on at step 1 and step 2 give identical
+fields (the window is empty that early). Halo mass function (FoF b = 0.2, >= 15 particles; `pp_hmf.py` -> `results/pp_hmf_fid512.json`):
+haloes found / truth and matched median mass at truth N 45-152 / 152-456: 1x prod 0.47, 0.67 / 0.88; 1x + pairs (eps 0.6) 0.54,
+0.84 / 0.94; 1x + pairs (eps 0.2, from step 4) 0.57, 0.88 / 0.96; 2x prod 0.82, 0.94 / 1.00; 2x + pairs 0.86, 0.96 / 1.00.
+Force law: `code-comp/force_accuracy_p3m.{pdf,png}` (`investigations/force_accuracy_p3m.py`): with eps 0.2 the 1x force reaches ~0.9 of
+Newton at 0.3 cells; at 1-3 cells the correction (direction-averaged, tapered from 1.2 to 2 cells) leaves the anisotropic scatter and the
++-4% ringing.
+
+### 12.3 Reading
+* The faster kernel makes the accurate setting affordable: 2.7-3.8x the bare 1x dynamics instead of the record's ~35x.
+* At 8 steps the correction must be on from the start for phases (from step 4 it costs phases at 0.3-0.75; from step 1, 1 - r
+  x0.97 / 0.93 / 0.88). With 12 steps it is the best PHASES of every run here, 2x mesh included, at k <= 0.75 (1 - r x0.87 / 0.81 / 0.77
+  vs 1x / 8), with power between the 1x and the 2x mesh; cost 6.5 s vs 1.7 (1x / 8) and 4.0 (2x / 16).
+* The 2x mesh remains the cheaper way to POWER and to haloes (82% vs 57% found; masses right above 150 particles); on top of it the
+  correction adds little (+0.1-0.8 points, haloes 0.82 -> 0.86, phases unchanged) for +75% time.
+* Not yet measured: the correction's gradient through the full model (kernel VJP 0.90 s per evaluation; the harness is forward
+  only), the lightcone tile port, and tracer refits. No default changed.
+
+### 12.4 Step count (2026-11-19, user: "try 32 and 64 at 1x and 2x"; 1x on the jupyter node, 2x as one-arm debug jobs 61630035-38,
+`slurm/qh_arm_debug.sbatch`, logs results/qh-arm-2x_np*.out). Pairs: eps 0.2, on from step 1, sub-steps M x NP = 64 at 1x (M 2 / 1),
+r_cut 1.5 dx at 2x (M 2 / 1). Same harness and settings as 12.2; warm s per C = 256 chunk.
+
+| run | s / chunk | P at k 0.2-0.3 / 0.3-0.5 / 0.5-0.75 / 0.75-1 | 1 - r at 0.3-0.5 / 0.5-0.75 / 0.75-1 |
+|---|---|---|---|
+| 1x / 8 production (12.2) | 1.7 | -2.77 / -6.69 / -13.7 / -22.4% | 2.44e-3 / 7.40e-3 / 1.79e-2 |
+| 1x / 32 production | 2.6 | -2.74 / -6.75 / -14.1 / -23.6% | 2.26e-3 / 6.94e-3 / 1.71e-2 |
+| 1x / 64 production | 3.9 | -2.75 / -6.76 / -14.2 / -23.6% | 2.25e-3 / 6.92e-3 / 1.71e-2 |
+| 1x / 32 + pairs | 5.8 | -1.64 / -3.79 / -7.1 / -10.7% | 2.00e-3 / 5.59e-3 / 1.27e-2 |
+| **1x / 64 + pairs** | **8.3** | **-1.48 / -3.29 / -5.9 / -8.5%** | **1.97e-3 / 5.47e-3 / 1.24e-2** |
+| 2x / 16 production (12.2) | 4.0 | -0.78 / -2.14 / -4.9 / -8.9% | 2.41e-3 / 6.21e-3 / 1.37e-2 |
+| 2x / 32 production | 6.6 | -0.71 / -1.97 / -4.6 / -8.6% | 2.38e-3 / 6.07e-3 / 1.33e-2 |
+| 2x / 64 production | 11.9 | -0.71 / -1.97 / -4.6 / -8.6% | 2.38e-3 / 6.07e-3 / 1.33e-2 |
+| 2x / 32 + pairs | 10.1 | -0.63 / -1.76 / -4.1 / -7.6% | 2.37e-3 / 6.03e-3 / 1.32e-2 |
+| 2x / 64 + pairs | 16.8 | -0.63 / -1.75 / -4.1 / -7.6% | 2.37e-3 / 6.02e-3 / 1.31e-2 |
+
+k < 0.1 unchanged in every run (within 1.4e-3 in P). Reading: without pairs, steps buy nothing in power at either mesh (the mesh sets it)
+and little in phases (1x: 1 - r -7% from 8 to 32 steps, flat beyond; 2x: flat beyond 32). With pairs at 1x, steps keep paying: 64 steps
+give the best phases of every run in this study at k >= 0.3 (1 - r x0.81 / 0.74 / 0.69 of 1x / 8; x0.82 / 0.88 / 0.91 of 2x / 16) and
+power within 1.2-1.3 points of the 2x mesh at 0.3-0.75, better above 0.75 (-8.5 vs -8.9%), at 2.1x the 2x / 16 time. The 2x mesh saturates
+at 32 steps with or without pairs (1 - r ~2.4e-3 at 0.3-0.5: its floor here is not the force -- possibly the a = 0.1 start, which this file
+and CLAUDE.md say a 2x mesh should not use; not tested). No default changed.
+
+### 12.5 Early starts on the 2x mesh, the haloes, and how to arrange the steps (2026-11-19/20)
+
+**2x / 32 from earlier starts** (debug jobs 61632891-96 + one local arm; positions in `hyppm_runs/pp_fast/`): P at k 0.1-0.2 / 0.3-0.5 /
+0.75-1 and 1 - r at the same bands: a = 0.1 -0.15 / -2.0 / -8.6%, 3.1e-4 / 2.38e-3 / 1.33e-2; a = 0.05 +0.12 / -1.2 / -7.2%, 3.5e-4 /
+2.89e-3 / 1.50e-2; a = 0.02 +0.54 / -0.7 / -6.3%, 1.0e-3 / 7.95e-3 / 3.83e-2; a = 0.01 +1.07 / -0.2 / -5.6%, 2.2e-3 / 1.71e-2 / 7.98e-2
+(pairs: +0.1-0.9 points, 1 - r unchanged). Earlier starts buy power and wreck phases (7x at a = 0.01, large scales included, with +1%
+power at k 0.05-0.2): the 2x plateau of 12.4 is not the start epoch. **Haloes go the other way** (FoF b = 0.2, >= 15 particles,
+`pp_hmf.py`, `results/pp_hmf_fid512.json`, figure `code-comp/pp_halo_slice_steps.{pdf,png}`; found / truth, matched median mass at truth
+N 45-152): 2x / 16 a 0.1 0.82, 0.94; 2x / 32 a 0.05 0.84 / +pairs 0.88; a 0.02 0.89 / 0.92; a 0.01 0.94, 0.99 / **+pairs 0.98, 1.01**, with
+n(> 1e14-1e15) +4-6% high at a <= 0.02; 1x / 64 0.46, 0.65; 1x / 64 + pairs 0.57, 0.91 (abundance above 1e14 right, below 5e13 still
+< 60%). Halo abundance and field-level phases pull the start epoch in opposite directions.
+
+**Mesh steps vs pair sub-steps at the 1x mesh** (pairs eps 0.2 on from step 1; warm s per C = 256 chunk; P / 1 - r at k 0.3-0.5, then P
+at 0.5-0.75 / 0.75-1). NB the harness's M = 2 reproduces M = 1 exactly by construction (sec 12.2 note), so NP x 2 = NP x 1:
+
+| mesh steps x pair sub-steps | s | P 0.3-0.5 | 1 - r 0.3-0.5 | P 0.5-0.75 / 0.75-1 |
+|---|---|---|---|---|
+| 8 x 8 | 5.4 | -5.22% | 2.37e-3 | -10.3 / -15.8% |
+| 12 x 6 | 6.1 | -4.57% | 2.15e-3 | -8.9 / -13.7% |
+| 16 x 4 | 5.8 | -4.41% | 2.09e-3 | -8.6 / -13.2% |
+| 16 x 1 | 3.2 | -5.19% | 2.15e-3 | -10.4 / -16.4% |
+| 24 x 1 | 4.6 | -4.25% | 2.04e-3 | -8.2 / -12.6% |
+| **32 x 1** | **4.8** | **-3.79%** | **2.00e-3** | **-7.1 / -10.7%** |
+| 48 x 1 | 6.5 | -3.41% | 1.97e-3 | -6.2 / -9.1% |
+| 64 x 1 | 8.3 | -3.29% | 1.97e-3 | -5.9 / -8.5% |
+
+Sub-cycling the pairs is the WORSE use of the same evaluations: at equal cost mesh steps win every time (16 x 4 at 5.8 s loses to 32 x 1
+at 4.8 s); the pair force and the mesh force need the same time resolution. Knee at 32-48 uniform-in-D steps with one pair
+evaluation per step; 32 x 1 is 2.8x the 1x / 8 production and 1.2x the 2x / 16, with better phases than either.
+
+**The 1-3 cell residual is sub-cell, not angular**: in the point-mass test (production 1x tile) the radial force scatters by 12-16%
+(std) at 1-3 cells; cubic harmonics in the direction (K4, K6) explain 0-13% of that variance. The rest depends on where the two
+particles sit in their cells -- which a direction- and position-averaged pair table cannot remove, and a wider r_cut cannot reach
+(3 dx changed nothing, 12.2). The two cures: subtract the EXACT mesh pair force (8 x 8 CIC nodes x a mesh-kernel table; est. 10-20x the
+pair cost) or a SOFT split (Gaussian-smoothed short-range mesh force so its pair force is smooth below ~3 cells, pairs to ~3 cells
+with a tapered exact kernel; est. 3.4x the pairs). Neither built.
+
+## 13. The soft split (2026-11-20, user: "build and test soft split")
+
+`SR_SOFT=r_s` (cells of the force mesh; opt-in): every short-range Gaussian sigma_j -> sqrt(sigma_j^2 + r_s^2)
+(`short_range_gsum.fit_kernel_potential`) AND every far-field Gaussian likewise (`short_range_gsum.soft_widths`, used by the harness,
+`pp_phase0_pairforce.py` and `lc_convf`): the total mesh force = Newton convolved with one Gaussian of r_s. The pair table is re-measured
+for the softened operator (`results/pp_pairforce_dx1.9531_soft{0.5,1.0}.json`; harness picks it by SR_SOFT). First attempt smoothed the
+short range only: a 6e-3 force error at 10-25 cells (the split scale) -- fixed by smoothing both.
+* Mesh pair-force scatter (radial std / F_Newton) at 1.5-2.5 cells: 10-12% unsoftened, 5-6% at r_s 0.5, 1.6-2.5% at r_s 1.0; the
+  softened mesh reaches Newton by ~3 / ~4 cells, so r_cut 3 / 4.
+* Force law, point mass + pairs (eps 0.2), mean |dF| / F at 0.3-1 / 1-2 / 2-3 / 3-10 / 10-30 cells: unsoftened + pairs (r_cut 2)
+  0.072 / 0.151 / 0.104 / 0.017 / 1.6e-3; r_s 0.5 (r_cut 3) 0.062 / 0.075 / 0.056 / 0.012 / 1.6e-3; **r_s 1.0 (r_cut 4) 0.054 / 0.021 /
+  0.029 / 0.012 / 1.6e-3**; DISCO-DJ 0.84 / 0.25 / 0.083 / 0.015 / 1.2e-3; Gadget-4 4.5e-4 / 4.0e-3 / 9.3e-3 / 7.7e-3 / 1.1e-3.
+  `code-comp/force_accuracy_p3m.{pdf,png}`.
+* **The window must be off.** With the halo window (density 3 -> 10) the softened mesh force goes uncorrected outside haloes: 1x / 32
+  P at 0.3-0.5 -7.4% (r_s 0.5) / -20.7% (r_s 1.0). With pairs everywhere (QH_PP_GATE=none), 1x / 32 x 1, eps 0.2, warm s per C = 256
+  chunk, P / P_Q - 1 at k 0.05-0.1 / 0.1-0.2 / 0.2-0.3 / 0.3-0.5 / 0.5-0.75 / 0.75-1 and 1 - r at 0.1-0.2 / 0.3-0.5 / 0.5-0.75 / 0.75-1:
+
+| run | s | P | 1 - r |
+|---|---|---|---|
+| windowed pairs, r_cut 2 (12.5) | 4.8 | +0.03 / -0.50 / -1.64 / -3.79 / -7.1 / -10.7% | 2.57e-4 / 2.00e-3 / 5.59e-3 / 1.27e-2 |
+| **all pairs, r_cut 2, no softening** | **9.6** | **+0.29 / +0.08 / -0.37 / -1.37 / -3.1 / -5.1%** | **2.55e-4 / 1.86e-3 / 5.00e-3 / 1.11e-2** |
+| all pairs, r_s 0.5, r_cut 3 | 10.0 | +0.59 / +0.36 / -0.17 / -1.16 / -2.8 / -4.8% | 2.42e-4 / 1.77e-3 / 4.73e-3 / 1.05e-2 |
+| all pairs, r_s 1.0, r_cut 4 | 14.2 | +1.40 / +0.90 / -0.21 / -1.55 / -3.3 / -5.0% | 2.13e-4 / 1.60e-3 / 4.37e-3 / 9.85e-3 |
+| 2x / 16 production (12.2) | 4.0 | +0.00 / -0.18 / -0.78 / -2.14 / -4.9 / -8.9% | 3.13e-4 / 2.41e-3 / 6.21e-3 / 1.37e-2 |
+
+Reading. (1) The largest single gain is switching the window OFF: all pairs at r_cut 2 with no softening beat the 2x / 16 mesh in power
+at every band above 0.1 and in phases everywhere, at 2.4x its time. (2) Softening improves phases further (1 - r -14% at 0.3-0.5 at r_s
+1.0) and the force law 5-7x at 1-3 cells, but adds LARGE-SCALE power that the truth does not have: +0.6 / +1.4% at k 0.05-0.1 for r_s 0.5
+/ 1.0 (all pairs unsoftened: +0.3%). Not diagnosed. Candidates: the taper (Delta_F tapered from 0.6 r_cut, where the softened mesh is still
+~9% below Newton at r_s 1.0), the pair table's normalisation (Gm analytic vs the mesh's effective tail Gm, 1% apart on the 2x table),
+or the extra small-scale collapse feeding large scales. (3) Cost of all pairs: the kernel sees ~2.3x the particles of the window and
+r_cut^3 more pairs (r_cut 4: 8x); r_s 1.0 at 14.2 s is 3.5x the 2x / 16. No default changed.
+
+### 13.1 The fastest configuration that restores the halo mass function (2026-11-20, user: "find the fastest config that restores the HMF")
+
+FoF b = 0.2, >= 15 particles on the Quijote fid512 z = 0 matched-phase box (`pp_hmf.py` -> `results/pp_hmf_fid512.json`); warm forward per
+C = 256 chunk; pairs eps 0.2 Mpc/h, on from step 1, one evaluation per step, list kernel (cell = r_cut).
+
+| config | s / chunk | haloes / truth | n(>M) / truth at 1e13 / 3e13 / 1e14 / 3e14 / 1e15 | matched M, truth N 45-152 / 456-1520 | P / 1 - r at k 0.3-0.5 |
+|---|---|---|---|---|---|
+| 1x / 8 production | 1.7 | 0.47 | 0.47 / 0.63 / 0.81 / 0.88 / 0.98 | 0.67 / 0.95 | -6.7% / 2.44e-3 |
+| 1x / 8, pairs everywhere | 3.5 | 0.76 | 0.76 / 0.82 / 0.86 / 0.83 / 0.77 | 0.86 / 0.90 | -6.1% / 2.64e-3 |
+| 1x / 12, pairs everywhere | 4.5 | 0.93 | 0.93 / 0.96 / 0.96 / 0.94 / 0.91 | 0.96 / 0.96 | -3.9% / 2.23e-3 |
+| **1x / 16, pairs everywhere (r_cut 2)** | **5.5** | **1.02** | **1.02 / 1.02 / 1.00 / 0.98 / 0.97** | **1.00 / 0.98** | **-2.9% / 2.05e-3** |
+| 1x / 16, pairs everywhere, r_cut 1.5 | 7.6 | 1.01 | 1.01 / 1.00 / 0.99 / 0.97 / 0.96 | 0.98 / 0.98 | -3.2% / 2.04e-3 |
+| 1x / 24, pairs everywhere | 7.5 | 1.07 | 1.07 / 1.05 / 1.03 / 1.01 / 0.97 | 1.02 / 1.00 | -2.0% / 1.95e-3 |
+| 1x / 32, pairs everywhere | 9.6 | 1.08 | 1.08 / 1.06 / 1.04 / 1.02 / 1.00 | 1.02 / 1.00 | -1.4% / 1.86e-3 |
+| 2x / 16, a = 0.1 production | 4.0 | 0.82 | 0.83 / 0.90 / 0.99 / 1.03 / 1.03 | 0.94 / 1.01 | -2.1% / 2.41e-3 |
+| 2x / 16, a = 0.01 | 4.0 | 0.91 | 0.92 / 0.99 / 1.04 / 1.05 / 1.08 | 0.99 / 1.02 | -- / 4.7e-3 (0.2-0.3) |
+| 2x / 16, a = 0.01 + windowed pairs | 5.1 | 0.95 | 0.96 / 1.03 / 1.05 / 1.04 / 1.04 | 1.00 / 1.02 | -- / 4.7e-3 (0.2-0.3) |
+| 2x / 16, a = 0.02 + windowed pairs | 5.1 | 0.91 | 0.92 / 1.00 / 1.03 / 1.05 / 1.05 | 1.00 / 1.02 | -- / 2.6e-3 (0.2-0.3) |
+
+**Answer: the 1x mesh, 16 BullFrog steps uniform in D from a = 0.1, the all-pairs correction on every particle (no window), eps 0.2,
+r_cut 2 dx, one evaluation per step: 5.5 s per C = 256 chunk (3.2x the 1x / 8 production, 1.4x the 2x / 16).** Abundance within 3% of
+Quijote from 1e13 to 1e15, matched masses 0.98-1.00, 97% of truth haloes at N 45-152 recovered as the same object, and better phases than
+the 2x mesh. Fewer steps under-collapse (8: 76%, 12: 93%); more steps overshoot the low-mass end (+5-8% at 24-32 steps) -- the 16-step
+match is partly a balance of time-step under-resolution against the pairs' extra small-scale collapse, so it is calibrated on this one
+box at z = 0 and must be re-checked at other redshifts / on a lightcone. The 1.5-cell cutoff is SLOWER (smaller cells, as in 12.1) and
+no better. Not yet: the gradient through the pairs in the full model, the lightcone tile port, tracer refits. No default changed.
+
+### 13.2 The option, and per-particle / per-halo differences at the field level (2026-11-20, user: "save as option and chase down
+per-particle and per halo differences at field level")
+
+**Option:** `QH_PRESET=pp16` in `investigations/quijote_hr_matched_forward.py` sets the 13.1 configuration (defaults only; explicit
+variables win). Not yet in the lightcone tile (`lightcone_hmc_mosaic` has no pair force): the port is the open step.
+
+**Field-level comparison** (`investigations/pp_field_diffs.py` -> `results/pp_field_diffs_main.json`, `code-comp/pp_field_diffs_main.{pdf,png}`):
+the same particles (lattice order) and the same FoF in Quijote and the model. Per particle |x_model - x_Quijote| (median, Mpc/h) by the
+particle's TRUTH environment -- field / truth haloes of N 15-45 / 45-152 / 152-456 / 456-1520 / > 1520:
+1x / 8 prod 0.52 / 0.96 / 1.00 / 1.16 / 1.40 / 1.71; 2x / 16 prod 0.48 / 0.68 / 0.79 / 0.93 / 1.12 / 1.38; **pp16 0.42 / 0.59 / 0.68 / 0.84 /
+1.06 / 1.38**; 1x / 32 + pairs 0.42 / 0.56 / 0.63 / 0.75 / 0.92 / 1.14. Per truth halo (N bins as above): found as a >= 15-particle group
+1x prod 0.24 / 0.91 / 1.00 ...; 2x 0.66 / 1.00 ...; pp16 0.83 / 1.00 ...; matched mass ratio median [16-84%] pp16 1.00 [0.71, 1.35] /
+1.00 [0.83, 1.17] / 0.99 [0.88, 1.09] / 0.98 [0.90, 1.05] / 0.97 [0.91, 1.02] (2x: 0.82 [0.48, 1.19] / 0.94 / 1.00 / 1.01 / 1.00); centre
+offset / R_200m median pp16 0.54 / 0.33 / 0.21 / 0.14 / 0.09 (2x 0.59 / 0.38 / 0.23 / 0.14 / 0.08); completeness ~0.79-0.87, purity
+~0.78-0.89 for every run above N 45.
+**The remaining per-halo difference is internal structure**: the truth members' rms radius about their own centre in the model / in
+Quijote ("collapse depth") is 1.70 / 1.59 / 1.47 / 1.38 / 1.32 for pp16 (2x 1.88 / 1.69 / 1.48 / 1.32 / 1.23; 1x prod 2.8 / 2.2 / 1.76 /
+1.51 / 1.33; 1x / 32 + pairs 1.57 / 1.47 / 1.35 / 1.26 / 1.21): every run's haloes have the right mass and place but are 20-70% puffier
+than Quijote's, worst at low mass. Quijote resolves the inner profile (softening 50 kpc/h); ours is set by eps 0.2 Mpc/h, the 2 dx pair
+reach and the time steps. More steps tighten it (32 > 16), the 2x mesh is tighter only in the most massive haloes. Levers to test: smaller
+eps with matching time resolution; the soft split (13) for the 1-3 cell force.
+
+### 13.3 Low-mass haloes: particle resolution (2026-11-20, user: "what can be done about the lower-mass halos? can we try a 1024
+particle resolution with 1x and 2x mesh?")
+
+Quijote latin_hypercube_HR sim 0 (Omega_m 0.1755, sigma_8 0.664; 1024^3 Gadget truth), the model at 512^3 (the same phases, truncated:
+`pp_hr0_make_res512.py`) and 1024^3 particles, C = 256 tiles, 2LPT at a = 0.1; pairs everywhere, eps = 0.1 dx_p (0.2 / 0.1 Mpc/h), r_cut
+2 dx_p (the 1x table at each spacing). FoF b = 0.2 of each run's spacing, >= 15 particles, haloes centred in the [100, 400]^3 cube
+(`pp_hmf.py hr`, `results/pp_hmf_hr0.json`); figure `code-comp/pp_hr0_res_hmf.{pdf,png}` (`pp_hr0_res_hmf_plot.py`). Differential
+n_model / n_truth from each run's 15-particle floor (5.4e12 at 512^3, 6.8e11 at 1024^3):
+
+| run | 1.3e12 | 4.2e12 | 1.3e13 | 4.2e13 | 1.3e14 | dynamics per Gpc^3 (64 / 8 C = 256 tiles, incl. compile) |
+|---|---|---|---|---|---|---|
+| 512^3, 1x / 8 | -- | -- | 0.41 | 0.59 | 0.97 | 42 s |
+| 512^3, 2x / 16 | -- | -- | 0.93 | 0.94 | 0.96 | 64 s |
+| 512^3, 1x / 16 + pairs | -- | -- | 1.09 | 1.00 | 1.04 | 72 s |
+| 1024^3, 1x / 8 | 0.40 | 0.59 | 0.79 | 0.91 | 0.99 | 64 s (+ 1024^3 IC) |
+| 1024^3, 2x / 16 | 0.84 | 0.93 | 1.00 | 1.04 | 1.07 | 222 s |
+| **1024^3, 1x / 16 + pairs** | **1.06** | **1.05** | **1.05** | **0.97** | 0.88 | **332 s** |
+
+Matter vs the 1024^3 truth, P / P_Q - 1 and 1 - r at k 0.3-0.5 / 0.75-1: 512^3 1x / 8 -8.1% / -24.5%, 7.8e-4 / 1.0e-2; 512^3 pairs -2.6 /
+-9.4%, 3.0e-4 / 5.0e-3; 1024^3 1x / 8 -3.6 / -12.9%, 5.8e-4 / 5.1e-3; 1024^3 2x -1.9 / -6.8%, 3.9e-4 / 3.0e-3; 1024^3 pairs -2.0 / -8.7%, 4.0e-4 /
+3.4e-3. Reading: the low-mass limit is the PARTICLE count -- at either resolution the all-pairs 1x / 16 recovers the mass function from its
+own ~15-30 particle floor (1024^3: within 6% from 1.3e12 to 4e13 h^-1 Msun, 8x lower mass than at 512^3), while the 2x mesh alone stays
+7-16% short below ~5x its floor. Cost per Gpc^3 at 1024^3: pairs 332 s vs 2x 222 s vs 1x / 8 64 s (8x the particles of 512^3; pairs 4.6x
+the 512^3 pairs). The (300 Mpc/h)^3 cube holds 1-20 haloes above 1e14 (n ratio noisy there). This is one low-sigma_8 sim; not repeated
+on the fiducial cosmology at 1024^3 (no 1024^3 fiducial truth on disk).
+
+### 13.4 Pairs only where needed? (2026-11-20, user: "Can we accelerate this by running pairwise only where P3M is needed? Like for only the
+smaller halos?")
+
+Where the pair evaluations go (pp16 z = 0 state, 300k sampled particles, neighbours within r_cut = 2 dx; cell delta = NGP count - 1):
+delta < 3: 44% of particles / 12% of evaluations; 3-10: 22 / 15%; 10-30: 16 / 19%; 30-100: 12 / 26%; 100-300: 5 / 21%; 300-1000: 0.8 / 8%;
+by Quijote host: no halo 76 / 41%; N 15-152 15 / 16%; N > 152 10 / 42%. Excluding the field is known to lose the gain (the windowed runs
+of 12.4-12.5: haloes form out of low-density regions in the early steps, before they look like haloes), so the only candidate saving is
+the cores. Tested (`QH_PP_GATE=cap`: w = 1 - smoothstep(delta: CLO -> CHI), pp16 otherwise):
+
+| window | s / chunk | haloes / truth, n(>M) at 1e14 / 3e14 / 1e15 | P / 1 - r at k 0.3-0.5 / 0.75-1 |
+|---|---|---|---|
+| none (pp16) | 5.5 | 1.018, 1.003 / 0.979 / 0.973 | -2.86% / -10.9%, 2.05e-3 / 1.33e-2 |
+| cap 300 -> 1000 | 5.5 | 1.018, 1.003 / 0.979 / 0.978 | -2.88% / -11.0%, 2.06e-3 / 1.34e-2 |
+| cap 100 -> 300 | 5.5 | 1.019, 1.003 / 0.975 / 0.963 | -3.59% / -14.2%, 2.24e-3 / 1.68e-2 |
+
+No speed-up at all (the window's extra deposit + gather per step costs about what the skipped pairs save, and the cell-list kernel's
+cost is not proportional to the pair count at C = 256); capping at delta 100 costs power and phases at k >= 0.3 and the most massive
+haloes. Density-windowing the pairs is not an acceleration route. The high-mass "shortfall" of 13.3 (0.88 at 1.3e14 at 1024^3) is a
+~60-halo bin (Poisson 13%); on the full fid512 box pp16 reads 0.98 / 0.97 at 3e14 / 1e15.
+
+### 13.5 Kernel speed: half pairs, culling, list reuse, tiles (2026-11-20, user: "try the half-pair kernel, 3rd law, neighbor list reuse,
+overhead, etc")
+
+Measured on the pp16 fid512 z = 0 positions (134M particles, all pairs, r_cut 2 dx, eps 0.2 dx; `investigations/bench_pp_half.py`,
+results/bench_pp_{half,cull}.json). Where the time goes: the list build (cell key, argsort, searchsorted) is 0.024 s of a 1.23 s forward
+(2%) -- **neighbour-list reuse can save at most 2%** and was not built. The kernel with every pair's arithmetic SKIPPED still takes 0.92 s:
+the cost is the tile loops and neighbour-tile loads, not the pair arithmetic (~0.3 s). Cells hold 8.4 particles (non-empty mean; 64
+particle-weighted); a 16 x 16 pair tile holds 41% real pairs within r_cut.
+
+* **Half shell (Newton's third law; `PP_HALF=1`, `pp_list._fwd_call_half` / `_vjp_call_half`)**: self cell j > i + the 13 positive offsets,
+  reaction added to j by atomics. Exact (2e-7 vs the full kernel, momentum 1e-9) but SLOWER at every tile shape: forward 1.79 vs 1.23 s,
+  VJP 2.65 vs 1.91 s (16 x 16); 1.44 s at 8 x 8 / 1 warp. The atomics cost more than the halved arithmetic. Kept opt-in, not used.
+* **Tile-pair culling (`PP_CULL=1`, `build_sub` + `_fwd_call_cull` / `_vjp_call_cull`)**: Morton sub-cell order inside cells, skip a pair
+  tile whose bounding boxes are > r_cut apart. Exact; keeps 80% of the tiles, and the bounding-box reductions cost more than it saves
+  (forward 1.43-1.52 s). Kept opt-in, not used.
+* **Tile shape -- the win, now the kernel default**: with all pairs most programs are sparse field cells, so small tiles waste less.
+  Forward: 16x16/4 warps 1.205 s, 16x8/2 0.93, 8x8/1 0.82, **8x4/1 0.795**, 16x4/1 0.81, 4x8/1 0.91, 4x4/1 1.48, 32x16/4 1.72, 64x16/4 3.14;
+  VJP: 16x16/4 1.857, 8x8/1 1.38, **8x4/1 1.295**, 4x4/1 2.41. `pp_list.TI, TJ, _NUM_WARPS = 8, 4, 1`. Gate re-run (results/gate_pp_list.json):
+  forward vs brute force 1.3e-6, VJP 1.3e-5, momentum 1e-8. **pp16 end to end: 5.5 -> 4.3 s per C = 256 chunk (-22%), P and r identical to
+  every printed digit.** Caveat: on the gate's density-WINDOWED state (43% active) the small tiles are slower (forward 0.66 -> 0.79 s, VJP
+  0.90 -> 1.09 s); the windowed configuration is not the recommended one.
+
+### 13.6 What it takes to find 100% of LRG and BGS hosts, on Quijote HR and Abacus (2026-11-20, user: "figure out what it will take to get
+the halo population up to 100% for BGS and LRG hosts on Quijote HR and on abacus")
+
+Tool `investigations/pp_host_completeness.py` (catalogues in hyppm_runs/host_completeness; results/pp_host_completeness_{hr0,abacus,
+abacus_ms1.36}.json; code-comp/pp_host_completeness_*.{pdf,png}). Haloes matched by POSITION (any lattice, any finder): a truth halo is
+found when a model halo (>= 15 particles; or >= 50, the production-code standard of 13.7) has its centre within 2 R_200m, and found WITH
+MASS when the closest-in-mass candidate is within 1.5x. Host floors: LRG / BGS-bright hosts >= 1e13 (>= 2e13 core), BGS_ANY >= 1.3e12.
+* Quijote HR sim 0 (z = 0; Omega_m 0.1755, sigma_8 0.664; 1024^3 Gadget, own FoF b = 0.2; (300 Mpc/h)^3 cube; 3668 haloes >= 1e13, 72k
+  >= 15 p). CEILINGS = the truth randomly subsampled to a lattice's particle mass (what perfect dynamics would give at that mass).
+* Abacus c000 ph000 (z = 0.2, CompaSO halo_info, (600 Mpc/h)^3 cube, 84k haloes >= 1e13); only the production spacing (1024^3 in 2 Gpc/h,
+  dx 1.95, m_p 6.5e11: 1e13 = 15 particles) was run -- 2048^3 ICs exist (ic_dens_N2048) but the whole box is 8.6e9 particles. FoF(b = 0.2)
+  masses are a constant 1.33-1.37x CompaSO's for every converged run over 1e13-5e14: a finder definition, removed with ONE factor 1.36
+  (HC_MSCALE). Finder ceiling: at >= 1e14 every run finds 99-100%, 90% with mass -- the FoF-vs-CompaSO agreement limit.
+
+Found with mass within 1.5x (>= 15-particle counterpart), and n(>M_floor) / truth:
+
+| run (dynamics s per Gpc^3, one A100, incl. compile) | BGS_ANY >= 1.3e12 | LRG >= 1e13 | >= 2e13 | >= 1e14 |
+|---|---|---|---|---|
+| HR ceiling 512^3 mass (1/8 of truth) | 0.21 (n 0.26) | 0.93 (1.12) | 0.95 | 0.99 |
+| HR ceiling 768^3 mass (0.42 of truth) | 0.76 (0.89) | 0.965 (1.02) | 0.97 | 0.98 |
+| HR 512^3 1x / 8 (42) | 0.04 | 0.37 (0.51) | 0.61 | 0.92 |
+| HR 512^3 2x / 16 (65) | 0.16 | 0.86 (0.94) | 0.92 | 0.93 |
+| HR 512^3 1x / 16 + pairs (63) | 0.19 | 0.91 (1.05) | 0.93 | 0.96 |
+| HR 512^3 1x / 32 + pairs (85) | 0.19 | 0.92 (1.08) | 0.95 | 0.95 |
+| HR 1024^3 1x / 8 (65) | 0.37 (0.53) | 0.86 (0.84) | 0.92 | 0.97 |
+| HR 1024^3 2x / 16 (221) | 0.81 (0.90) | 0.946 (1.01) | 0.96 | 0.97 |
+| **HR 1024^3 1x / 16 + pairs (370)** | **0.87 (1.05)** | **0.945 (1.01)** | 0.95 | 0.96 |
+| HR 1024^3 1x / 32 + pairs (832) | 0.88 (1.08) | 0.955 (1.05) | 0.96 | 0.98 |
+| Abacus dx 1.95 1x / 8 (8) | 0.04 | 0.30 (0.45) | 0.50 | 0.88 |
+| Abacus dx 1.95 2x / 16 (27) | 0.10 | 0.66 (0.76) | 0.78 | 0.90 |
+| Abacus dx 1.95 1x / 16 + pairs (27) | 0.13 | 0.75 (0.91) | 0.82 | 0.90 |
+| Abacus dx 1.95 1x / 32 + pairs (47) | 0.13 | 0.78 (0.96) | 0.83 | 0.90 |
+
+With the >= 50-particle requirement: at 512^3 (HR) 50 particles = 1.8e13, so LRG completeness caps at 0.47-0.50 for every run (half the
+hosts are lighter); at 1024^3 (HR, 2.3e12) LRG hosts are 0.95-0.96 for 2x / 16 and pairs, BGS_ANY 0.48-0.54; Abacus at dx 1.95 (3.3e13)
+LRG 0.17-0.30.
+
+Reading -- what "100%" takes:
+1. **At the LRG scale the dynamics is no longer the limit; the particle mass is.** The best runs sit at the subsampled-truth ceiling of
+   their particle mass (HR 512^3: pairs 0.91-0.92 vs ceiling 0.93; 1024^3: 0.945-0.955 vs the 768^3 ceiling 0.965 -- the metric's own
+   floor is ~0.96-0.97, a 1.5x mass window at FoF's scatter). 1x / 8 production is far from it (0.37 at 512^3, 0.86 at 1024^3).
+2. **LRG hosts at the ceiling with >= 50 particles each need m_p <= 2e11: a 768^3 per Gpc/h lattice at Omega_m 0.31 (1024^3 measured)**,
+   with 1x / 16 + pairs or 2x / 16 (equal there; 2x / 16 is 0.6x the time at 1024^3). On the production 512^3 lattice hosts are 15-28
+   particles: pairs reach 91% (HR) / 75% (Abacus) with mass, against a 93% ceiling (HR).
+3. **BGS_ANY hosts need ~1536^3 per Gpc/h** (50 particles at 1.3e12 -> m_p 2.6e10). At 1024^3 pairs give 0.87 with mass (counts 1.05) vs
+   2x / 16 0.81 (0.90): pairs are the better dynamics where hosts are 30-60 particles. Estimated cost at 1536^3: ~3.4x the particles,
+   ~1300 s per Gpc^3 for 1x / 16 + pairs on one A100.
+4. **Abacus at the production spacing agrees with HR**: pairs > 2x mesh > 1x / 8 for LRG hosts (0.75-0.78 / 0.66 / 0.30 with mass; counts
+   0.91-0.96 / 0.76 / 0.45), pairs at the same time as the 2x mesh (27 s per Gpc^3); >= 1e14 is at the finder ceiling for all. Not run:
+   Abacus at dx 0.98 (2048^3 in 2 Gpc/h) -- needs a sub-volume harness; HR says it would reach ~0.95.
+
+**13.6 addendum -- low-N FoF converges from above (2026-11-20, user: "consider if the targets from FoF may be to extreme here, for small
+< 64 particle count halos they tend to converge from above to the HMF").** Confirmed in the record: the truth subsampled to 512^3 mass (28
+particles at 1e13 here) gives n(>1e13) = 1.12x the 1024^3 truth. Two re-scorings (`HC_WARREN=1`: the Warren et al. 2006 FoF correction
+N -> N (1 - N^-0.6), 20% at 15 particles, 8% at 64, on every FoF catalogue; results/pp_host_completeness_{hr0_warren,hr0_vs_ceil512}.json):
+* **Warren-corrected vs the 1024^3 truth** -- the 512^3 ceiling's counts become 0.99 at >= 1e13 (was 1.12): the correction removes the
+  "from above" bias, so the uncorrected 1.05-1.08 of the 512^3 pairs runs was NOT an excess. Found with mass / n(>M), LRG >= 1e13: ceiling
+  512^3 0.92 / 0.99; 512^3 1x / 8 0.33 / 0.48; 2x / 16 0.82 / 0.85; **pairs 1x / 16 0.88 / 0.92, 1x / 32 0.90 / 0.95**; 1024^3 2x / 16 0.94 /
+  1.01, pairs 0.94-0.95 / 1.01-1.04. BGS_ANY >= 1.3e12: 768^3 ceiling 0.82 / 0.95; 1024^3 2x / 16 0.82 / 0.91, **pairs 0.875-0.89 / 1.04-1.08**.
+* **Like-for-like vs the subsampled truth at 512^3 mass** (dynamics only, no Warren): pairs 1x / 16 LRG 0.81 / 0.94, 2x / 16 0.75 / 0.84,
+  1x / 8 0.31 / 0.46. A RANDOM subsample carries Poisson noise a lattice run does not, so it over-links (more spurious low-N groups) and is
+  a too-high target; the real like-for-like reference is a same-resolution Gadget run -- Quijote fid512 (12.x / 13.1): pp16 n(>M) 1.018 of
+  Gadget's, matched masses 1.00 at 45-152 particles.
+Revised requirement. The 50-particle rule of the first reading is conservative: with the Warren correction, hosts of ~25-30 particles are
+counted correctly (ceiling counts 0.99), and the pairs runs reach 92-95% of the counts and 88-90% with mass at 28 particles (512^3 here).
+Converting by particle number at Omega_m ~0.31 (1e13 = 15 particles on 512^3 per Gpc/h): LRG hosts at ~25-30 particles need ~640^3 per
+Gpc/h (50 particles: 768^3); BGS_ANY hosts at ~30 particles (the 1024^3 HR point: pairs 0.88 with mass, counts 1.04) need ~1250^3 per Gpc/h
+(50 particles: 1536^3). Production 512^3 + pairs reaches 0.75-0.78 of Abacus LRG hosts with mass at 15 particles, where Warren's correction
+is 20% and the matched-mass scatter is intrinsically wide.
+
+### 13.7 Literature check: HACC, Abacus, CUBEP3M, PKDGRAV3, Gadget-4 vs our pair correction (2026-11-20, user: "read up on P3M and TreePM
+like implementations in the literature to see if we are missing something. specifically HACC")
+
+Sources: Habib et al. 2016 (HACC, arXiv:1410.2805, read in full); Garrison et al. 2021 (Abacus, arXiv:2110.11392); Harnois-Deraps et al.
+2013 (CUBEP3M, arXiv:1208.5098); Potter, Stadel & Teyssier 2016 (PKDGRAV3, arXiv:1609.08621); Springel et al. 2021 (Gadget-4,
+arXiv:2010.03567).
+
+**What HACC does (P3M on GPUs, TreePM on CPUs, same force law).**
+* Long range: CIC deposit, a Gauss-sinc filter on the density S(k) = exp(-k^2 sigma^2 / 4) [sinc(k Delta / 2)]^n_s with sigma = 0.8,
+  n_s = 3 ("mimic TSC-like behaviour"), a 6th-order influence function and a 4th-order Super-Lanczos spectral derivative. The filter
+  "reduces the anisotropy noise of the basic CIC scheme by better than an order of magnitude" and sets the matching scale at THREE grid
+  cells (their Fig. 3: orientation-averaged pair force with 1-sigma anisotropy bands).
+* Short range: f_SR(s) = (s + eps)^(-3/2) - f_grid(s), s = r^2, Plummer eps, f_grid = the MEASURED orientation-averaged filtered PM pair
+  force (random-orientation test pairs, fitted to < 0.1%), evaluated as a 5th-order polynomial in s inside ~3 cells.
+* Time stepping: KSK with the short-range map sub-cycled, M_full = M_lr(t/2) [M_sr(t/n_c)]^n_c M_lr(t/2), "n_c between 3 and 10", plus
+  multi-level stepping by the RCB leaf density (level = floor(rho / rho_0) / d + 1, d = 20), ~2x faster with < 0.2% change in P to k_Nyq.
+  Test runs: 500 PM steps. Force resolution ~6-7 kpc/h at 0.4 Mpc/h spacing (eps ~ 1/60 of the mean spacing).
+* Kernel: chaining mesh + direct N^2 in patches; no third-law use mentioned; TreePM and GPU P3M agree to 0.1% in P to k_Nyq.
+* Halo comparisons are done on haloes of >= 100 particles.
+
+**Others.** Abacus: exact near/far split by CELL (near field 5^3 cells, all pairs direct, 30-100 particles per cell, GPU "pencil-on-pencil"
+kernel, sources staged in blocks of 64, no third law on the GPU), median force error 1e-5, ~1100 steps for AbacusSummit, softening ~1/40
+of the spacing, DESI target 50 particles per halo. CUBEP3M: PP within a fine cell (+ optional 1-2 cell layers, 2.8x / 6.5x cost),
+softening 0.1 fine cell; PM-only finds up to 10% fewer haloes; the time step includes the PP acceleration. PKDGRAV3: 100 base steps,
+per-particle rungs dt = 0.2 sqrt(eps / |a|), effectively ~5000 steps. Gadget-4: erfc split at r_s slightly above a cell, cutoff 4.5-7 r_s;
+anisotropy suppressed "to arbitrarily small levels" by a larger r_s.
+
+**Where we differ, and what it predicts (ranked).**
+1. **We never sub-cycle the pair force.** Every production-style run (pp16 etc.) kicks the pair force once per BullFrog step (QH_PP_M = 1;
+   the harness's M = 2 collapses to M = 1 exactly: both half-kicks are evaluated at the same x_mid). HACC uses 3-10 short-range sub-cycles
+   per PM step on top of hundreds of PM steps; PKDGRAV3 / Gadget use dt ~ 0.2 sqrt(eps / a) per particle. With 16 global steps and one
+   pair kick each, halo cores cannot be integrated at any softening -- this, not the force law, is the likely cause of the 20-70% puffy
+   haloes (13.2) and of the low-mass shortfall below ~30 particles. Test: M = 4 / 8 (the harness supports even M >= 4), and a
+   density-levelled M (HACC's leaf-density rule) so only dense cells pay.
+2. **Our softening is 5-10x larger than everyone's** (eps = 0.2 dx_p vs ~1/40-1/60 of the spacing in Quijote / Abacus / HACC; CUBEP3M 0.1
+   fine cell). It was chosen to be stable with ONE kick per step (sec 3.3: eps 0.15 needed M = 8). Smaller eps only pays together with 1.
+3. **Our PM is not "quiet" before the handover.** HACC filters the PM (Gauss-sinc) so the orientation-averaged correction is exact AND the
+   anisotropy it cannot correct is > 10x smaller, then matches at 3 cells. Ours subtracts the orientation-averaged pair force of an
+   UNFILTERED PM (sharp band-optimised derivative, Gibbs ring at ~2.5 cells: PM_CONVOLUTION_DESIGN "force law") and cuts the pairs at 2
+   cells, so the ring and the CIC anisotropy at 1-3 cells stay. Our soft split (13) is the HACC construction (5-7x better force law at
+   1-3 cells) but added +0.6 / +1.4% large-scale power -- an UNDIAGNOSED defect, not a property of the method (HACC's filtered PM matches
+   Gadget-2 to 0.5%). Diagnose it, then run soft split + r_cut 3 cells.
+4. **Kernel layout.** Abacus / HACC-GPU feed 30-100-particle cells or pencils; our cells hold ~8 (non-empty mean), which is why small tiles
+   won (13.5). Our cell order is lexicographic, so a row of cells along z is contiguous: a "pencil" program (P own cells in z against the 9
+   source pencils of P + 2 cells) reads 9 (P + 2) / P cells per own cell instead of 27 with full tiles -- the next kernel to try.
+5. **Halo-count targets.** Production codes judge haloes at >= 50-100 particles; 15-30-particle FoF groups are below what any of them call
+   converged, so "100% of hosts" should be set at >= 50 particles per host: LRG hosts (1e13) -> m_p <= 2e11 (a 768^3-1024^3 per Gpc/h
+   lattice), BGS_ANY hosts (1.3e12) -> m_p <= 2.6e10 (~1536^3 per Gpc/h), as 10.10 estimated.
+
+### 13.8 Addressing 13.7's five points (2026-11-20, user: "try addressing each of those 5 points, record impacts")
+
+**Points 1-2: sub-cycled pair force, smaller softening** (fid512 vs Quijote; pp16 = 1x / 16 steps, all pairs, r_cut 2, eps 0.2; QH_PP_M
+even >= 4 = real pair sub-cycling inside each BullFrog step; warm s per C = 256 chunk; collapse depth = the truth members' rms radius in the
+model / in Quijote per truth-N bin 15-45 / 45-152 / 152-456 / 456-1520 / > 1520; `pp_field_diffs.py subcycle`, `pp_hmf.py hmf512`):
+
+| run | s | P at k 0.3-0.5 / 0.5-0.75 / 0.75-1 | 1 - r 0.3-0.5 / 0.75-1 | n(>M) all / 1e14 / 1e15 | collapse depth | matched M (> 1520 p) |
+|---|---|---|---|---|---|---|
+| pp16 (M 1) | 5.5 | -2.86 / -6.6 / -10.9% | 2.05e-3 / 1.33e-2 | 1.018 / 1.003 / 0.973 | 1.70 / 1.59 / 1.47 / 1.38 / 1.32 | 0.967 |
+| M 4 | 11.2 | -2.07 / -4.7 / -7.8% | 1.97e-3 / 1.22e-2 | 1.060 / 1.026 / 0.968 | 1.62 / 1.52 / 1.41 / 1.32 / 1.26 | 0.978 |
+| M 8 | 21.0 | -1.52 / -3.4 / -5.7% | 1.91e-3 / 1.14e-2 | 1.068 / 1.035 / 0.988 | 1.60 / 1.50 / 1.38 / 1.28 / 1.21 | 0.997 |
+| M 8, eps 0.1 | 20.9 | -1.54 / -3.6 / -5.9% | 1.92e-3 / 1.15e-2 | 1.030 / 1.024 / 0.953 | 1.73 / 1.56 / 1.42 / 1.30 / 1.23 | 0.987 |
+| (13.2) 1x / 32 steps, M 1 | 9.6 | -2.08 / ... | ... | ... | 1.57 / 1.47 / 1.35 / 1.26 / 1.21 | ... |
+
+Reading. (1) Real sub-cycling works in the expected direction -- power at 0.75-1 -10.9 -> -5.7%, high-mass matched masses 0.967 -> 0.997,
+haloes 5-8% tighter -- but it is the EXPENSIVE way: 1x / 32 global steps at M 1 (9.6 s) tightens haloes as much as M 8 at 16 steps (21 s);
+the pair kick alone is not where the orbit error lives (the mesh force, the drift and the 2LPT-epoch long range are stepped 16 times
+either way). Low-N counts rise with M (n(>15 p) 1.018 -> 1.068: more, denser small groups -- the "converge from above" side of FoF at 15
+particles, 13.6 addendum). (2) **Halving the softening buys nothing** at M 8 (collapse depth slightly WORSE at low N, counts lower): the
+puffiness floor of 1.2-1.6 is not the softening. Remaining candidates: the 2-cell pair reach / mesh force at 1-3 cells (point 3), and the
+global step count. Recommendation unchanged: pp16 (M 1) for cost; 1x / 32 for concentration; sub-cycling is not worth its cost.
+
+**Point 3: the soft-split low-k excess -- FOUND and FIXED.** The signed point-mass force of the softened operator + pairs is unbiased beyond
+the pair reach (F_rad / F_Newton - 1 within +-0.1% from 5 to 50 cells; r_s 1.0: -2% at 2.5-4 cells, the taper), so the force law could not
+make large-scale power. The cause was the harness's global 2LPT long-range reference PW_k: built with the UNSOFTENED split (alpha 1.8)
+while the short range, the far-field Gaussians and the pair table were softened -- the 2LPT part of the mass (most of the large-scale
+density) saw an inconsistent split whose error grows as r_s^2 (+0.3 -> +1.4% for r_s 0 -> 1). Fix: PW_k smoothed at sqrt(sigma^2 +
+(r_s DX / MF)^2) (`quijote_hr_matched_forward.py`, runs tagged `_soft{r}pw`). P / P_Q - 1 at k 0.05-0.1 / 0.1-0.2 / 0.2-0.3 / 0.3-0.5 /
+0.5-0.75 / 0.75-1, 1 - r at 0.3-0.5 / 0.75-1, collapse depth (15-45 .. > 1520 p), warm s per C = 256 chunk:
+
+| run | s | P | 1 - r | collapse depth |
+|---|---|---|---|---|
+| 1x / 32, all pairs, no soft (sec 13) | 9.6 | +0.29 / +0.08 / -0.37 / -1.37 / -3.1 / -5.1% | 1.86e-3 / 1.11e-2 | 1.57 .. 1.21 |
+| 1x / 32, r_s 0.5 r_cut 3, BEFORE fix | 10.0 | +0.59 / +0.36 / -0.17 / -1.16 / -2.8 / -4.8% | 1.77e-3 / 1.05e-2 | -- |
+| **1x / 32, r_s 0.5 r_cut 3, fixed** | 11.1 | **+0.30 / +0.09** / -0.35 / -1.32 / -3.0 / -4.9% | 1.86e-3 / 1.09e-2 | -- |
+| 1x / 32, r_s 1.0 r_cut 4, BEFORE fix | 14.2 | +1.40 / +0.90 / -0.21 / -1.55 / -3.3 / -5.0% | 1.60e-3 / 9.85e-3 | -- |
+| **1x / 32, r_s 1.0 r_cut 4, fixed** | 17.0 | **+0.22 / -0.17** / -0.90 / -2.20 / -3.9 / -5.5% | 1.94e-3 / 1.14e-2 | -- |
+| pp16 (no soft) | 5.5 | +0.25 / -0.10 / -0.88 / -2.86 / -6.6 / -10.9% | 2.05e-3 / 1.33e-2 | 1.70 / 1.59 / 1.47 / 1.38 / 1.32 |
+| pp16 + r_s 0.5 r_cut 3, fixed | 6.3 | +0.26 / -0.09 / -0.86 / -2.80 / -6.4 / -10.7% | 2.05e-3 / 1.31e-2 | 1.68 / 1.58 / 1.46 / 1.37 / 1.32 |
+| pp16 + r_s 1.0 r_cut 4, fixed | 9.5 | +0.18 / -0.35 / -1.40 / -3.65 / -7.3 / -11.3% | 2.13e-3 / 1.36e-2 | 1.67 / 1.57 / 1.47 / 1.38 / 1.32 |
+
+Reading: with the inconsistency removed the soft split's apparent gains go away too -- the earlier "1 - r -14%" at r_s 1.0 was the same
+defect (extra large-scale growth). Correctly built, r_s 0.5 equals the unsoftened all-pairs run within 1-2% everywhere (haloes 1% tighter,
++15% time), and r_s 1.0 LOSES power at 0.2-0.75 (the taper zone at 2.5-4 cells is 2% weak). The 5-7x better force law at 1-3 cells does
+not move P, r or halo structure: the 1x mesh force at 1-3 cells was not the limiting error once the pairs correct it on average. Soft split
+stays opt-in, not recommended. NB the lightcone tile's convf path (`lc_convf`) applies soft_widths too; its long-range reference must be
+softened the same way before SR_SOFT is used there.
+
+**Point 4: kernel layout -- row runs, small gain, now the kernel default.** `PP_ROWS` (pp_list.make_list_force(rows=)): each (a, b) neighbour
+row read as ONE contiguous run of z-cells ck-1..ck+1 (lexicographic cell order) -- 9 loop trips instead of 27, the same pairs.
+results/bench_pp_rows.json: vs the full kernel 3e-7 (forward), 3e-7 (VJP), momentum 1e-9; all pairs on the pp16 z = 0 state forward 0.834 ->
+0.768 s (-8%), VJP 1.339 -> 1.243 s (-7%); the gate (PP_ROWS=1 gate_pp_list.py) passes unchanged (forward vs brute force 1.3e-6, VJP 1.3e-5),
+windowed state 0.79 s (no change). Default PP_ROWS=1 since 2026-11-20 (exact). The bigger lever the literature points to (Abacus: 30-100
+particles per cell, pencil-on-pencil with each sink cell against its whole source pencil) did not transfer: our cells hold ~8 particles at
+r_cut = 2 dx, and the measured overhead is the per-tile loop / load cost, not the pair arithmetic (13.5).
+
+**Point 5: halo-count targets.** Done in 13.6 and its addendum: the >= 50-particle rule tabulated, and the Warren-corrected / resolution-
+matched scoring that the user's "converge from above" point called for (the 50-particle rule is conservative; ~25-30 particles with the
+Warren correction count correctly).
+
+### 13.10 A TreePM-like alternative: the tile tree (2026-11-21, user: "Consider and experiment with a TreePM-like alternative to P3M, can
+this be faster and still return the halos? Use this full node to decide") -- NO: accurate, returns the haloes, never faster at our r_cut
+
+Built (`pp_list.make_tree_force`, `_fwd_call_tree`, `_fwd_call_tree_s`, `tile_summaries`; forward only; harness `QH_PP_TREE=theta[:TJ]`;
+bench `investigations/bench_pp_tree.py` -> results/bench_pp_tree{,_summ}.json): the GPU form of a tree on our cell list -- particles
+Morton-ordered inside each r_cut cell, tiles of TJ consecutive particles are the tree nodes; for each (own tile, j tile) pair: skip if the
+bounding boxes are >= r_cut apart, MONOPOLE (the j tile's mass at its centre of mass; TI evaluations) if max(diag_I, diag_J) < theta x gap
+(symmetric opening criterion), else direct (TI x TJ). Two versions: node data computed in-kernel from the loaded tile, and PRECOMPUTED node
+summaries (bbox, centre of mass, mass per tile: a skipped / monopole tile then costs 10 scalar reads and no particle loads).
+
+Measured on the pp16 fid512 z = 0 state (134M particles, all pairs, r_cut 2 dx, one A100; exact = the cell-list kernel, rows, 0.767 s):
+
+| kernel | theta 0 | 0.5 | 0.7 | 1.0 | rms force error at 0.5 / 0.7 / 1.0 (all; cells >= 300 particles) |
+|---|---|---|---|---|---|
+| tree, in-kernel nodes, (8, 16) | 0.927 s | 0.924 | 0.920 | -- | 1.3e-4 / 4.5e-4 / --; 1.7e-4 / 5.2e-4 |
+| tree, precomputed nodes, (8, 16) | 1.218 s | 1.217 | 1.219 | 1.211 | 1.3e-4 / 4.6e-4 / 1.3e-3; 1.7e-4 / 5.3e-4 / 1.4e-3 |
+| other tiles (8, 32) / (8, 8) / (8, 4) / (16, 16), in-kernel, theta 0.5 | | 1.07 / 0.90 / 1.16 / 1.02 s | | | 4e-5 .. 5e-4 |
+
+Momentum: 1e-7 .. 2e-6 (the monopole is not pairwise symmetric). Time is flat in theta -- the opening criterion removes almost nothing:
+on sampled tiles (Morton order, (8, 16)) the well-separated fraction of tile pairs is 2.4 / 5.7 / 12.7% at theta 0.5 / 0.7 / 1.0
+(particle-weighted; 3.8 / 10 / 19% weighted to dense cells), saving 3-23% of the pair slots; and the node summaries cost 0.45 s to build
+(segment reductions over 134M particles), half the exact kernel. The dense particles are not cheap (cells >= 30 particles: 19% of
+particles, 0.33 of the 0.77 s run alone; >= 100: 6%, 0.23 s), but at r_cut = 2 cells = 3.9 Mpc/h the short-range sphere is only a few tile
+sizes across: a tree opens nodes when the interaction range is many node sizes (TreePM codes: r_cut = 4.5-7 r_s with ~10^3 neighbours),
+and our sphere holds ~170 (particle-weighted mean). Haloes, end to end (pp16 with QH_PP_TREE=0.7:16): 558,089 FoF haloes vs 558,082 exact,
+n(>M) and matched masses identical to 0.002, P / r identical to every printed digit; 5.3 s per C = 256 chunk vs 4.3 s exact.
+
+Decision: keep the exact cell-list P3M (8 x 4 tiles, rows). A tree only pays with a much longer short range (e.g. dropping the fine-mesh
+short range for a tree out to ~4.5 x the 7 Mpc/h split: ~10^3 interactions per particle, a full GPU tree code) -- and 13 / 13.8 showed a
+longer pair reach buys no accuracy here, so that path is not worth building.
+
+### 13.11 Minimal halo-forming configuration, memory, and the remaining power gap (2026-11-21, user: "what will it take minimally to form
+halos? what is the fastest and most memory efficient way to get the complete catalog? what impact does this have on T/r(k)?"; "Can we use
+P3M to fill the remaining power gap?"; "try starting at a=0.01 as well")
+
+Quijote fid512 (z = 0, Gadget 512^3, matched phases), harness convf, C = 256 + B 16 + G 16, all-pairs list kernel (8 x 4 tiles, rows), eps 0.2,
+r_cut 2 dx unless stated; warm s per C = 256 chunk; peak GPU memory per chunk from the BFC allocator (XLA_PYTHON_CLIENT_ALLOCATOR=default);
+FoF b = 0.2 >= 15 p vs Quijote's (`pp_hmf.py hmf512`). P / P_Q - 1 (%) / 1 - r at k 0.1-0.2 | 0.3-0.5 | 0.75-1:
+
+| config | s | peak GiB | haloes / truth; n(>M) 1e13 / 1e14 / 1e15 | matched M (N 45-152 / > 1520) | P (%) | 1 - r |
+|---|---|---|---|---|---|---|
+| 1x / 8 production | 1.7 | 5.40 | 0.47; 0.47 / 0.81 / 0.98 | 0.67 / 0.95 | -0.93 / -6.69 / -22.4 | 2.8e-4 / 2.4e-3 / 1.8e-2 |
+| 2x / 16 production | 4.0 | **9.49** | 0.82; 0.83 / 0.99 / 1.03 | 0.94 / 1.01 | -0.18 / -2.14 / -8.9 | 3.1e-4 / 2.4e-3 / 1.4e-2 |
+| pp12 (a 0.1) | 3.4 | 5.26 | 0.93; 0.93 / 0.96 / 0.91 | 0.96 / 0.95 | -0.24 / -3.94 / -14.7 | 2.7e-4 / 2.2e-3 / 1.5e-2 |
+| pp16 (a 0.1) | 4.1-4.3 | 5.34 | 1.02; 1.02 / 1.00 / 0.97 | 1.00 / 0.97 | -0.10 / -2.86 / -10.9 | 2.6e-4 / 2.1e-3 / 1.3e-2 |
+| pp16, pairs from step 5 only | 3.7 | -- | 0.84; 0.85 / 0.95 / 0.93 | 0.93 / 0.96 | -0.42 / -4.25 / -14.2 | 2.6e-4 / 2.0e-3 / 1.3e-2 |
+| pp16, pairs from step 9 only | 3.4 | -- | 0.77; 0.77 / 0.85 / 0.81 | 0.88 / 0.92 | -0.94 / -7.72 / -23.1 | 2.8e-4 / 3.1e-3 / 2.2e-2 |
+| pp12, pairs from step 5 only | 3.1 | -- | 0.78; 0.78 / 0.88 / 0.85 | 0.88 / 0.93 | -0.71 / -6.00 / -19.3 | 2.8e-4 / 2.4e-3 / 1.5e-2 |
+| pp16, r_cut 3 | 5.7 | -- | 1.02; 1.02 / 1.00 / 0.94 | 1.00 / 0.97 | -0.08 / -2.83 / -11.1 | 2.6e-4 / 2.1e-3 / 1.3e-2 |
+| pp16, r_cut 4 | 8.9 | -- | 1.01; 1.01 / 1.01 / 0.95 | 1.00 / 0.97 | -0.02 / -2.53 / -10.5 | 2.6e-4 / 2.1e-3 / 1.3e-2 |
+| pp16, a = 0.01 | 4.1 | -- | 0.93; 0.94 / 0.98 / 1.00 | 0.98 / 0.96 | -0.66 / -2.65 / -11.6 | 3.8e-4 / 3.8e-3 / 2.2e-2 |
+| **pp16, a = 0.05** | **4.0** | -- | 0.97; 0.97 / 0.99 / 0.95 | 0.99 / 0.97 | -0.07 / -2.76 / -11.5 | **8.6e-5 / 9.5e-4 / 8.0e-3** |
+| **pp24, a = 0.05** | **5.4** | -- | 1.04; 1.04 / 1.02 / 1.03 | 1.015 / 0.99 | +0.06 / -1.61 / -7.2 | **7.5e-5 / 7.7e-4 / 6.2e-3** |
+| **pp32, a = 0.05** | **6.8** | -- | 1.05; 1.05 / 1.03 / 1.04 | 1.02 / 0.995 | +0.11 / -1.08 / -5.0 | **7.1e-5 / 7.1e-4 / 5.5e-3** |
+| pp32, a = 0.1 (13.1, old 16x16 tiles) | 9.6 | -- | 1.08; 1.08 / 1.04 / 1.00 | 1.02 / 1.00 | +0.08 / -1.37 / -5.1 | 2.6e-4 / 1.9e-3 / 1.1e-2 |
+
+Readings.
+1. **Haloes need the pairs from the first step.** Switching them on at step 5 / 9 of 16 loses 16% / 23% of the haloes and 1.4 / 4.9 points of
+   power at k 0.3-0.5 for a 14-21% saving: small haloes are seeded early. Minimum to form the catalogue: 1x mesh + pairs on every particle
+   from step 1 + >= 16 steps (12 steps: 93%).
+2. **Memory: the pairs are free; the 2x mesh is not.** Peak per C = 256 chunk 5.3-5.4 GiB for 1x / 8, pp12 and pp16 (the mesh operator sets
+   the peak; the cell list is O(N) small arrays), 9.5 GiB for 2x / 16 (1.8x). The all-pairs 1x configuration is the memory-cheapest route to
+   the catalogue as well as the fastest.
+3. **The pair force does not close the power gap; time steps and the start epoch do.** Longer pair reach (r_cut 3 / 4) buys <= 0.3 points at
+   2x the cost. **Starting the 2LPT at a = 0.05 instead of 0.1 cuts 1 - r by 2.5-3x at EVERY band at no cost** (with pairs on; on the 1x mesh
+   without pairs the same start was a power-for-phase trade, GRAVITY_SPLIT_RESULTS) -- the "particle-sampling floor" of 3e-4 at k 0.1-0.2 in
+   CLAUDE.md is not a floor: it was 2LPT truncation at a = 0.1. a = 0.01 is worse than both (1 - r 1.5x pp16's, 7% fewer haloes): too many
+   steps spent while nothing collapses. Power then converges with steps: pp24 / pp32 from a = 0.05 reach -1.6 / -1.1% at k 0.3-0.5 and
+   -7.2 / -5.0% at 0.75-1, with 1 - r 2.7-3.4x below the 2x / 16 mesh at every band.
+4. **Recommended configurations (no default changed):** pp16 a = 0.05 (4.0 s, 5.3 GiB: the 2x / 16 cost at 56% of its memory, every halo
+   from 1e13, phases 2.5x better than 2x / 16); pp24 a = 0.05 (5.4 s) when power at k 0.3-0.5 must be within 2%. Counts above 1.0 at 24-32
+   steps are the low-N FoF "converge from above" (13.6 addendum), not over-collapse: matched masses are 0.99-1.02.
+
+## 14. The P3M option in the production code (2026-11-21, user: "Build out a full P3M addition for the code, as an option, and hyperoptimize
+the gradient flow and matrix algebra such that it is as efficient and fast as possible and such that gradients flow smoothly without mixing
+scales. Show me impact of the best version vs comparable 2x mesh on HMF T(k) and r(k)")
+
+### 14.1 What was built
+* `hyppm/gravity/p3m.py` -- `make_p3m(r_ext, dF_ext, r_cut, box, grad_table=None)`: all pairs within r_cut on the cell list (pp_list.build),
+  rows layout (9 contiguous z-runs), (8, 4) tiles / 1 warp. Delta_F / r = G(r) tabulated as per-interval CUBIC-HERMITE coefficients from one
+  cubic spline of the measured table (C^1 in r, G = G' = 0 at r_cut): forward = one Horner + one rsqrt per pair, no division; VJP radial term
+  G' / r from the same coefficients; the VJP returns d/dx only (the weights are the tile's fixed frame mask). Momentum exact to float32.
+* Tile: `LH_PP` (opt-in; "1" = eps 0.1 dx, r_cut 2 dx; "eps:rcut" in dx) in `lc_convf.build`: the pair term is added inside `accel` /
+  `accel_g`, i.e. at the step's midpoint, so the reversible reverse scan reconstructs the trajectory exactly and gets the pair adjoint through
+  the custom_vjp. Refused unless the chunk runs the 1x convf force (open tile); refused with LH_BWD_FCACHE. Pinned per run (pm_order.json
+  "pp"; earlier runs "0"). `LH_PP_GRAD=eps` (opt-in, recorded not pinned): the smoothed adjoint, 14.3. Harness: `QH_PP_P3M=1`.
+* NB presets `QH_PRESET=pp16a05 / pp24a05` set QH_AINI by setdefault, and slurm/qh_arm_debug.sbatch exports QH_AINI=0.1 first: pass
+  `QH_AINI=0.05` explicitly with the launcher (the first P3M runs ran at a = 0.1 for this reason); pp_hmf.py fof512 CACHES by tag -- delete
+  `fof_group_id_pp_<tag>_*` before re-running a tag (a stale a = 0.1 catalogue was scored once).
+
+### 14.2 Gates (investigations/gate_p3m.py -> results/gate_p3m.json; gate_lc_p3m_grad.py -> results/gate_lc_p3m_grad.json; gate_lc_grad_fd_smooth.py)
+* Kernel vs a float64 brute-force sum through the same table: forward 1.7e-6, VJP 7.0e-6, momentum 4e-9.
+* Gradient consistency (central FD of g . f(x + h v) vs the VJP): Hermite 7.6e-3 / 8.3e-4 / 1.8e-4 at h = 1e-2 / 3e-3 / 1e-3 (second order);
+  the old linear table 6.7e-2 / 3.2e-2 / 1.1e-2 (first order: its adjoint was not the derivative of its forward). Path smoothness of the
+  gradient (max |2nd difference|) 732 -> 60.
+* Speed on the 134M-particle z = 0 state: forward 0.757 s (pp_list 0.766), forward + VJP 1.155 s (1.225).
+* Tile, smooth FD (C = 128 + 24, 2x2x1, 16 steps from a = 0.05; best rel per direction): no pairs 1.8e-3 / 1.8e-3; LH_PP eps 0.5 dx 6.3e-4 /
+  1.3e-3; eps 0.25 dx 2.9e-4 / 3.0e-3; **eps 0.1 dx 8.8e-2 / 1.5e-2** -- the implementation is exact (soft pairs match the FD as well as no
+  pairs); at eps 0.1 dx the forward is CHAOTIC (tightly bound halo cores on 16 steps), so its exact adjoint disagrees with any finite h.
+
+### 14.3 Scale mixing in the gradient, and the smoothed adjoint
+L = <ct, delta> with ct smoothed at 30 Mpc/h (a large-scale observable), C = 256 + 16 tile, 16 steps from a = 0.05; dL/deps with pairs vs
+without, per IC k band (r, amplitude ratio):
+
+| k | eps 0.1 exact | eps 0.25 exact | eps 0.1 forward, adjoint softened to 0.25 | to 0.5 |
+|---|---|---|---|---|
+| 0-0.05 | 1.000000, 1.000 | 1.000000, 1.000 | 1.000000, 1.000 | 1.000000, 1.000 |
+| 0.1-0.2 | 0.996, 1.01 | 0.99997, 1.005 | 0.99994, 1.005 | 0.99992, 1.000 |
+| 0.3-0.5 | 0.43, 2.5 | 0.995, 1.08 | 0.992, 1.10 | 0.994, 1.06 |
+| 0.5-0.75 | 0.11, 11 | 0.967, 1.26 | 0.959, 1.31 | 0.975, 1.18 |
+| 0.75-1 | 0.04, 40 | 0.90, 1.6 | 0.89, 1.7 | 0.94, 1.4 |
+| 1.25-1.6 | 0.01, 205 | 0.71, 2.3 | 0.70, 2.5 | 0.86, 1.6 |
+
+The large-scale gradient is untouched by the pairs in every variant (r = 1 to 1e-6 below k = 0.1). The EXACT adjoint of the stiff forward
+(eps 0.1 dx) explodes at small scales (11-200x): that is the forward's chaos, not a defect, but it is exactly the scale mixing an inference
+gradient must not have. Two cures: (a) a softer forward (eps 0.25 dx: exact AND smooth, but fewer small haloes, below); (b) the stiff forward
+with the SMOOTHED ADJOINT (`LH_PP_GRAD=0.25` or `0.5`): same haloes as eps 0.1, gradient as smooth as the soft model's; it is a surrogate
+gradient (vs the exact adjoint: r = 1.000000 below 0.05, 0.996 at 0.1-0.2, decorrelated above 0.3 where the exact one is chaotic). For HMC
+the leapfrog with any position-dependent force is reversible and volume-preserving, so the Metropolis step on the exact H keeps the chain
+exact (acceptance is the price); for MAP the optimum shifts at the small scales the exact gradient cannot resolve anyway.
+
+### 14.4 The best version vs the comparable 2x mesh (Quijote fid512, z = 0; figures/p3m_vs_2x_mesh.{pdf,png}; results/p3m_vs_2x_mesh.json)
+Harness (C = 256 + 16, warm s per chunk); production tile C = 512 + 16, no IC stage (bench_lc_chunk512_full.py, BENCH_NOIC, B 16).
+P / P_Q - 1 and 1 - r at k 0.1-0.2 | 0.3-0.5 | 0.75-1; FoF haloes / truth and n(>M) at 1e13 / 1e14 / 1e15.
+
+| run | s (C 256) | C = 512 fwd / grad, peak | P (%) | 1 - r | haloes; n(>M) |
+|---|---|---|---|---|---|
+| 1x / 8 production | 1.7 | 3.6 / 5.9 s | -0.93 / -6.7 / -22.4 | 2.8e-4 / 2.4e-3 / 1.8e-2 | 0.47; 0.47 / 0.81 / 0.98 |
+| 2x / 16, a = 0.1 | 4.0 | 16.7 / 39.8 s (platform) | -0.18 / -2.1 / -8.9 | 3.1e-4 / 2.4e-3 / 1.4e-2 | 0.82; 0.83 / 0.99 / 1.03 |
+| 2x / 16, a = 0.05 | 4.0 | -- | | | 0.84; 0.85 / 1.00 / 1.08 |
+| 2x / 24, a = 0.05 | ~6 | -- | | | 0.84; 0.85 / 1.00 / 1.08 |
+| **1x / 16 + P3M, a = 0.05** | **4.2** | **18.7 / 34.9 s, 54.4 GiB** | -0.12 / -2.95 / -11.9 | **8.5e-5 / 9.3e-4 / 7.9e-3** | **0.96; 0.97 / 0.98 / 0.97** |
+| 1x / 16 + P3M eps 0.25 dx, a = 0.05 | 4.2 | -- | -0.25 / -3.12 / -11.4 | 8.4e-5 / 8.3e-4 / 6.6e-3 | 0.85; 0.86 / 0.97 / 1.02 |
+| **1x / 24 + P3M, a = 0.05** | **5.5** | -- | +0.01 / -1.82 / -7.7 | **7.5e-5 / 7.6e-4 / 6.1e-3** | **1.03; 1.03 / 1.02 / 0.99** |
+
+(1x / 16 without pairs at C = 512: 5.8 / 10.1 s, 49.4 GiB.) Reading: at the 2x mesh's cost the P3M option forms the low-mass haloes the
+2x mesh cannot (differential n at 1e13: 0.93-1.03 vs 0.74-0.76) and has 2-3.7x better phases at every k; the 2x mesh keeps a ~1-point power
+edge at k 0.3-1 at 16 steps, which P3M overtakes at 24 steps (+30% time). eps 0.25 dx gives P3M's phases and power but the 2x mesh's halo
+counts. Recommended: `LH_PP=1` with `LH_NP=16`-`24`, `CH_A_INI=0.05`, and `LH_PP_GRAD=0.25` for any gradient-based use. No default changed.
+
+### 14.5 OPEN -- the P3M gradient question (to return to; user, 2026-11-21: "document the gradient question to return to later")
+State: the stiff forward (eps 0.1 dx, the one that forms the full halo population) has a CHAOTIC exact adjoint -- for a large-scale
+observable the IC gradient is unchanged below k = 0.1 but grows 11 / 40 / 200x at k 0.5-0.75 / 0.75-1 / 1.25-1.6 (14.3), and tile FD checks
+disagree by 1.5-11% (the implementation is exact: soft pairs pass at the mesh-only level). Options on the table, none chosen:
+1. `LH_PP_GRAD=0.25|0.5` (built): softened adjoint = surrogate gradient. Untested in an actual sampler: measure HMC acceptance / ESS and MAP
+   convergence vs the exact-adjoint and mesh-only models at k_max 0.3-0.5; check the MAP's small-scale bias (prior-arbitrage overlay).
+2. Softer forward (eps 0.25 dx): exact and smooth, but the 2x mesh's halo counts (0.85) -- only the phases / power gain survives.
+3. Scale-dependent treatment: exact adjoint above a halo-scale cut, softened below; or the adjoint of the pair term multiplied by a smooth
+   function of the local density (stiffness lives in cores) -- not built.
+4. Accept the exact adjoint and regularise in the likelihood (k_max <= 0.3 where the exact gradient is still correlated 0.88-0.996 with the
+   smooth one) -- needs the sampler test of item 1 as its control.
+5. Time resolution: the chaos is partly the 16-32 step integration of bound cores; a per-particle step (HACC multi-level / PKDGRAV rungs,
+   13.7) would make the forward map smoother and the exact adjoint tamer -- the long-term fix, large build.
+Decide with item 1's sampler test before using LH_PP in any production MAP / HMC.
+
+### 14.6 1024^3 mosaic at 32 steps vs Quijote HR (2026-11-21, user: "Try a 1024 box mosaic at 32 steps and check vs quijoteHR, show HMF T/r(k) plots")
+Quijote HR sim 0 (Omega_m 0.1755, sigma_8 0.664; 1024^3 in 1 Gpc/h, Gadget-III, z = 0), the harness mosaic of 64 open C = 256 tiles (B 16,
+G 16 cells) at dx 0.98, 2LPT at a = 0.05, convf, diffpm physics; P3M = the production kernel (QH_PP_P3M=1), eps 0.1 dx, r_cut 2 dx, the 1x
+table at dx 0.9766. One A100 per run; dynamics per Gpc^3 incl. compile. FoF / matched haloes in the [100, 400]^3 cube vs the truth's own FoF
+(pp_host_completeness.py); spectra of the 1024^3 densities vs delta_true_1024. figures/hr_p3m_1024.{pdf,png}, results/hr_p3m_1024.json.
+
+| run | dynamics | P / P_Q - 1 at k 0.3-0.5 / 0.75-1 / 1-1.5 | 1 - r at 0.1-0.2 / 0.3-0.5 / 0.75-1 | found with mass >= 1.3e12 / 1e13 / 1e14 |
+|---|---|---|---|---|
+| 1x / 32 | 161 s | -2.16 / -9.5 / -17.9% | 2.1e-5 / 2.0e-4 / 1.8e-3 | 0.29 / 0.84 / 0.96 |
+| 2x / 32 | 426 s | -0.44 / -2.8 / -6.0% | 2.4e-5 / 3.0e-4 / 1.8e-3 | 0.81 / 0.95 / 0.98 |
+| 1x / 16 + P3M | 414 s | -1.59 / -8.6 / -15.0% | 2.4e-5 / 3.3e-4 / 3.3e-3 | 0.88 / 0.95 / 0.96 |
+| **1x / 32 + P3M** | **857 s** | **-0.45 / -3.8 / -7.2%** | **2.1e-5 / 2.0e-4 / 1.5e-3** | **0.90 / 0.96 / 0.98** |
+
+Reading. (1) Haloes: at 1024^3 the P3M runs hold the differential mass function within ~5% from 1e12 to 1e14 (1x / 16 + P3M within 2%;
+1x / 32 + P3M ~5% HIGH at the low end -- the converge-from-above / over-collapse side, 13.6 addendum), the 2x mesh is 9-14% LOW below 3e12
+and finds 81% of >= 1.3e12 hosts with the right mass vs P3M's 88-90%; 1x / 32 alone finds 29%. (2) Power: 1x / 32 + P3M matches the 2x mesh
+at k 0.3-0.5 (-0.45 vs -0.44%), trails it by ~1 point at 0.75-1.5, and is closer to Quijote beyond k ~ 1.5 (figure). At 16 steps P3M lags
+badly in power at this spacing (-8.6% at 0.75-1): the 1024^3 dynamics needs the 32 steps. (3) Phases: at this spacing the phase advantage
+of 14.4 (512^3) largely disappears -- at k 0.3-0.5 P3M 32 = 1x 32 (2.0e-4) < 2x 32 (3.0e-4), at 0.75-1 1.5e-3 vs 1.8e-3. (4) Cost: 1x / 32 + P3M
+is 2.0x the 2x / 32 dynamics here (the pair kernel scales with particles; the 2x mesh's cost per particle is unchanged), 1x / 16 + P3M
+equals it. At dx 0.98 the choice is: 2x / 32 for power at k > 0.75 at half the cost, P3M / 32 for the low-mass haloes (1e12-3e12) and
+phases.
+
+### 14.7 Step spacing for the P3M option -- NEGATIVE: keep uniform in D (2026-11-21, user: "experiment also with how best to space the
+timesteps at 16 and 32"; then: "not enough of an improvement to motivate this odd choice")
+`CH_SCHED=pow:p` (chunk_hmc_mosaic.schedule, opt-in): step boundaries uniform in D^p, each step its own exact BullFrog segment (pow:1 =
+the default to 4e-8). Scanned on fid512 with 1x + P3M from a = 0.05 (P at k 0.3-0.5 / 0.75-1; 1 - r at 0.1-0.2 / 0.3-0.5; haloes / truth):
+16 steps -- p 0 (uniform in log D): -7.6 / -27.0%, 8.3e-5 / 1.7e-3, 0.74; p 0.5: -4.6 / -17.8%, 7.6e-5 / 1.1e-3, 0.89; **p 1: -2.95 / -11.9%,
+8.5e-5 / 9.3e-4, 0.96**; p 1.25: -2.50 / -10.0%, 1.0e-4 / 9.9e-4, 0.98; p 1.5: -2.2 / -8.8%, 1.4e-4 / 1.2e-3, 0.98; p 2: -2.2 / -7.6%,
+2.2e-4 / 1.8e-3, 0.98; two-segment (k steps to a = 0.3, the rest uniform in D) 6 / 4 / 3 steps: -3.1 / -2.7 / -2.6% at 0.3-0.5.
+32 steps -- p 0: -4.0 / -15.9%; p 0.5: -2.1 / -9.0%; **p 1: -1.30 / -5.5%, 7.1e-5 / 7.0e-4, 1.04**; p 1.25: -1.11 / -4.7%, 7.6e-5 / 7.2e-4;
+p 1.5: -1.0 / -4.1%, 8.7e-5 / 7.8e-4; p 2: -1.0 / -3.8%, 1.4e-4 / 1.1e-3; 10 / 6 steps to a = 0.3: -1.26 / -1.10%.
+Early-dense is worse everywhere; late-dense buys power at k > 0.5 at the price of the low-k phases (long first steps after the 2LPT
+start). The best compromise (D^1.25) gains 0.2-0.5 points at k 0.3-0.5 for 6-15% worse low-k phases: not enough to adopt a non-standard
+schedule (user). The 1024^3 confirmation runs were stopped. Uniform in D stays; the switch stays in the code, opt-in.
+
+### 14.8 Production readiness of the P3M option (2026-11-21, user: "Continue with getting the ConvPM and P3M production ready and return to
+optimizing the P3M matrix algebra and gradient flow")
+* **Pair tables for every v1 tier:** `results/pp_pairforce_dx3.9062.json` (256 per Gpc/h) and `pp_pairforce_dx7.8125.json` (128) measured with
+  `pp_phase0_pairforce.py PP_DX=...` (the 1x convf operator, alpha 1.8); with dx1.9531 / dx0.9766 the tile finds its table by DX.
+* **Seam gate, forward** (`gate_lc_speed_equivalence.py`, SNAPSHOT=1, DM, 16 steps from a = 0.05, G 16, B 16: 2 x 2 x 2 mosaic of C = 128 vs one
+  C = 256 tile, same noise; results/gate_lc_speed_equivalence_p3m_seam_*.json): matter power max 2.5e-5 with pairs (2.1e-5 without), 1 - r 4.3e-6
+  (4.3e-6). Pairs add no seam error.
+* **Seam gate, gradient** (white cotangent): 1 - r per shell k < 0.025 .. 1.2-1.6 -- no pairs 4.7e-6 .. 6.9e-6; **pairs, exact adjoint 4.1e-4 ..
+  1.1e-1** (the roundoff-level difference of the two tilings, 3.7e-3 max rel in the forward, amplified by the chaotic adjoint); adjoint softened
+  to 0.25 / 0.5 dx: 6.1e-6 .. 2.0e-5 / 4.7e-6 .. 1.8e-5 (tiling-independent).
+* **Full production tile:** C = 512 + 16, HEFT, IC stage, 16 steps from a = 0.05, LH_PP=1: 21.9 / 37.8 s fwd / grad (bench_lc_chunk512_full.py,
+  results/bench_lc_chunk512_full_p3m_heft_full.json).
+* **HMC energy test** (`gate_lc_p3m_hmc.py`, results/gate_lc_p3m_hmc.json): C = 128 + 16 tile, DM, 16 steps from a = 0.05; U = |eps|^2 / 2 +
+  |F delta - d|^2 / 2 sigma^2, F Gaussian R = 2 Mpc/h, sigma 1, d from the model's own forward at eps_true + noise; leapfrog, identity mass, L = 10,
+  H evaluated exactly; dH for 2 momentum draws at e = 1e-4 / 2e-4 / 5e-4 / 1e-3 / 2e-3:
+  no pairs +0.01 +0.01 / +0.03 +0.01 / -0.13 -0.08 / -0.35 +0.55 / -0.66 +4.2; pairs exact +0.05 +0.20 / -2.6 +1.1 / -0.31 +0.82 / +42 +25 / +177 +143;
+  softened 0.25 dx +1.6 +3.6 / +4.3 +6.6 / +11 +17 / +34 +30 / +60 +53; softened 0.5 dx +2.2 +4.0 / ... / +88 +83.
+  **The softened adjoint is a BIASED surrogate**: dH grows linearly with e (acceptance 2-20% at any step) -- its small-scale part is wrong, so the
+  work along a trajectory does not match the true energy change. **The exact adjoint drives HMC** at ~half the no-pair step size (fine to
+  e ~ 5e-4 where no pairs is fine to ~1e-3): the chaos costs a factor ~2 in step size. Its tiling dependence does not break HMC (one run = one
+  tiling; the gradient is exact for that model). Revised recommendation: the EXACT adjoint for HMC; LH_PP_GRAD only where tiling-independence of
+  the gradient matters more than its exactness. (14.3's "use LH_PP_GRAD=0.25 for any gradient-based use" is withdrawn.)
+* **Tile bug found (not P3M):** with the default LH_DEVCACHE a second `forward(keep=True)` after a `grad_through` in the same process dies with
+  CUDA_ERROR_ILLEGAL_ADDRESS (with or without LH_PP); LH_DEVCACHE=lite (the benches' setting) works. Not chased yet.
+
+### 14.9 RESOLVED -- gradient flow: soften the FORWARD to eps 0.15 dx (2026-11-21; closes 14.5)
+HMC energy test, round 2 (same setup as 14.8; dH for 2 momenta at e = 5e-4 / 1e-3 / 2e-3, EXACT adjoints): no pairs -0.13 -0.09 / -0.35 +0.55 /
+-0.66 +4.2; pairs eps 0.1 dx 16 steps -0.31 +0.82 / +42 +25 / +180 +140; eps 0.1 dx 32 steps -0.21 -2.8 / +11 +16 / +38 +48; **eps 0.15 dx -0.17
+-0.05 / -0.26 +0.62 / +0.85 +2.9**; eps 0.25 dx -0.14 -0.05 / -0.35 +0.63 / -0.55 +2.2. From eps 0.15 dx up the exact adjoint drives HMC exactly
+like the mesh-only model (same step size); at 0.1 dx it is chaotic, and more steps only partly help.
+Forward cost of the softening (fid512, 16 steps from a = 0.05, P3M kernel; haloes / truth; n(>M) at 1e13 / 1e14 / 1e15; P at k 0.3-0.5 / 0.75-1;
+1 - r at 0.3-0.5 / 0.75-1): 0.1 dx 0.963; 0.966 / 0.984 / 0.968; -2.95 / -11.9%; 9.3e-4 / 7.9e-3 -- 0.125 dx 0.996; 0.997 / 0.996 / 0.973; -2.82 /
+-11.3%; 9.1e-4 / 7.6e-3 -- **0.15 dx 0.984; 0.986 / 0.996 / 0.973; -2.77 / -10.9%; 8.9e-4 / 7.4e-3** -- 0.2 dx 0.922; 0.925 / 0.990 / 1.000; -2.84 /
+-10.8%; 8.5e-4 / 6.9e-3 -- 0.25 dx 0.852. 32 steps at 0.15 dx: 0.985; -1.49 / -6.0%; 6.8e-4 / 5.2e-3 (0.1 dx: 1.043; -1.30 / -5.5%; 7.0e-4 / 5.4e-3).
+**eps 0.15 dx is better than 0.1 dx on haloes, power and phases at the same cost, AND its exact adjoint is tame.**
+Gates at eps 0.15 dx, exact adjoint: seam gate gradient 1 - r 5.0e-6 .. 2.2e-5 at every k (tiling-independent; forward 2.5e-5); smooth FD best
+rel 0.46% / 0.99% (no pairs 0.18%, 0.25 dx 0.03-0.3%, 0.1 dx 1.5-8.8%).
+**Decision (code, opt-in unchanged):** `LH_PP=1` = eps 0.15 dx, r_cut 2 dx; new runs stamp the explicit "0.15:2"; harness presets pp16a05 / pp24a05
+use 0.15 dx. Use the EXACT adjoint (no LH_PP_GRAD). LH_PP_GRAD stays opt-in for tiling-invariant surrogate gradients only.
+
+### 14.10 The reverse scan's pair recompute removed: `LH_PP_CACHE=1` (2026-11-21, OPT-IN)
+
+Every reverse step rebuilt the previous state from the forward's acceleration, so it ran the pair FORWARD kernel again before the pair VJP
+kernel (the "can't fuse" of 14.8). `LH_PP_CACHE=1` streams each step's pair acceleration from the forward scan into pinned host memory (a
+scan output in `jax.memory.Space.Host`; 2.3 GB per step at C = 512, ~24 GB/s) and the reverse step adds it to the mesh acceleration and runs
+the VJP kernel alone (`p3m.make_p3m(...).vjp_only`). C = 512, 16 steps: 19.9 / 37.1 -> 21.0 / 30.4 s fwd / grad (21.2 / 29.0 with
+`SEPCONV_PALLAS=1 HYPPM_MG_SYMT=1`), device peak unchanged, +37 GB pinned host. The gradient is inside the default's own rerun spread and
+5x more reproducible; the HMC energy gate is unchanged. DIFFPM_DESIGN.md section 16.2.
+
+### 14.11 The P3M option on the 2x (pyramid) mesh (2026-11-22): `LH_MF=2 LH_PP=1` (eps 0.15 dx, r_cut 1.5 dx, a table measured through the
+tile itself). Force law closer to Newton than the 1x option beyond 1 dx, HMC gate as tame; slower at the production spacing (C = 256:
+83 vs 57 s per Gpc^3), 14% faster at dx = 0.195, C = 512 gradient out of memory. DIFFPM_DESIGN.md section 16.8.
+
+## 15. Per-halo density profiles and velocity distributions vs Quijote HR (2026-11-22, user: "Test the per-halo velocity distributions and
+particle density profiles, for massive halos and on average")
+
+Setup. HR sim 0 (z = 0, Gadget-III 1024^3 in 1 Gpc/h, Omega_m 0.1755, sigma_8 0.664). Our matched-IC forward on the ORIGIN CROP only (user,
+same day: "P3M optional and only for small crops near the origin"): `quijote_hr_matched_forward.py QH_SUB=0:2 QH_SUB_SRC=full` (new: the 8
+tiles of the [0, 500)^3 Mpc/h corner evolved, the 2LPT long-range source deposited from all 64 tiles of the box), C = 256, B / G 16 / 16, dx
+0.977, 2LPT from a = 0.05, diffpm physics, `QH_SAVE_STATE` (x, pi). Truth = the same Lagrangian particles (lattice crop [0, 512)^3 by the
+glass-tile IDs, `halo_truth_extract.py`). `halo_profiles_hr.py`: FoF b = 0.2 (>= 15 particles) on 8 sub-cubes covering [50, 450)^3 (50 Mpc/h
+inside the crop faces), truth haloes >= 1e13 matched by position (within R_200m, closest in log mass); per pair, around each run's own
+shrinking-sphere centre, all particles: rho(r) in shells of r / R_t (R_t = R_200m of the truth FoF mass), sigma_3D and bulk velocity inside
+R_t, the (v - v_bulk) component distribution. Stacks aggregate first (sum of rho, then the ratio). Self-test truth vs truth: 1.000 everywhere.
+results/halo_profiles_hr.json, ..._steps_eps.json; figures/halo_profiles_hr.{pdf,png}. Dynamics of the crop: 90 / 128 / 124 / 157 / 126 s
+(1x / 2x / P3M / P3M 64 steps / P3M eps 0.1 dx) on one A100-40GB.
+
+**Absolute velocity check first** (v = 100 E(1) D'(1) pi = 37.80 km/s per unit pi, the RSD shift's factor): bulk flows of 7.8 Mpc/h
+Lagrangian blocks vs Gadget's, every arm: slope 0.992-0.994, correlation 0.997-0.999 (rms 435-437 vs 438 km/s). Per-particle rms
+461 / 470 / 475 vs 488 km/s (1x / 2x / P3M).
+
+| truth mass (h^-1 M_sun), haloes | arm | matched | FoF mass ratio | sigma_v ratio (16-84%) | rho / rho_t at 0.06 / 0.13 / 0.29 / 0.67 / 1.5 R_t |
+|---|---|---|---|---|---|
+| 1e13-3e13 (6499; sigma_t 329 km/s) | 1x / 32 | 95% | 0.87 | 0.47 (0.41-0.54) | 0.09 / 0.22 / 0.50 / 1.14 / 1.33 |
+| | 2x / 32 | 97% | 1.02 | 0.69 (0.63-0.75) | 0.15 / 0.38 / 0.73 / 1.29 / 1.08 |
+| | P3M / 32 | 98% | 1.01 | 0.81 (0.76-0.85) | 0.35 / 0.64 / 0.92 / 1.17 / 1.03 |
+| | P3M / 64 | 98% | 1.01 | 0.81 | 0.35 / 0.64 / 0.93 / 1.17 / 1.02 |
+| | P3M / 32, eps 0.1 dx | 98% | 1.01 | **0.86** | **0.41 / 0.69** / 0.95 / 1.15 / 1.04 |
+| >= 3e14 (38; sigma_t 1060 km/s) | 1x / 32 | 37 / 38 | 1.01 | 0.76 | 0.23 / 0.48 / 0.91 / 1.32 / 0.97 |
+| | 2x / 32 | 38 / 38 | 1.01 | 0.86 | 0.41 / 0.74 / 0.99 / 1.18 / 0.94 |
+| | P3M / 32 | 38 / 38 | 1.00 | 0.89 | 0.46 / 0.73 / 0.95 / 1.20 / 0.96 |
+| | P3M / 64 | 38 / 38 | 1.01 | **0.91** | **0.64 / 0.86 / 1.00** / 1.15 / 0.93 |
+| | P3M / 32, eps 0.1 dx | 38 / 38 | 0.99 | 0.90 | 0.42 / 0.72 / 0.95 / 1.20 / 0.97 |
+
+(3e13-1e14 and 1e14-3e14 lie between, monotonically; all in the JSON.) Bulk velocities agree to 1-3% of sigma in every P3M arm; the
+velocity-component distribution of P3M has the truth's shape (kurtosis -0.11 .. -0.16 vs -0.12 .. -0.15; the 1x mesh's is +0.5 at low mass:
+a cold core plus infall). The 10 most massive haloes one by one: masses within 1-3% (P3M), sigma 8-13% low, centres within 0.04-0.11 R_t;
+the 3e15 halo's 0.34 R_t centre offset and 150 km/s bulk offset are the same in every arm (a merging system: the shrinking sphere picks
+another sub-clump), not a model error.
+
+Reading. (1) Masses, matching and bulk motions are right; INTERNAL structure is not: cores too shallow, the mass pushed from < 0.3 R_t to
+~0.7 R_t, dispersions 9-19% low with P3M (2x mesh 14-31%, 1x 24-53%). (2) Two different limits: the massive-halo cores are TIME-step
+limited (64 steps: 0.06 R_t 0.46 -> 0.64, sigma 0.89 -> 0.91; softening no help there), the low-mass haloes FORCE-resolution limited (eps
+0.1 dx: sigma 0.81 -> 0.86; 64 steps no help there). Neither closes the gap: the truth's softening is ~0.025 Mpc/h (1/40 of the spacing) and
+Gadget's steps are adaptive; ours are 0.146 Mpc/h and 32-64 global steps. The 1x mesh beyond r_cut (ringing at 2-4 dx) is the third
+candidate, not separated here. (3) Inner shells below ~eps are not a claim (0.06 R_t of a 1e13 halo is 0.04 Mpc/h). Next levers, untested:
+eps 0.1 dx + 64 steps together; multiple pair kicks per step in dense cells (the kernel's dense class is now cheap); the gradient
+irreproducibility at eps 0.1 dx (sec 14) limits the smaller softening to forward use until checked.

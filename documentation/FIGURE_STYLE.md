@@ -8,9 +8,17 @@ smoke test `tests/test_plotting_corner.py`. Nothing in `hyppm/plotting` imports 
 Every paper figure in this repository, ATLAS and KALEIDO uses the same Physical Review D block, copied by hand into
 each script (`~/ATLAS/cg_wiener/scripts/*_prd_*_figure.py`, `~/KALEIDO/end_to_end_lightcone.py` "PRD STYLE SETTINGS",
 `investigations/hs_plot_spectra.py`, `heft_map_convergence_render.py`). `style.prd_rc()` is that block, once:
-serif text (`Times New Roman` where installed, `DejaVu Serif` here -- Perlmutter has no Times; `Liberation Serif` is
-the metric-compatible substitute if the Times look is ever wanted) with Computer Modern mathematics
-(`mathtext.fontset = cm`, the ATLAS choice), inward major + minor ticks on all four sides, black `1.2` pt axes,
+**Computer Modern for text AND mathematics** (`font.serif = cmr10`, `mathtext.fontset = cm`; user decision 2026-11-19,
+for every figure from then on -- it replaced the old `Times New Roman` request, which silently fell back to `DejaVu Serif` on
+Perlmutter because Times is not installed). `prd_rc()` calls `register_cm_fonts()`, which adds matplotlib's bundled CM (and
+STIX) faces to the font manager: this environment's font cache lists only some of them, and a face missing from the cache
+falls back silently. cmr10 has no U+2212 minus, so `axes.unicode_minus = False` and tick labels go through mathtext
+(`axes.formatter.use_mathtext = True`); write minus signs in labels as math (`$-1$`). cmr10 has no italic or bold text
+face: use math (`$\mathit{...}$`, `$\mathbf{...}$`) where one is needed. Two CM gaps in matplotlib's mathtext, handled: `\partial` had no CM entry and fell back to
+STIX -- `register_cm_fonts()` maps it to the bundled cmmi10 glyph (0x40, `partialdiff`), so `$\partial$` is CM; `\circledast`
+exists in no bundled CM face -- draw it (circle + three spokes, as the diagrams do) rather than typeset it. Check a PDF with
+`strings f.pdf | grep BaseFont`: only `Cmr10` / `Cmmi10` / `Cmsy10` / `Cmex10` (and STIX for a symbol CM lacks, e.g.
+`\circledast`) may appear, never DejaVu. Then: inward major + minor ticks on all four sides, black `1.2` pt axes,
 frameless legends, white surfaces, body / label / tick / legend `12 / 15 / 12 / 11` pt (`scale=` multiplies them),
 `pdf.fonttype 42` so the PDF embeds editable text. `use_prd_style()` applies it globally; `corner()` applies it
 inside an `rc_context` so it never leaks.

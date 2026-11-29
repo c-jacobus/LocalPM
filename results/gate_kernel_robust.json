@@ -1,0 +1,42 @@
+{
+ "pallasauto": [
+  {
+   "case": "x1",
+   "out_finite": true,
+   "out_sum": 2097151.9926892044,
+   "grad_finite": true
+  },
+  {
+   "case": "x30",
+   "out_finite": true,
+   "out_sum": 2097149.0729012347,
+   "grad_finite": true
+  },
+  {
+   "case": "x300",
+   "out_finite": true,
+   "out_sum": 2097152.0045876647,
+   "grad_finite": true
+  },
+  {
+   "case": "x3000",
+   "out_finite": true,
+   "out_sum": 2097152.000988331,
+   "grad_finite": true
+  },
+  {
+   "case": "x100000",
+   "out_finite": true,
+   "out_sum": 2097151.9994154354,
+   "grad_finite": true
+  },
+  {
+   "case": "inf",
+   "raised": "AssertionError: 4096000 particles never crossed the light shell"
+  },
+  {
+   "case": "nan",
+   "raised": "AssertionError: 4096000 particles never crossed the light shell"
+  }
+ ]
+}

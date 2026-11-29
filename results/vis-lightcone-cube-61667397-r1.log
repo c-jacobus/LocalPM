@@ -1,0 +1,338 @@
+[build] short-range force mesh dx / 1 (LH_MF=1)
+[build] force convf: far field 26 Gaussians on 6 levels of the 152^3 window, short range multilevel on 576^3; transpose dot-product tests rel 1.1e-07 (field), 5.8e-07 (B_k)
+[build] chunk force convf; long-range source deposits order 2; PGD off
+[build] prior domain (2560, 2560, 512) cells = [5000. 5000. 1000.] Mpc/h; active 5x5x1 chunks of 512 (+16) at chunk offset (0,0,0); long-range source on 25 windows of 544^3; OPEN tile: 16-cell 2LPT ghost layer, mesh 576^3
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 195^3 coarse windows (191^3 interior; 21 cells = 164 Mpc/h beyond the 152^3 potential window), no global solve; WARNING: windows exceed the periodic box along [2] (they wrap)
+[build] memory layout at MF 1: lean (cache parked, 3-call backward) -- plans (GiB) fwd 30.8, bwd 51.4 | split 13.9 / 45.9 / 26.1; resident layout needs 276.3, lean 52.4 (incl. inputs 4.5, other caches 218.4, margin 2.0) vs device 78.4
+[build] device-resident mode: lite (GPU 80 GiB); serial paint levels True, prefix recompute True; lightcone cache parked on the host True
+[diffpm] 512 per Gpc/h (dx 1.95312), mesh 1x, 8 steps from a = 0.1, tile 512 + 16 buffer + 16 ghost, tracer none, IC stage in the model; prior domain (2560, 2560, 512)
+[vis] rank 1/4: 146 of 584 (tile, copy) evaluations over 136 copies (140 pure 2LPT; loads [146, 146, 146, 146])
+[vis]   engine miss count 0, uncrossed by geometry 146941361
+[vis]   boundary: 10130366 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0625 Mpc/h
+[vis] tile 1/25 (0, 0, 0) copy (-1, 0, 5): 1606968 cells sliced, 0.913 of particles on 2LPT; fwd 10.5 s, slice 8.3 s
+[vis]   engine miss count 0, uncrossed by geometry 108035887
+[vis]   boundary: 22537527 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0670 Mpc/h
+[vis] tile 1/25 (0, 0, 0) copy (-1, -1, 1): 801822 cells sliced, 0.671 of particles on 2LPT; fwd 1.3 s, slice 2.7 s
+[vis]   engine miss count 0, uncrossed by geometry 147075490
+[vis]   boundary: 10075608 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0628 Mpc/h
+[vis] tile 1/25 (0, 0, 0) copy (0, -1, -5): 405752 cells sliced, 0.914 of particles on 2LPT; fwd 1.4 s, slice 1.2 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 1/25 (0, 0, 0) copy (0, -1, -1): 829436 cells sliced, 0.000 of particles on 2LPT; fwd 1.7 s, slice 2.2 s
+[vis]   engine miss count 0, uncrossed by geometry 34118068
+[vis]   boundary: 25283846 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0695 Mpc/h
+[vis] tile 1/25 (0, 0, 0) copy (0, -1, 4): 829812 cells sliced, 0.212 of particles on 2LPT; fwd 1.3 s, slice 1.0 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 1/25 (0, 0, 0) copy (0, 0, 2): 863928 cells sliced, 0.000 of particles on 2LPT; fwd 2.7 s, slice 1.6 s
+[vis] tile 1/25 (0, 0, 0) copy (-1, -1, -5): 397824 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 1.3 s
+[vis]   engine miss count 0, uncrossed by geometry 108101846
+[vis]   boundary: 22496155 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0654 Mpc/h
+[vis] tile 1/25 (0, 0, 0) copy (-1, -1, -1): 802143 cells sliced, 0.671 of particles on 2LPT; fwd 1.3 s, slice 2.5 s
+[vis] tile 1/25 (0, 0, 0) copy (1, -1, -3): 791122 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 3.0 s
+[vis] tile 1/25 (0, 0, 0) copy (1, 0, -5): 411061 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 1.7 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis]   boundary: 2408487 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0936 Mpc/h
+[vis] tile 1/25 (0, 0, 0) copy (1, 0, -1): 852787 cells sliced, 0.000 of particles on 2LPT; fwd 1.6 s, slice 3.1 s
+[vis]   engine miss count 0, uncrossed by geometry 77465391
+[vis]   boundary: 26145064 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0661 Mpc/h
+[vis] tile 1/25 (0, 0, 0) copy (1, 0, 3): 834785 cells sliced, 0.481 of particles on 2LPT; fwd 1.3 s, slice 3.2 s
+[vis] tile 1/25 (0, 0, 0) copy (1, 1, -5): 2331 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 1.5 s
+[vis] tile 1/25 (0, 0, 0) copy (1, 1, -1): 4608 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 1.0 s
+[vis] tile 1/25 (0, 0, 0) copy (1, 1, 3): 4608 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 0.9 s
+[vis]   engine miss count 0, uncrossed by geometry 156862944
+[vis]   boundary: 3751364 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0612 Mpc/h
+[vis] tile 2/25 (0, 1, 0) copy (-1, 0, 5): 1597784 cells sliced, 0.974 of particles on 2LPT; fwd 1.3 s, slice 4.5 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 2/25 (0, 1, 0) copy (0, -1, 4): 863916 cells sliced, 0.000 of particles on 2LPT; fwd 1.5 s, slice 1.0 s
+[vis]   engine miss count 0, uncrossed by geometry 160986676
+[vis]   boundary: 2508 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0116 Mpc/h
+[vis] tile 2/25 (0, 1, 0) copy (1, -1, -3): 810652 cells sliced, 1.000 of particles on 2LPT; fwd 1.2 s, slice 3.1 s
+[vis] tile 2/25 (0, 1, 0) copy (1, 0, -5): 404669 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 1.7 s
+[vis]   engine miss count 0, uncrossed by geometry 5143181
+[vis]   boundary: 17399808 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0757 Mpc/h
+[vis] tile 2/25 (0, 1, 0) copy (1, 0, -1): 862405 cells sliced, 0.032 of particles on 2LPT; fwd 1.6 s, slice 3.2 s
+[vis]   engine miss count 0, uncrossed by geometry 105261925
+[vis]   boundary: 24156725 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0660 Mpc/h
+[vis] tile 2/25 (0, 1, 0) copy (1, 0, 3): 842678 cells sliced, 0.654 of particles on 2LPT; fwd 1.2 s, slice 3.1 s
+[vis]   engine miss count 0, uncrossed by geometry 160986418
+[vis]   boundary: 2766 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0066 Mpc/h
+[vis] tile 3/25 (0, 2, 0) copy (-1, 0, 5): 1587328 cells sliced, 1.000 of particles on 2LPT; fwd 1.6 s, slice 4.5 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 3/25 (0, 2, 0) copy (0, -1, 4): 948257 cells sliced, 0.000 of particles on 2LPT; fwd 1.9 s, slice 0.9 s
+[vis]   engine miss count 0, uncrossed by geometry 147878112
+[vis]   boundary: 9320670 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0644 Mpc/h
+[vis] tile 3/25 (0, 2, 0) copy (1, -1, -3): 858981 cells sliced, 0.919 of particles on 2LPT; fwd 1.3 s, slice 3.1 s
+[vis] tile 3/25 (0, 2, 0) copy (1, 0, -5): 401484 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 1.7 s
+[vis]   engine miss count 0, uncrossed by geometry 50369551
+[vis]   boundary: 25290579 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0707 Mpc/h
+[vis] tile 3/25 (0, 2, 0) copy (1, 0, -1): 896972 cells sliced, 0.313 of particles on 2LPT; fwd 1.3 s, slice 3.1 s
+[vis]   engine miss count 0, uncrossed by geometry 147761698
+[vis]   boundary: 9375448 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0589 Mpc/h
+[vis] tile 3/25 (0, 2, 0) copy (1, 0, 3): 859470 cells sliced, 0.918 of particles on 2LPT; fwd 1.4 s, slice 3.2 s
+[vis] tile 4/25 (0, 3, 0) copy (-1, 0, 5): 1574684 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 4.5 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 4/25 (0, 3, 0) copy (0, -1, 4): 926319 cells sliced, 0.000 of particles on 2LPT; fwd 1.7 s, slice 0.8 s
+[vis]   engine miss count 0, uncrossed by geometry 105509463
+[vis]   boundary: 24129546 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0681 Mpc/h
+[vis] tile 4/25 (0, 3, 0) copy (1, -1, -3): 860704 cells sliced, 0.655 of particles on 2LPT; fwd 1.3 s, slice 3.0 s
+[vis] tile 4/25 (0, 3, 0) copy (1, 0, -5): 398073 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 1.7 s
+[vis]   engine miss count 0, uncrossed by geometry 130157919
+[vis]   boundary: 17077803 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0666 Mpc/h
+[vis] tile 4/25 (0, 3, 0) copy (1, 0, -1): 855079 cells sliced, 0.808 of particles on 2LPT; fwd 1.3 s, slice 3.2 s
+[vis]   engine miss count 0, uncrossed by geometry 160986101
+[vis]   boundary: 3083 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0089 Mpc/h
+[vis] tile 4/25 (0, 3, 0) copy (1, 0, 3): 823074 cells sliced, 1.000 of particles on 2LPT; fwd 1.3 s, slice 3.1 s
+[vis] tile 5/25 (0, 4, 0) copy (-1, 0, 5): 1573261 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 4.4 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 5/25 (0, 4, 0) copy (0, -1, 4): 1588743 cells sliced, 0.000 of particles on 2LPT; fwd 1.7 s, slice 1.4 s
+[vis] tile 5/25 (0, 4, 0) copy (-1, -2, -2): 796456 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 3.1 s
+[vis] tile 5/25 (0, 4, 0) copy (-1, -2, 2): 796989 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 3.1 s
+[vis]   engine miss count 0, uncrossed by geometry 77934999
+[vis]   boundary: 26135097 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0695 Mpc/h
+[vis] tile 5/25 (0, 4, 0) copy (0, -2, -3): 823426 cells sliced, 0.484 of particles on 2LPT; fwd 1.3 s, slice 3.1 s
+[vis]   engine miss count 0, uncrossed by geometry 77624756
+[vis]   boundary: 26173101 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0689 Mpc/h
+[vis] tile 5/25 (0, 4, 0) copy (1, -1, -3): 778446 cells sliced, 0.482 of particles on 2LPT; fwd 1.4 s, slice 2.4 s
+[vis] tile 5/25 (0, 4, 0) copy (1, 0, -5): 397824 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 1.7 s
+[vis]   engine miss count 0, uncrossed by geometry 160989184
+[vis] tile 5/25 (0, 4, 0) copy (1, 0, -1): 784809 cells sliced, 1.000 of particles on 2LPT; fwd 1.3 s, slice 2.4 s
+[vis] tile 5/25 (0, 4, 0) copy (1, 0, 3): 787242 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 3.1 s
+[vis]   engine miss count 0, uncrossed by geometry 77773193
+[vis]   boundary: 26144129 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0687 Mpc/h
+[vis] tile 5/25 (0, 4, 0) copy (0, -2, 3): 5306 cells sliced, 0.483 of particles on 2LPT; fwd 1.2 s, slice 1.0 s
+[vis] tile 5/25 (0, 4, 0) copy (1, -2, -2): 4614 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 1.0 s
+[vis]   engine miss count 0, uncrossed by geometry 13520850
+[vis]   boundary: 21909910 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0708 Mpc/h
+[vis] tile 5/25 (0, 4, 0) copy (1, -1, 2): 5490 cells sliced, 0.084 of particles on 2LPT; fwd 1.5 s, slice 0.8 s
+[vis]   engine miss count 0, uncrossed by geometry 48082026
+[vis]   boundary: 27625542 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0687 Mpc/h
+[vis] tile 6/25 (1, 0, 0) copy (-1, 0, 5): 1634999 cells sliced, 0.299 of particles on 2LPT; fwd 1.3 s, slice 4.5 s
+[vis]   engine miss count 0, uncrossed by geometry 7374126
+[vis]   boundary: 13509737 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0728 Mpc/h
+[vis] tile 6/25 (1, 0, 0) copy (-1, -1, 1): 791353 cells sliced, 0.046 of particles on 2LPT; fwd 1.6 s, slice 2.2 s
+[vis]   engine miss count 0, uncrossed by geometry 156912746
+[vis]   boundary: 3719610 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0544 Mpc/h
+[vis] tile 6/25 (1, 0, 0) copy (0, -1, -5): 399373 cells sliced, 0.975 of particles on 2LPT; fwd 1.3 s, slice 1.1 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 6/25 (1, 0, 0) copy (0, -1, -1): 787205 cells sliced, 0.000 of particles on 2LPT; fwd 1.9 s, slice 2.2 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 6/25 (1, 0, 0) copy (0, 0, 2): 756427 cells sliced, 0.000 of particles on 2LPT; fwd 2.6 s, slice 1.1 s
+[vis] tile 6/25 (1, 0, 0) copy (-1, -1, -5): 397867 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 1.3 s
+[vis]   engine miss count 0, uncrossed by geometry 7419747
+[vis]   boundary: 13503544 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0751 Mpc/h
+[vis] tile 6/25 (1, 0, 0) copy (-1, -1, -1): 790770 cells sliced, 0.046 of particles on 2LPT; fwd 1.6 s, slice 2.5 s
+[vis]   engine miss count 0, uncrossed by geometry 77743469
+[vis]   boundary: 27869112 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0682 Mpc/h
+[vis] tile 7/25 (1, 1, 0) copy (-1, 0, 5): 1625554 cells sliced, 0.483 of particles on 2LPT; fwd 1.2 s, slice 4.4 s
+[vis]   engine miss count 0, uncrossed by geometry 131166461
+[vis]   boundary: 16548301 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0646 Mpc/h
+[vis] tile 8/25 (1, 2, 0) copy (-1, 0, 5): 1616164 cells sliced, 0.815 of particles on 2LPT; fwd 1.3 s, slice 4.6 s
+[vis]   engine miss count 0, uncrossed by geometry 160159764
+[vis]   boundary: 822460 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0464 Mpc/h
+[vis] tile 9/25 (1, 3, 0) copy (-1, 0, 5): 1596779 cells sliced, 0.995 of particles on 2LPT; fwd 1.5 s, slice 4.7 s
+[vis] tile 10/25 (1, 4, 0) copy (-1, 0, 5): 1578867 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 4.4 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 10/25 (1, 4, 0) copy (0, -1, 4): 884753 cells sliced, 0.000 of particles on 2LPT; fwd 1.8 s, slice 1.0 s
+[vis]   engine miss count 0, uncrossed by geometry 153365972
+[vis]   boundary: 6151123 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0569 Mpc/h
+[vis] tile 10/25 (1, 4, 0) copy (-1, -2, -2): 829561 cells sliced, 0.953 of particles on 2LPT; fwd 1.5 s, slice 3.1 s
+[vis]   engine miss count 0, uncrossed by geometry 153313219
+[vis]   boundary: 6188382 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0562 Mpc/h
+[vis] tile 10/25 (1, 4, 0) copy (-1, -2, 2): 828054 cells sliced, 0.952 of particles on 2LPT; fwd 1.3 s, slice 3.1 s
+[vis]   engine miss count 0, uncrossed by geometry 105670742
+[vis]   boundary: 24138905 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0680 Mpc/h
+[vis] tile 10/25 (1, 4, 0) copy (0, -2, -3): 841752 cells sliced, 0.656 of particles on 2LPT; fwd 1.4 s, slice 3.0 s
+[vis]   engine miss count 0, uncrossed by geometry 144757
+[vis]   boundary: 4792420 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0846 Mpc/h
+[vis] tile 11/25 (2, 0, 0) copy (-1, 0, 5): 1645580 cells sliced, 0.001 of particles on 2LPT; fwd 1.8 s, slice 4.5 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 11/25 (2, 0, 0) copy (-1, -1, 1): 811136 cells sliced, 0.000 of particles on 2LPT; fwd 1.8 s, slice 2.0 s
+[vis]   engine miss count 0, uncrossed by geometry 160986778
+[vis]   boundary: 2406 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0040 Mpc/h
+[vis] tile 11/25 (2, 0, 0) copy (0, -1, -5): 398187 cells sliced, 1.000 of particles on 2LPT; fwd 1.5 s, slice 1.1 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 11/25 (2, 0, 0) copy (0, -1, -1): 809911 cells sliced, 0.000 of particles on 2LPT; fwd 1.8 s, slice 2.1 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 11/25 (2, 0, 0) copy (0, 0, 2): 811550 cells sliced, 0.000 of particles on 2LPT; fwd 2.3 s, slice 1.8 s
+[vis]   engine miss count 0, uncrossed by geometry 160986771
+[vis]   boundary: 2413 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0056 Mpc/h
+[vis] tile 11/25 (2, 0, 0) copy (-1, -1, -5): 398787 cells sliced, 1.000 of particles on 2LPT; fwd 1.5 s, slice 1.3 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 11/25 (2, 0, 0) copy (-1, -1, -1): 811876 cells sliced, 0.000 of particles on 2LPT; fwd 1.6 s, slice 2.5 s
+[vis]   engine miss count 0, uncrossed by geometry 6530088
+[vis]   boundary: 14431458 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0733 Mpc/h
+[vis] tile 12/25 (2, 1, 0) copy (-1, 0, 5): 1649542 cells sliced, 0.041 of particles on 2LPT; fwd 1.7 s, slice 4.6 s
+[vis]   engine miss count 0, uncrossed by geometry 48349996
+[vis]   boundary: 27288705 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0652 Mpc/h
+[vis] tile 13/25 (2, 2, 0) copy (-1, 0, 5): 1631367 cells sliced, 0.300 of particles on 2LPT; fwd 1.5 s, slice 4.5 s
+[vis]   engine miss count 0, uncrossed by geometry 131173343
+[vis]   boundary: 16532277 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0624 Mpc/h
+[vis] tile 14/25 (2, 3, 0) copy (-1, 0, 5): 1608571 cells sliced, 0.815 of particles on 2LPT; fwd 1.5 s, slice 4.5 s
+[vis]   engine miss count 0, uncrossed by geometry 160986465
+[vis]   boundary: 2719 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0060 Mpc/h
+[vis] tile 15/25 (2, 4, 0) copy (-1, 0, 5): 1583814 cells sliced, 1.000 of particles on 2LPT; fwd 1.5 s, slice 4.4 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 15/25 (2, 4, 0) copy (0, -1, 4): 864308 cells sliced, 0.000 of particles on 2LPT; fwd 1.9 s, slice 0.9 s
+[vis]   engine miss count 0, uncrossed by geometry 91835302
+[vis]   boundary: 25709401 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0683 Mpc/h
+[vis] tile 15/25 (2, 4, 0) copy (-1, -2, -2): 832952 cells sliced, 0.570 of particles on 2LPT; fwd 1.5 s, slice 3.1 s
+[vis]   engine miss count 0, uncrossed by geometry 91718282
+[vis]   boundary: 25705883 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0698 Mpc/h
+[vis] tile 15/25 (2, 4, 0) copy (-1, -2, 2): 833384 cells sliced, 0.570 of particles on 2LPT; fwd 1.4 s, slice 3.1 s
+[vis]   engine miss count 0, uncrossed by geometry 147977593
+[vis]   boundary: 9254166 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0608 Mpc/h
+[vis] tile 15/25 (2, 4, 0) copy (0, -2, -3): 821833 cells sliced, 0.919 of particles on 2LPT; fwd 1.5 s, slice 3.1 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 16/25 (3, 0, 0) copy (-1, 0, 5): 1653541 cells sliced, 0.000 of particles on 2LPT; fwd 1.7 s, slice 4.5 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 16/25 (3, 0, 0) copy (-1, -1, 1): 813886 cells sliced, 0.000 of particles on 2LPT; fwd 1.9 s, slice 2.1 s
+[vis] tile 16/25 (3, 0, 0) copy (0, -1, -5): 397824 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 1.1 s
+[vis]   engine miss count 0, uncrossed by geometry 7319667
+[vis]   boundary: 13460245 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0755 Mpc/h
+[vis] tile 16/25 (3, 0, 0) copy (0, -1, -1): 802640 cells sliced, 0.045 of particles on 2LPT; fwd 1.8 s, slice 2.1 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 16/25 (3, 0, 0) copy (0, 0, 2): 810028 cells sliced, 0.000 of particles on 2LPT; fwd 1.9 s, slice 1.8 s
+[vis]   engine miss count 0, uncrossed by geometry 156936398
+[vis]   boundary: 3700799 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0538 Mpc/h
+[vis] tile 16/25 (3, 0, 0) copy (-1, -1, -5): 402218 cells sliced, 0.975 of particles on 2LPT; fwd 1.5 s, slice 1.3 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 16/25 (3, 0, 0) copy (-1, -1, -1): 814774 cells sliced, 0.000 of particles on 2LPT; fwd 2.0 s, slice 2.5 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis]   boundary: 62823 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.1145 Mpc/h
+[vis] tile 17/25 (3, 1, 0) copy (-1, 0, 5): 1655041 cells sliced, 0.000 of particles on 2LPT; fwd 1.8 s, slice 4.4 s
+[vis]   engine miss count 0, uncrossed by geometry 6492447
+[vis]   boundary: 14392970 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0717 Mpc/h
+[vis] tile 18/25 (3, 2, 0) copy (-1, 0, 5): 1647924 cells sliced, 0.040 of particles on 2LPT; fwd 1.8 s, slice 4.5 s
+[vis]   engine miss count 0, uncrossed by geometry 77639679
+[vis]   boundary: 27869906 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0682 Mpc/h
+[vis] tile 19/25 (3, 3, 0) copy (-1, 0, 5): 1623014 cells sliced, 0.482 of particles on 2LPT; fwd 1.5 s, slice 4.7 s
+[vis]   engine miss count 0, uncrossed by geometry 156847405
+[vis]   boundary: 3764896 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0563 Mpc/h
+[vis] tile 20/25 (3, 4, 0) copy (-1, 0, 5): 1601813 cells sliced, 0.974 of particles on 2LPT; fwd 1.5 s, slice 4.6 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 20/25 (3, 4, 0) copy (0, -1, 4): 853465 cells sliced, 0.000 of particles on 2LPT; fwd 1.7 s, slice 1.0 s
+[vis]   engine miss count 0, uncrossed by geometry 37556865
+[vis]   boundary: 24908062 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0698 Mpc/h
+[vis] tile 20/25 (3, 4, 0) copy (-1, -2, -2): 840787 cells sliced, 0.233 of particles on 2LPT; fwd 1.6 s, slice 3.1 s
+[vis]   engine miss count 0, uncrossed by geometry 37438377
+[vis]   boundary: 24908011 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0687 Mpc/h
+[vis] tile 20/25 (3, 4, 0) copy (-1, -2, 2): 842147 cells sliced, 0.233 of particles on 2LPT; fwd 1.5 s, slice 3.1 s
+[vis]   engine miss count 0, uncrossed by geometry 160986783
+[vis]   boundary: 2401 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0042 Mpc/h
+[vis] tile 20/25 (3, 4, 0) copy (0, -2, -3): 807894 cells sliced, 1.000 of particles on 2LPT; fwd 1.6 s, slice 3.1 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 21/25 (4, 0, 0) copy (-1, 0, 5): 1651023 cells sliced, 0.000 of particles on 2LPT; fwd 1.8 s, slice 4.5 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 21/25 (4, 0, 0) copy (-1, -1, 1): 1656617 cells sliced, 0.000 of particles on 2LPT; fwd 2.1 s, slice 2.8 s
+[vis] tile 21/25 (4, 0, 0) copy (0, -1, -5): 793317 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 2.2 s
+[vis]   engine miss count 0, uncrossed by geometry 107857602
+[vis]   boundary: 22596927 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0678 Mpc/h
+[vis] tile 21/25 (4, 0, 0) copy (0, -1, -1): 1601010 cells sliced, 0.670 of particles on 2LPT; fwd 1.6 s, slice 3.3 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 21/25 (4, 0, 0) copy (0, 0, 2): 1663213 cells sliced, 0.000 of particles on 2LPT; fwd 1.8 s, slice 2.9 s
+[vis] tile 21/25 (4, 0, 0) copy (-2, 0, 5): 9466 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 0.9 s
+[vis]   engine miss count 0, uncrossed by geometry 147082578
+[vis]   boundary: 10095169 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0625 Mpc/h
+[vis] tile 21/25 (4, 0, 0) copy (-1, -1, -5): 408131 cells sliced, 0.914 of particles on 2LPT; fwd 1.6 s, slice 1.3 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 21/25 (4, 0, 0) copy (-1, -1, -1): 846959 cells sliced, 0.000 of particles on 2LPT; fwd 2.0 s, slice 2.4 s
+[vis]   engine miss count 0, uncrossed by geometry 146928592
+[vis]   boundary: 10155180 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0652 Mpc/h
+[vis] tile 21/25 (4, 0, 0) copy (0, 0, -5): 400059 cells sliced, 0.913 of particles on 2LPT; fwd 1.6 s, slice 1.3 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 21/25 (4, 0, 0) copy (0, 0, -1): 812368 cells sliced, 0.000 of particles on 2LPT; fwd 2.1 s, slice 2.4 s
+[vis] tile 21/25 (4, 0, 0) copy (-2, -1, -3): 4608 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 1.0 s
+[vis]   engine miss count 0, uncrossed by geometry 160989184
+[vis] tile 21/25 (4, 0, 0) copy (-2, -1, 1): 4621 cells sliced, 1.000 of particles on 2LPT; fwd 1.4 s, slice 0.9 s
+[vis] tile 21/25 (4, 0, 0) copy (-2, 1, 5): 54 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 1.0 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 21/25 (4, 0, 0) copy (-1, 0, 3): 5468 cells sliced, 0.000 of particles on 2LPT; fwd 2.5 s, slice 0.9 s
+[vis] tile 21/25 (4, 0, 0) copy (0, 1, -4): 4608 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 1.0 s
+[vis]   engine miss count 0, uncrossed by geometry 160989184
+[vis] tile 21/25 (4, 0, 0) copy (0, 1, 0): 4636 cells sliced, 1.000 of particles on 2LPT; fwd 1.4 s, slice 0.9 s
+[vis] tile 21/25 (4, 0, 0) copy (0, 1, 4): 4608 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 0.9 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 22/25 (4, 1, 0) copy (-1, 0, 5): 1657531 cells sliced, 0.000 of particles on 2LPT; fwd 1.7 s, slice 4.5 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 22/25 (4, 1, 0) copy (-1, -1, 1): 762618 cells sliced, 0.000 of particles on 2LPT; fwd 2.2 s, slice 1.1 s
+[vis] tile 22/25 (4, 1, 0) copy (0, -1, -5): 397870 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 1.2 s
+[vis]   engine miss count 0, uncrossed by geometry 7315687
+[vis]   boundary: 13439585 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0689 Mpc/h
+[vis] tile 22/25 (4, 1, 0) copy (0, -1, -1): 790578 cells sliced, 0.045 of particles on 2LPT; fwd 1.9 s, slice 2.1 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 22/25 (4, 1, 0) copy (0, 0, 2): 788928 cells sliced, 0.000 of particles on 2LPT; fwd 1.7 s, slice 2.1 s
+[vis] tile 22/25 (4, 1, 0) copy (-2, 0, 5): 9274 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 1.0 s
+[vis]   engine miss count 0, uncrossed by geometry 156869336
+[vis]   boundary: 3749661 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0562 Mpc/h
+[vis] tile 22/25 (4, 1, 0) copy (0, 0, -5): 400150 cells sliced, 0.974 of particles on 2LPT; fwd 1.6 s, slice 1.3 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 22/25 (4, 1, 0) copy (0, 0, -1): 786227 cells sliced, 0.000 of particles on 2LPT; fwd 2.0 s, slice 1.7 s
+[vis]   engine miss count 0, uncrossed by geometry 141654
+[vis]   boundary: 4773934 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0809 Mpc/h
+[vis] tile 23/25 (4, 2, 0) copy (-1, 0, 5): 1645028 cells sliced, 0.001 of particles on 2LPT; fwd 1.8 s, slice 4.6 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 23/25 (4, 2, 0) copy (-1, -1, 1): 650086 cells sliced, 0.000 of particles on 2LPT; fwd 2.4 s, slice 1.2 s
+[vis]   engine miss count 0, uncrossed by geometry 160986284
+[vis]   boundary: 2900 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0087 Mpc/h
+[vis] tile 23/25 (4, 2, 0) copy (0, -1, -5): 398552 cells sliced, 1.000 of particles on 2LPT; fwd 1.6 s, slice 1.1 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 23/25 (4, 2, 0) copy (0, -1, -1): 757405 cells sliced, 0.000 of particles on 2LPT; fwd 1.8 s, slice 1.3 s
+[vis]   engine miss count 0, uncrossed by geometry 68312
+[vis]   boundary: 1801631 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0764 Mpc/h
+[vis] tile 23/25 (4, 2, 0) copy (0, 0, 2): 762982 cells sliced, 0.000 of particles on 2LPT; fwd 1.9 s, slice 1.3 s
+[vis] tile 23/25 (4, 2, 0) copy (-2, 0, 5): 9246 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 1.0 s
+[vis]   engine miss count 0, uncrossed by geometry 160986502
+[vis]   boundary: 2682 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0112 Mpc/h
+[vis] tile 23/25 (4, 2, 0) copy (0, 0, -5): 398379 cells sliced, 1.000 of particles on 2LPT; fwd 1.6 s, slice 1.4 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 23/25 (4, 2, 0) copy (0, 0, -1): 755435 cells sliced, 0.000 of particles on 2LPT; fwd 1.8 s, slice 1.7 s
+[vis]   engine miss count 0, uncrossed by geometry 47916674
+[vis]   boundary: 27645991 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0698 Mpc/h
+[vis] tile 24/25 (4, 3, 0) copy (-1, 0, 5): 1631142 cells sliced, 0.298 of particles on 2LPT; fwd 1.6 s, slice 4.5 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 24/25 (4, 3, 0) copy (-1, -1, 1): 725669 cells sliced, 0.000 of particles on 2LPT; fwd 2.9 s, slice 1.0 s
+[vis]   engine miss count 0, uncrossed by geometry 156887419
+[vis]   boundary: 3732457 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0514 Mpc/h
+[vis] tile 24/25 (4, 3, 0) copy (0, -1, -5): 400060 cells sliced, 0.975 of particles on 2LPT; fwd 1.6 s, slice 1.2 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 24/25 (4, 3, 0) copy (0, -1, -1): 781221 cells sliced, 0.000 of particles on 2LPT; fwd 2.1 s, slice 1.3 s
+[vis]   engine miss count 0, uncrossed by geometry 33780366
+[vis]   boundary: 25686568 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0708 Mpc/h
+[vis] tile 24/25 (4, 3, 0) copy (0, 0, 2): 789289 cells sliced, 0.210 of particles on 2LPT; fwd 1.6 s, slice 2.1 s
+[vis] tile 24/25 (4, 3, 0) copy (-2, 0, 5): 9241 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 1.0 s
+[vis] tile 24/25 (4, 3, 0) copy (0, 0, -5): 398089 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 1.3 s
+[vis]   engine miss count 0, uncrossed by geometry 7238524
+[vis]   boundary: 13401352 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0722 Mpc/h
+[vis] tile 24/25 (4, 3, 0) copy (0, 0, -1): 787385 cells sliced, 0.045 of particles on 2LPT; fwd 1.9 s, slice 2.5 s
+[vis]   engine miss count 0, uncrossed by geometry 146866042
+[vis]   boundary: 10168605 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0658 Mpc/h
+[vis] tile 25/25 (4, 4, 0) copy (-1, 0, 5): 1614676 cells sliced, 0.912 of particles on 2LPT; fwd 1.7 s, slice 4.5 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 25/25 (4, 4, 0) copy (-1, -1, 1): 1063590 cells sliced, 0.000 of particles on 2LPT; fwd 3.1 s, slice 1.9 s
+[vis]   engine miss count 0, uncrossed by geometry 146958836
+[vis]   boundary: 10134314 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0641 Mpc/h
+[vis] tile 25/25 (4, 4, 0) copy (0, -1, -5): 413323 cells sliced, 0.913 of particles on 2LPT; fwd 1.7 s, slice 1.1 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 25/25 (4, 4, 0) copy (0, -1, -1): 891573 cells sliced, 0.000 of particles on 2LPT; fwd 2.1 s, slice 2.0 s
+[vis]   engine miss count 0, uncrossed by geometry 33913573
+[vis]   boundary: 25232570 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0748 Mpc/h
+[vis] tile 25/25 (4, 4, 0) copy (0, -1, 4): 804032 cells sliced, 0.211 of particles on 2LPT; fwd 1.6 s, slice 1.0 s
+[vis]   engine miss count 0, uncrossed by geometry 140026212
+[vis]   boundary: 12906230 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0645 Mpc/h
+[vis] tile 25/25 (4, 4, 0) copy (0, 0, 2): 814445 cells sliced, 0.870 of particles on 2LPT; fwd 1.8 s, slice 1.9 s
+[vis] tile 25/25 (4, 4, 0) copy (-2, 0, 5): 9216 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 1.0 s
+[vis]   engine miss count 0, uncrossed by geometry 13799032
+[vis]   boundary: 22044268 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0740 Mpc/h
+[vis] tile 25/25 (4, 4, 0) copy (-1, -2, -2): 809970 cells sliced, 0.086 of particles on 2LPT; fwd 1.6 s, slice 3.2 s
+[vis]   engine miss count 0, uncrossed by geometry 13754714
+[vis]   boundary: 21947183 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0738 Mpc/h
+[vis] tile 25/25 (4, 4, 0) copy (-1, -2, 2): 810495 cells sliced, 0.085 of particles on 2LPT; fwd 1.6 s, slice 3.1 s
+[vis] tile 25/25 (4, 4, 0) copy (0, -2, -3): 789308 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 3.2 s
+[vis] tile 25/25 (4, 4, 0) copy (0, 0, -5): 397824 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 1.3 s
+[vis]   engine miss count 0, uncrossed by geometry 107642849
+[vis]   boundary: 22601604 particles crossed within 150 h^-1 Mpc inside chi(a_ini); N-body vs 2LPT crossing rms 0.0690 Mpc/h
+[vis] tile 25/25 (4, 4, 0) copy (0, 0, -1): 826357 cells sliced, 0.669 of particles on 2LPT; fwd 1.6 s, slice 2.5 s
+[vis] tile 25/25 (4, 4, 0) copy (-2, -2, -4): 4608 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 1.0 s
+[vis] tile 25/25 (4, 4, 0) copy (-2, -2, 0): 4681 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 1.0 s
+[vis] tile 25/25 (4, 4, 0) copy (-2, -2, 4): 4608 cells sliced, 1.000 of particles on 2LPT; fwd 0.2 s, slice 1.0 s
+[vis] forward 738.2 s; {"evals": 146, "pure_lpt": 36, "cells": 116215251, "t_fwd": 200.27447152137756, "t_slice": 346.59595012664795, "boundary_rms": [[10130366, 0.06251417100429535], [22537527, 0.06702922284603119], [10075608, 0.06283285468816757], [25283846, 0.06953958421945572], [22496155, 0.06543591618537903], [2408487, 0.09356638044118881], [26145064, 0.06606302410364151], [3751364, 0.061163607984781265], [2508, 0.011587243527173996], [17399808, 0.07566653937101364], [24156725, 0.06597666442394257], [2766, 0.006570775993168354], [9320670, 0.06440126150846481], [25290579, 0.07067515701055527], [9375448, 0.058888424187898636], [24129546, 0.06807886809110641], [17077803, 0.0665721669793129], [3083, 0.00893443264067173], [26135097, 0.06954207271337509], [26173101, 0.06891496479511261], [26144129, 0.06866545230150223], [21909910, 0.07081668823957443], [27625542, 0.06873917579650879], [13509737, 0.07282918691635132], [3719610, 0.05443180352449417], [13503544, 0.0751418024301529], [27869112, 0.06816675513982773], [16548301, 0.06459950655698776], [822460, 0.04638136178255081], [6151123, 0.05688787251710892], [6188382, 0.05619702860713005], [24138905, 0.06802468001842499], [4792420, 0.08461926132440567], [2406, 0.00401215348392725], [2413, 0.0056195915676653385], [14431458, 0.073264941573143], [27288705, 0.06515450775623322], [16532277, 0.062379803508520126], [2719, 0.005958092864602804], [25709401, 0.06831854581832886], [25705883, 0.06982079893350601], [9254166, 0.060750238597393036], [13460245, 0.07547078281641006], [3700799, 0.05375907942652702], [62823, 0.11447829008102417], [14392970, 0.0717257633805275], [27869906, 0.0682138130068779], [3764896, 0.05630140379071236], [24908062, 0.06983514875173569], [24908011, 0.06871731579303741], [2401, 0.004239998757839203], [22596927, 0.06783685088157654], [10095169, 0.06252451241016388], [10155180, 0.06515077501535416], [13439585, 0.06890664994716644], [3749661, 0.05618567764759064], [4773934, 0.08087743818759918], [2900, 0.008693315088748932], [1801631, 0.07636602222919464], [2682, 0.011249780654907227], [27645991, 0.06978047639131546], [3732457, 0.051449965685606], [25686568, 0.07075913995504379], [13401352, 0.07224391400814056], [10168605, 0.06576874852180481], [10134314, 0.06410153210163116], [25232570, 0.07482906430959702], [12906230, 0.06446727365255356], [22044268, 0.0739784836769104], [21947183, 0.07382379472255707], [22601604, 0.06903623044490814]]}
+[vis] rank 1 wrote /pscratch/sd/c/cjacobus/hyppm_runs/visualizations/lightcone_cube_part01.npz

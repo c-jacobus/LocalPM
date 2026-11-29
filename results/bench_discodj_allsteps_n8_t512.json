@@ -1,0 +1,16 @@
+{
+ "code": "DISCO-DJ return_all_a",
+ "res": 512,
+ "nstep": 8,
+ "out_shape": [
+  512,
+  512,
+  512,
+  3
+ ],
+ "t_forward": 1.0935451984405518,
+ "peak_fwd_gib": 19.445948123931885,
+ "t_grad": null,
+ "grad_error": "JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 63.51GiB.",
+ "peak_gib": 26.79896354675293
+}

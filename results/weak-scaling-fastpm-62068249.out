@@ -1,0 +1,9 @@
+=== fastpm nodes 8 nc 1024 box 2000 arm full: exit 0 wall 51.911332828
+[ 0000037.1654 ]: -------------------------------------------------------------------------- [ prof.c:160 ]
+[ 0000037.1655 ]:     0.00     0.00     0.00  aftertransit : fastpm_solver_evolve : solver.c  [ prof.c:88 ]
+[ 0000037.1656 ]:     0.03     0.85     0.20  beforetransit : fastpm_solver_evolve : solver.c  [ prof.c:88 ]
+=== fastpm nodes 8 nc 1024 box 2000 arm ic: exit 0 wall 18.126119170
+[ 0000009.0814 ]: -------------------------------------------------------------------------- [ prof.c:160 ]
+[ 0000009.0815 ]:     0.00     0.00     0.00  aftertransit : fastpm_solver_evolve : solver.c  [ prof.c:88 ]
+[ 0000009.0816 ]:     0.00     0.01     0.00  beforetransit : fastpm_solver_evolve : solver.c  [ prof.c:88 ]
+{'code': 'fastpm', 'nodes': 8, 'nc': 1024, 'box': 2000, 'wall_full': 51.911332828, 'wall_ic_one_step': 18.12611917, 'evolution_wall': 33.785213658, 'node_s': 270.281709264, 'exit': [0, 0]}

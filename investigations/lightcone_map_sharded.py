@@ -124,11 +124,28 @@ def main(C, B, tag, seed=0):
     frame = SH.SlabFrame(shape, x0, nx, H)
     Mdl = LH.build(C, B, seed, frame=frame)
     Mdl["G"]["K"] = Mdl["G"]["kvb"] = None    # light_global's GLOBAL k-grid: unused by this driver, not divided by the rank count
+    # per-iteration time split (2026-11-18, multi-node production work): model forward / gradient calls timed at the dict entry, the
+    # remainder of an iteration is the driver's own arithmetic (likelihood, L-BFGS, FFTs, diagnostics); logged as [map-time]
+    MT_ = dict(fwd=0.0, nf=0, grad=0.0, ng=0)
+
+    def _timed(fn, key):
+        def w(*a, **k):
+            _t = time.time()
+            r = fn(*a, **k)
+            jax.block_until_ready(r)
+            MT_[key] += time.time() - _t
+            MT_["n" + key[0]] += 1
+            return r
+        return w
+    Mdl["forward"] = _timed(Mdl["forward"], "fwd")
+    Mdl["grad_through"] = _timed(Mdl["grad_through"], "grad")
     # LA_DRIVER_DEV (2026-10-24): where the driver's own field arithmetic runs (likelihood, Gram matrix, leapfrog / mass
     # application, diagnostics). "cpu" (default; the 40 GB-era choice: keep GPU 0 free for its chunk's adjoint) = the CPU backend, every
     # FFT a host -> GPU -> host round trip; "gpu" (one process only) = GPU 0, the forward's output fields moved there once per call.
     # Measured reason (2026-10-24, HMC on 2 x 2 x 1 of C = 256): ~5 s of a 22.7 s gradient was this CPU / round-trip arithmetic.
-    DRV_GPU = os.environ.get("LA_DRIVER_DEV", "cpu") == "gpu" and P == 1
+    # (2026-11-18: also with several processes -- DistFFT keeps its input / output on each rank's GPU 0, the model folds its outputs on the
+    # device by the frame's halo exchange and hands them over there)
+    DRV_GPU = os.environ.get("LA_DRIVER_DEV", "cpu") == "gpu"
     if DRV_GPU:
         os.environ.setdefault("LH_OUT_GPU", "1")          # the forward's fields stay on GPU 0 when they are accumulated there (LH_PLC_DEV)
     if not DRV_GPU:
@@ -2171,6 +2188,9 @@ def main(C, B, tag, seed=0):
         return run_hmc()
     for it in range(it0, n_it):
         t_it = time.time()
+        MT_.update(fwd=0.0, nf=0, grad=0.0, ng=0)
+        if PF.ON:
+            PF.clear()
         if SCHED == "tblur" and REFRESH and it / max(n_sched - 1.0, 1.0) >= REFRESH[0]:
             while REFRESH and it / max(n_sched - 1.0, 1.0) >= REFRESH[0]:
                 REFRESH.pop(0)
@@ -2283,6 +2303,11 @@ def main(C, B, tag, seed=0):
             + ((f" gains {pfmt(PGD['alpha'])}" if PGD["vec"] else f" alpha {PGD['alpha']:.4f} (g {PGD['g']:+.2e})") if PGD["on"] else "")
             + (f" r {' '.join(f'{t_[0]:+.2f}' for t_ in sh_)} A {' '.join(f'{t_[1]:.2f}' for t_ in sh_)}" if diag else "")
             + f" ({time.time() - t_it:.0f}s, total {time.time() - t0:.0f}s)")
+        _ti = time.time() - t_it
+        log(f"[map-time] it {it}: {MT_['nf']} forwards {MT_['fwd']:.1f} s, {MT_['ng']} gradients {MT_['grad']:.1f} s, driver "
+            f"{_ti - MT_['fwd'] - MT_['grad']:.1f} s; total {_ti:.1f} s"
+            + (" | model sections " + " ".join(f"{k} {v:.1f}" for k, v in sorted(PF.acc.items(), key=lambda kv: -kv[1]) if v > 0.3)
+               if PF.ON else ""))
         if MAIN:
             json.dump(dict(fisher=fis, history=hist, shape=list(shape), ranks=P), open(out_dir / "anneal.json", "w"))
         if diag:

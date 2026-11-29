@@ -1,0 +1,9 @@
+nid008461
+[onion     106 s] host RSS with the noise in memory 100 GiB (one field of this tier = 62.5 GiB)
+[onion     106 s] noise handed over as a host jax array; host RSS 100 GiB (peak 100)
+[onion     333 s] IC stage done; host RSS 111 GiB (peak 172)
+[onion     529 s] pass 0 sections: icw.dev 110.0, f.lc 47.1, f.plc_async 18.7, f.lp 11.6, f.solve 7.8, f.plc_drain 0.5, f.misc 0.1, f.icwin 0.1, f.unfold 0.0, f.ic_coarse 0.0
+[onion     538 s] pass 0: IC stage (global coarse levels) 226.7 s, tiles (ICs + N-body + crossing + painting) 196.0 s = 0.38 s per tile on 4 GPUs; never crossed: 0; host RSS 177 GiB (peak 198)
+[onion     632 s] IC stage done; host RSS 114 GiB (peak 198)
+[onion     830 s] pass 1 sections: icw.dev 105.3, f.plc_async 41.3, f.lc 37.1, f.lp 9.4, f.solve 4.4, f.plc_drain 0.5, f.icwin 0.1, f.misc 0.0, f.unfold 0.0, f.ic_coarse 0.0
+[onion     840 s] pass 1: IC stage (global coarse levels) 92.4 s, tiles (ICs + N-body + crossing + painting) 198.1 s = 0.39 s per tile on 4 GPUs; never crossed: 0; host RSS 177 GiB (peak 198)

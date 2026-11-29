@@ -14,13 +14,16 @@ import jax
 import jax.numpy as jnp
 
 from hyppm.gravity import pp as PPM
-from hyppm.gravity import pp_list as PPL
+from hyppm.gravity import pp_list as PPL0
+from hyppm.gravity import pp_cluster as PPC
+PPL = PPC if os.environ.get("PP_IMPL", "list") == "cluster" else PPL0
+IMPL = os.environ.get("PP_IMPL", "list")
 from hyppm.gravity import pp_pallas as PPK
 
 REPO = Path(__file__).resolve().parents[1]
 DX, EPS = 1000.0 / 512, 0.6
 r_ext, dF_ext, r_cut, _ = PPM.load_table(REPO / "results" / "pp_pairforce_dx1.9531.json", EPS, r_cut=2.0 * DX)
-rec = dict(eps=EPS, r_cut=r_cut)
+rec = dict(eps=EPS, r_cut=r_cut, impl=IMPL)
 
 
 def brute(x, w, r_uni, tab, fl2):
@@ -95,12 +98,18 @@ if ST.exists() and os.environ.get("PP_LIST_TIMING", "1") == "1":
         for _ in range(rep):
             t0 = time.time(); o = f(*a); jax.block_until_ready(o); best = min(best, time.time() - t0)
         return best, o
-    tb, _ = warm(jax.jit(lambda xx_, ww: PPL.build(xx_, ww, box, Fl.cell)["perm"]), xx, w)
+    tb, _ = warm(jax.jit(lambda xx_, ww: (PPL.build(xx_, ww, box, r_cut)["perm_i"] if IMPL == "cluster" else PPL.build(xx_, ww, box, Fl.cell)["perm"])), xx, w)
     tl, dl = warm(jax.jit(Fl), xx, w)
     ts, ds = warm(jax.jit(Fs), xx.reshape(Lp, Lp, Lp, 3), w.reshape(Lp, Lp, Lp))
     gg = jax.random.normal(jax.random.PRNGKey(2), xx.shape, jnp.float32) * 1e-3
     tlv, _ = warm(jax.jit(lambda a, b, c: jax.vjp(Fl, a, b)[1](c)), xx, w, gg, rep=2)
     dl, ds = onp.asarray(dl), onp.asarray(ds).reshape(-1, 3)
+    if IMPL == "cluster":                                         # the same pairs as the old list kernel: equal to float32 summation order
+        Fo = PPL0.make_list_force(r_ext, dF_ext, r_cut, box)
+        to, do = warm(jax.jit(Fo), xx, w, rep=1)
+        do = onp.asarray(do)
+        rec["vs_old_list"] = dict(t_old_list_forward=to, max_abs=float(onp.abs(dl - do).max()), rms_rel=float(onp.sqrt(((dl - do) ** 2).sum(-1).mean() / (do ** 2).sum(-1).mean())))
+        print("vs the old list kernel on the state:", rec["vs_old_list"], flush=True)
     rec["state"] = dict(file=str(ST), L=Lp, particles=int(xx.shape[0]), window_frac=frac, t_build_sort=tb, t_list_forward=tl, t_list_vjp=tlv,
                         t_stencil_w3_forward=ts, rms_dA_list=float(onp.sqrt((dl ** 2).sum(-1).mean())), rms_dA_stencil=float(onp.sqrt((ds ** 2).sum(-1).mean())),
                         list_minus_stencil_rms=float(onp.sqrt(((dl - ds) ** 2).sum(-1).mean())))
@@ -108,5 +117,6 @@ if ST.exists() and os.environ.get("PP_LIST_TIMING", "1") == "1":
           f"rms |dA| list {rec['state']['rms_dA_list']:.4f} vs stencil {rec['state']['rms_dA_stencil']:.4f}, rms(list - stencil) {rec['state']['list_minus_stencil_rms']:.4f}", flush=True)
 else:
     print("no saved state at", ST)
-json.dump(rec, open(REPO / "results" / "gate_pp_list.json", "w"), indent=1)
-print("wrote", REPO / "results" / "gate_pp_list.json")
+_out = REPO / "results" / ("gate_pp_list.json" if IMPL == "list" else f"gate_pp_{IMPL}.json")
+json.dump(rec, open(_out, "w"), indent=1)
+print("wrote", _out)

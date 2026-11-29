@@ -1,0 +1,14 @@
+{
+ "Ours (16)": {
+  "file": "/pscratch/sd/c/cjacobus/hyppm_runs/quijote_hr_matched/fid512/delta_model_b16_g16_mf2_np16_convf_lp2_dpm_512.npy",
+  "sigma": 6.075994864367129,
+  "skew": 34.40651332461756,
+  "max": 1685.011962890625
+ },
+ "DISCO-DJ (16)": {
+  "file": "/global/cfs/cdirs/nyx/cjacobus_bench_codes/delta_discodj_m2_n16.npy",
+  "sigma": 6.01688423825981,
+  "skew": 34.179834135573536,
+  "max": 1688.3275146484375
+ }
+}

@@ -1,0 +1,80 @@
+[pkb:mf1] design: RES 128, box 500.0, MF 1, level 2 (32^3 cells of 15.62 Mpc/h), 14 bins k 0.0267 .. 0.3422 (modes 7 .. 5991), N_BAR 0.0687, noise sd per fine cell 0.4942
+[pkb:mf1] design worker 3: 1 / 108 points  (78s)
+[pkb:mf1] design worker 3: 11 / 108 points  (93s)
+[pkb:mf1] design worker 3: 21 / 108 points  (109s)
+[pkb:mf1] design worker 3: 31 / 108 points  (124s)
+[pkb:mf1] design worker 3: 41 / 108 points  (140s)
+[pkb:mf1] design worker 3: 51 / 108 points  (155s)
+[pkb:mf1] design worker 3: 61 / 108 points  (170s)
+[pkb:mf1] design worker 3: 71 / 108 points  (186s)
+[pkb:mf1] design worker 3: 81 / 108 points  (201s)
+[pkb:mf1] design worker 3: 91 / 108 points  (217s)
+[pkb:mf1] design worker 3: 101 / 108 points  (232s)
+[pkb:mf1] design worker 3: 108 / 108 points  (243s)
+[pkb:mf1] design: RES 128, box 500.0, MF 1, level 2 (32^3 cells of 15.62 Mpc/h), 14 bins k 0.0267 .. 0.3422 (modes 7 .. 5991), N_BAR 0.0687, noise sd per fine cell 0.4942
+[pkb:mf1] design worker 1: 1 / 108 points  (79s)
+[pkb:mf1] design worker 1: 11 / 108 points  (94s)
+[pkb:mf1] design worker 1: 21 / 108 points  (110s)
+[pkb:mf1] design worker 1: 31 / 108 points  (125s)
+[pkb:mf1] design worker 1: 41 / 108 points  (141s)
+[pkb:mf1] design worker 1: 51 / 108 points  (156s)
+[pkb:mf1] design worker 1: 61 / 108 points  (172s)
+[pkb:mf1] design worker 1: 71 / 108 points  (187s)
+[pkb:mf1] design worker 1: 81 / 108 points  (202s)
+[pkb:mf1] design worker 1: 91 / 108 points  (218s)
+[pkb:mf1] design worker 1: 101 / 108 points  (233s)
+[pkb:mf1] design worker 1: 108 / 108 points  (244s)
+[pkb:mf1] design: RES 128, box 500.0, MF 1, level 2 (32^3 cells of 15.62 Mpc/h), 14 bins k 0.0267 .. 0.3422 (modes 7 .. 5991), N_BAR 0.0687, noise sd per fine cell 0.4942
+[pkb:mf1] design worker 2: 1 / 108 points  (79s)
+[pkb:mf1] design worker 2: 11 / 108 points  (95s)
+[pkb:mf1] design worker 2: 21 / 108 points  (110s)
+[pkb:mf1] design worker 2: 31 / 108 points  (126s)
+[pkb:mf1] design worker 2: 41 / 108 points  (141s)
+[pkb:mf1] design worker 2: 51 / 108 points  (157s)
+[pkb:mf1] design worker 2: 61 / 108 points  (172s)
+[pkb:mf1] design worker 2: 71 / 108 points  (188s)
+[pkb:mf1] design worker 2: 81 / 108 points  (203s)
+[pkb:mf1] design worker 2: 91 / 108 points  (218s)
+[pkb:mf1] design worker 2: 101 / 108 points  (234s)
+[pkb:mf1] design worker 2: 108 / 108 points  (245s)
+[pkb:mf1] design: RES 128, box 500.0, MF 1, level 2 (32^3 cells of 15.62 Mpc/h), 14 bins k 0.0267 .. 0.3422 (modes 7 .. 5991), N_BAR 0.0687, noise sd per fine cell 0.4942
+[pkb:mf1] design worker 0: 1 / 109 points  (78s)
+[pkb:mf1] design worker 0: 11 / 109 points  (94s)
+[pkb:mf1] design worker 0: 21 / 109 points  (109s)
+[pkb:mf1] design worker 0: 31 / 109 points  (125s)
+[pkb:mf1] design worker 0: 41 / 109 points  (140s)
+[pkb:mf1] design worker 0: 51 / 109 points  (156s)
+[pkb:mf1] design worker 0: 61 / 109 points  (171s)
+[pkb:mf1] design worker 0: 71 / 109 points  (186s)
+[pkb:mf1] design worker 0: 81 / 109 points  (202s)
+[pkb:mf1] design worker 0: 91 / 109 points  (217s)
+[pkb:mf1] design worker 0: 101 / 109 points  (233s)
+[pkb:mf1] design worker 0: 109 / 109 points  (245s)
+[pkb:mf1] cov: RES 128, box 500.0, MF 1, level 2 (32^3 cells of 15.62 Mpc/h), 14 bins k 0.0267 .. 0.3422 (modes 7 .. 5991), N_BAR 0.0687, noise sd per fine cell 0.4942
+[pkb:mf1] cov worker 0: 128 simulations  (90s)
+[pkb:mf1] cov: RES 128, box 500.0, MF 1, level 2 (32^3 cells of 15.62 Mpc/h), 14 bins k 0.0267 .. 0.3422 (modes 7 .. 5991), N_BAR 0.0687, noise sd per fine cell 0.4942
+[pkb:mf1] cov worker 1: 128 simulations  (92s)
+[pkb:mf1] cov: RES 128, box 500.0, MF 1, level 2 (32^3 cells of 15.62 Mpc/h), 14 bins k 0.0267 .. 0.3422 (modes 7 .. 5991), N_BAR 0.0687, noise sd per fine cell 0.4942
+[pkb:mf1] cov worker 2: 128 simulations  (94s)
+[pkb:mf1] cov: RES 128, box 500.0, MF 1, level 2 (32^3 cells of 15.62 Mpc/h), 14 bins k 0.0267 .. 0.3422 (modes 7 .. 5991), N_BAR 0.0687, noise sd per fine cell 0.4942
+[pkb:mf1] cov worker 3: 128 simulations  (96s)
+[pkb:mf1] data: RES 128, box 500.0, MF 1, level 2 (32^3 cells of 15.62 Mpc/h), 14 bins k 0.0267 .. 0.3422 (modes 7 .. 5991), N_BAR 0.0687, noise sd per fine cell 0.4942
+[pkb:mf1] absolute check, seed 1000 at the truth (sigma_8 0.8079): matter delta at dx 3.91: sigma 1.3888, skewness +10.12, max +96.8, min -0.00, fraction > 10: 3.28e-03; data sigma 1.4741
+[pkb:mf1] data: 9 mocks  (77s)
+[pkb:mf1] emulator degree 3 (20 terms, 385 training points): held-out error / sigma_bin rms 0.050, worst bin rms 0.107, max 0.305; training rms 0.049
+[pkb:mf1] emulator degree 4 (35 terms, 385 training points): held-out error / sigma_bin rms 0.023, worst bin rms 0.039, max 0.156; training rms 0.022
+[pkb:mf1] emulator degree 5 (56 terms, 385 training points): held-out error / sigma_bin rms 0.010, worst bin rms 0.019, max 0.071; training rms 0.009
+[pkb:mf1] emulator degree 6 (84 terms, 385 training points): held-out error / sigma_bin rms 0.004, worst bin rms 0.007, max 0.024; training rms 0.003
+[pkb:mf1] recalibration of the emulator mean at the fiducial, per bin: [1.0057 1.0032 1.0059 1.0019 0.9974 1.0016 1.0056 1.0115 1.0105 1.0033
+[pkb:mf1] degree 6 chosen; sigma_8 emulator max error 3.7e-04; 13 bins, 512 covariance simulations (Hartlap 0.973); noise share of the band power, first / last bin: 0.001 / 0.029
+[pkb:mf1] CHECK fixed-paired emulator mean vs the random-phase mean at the fiducial, (random - emulator) / (sigma / sqrt(N)) per bin: [ 0.9  1.   2.7  1.1 -1.8  1.3  4.7 10.1  8.2  2.2 -0.7  2.  -4.9]  (before the recalibration); as a fraction of one mock's sigma: max 0.446
+[pkb:mf1] mock 1000: Omega_m 0.3161 +- 0.0263 (+0.03)  sigma_8 0.8073 +- 0.0084 (-0.07)  h 0.6370 +- 0.0404 (-0.91); 3-D distance^2 3.20; principal sd [0.0064  0.01224 0.04698]; chi2 at the truth 17.5 / 13; R-hat [1.007 1.003 1.007]; acceptance 0.22; posterior mass within 3% of a box edge (omega_m, ln A, h) [0.06 0.   0.01]
+[pkb:mf1] mock 1001: Omega_m 0.2713 +- 0.0264 (-1.66)  sigma_8 0.8087 +- 0.0090 (+0.09)  h 0.7398 +- 0.0453 (+1.46); 3-D distance^2 4.72; principal sd [0.0064  0.01268 0.05126]; chi2 at the truth 12.9 / 13; R-hat [1.004 1.004 1.003]; acceptance 0.28; posterior mass within 3% of a box edge (omega_m, ln A, h) [0.   0.   0.07]
+[pkb:mf1] mock 1002: Omega_m 0.3039 +- 0.0240 (-0.47)  sigma_8 0.8029 +- 0.0081 (-0.61)  h 0.6487 +- 0.0374 (-0.67); 3-D distance^2 5.00; principal sd [0.00631 0.01097 0.04338]; chi2 at the truth 32.6 / 13; R-hat [1.002 1.003 1.004]; acceptance 0.29; posterior mass within 3% of a box edge (omega_m, ln A, h) [0.05 0.   0.  ]
+[pkb:mf1] mock 1003: Omega_m 0.3312 +- 0.0288 (+0.55)  sigma_8 0.8168 +- 0.0089 (+1.00)  h 0.6811 +- 0.0442 (+0.17); 3-D distance^2 2.08; principal sd [0.00659 0.01366 0.05127]; chi2 at the truth 9.4 / 13; R-hat [1.003 1.003 1.003]; acceptance 0.31; posterior mass within 3% of a box edge (omega_m, ln A, h) [0.02 0.   0.01]
+[pkb:mf1] mock 1004: Omega_m 0.2902 +- 0.0251 (-0.99)  sigma_8 0.7955 +- 0.0087 (-1.42)  h 0.7301 +- 0.0425 (+1.33); 3-D distance^2 3.64; principal sd [0.00637 0.01293 0.048  ]; chi2 at the truth 9.7 / 13; R-hat [1.003 1.003 1.004]; acceptance 0.33; posterior mass within 3% of a box edge (omega_m, ln A, h) [0.01 0.   0.04]
+[pkb:mf1] mock 1005: Omega_m 0.3269 +- 0.0308 (+0.38)  sigma_8 0.8357 +- 0.0093 (+2.98)  h 0.6852 +- 0.0477 (+0.24); 3-D distance^2 11.62; principal sd [0.0067  0.01337 0.05555]; chi2 at the truth 22.0 / 13; R-hat [1.003 1.003 1.003]; acceptance 0.32; posterior mass within 3% of a box edge (omega_m, ln A, h) [0.01 0.   0.01]
+[pkb:mf1] mock 1006: Omega_m 0.2999 +- 0.0292 (-0.52)  sigma_8 0.8074 +- 0.0087 (-0.06)  h 0.6817 +- 0.0506 (+0.16); 3-D distance^2 0.92; principal sd [0.00641 0.01325 0.05725]; chi2 at the truth 14.6 / 13; R-hat [1.003 1.003 1.004]; acceptance 0.30; posterior mass within 3% of a box edge (omega_m, ln A, h) [0.01 0.   0.01]
+[pkb:mf1] mock 1007: Omega_m 0.3247 +- 0.0331 (+0.29)  sigma_8 0.8017 +- 0.0090 (-0.69)  h 0.6844 +- 0.0519 (+0.21); 3-D distance^2 3.31; principal sd [0.00651 0.01323 0.06042]; chi2 at the truth 6.7 / 13; R-hat [1.003 1.004 1.003]; acceptance 0.29; posterior mass within 3% of a box edge (omega_m, ln A, h) [0.01 0.   0.02]
+[pkb:mf1] mock 1008: Omega_m 0.2822 +- 0.0283 (-1.16)  sigma_8 0.8051 +- 0.0089 (-0.31)  h 0.7285 +- 0.0497 (+1.10); 3-D distance^2 1.60; principal sd [0.00636 0.01253 0.0562 ]; chi2 at the truth 7.4 / 13; R-hat [1.004 1.004 1.004]; acceptance 0.28; posterior mass within 3% of a box edge (omega_m, ln A, h) [0.   0.   0.07]
+[pkb:mf1] 9 mocks: pull mean (Omega_m, sigma_8, h) [-0.4   0.1   0.35], rms [0.83 1.2  0.85]; mean sd [0.028  0.0088 0.0455]; mean 3-D distance^2 4.01 (expect 3)

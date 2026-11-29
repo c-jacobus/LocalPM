@@ -1,0 +1,26 @@
+{
+ "Ours (8)": {
+  "file": "/pscratch/sd/c/cjacobus/hyppm_runs/quijote_hr_matched/fid512/delta_model_b16_g16_np8_convf_lp2_dpm_512.npy",
+  "sigma": 5.243457233404579,
+  "skew": 34.68934665280584,
+  "max": 1606.64599609375
+ },
+ "DISCO-DJ (8)": {
+  "file": "/global/cfs/cdirs/nyx/cjacobus_bench_codes/delta_discodj_m1_n8.npy",
+  "sigma": 5.169146090030659,
+  "skew": 34.71873574987635,
+  "max": 1672.241455078125
+ },
+ "JaxPM (64)": {
+  "file": "/global/cfs/cdirs/nyx/cjacobus_bench_codes/delta_jaxpm_n64.npy",
+  "sigma": 5.013157291560909,
+  "skew": 32.99163530045119,
+  "max": 1358.946044921875
+ },
+ "pmwd (16)": {
+  "file": "/global/cfs/cdirs/nyx/cjacobus_bench_codes/delta_pmwd_m1_n16_nojit.npy",
+  "sigma": 4.860535457449536,
+  "skew": 35.48509605204664,
+  "max": 1233.7276611328125
+ }
+}

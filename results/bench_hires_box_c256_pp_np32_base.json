@@ -1,0 +1,90 @@
+{
+ "ic_sigma8": 0.7197010369972215,
+ "ic_sigma8_expected": 0.7363700706216526,
+ "ic_bands": {
+  "0.06-0.2": {
+   "ratio": 0.8868230405487157,
+   "n_modes": 18
+  },
+  "0.2-0.5": {
+   "ratio": 1.0008595478450975,
+   "n_modes": 232
+  },
+  "0.5-1.0": {
+   "ratio": 0.9978368602784975,
+   "n_modes": 1852
+  },
+  "1.0-2.0": {
+   "ratio": 1.0067790352929105,
+   "n_modes": 14776
+  },
+  "2.0-4.0": {
+   "ratio": 1.0012152260374498,
+   "n_modes": 118164
+  },
+  "4.0-8.0": {
+   "ratio": 0.9991554591817949,
+   "n_modes": 945708
+  },
+  "8.0-16.0": {
+   "ratio": 1.0056307371603186,
+   "n_modes": 7566332
+  }
+ },
+ "ic_tag": "0",
+ "C": 256,
+ "B": 16,
+ "dx": 0.1953125,
+ "np": 32,
+ "a_ini": 0.05,
+ "lh_pp": "1",
+ "sigma_delta": 13.282478074109054,
+ "skew": 84.74354102202066,
+ "max_delta": 3606.972332684955,
+ "frac_gt10": 0.01090097427368164,
+ "t_build": 81.07952356338501,
+ "t_first": 89.09183526039124,
+ "t_forward_warm": 20.056540966033936,
+ "sections": {
+  "f.lc": 136.497,
+  "b.lc_bwd": 95.429,
+  "ica.pass2_b": 41.048,
+  "ic.coarse1": 23.412,
+  "ic.coarse2": 12.739,
+  "ic.p2kern": 11.925,
+  "b.toH": 8.852,
+  "ica.coarse1_b": 7.308,
+  "ic.pass1": 6.979,
+  "ica.coarse2_b": 6.421,
+  "f.lp": 3.462,
+  "f.solve": 3.402,
+  "b.lp": 2.341,
+  "icw.dev": 1.432,
+  "ica.finish_b": 1.337,
+  "ic.park": 1.307,
+  "icw.up": 0.994,
+  "f.plc": 0.908,
+  "ica.pass1_b": 0.79,
+  "f.plc_xfer": 0.215,
+  "ic.p2win": 0.192,
+  "b.lp_add": 0.152,
+  "ica.plc": 0.15,
+  "b.ext": 0.136,
+  "b.ic_adjoint": 0.106,
+  "ic.pass2": 0.042,
+  "b.unfold": 0.037,
+  "f.misc": 0.024,
+  "b.icwin": 0.024,
+  "f.icwin": 0.023
+ },
+ "t_fwd_grad": 50.52429533004761,
+ "pp_env": {
+  "PP_ACC2D": null,
+  "PP_DENSE_N": null,
+  "PP_DENSE_TILE": null,
+  "PP_MORTON": null,
+  "PP_PRUNE": null,
+  "PP_PRUNE_SB": null
+ },
+ "gpu_peak_gib": 0.0
+}

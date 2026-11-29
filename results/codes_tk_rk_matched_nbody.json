@@ -1,0 +1,14 @@
+{
+ "RAMSES (AMR)": {
+  "file": "/pscratch/sd/c/cjacobus/hyppm_runs/zoom_suite/pos_ramses_uniform512.npy",
+  "sigma": 6.603552618603758,
+  "skew": 43.515225788281185,
+  "max": 2263.173771631181
+ },
+ "Gadget-4 (TreePM)": {
+  "file": "/pscratch/sd/c/cjacobus/hyppm_runs/zoom_suite/pos_gadget4_uniform512.npy",
+  "sigma": 6.918812064336837,
+  "skew": 40.62618814915852,
+  "max": 2448.6942753568746
+ }
+}

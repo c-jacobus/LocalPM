@@ -127,9 +127,9 @@ def fit_band_bank(h, edges=(0.08, 0.15, 0.25, 0.4, 0.65), k_lo=0.03, k_s=K_S, ba
 def _bank_potential(rho_p, bank, coef, halo, out_shape):
     u = jnp.zeros(out_shape, rho_p.dtype)
     for i, g in enumerate(bank["g_taps"]):
-        A = sc.conv1d_fast(rho_p, g, 2)
-        B = sc.conv1d_fast(A, g, 1)
-        u = u + coef[i] * sc._crop_to(sc.conv1d_fast(B, g, 0), out_shape)
+        A = sc.conv1d_fast_pgd(rho_p, g, 2)
+        B = sc.conv1d_fast_pgd(A, g, 1)
+        u = u + coef[i] * sc._crop_to(sc.conv1d_fast_pgd(B, g, 0), out_shape)
     return u
 
 
@@ -201,8 +201,8 @@ def make_bank_open(bank):
         dd = _bank_potential(jnp.pad(v, halo), bank, coef, halo, delta.shape)
         dp = jnp.pad(delta, halo); dc = []
         for gt in bank["g_taps"]:
-            A = sc.conv1d_fast(dp, gt, 2); B = sc.conv1d_fast(A, gt, 1)
-            dc.append(jnp.sum(v * sc._crop_to(sc.conv1d_fast(B, gt, 0), delta.shape), dtype=jnp.float64))
+            A = sc.conv1d_fast_pgd(dp, gt, 2); B = sc.conv1d_fast_pgd(A, gt, 1)
+            dc.append(jnp.sum(v * sc._crop_to(sc.conv1d_fast_pgd(B, gt, 0), delta.shape), dtype=jnp.float64))
         dg = (jnp.asarray(Cm, jnp.float64) @ jnp.stack(dc)).astype(gains.dtype)
         return dd, dg
     op.defvjp(fwd, bwd)

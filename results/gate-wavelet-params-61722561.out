@@ -1,0 +1,7 @@
+[wvp r0/8] slab: to_eps vs the global synthesis 2.0e-16; adjoint identity 1.7e-16; a level dropped (coarser tier) 4.1e-16
+[wvp r5/8] slab: to_eps vs the global synthesis 2.0e-16; adjoint identity 1.7e-16; a level dropped (coarser tier) 3.1e-16
+[wvp r5/8] block(4, 1, 2): to_eps vs the global synthesis 0.0e+00; adjoint identity 1.8e-16; a level dropped (coarser tier) 0.0e+00
+[wvp r0/8] block(4, 1, 2): to_eps vs the global synthesis 0.0e+00; adjoint identity 1.8e-16; a level dropped (coarser tier) 0.0e+00
+[wvp r5/8] PASS
+[wvp r0/8] PASS
+=== 00:13:30 done

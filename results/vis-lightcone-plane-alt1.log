@@ -1,0 +1,18 @@
+[build] short-range force mesh dx / 1 (LH_MF=1)
+[build] force convf: far field 26 Gaussians on 6 levels of the 152^3 window, short range multilevel on 576^3; transpose dot-product tests rel 4.1e-07 (field), 5.8e-07 (B_k)
+[build] chunk force convf; long-range source deposits order 2; PGD off
+[build] prior domain (2560, 2560, 512) cells = [5000. 5000. 1000.] Mpc/h; active 5x5x1 chunks of 512 (+16) at chunk offset (0,0,0); long-range source on 25 windows of 544^3; OPEN tile: 16-cell 2LPT ghost layer, mesh 576^3
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 195^3 coarse windows (191^3 interior; 21 cells = 164 Mpc/h beyond the 152^3 potential window), no global solve; WARNING: windows exceed the periodic box along [2] (they wrap)
+[build] memory layout at MF 1: lean (cache parked, 3-call backward) -- plans (GiB) fwd 30.8, bwd 51.4 | split 13.9 / 45.9 / 26.1; resident layout needs 276.3, lean 52.4 (incl. inputs 4.5, other caches 218.4, margin 2.0) vs device 78.4
+[build] device-resident mode: lite (GPU 80 GiB); serial paint levels True, prefix recompute True; lightcone cache parked on the host True
+[diffpm] 512 per Gpc/h (dx 1.95312), mesh 1x, 8 steps from a = 0.1, tile 512 + 16 buffer + 16 ghost, tracer none, IC stage in the model; prior domain (2560, 2560, 512)
+[vis] rank 0/1: 2 of 2 (tile, copy) evaluations over 2 copies (0 pure 2LPT; loads [2])
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 1/25 (0, 0, 0) copy (0, 0, 0): 17265 cells sliced, 0.000 of particles on 2LPT; fwd 13.0 s, slice 3.1 s
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 5/25 (0, 4, 0) copy (0, -1, 0): 3751 cells sliced, 0.000 of particles on 2LPT; fwd 2.8 s, slice 2.2 s
+[vis] forward 235.7 s; {"evals": 2, "pure_lpt": 0, "cells": 21016, "t_fwd": 15.827910661697388, "t_slice": 5.259288787841797}
+/global/u1/c/cjacobus/LocalPM/visualizations/make_data_lightcone_cube.py:525: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  sigma8_field=float(np.sqrt(np.mean(np.fft.irfftn(np.fft.rfftn(dLc) * Wk, s=dLc.shape) ** 2))),
+[calib rank 0] {"std_eps": 1.0000234216645911, "sigma8_table": 0.834, "std_deltaL_cell": 2.572100414305601, "std_deltaL_cell_pred": 2.6139023254720093, "sigma8_field": 0.8321310540432023, "sigma8_pred_band": 0.8339598963014703, "observer_base": [0.0, 0.0, 500.0], "chi_ini": 6318.19, "a_ini": 0.1}
+[vis] rank 0 wrote /pscratch/sd/c/cjacobus/hyppm_runs/visualizations/lightcone_plane_alt1_part00.npz

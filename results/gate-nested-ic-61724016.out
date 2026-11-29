@@ -1,0 +1,9 @@
+[ic] IR level: k_s 0.0250, one FFT on (32, 32, 32) at 31.25 Mpc/h
+[nest] outer 512^3 saved: std delta 2.5721, |psi| rms 10.0937 Mpc/h; IR fields std 7.3520e-02 / 3.8906e+02
+[ext] [ic] IR level: EXTERNAL fields on the coarse grid (64, 64, 64) (k_s 0.0250)
+[ext] [nest] inner 256^3 at offset 128 in the outer 512^3, OUTER IR fields: error / total rms by distance to the inner box's face (Mpc/h: delta | psi): 0-16: 2.3e-01 | 4.8e+00  16-31: 2.6e-02 | 3.9e-01  31-62: 1.7e-02 | 1.3e-01  62-94: 8.0e-03 | 3.8e-02  94-125: 3.1e-03 | 2.3e-02  125-156: 2.3e-03 | 1.7e-02  156-188: 2.4e-03 | 9.4e-03  188-219: 2.2e-03 | 4.5e-03  219-250: 1.9e-03 | 2.2e-03
+[ext] [nest] inner half (>= 125 Mpc/h from the faces): delta 2.32e-03, psi 1.37e-02, bulk removed 1.16e-02, affine removed 9.77e-03; bulk shift [-0.06377570465214392, -0.02947315312327845, 0.02501576749864387] Mpc/h
+[int] [ic] IR level: k_s 0.0250, one FFT on (16, 16, 16) at 31.25 Mpc/h
+[int] [nest] inner 256^3 at offset 128 in the outer 512^3, INTERNAL IR level: error / total rms by distance to the inner box's face (Mpc/h: delta | psi): 0-16: 2.3e-01 | 8.4e-01  16-31: 2.2e-02 | 6.2e-01  31-62: 7.9e-03 | 4.8e-01  62-94: 4.3e-03 | 3.4e-01  94-125: 2.0e-03 | 2.5e-01  125-156: 1.4e-03 | 1.8e-01  156-188: 1.1e-03 | 1.4e-01  188-219: 1.1e-03 | 1.1e-01  219-250: 1.1e-03 | 9.4e-02
+[int] [nest] inner half (>= 125 Mpc/h from the faces): delta 1.28e-03, psi 1.60e-01, bulk removed 1.29e-01, affine removed 6.67e-02; bulk shift [0.9160378123058688, 0.1619067592762398, -0.26128252891738313] Mpc/h
+=== 01:10:23 done

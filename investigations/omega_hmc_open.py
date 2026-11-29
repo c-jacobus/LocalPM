@@ -948,16 +948,75 @@ def make_model(p0):
             return G, data
         return G[jnp.asarray(BM_FREE)], data - jnp.einsum("i,i...->...", C_FIX, G[jnp.asarray(BM_FIX)])
 
-    def bias_normal(G, data, lev):
+    def bias_normal(G, data, lev, mfix=None, corr_scale=1.0):
         """(A, B, C) of the level-`lev` pyramid likelihood: A_ij = n dx^3 G_i^T P G_j etc., P = A_l^T (A_l A_l^T)^-1 A_l (7.35).
         One batched CG on the coarse grid for the K channels and the data together."""
         import jax.scipy.sparse.linalg as jsl
         _, vjp_A = jax.vjp(lambda v: gpyr_A(v, lev), jnp.zeros(SHAPE))
         At = lambda y: vjp_A(y)[0]
         Y = jax.vmap(lambda f: gpyr_A(f, lev))(jnp.concatenate([G, data[None]]))          # (K + 1, coarse...)
-        Z = jax.vmap(lambda y: jsl.cg(lambda v: gpyr_A(At(v), lev), y, tol=1e-10, maxiter=300)[0])(Y)
+        if os.environ.get("OM_MODEL_TC"):              # 9.164: the model transfer WITHOUT an FFT: T_c = 1 + sum_i c_i L^i on the level's COARSE grid, L = the 7-point
+            _ctc = [float(v) for v in os.environ["OM_MODEL_TC"].split(",")]   # (negative) Laplacian in coarse cells, reflect-padded as the pyramid is (no periodicity: the lightcone form).
+
+            def _lc(y):
+                o = 6.0 * y
+                for ax in range(3):
+                    yp = jnp.pad(y, [(1, 1) if a_ == ax else (0, 0) for a_ in range(3)], mode="reflect")
+                    sl = lambda q: tuple(slice(q, q + y.shape[a_]) if a_ == ax else slice(None) for a_ in range(3))
+                    o = o - yp[sl(0)] - yp[sl(2)]
+                return o
+
+            def _tc(y):
+                acc = jnp.zeros_like(y)
+                for c_ in _ctc[::-1]:
+                    acc = _lc(c_ * y + acc)
+                return y + acc
+            Y = jnp.concatenate([jax.vmap(_tc)(Y[:-1]), Y[-1:]])   # the free channels; the HELD channels sit inside `data` (split_fixed: data - held model = mfix):
+            if mfix is not None:                           # A d - T_c A m = A (d - m) - (T_c - 1) A m
+                _ym = gpyr_A(mfix, lev); Y = Y.at[-1].add(_ym - _tc(_ym))
+        _nco = 0
+        if os.environ.get("OM_MODEL_CORR") and mfix is not None:
+            # 9.167: a FIELD CORRECTION of the model on the likelihood's coarse grid, d_c ~ y + sum_i a_i O_i[y - <y>], y = A_l (held model), O_i local operators in
+            # coarse cells (d identity, lap / lap2 / lap3 powers of the 7-point negative Laplacian, sq the square; reflect-padded: no FFT, no periodicity).
+            # OM_MODEL_CORR = "<json>:<level key>:<option>" (pm_field_correction_coarse.py: ops, mean, cov over the calibration boxes). OM_MODEL_CORR_MODE = fixed
+            # (a = mean) | marg (a ~ N(mean, cov x OM_MODEL_CORR_INFL^2) integrated out ANALYTICALLY: the a_i are linear, so chi^2 -> C - b'(A + P)^-1 b +
+            # ln det(1 + P^-1 A)); OM_MODEL_CORR_MEAN0=1: prior centred on zero (an uncalibrated nuisance).
+            import json as _json
+            _f, _lk, _on = os.environ["OM_MODEL_CORR"].split(":"); _zc = _json.load(open(_f))[_lk][_on]; _mu = jnp.asarray(_zc["mean"]) * (0.0 if os.environ.get("OM_MODEL_CORR_MEAN0") == "1" else 1.0) * corr_scale   # corr_scale (9.174): a cosmology-dependent kernel amplitude, traced
+            _infl = float(os.environ.get("OM_MODEL_CORR_INFL", 1.0)); _Pc = jnp.linalg.inv(jnp.asarray(_zc["cov"]).reshape(len(_zc["ops"]), -1) * _infl ** 2)
+
+            def _lcc(y):
+                o = 6.0 * y
+                for ax in range(3):
+                    yp = jnp.pad(y, [(1, 1) if a_ == ax else (0, 0) for a_ in range(3)], mode="reflect")
+                    sl = lambda q: tuple(slice(q, q + y.shape[a_]) if a_ == ax else slice(None) for a_ in range(3))
+                    o = o - yp[sl(0)] - yp[sl(2)]
+                return o
+            _ym = gpyr_A(mfix, lev); _dl = _ym - jnp.mean(_ym); _l1 = _lcc(_dl); _l2 = _lcc(_l1); _od = dict(d=_dl, lap=_l1, lap2=_l2, lap3=_lcc(_l2), sq=_dl ** 2 - jnp.mean(_dl ** 2))
+            _Bo = jnp.stack([_od[k_] for k_ in _zc["ops"]]); _yr = Y[-1] - jnp.tensordot(_mu, _Bo, 1)
+            if os.environ.get("OM_MODEL_CORR_MODE", "fixed") == "marg":
+                _nco = len(_zc["ops"]); Y = jnp.concatenate([Y[:-1], _Bo, _yr[None]])
+            else:
+                Y = jnp.concatenate([Y[:-1], _yr[None]])
+        # 9.173: OM_NOISE_K2 = c -- noise power N(k) = (1 / OM_NBAR) (1 + c L(k)), L the 7-point (negative) Laplacian's symbol in FINE cells (~ (k dx)^2):
+        # white (a data set's shot noise) plus a k^2 model-error term, a LOCAL fine-grid covariance Sigma = (1 + c L) / n (no FFT). The coarse data's
+        # covariance is then A Sigma A^T in place of A A^T / n. Calibrate (OM_NBAR, c) per level with abacus_noise_calibration.py.
+        _ck2 = float(os.environ.get("OM_NOISE_K2", 0.0))
+
+        def _sig(x):
+            if _ck2 == 0.0:
+                return x
+            o = 6.0 * x
+            for ax in range(3):
+                o = o - jnp.roll(x, 1, ax) - jnp.roll(x, -1, ax) if NC == RES else o - jnp.pad(x, [(1, 1) if a_ == ax else (0, 0) for a_ in range(3)], mode="reflect")[tuple(slice(0, x.shape[a_]) if a_ == ax else slice(None) for a_ in range(3))] - jnp.pad(x, [(1, 1) if a_ == ax else (0, 0) for a_ in range(3)], mode="reflect")[tuple(slice(2, x.shape[a_] + 2) if a_ == ax else slice(None) for a_ in range(3))]
+            return x + _ck2 * o
+        Z = jax.vmap(lambda y: jsl.cg(lambda v: gpyr_A(_sig(At(v)), lev), y, tol=1e-10, maxiter=300)[0])(Y)
         M = ninv * jnp.einsum("a...,b...->ab", Y, Z)
         M = 0.5 * (M + M.T)
+        if _nco:
+            _kf = M.shape[0] - 1 - _nco; _Ao = M[_kf:-1, _kf:-1]; _bo = M[_kf:-1, -1]; _L = jnp.linalg.cholesky(_Ao + _Pc)
+            _Cm = M[-1, -1] - _bo @ jax.scipy.linalg.cho_solve((_L, True), _bo) + 2.0 * jnp.sum(jnp.log(jnp.diag(_L))) + jnp.linalg.slogdet(_Pc)[1] * (-1.0)
+            return M[:_kf, :_kf], M[:_kf, -1], _Cm
         return M[:-1, :-1], M[:-1, -1], M[-1, -1]
 
     def bias_normal_tk(G, data, Tk):
@@ -1130,6 +1189,16 @@ def make_model(p0):
     if BIAS_MARG:
         BIAS_POST = jax.jit(bias_post)
         BIAS_NORMAL = jax.jit(lambda G, d: bias_normal(*split_fixed(G, d), GPYR))   # over the FREE coefficients (OM_BM_FIX)
+        if os.environ.get("OM_MODEL_TC") or os.environ.get("OM_MODEL_CORR"):
+            BIAS_NORMAL = jax.jit(lambda G, d: (lambda Gf_, df_: bias_normal(Gf_, df_, GPYR, mfix=d - df_))(*split_fixed(G, d)))
+            global BIAS_NORMAL_SC
+            BIAS_NORMAL_SC = jax.jit(lambda G, d, sc: (lambda Gf_, df_: bias_normal(Gf_, df_, GPYR, mfix=d - df_, corr_scale=sc))(*split_fixed(G, d)))
+        if os.environ.get("OM_MODEL_T"):               # 9.164: a calibrated FIELD transfer T(|k|) (npz k, T; T(0) = 1, tabulated to the grid corner) applied to the
+            assert NC == RES, "OM_MODEL_T: the whole periodic box"   # model's channels before the pyramid likelihood: d ~ T m(theta, s) + noise. External (Abacus) data only:
+            _ztm = onp.load(os.environ["OM_MODEL_T"]); _tg = onp.interp(kgrid(), _ztm["k"], _ztm["T"]); _tg[0, 0, 0] = 1.0; _TG = jnp.asarray(_tg)   # self-mocks are drawn without it.
+            _model_t = lambda G: jnp.fft.irfftn(jnp.fft.rfftn(G, axes=(1, 2, 3)) * _TG, s=SHAPE, axes=(1, 2, 3))
+            BIAS_NORMAL = jax.jit(lambda G, d: bias_normal(*split_fixed(_model_t(G), d), GPYR))
+            print(f"[model-T] {os.environ['OM_MODEL_T']}: T at k 0.05 / 0.1 / 0.2 / 0.4 = {onp.round(onp.interp([0.05, 0.1, 0.2, 0.4], _ztm['k'], _ztm['T']), 5)}", flush=True)
         GALAXY_CH = jax.jit(galaxy_ch)
         if TRACER == "heft" and FOG_VIR:
             # 9.147 diagnostic (never in a likelihood): per-particle HEFT operators (5, n), the FoG width at alpha = 1 and the coherent LOS displacement

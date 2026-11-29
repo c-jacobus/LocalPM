@@ -1,0 +1,20 @@
+=== 07:07:46 discodj core 512 nstep 8 on 8 GPUs
+[sphere discodj w0] tile 640^3: finite True, rms displacement 10.10 Mpc/h (z = 0: expect ~5-7)
+[sphere discodj w3] tile 640^3: finite True, rms displacement 10.10 Mpc/h (z = 0: expect ~5-7)
+[sphere discodj w6] tile 640^3: finite True, rms displacement 10.10 Mpc/h (z = 0: expect ~5-7)
+[sphere discodj w2] tile 640^3: finite True, rms displacement 10.10 Mpc/h (z = 0: expect ~5-7)
+[sphere discodj w5] tile 640^3: finite True, rms displacement 10.10 Mpc/h (z = 0: expect ~5-7)
+[sphere discodj w1] tile 640^3: finite True, rms displacement 10.10 Mpc/h (z = 0: expect ~5-7)
+[sphere discodj w4] tile 640^3: finite True, rms displacement 10.10 Mpc/h (z = 0: expect ~5-7)
+[sphere discodj w7] tile 640^3: finite True, rms displacement 10.10 Mpc/h (z = 0: expect ~5-7)
+[sphere discodj w0] done: 90 tiles in 522 s
+[sphere discodj w3] done: 90 tiles in 522 s
+[sphere discodj w2] done: 90 tiles in 523 s
+[sphere discodj w1] done: 90 tiles in 524 s
+[sphere discodj w6] done: 90 tiles in 566 s
+[sphere discodj w4] done: 90 tiles in 566 s
+[sphere discodj w5] done: 90 tiles in 567 s
+[sphere discodj w7] done: 90 tiles in 578 s
+DISCO-DJ  core 512 tile 640^3, 8 steps: 720 / 720 tiles on 8 GPUs, 3342 GPU-s = 0.928 GPU-h warm (forward 3272 + LS 70); wall 578 s
+pmwd      core 384 tile 512^3, 16 steps: 656 / 1688 tiles on 16 GPUs, 2940 GPU-s = 0.817 GPU-h warm (forward 2862 + LS 77); wall 231 s
+=== 07:17:30 exit

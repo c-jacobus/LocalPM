@@ -1,0 +1,59 @@
+{
+ "Ours (8)": {
+  "t_forward": 2.510745048522949,
+  "t_gradient": 5.925946235656738,
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "source": "/global/u1/c/cjacobus/LocalPM/results/bench_lc_chunk512_full_diffpm_n512_c512_mf1_none_bfc_noic_1128r0.json",
+  "note": "production C = 512 open tile (the whole 1 Gpc/h box), IC stage excluded, BFC pool; gradient = forward + backward"
+ },
+ "DISCO-DJ (8)": {
+  "t_forward": 1.1864876747131348,
+  "t_gradient": 8.83936357498169,
+  "hardware": null,
+  "source": "/global/cfs/cdirs/nyx/cjacobus_bench_codes/meta_discodj_m1_n8.json",
+  "note": ""
+ },
+ "pmwd (16)": {
+  "t_forward": 4.819420576095581,
+  "t_gradient": 16.604740381240845,
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "source": "/global/cfs/cdirs/nyx/cjacobus_bench_codes/meta_pmwd_m1_n16_nojit.json",
+  "note": ""
+ },
+ "FastPM (16)": {
+  "t_forward": 46.549490458,
+  "t_gradient": null,
+  "hardware": "1 Perlmutter CPU node (2x64-core Milan), 128 MPI ranks",
+  "source": "/global/cfs/cdirs/nyx/cjacobus_bench_codes/meta_fastpm_b1_n16.json",
+  "note": "srun wall: IC read + 2LPT + evolution + snapshot write to node-local tmpfs; CPU node (2 x 64-core Milan); FastPM has no adjoint"
+ },
+ "JaxPM (64)": {
+  "t_forward": 15.893960237503052,
+  "t_gradient": null,
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "source": "/global/cfs/cdirs/nyx/cjacobus_bench_codes/meta_jaxpm_n64.json",
+  "note": "gradient does not fit one A100-80GB at 512^3 (348 GiB); t_gradient_estimate = 8 x the 256^3 gradient (7.37 s), not measured",
+  "t_gradient_estimate": 58.945356369018555
+ },
+ "COLA (20, BORG-like)": {
+  "t_forward": 47.374469098,
+  "t_gradient": null,
+  "hardware": "1 Perlmutter CPU node (2x64-core Milan), 128 MPI ranks",
+  "source": "/global/cfs/cdirs/nyx/cjacobus_bench_codes/meta_fastpm_cola_b1_n20_z69.json",
+  "note": "srun wall: IC read + 2LPT + evolution + snapshot write to node-local tmpfs; CPU node (2 x 64-core Milan); FastPM has no adjoint"
+ },
+ "map2map": {
+  "t_forward": 18.52577543258667,
+  "t_gradient": 31.25774383544922,
+  "hardware": "1 A100-80GB",
+  "source": "/global/cfs/cdirs/nyx/cjacobus_bench_codes/meta_map2map_zdep.json",
+  "note": "64 x one crop's forward+backward wrt its input (float16); no host assembly counted"
+ },
+ "LNCA": {
+  "t_forward": 639.9136810302734,
+  "t_gradient": 2079.2188568115234,
+  "hardware": "1 A100-80GB",
+  "source": "/global/cfs/cdirs/nyx/cjacobus_bench_codes/meta_lnca_apex_20260806.json",
+  "note": "64 x one warm 176^3 chunk forward (lnca_grad_probe.json); the run as executed (Infer_KAN_CA.py, incl. the first chunk's compile and host assembly) took 673 s for the 64 chunks (tqdm) / 728 s wall; 64 x one chunk's jax.vjp wrt its input displacement (32.5 s, peak 53.7 GiB); per-chunk VJP finite"
+ }
+}

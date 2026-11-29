@@ -1,0 +1,25 @@
+[build] short-range force mesh dx / 1 (LH_MF=1)
+[build] force convf: far field 26 Gaussians on 6 levels of the 152^3 window, short range multilevel on 576^3; transpose dot-product tests rel 1.1e-07 (field), 5.8e-07 (B_k)
+[build] chunk force convf; long-range source deposits order 2; PGD off
+[build] prior domain (1024, 1024, 512) cells = [2000. 2000. 1000.] Mpc/h; active 2x2x1 chunks of 512 (+16) at chunk offset (0,0,0); long-range source on 4 windows of 544^3; OPEN tile: 16-cell 2LPT ghost layer, mesh 576^3
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 195^3 coarse windows (191^3 interior; 21 cells = 164 Mpc/h beyond the 152^3 potential window), no global solve; WARNING: windows exceed the periodic box along [2] (they wrap)
+[build] memory layout at MF 1: lean (cache parked, 3-call backward) -- plans (GiB) fwd 30.8, bwd 51.4 | split 13.9 / 45.9 / 26.1; resident layout needs 85.2, lean 52.4 (incl. inputs 4.5, other caches 27.3, margin 2.0) vs device 78.4
+[build] device-resident mode: lite (GPU 80 GiB); serial paint levels True, prefix recompute True; lightcone cache parked on the host True
+[diffpm] 512 per Gpc/h (dx 1.95312), mesh 1x, 8 steps from a = 0.1, tile 512 + 16 buffer + 16 ghost, tracer none, IC stage in the model; prior domain (1024, 1024, 512)
+[vis] rank 0/1: 1 of 598 (tile, copy) evaluations over 286 copies (336 pure 2LPT; loads [598])
+[vis]   engine miss count 0, uncrossed by geometry 0
+[probe-x] plane 0: q_x -5500.00, x - q mean -0.048 rms 1.027 min -4.19 max +3.97
+[probe-x] plane 1: q_x -5498.05, x - q mean -0.047 rms 1.034 min -3.86 max +4.32
+[probe-x] plane 2: q_x -5496.09, x - q mean -0.046 rms 1.042 min -4.31 max +4.64
+[probe-x] plane 3: q_x -5494.14, x - q mean -0.046 rms 1.048 min -4.13 max +4.47
+[probe-x] plane 4: q_x -5492.19, x - q mean -0.046 rms 1.054 min -3.99 max +4.42
+[probe-x] plane 5: q_x -5490.23, x - q mean -0.047 rms 1.058 min -3.91 max +4.50
+[probe-x] plane 6: q_x -5488.28, x - q mean -0.047 rms 1.064 min -3.92 max +4.51
+[probe-x] plane 7: q_x -5486.33, x - q mean -0.047 rms 1.076 min -3.77 max +4.58
+[probe-x] counts per 0.5 Mpc from q_x(plane 0) - 10: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 30, 246, 1659, 5176, 13728, 26670, 42478, 55124, 61823, 64442, 67029, 68624, 66606, 65827, 67540, 68419, 66972, 65764, 67567, 67840, 67626, 65614, 66655, 68467, 67034, 66156, 66961, 67829, 67469, 66768, 66598, 67361, 68602, 66574, 66759, 67943, 66908, 66458, 67960, 67072, 65847, 67285, 68417, 66654, 66018, 67407, 67811]
+[vis] tile 1/4 (0, 0, 0) copy (9, 9, 9): 0 cells sliced, 0.000 of particles on 2LPT; fwd 46.1 s, slice 0.8 s
+[vis] forward 97.3 s; {"evals": 1, "pure_lpt": 0, "cells": 0, "t_fwd": 46.135260343551636, "t_slice": 0.8331973552703857}
+/global/u1/c/cjacobus/LocalPM/visualizations/make_data_lightcone_cube.py:468: DeprecationWarning: `axes` should not be `None` if `s` is not `None` (Deprecated in NumPy 2.0). In a future version of NumPy, this will raise an error and `s[i]` will correspond to the size along the transformed axis specified by `axes[i]`. To retain current behaviour, pass a sequence [0, ..., k-1] to `axes` for an array of dimension k.
+  sigma8_field=float(np.sqrt(np.mean(np.fft.irfftn(np.fft.rfftn(dLc) * Wk, s=dLc.shape) ** 2))),
+[calib rank 0] {"std_eps": 1.0000125731733924, "sigma8_table": 0.834, "std_deltaL_cell": 2.5717322392587803, "std_deltaL_cell_pred": 2.6139023254720093, "sigma8_field": 0.8321224011376289, "sigma8_pred_band": 0.8339598963014703, "observer_base": [0.0, 0.0, 500.0], "chi_ini": 6318.19, "a_ini": 0.1}
+[vis] rank 0 wrote /pscratch/sd/c/cjacobus/hyppm_runs/visualizations/probe/probe_part00.npz

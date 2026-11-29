@@ -1,0 +1,25 @@
+04:14:54 [start] Astrid_1P_p6_n2 summary: n 256 steps 96; start = Astrid_1P_p6_n2_s96 fit: eps_star=0.0135 eps_sn=0.422 sn_kin_frac=0.498 dT_kin_sn=3.36e+06 f_bh=0.00101 eps_rf=2.28e-05 eps_kin=0.000259 dT_kin=8.35e+06 log10_m_kin=13.2
+04:17:33 [schedule] cfl 0.6: Strang pairs per drift max 16, sum 1061, steps with > 8: 64
+04:18:42 [data] {"bands": [0.5974969600447207, 0.8442428463389303, 1.1928863764279436, 1.685507805293407, 2.3815650994456674, 3.365070339683367], "n_data": 21}
+04:26:23 [newton 0] U 170.24 |g| 143 chi2 S 17.1 bh 0.0 gas 295.4 mean_p 0.0 press 13.6 star 4.6 courant 0.57 (461 s)
+04:58:02 [hessian] eigenvalues [-1.484e+02 -5.509e+01 -1.845e+01 -1.063e-01  9.158e-01  1.237e+00
+  3.752e+00  4.100e+00  9.762e+01]
+05:01:33 [newton] line search lam 1.0000: U 120.974 (from 170.242) courant 0.69
+05:05:04 [newton 1] U 120.97 |g| 136 chi2 S 13.3 bh 0.0 gas 209.5 mean_p 0.0 press 6.5 star 3.1 courant 0.69 (211 s)
+05:08:35 [newton] line search lam 1.0000: U 83.278 (from 120.974) courant 0.61
+05:12:06 [newton 2] U 83.28 |g| 78.4 chi2 S 9.5 bh 0.1 gas 127.9 mean_p 0.0 press 16.8 star 2.2 courant 0.61 (211 s)
+05:15:37 [newton] line search lam 1.0000: U 63.931 (from 83.278) courant 0.68
+05:19:07 [newton 3] U 63.93 |g| 40.5 chi2 S 4.7 bh 0.2 gas 42.5 mean_p 0.0 press 68.3 star 0.9 courant 0.68 (211 s)
+05:54:16 [hessian] eigenvalues [-40.913  -4.847  -2.608   0.919   0.972   1.237   4.05   89.857 478.857]
+05:57:46 [newton] line search lam 1.0000: U 55.278 (from 63.932) courant 0.67
+06:01:17 [newton 4] U 55.28 |g| 26.4 chi2 S 4.8 bh 0.2 gas 42.1 mean_p 0.0 press 53.2 star 0.3 courant 0.67 (210 s)
+06:04:49 [newton] line search lam 1.0000: U 55.721 (from 55.278) courant 0.65
+06:08:19 [newton] line search lam 0.5000: U 51.768 (from 55.278) courant 0.61
+06:11:50 [newton 5] U 51.77 |g| 41 chi2 S 4.3 bh 0.4 gas 35.4 mean_p 0.0 press 53.6 star 0.1 courant 0.61 (210 s)
+06:15:20 [newton] line search lam 1.0000: U 47.316 (from 51.768) courant 0.63
+06:18:51 [newton 6] U 47.32 |g| 33.4 chi2 S 4.3 bh 0.1 gas 34.8 mean_p 0.0 press 45.9 star 0.0 courant 0.63 (210 s)
+06:50:29 [hessian] eigenvalues [-2.704e+01  2.830e-01  4.099e-01  8.233e-01  1.236e+00  1.402e+00
+  2.605e+01  5.841e+01  5.654e+02]
+06:50:29 [map] eps_star=0.007867 eps_sn=2.616 sn_kin_frac=0.752 dT_kin_sn=5.218e+07 f_bh=0.002271 eps_rf=0.000142 eps_kin=0.0001989 dT_kin=5.571e+07 log10_m_kin=12.8
+06:50:29 [laplace] sigma(q) eps_star 0.641 eps_sn 0.644 sn_kin_frac 1.671 dT_kin_sn 1.780 f_bh 0.620 eps_rf 0.680 eps_kin 0.649 dT_kin 0.845 log10_m_kin 0.188
+06:54:00 [map-only] U 47.32 (max Courant 0.63) recorded under map256_Astrid_1P_p6_n2_summary

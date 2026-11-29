@@ -1,0 +1,47 @@
+{
+ "tiles": 720,
+ "forward_only_gpu_s": 968.2932027529273,
+ "forward_only_gpu_h": 0.26897033409803534,
+ "fwd_grad_old_gpu_s": 3837.73050900177,
+ "fwd_grad_old_gpu_h": 1.0660362525004916,
+ "fwd_grad_new_gpu_s": 2428.5204910514944,
+ "fwd_grad_new_gpu_h": 0.6745890252920818,
+ "note": "R = 5 Gpc/h sphere at uniform 512 per Gpc/h: 1 Gpc/h C = 512 tiles (B 16, ghost 16, 1x / 8 steps, DM only, BFC, IC stage excluded), each at its nearest-distance class's measured cost (linear between classes); new = LH_LP_COARSE=2 + LH_CT_GPU + resident layout (2026-11-28)",
+ "classes": {
+  "d0": {
+   "d_gpc": 0.0,
+   "t_forward_warm": 2.28,
+   "t_gradient_warm": 3.853
+  },
+  "d0p5": {
+   "d_gpc": 0.5,
+   "t_forward_warm": 2.275,
+   "t_gradient_warm": 3.852
+  },
+  "d1": {
+   "d_gpc": 1.0,
+   "t_forward_warm": 2.08,
+   "t_gradient_warm": 3.44
+  },
+  "d2": {
+   "d_gpc": 2.0,
+   "t_forward_warm": 1.597,
+   "t_gradient_warm": 2.626
+  },
+  "d3": {
+   "d_gpc": 3.0,
+   "t_forward_warm": 1.416,
+   "t_gradient_warm": 2.226
+  },
+  "d4": {
+   "d_gpc": 4.0,
+   "t_forward_warm": 1.237,
+   "t_gradient_warm": 1.825
+  },
+  "d4p5": {
+   "d_gpc": 4.5,
+   "t_forward_warm": 1.063,
+   "t_gradient_warm": 1.428
+  }
+ }
+}

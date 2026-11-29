@@ -1,0 +1,8 @@
+job 61817948 node nid008380 Mon Nov 23 08:12:22 AM PST 2026: RES 128 run k2_self1001 seed 1001 data self-mock chains 4
+[k2 env] OM_NBAR 1.4253787794192483 OM_NOISE_K2 3.2150015360105613 kernel none s8 power 0 moves from trajectory 300
+response MAPs: 7 of 7  (Mon Nov 23 08:12:27 AM PST 2026)
+c0 620 trajectories
+c1 580 trajectories
+c2 650 trajectories
+c3 590 trajectories
+done Mon Nov 23 10:05:31 AM PST 2026

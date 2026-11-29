@@ -35,7 +35,8 @@ import jax.numpy as jnp
 
 jax.config.update("jax_enable_x64", True)
 # persistent compilation cache: every relaunch after the first (resumes, the overnight job) skips XLA
-jax.config.update("jax_compilation_cache_dir", "/pscratch/sd/c/cjacobus/jax_compile_cache")
+from hyppm import _data  # noqa: E402
+jax.config.update("jax_compilation_cache_dir", str(_data.scratch() / "jax_compile_cache"))
 jax.config.update("jax_persistent_cache_min_compile_time_secs", 2.0)
 pass  # (sys.path self-insert removed on promotion into hyppm, 2026-10-01)
 pass  # (sys.path self-insert removed on promotion into hyppm, 2026-10-01)
@@ -73,6 +74,18 @@ def schedule(cosmo, n_steps):
     """the BullFrog schedule every chunk model uses: uniform in D, or CH_SCHED's two uniform-in-D segments."""
     if not SCHED:
         return driver.bullfrog_schedule(cosmo, A_INI, A_END, n_steps)
+    if SCHED.startswith("pow:"):
+        # CH_SCHED=pow:p (2026-11-21, P3M sec 14.7): step boundaries uniform in D^p (p = 1: uniform in D, the default; p < 1 denser early;
+        # p = 0: uniform in log D; p > 1 denser late), every step its own exact BullFrog segment (bullfrog_schedule_segments)
+        pw = float(SCHED.split(":")[1])
+        a_tab = onp.geomspace(A_INI, A_END, 4000)
+        D_tab = onp.asarray([float(cosmo.Dplus(a_)) for a_ in a_tab])
+        u0, u1 = (onp.log(D_tab[0]), onp.log(D_tab[-1])) if pw == 0 else (D_tab[0] ** pw, D_tab[-1] ** pw)
+        u = onp.linspace(u0, u1, n_steps + 1)
+        Dk = onp.exp(u) if pw == 0 else u ** (1.0 / pw)
+        ak = onp.interp(Dk, D_tab, a_tab)
+        ak[0], ak[-1] = A_INI, A_END
+        return driver.bullfrog_schedule_segments(cosmo, [(float(ak[i]), float(ak[i + 1]), 1) for i in range(n_steps)])
     kind, k1, k2, a_c = SCHED.split(":")
     assert kind == "lc" and int(k1) + int(k2) == n_steps, (SCHED, n_steps)
     return driver.bullfrog_schedule_segments(cosmo, [(A_INI, float(a_c), int(k1)), (float(a_c), A_END, int(k2))])
@@ -85,7 +98,7 @@ LEVELS = list(A.resolved_levels(DX))       # the collapse levels this spacing re
 DT = jnp.float32
 N_BAR = 3.0e-4
 PM_ORDER = int(ENV.get("CH_PM_ORDER", 2))     # N-body deposit/gather: 2 = CIC (production since 2026-10-08), 3 = TSC
-RUNS = Path("/pscratch/sd/c/cjacobus/hyppm_runs")
+RUNS = _data.scratch() / "hyppm_runs"
 
 
 def pin_dynamics(stamp, legacy, n_p_new, write=True):

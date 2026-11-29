@@ -120,7 +120,7 @@ if MODE == "diag":
         log(f"[diag] {name:38s}: U {u:12.1f} = prior {pr:12.1f} + likelihood {u - pr:10.1f}  ({time.time() - t0:.0f}s)")
     sys.exit(0)
 
-if MODE in ("runc", "mapstudy", "rune", "pkfisher", "himp", "fdconv", "jmap", "jhmc", "jcal", "jstiff", "pkdata", "ncal"):
+if MODE in ("runc", "mapstudy", "rune", "pkfisher", "himp", "fdconv", "jmap", "jhmc", "jcal", "jstiff", "pkdata", "ncal", "jscore", "jfisher"):
     # 9.90 (user, 2026-11-06: "try marginalizing over the biases as well"): the free HEFT coefficients c as MUSE PARAMETERS next to theta, under
     # their Gaussian prior N(BM_MU, BM_SD); only the phases latent. p = (omega_m, ln A_s, h, c_1..c_4). At fixed p the latent MAP is the explicit
     # chi^2 MAP (no amplitude collapse into c), the simulations are drawn AT p (no coefficient scatter in J), dU/dc comes from the same backward
@@ -167,11 +167,16 @@ if MODE in ("runc", "mapstudy", "rune", "pkfisher", "himp", "fdconv", "jmap", "j
             tb = dict(tb, vir_alpha=0.0)
         return Sv, vf, tb
 
+    _S8POW = float(os.environ.get("OM_MODEL_CORR_S8POW", 0.0)); _S8CAL = float(os.environ.get("OM_MODEL_CORR_S8CAL", 0.8079))   # the kernel's calibration cosmology: Abacus c000
+
     def Uc(s, p, d, Tk):
         th, c = p[:3], p[3:3 + NCO]; Sv, vf, tb = PK(p); G = GCH(s, Sv, vf, tb)
         if NT_ is not None and os.environ.get("MU_J_NOISE") == "tabg":
             Tk = Tk / NT_["rk"]
-        A, B, C = M.BIAS_NORMAL(G, d) if PYR else M.BIAS_NORMAL_TK(G, d, Tk)
+        if PYR and _S8POW:                             # 9.174: the held field-correction kernel scaled with the cosmology, a(theta) = a_cal (sigma_8(theta) / sigma_8,cal)^p
+            A, B, C = M.BIAS_NORMAL_SC(G, d, (T3.sigma8(th) / _S8CAL) ** _S8POW)   # (an ANSATZ: the forward's deficit as a loop correction; not calibrated across cosmologies)
+        else:
+            A, B, C = M.BIAS_NORMAL(G, d) if PYR else M.BIAS_NORMAL_TK(G, d, Tk)
         return 0.5 * jnp.sum(s * s) + 0.5 * (C - 2 * c @ B + c @ A @ c)
     vgc = jax.jit(jax.value_and_grad(Uc, argnums=(0, 1))); VGMAP = {}
     if os.environ.get("MU_J_NMARG") == "1":           # 9.135 (user: "marginalized nuisances within prior calibrated on abacus"): the HEFT coefficients after the first
@@ -225,9 +230,20 @@ if MODE in ("runc", "mapstudy", "rune", "pkfisher", "himp", "fdconv", "jmap", "j
     def sim_at(seed, p):
         rng = onp.random.default_rng(seed); s = jnp.asarray(rng.standard_normal(M.SHAPE)); _ = rng.standard_normal(len(BMU))   # same stream layout as simulate()
         Sv, vf, tb = PK(jnp.asarray(p)); G = GCH(s, Sv, vf, tb); Gf, dd = SPF(G, jnp.zeros(M.SHAPE))
-        n = rng.standard_normal(M.SHAPE) / onp.sqrt(M.N_BAR * M.DX ** 3)
-        if NT_ is not None and os.environ.get("MU_J_NOISE_SIM") == "1":      # the simulation's noise coloured by the table
+        n = rng.standard_normal(M.SHAPE) / onp.sqrt(float(os.environ.get("MU_J_MOCK_NBAR", M.N_BAR)) * M.DX ** 3) * onp.sqrt(float(os.environ.get("MU_J_NOISE_SCALE", 1.0)))   # MU_J_NOISE_SCALE (9.173): the mock's noise VARIANCE as a
+        _mk2 = float(os.environ.get("MU_J_MOCK_K2", os.environ.get("OM_NOISE_K2", 0.0)))   # MU_J_MOCK_NBAR / MU_J_MOCK_K2: the MOCK's noise model when it differs from the likelihood's (a mis-specified noise test)
+        if _mk2 and os.environ.get("MU_J_NOISE_WHITE") != "1":   # 9.173: the mock's noise drawn from the likelihood's own N(k) = (1 + c L(k)) / n
+            _k1 = 2 * onp.pi * onp.fft.fftfreq(M.RES, M.DX); _k3 = 2 * onp.pi * onp.fft.rfftfreq(M.RES, M.DX); _LF = 6 - 2 * onp.cos(_k1 * M.DX)[:, None, None] - 2 * onp.cos(_k1 * M.DX)[None, :, None] - 2 * onp.cos(_k3 * M.DX)[None, None, :]
+            n = onp.fft.irfftn(onp.fft.rfftn(n) * onp.sqrt(1.0 + _mk2 * _LF), s=M.SHAPE)
+        if NT_ is not None and os.environ.get("MU_J_NOISE_SIM") == "1":   # multiple of what the likelihood assumes (a deliberately mis-calibrated noise level)      # the simulation's noise coloured by the table
             n = onp.fft.irfftn(onp.fft.rfftn(n) * onp.sqrt(onp.asarray(NT_["rk"])), s=M.SHAPE)
+        if os.environ.get("MU_J_POISSON"):               # 9.171: the mock's noise = a PARTICLE SUBSAMPLE of N particles in the box (Abacus subsample A: 1.548e8 in
+            g_ = onp.maximum(onp.asarray(-dd + jnp.tensordot(jnp.asarray(p[3:3 + len(BMU)]), Gf, 1)), 0.0); lam_ = float(os.environ["MU_J_POISSON"]) / g_.size   # (500 Mpc/h)^3) instead of white
+            cnt_ = rng.poisson(lam_ * g_ / g_.mean()); n_ = cnt_ / lam_ - g_ / g_.mean()                     # Gaussian noise: Poisson counts with mean ~ the model's own density (heteroscedastic),
+            k1_ = 2 * onp.pi * onp.fft.fftfreq(M.RES, M.DX); k3_ = 2 * onp.pi * onp.fft.rfftfreq(M.RES, M.DX); sc_ = lambda k: onp.sinc(k * M.DX / 2 / onp.pi) ** 2   # passed through this grid's CIC
+            n_ = onp.fft.irfftn(onp.fft.rfftn(n_) * sc_(k1_)[:, None, None] * sc_(k1_)[None, :, None] * sc_(k3_)[None, None, :], s=M.SHAPE)                       # window, as the Abacus field is
+            d_ = g_ / g_.mean() + n_; log(f"[sim] seed {seed}: Poisson subsample of {float(os.environ['MU_J_POISSON']):.4g} particles: noise sd {n_.std():.4f} (white Gaussian of this run: {1 / onp.sqrt(M.N_BAR * M.DX ** 3):.4f}); data mean {d_.mean():.6f}")
+            return jnp.asarray(d_ / d_.mean()), s
         return -dd + jnp.tensordot(jnp.asarray(p[3:3 + len(BMU)]), Gf, 1) + jnp.asarray(n), s
 
     DOESER = []                                        # 9.106: Doeser+24 multiscale anneal for the MAP (cold starts): one L-BFGS stage per Table-D1 row,
@@ -241,7 +257,8 @@ if MODE in ("runc", "mapstudy", "rune", "pkfisher", "himp", "fdconv", "jmap", "j
             DOESER.append((f"D1row{r_}", jnp.asarray(onp.asarray(TK_) * taper), int(os.environ["MU_DOESER_ITS"])))
 
     def map_c(d, p, n_iter, tag, s0=None, cb=None):
-        pj = jnp.asarray(p); x = jnp.zeros(M.SHAPE) if s0 is None else s0; done = 0
+        pj = jnp.asarray(p); x = (jnp.asarray(onp.load(os.environ["MU_COLD_S0"]).astype(onp.float64)) if os.environ.get("MU_COLD_S0") else jnp.zeros(M.SHAPE)) if s0 is None else s0; done = 0
+        # MU_COLD_S0 (9.166): the cold start of every MAP = that file (a small-amplitude white field) -- the DM-only model's line search fails from exactly zero (the unperturbed lattice)
         stages = ([(lab_, Tk_, n_) for lab_, Tk_, n_ in DOESER] if (s0 is None or os.environ.get("MU_DOESER_WARM") == "1") else []) \
             + [(f"k{kc_:g}", TK_ if kc_ == KC_ else jnp.asarray((KMG <= kc_).astype(onp.float64)), n_) for kc_, n_ in ANNEAL + [(KC_, n_iter)]]
         for lab_, Tk_, n_ in stages:
@@ -337,7 +354,7 @@ if MODE in ("runc", "mapstudy", "rune", "pkfisher", "himp", "fdconv", "jmap", "j
                     log(f"[pkfisher] {ells:6s} k <= {kmax:.2f} ({nd} bandpowers, {NS} sims): sigma " + " ".join(f"{n} {v:.4f}" for n, v in zip([PN[f] for f in FREE], sd)))
             (M.RESDIR / f"cosmo3_muse_pkfisher_{os.environ['MU_RUN']}.json").write_text(json.dumps(res_, indent=1))
         sys.exit(0)
-    if MODE in ("jmap", "jhmc", "jcal", "jstiff", "ncal"):
+    if MODE in ("jmap", "jhmc", "jcal", "jstiff", "ncal", "jscore", "jfisher"):
         # 9.108 (user, 2026-11-10: "sample an unbiased posterior directly ... prototype it on the k<=0.3 self-mock"): EXACT joint HMC over
         # (theta_free, phases) in MAP-shifted coordinates  s = s0 + B (p - p0) + r,  B = d s_hat / d p (central differences of DATA MAPs at
         # p0 +- delta_j e_j, 150 its each). The map (p, r) -> (p, s) is a shear with unit Jacobian, so the target is the exact joint posterior
@@ -355,6 +372,50 @@ if MODE in ("runc", "mapstudy", "rune", "pkfisher", "himp", "fdconv", "jmap", "j
             _zd = onp.load(os.environ["MU_J_DATA"]); d = jnp.asarray(_zd["d" if "d" in _zd.files else "data"].astype(onp.float64))   # the expansion point of the coordinates. No truth start:
             s_true = jnp.asarray(onp.load(os.environ["MU_J_STRUE"]).astype(onp.float64)) if os.environ.get("MU_J_STRUE") else jnp.zeros(M.SHAPE)   # use MU_J_START=warm.
             log(f"[jhmc] EXTERNAL data {os.environ['MU_J_DATA']}")
+        if MODE == "jscore":                               # 9.164: the SCORE at the truth. For data drawn from the model, (p_true, s_true) is a draw of the joint posterior and
+            _D = Path(os.environ.get("MU_JS_DIR", "/pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_sbi_dm128")); _h = onp.array([float(v) for v in os.environ.get("MU_JS_H", "0.0005,0.005,0.002").split(",")]); _out = {}
+            for _it in os.environ["MU_JS_LIST"].split(","):   # E[dU/dp] = 0 there: no sampling, one gradient per data set. MU_JS_LIST = "aba3000,aba3001,mock1000,...": per item U, its
+                if _it.startswith("aba"):                  # likelihood part per coarse cell, dU/dp, the fixed-phase Hessian (central differences of the gradient) and the Newton shift.
+                    _d = jnp.asarray(onp.load(_D / f"sim_0{_it[3:]}.npz")["d"].astype(onp.float64)); _s = jnp.asarray(onp.load(_D / f"strue_0{_it[3:]}.npy").astype(onp.float64))
+                else:
+                    _d, _s = sim_at(int(_it[4:]), p)
+                _u, (_gs, _gp) = vgc(_s, pj, _d, TK_); _g = onp.asarray(_gp)[:3]; _newH = not _out or os.environ.get("MU_JS_HALL") == "1"   # the Hessian: first item only (a property of the model
+                _H = onp.zeros((3, 3)) if _newH else _Hkeep                                                                             # to the boxes' sample variance; MU_JS_HALL=1: every item)
+                for _j in (range(3) if _newH else []):
+                    _e = onp.zeros(len(p0)); _e[_j] = _h[_j]; _H[:, _j] = (onp.asarray(vgc(_s, jnp.asarray(p0 + _e), _d, TK_)[1][1])[:3] - onp.asarray(vgc(_s, jnp.asarray(p0 - _e), _d, TK_)[1][1])[:3]) / (2 * _h[_j])
+                _H = 0.5 * (_H + _H.T); _Hkeep = _H; _dp = -onp.linalg.solve(_H, _g); _pn = p0.copy(); _pn[:3] += _dp; _dd = onp.array(derived(_pn)) - onp.array(derived(p0)); _sd = onp.sqrt(onp.diag(onp.linalg.inv(_H)))
+                _lik = float(_u) - 0.5 * float(jnp.sum(_s * _s)); _nc = (M.RES // 2 ** int(os.environ.get("OM_LIK_GPYR", 0))) ** 3
+                _out[_it] = dict(U=float(_u), lik=_lik, chi2_per_cell=2 * _lik / _nc, g=_g.tolist(), H=_H.tolist(), dp=_dp.tolist(), sd_fixed=_sd.tolist(), d_derived=_dd.tolist(), gs_rms=float(jnp.sqrt(jnp.mean(_gs * _gs))))
+                log(f"[jscore] {_it}: chi^2 per coarse cell {2 * _lik / _nc:.3f}; dU/dp {onp.round(_g, 1)}; score / sqrt(H_jj) {onp.round(_g / onp.sqrt(onp.diag(_H)), 2)}; Newton shift at fixed phases {onp.round(_dp, 5)} "
+                    f"= {onp.round(_dp / _sd, 1)} fixed-phase sd; in (Omega_m, sigma_8, h) {onp.round(_dd, 5)}; rms dU/ds {_out[_it]['gs_rms']:.3f}")
+            (Path(__file__).resolve().parents[1] / "results" / f"cosmo3_jscore_{os.environ['MU_RUN']}.json").write_text(json.dumps(_out, indent=1)); sys.exit(0)
+        if MODE == "jfisher":                              # 9.165: the PHASE-MARGINALISED Fisher matrix of theta for this likelihood, F = F_tt - F_ts F_ss^-1 F_st, at
+            _i = int(os.environ["MU_JF_I"]); _h = onp.array([float(v) for v in os.environ.get("MU_JS_H", "0.0005,0.005,0.002").split(",")]); _s = s_true   # (p0, the mock's own phases).
+            _Sv, _vf, _tb = PK(pj); _Gf, _dd = SPF(GCH(_s, _Sv, _vf, _tb), jnp.zeros(M.SHAPE)); _d0 = -_dd + jnp.tensordot(jnp.asarray(p0[3:3 + len(BMU)]), _Gf, 1)   # NOISELESS data of
+            _gr = lambda s_, p_: vgc(s_, jnp.asarray(p_), _d0, TK_)[1]; _g0 = _gr(_s, p0)   # the model itself: zero residual, so the Hessian of U there IS the Fisher (Gauss-Newton) + the unit
+            log(f"[jfisher] zero-residual check: |dU/ds - s| rms {float(jnp.sqrt(jnp.mean((_g0[0] - _s) ** 2))):.2e}; dU/dp {onp.round(onp.asarray(_g0[1])[:3], 4)}")   # prior. Central differences of the
+            _Ftt = onp.zeros((3, 3)); _B = []                                              # gradient: F_tt and b_j = d2U/ds dp_j (6 gradients), then F_ss x = b_i by preconditioned CG, F_ss v by a
+            for _j in range(3):                                                            # central difference along v (2 gradients per iteration). One process per i (MU_JF_I).
+                _e = onp.zeros(len(p0)); _e[_j] = _h[_j]; _a, _b = _gr(_s, p0 + _e), _gr(_s, p0 - _e); _Ftt[:, _j] = (onp.asarray(_a[1])[:3] - onp.asarray(_b[1])[:3]) / (2 * _h[_j]); _B.append((_a[0] - _b[0]) / (2 * _h[_j]))
+            _Ftt = 0.5 * (_Ftt + _Ftt.T); log(f"[jfisher] F_tt (fixed phases) {onp.round(_Ftt, 1).tolist()}; fixed-phase sd {onp.round(onp.sqrt(onp.diag(onp.linalg.inv(_Ftt))), 6)}")
+            _EPS = float(os.environ.get("MU_JF_EPS", 5e-5))   # rms of the step along v: |eps v| = 0.07 in all (0.002 gave |eps v| ~ 3, concentrated on the stiff large-scale modes: a nonlinear step,
+                                                                # per-cent errors in F_ss and a NEGATIVE marginal Fisher)
+
+            def _Hv(v):
+                e_ = _EPS / float(jnp.sqrt(jnp.mean(v * v))); return (_gr(_s + e_ * v, p0)[0] - _gr(_s - e_ * v, p0)[0]) / (2 * e_)
+            _Mi = lambda v: JS.kfilter(v, 1.0 / Mk, M.SHAPE); _b = _B[_i]; _x = jnp.zeros(M.SHAPE); _r = _b; _fo = JD / f"jfisher_{_i}.npz"
+            if _fo.exists() and os.environ.get("MU_JF_RESUME", "1") == "1":   # resume: x from the file, r = b - F_ss x
+                _x = jnp.asarray(onp.load(_fo)["x"].astype(onp.float64)); _r = _b - _Hv(_x); log(f"[jfisher] resumed from {_fo.name}: |r| / |b| {float(jnp.linalg.norm(_r) / jnp.linalg.norm(_b)):.2e}")
+            _z = _Mi(_r); _pp = _z; _rz = float(jnp.vdot(_r, _z)); _bn = float(jnp.linalg.norm(_b)); _fo = JD / f"jfisher_{_i}.npz"; _t0 = time.time()
+            for _k in range(int(os.environ.get("MU_JF_NIT", 400))):
+                _Ap = _Hv(_pp); _al = _rz / float(jnp.vdot(_pp, _Ap)); _x = _x + _al * _pp; _r = _r - _al * _Ap; _z = _Mi(_r); _rzn = float(jnp.vdot(_r, _z)); _pp = _z + (_rzn / _rz) * _pp; _rz = _rzn
+                _row = _Ftt[_i] - onp.array([float(jnp.vdot(_bj, _x)) for _bj in _B]); _rel = float(jnp.linalg.norm(_r)) / _bn
+                log(f"[jfisher] i {_i} it {_k}: |r| / |b| {_rel:.2e}; marginal Fisher row {onp.round(_row, 2)} (F_tt row {onp.round(_Ftt[_i], 1)}); ratio diag {_row[_i] / _Ftt[_i, _i]:.2e}  ({time.time() - _t0:.0f}s)")
+                if _k % 5 == 4 or _rel < 1e-7:
+                    onp.savez(_fo, row=_row, Ftt=_Ftt, it=_k, rel=_rel, p0=p0, x=onp.asarray(_x, onp.float32))
+                if _rel < 1e-7 or time.time() > end_t:
+                    break
+            sys.exit(0)
         if NT_ is not None:                                # normalisation of q_b and its check against the normal equations (same residual, same mask)
             _A, _B, _C = M.BIAS_NORMAL_TK(GCH(jnp.zeros(M.SHAPE) + 0.01 * d, *T3.pack(pj[:3])), d, TK_); _c = jnp.asarray(p0[3:7]); _q0 = qband(jnp.zeros(M.SHAPE) + 0.01 * d, pj, d, TK_)
             _QN["v"] = float((_C - 2 * _c @ _B + _c @ _A @ _c) / jnp.sum(_q0)); log(f"[noise] table {NT_['shape']} bands, dof per band {onp.asarray(_nbd).astype(int).tolist()}; q normalisation {_QN['v']:.6e} (N_BAR DX^3 / RES^3 = {M.N_BAR * M.DX ** 3 / M.RES ** 3:.6e})")
@@ -402,10 +463,14 @@ if MODE in ("runc", "mapstudy", "rune", "pkfisher", "himp", "fdconv", "jmap", "j
                 onp.savez(fo, s=onp.asarray(x), U=u, g=g, p=pp); log(f"[jmap] {lab}: U {u:.2f}")
             sys.exit(0)
         # ---- jhmc
-        mp = {lab: onp.load(JD / f"map_{lab}.npz") for lab in ["base"] + [f"{c_}{jj}" for jj in FREE for c_ in "pm"]}
+        NOMAP = os.environ.get("MU_J_NOMAP") == "1"
+        # 9.163: MU_J_NOMAP=1 = no response MAPs: s0 = 0 and B = 0 (plain whitened coordinates); theta is then moved by the cosmology-only moves (MU_J_TMOVE)
+        # and, slowly, by the HMC. For the invariance test from the truth (MU_J_START=truth), which needs no MAP and no burn-in. cal.json / cal2.json
+        # (the measured phase curvatures: statistics of the model, not of the realisation) are copied from a run that has them.
+        mp = {lab: (dict(s=onp.zeros(M.SHAPE)) if NOMAP else onp.load(JD / f"map_{lab}.npz")) for lab in ["base"] + [f"{c_}{jj}" for jj in FREE for c_ in "pm"]}
         s0 = jnp.asarray(mp["base"]["s"]); USEB = os.environ.get("MU_J_B", "1") == "1"
         B = [jnp.asarray((mp[f"p{jj}"]["s"] - mp[f"m{jj}"]["s"]) / (2 * DEL[jj])) for jj in FREE]
-        curv = [float(onp.linalg.norm(mp[f"p{jj}"]["s"] + mp[f"m{jj}"]["s"] - 2 * mp["base"]["s"]) / onp.linalg.norm(mp[f"p{jj}"]["s"] - mp[f"m{jj}"]["s"])) for jj in FREE]
+        curv = [float("nan")] * len(FREE) if NOMAP else [float(onp.linalg.norm(mp[f"p{jj}"]["s"] + mp[f"m{jj}"]["s"] - 2 * mp["base"]["s"]) / onp.linalg.norm(mp[f"p{jj}"]["s"] - mp[f"m{jj}"]["s"])) for jj in FREE]
         log(f"[jhmc] B columns |B_j| delta_j {[round(float(jnp.linalg.norm(b_)) * DEL[jj], 3) for b_, jj in zip(B, FREE)]}; curvature |s+ + s- - 2 s0| / |s+ - s-| {onp.round(curv, 4)}; shift {'ON' if USEB else 'OFF (plain)'}")
         if not USEB:
             B = [jnp.zeros_like(s0) for _ in FREE]
@@ -442,6 +507,13 @@ if MODE in ("runc", "mapstudy", "rune", "pkfisher", "himp", "fdconv", "jmap", "j
         # MU_J_G=1 (9.108 b): the fluctuation also RESCALES with theta, state-independently: s = s0 + B (p - p0) + G(theta) r,
         # G_k = (S_k(theta0) / S_k(theta))^a_k, a_k = 1 - 1/c_k (c = the measured shell curvature, jcal); unit at theta0. Jacobian
         # prod G_k -> U += sum_k w_k a_k (ln S_k(theta) - ln S_k(theta0)) (w = rfft multiplicity), a function of theta only (9.20 fix A).
+        # 9.175 (user, 2026-11-27: "Use the P(k) posterior as the cosmology prior"): MU_J_PKPRIOR=<infl> adds the Gaussian N(mean, cov x infl^2) of the SAME data's
+        # P(k)-only posterior samples (MU_J_PKPOST) to the target as the prior of the first three parameters. It COUNTS THE P(k) INFORMATION TWICE at infl = 1
+        # (the field likelihood contains it): the chain records the prior (chain json "pkprior"), so it can be divided out by importance weights afterwards.
+        PKPR = None
+        if os.environ.get("MU_J_PKPRIOR") and os.environ.get("MU_J_PKPOST"):
+            _th = onp.load(os.environ["MU_J_PKPOST"])["theta"].astype(float); PKPR = (_th.mean(0), onp.linalg.inv(onp.cov(_th.T) * float(os.environ["MU_J_PKPRIOR"]) ** 2))
+            assert list(FREE[:3]) == [0, 1, 2]; log(f"[jhmc] P(k)-posterior PRIOR on (omega_m, ln A, h): mean {onp.round(PKPR[0], 5)}, sd {onp.round(onp.sqrt(onp.diag(onp.linalg.inv(PKPR[1]))), 5)} (inflation {os.environ['MU_J_PKPRIOR']})")
         USEG = os.environ.get("MU_J_G", "0") == "1" and CAL is not None
         if USEG:
             a_k = jnp.asarray(1.0 - 1.0 / onp.maximum(onp.asarray(Mr), 1.0)); nz_ = M.SHAPE[-1]
@@ -464,9 +536,17 @@ if MODE in ("runc", "mapstudy", "rune", "pkfisher", "himp", "fdconv", "jmap", "j
             q = pfull(y)
             if onp.any(q[FREE] < JLO) or onp.any(q[FREE] > JHI):
                 return onp.inf, None, None, None
-            sv = field(y, r); u, (gs, gp) = vgc(sv, jnp.asarray(q), d, TK_); gp = onp.asarray(gp)[FREE].copy()
+            sv = field(y, r)
+            if os.environ.get("MU_J_PRIORONLY") == "1":
+                # 9.161 exactness test: the likelihood OFF, U = 1/2 |s|^2 -> the target is theta uniform in the box x unit-Gaussian phases, whatever the coordinates
+                u, gs, gp = 0.5 * jnp.vdot(sv, sv), sv, onp.zeros(len(q))
+            else:
+                u, (gs, gp) = vgc(sv, jnp.asarray(q), d, TK_)
+            gp = onp.asarray(gp)[FREE].copy()
             for k_ in cfree:
                 jj = FREE[k_]; u = u + 0.5 * (q[jj] - BMU[jj - 3]) ** 2 / BSD[jj - 3] ** 2; gp[k_] += (q[jj] - BMU[jj - 3]) / BSD[jj - 3] ** 2
+            if PKPR is not None:
+                _dq = q[:3] - PKPR[0]; u = u + 0.5 * float(_dq @ PKPR[1] @ _dq); gp[:3] += PKPR[1] @ _dq
             gy = gp + onp.array([float(jnp.vdot(b_, gs)) for b_ in B])
             if USEG:                                   # theta-dependence through G r and the Jacobian; the r-gradient is G^T gs = G gs
                 q3 = jnp.asarray(q[:3]); eg = onp.asarray(extra_g(q3, gs, r)); u = u + float(ldet(q3))
@@ -485,11 +565,34 @@ if MODE in ("runc", "mapstudy", "rune", "pkfisher", "himp", "fdconv", "jmap", "j
         if os.environ.get("MU_J_PKSTART") == "1":
             # 9.161 (option 3): theta starts at a draw of the SAME data's P(k)-only posterior (MU_J_PKPOST, cosmo3_dm_pk_baseline.py samples; truth-free;
             # used for the start and the scales only, never added to the target), the draw picked by MU_J_SEED
-            _pk0 = onp.load(os.environ["MU_J_PKPOST"])["theta"].astype(float); YPK = (_pk0[(int(os.environ.get("MU_J_SEED", 0)) * 7919) % len(_pk0)] - p0[FREE]) / SDT
+            _pk0 = onp.load(os.environ["MU_J_PKPOST"])["theta"].astype(float); _pkm = _pk0.mean(0); YPK = (_pkm + float(os.environ.get("MU_J_PKSTART_SCALE", 1.0)) * (_pk0[(int(os.environ.get("MU_J_SEED", 0)) * 7919) % len(_pk0)] - _pkm) - p0[FREE]) / SDT   # MU_J_PKSTART_SCALE (9.175): the draw's offset from the P(k) mean scaled (0.5: the field posterior is ~half as wide along the degenerate axis; full draws start at the box edge)
         if os.environ.get("MU_J_START", "truth") == "truth":   # self-mock: (p_true, s_true) IS an exact joint-posterior draw (data drawn from the prior),
             r = s_true - s0                                     # the equilibrium start; with MU_J_Y0 the shifted arm sits on the ridge, the plain one at s_true
         else:                                                   # warm Laplace-scale draw r ~ N(0, (1+F)^-1) (measured 2026-11-10: NOT equilibrium at k < 0.2,
             r = JS.kfilter(white(), 1.0 / sqM, M.SHAPE)          # temperature -4.7 .. -10 at k < 0.1: the stored Fisher underestimates the low-k curvature)
+            if os.environ.get("MU_J_START") == "cr":
+                # 9.175: the CONSTRAINED REALISATION (Hoffman-Ribak; the project's standing start for field-level samplers): a prior draw xi, a mock of it at
+                # the expansion point with this likelihood's own noise, the mock's MAP m_xi by the SAME recipe as the data MAP (same start file, same
+                # iterations), and r = xi - m_xi about the data MAP. Exact for a linear estimator at fixed theta, whatever the estimator's convergence; the
+                # mode-by-mode variance is the estimator's own error, with its correlations between modes -- which the Laplace draw (1 / c_k per mode: 0.5-0.75
+                # of the power at k 0.15-0.3) and the power-deficit fill (energy 5.4x the equilibrium value, the k 0.3-0.4 shell heated to 1.5-1.9) both miss.
+                # One MAP per chain (~40 minutes), cached in cr_<tag>.npy.
+                _fcr = JD / f"cr_{tag}.npy"
+                if _fcr.exists():
+                    r = jnp.asarray(onp.load(_fcr))
+                else:
+                    _dx, _sx = sim_at(777000 + int(os.environ.get("MU_J_SEED", 0)), p0); _src = jnp.asarray(onp.load(os.environ["MU_J_S0"]).astype(onp.float64))
+                    _mx, _ux, _gx = map_c(_dx, p0, int(os.environ.get("MU_J_NIT", 150)), f" cr {tag}", s0=_src); r = _sx - _mx
+                    _tf = JD / f"cr_{tag}.tmp.npy"; onp.save(_tf, onp.asarray(r)); os.replace(_tf, _fcr); log(f"[jhmc] {tag}: constrained-realisation start built: mock MAP U {_ux:.1f}; |r|^2 / N {float(jnp.mean(r * r)):.4f}")
+            if os.environ.get("MU_J_START") == "fill":
+                # 9.175: the fluctuation about the data MAP drawn with the variance the MAP LACKS, shell by shell: r_k ~ N(0, 1 - P_MAP(k)) (P_MAP = the MAP's
+                # power per mode; a posterior sample has unit power in every shell, the MAP 0.85 / 0.65 / 0.28 at k 0.1-0.15 / 0.15-0.2 / 0.2-0.3). The Laplace
+                # draw (variance 1 / c_k, c = the per-mode curvature) leaves those partially constrained shells at 0.75 / 0.5 of their power and HMC with the
+                # mass c takes > 700 trajectories to fill them (still 0.85-0.9 then), the cosmology compensating meanwhile (sigma_8 0.78-0.79).
+                _F0 = onp.abs(onp.fft.rfftn(onp.asarray(s0))) ** 2 / s0.size; _kk = onp.asarray(KMG); _be = onp.linspace(0, _kk.max() * 1.0001, 61); _ib = onp.clip(onp.digitize(_kk, _be) - 1, 0, 59)
+                _pm = onp.bincount(_ib.ravel(), _F0.ravel(), 60) / onp.maximum(onp.bincount(_ib.ravel(), minlength=60), 1); _kc = 0.5 * (_be[1:] + _be[:-1])
+                r = JS.kfilter(white(), jnp.asarray(onp.sqrt(onp.clip(1.0 - onp.interp(_kk, _kc, _pm), 0.0, 1.0))), M.SHAPE)
+                log(f"[jhmc] start = MAP + power-deficit fill: MAP power per mode at k {onp.round(_kc[:8], 3)}: {onp.round(_pm[:8], 3)}")
             if os.environ.get("MU_J_START") == "map":
                 # 9.148 (user: "use MAP-start for unknown phases"): the phases start AT the data MAP of the expansion point (r = 0), theta at MU_J_Y0
                 r = jnp.zeros(M.SHAPE)
@@ -539,7 +642,7 @@ if MODE in ("runc", "mapstudy", "rune", "pkfisher", "himp", "fdconv", "jmap", "j
             def gsd(v_):
                 v_ = v_ / jnp.linalg.norm(v_); e_ = EPSD * nr; a_ = UG(y, r + e_ * v_)[2]; b_ = UG(y, r - e_ * v_)[2]; return (a_ - b_) / (2 * e_), v_
             ed = onp.r_[0.0, 0.03, onp.arange(0.05, 0.31, 0.025), 0.35, 0.4, 0.5, 0.7, 1.0, 1.6]; bk, bc = [], []
-            for a_, b_ in (zip(ed[:-1], ed[1:]) if not (USEG or os.environ.get("MU_J_CALMU")) else []):   # the G arm / the mu calibration reuse the measured bands
+            for a_, b_ in (zip(ed[:-1], ed[1:]) if not (USEG or os.environ.get("MU_J_CALMU") or os.environ.get("MU_J_CAL_STATE")) else []):   # the G arm / the mu calibration reuse the measured bands
                 m_ = jnp.asarray(((KMG >= a_) & (KMG < b_)).astype(onp.float64)); vals = []
                 for _rep in range(int(os.environ.get("MU_J_CALREP", 2))):
                     Av, v_ = gsd(JS.kfilter(white(), m_, M.SHAPE)); vals.append(float(jnp.vdot(v_, Av)))
@@ -559,6 +662,11 @@ if MODE in ("runc", "mapstudy", "rune", "pkfisher", "himp", "fdconv", "jmap", "j
                         if not onp.isfinite(cv2[i_, j_]):
                             row = cv2[i_]; ok_ = onp.where(onp.isfinite(row))[0]; cv2[i_, j_] = row[ok_[onp.argmin(abs(ok_ - j_))]] if len(ok_) else 1.0
                 (JD / "cal2.json").write_text(json.dumps(dict(k_edges=ke_.tolist(), mu_edges=me_.tolist(), curv=cv2.tolist()), indent=1)); sys.exit(0)
+            if os.environ.get("MU_J_CAL_STATE"):
+                # 9.161 c (found by the re-centring test): the conditional Hessian measured at the warm start draw is NOT the equilibrium one (indefinite, and
+                # the eigenvalue floor then gives a far too heavy theta mass). MU_J_CAL_STATE = a chain's state npz: measure Hy at that (equilibrated) state;
+                # the band curvatures are kept, the warm-state Hessian is kept under Hy_<arm>_warm.
+                _zs = onp.load(os.environ["MU_J_CAL_STATE"]); y = onp.asarray(_zs["y"], float)[:NF]; r = jnp.asarray(_zs["r"])
             Hy = onp.zeros((NF, NF)); hstep = 0.05
             for k_ in range(NF):
                 e_ = onp.eye(NF)[k_] * hstep; Hy[:, k_] = (UG(y + e_, r)[1] - UG(y - e_, r)[1]) / (2 * hstep)
@@ -567,6 +675,8 @@ if MODE in ("runc", "mapstudy", "rune", "pkfisher", "himp", "fdconv", "jmap", "j
             fo = JD / "cal.json"; out_ = json.loads(fo.read_text()) if fo.exists() else {}
             if bk:
                 out_.update(band_k=bk, band_curv=bc)
+            if os.environ.get("MU_J_CAL_STATE") and f"Hy_{ARM}" in out_ and f"Hy_{ARM}_warm" not in out_:
+                out_[f"Hy_{ARM}_warm"] = out_[f"Hy_{ARM}"]
             out_[f"Hy_{ARM}"] = Hy.tolist(); fo.write_text(json.dumps(out_, indent=1)); sys.exit(0)
         My = onp.eye(NF)
         if CAL and f"Hy_{ARM}" in CAL and os.environ.get("MU_J_MY", "1") == "1":   # dense theta mass = this arm's conditional Hessian
@@ -600,7 +710,118 @@ if MODE in ("runc", "mapstudy", "rune", "pkfisher", "himp", "fdconv", "jmap", "j
 
             def _tmf(qa, qb):
                 lr = lnS_tm(qa) - lnS_tm(qb); return jnp.where(T3.K0, 1.0, jnp.exp(a_tm * lr)), jnp.sum(wk_tm * a_tm * lr)
-            tmf = jax.jit(_tmf); _C = CYPK if CYPK is not None else onp.eye(NF); _we, _Ve = onp.linalg.eigh(_C)
+            tmf = jax.jit(_tmf)
+            # 9.175: the map of the move, MU_J_TMOVE_MAP (every one is a state-independent affine map of s with Jacobian prod Gm_k or 1 -> the same exact rule):
+            #   v0  s' = Gm s                                   (9.161: the data-dominated modes keep their linear density)
+            #   v1  s' = Gm s + (mu' - Gm mu) s0                 the data MAP s0 (the mean) follows S^(1 - 2a), the fluctuation about it S^(-a) (linear Wiener theory)
+            #   v2  s' = s + B dy                                (the response MAPs' directions only; no rescaling, Jacobian 1)
+            #   v3  s' = s0 + B y' + Gm (s - s0 - B y)           (the mean along the response MAPs, the fluctuation rescaled)
+            TMAP = os.environ.get("MU_J_TMOVE_MAP", "v0"); _lnS0 = lnS_tm(jnp.asarray(p0[:3]))
+            _muf = jax.jit(lambda qa: jnp.where(T3.K0, 1.0, jnp.exp((1.0 - 2.0 * a_tm) * (lnS_tm(qa) - _lnS0))))
+            _Bsum = lambda yy: sum(float(SDT[k_] * yy[k_]) * B[k_] for k_ in range(NF))
+
+            #   v4  (9.175) the DATA-PROJECTED move. In linear theory the coarse data see s only through y = A S(theta) s (A = the level's blur + decimation,
+            #       here its PERIODIC form so that everything is diagonal per coarse Fourier mode). With U(theta) = S A^T (A S^2 A^T)^-1/2 (orthonormal columns:
+            #       the constrained direction of each coarse mode among its fine aliases), c = U^T s, w = s - U c:
+            #           s' = R w + U' D c,   D = (A S^2 A^T)^1/2 (A S'^2 A^T)^-1/2,   R = the planar rotation U -> U' (R w = w - (U + U') (1 + U^T U')^-1 U'^T w)
+            #       keeps y exactly (A S' s' = A S s), moves power between aliases by a ROTATION (no prior cost) and rescales ONE number per coarse mode, so its
+            #       prior cost is that of the coarse band powers alone -- v0 rescales every fine mode of the shells the data touch (~4x more modes, larger shape
+            #       change at high k: measured conditional width 0.47 y along an axis the P(k) posterior spans with sd 10 y). The reverse move is its inverse,
+            #       ln J = sum over the coarse modes of ln D: the same exact acceptance rule.
+            _LV = int(os.environ.get("OM_LIK_GPYR", 0))
+
+            def _blp(x):
+                for ax in range(3):
+                    x = 0.25 * jnp.roll(x, 1, ax) + 0.5 * x + 0.25 * jnp.roll(x, -1, ax)
+                return x
+
+            def _Ap(x):
+                for _ in range(_LV):
+                    x = _blp(x)[::2, ::2, ::2]
+                return x
+
+            def _ApT(yc):
+                for _ in range(_LV):
+                    yc = _blp(jnp.zeros(tuple(2 * n_ for n_ in yc.shape), yc.dtype).at[::2, ::2, ::2].set(yc))
+                return yc
+            _Sf = lambda x, qa: JS.kfilter(x, jnp.where(T3.K0, 1.0, T3.S_k(qa)), M.SHAPE)
+            _e0 = jnp.zeros(tuple(n_ >> _LV for n_ in M.SHAPE)).at[0, 0, 0].set(1.0)
+            _lam = lambda qa, qb: jnp.real(jnp.fft.fftn(_Ap(_Sf(_Sf(_ApT(_e0), qa), qb))))          # eigenvalues of A S(qa) S(qb) A^T on the coarse Fourier grid
+            _cf = lambda yc, fl: jnp.real(jnp.fft.ifftn(jnp.fft.fftn(yc) * fl))
+
+            def _v4(sv1, qa, qb):
+                la, lb, lab = _lam(qa, qa), _lam(qb, qb), _lam(qa, qb); ia, ib = 1.0 / jnp.sqrt(la), 1.0 / jnp.sqrt(lb)
+                Ua = lambda c_: _Sf(_ApT(_cf(c_, ia)), qa); Ub = lambda c_: _Sf(_ApT(_cf(c_, ib)), qb); UbT = lambda x_: _cf(_Ap(_Sf(x_, qb)), ib)
+                c_ = _cf(_Ap(_Sf(sv1, qa)), ia); w_ = sv1 - Ua(c_); tt = _cf(UbT(w_), 1.0 / (1.0 + lab * ia * ib)); D_ = jnp.sqrt(la / lb)
+                return w_ - Ua(tt) + Ub(_cf(c_, D_) - tt), jnp.sum(jnp.log(D_))
+            v4j = jax.jit(_v4)
+            _B1, _BK = float(os.environ.get("MU_J_TMOVE_B1", 1.0)), float(os.environ.get("MU_J_TMOVE_BK", 0.4))
+            _bk = _B1 / (1.0 + jnp.exp(-(jnp.log(jnp.maximum(KMG, 1e-6)) - onp.log(_BK)) / 0.15))                      # smooth step in ln k, width 0.15
+            _lnSk = lambda qa: jnp.log(jnp.where(T3.K0, 1.0, T3.S_k(qa)))
+            _Sfe = lambda x, qa, ex: JS.kfilter(x, jnp.exp(ex * _lnSk(qa)), M.SHAPE)                               # the filter S^ex
+
+            def _v6(sv1, qa, qb):
+                lam6 = lambda q1, q2: jnp.real(jnp.fft.fftn(_Ap(_Sfe(_Sfe(_ApT(_e0), q1, 1.0 - _bk), q2, 1.0 - _bk))))
+                la, lb, lab = lam6(qa, qa), lam6(qb, qb), lam6(qa, qb); ia, ib = 1.0 / jnp.sqrt(la), 1.0 / jnp.sqrt(lb); S6 = lambda x_, q_: _Sfe(x_, q_, 1.0 - _bk)
+                Ua = lambda c_: S6(_ApT(_cf(c_, ia)), qa); Ub = lambda c_: S6(_ApT(_cf(c_, ib)), qb); UbT = lambda x_: _cf(_Ap(S6(x_, qb)), ib)
+                z1 = _Sfe(sv1, qa, _bk); c_ = _cf(_Ap(S6(z1, qa)), ia); w_ = z1 - Ua(c_); tt = _cf(UbT(w_), 1.0 / (1.0 + lab * ia * ib)); D_ = jnp.sqrt(la / lb)
+                z2 = w_ - Ua(tt) + Ub(_cf(c_, D_) - tt)
+                return _Sfe(z2, qb, -_bk), jnp.sum(jnp.log(D_)) + jnp.sum(wk_tm * _bk * (_lnSk(qa) - _lnSk(qb)))
+            v6j = jax.jit(_v6)
+            _BETA = onp.array([float(v_) for v_ in os.environ.get("MU_J_TMOVE_BETA", "0,0,0").split(",")]); _st7 = 1.0 / (1.0 + jnp.exp(-(jnp.log(jnp.maximum(KMG, 1e-6)) - onp.log(_BK)) / 0.15)); _n7 = float(jnp.sum(wk_tm * _st7))
+            #   v5  = v4 with the one rescaling per coarse mode CALIBRATED ON THE NONLINEAR MODEL: D = (P_nl(K; theta) / P_nl(K; theta'))^1/2, P_nl = the emulator of
+            #       the coarse EVOLVED band power (cosmo3_dm_pk_baseline.py PKB_EXPORT=1 -> emulator.npz, MU_J_TMOVE_EMU) instead of the linear A S^2 A^T: the move
+            #       then keeps the evolved field's amplitude per k, not the linear one (v4's residual cost is the nonlinear response, 9.175 reach test). Exact
+            #       for the same reason (any positive coarse-diagonal D with D(a, b) D(b, a) = 1).
+            if os.environ.get("MU_J_TMOVE_EMU"):
+                import itertools as _it
+                _em = onp.load(os.environ["MU_J_TMOVE_EMU"]); _exps = [e_ for e_ in _it.product(range(int(_em["DEG"]) + 1), repeat=3) if sum(e_) <= int(_em["DEG"])]
+                _nc = M.SHAPE[0] >> _LV; _kc1 = 2 * onp.pi * onp.fft.fftfreq(_nc, M.BOX / _nc); _KC = onp.sqrt(_kc1[:, None, None] ** 2 + _kc1[None, :, None] ** 2 + _kc1[None, None, :] ** 2)
+
+                def _lnPc(q3):                         # ln P_nl on the coarse Fourier grid: the emulator's bins interpolated in |K| (flat beyond the end bins)
+                    x_ = 2 * (onp.asarray(q3, float) - _em["LO"]) / (_em["HI"] - _em["LO"]) - 1; ft = onp.array([onp.prod([x_[a_] ** e_[a_] for a_ in range(3)]) for e_ in _exps])
+                    return onp.interp(_KC, _em["KC"], ft @ _em["CF"])
+
+                def _v5(sv1, qa, qb, D_):
+                    la, lb, lab = _lam(qa, qa), _lam(qb, qb), _lam(qa, qb); ia, ib = 1.0 / jnp.sqrt(la), 1.0 / jnp.sqrt(lb)
+                    Ua = lambda c_: _Sf(_ApT(_cf(c_, ia)), qa); Ub = lambda c_: _Sf(_ApT(_cf(c_, ib)), qb); UbT = lambda x_: _cf(_Ap(_Sf(x_, qb)), ib)
+                    c_ = _cf(_Ap(_Sf(sv1, qa)), ia); w_ = sv1 - Ua(c_); tt = _cf(UbT(w_), 1.0 / (1.0 + lab * ia * ib))
+                    return w_ - Ua(tt) + Ub(_cf(c_, D_) - tt)
+                v5j = jax.jit(_v5)
+
+            def tmap(kind, y1, y2, sv1):               # -> (r2, log-Jacobian)
+                q1_, q2_ = pfull(y1), pfull(y2)
+                if kind == "v4":
+                    s2_, ld4 = v4j(sv1, jnp.asarray(q1_[:3]), jnp.asarray(q2_[:3])); return s2_ - s0 - _Bsum(y2), float(ld4)
+                if kind == "v7":
+                    # v7 = v0 x a rescaling of the SMALL-SCALE modes, s_k -> s_k exp(beta . dy) for k above MU_J_TMOVE_BK (smooth step): the coarse cells respond
+                    # to the small-scale power at SECOND order (mode coupling; the reason the full Hessian is indefinite and the Gauss-Newton profile width, 0.9 y,
+                    # is far below the chains' spread), so the degenerate direction is theta against the small-scale amplitude. beta (per unit y, MU_J_TMOVE_BETA
+                    # = three numbers) is calibrated with the reach test. Diagonal and state-independent: exact, ln J += sum_k w_k step_k beta . dy.
+                    Gm, ld = tmf(jnp.asarray(q1_[:3]), jnp.asarray(q2_[:3])); bd_ = float(onp.dot(_BETA, onp.asarray(y2) - onp.asarray(y1)))
+                    return JS.kfilter(sv1, Gm * jnp.exp(bd_ * _st7), M.SHAPE) - s0 - _Bsum(y2), float(ld) + bd_ * _n7
+                if kind == "v6":
+                    # v6 = v4 in the variables z = S^b s (b_k = MU_J_TMOVE_B1 x a smooth step in k at MU_J_TMOVE_BK: 0 on large scales, B1 at high k): with b = 1 a
+                    # mode keeps its LINEAR DENSITY when theta moves (prior cost, no change of the small-scale field), with b = 0 it keeps its whitened value
+                    # (no prior cost, its linear density changes and leaks into the coarse cells through mode coupling). Calibrated with the reach test.
+                    qa_, qb_ = jnp.asarray(q1_[:3]), jnp.asarray(q2_[:3]); s2_, ld6 = v6j(sv1, qa_, qb_); return s2_ - s0 - _Bsum(y2), float(ld6)
+                if kind == "v5":
+                    lD = 0.5 * (_lnPc(q1_[:3]) - _lnPc(q2_[:3])); lD[0, 0, 0] = 0.0
+                    return v5j(sv1, jnp.asarray(q1_[:3]), jnp.asarray(q2_[:3]), jnp.asarray(onp.exp(lD))) - s0 - _Bsum(y2), float(lD.sum())
+                Gm, ld = tmf(jnp.asarray(q1_[:3]), jnp.asarray(q2_[:3]))
+                if kind == "v0":
+                    return JS.kfilter(sv1, Gm, M.SHAPE) - s0 - _Bsum(y2), float(ld)
+                if kind == "v1":
+                    m1, m2 = _muf(jnp.asarray(q1_[:3])), _muf(jnp.asarray(q2_[:3])); return JS.kfilter(sv1, Gm, M.SHAPE) + JS.kfilter(s0, m2 - Gm * m1, M.SHAPE) - s0 - _Bsum(y2), float(ld)
+                if kind == "v2":
+                    return sv1 - s0 - _Bsum(y1), 0.0
+                if kind == "v3":
+                    return JS.kfilter(sv1 - s0 - _Bsum(y1), Gm, M.SHAPE), float(ld)
+                raise ValueError(kind)
+            _C = CYPK if CYPK is not None else onp.eye(NF)
+            if os.environ.get("MU_J_TMOVE_COV"):       # 9.175: the proposal shape from a calibration file (y units), e.g. the field-level chains' own covariance
+                _C = onp.asarray(onp.load(os.environ["MU_J_TMOVE_COV"]), float)
+            _we, _Ve = onp.linalg.eigh(_C)
             LTM = [onp.linalg.cholesky(_C), onp.sqrt(_we[-1]) * _Ve[:, -1:]]; TMS = [float(v) for v in os.environ.get("MU_J_TMOVE_SCALE", "0.2,0.3").split(",")]; TMN = [0, 0]; TMA = [0, 0]
             log(f"[jhmc] theta-only moves: {NTM} per trajectory; data-dominated weight a_k mean {float(jnp.mean(a_tm)):.3f} (modes with a > 0.5: {int(jnp.sum(a_tm > 0.5))}); proposal sd per parameter (y) {onp.round(onp.sqrt(onp.diag(_C)), 2)}, widest axis {onp.round(_Ve[:, -1], 3)} sd {onp.sqrt(_we[-1]):.2f}; start scales {TMS}")
         if os.environ.get("MU_J_FREEZE") == "1":       # diagnostic: theta held fixed (no theta kinetic energy), phases only
@@ -627,6 +848,81 @@ if MODE in ("runc", "mapstudy", "rune", "pkfisher", "himp", "fdconv", "jmap", "j
             if os.environ.get("MU_J_EPS_PIN"):        # 9.111: override the resumed (adapted) step -- e.g. when the dual averaging overshot
                 eps = float(os.environ["MU_J_EPS_PIN"])
             u, gy, gs, sv = UG(y, r); log(f"[jhmc] {tag}: RESUMED at trajectory {T0}, eps {eps:.4f}, U {u:.1f}")   # energy + gradient OF THE RESUMED STATE
+            if T0 >= int(os.environ.get("MU_J_HY_EQ_T", 150)) and os.environ.get("MU_J_HY_EQ", "1") == "1" and os.environ.get("MU_J_FREEZE") != "1" and os.environ.get("MU_J_MY", "1") == "1":
+                # 9.161 c: the theta mass from the conditional Hessian AT THIS (equilibrated) STATE, not at the warm start draw of jcal (there it is
+                # indefinite and 5-9x too large: 2x self-mock eig -1.1 / 56 / 387 warm against 3.4 / 12.8 / 43 at a chain state; Abacus -2.0 / 49 / 364
+                # against 2.2 / 25 / 35). Six energy evaluations per resume; the mass is fixed for the whole process. MU_J_HY_EQ=0: the old mass.
+                _Hy = onp.zeros((NF, NF))
+                for k_ in range(NF):
+                    _e = onp.eye(NF)[k_] * 0.05; _gp, _gm = UG(y + _e, r)[1], UG(y - _e, r)[1]
+                    # at the edge of the prior box the probe leaves it: that direction keeps a unit entry
+                    _Hy[:, k_] = (_gp - _gm) / 0.1 if (_gp is not None and _gm is not None) else onp.eye(NF)[k_]
+                _Hy = 0.5 * (_Hy + _Hy.T); w_, V_ = onp.linalg.eigh(_Hy); My = V_ @ onp.diag(onp.maximum(w_, 0.05 * w_.max())) @ V_.T; LMy = onp.linalg.cholesky(My); iMy = onp.linalg.inv(My); iMy_full = iMy
+                log(f"[jhmc] {tag}: theta mass re-measured at the resumed state: conditional Hessian eig {onp.round(w_, 2)} (diag {onp.round(onp.diag(_Hy), 2)}); mass eig {onp.round(onp.linalg.eigvalsh(My), 2)}")
+        if os.environ.get("MU_J_HY_START") == "1" and T0 == 0:
+            # 9.163: the theta mass from the conditional Hessian at the START state (an equilibrium state when MU_J_START=truth on a self-mock)
+            _Hy = onp.zeros((NF, NF))
+            for k_ in range(NF):
+                _e = onp.eye(NF)[k_] * 0.05; _Hy[:, k_] = (UG(y + _e, r)[1] - UG(y - _e, r)[1]) / 0.1
+            _Hy = 0.5 * (_Hy + _Hy.T); w_, V_ = onp.linalg.eigh(_Hy); My = V_ @ onp.diag(onp.maximum(w_, 0.05 * w_.max())) @ V_.T; LMy = onp.linalg.cholesky(My); iMy = onp.linalg.inv(My); iMy_full = iMy
+            log(f"[jhmc] {tag}: theta mass measured at the start state: conditional Hessian eig {onp.round(w_, 2)} (diag {onp.round(onp.diag(_Hy), 2)})")
+        if os.environ.get("MU_J_RESP"):
+            # 9.175: the RESPONSE directions B_j = ds*/dy_j = -H_ss^-1 H_s,yj at THIS state (implicit function theorem: the change of the phases that keeps
+            # dU/ds stationary when theta moves), by preconditioned CG with finite-difference Hessian-vector products (2 gradients each; preconditioner = the
+            # measured phase curvature). A move s' = s + B dy then costs only the PROFILE curvature H_yy - H_ys H_ss^-1 H_sy (the Laplace-marginal one), not the
+            # conditional one. B is computed ONCE at a reference state and then held: a fixed field, so the shift coordinates / moves built on it stay exact.
+            # MU_J_RESP = the parameter index j (one process per parameter) -> <JD>/resp_<j>.npy (per unit y). Needs the plain arm (MU_J_B=0).
+            assert not USEB and not USEG; jr_ = int(os.environ["MU_J_RESP"]); nit_ = int(os.environ.get("MU_J_RESP_NIT", 30)); dl_ = float(os.environ.get("MU_J_RESP_DY", 0.05)); ej_ = onp.eye(NF)[jr_] * dl_
+            nrm_s = float(jnp.linalg.norm(sv))
+
+            # GAUSS-NEWTON Hessian (the full one is indefinite at a posterior sample: small-scale modes enter the coarse cells at second order; measured p.Hp
+            # -1e7 at CG iteration 6): H v = v + J^T N^-1 A J v. J v = the model field's finite difference along v (2 forwards); J^T N^-1 A w = the change of
+            # the gradient when the DATA are shifted by -w (the likelihood gradient is linear in the data): one gradient.
+            q_r = jnp.asarray(pfull(y)); _mf = jax.jit(lambda s_, q_: (lambda P_: -SPF(GCH(s_, P_[0], P_[1], P_[2]), jnp.zeros(M.SHAPE))[1])(PK(q_)))
+            g_ref = vgc(sv, q_r, d, TK_)[1][0]
+            # the cross term in the SAME Gauss-Newton form, H_s,y = J^T N^-1 A dm/dy (the full-gradient difference in theta carries the second-order terms too:
+            # with it the "response" made the move 1000x more expensive, c 4640 against 52 with no phase change at all)
+            _dm = (_mf(sv, jnp.asarray(pfull(y + ej_))) - _mf(sv, jnp.asarray(pfull(y - ej_)))) / (2 * dl_); rhs = -(vgc(sv, q_r, d - _dm, TK_)[1][0] - g_ref)
+
+            def Hv(v_):
+                e_ = 1e-3 * nrm_s / float(jnp.linalg.norm(v_)); Jv = (_mf(sv + e_ * v_, q_r) - _mf(sv - e_ * v_, q_r)) / (2 * e_)
+                return v_ + vgc(sv, q_r, d - Jv, TK_)[1][0] - g_ref
+            x_ = jnp.zeros(M.SHAPE); res_ = rhs; z_ = Minv(res_); p_ = z_; rz = float(jnp.vdot(res_, z_)); r0n = float(jnp.linalg.norm(rhs)); t_c = time.time()
+            for it_ in range(nit_):
+                Hp = Hv(p_); pHp = float(jnp.vdot(p_, Hp))
+                if pHp <= 0:
+                    log(f"[resp] j {jr_} it {it_}: negative curvature along the search direction (p.Hp {pHp:.3e}) -- stopping with the current solution"); break
+                al_ = rz / pHp; x_ = x_ + al_ * p_; res_ = res_ - al_ * Hp; z_ = Minv(res_); rz2 = float(jnp.vdot(res_, z_)); p_ = z_ + (rz2 / rz) * p_; rz = rz2
+                if it_ % 5 == 4 or it_ == nit_ - 1:
+                    log(f"[resp] j {jr_} it {it_ + 1}: |residual| / |rhs| {float(jnp.linalg.norm(res_)) / r0n:.3e}; |B| {float(jnp.linalg.norm(x_)):.3f}  ({time.time() - t_c:.0f}s)")
+            onp.save(JD / f"resp_{jr_}.npy", onp.asarray(x_)); log(f"[resp] j {jr_}: saved; Gauss-Newton conditional curvature H_yy {float(jnp.vdot(_dm, _dm) * 0 + jnp.vdot(M.gpyr_A(_dm, _LV), M.gpyr_A(_dm, _LV)) * M.N_BAR * M.DX ** 3):.2f} (white-noise estimate), coupling B.rhs {float(jnp.vdot(x_, rhs)):.2f}"); sys.exit(0)
+        if os.environ.get("MU_J_RESP_LOAD"):          # the response directions as the B of the moves' maps (v2 / v3) for the reach test: per unit p = per unit y / SDT
+            B = [jnp.asarray(onp.load(Path(os.environ["MU_J_RESP_LOAD"]) / f"resp_{k_}.npy")) / SDT[k_] for k_ in range(NF)]
+        if os.environ.get("MU_J_REACH") == "1":
+            # 9.175 diagnostic: the REACH of a cosmology-only move at THIS state -- for each proposal axis v (eigenvectors of the proposal shape) and each map,
+            # E(t) = U(y + t v, map) - U - ln J on a grid of t (y units along the unit vector); the move is accepted with min(1, exp(-E)). Quadratic fit
+            # E ~ g t + c t^2 / 2 -> 1 / sqrt(c) = the conditional width the move sees; compare with the marginal posterior sd along v.
+            for ia_ in [int(x_) for x_ in os.environ.get("MU_J_REACH_AXES", ",".join(str(i_) for i_ in range(NF - 1, -1, -1))).split(",")]:
+                v_ = _Ve[:, ia_]
+                if os.environ.get("MU_J_REACH_BETA"):  # scan of v7's beta along this axis: beta = b v (so beta . dy = b t)
+                    for b7 in [float(x_) for x_ in os.environ["MU_J_REACH_BETA"].split(",")]:
+                        _BETA = b7 * v_; ts_ = [-2.0, -1.0, 1.0, 2.0]; E_ = []
+                        for t_r in ts_:
+                            y2 = y + t_r * v_; r2, ld = tmap("v7", y, y2, sv); E_.append(UG(y2, r2)[0] - u - ld)
+                        cf_ = onp.polyfit(ts_, E_, 2); log(f"[reach] axis {ia_} v7 beta {b7:+.2e} (k > {_BK}; {_n7:.3e} dof): E(t) " + " ".join(f"{a_:+g}:{b_:+.2f}" for a_, b_ in zip(ts_, E_)) + f" | c {2 * cf_[0]:.3f} g {cf_[1]:+.3f} width {1 / onp.sqrt(max(2 * cf_[0], 1e-9)):.2f} y")
+                    continue
+                for kind in os.environ.get("MU_J_REACH_MAPS", "v0,v1,v2,v3").split(","):
+                    ts_ = [float(x_) for x_ in os.environ.get("MU_J_REACH_T", "-4,-2,-1,-0.5,0.5,1,2,4").split(",")]; E_ = []
+                    for t_r in ts_:
+                        y2 = y + t_r * v_; r2, ld = tmap(kind, y, y2, sv); E_.append(UG(y2, r2)[0] - u - ld)
+                    E_ = onp.array(E_); ok_ = onp.isfinite(E_) & (onp.abs(onp.array(ts_)) <= float(os.environ.get("MU_J_REACH_FIT", 1.0)))
+                    cf_ = onp.polyfit(onp.array(ts_)[ok_], E_[ok_], 2) if ok_.sum() >= 3 else [onp.nan] * 3
+                    log(f"[reach] axis {ia_} v {onp.round(v_, 3)} (proposal sd {onp.sqrt(_we[ia_]):.2f}) map {kind}: E(t) " + " ".join(f"{a_:+g}:{b_:+.2f}" for a_, b_ in zip(ts_, E_)) + f"  | fit c {2 * cf_[0]:.3f} g {cf_[1]:+.3f} -> width {1 / onp.sqrt(max(2 * cf_[0], 1e-9)):.2f} y, optimum t {-cf_[1] / max(2 * cf_[0], 1e-9):+.2f}")
+            if "v4" in os.environ.get("MU_J_REACH_MAPS", ""):   # exactness of the map itself: forward then back returns the state; the linear data are unchanged
+                y2 = y + 2.0 * _Ve[:, -1]; r2, ld = tmap("v4", y, y2, sv); s2 = r2 + s0 + _Bsum(y2); r3, ld3 = tmap("v4", y2, y, s2); q1_, q2_ = jnp.asarray(pfull(y)[:3]), jnp.asarray(pfull(y2)[:3])
+                log(f"[reach] v4 checks at t = 2 on the widest axis: round trip |s'' - s| / |s| {float(jnp.linalg.norm(r3 + s0 + _Bsum(y) - sv) / jnp.linalg.norm(sv)):.2e}; ln J forward + back {ld + ld3:.2e} (ln J {ld:+.3f}); "
+                    f"linear data |A S' s' - A S s| / |A S s| {float(jnp.linalg.norm(_Ap(_Sf(s2, q2_)) - _Ap(_Sf(sv, q1_))) / jnp.linalg.norm(_Ap(_Sf(sv, q1_)))):.2e}; |s'|^2 - |s|^2 {float(jnp.vdot(s2, s2) - jnp.vdot(sv, sv)):+.2f}")
+            sys.exit(0)
         log(f"[jhmc] {tag}: start y {onp.round(y, 2)} U {u:.1f}; eps {eps} L {NL}; temperature {onp.round(temp(sv, gs), 3)}")
         if os.environ.get("MU_J_REVTEST") == "1":     # 9.112 check 2: forward NL steps, flip the momenta, NL steps back -> must return to the start
             def integ(y1, r1, my1, mr1, e_, nl):
@@ -692,7 +988,7 @@ if MODE in ("runc", "mapstudy", "rune", "pkfisher", "himp", "fdconv", "jmap", "j
                 rec.append(dict(t=t_, acc=bool(acc), dH=float(dH) if onp.isfinite(dH) else None, eps=float(e_), U=float(u), L=int(NLt), p=q.tolist(), Om=dv[0], s8=dv[1], h=dv[2], T=T_, sampler="mclmc"))
                 log(f"[mclmc] {tag} t {t_:4d} {'A' if acc else 'r'} dE {dH:+.3f} eps {e_:.4f}  Om {dv[0]:.4f} s8 {dv[1]:.4f} h {dv[2]:.4f} c_d {q[3]:.4f}  U {u:.1f}" + (f"  T {onp.round(T_, 3)}" if T_ else "") + f"  ({time.time() - t1:.0f}s)")
                 if t_ % 10 == 9:
-                    _tmp = JD / f"chain_{tag}.json.tmp"; _tmp.write_text(json.dumps(dict(p0=p0.tolist(), free=FREE, sd=SDT.tolist(), shift=USEB, arm=ARM, rec=rec))); os.replace(_tmp, JD / f"chain_{tag}.json")
+                    _tmp = JD / f"chain_{tag}.json.tmp"; _tmp.write_text(json.dumps(dict(p0=p0.tolist(), free=FREE, sd=SDT.tolist(), shift=USEB, arm=ARM, pkprior=(dict(mean=PKPR[0].tolist(), prec=PKPR[1].tolist()) if PKPR is not None else None), tmap=(TMAP if NTM else None), rec=rec))); os.replace(_tmp, JD / f"chain_{tag}.json")
                     _tz = JD / f"state_{tag}.tmp.npz"; onp.savez(_tz, y=y, r=onp.asarray(r), eps=eps, n=len(rec)); os.replace(_tz, ST)
             sys.exit(0)
         # 9.156 (user: "render a field-level animation ..."): MU_J_SNAP=1 writes, per trajectory, a slab-averaged slice of the chain's linear field and of its
@@ -706,8 +1002,9 @@ if MODE in ("runc", "mapstudy", "rune", "pkfisher", "himp", "fdconv", "jmap", "j
                 return onp.asarray(dL_[:, :, SZ[0]:SZ[1]].mean(2), onp.float32), onp.asarray(G_[0][:, :, SZ[0]:SZ[1]].mean(2), onp.float32)
             _a, _b = _slices(s_true, p0); onp.savez(SNAPD / "truth.npz", dL=_a, dm=_b, data=onp.asarray(d[:, :, SZ[0]:SZ[1]].mean(2), onp.float32), p=p0)
             _a, _b = _slices(field(y, r), pfull(y)); onp.savez(SNAPD / "snap_start.npz", dL=_a, dm=_b, p=pfull(y))
+        _tlast = 0.0
         for t_ in range(T0, T0 + NT):
-            if time.time() > end_t:
+            if time.time() + 1.6 * _tlast * (os.environ.get("MU_J_SAVE") == "1") > end_t:   # 9.175: with long trajectories, do not start one the job cannot finish
                 break
             iMy = onp.zeros_like(iMy_full) if t_ < TFZ else iMy_full
             t1 = time.time(); my = LMy @ rng.standard_normal(NF); mr = Msq(white())
@@ -764,12 +1061,13 @@ if MODE in ("runc", "mapstudy", "rune", "pkfisher", "himp", "fdconv", "jmap", "j
             if t_ < NWU:                               # warm-up only: step-size adaptation (discarded from the record's statistics)
                 eps *= onp.exp(0.5 * ((min(1.0, onp.exp(-dH)) if ok else 0.0) - TGT))
             tm_ = None
-            if NTM and t_ >= TFZ:
+            if NTM and t_ >= max(TFZ, int(os.environ.get("MU_J_TMOVE_T0", 0))):
+                # MU_J_TMOVE_T0: no moves before that trajectory (a chain whose phases have not settled drags theta along with the moves, 9.161)
                 tm_ = [0, 0, 0, 0]
                 for m_ in range(NTM):
                     kd = m_ % 2; dy = TMS[kd] * (LTM[kd] @ rng.standard_normal(LTM[kd].shape[1])); y2 = y + dy; q1_, q2_ = pfull(y), pfull(y2); TMN[kd] += 1; tm_[2 + kd] += 1; a2 = False
                     if not (onp.any(q2_[FREE] < JLO) or onp.any(q2_[FREE] > JHI)):
-                        Gm, ld = tmf(jnp.asarray(q1_[:3]), jnp.asarray(q2_[:3])); r2 = JS.kfilter(sv, Gm, M.SHAPE) - s0 - sum(float(SDT[k_] * y2[k_]) * B[k_] for k_ in range(NF))
+                        r2, ld = tmap(TMAP, y, y2, sv)
                         u2, gy2, gs2, sv2 = UG(y2, r2)
                         if onp.isfinite(u2) and onp.log(rng.random()) < u - u2 + float(ld):
                             y, r, u, gy, gs, sv = y2, r2, u2, gy2, gs2, sv2; a2 = True; tm_[kd] += 1
@@ -778,12 +1076,13 @@ if MODE in ("runc", "mapstudy", "rune", "pkfisher", "himp", "fdconv", "jmap", "j
                         TMS[kd] *= float(onp.exp((float(a2) - 0.3) / onp.sqrt(TMN[kd])))
             q = pfull(y); dv = derived(q[:3]); T_ = temp(sv, gs) if t_ % 5 == 0 else None
             rec.append(dict(t=t_, acc=bool(acc), dH=float(dH) if onp.isfinite(dH) else None, eps=float(e_), U=float(u), L=int(NLt), p=q.tolist(), Om=dv[0], s8=dv[1], h=dv[2], T=T_, tm=tm_, tms=(list(TMS) if NTM else None)))
+            _tlast = time.time() - t1
             if SNAP:
                 _a, _b = _slices(field(y, r), q); onp.savez(SNAPD / f"snap_{t_:05d}.npz", dL=_a, dm=_b, p=q, Om=dv[0], s8=dv[1], h=dv[2], U=float(u), acc=bool(acc))
             log(f"[jhmc] {tag} t {t_:4d} {'A' if acc else 'r'} dH {dH:+.3f} eps {e_:.4f}  Om {dv[0]:.4f} s8 {dv[1]:.4f} h {dv[2]:.4f} c_d {q[3]:.4f}  U {u:.1f}"
                 + (f"  T {onp.round(T_, 3)}" if T_ else "") + (f"  theta moves acc {tm_[0]}/{tm_[2]} {tm_[1]}/{tm_[3]} scales {onp.round(TMS, 3)}" if tm_ else "") + f"  ({time.time() - t1:.0f}s)")
-            if t_ % 10 == 9:
-                _tmp = JD / f"chain_{tag}.json.tmp"; _tmp.write_text(json.dumps(dict(p0=p0.tolist(), free=FREE, sd=SDT.tolist(), shift=USEB, arm=ARM, rec=rec))); os.replace(_tmp, JD / f"chain_{tag}.json")
+            if t_ % int(os.environ.get("MU_J_SAVE", 10)) == int(os.environ.get("MU_J_SAVE", 10)) - 1:   # MU_J_SAVE=1 with long trajectories (9.175)
+                _tmp = JD / f"chain_{tag}.json.tmp"; _tmp.write_text(json.dumps(dict(p0=p0.tolist(), free=FREE, sd=SDT.tolist(), shift=USEB, arm=ARM, pkprior=(dict(mean=PKPR[0].tolist(), prec=PKPR[1].tolist()) if PKPR is not None else None), tmap=(TMAP if NTM else None), rec=rec))); os.replace(_tmp, JD / f"chain_{tag}.json")
                 _tz = JD / f"state_{tag}.tmp.npz"; onp.savez(_tz, y=y, r=onp.asarray(r), eps=eps, n=len(rec), **(dict(tmsc=onp.array(TMS), tmn=onp.array(TMN)) if NTM else {})); os.replace(_tz, ST)
         sys.exit(0)
     if MODE == "fdconv":
@@ -918,7 +1217,7 @@ if MODE in ("runc", "mapstudy", "rune", "pkfisher", "himp", "fdconv", "jmap", "j
                 held = [i - 3 for i in range(3, NP_) if i not in FREE]; c_[held] = P0F[3:][held]
             elif os.environ.get("MU_MOCK_C") == "fixed":   # one "HOD" for the whole ensemble (as for the Abacus boxes): every coefficient at the held / prior-mean value
                 c_ = P0F[3:].copy()
-            pt = onp.r_[TH_TRUE, c_]; Sv, vf, tb = T3.pack(jnp.asarray(TH_TRUE)); G = GCH(s_, Sv, vf, tb); Gf, dd = SPF(G, jnp.zeros(M.SHAPE))
+            pt = onp.r_[TH_TRUE, c_]; Sv, vf, tb = PK(jnp.asarray(pt)); G = GCH(s_, Sv, vf, tb); Gf, dd = SPF(G, jnp.zeros(M.SHAPE))   # PK: MU_DM=1 mocks are real-space matter like the simulations (9.166; was T3.pack: RSD + FoG in the DM-only mock)
             n = jnp.asarray(rng.standard_normal(M.SHAPE)) / onp.sqrt(M.N_BAR * M.DX ** 3)
             return -dd + jnp.tensordot(jnp.asarray(c_), Gf, 1) + n, s_, pt
         P0F = p.copy()                                 # the full start vector: held components stay at these values

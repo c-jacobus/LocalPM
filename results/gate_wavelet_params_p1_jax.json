@@ -1,0 +1,16 @@
+{
+ "nproc": 1,
+ "transport": "jax",
+ "levels": 2,
+ "slab": {
+  "vs_global": 0.0,
+  "adjoint": 5.882850443797278e-16,
+  "coarser_tier": 0.0
+ },
+ "block(1, 1, 1)": {
+  "vs_global": 0.0,
+  "adjoint": 6.907435497085637e-16,
+  "coarser_tier": 0.0
+ },
+ "passed": true
+}

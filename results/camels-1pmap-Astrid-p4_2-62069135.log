@@ -1,0 +1,35 @@
+01:42:15 [start] Astrid_1P_p4_2 summary: n 256 steps 96; start = Astrid_1P_p4_2_s96 fit: eps_star=0.0135 eps_sn=0.422 sn_kin_frac=0.498 dT_kin_sn=3.36e+06 f_bh=0.00101 eps_rf=2.28e-05 eps_kin=0.000259 dT_kin=8.35e+06 log10_m_kin=13.2
+01:44:52 [schedule] cfl 0.6: Strang pairs per drift max 16, sum 1061, steps with > 8: 64
+01:46:03 [data] {"bands": [0.5974969600447207, 0.8442428463389303, 1.1928863764279436, 1.685507805293407, 2.3815650994456674, 3.365070339683367], "n_data": 21}
+01:53:48 [newton 0] U 29.59 |g| 53.1 chi2 S 1.0 bh 1.9 gas 13.2 mean_p 0.0 press 31.6 star 1.5 courant 0.57 (465 s)
+02:25:47 [hessian] eigenvalues [-25.906  -0.836   0.2     0.26    0.851   1.237   6.944  30.076 172.31 ]
+02:29:21 [newton] line search lam 1.0000: U 20.381 (from 29.595) courant 0.42
+02:32:54 [newton 1] U 20.38 |g| 24 chi2 S 1.5 bh 1.0 gas 9.1 mean_p 0.0 press 17.9 star 0.5 courant 0.42 (213 s)
+02:36:27 [newton] line search lam 1.0000: U 16.805 (from 20.381) courant 0.42
+02:40:00 [newton 2] U 16.80 |g| 7.07 chi2 S 1.9 bh 0.3 gas 8.5 mean_p 0.0 press 11.3 star 0.0 courant 0.42 (213 s)
+02:44:45 [newton] line search lam 1.0000: U nan (from 16.805) courant nan
+02:48:18 [newton] line search lam 0.5000: U 16.403 (from 16.805) courant 0.42
+02:51:48 [newton 3] U 16.40 |g| 5.97 chi2 S 2.0 bh 0.2 gas 8.5 mean_p 0.0 press 10.5 star 0.0 courant 0.42 (210 s)
+03:23:25 [hessian] eigenvalues [-6.730e-01 -1.390e-02  8.290e-02  5.335e-01  7.997e-01  1.235e+00
+  3.623e+00  6.515e+00  4.199e+01]
+03:28:16 [newton] line search lam 1.0000: U nan (from 16.403) courant nan
+03:33:05 [newton] line search lam 0.5000: U nan (from 16.403) courant nan
+03:37:52 [newton] line search lam 0.2500: U nan (from 16.403) courant nan
+03:41:24 [newton] line search lam 0.1250: U 16.160 (from 16.403) courant 0.43
+03:44:55 [newton 4] U 16.16 |g| 5.6 chi2 S 2.0 bh 0.1 gas 8.5 mean_p 0.0 press 10.1 star 0.0 courant 0.43 (211 s)
+03:49:48 [newton] line search lam 1.0000: U nan (from 16.160) courant nan
+03:54:39 [newton] line search lam 0.5000: U nan (from 16.160) courant nan
+03:59:25 [newton] line search lam 0.2500: U nan (from 16.160) courant nan
+04:04:11 [newton] line search lam 0.1250: U nan (from 16.160) courant nan
+04:07:44 [newton] line search lam 0.0625: U 16.054 (from 16.160) courant 0.53
+04:11:18 [newton 5] U 16.05 |g| 5.46 chi2 S 2.0 bh 0.1 gas 8.5 mean_p 0.0 press 9.9 star 0.0 courant 0.53 (213 s)
+04:16:10 [newton] line search lam 1.0000: U nan (from 16.054) courant nan
+04:20:56 [newton] line search lam 0.5000: U nan (from 16.054) courant nan
+04:25:41 [newton] line search lam 0.2500: U nan (from 16.054) courant nan
+04:30:30 [newton] line search lam 0.1250: U nan (from 16.054) courant nan
+04:35:16 [newton] line search lam 0.0625: U nan (from 16.054) courant nan
+04:40:00 [newton] line search lam 0.0312: U nan (from 16.054) courant nan
+04:40:00 [newton] no descent; stopping the polish
+04:40:00 [map] eps_star=0.004673 eps_sn=0.6555 sn_kin_frac=0.3014 dT_kin_sn=2.584e+06 f_bh=0.0004447 eps_rf=3.792e-05 eps_kin=0.0005393 dT_kin=1.402e+07 log10_m_kin=13.56
+04:40:00 [laplace] sigma(q) eps_star 0.752 eps_sn 0.707 sn_kin_frac 1.622 dT_kin_sn 2.032 f_bh 0.666 eps_rf 1.043 eps_kin 2.223 dT_kin 1.369 log10_m_kin 0.554
+04:43:32 [map-only] U 16.05 (max Courant 0.53) recorded under map256_Astrid_1P_p4_2_summary

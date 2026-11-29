@@ -1,0 +1,64 @@
+{
+ "S1_cooling": {
+  "hot_halo_nonstiff": {
+   "T_implicit": 952224.8040851273,
+   "T_reference": 952221.4518120805
+  },
+  "dense_stiff": {
+   "T_implicit": 9185.025829587723,
+   "T_reference": 8860.623097196427
+  },
+  "igm_uvb": {
+   "T_implicit": 4011.073201276325,
+   "T_reference": 4470.804257698055
+  },
+  "grad": {
+   "dT_drho": [
+    -81.06483005750418,
+    -81.06483006752872
+   ],
+   "dT_dT0": [
+    1.0818372803473868,
+    1.0818372814363102
+   ]
+  }
+ },
+ "S2_kinetic": {
+  "net_momentum": 0.0,
+  "E_budget": 3000.0,
+  "E_injected": 2999.999999999999
+ },
+ "S3_rt_uniform": {
+  "lam3.0": {
+   "uniform_ratio": 0.9999999999998483,
+   "near_fraction": 0.9999048141236422,
+   "fit_budget_err": 8.922885576756896e-05,
+   "shell_max_err": 0.021720181733050348,
+   "shell_photon_weighted_err": 0.006322350469641514
+  },
+  "lam20.0": {
+   "uniform_ratio": 1.000000000000016,
+   "near_fraction": 0.853060041062528,
+   "fit_budget_err": 4.684635946984367e-05,
+   "shell_max_err": 0.018239710817948285,
+   "shell_photon_weighted_err": 0.005111063628765482
+  },
+  "lam200.0": {
+   "uniform_ratio": 0.9999999999999892,
+   "near_fraction": 0.17235738763619693,
+   "fit_budget_err": 2.7098121006019858e-05,
+   "shell_max_err": 0.01730085279333049,
+   "shell_photon_weighted_err": 0.0037918614500254393
+  }
+ },
+ "S4_bubbles": {
+  "volume_ionized": [
+   0.0142822265625,
+   0.281829833984375,
+   0.589599609375
+  ],
+  "min": 2.499937501562463e-05,
+  "max": 0.9999999974552883,
+  "source_cell": 0.9999745545026824
+ }
+}

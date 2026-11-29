@@ -1,0 +1,136 @@
+{
+ "date": "2026-11-21",
+ "what": "C = 512 + 16 tile, G = 16, HEFT, one A100-80GB, default device cache (full), warm fwd / grad (s), min over reps 1-2; 1x8 = production (1x mesh, 8 steps, a = 0.1); pp16 = LH_PP=1, 16 steps from a = 0.05. Run-to-run scatter ~ +-0.15 s at 1x8.",
+ "runs": {
+  "1x8 default": [
+   {
+    "log": "OPT_base2",
+    "fwd": 4.653,
+    "grad": 8.006,
+    "peak_gib": 54.73
+   },
+   {
+    "log": "CACHE_b",
+    "fwd": 4.757,
+    "grad": 7.945,
+    "peak_gib": 54.73
+   }
+  ],
+  "1x8 LH_IC_PSIDEV=1": [
+   {
+    "log": "OPT_psidev",
+    "fwd": 4.838,
+    "grad": 8.044,
+    "peak_gib": 57.96
+   }
+  ],
+  "1x8 LH_BWD_FCACHE=1": [
+   {
+    "log": "OPT_fcache",
+    "fwd": 5.109,
+    "grad": 7.346,
+    "peak_gib": 59.98
+   }
+  ],
+  "1x8 SEPCONV_TACC (in-place transposes, reverted)": [
+   {
+    "log": "OPT_tacc",
+    "fwd": 4.87,
+    "grad": 7.918,
+    "peak_gib": 62.99
+   }
+  ],
+  "1x8 SEPCONV_PALLAS=1": [
+   {
+    "log": "OPT_sepc_pallas",
+    "fwd": 4.953,
+    "grad": 7.271,
+    "peak_gib": 54.63
+   },
+   {
+    "log": "OPT_sepc_pallas2",
+    "fwd": 4.854,
+    "grad": 7.356,
+    "peak_gib": 54.63
+   }
+  ],
+  "1x8 SEPCONV_PALLAS=ic": [
+   {
+    "log": "OPT_scope_ic",
+    "fwd": 4.94,
+    "grad": 7.508,
+    "peak_gib": 54.63
+   }
+  ],
+  "1x8 SEPCONV_PALLAS=pgd": [
+   {
+    "log": "OPT_scope_pgd",
+    "fwd": 4.954,
+    "grad": 8.18,
+    "peak_gib": 54.73
+   }
+  ],
+  "1x8 SEPCONV_PALLAS=pgd,icT": [
+   {
+    "log": "OPT_scope_pgdicT",
+    "fwd": 4.889,
+    "grad": 7.862,
+    "peak_gib": 54.73
+   }
+  ],
+  "1x8 HYPPM_MG_SYMT=1": [
+   {
+    "log": "OPT_symt",
+    "fwd": 4.671,
+    "grad": 7.826,
+    "peak_gib": 54.73
+   }
+  ],
+  "1x8 SEPCONV_PALLAS=1 HYPPM_MG_SYMT=1": [
+   {
+    "log": "OPT_sepc1_symt",
+    "fwd": 4.78,
+    "grad": 7.182,
+    "peak_gib": 54.63
+   },
+   {
+    "log": "OPT_sepc1_symt_b",
+    "fwd": 4.8,
+    "grad": 7.207,
+    "peak_gib": 54.63
+   }
+  ],
+  "pp16 default": [
+   {
+    "log": "OPT_pp16_base",
+    "fwd": 19.921,
+    "grad": 37.108,
+    "peak_gib": 60.33
+   }
+  ],
+  "pp16 SEPCONV_PALLAS=1 HYPPM_MG_SYMT=1": [
+   {
+    "log": "OPT_pp16_sepc1_symt",
+    "fwd": 19.992,
+    "grad": 35.73,
+    "peak_gib": 60.13
+   }
+  ],
+  "pp16 LH_PP_CACHE=1": [
+   {
+    "log": "OPT_pp16_ppc",
+    "fwd": 21.043,
+    "grad": 30.438,
+    "peak_gib": 60.1
+   }
+  ],
+  "pp16 LH_PP_CACHE=1 SEPCONV_PALLAS=1 HYPPM_MG_SYMT=1": [
+   {
+    "log": "OPT_pp16_ppc_all",
+    "fwd": 21.18,
+    "grad": 29.047,
+    "peak_gib": 59.98
+   }
+  ]
+ }
+}

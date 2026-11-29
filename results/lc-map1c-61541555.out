@@ -1,0 +1,211 @@
+=== Fri Nov 20 01:23:25 AM PST 2026 chunk of diffpm_prod_1118 (NCH 6 NZ 1, 100 its) on nid008193 ===
+[alloc] BFC pool, 95% of each GPU preallocated (LH_ALLOC=auto)
+[pm] dynamics: CIC (order 2), 2LPT start a = 0.1, 8 BullFrog steps -- stamped in this run
+[pm] long range: lptbc -- stamped in this run
+[pm] tile: OPEN, 16-cell 2LPT ghost layer -- stamped in this run
+[pm] short-range force mesh: dx / 1 -- stamped in this run
+[pm] chunk force: convf -- stamped in this run
+[pm] PGD: off -- stamped in this run
+[pm] HEFT FoG: potential (alpha 1.2, D0 30, w 1.5) -- stamped in this run
+[pm] lightcone crossing: hermite -- stamped in this run; chunk-wise stop on (exact)
+[pm] short-range CIC compensation: 0 -- run made before 2026-11-19 -> the uncompensated short range, now stamped
+[pm] physics inputs: diffpm -- stamped in this run
+[pm] spectrum: camb_quijote_fiducial -- stamped in this run
+[pm] IC levels: 3 (fine + coarse + BAO level) -- stamped in this run
+[pm] fine IC synthesis: cascade (exact halo) -- stamped in this run
+[pm] chunk buffer B = 16 -- stamped in this run
+[build] short-range force mesh dx / 1 (LH_MF=1)
+[build] force convf: far field 24 Gaussians on 6 levels of the 88^3 window, short range multilevel on 320^3; transpose dot-product tests rel 4.2e-07 (field), 7.4e-07 (B_k)
+[build] chunk force convf; long-range source deposits order 2; PGD off; HEFT FoG = POTENTIAL width (alpha 1.2, D0 30, w 1.5; band k_l 0.35 k_s 1.6)
+[build] prior domain (1536, 1536, 256) cells = [3000. 3000.  500.] Mpc/h; active 6x6x1 chunks of 256 (+16) at chunk offset (0,0,0); long-range source on 36 windows of 288^3; OPEN tile: 16-cell 2LPT ghost layer, mesh 320^3
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 115^3 coarse windows (111^3 interior; 13 cells = 102 Mpc/h beyond the 88^3 potential window), no global solve; WARNING: windows exceed the periodic box along [2] (they wrap)
+[build] memory layout at MF 1: resident (fused backward) -- C = 256 on a 75 GiB device (resident measured to fit: 23 GiB at the 2x mesh)
+[build] device-resident mode: full (GPU 75 GiB); serial paint levels True, prefix recompute True; lightcone cache parked on the host False
+[shard] 1 rank(s); box (1536, 1536, 256) = [3000. 3000.  500.] Mpc/h; rank 0 owns x [0, 1536) + halo 97; 36 chunks per rank; spectrum k_y-slab 1536
+[lc] R_obs 1500 Mpc/h (f_obs 0.7781); gbar(r) at 0.1/0.5/0.9 R_obs: 0.999 1.004 0.993  (266s)
+[calib] truth sigma_8 0.8342 (expected 0.8339); lightcone matter in the observed region: sigma 2.189 skew +19.09 max 549
+[lc] mock noise: unit-noise std in the footprint 1.000 (1.000 white, 0.544 CIC-deposited; LH_NOISE_CIC=0)
+[lc] whitened response R_h(k) 8.65e+01 -4.88e-01 1.98e+00 1.01e+00 8.93e-02 -1.70e-04 | S/N 0.04 0.00 0.65 0.69 0.01 0.00  (456s)
+[tracer] 5 channels (0 mass hats over levels 4-13); c0 1.00 0.00 0.00 0.00 0.00; coefficients profiled, prior sd 0.5 about c0, c >= 0
+[fisher] dropped 2 non-positive shell(s); interpolated from the positive ones
+[setup] cached to /pscratch/sd/c/cjacobus/hyppm_runs/lightcone_map_sharded_diffpm_prod_1118/setup_r0.npz  (524s)
+[anneal] tblur: k_max 0.050 -> 0.402 (25 stops, 60%) -> 0.4 (24 stops); freeze cap 0.4; mass 1 + F_start
+[tracer] coefficients held at c0 at iteration 0; profiled from 60% of the schedule
+    obs r +0.87 +0.78 +0.62 +0.45 +0.26 +0.12 +0.05 +0.01 +0.00 +0.00 | A 0.77 0.76 0.60 0.43 0.25 0.11 0.05 0.01 0.00 0.00   (observed region, shells 0.025 0.058 0.093 0.133 0.180 0.250 0.305 0.400 0.500 0.600 0.701)
+    real r +0.73 +0.63 +0.39 +0.20 +0.07 +0.01 +0.00 +0.00 -0.00 -0.00 | A 0.92 0.94 0.94 0.96 0.98 1.00 1.00 1.00 1.00 1.00 | kurt +0.00 | A outside 1.04 1.02 1.00 1.01 1.00 1.01 1.00 1.00 1.00 1.00
+[anneal] start: stop k_max 0.050 U 95745.3 r +0.71 +0.58 +0.25 +0.02 +0.00 (814s)
+    obs r +0.85 +0.78 +0.61 +0.44 +0.22 +0.01 +0.00 +0.00 +0.00 -0.00 | A 0.79 0.66 0.48 0.30 0.12 0.01 0.00 0.00 0.00 0.00
+    real r +0.76 +0.58 +0.32 +0.13 +0.03 -0.00 +0.00 +0.00 -0.00 -0.00 | A 0.88 0.90 0.91 0.95 0.98 1.00 1.00 1.00 1.00 1.00 | kurt +0.00 | A outside 1.04 1.02 1.00 1.01 1.00 1.01 1.00 1.00 1.00 1.00
+it 0 k_max 0.050 k_pin 0.050 U 48867.5 lr 1 |hist| 1 c 1.000 0.000 0.000 0.000 0.000 r +0.70 +0.57 +0.22 +0.00 +0.00 A 0.73 0.52 0.15 0.00 0.00 (163s, total 977s)
+[map-time] it 0: 1 forwards 46.2 s, 1 gradients 19.7 s, driver 96.8 s; total 162.7 s
+it 1 k_max 0.050 k_pin 0.050 U 31941.7 lr 1 |hist| 2 c 1.000 0.000 0.000 0.000 0.000 (104s, total 1086s)
+[map-time] it 1: 1 forwards 41.9 s, 1 gradients 20.5 s, driver 41.6 s; total 104.0 s
+it 2 k_max 0.065 k_pin 0.065 U 50848.5 lr 1 |hist| 3 c 1.000 0.000 0.000 0.000 0.000 (190s, total 1279s)
+[map-time] it 2: 2 forwards 63.3 s, 2 gradients 35.3 s, driver 91.9 s; total 190.4 s
+    obs r +0.82 +0.71 +0.42 +0.14 -0.06 -0.11 -0.05 -0.01 -0.00 -0.00 | A 0.78 0.52 0.37 0.24 0.13 0.03 0.02 0.00 0.00 0.00
+    real r +0.78 +0.45 +0.17 +0.03 -0.01 -0.00 +0.00 -0.00 -0.00 -0.00 | A 0.82 0.83 0.89 0.95 0.99 1.00 1.00 1.00 1.00 1.00 | kurt -0.00 | A outside 1.05 1.02 1.00 1.01 1.00 1.01 1.00 1.00 1.00 1.00
+it 3 k_max 0.065 k_pin 0.065 U 42436.4 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 r +0.68 +0.45 +0.02 -0.02 -0.00 A 0.73 0.42 0.13 0.01 0.00 (173s, total 1455s)
+[map-time] it 3: 1 forwards 34.6 s, 1 gradients 21.1 s, driver 117.4 s; total 173.1 s
+it 4 k_max 0.080 k_pin 0.080 U 65829.0 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (301s, total 1758s)
+[map-time] it 4: 2 forwards 141.9 s, 2 gradients 35.9 s, driver 122.7 s; total 300.5 s
+it 5 k_max 0.080 k_pin 0.080 U 58367.8 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (100s, total 1861s)
+[map-time] it 5: 1 forwards 33.4 s, 1 gradients 17.3 s, driver 49.8 s; total 100.5 s
+    obs r +0.83 +0.69 +0.23 -0.03 -0.02 +0.11 +0.05 +0.01 +0.00 +0.00 | A 0.85 0.48 0.32 0.22 0.11 0.03 0.01 0.00 0.00 0.00
+    real r +0.83 +0.43 +0.08 -0.01 -0.00 +0.00 +0.00 -0.00 -0.00 -0.00 | A 0.85 0.78 0.90 0.97 0.99 1.00 1.00 1.00 1.00 1.00 | kurt -0.00 | A outside 1.03 1.01 0.99 1.01 1.00 1.00 1.00 1.00 1.00 1.00
+it 6 k_max 0.080 k_pin 0.080 U 49178.0 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 r +0.70 +0.36 -0.01 +0.02 +0.00 A 0.79 0.39 0.12 0.01 0.00 (163s, total 2027s)
+[map-time] it 6: 1 forwards 34.1 s, 1 gradients 17.9 s, driver 111.3 s; total 163.2 s
+it 7 k_max 0.094 k_pin 0.094 U 79551.4 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (227s, total 2257s)
+[map-time] it 7: 2 forwards 76.2 s, 2 gradients 36.6 s, driver 114.6 s; total 227.4 s
+it 8 k_max 0.094 k_pin 0.094 U 78402.2 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (103s, total 2363s)
+[map-time] it 8: 1 forwards 36.9 s, 1 gradients 16.9 s, driver 49.6 s; total 103.5 s
+    obs r +0.84 +0.75 +0.37 +0.10 +0.02 -0.10 -0.04 -0.01 -0.00 -0.00 | A 0.98 0.66 0.37 0.28 0.16 0.03 0.01 0.00 0.00 0.00
+    real r +0.86 +0.62 +0.17 +0.03 +0.00 -0.00 +0.00 -0.00 -0.00 -0.00 | A 0.94 0.80 0.84 0.93 0.98 1.00 1.00 1.00 1.00 1.00 | kurt -0.00 | A outside 1.02 1.01 1.00 1.00 1.00 1.01 1.00 1.00 1.00 1.00
+it 9 k_max 0.109 k_pin 0.109 U 104739.2 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 r +0.71 +0.46 +0.04 -0.02 -0.00 A 0.89 0.48 0.16 0.01 0.00 (288s, total 2654s)
+[map-time] it 9: 2 forwards 78.7 s, 2 gradients 38.9 s, driver 170.1 s; total 287.7 s
+it 10 k_max 0.109 k_pin 0.109 U 98956.8 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (89s, total 2746s)
+[map-time] it 10: 1 forwards 36.9 s, 1 gradients 17.3 s, driver 34.9 s; total 89.2 s
+it 11 k_max 0.109 k_pin 0.109 U 96386.0 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (94s, total 2843s)
+[map-time] it 11: 1 forwards 36.8 s, 1 gradients 17.8 s, driver 39.2 s; total 93.8 s
+    obs r +0.84 +0.77 +0.49 +0.19 +0.02 -0.11 -0.05 -0.01 -0.00 -0.00 | A 0.93 0.76 0.44 0.32 0.19 0.04 0.02 0.00 0.00 0.00
+    real r +0.86 +0.70 +0.27 +0.06 +0.00 -0.00 +0.00 +0.00 -0.00 -0.00 | A 0.91 0.84 0.81 0.90 0.97 1.00 1.00 1.00 1.00 1.00 | kurt +0.00 | A outside 1.02 1.00 0.99 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+it 12 k_max 0.124 k_pin 0.124 U 137014.0 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 r +0.71 +0.52 +0.07 -0.02 -0.00 A 0.86 0.55 0.18 0.01 0.00 (334s, total 3180s)
+[map-time] it 12: 2 forwards 96.3 s, 2 gradients 43.1 s, driver 194.5 s; total 333.9 s
+it 13 k_max 0.124 k_pin 0.124 U 133373.7 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (108s, total 3291s)
+[map-time] it 13: 1 forwards 38.0 s, 1 gradients 18.5 s, driver 51.8 s; total 108.3 s
+it 14 k_max 0.138 k_pin 0.138 U 179325.9 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (257s, total 3551s)
+[map-time] it 14: 2 forwards 93.7 s, 2 gradients 41.6 s, driver 122.1 s; total 257.3 s
+    obs r +0.84 +0.76 +0.47 +0.17 +0.02 -0.10 -0.04 -0.01 -0.00 -0.00 | A 0.93 0.78 0.49 0.37 0.22 0.03 0.01 0.00 0.00 0.00
+    real r +0.86 +0.71 +0.29 +0.07 +0.01 -0.00 +0.00 -0.00 -0.00 -0.00 | A 0.90 0.84 0.80 0.89 0.96 1.00 1.00 1.00 1.00 1.00 | kurt -0.00 | A outside 1.03 1.00 0.99 1.00 1.00 1.01 1.00 1.00 1.00 1.00
+it 15 k_max 0.138 k_pin 0.138 U 176634.0 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 r +0.71 +0.51 +0.06 -0.02 -0.00 A 0.86 0.58 0.21 0.01 0.00 (177s, total 3731s)
+[map-time] it 15: 1 forwards 43.6 s, 1 gradients 19.5 s, driver 114.1 s; total 177.1 s
+it 16 k_max 0.138 k_pin 0.138 U 161204.3 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (117s, total 3860s)
+[map-time] it 16: 1 forwards 44.4 s, 1 gradients 22.2 s, driver 50.2 s; total 116.8 s
+it 17 k_max 0.153 k_pin 0.153 U 215811.7 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (244s, total 4107s)
+[map-time] it 17: 2 forwards 84.9 s, 2 gradients 39.9 s, driver 119.2 s; total 244.0 s
+    obs r +0.83 +0.78 +0.55 +0.24 +0.05 +0.04 +0.02 +0.00 +0.00 +0.00 | A 0.94 0.84 0.54 0.36 0.20 0.02 0.01 0.00 0.00 0.00
+    real r +0.86 +0.76 +0.38 +0.10 +0.01 +0.00 +0.00 -0.00 -0.00 -0.00 | A 0.90 0.86 0.79 0.87 0.96 1.00 1.00 1.00 1.00 1.00 | kurt +0.00 | A outside 1.03 1.00 1.00 1.00 1.00 1.01 1.00 1.00 1.00 1.00
+it 18 k_max 0.153 k_pin 0.153 U 206591.4 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 r +0.70 +0.55 +0.10 +0.01 -0.00 A 0.86 0.62 0.20 0.00 0.00 (174s, total 4284s)
+[map-time] it 18: 1 forwards 41.8 s, 1 gradients 19.1 s, driver 113.3 s; total 174.2 s
+it 19 k_max 0.168 k_pin 0.168 U 263997.6 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (221s, total 4509s)
+[map-time] it 19: 2 forwards 68.9 s, 2 gradients 36.5 s, driver 115.2 s; total 220.7 s
+it 20 k_max 0.168 k_pin 0.168 U 257484.2 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (95s, total 4606s)
+[map-time] it 20: 1 forwards 34.0 s, 1 gradients 18.2 s, driver 42.3 s; total 94.5 s
+    obs r +0.83 +0.78 +0.59 +0.29 +0.07 +0.11 +0.04 +0.01 +0.00 +0.00 | A 0.95 0.87 0.59 0.38 0.21 0.03 0.01 0.00 0.00 0.00
+    real r +0.86 +0.77 +0.44 +0.12 +0.01 +0.00 +0.00 -0.00 -0.00 -0.00 | A 0.91 0.87 0.79 0.86 0.97 1.00 1.00 1.00 1.00 1.00 | kurt +0.00 | A outside 1.04 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+it 21 k_max 0.168 k_pin 0.168 U 250973.0 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 r +0.70 +0.57 +0.13 +0.02 -0.00 A 0.88 0.66 0.21 0.01 0.00 (146s, total 4755s)
+[map-time] it 21: 1 forwards 32.3 s, 1 gradients 18.1 s, driver 95.6 s; total 146.0 s
+it 22 k_max 0.182 k_pin 0.182 U 313495.7 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (218s, total 4976s)
+[map-time] it 22: 2 forwards 78.2 s, 2 gradients 36.2 s, driver 104.0 s; total 218.3 s
+it 23 k_max 0.182 k_pin 0.182 U 309525.7 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (93s, total 5072s)
+[map-time] it 23: 1 forwards 32.9 s, 1 gradients 17.1 s, driver 43.2 s; total 93.3 s
+    obs r +0.83 +0.77 +0.56 +0.26 +0.07 +0.12 +0.04 +0.01 +0.00 +0.00 | A 0.96 0.89 0.65 0.47 0.27 0.03 0.01 0.00 0.00 0.00
+    real r +0.87 +0.78 +0.47 +0.14 +0.02 +0.00 +0.00 -0.00 -0.00 -0.00 | A 0.92 0.87 0.78 0.83 0.94 1.00 1.00 1.00 1.00 1.00 | kurt +0.00 | A outside 1.04 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+it 24 k_max 0.197 k_pin 0.197 U 378242.5 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 r +0.70 +0.56 +0.12 +0.02 -0.00 A 0.88 0.69 0.26 0.01 0.00 (280s, total 5354s)
+[map-time] it 24: 2 forwards 88.0 s, 2 gradients 38.6 s, driver 153.0 s; total 279.6 s
+it 25 k_max 0.197 k_pin 0.197 U 370926.6 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (91s, total 5448s)
+[map-time] it 25: 1 forwards 28.7 s, 1 gradients 18.0 s, driver 43.9 s; total 90.6 s
+it 26 k_max 0.197 k_pin 0.197 U 361229.0 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (95s, total 5546s)
+[map-time] it 26: 1 forwards 35.4 s, 1 gradients 19.1 s, driver 40.9 s; total 95.4 s
+    obs r +0.83 +0.78 +0.59 +0.33 +0.11 +0.14 +0.04 +0.01 +0.00 +0.00 | A 0.99 0.92 0.72 0.49 0.27 0.05 0.02 0.01 0.00 0.00
+    real r +0.86 +0.79 +0.53 +0.18 +0.03 +0.01 +0.00 -0.00 -0.00 -0.00 | A 0.95 0.90 0.81 0.83 0.94 1.00 1.00 1.00 1.00 1.00 | kurt +0.00 | A outside 1.04 0.99 1.01 1.00 1.00 1.01 1.00 1.00 1.00 1.00
+it 27 k_max 0.212 k_pin 0.212 U 436082.5 lr 0.267 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 r +0.70 +0.58 +0.16 +0.02 +0.00 A 0.91 0.73 0.27 0.01 0.00 (313s, total 5862s)
+[map-time] it 27: 3 forwards 103.6 s, 2 gradients 36.8 s, driver 172.7 s; total 313.1 s
+it 28 k_max 0.212 k_pin 0.212 U 429115.0 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (82s, total 5948s)
+[map-time] it 28: 1 forwards 33.2 s, 1 gradients 17.8 s, driver 31.4 s; total 82.4 s
+it 29 k_max 0.226 k_pin 0.226 U 512001.7 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (217s, total 6168s)
+[map-time] it 29: 2 forwards 71.8 s, 2 gradients 36.7 s, driver 108.7 s; total 217.2 s
+  [mass] k [0.0021, 0.0034): F at it 30 =       1286  (previous      6.166) ->       1286  (6376s)
+  [mass] k [0.0034, 0.0055): F at it 30 =      465.4  (previous      6.166) ->      465.4  (6494s)
+  [mass] k [0.0055, 0.0089): F at it 30 =      124.8  (previous      6.166) ->      124.8  (6595s)
+  [mass] k [0.0089, 0.0145): F at it 30 =       48.4  (previous      6.166) ->       48.4  (6691s)
+  [mass] k [0.0145, 0.0236): F at it 30 =      83.64  (previous      6.166) ->      83.64  (6797s)
+  [mass] k [0.0236, 0.0383): F at it 30 =      42.42  (previous      6.166) ->      42.42  (6907s)
+  [mass] k [0.0383, 0.0621): F at it 30 =      17.36  (previous      6.166) ->      17.36  (7016s)
+  [mass] k [0.0621, 0.1008): F at it 30 =      5.057  (previous      6.166) ->      5.057  (7114s)
+  [mass] k [0.1008, 0.1637): F at it 30 =      2.423  (previous      2.876) ->      2.423  (7209s)
+  [mass] k [0.1637, 0.2657): F at it 30 =      0.777  (previous      0.651) ->      0.777  (7305s)
+  [mass] k [0.2657, 0.4312): F at it 30 =     0.2352  (previous  0.0001893) ->     0.2352  (7400s)
+    obs r +0.83 +0.78 +0.64 +0.49 +0.29 +0.17 +0.05 +0.01 +0.00 -0.00 | A 1.00 0.94 0.76 0.50 0.22 0.07 0.03 0.01 0.00 0.00
+    real r +0.86 +0.79 +0.59 +0.29 +0.07 +0.01 +0.00 -0.00 +0.00 -0.00 | A 0.96 0.92 0.83 0.82 0.92 0.99 1.00 1.00 1.00 1.00 | kurt +0.00 | A outside 1.06 1.00 1.01 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+it 30 k_max 0.226 k_pin 0.226 U 489791.6 lr 1 |hist| 1 c 1.000 0.000 0.000 0.000 0.000 r +0.70 +0.60 +0.27 +0.02 -0.00 A 0.92 0.76 0.26 0.01 0.00 (1469s, total 7640s)
+[map-time] it 30: 14 forwards 505.4 s, 14 gradients 259.0 s, driver 704.3 s; total 1468.6 s
+it 31 k_max 0.226 k_pin 0.226 U 454880.5 lr 1 |hist| 2 c 1.000 0.000 0.000 0.000 0.000 (79s, total 7737s)
+[map-time] it 31: 1 forwards 30.8 s, 1 gradients 17.4 s, driver 31.1 s; total 79.3 s
+it 32 k_max 0.241 k_pin 0.241 U 539262.0 lr 1 |hist| 3 c 1.000 0.000 0.000 0.000 0.000 (216s, total 7956s)
+[map-time] it 32: 2 forwards 79.3 s, 2 gradients 38.2 s, driver 98.6 s; total 216.1 s
+    obs r +0.83 +0.79 +0.66 +0.53 +0.33 +0.14 +0.05 +0.01 +0.00 -0.00 | A 1.01 0.93 0.79 0.55 0.26 0.11 0.04 0.01 0.00 0.00
+    real r +0.87 +0.80 +0.62 +0.34 +0.09 +0.01 +0.00 -0.00 +0.00 -0.00 | A 0.96 0.91 0.85 0.83 0.92 0.97 0.99 1.00 1.00 1.00 | kurt +0.00 | A outside 1.06 1.01 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+it 33 k_max 0.241 k_pin 0.241 U 525219.2 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 r +0.70 +0.62 +0.30 +0.02 +0.00 A 0.93 0.77 0.29 0.02 0.00 (150s, total 8108s)
+[map-time] it 33: 1 forwards 33.4 s, 1 gradients 18.2 s, driver 98.5 s; total 150.0 s
+it 34 k_max 0.256 k_pin 0.256 U 618986.7 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (208s, total 8319s)
+[map-time] it 34: 2 forwards 71.5 s, 2 gradients 37.9 s, driver 98.8 s; total 208.2 s
+it 35 k_max 0.256 k_pin 0.256 U 606644.8 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (101s, total 8423s)
+[map-time] it 35: 1 forwards 38.1 s, 1 gradients 17.1 s, driver 45.6 s; total 100.8 s
+    obs r +0.83 +0.79 +0.67 +0.54 +0.35 +0.18 +0.07 +0.02 +0.00 -0.00 | A 1.02 0.94 0.82 0.60 0.30 0.12 0.05 0.01 0.01 0.00
+    real r +0.87 +0.80 +0.63 +0.37 +0.11 +0.02 +0.00 -0.00 +0.00 -0.00 | A 0.97 0.92 0.87 0.85 0.91 0.97 0.99 1.00 1.00 1.00 | kurt +0.00 | A outside 1.06 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+it 36 k_max 0.256 k_pin 0.256 U 602765.6 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 r +0.70 +0.62 +0.31 +0.03 +0.00 A 0.93 0.79 0.32 0.02 0.00 (131s, total 8556s)
+[map-time] it 36: 1 forwards 28.5 s, 1 gradients 17.2 s, driver 85.1 s; total 130.9 s
+it 37 k_max 0.270 k_pin 0.270 U 702323.0 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (200s, total 8759s)
+[map-time] it 37: 2 forwards 68.7 s, 2 gradients 36.8 s, driver 94.5 s; total 200.1 s
+it 38 k_max 0.270 k_pin 0.270 U 695683.2 lr 0.495 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (150s, total 8912s)
+[map-time] it 38: 2 forwards 71.2 s, 1 gradients 18.1 s, driver 60.8 s; total 150.0 s
+    obs r +0.82 +0.79 +0.66 +0.53 +0.33 +0.15 +0.06 +0.02 +0.00 +0.00 | A 1.04 0.96 0.85 0.65 0.36 0.17 0.08 0.02 0.01 0.00
+    real r +0.87 +0.80 +0.64 +0.40 +0.13 +0.03 +0.00 -0.00 -0.00 -0.00 | A 0.98 0.94 0.88 0.84 0.90 0.96 0.99 1.00 1.00 1.00 | kurt +0.00 | A outside 1.04 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+it 39 k_max 0.285 k_pin 0.285 U 805735.7 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 r +0.70 +0.62 +0.30 +0.03 +0.00 A 0.95 0.81 0.36 0.03 0.00 (254s, total 9169s)
+[map-time] it 39: 2 forwards 68.9 s, 2 gradients 38.6 s, driver 147.0 s; total 254.5 s
+it 40 k_max 0.285 k_pin 0.285 U 797566.4 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (114s, total 9287s)
+[map-time] it 40: 1 forwards 44.0 s, 1 gradients 22.0 s, driver 48.3 s; total 114.3 s
+it 41 k_max 0.285 k_pin 0.285 U 790512.5 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (100s, total 9390s)
+[map-time] it 41: 1 forwards 39.9 s, 1 gradients 19.5 s, driver 40.9 s; total 100.3 s
+    obs r +0.82 +0.78 +0.66 +0.53 +0.35 +0.18 +0.08 +0.03 +0.00 +0.00 | A 1.05 0.97 0.88 0.69 0.39 0.19 0.08 0.02 0.01 0.00
+    real r +0.86 +0.80 +0.64 +0.42 +0.15 +0.04 +0.01 +0.00 -0.00 -0.00 | A 0.99 0.94 0.90 0.87 0.90 0.96 0.99 1.00 1.00 1.00 | kurt +0.00 | A outside 1.04 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+it 42 k_max 0.299 k_pin 0.299 U 911734.9 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 r +0.70 +0.62 +0.32 +0.03 +0.00 A 0.96 0.82 0.39 0.04 0.00 (257s, total 9651s)
+[map-time] it 42: 2 forwards 69.3 s, 2 gradients 35.4 s, driver 152.4 s; total 257.1 s
+it 43 k_max 0.299 k_pin 0.299 U 905746.0 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (96s, total 9749s)
+[map-time] it 43: 1 forwards 30.2 s, 1 gradients 20.9 s, driver 44.4 s; total 95.5 s
+it 44 k_max 0.314 k_pin 0.314 U 1034370.7 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (204s, total 9960s)
+[map-time] it 44: 2 forwards 66.7 s, 2 gradients 35.0 s, driver 102.0 s; total 203.7 s
+    obs r +0.82 +0.78 +0.66 +0.53 +0.35 +0.19 +0.09 +0.03 +0.01 +0.00 | A 1.05 0.97 0.87 0.68 0.39 0.19 0.08 0.02 0.01 0.00
+    real r +0.87 +0.81 +0.65 +0.43 +0.16 +0.04 +0.01 +0.00 -0.00 -0.00 | A 0.99 0.94 0.88 0.84 0.88 0.94 0.98 1.00 1.00 1.00 | kurt +0.00 | A outside 1.03 1.01 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+it 45 k_max 0.314 k_pin 0.314 U 1024244.1 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 r +0.70 +0.61 +0.31 +0.04 +0.00 A 0.96 0.82 0.39 0.04 0.00 (164s, total 10127s)
+[map-time] it 45: 1 forwards 44.0 s, 1 gradients 18.2 s, driver 101.6 s; total 163.8 s
+it 46 k_max 0.314 k_pin 0.314 U 1018936.9 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (148s, total 10305s)
+[map-time] it 46: 1 forwards 42.3 s, 1 gradients 20.8 s, driver 85.1 s; total 148.3 s
+it 47 k_max 0.329 k_pin 0.329 U 1158299.2 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (196s, total 10504s)
+[map-time] it 47: 2 forwards 68.1 s, 2 gradients 37.5 s, driver 90.4 s; total 196.1 s
+    obs r +0.82 +0.78 +0.66 +0.53 +0.35 +0.19 +0.09 +0.03 +0.01 +0.00 | A 1.05 0.98 0.88 0.71 0.43 0.21 0.09 0.03 0.01 0.00
+    real r +0.86 +0.81 +0.65 +0.44 +0.17 +0.04 +0.01 +0.00 -0.00 -0.00 | A 0.99 0.95 0.89 0.85 0.88 0.94 0.98 1.00 1.00 1.00 | kurt +0.00 | A outside 1.04 1.02 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+it 48 k_max 0.329 k_pin 0.329 U 1151575.3 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 r +0.70 +0.61 +0.32 +0.04 +0.00 A 0.96 0.83 0.41 0.04 0.00 (167s, total 10674s)
+[map-time] it 48: 1 forwards 40.4 s, 1 gradients 21.4 s, driver 105.3 s; total 167.0 s
+it 49 k_max 0.343 k_pin 0.343 U 1298754.3 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (234s, total 10911s)
+[map-time] it 49: 2 forwards 76.2 s, 2 gradients 41.6 s, driver 116.2 s; total 233.9 s
+it 50 k_max 0.343 k_pin 0.343 U 1290569.5 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (103s, total 11017s)
+[map-time] it 50: 1 forwards 36.3 s, 1 gradients 17.5 s, driver 48.8 s; total 102.7 s
+    obs r +0.82 +0.78 +0.66 +0.53 +0.36 +0.21 +0.11 +0.03 +0.01 +0.00 | A 1.06 1.00 0.90 0.74 0.46 0.23 0.10 0.03 0.01 0.00
+    real r +0.86 +0.80 +0.65 +0.45 +0.19 +0.05 +0.01 +0.00 -0.00 -0.00 | A 1.00 0.96 0.90 0.87 0.89 0.95 0.99 1.00 1.00 1.00 | kurt +0.00 | A outside 1.03 1.02 1.01 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+it 51 k_max 0.343 k_pin 0.343 U 1281059.4 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 r +0.70 +0.61 +0.33 +0.05 +0.00 A 0.97 0.85 0.44 0.05 0.00 (140s, total 11159s)
+[map-time] it 51: 1 forwards 31.1 s, 1 gradients 18.2 s, driver 90.3 s; total 139.6 s
+it 52 k_max 0.358 k_pin 0.358 U 1446905.7 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (192s, total 11354s)
+[map-time] it 52: 2 forwards 63.5 s, 2 gradients 38.2 s, driver 90.0 s; total 191.7 s
+it 53 k_max 0.358 k_pin 0.358 U 1434094.3 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (110s, total 11467s)
+[map-time] it 53: 1 forwards 42.4 s, 1 gradients 21.3 s, driver 46.5 s; total 110.2 s
+    obs r +0.81 +0.77 +0.65 +0.52 +0.36 +0.21 +0.10 +0.04 +0.01 +0.00 | A 1.07 1.00 0.91 0.76 0.50 0.27 0.12 0.04 0.02 0.00
+    real r +0.86 +0.80 +0.66 +0.46 +0.20 +0.06 +0.01 +0.00 -0.00 -0.00 | A 1.00 0.96 0.90 0.86 0.88 0.93 0.98 1.00 1.00 1.00 | kurt +0.00 | A outside 1.04 1.02 1.01 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+it 54 k_max 0.373 k_pin 0.373 U 1615779.0 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 r +0.69 +0.61 +0.32 +0.05 +0.00 A 0.98 0.85 0.46 0.06 0.00 (267s, total 11736s)
+[map-time] it 54: 2 forwards 75.8 s, 2 gradients 36.6 s, driver 154.7 s; total 267.1 s
+it 55 k_max 0.373 k_pin 0.373 U 1600180.4 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (83s, total 11822s)
+[map-time] it 55: 1 forwards 33.8 s, 1 gradients 17.6 s, driver 31.9 s; total 83.3 s
+it 56 k_max 0.373 k_pin 0.373 U 1595961.9 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (82s, total 11906s)
+[map-time] it 56: 1 forwards 30.4 s, 1 gradients 17.2 s, driver 34.1 s; total 81.7 s
+    obs r +0.81 +0.77 +0.65 +0.52 +0.35 +0.20 +0.10 +0.04 +0.01 +0.00 | A 1.08 1.00 0.91 0.77 0.51 0.28 0.13 0.04 0.02 0.00
+    real r +0.86 +0.80 +0.66 +0.46 +0.21 +0.06 +0.01 +0.00 -0.00 -0.00 | A 1.00 0.96 0.90 0.86 0.88 0.93 0.98 1.00 1.00 1.00 | kurt +0.00 | A outside 1.05 1.02 1.01 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+it 57 k_max 0.387 k_pin 0.387 U 1781983.7 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 r +0.69 +0.61 +0.32 +0.05 +0.00 A 0.98 0.86 0.47 0.06 0.00 (223s, total 12132s)
+[map-time] it 57: 2 forwards 59.0 s, 2 gradients 34.3 s, driver 130.1 s; total 223.4 s
+it 58 k_max 0.387 k_pin 0.387 U 1769158.8 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 (76s, total 12212s)
+[map-time] it 58: 1 forwards 28.0 s, 1 gradients 17.7 s, driver 30.6 s; total 76.3 s
+    obs r +0.81 +0.77 +0.65 +0.52 +0.36 +0.21 +0.11 +0.04 +0.01 +0.00 | A 1.08 1.01 0.93 0.79 0.54 0.30 0.14 0.05 0.02 0.00
+    real r +0.86 +0.80 +0.66 +0.47 +0.22 +0.07 +0.01 +0.00 +0.00 -0.00 | A 1.01 0.97 0.91 0.88 0.88 0.93 0.98 1.00 1.00 1.00 | kurt +0.00 | A outside 1.03 1.03 1.01 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+it 59 k_max 0.402 k_pin 0.400 U 1970428.9 lr 1 |hist| 4 c 1.000 0.000 0.000 0.000 0.000 r +0.69 +0.60 +0.32 +0.05 +0.00 A 0.99 0.87 0.49 0.07 0.00 (232s, total 12447s)
+[map-time] it 59: 2 forwards 64.2 s, 2 gradients 35.3 s, driver 132.5 s; total 232.1 s
+[anneal] stopping for the wall clock after iteration 59 (32 min left); the next chunk resumes at 60
+=== Fri Nov 20 04:51:42 AM PST 2026 exit 0 ===

@@ -1,0 +1,7 @@
+=== 18:28:28 JaxPM weak scaling, 1 GPUs on 1 nodes
+Traceback (most recent call last):
+TypeError: shard_map() takes from 4 to 5 positional arguments but 6 were given
+=== 18:28:46 exit
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/global/u1/c/cjacobus/LocalPM/results/weak_scaling_jaxpm_P1.json'

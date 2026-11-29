@@ -23,6 +23,9 @@ from hyppm.gravity.split import multilevel_conv as MLC                 # noqa: E
 
 REPO = Path(__file__).resolve().parents[1]
 DX = float(os.environ.get("PP_DX", 1000.0 / 512))
+# PP_ALPHA (2026-11-19): the split in units of 4 cells of THIS mesh: 1.8 for the 1x mesh; on the 2x force mesh of a dx_p lattice the mesh
+# is dx_p / 2 and the split stays 1.8 * 4 * dx_p, i.e. PP_DX = dx_p / 2, PP_ALPHA = 3.6 (harness QH_MF=2)
+ALPHA = float(os.environ.get("PP_ALPHA", 1.8))
 LP = int(os.environ.get("PP_LP", 96))                                   # open test mesh (cells); r up to 5 dx << LP dx
 DT = jnp.float64 if os.environ.get("PP_F64", "1") == "1" else jnp.float32
 FCL = 4
@@ -35,10 +38,11 @@ SIG_A = 2.0 * DX
 
 
 def build():
-    s0c = float(onp.sqrt((1.8 * FCL * DX) ** 2 - SIG_A ** 2))
+    s0c = float(onp.sqrt((ALPHA * FCL * DX) ** 2 - SIG_A ** 2))
     Sg, Wg = MLC.tail_gaussians(s0c, nwin * FCL * DX)
+    Sg = M.sg.soft_widths(Sg, DX)
     far, far_info = MLC.make(nwin, FCL * DX, Sg, Wg)
-    sd, sr_fit = M.sg.fit_kernel_potential(1.8, DX)
+    sd, sr_fit = M.sg.fit_kernel_potential(ALPHA, DX)
     _, sr_info = M.sg.make_open_multilevel(sd, LP)
     sr_pot, sr_der = sr_info["potential"], sr_info["deriv"]
     print(f"[build] dx {DX:.4f}: short range {sr_fit['n_terms']} Gaussians (sigma/h {[round(s / DX, 2) for s in sr_fit['sigmas']]}), "
@@ -74,7 +78,7 @@ def main():
     pf = build()
     rng = onp.random.default_rng(0)
     centre = onp.full(3, BOXL / 2)
-    rs = onp.geomspace(0.1 * DX, 5.0 * DX, 30)
+    rs = onp.geomspace(0.1 * DX, float(os.environ.get('PP_RMAX', 5.0)) * DX, int(os.environ.get('PP_NR', 30)))
     n_sub, n_orient = int(os.environ.get('PP_NSUB', 6)), int(os.environ.get('PP_NORIENT', 16))
     rows = []
     t0 = time.time()
@@ -103,9 +107,10 @@ def main():
     gm_eff = float(onp.mean(-f_arr[tail] * r_arr[tail] ** 2))
     gm_an = DX ** 3 / (4 * onp.pi)
     print(f"[fit] Gm_effective (tail r >= 3 dx) {gm_eff:.5f}; analytic dx^3 / 4 pi = {gm_an:.5f} (ratio {gm_eff / gm_an:.4f}); {time.time() - t0:.0f} s", flush=True)
-    rec = dict(dx=DX, LP=LP, gm_effective=gm_eff, gm_analytic=gm_an, rows=rows, n_sub=n_sub, n_orient=n_orient,
+    rec = dict(dx=DX, alpha=ALPHA, LP=LP, gm_effective=gm_eff, gm_analytic=gm_an, rows=rows, n_sub=n_sub, n_orient=n_orient,
                note="F_PM_pair = radial force on B from a unit mass at A on the convf operator (CIC, multilevel SR + open far field, split 1.8*4*dx), B's self-deposit removed")
-    out = REPO / "results" / f"pp_pairforce_dx{DX:.4f}.json"
+    out = REPO / "results" / ((f"pp_pairforce_dx{DX:.4f}.json" if ALPHA == 1.8 else f"pp_pairforce_dx{DX:.4f}_a{ALPHA:g}.json")
+                              .replace(".json", (f"_soft{os.environ['SR_SOFT']}" if os.environ.get("SR_SOFT") else "") + ".json"))
     out.write_text(json.dumps(rec, indent=1))
     print(f"[fit] wrote {out}")
     # the correction at a few softenings: where it falls below 1% of F_exact

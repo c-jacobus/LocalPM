@@ -58,5 +58,7 @@ SUF += "_srpallas" if os.environ.get("HYPPM_SR_PALLAS") == "1" else ""   # 2026-
 SUF += "_icpallas" if os.environ.get("SEPCONV_PALLAS") == "1" else ""   # 2026-10-24: the hand-written IC synthesis passes
 SUF += f"_cross{LH.LC_CROSS}" if LH.LC_CROSS != "linear" else ""   # 2026-11-10: the lightcone crossing rule (LH_LC_CROSS)
 SUF += f"_obsz{os.environ['LH_OBSZ']}" if os.environ.get("LH_OBSZ") else ""   # 2026-11-10: an off-box observer (exercises the chunk-wise stop)
+SUF += f"_pp{os.environ['LH_PP']}_np{LH.NP}" if os.environ.get("LH_PP") else ""   # 2026-11-21: the P3M option (LH_PP), with its step count
+SUF += os.environ.get("GATE_SUF", "")                    # 2026-11-26: a free tag (e.g. LH_LP_COARSE arms)
 (Path(__file__).resolve().parents[1] / "results" / f"gate_lc_grad_fd_smooth_{LH.LR_MODE}{SUF}.json").write_text(json.dumps(rec, indent=1))
 print("LR", LH.LR_MODE, "best rel per direction", ["%.1e" % b for b in best], flush=True)

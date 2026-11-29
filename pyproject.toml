@@ -5,30 +5,25 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "hyppm"
 version = "0.0.1"
-description = "Local hyperbolic-field-solver gravity architecture for cosmological N-body simulation, built on DISCO-DJ."
+description = "HYP-PM / DiffPM: a local, differentiable particle-mesh forward model for field-level inference on lightcones."
 requires-python = ">=3.10"
 dependencies = [
-    "jax[cuda12]==0.5.3",
+    "jax[cuda12]==0.9.0",
     "numpy",
+    "scipy",
+    "PyWavelets",
 ]
 
-# DISCO-DJ is NOT on PyPI -- it is a private/collaboration clone that must be built from source
-# (a native pybind11/scikit-build-core extension against GSL + a C++ compiler) before `hyppm`
-# will import. See README.md's "Environment setup" section for the exact module loads and build
-# steps this project has validated on NERSC/Sherlock. `jax[cuda12]` must stay pinned to `==0.5.3`
-# for this project's own glibc constraint -- installing `discodj` (or `diffrax`) afterward can
-# silently upgrade it via their own unpinned `jax` dependency; re-pin as the LAST setup step and
-# verify `jax.devices()` shows a `CudaDevice`.
+# (2026-11-20) The project environment is `hyperion` (/pscratch/sd/c/cjacobus/conda-envs/hyperion; recipe in environment/):
+# jax 0.9.0 is pinned because the hand-written Pallas / Triton kernels use that release's experimental API. Install this package
+# there with `pip install -e . --no-deps`. mpi4py (the multi-GPU tile runtime) is built against the system MPI, not from a wheel:
+# `MPICC="cc -shared" pip install --no-binary=mpi4py mpi4py`. DISCO-DJ is optional (legacy modules and comparison benches only).
 
 [project.optional-dependencies]
-# Needed only by investigations/ scripts (the exploratory "lab notebook" -- see README.md),
-# not by hyppm/ or tests/ themselves.
-investigations = [
-    "matplotlib",
-    "astropy",
-    "asdf",
-    "pytest",
-]
+runtime = ["mpi4py"]            # multi-GPU tile runtime (host-staged MPI)
+spectra = ["camb"]              # writing diffpm-pk-1 spectrum tables
+analysis = ["matplotlib", "cmocean", "colorspacious", "h5py", "hdf5plugin", "asdf", "astropy", "healpy", "fitsio"]
+test = ["pytest"]
 
 # (2026-11-17) `diffpm` (the standalone model's cosmology / BullFrog / spectrum / Config / Model front end; no DISCO-DJ) is installed
 # next to `hyppm`, with its packaged spectrum tables. DISCO-DJ is OPTIONAL since the same date: the production model does not use it
@@ -39,4 +34,4 @@ include = ["hyppm*", "diffpm*"]
 
 [tool.setuptools.package-data]
 diffpm = ["data/*.npz"]
-hyppm = ["ic/*.npy"]
+hyppm = ["ic/*.npy", "ic/*.pkl", "data/*.json"]

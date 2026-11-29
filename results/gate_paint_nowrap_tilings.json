@@ -1,0 +1,32 @@
+{
+ "wrap (default): 4-tiling vs 2-tiling": {
+  "rel_rms": 0.0037005670999226024,
+  "one_minus_r": 6.847106747365217e-06,
+  "max_abs": 9.135080009698868,
+  "blobs": 25,
+  "cells_gt3": 35
+ },
+ "NOWRAP: 4-tiling vs 2-tiling": {
+  "rel_rms": 0.003009777650491401,
+  "one_minus_r": 4.529333533453972e-06,
+  "max_abs": 4.4337921142578125,
+  "blobs": 8,
+  "cells_gt3": 5
+ },
+ "2-tiling: NOWRAP vs wrap": {
+  "rel_rms": 0.001500636795840062,
+  "one_minus_r": 1.125955960357139e-06,
+  "max_abs": 9.133162558078766,
+  "blobs": 8,
+  "cells_gt3": 15
+ },
+ "4-tiling: NOWRAP vs wrap": {
+  "rel_rms": 0.0018279762183337368,
+  "one_minus_r": 1.670747944770845e-06,
+  "max_abs": 9.123529359698296,
+  "blobs": 14,
+  "cells_gt3": 20
+ },
+ "lost_4-tiling": 1596.3791399151087,
+ "lost_2-tiling": 1082.3684723973274
+}

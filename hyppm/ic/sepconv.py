@@ -168,16 +168,50 @@ def conv1d_valid(x, taps, axis, impl="slices"):
 
 def conv1d_fast(x, taps, axis):
     """conv1d_valid, with the two MAJOR axes by the hand-written Pallas/Triton pass (hyppm/gravity/split/pallas_conv.py) when
-    SEPCONV_PALLAS=1 (2026-10-24, opt-in): no transposed copies / banded matmul. Same arithmetic (each output a sum of
-    2J + 1 weighted reads) up to float32 summation order. The minor axis stays XLA's (at the bandwidth floor). No autodiff rule:
-    use it only where the caller supplies the transpose (fftfree_ic_chunked.fine_linear does)."""
-    if (ENV.get("SEPCONV_PALLAS", "0") == "1" and x.ndim == 3 and axis in (0, 1)
-            and x.dtype == jnp.float32):
-        from ..gravity.split import pallas_conv as _pc
-        J = (len(taps) - 1) // 2
-        out = tuple(n - 2 * J if a == axis else n for a, n in enumerate(x.shape))
-        return _pc.conv_pass(x, tuple(taps[::-1]), axis, out, (0, 0, 0))     # out[i] = sum_j w[j + J] x[i + J - j]
+    SEPCONV_PALLAS=1 or its scope list holds "ic" (2026-10-24, opt-in; scopes 2026-11-21, see pallas_on): no transposed copies / banded
+    matmul. Same arithmetic (each output a sum of 2J + 1 weighted reads) up to float32 summation order. The minor axis stays XLA's (at
+    the bandwidth floor). No autodiff rule: use it only where the caller supplies the transpose (fftfree_ic_chunked.fine_linear does)."""
+    return conv1d_scoped(x, taps, axis, "ic")
+
+
+def pallas_on(scope):
+    """SEPCONV_PALLAS: "auto" (default since 2026-11-21) = "1" on GPU; "1" = the Pallas pass everywhere conv1d_fast is used; else a comma list of scopes (2026-11-21):
+    "ic" (the IC synthesis forward), "icT" (its explicit transposes), "pgd" (the band potential of hyppm/gravity/pgd.py: PGD and the HEFT
+    potential FoG, forward and VJP). Measured at C = 512 (1x / 8, HEFT): the Pallas pass is FASTER for pgd (paint fwd + VJP) and for the IC
+    transposes, SLOWER for the IC forward in the tile (pass 2 0.50 -> 0.74 s, though faster on an isolated slab)."""
+    v = ENV.get("SEPCONV_PALLAS", "auto")
+    if v == "auto":                                      # DEFAULT since 2026-11-21 (user): = "1" on a GPU backend, off elsewhere (Triton)
+        import jax
+        v = "1" if jax.default_backend() == "gpu" else "0"
+    return v == "1" or scope in v.split(",")
+
+
+def _pallas_pass(x, taps, axis):
+    from ..gravity.split import pallas_conv as _pc
+    J = (len(taps) - 1) // 2
+    out = tuple(n - 2 * J if a == axis else n for a, n in enumerate(x.shape))
+    return _pc.conv_pass(x, tuple(taps[::-1]), axis, out, (0, 0, 0))     # out[i] = sum_j w[j + J] x[i + J - j]
+
+
+def _pallas_ok(x, axis):
+    return x.ndim == 3 and axis in (0, 1) and x.dtype == jnp.float32
+
+
+def conv1d_scoped(x, taps, axis, scope):
+    """conv1d_valid, by the Pallas pass on the major axes when pallas_on(scope)."""
+    if pallas_on(scope) and _pallas_ok(x, axis):
+        return _pallas_pass(x, taps, axis)
     return conv1d_valid(x, taps, axis)
+
+
+def conv1d_fast_T(x, taps, axis):
+    """conv1d_fast for the IC's explicit transposes (sepconv_cascade.transpose): scope "icT"."""
+    return conv1d_scoped(x, taps, axis, "icT")
+
+
+def conv1d_fast_pgd(x, taps, axis):
+    """conv1d_fast for the band potential of hyppm/gravity/pgd.py (PGD, HEFT potential FoG): scope "pgd"."""
+    return conv1d_scoped(x, taps, axis, "pgd")
 
 
 def _crop_to(x, shape):

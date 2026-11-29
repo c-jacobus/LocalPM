@@ -1,0 +1,30 @@
+[build] short-range force mesh dx / 1 (LH_MF=1)
+[build] force convf: far field 26 Gaussians on 6 levels of the 152^3 window, short range multilevel on 576^3; transpose dot-product tests rel 1.1e-07 (field), 5.8e-07 (B_k)
+[build] chunk force convf; long-range source deposits order 2; PGD off
+[build] prior domain (2560, 2560, 512) cells = [5000. 5000. 1000.] Mpc/h; active 5x5x1 chunks of 512 (+16) at chunk offset (0,0,0); long-range source on 25 windows of 544^3; OPEN tile: 16-cell 2LPT ghost layer, mesh 576^3
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 195^3 coarse windows (191^3 interior; 21 cells = 164 Mpc/h beyond the 152^3 potential window), no global solve; WARNING: windows exceed the periodic box along [2] (they wrap)
+[build] memory layout at MF 1: lean (cache parked, 3-call backward) -- plans (GiB) fwd 30.8, bwd 51.4 | split 13.9 / 45.9 / 26.1; resident layout needs 276.3, lean 52.4 (incl. inputs 4.5, other caches 218.4, margin 2.0) vs device 78.4
+[build] device-resident mode: lite (GPU 80 GiB); serial paint levels True, prefix recompute True; lightcone cache parked on the host True
+[diffpm] 512 per Gpc/h (dx 1.95312), mesh 1x, 8 steps from a = 0.1, tile 512 + 16 buffer + 16 ghost, tracer none, IC stage in the model; prior domain (2560, 2560, 512)
+[vis] rank 0/1: 4 of 4 (tile, copy) evaluations over 4 copies (0 pure 2LPT; loads [4])
+[vis]   engine miss count 0, uncrossed by geometry 0
+E1121 10:45:55.061749   69670 gpu_hlo_schedule.cc:815] The byte size of input/output arguments (86973136920) exceeds the base limit (68075021926). This indicates an error in the calculation!
+W1121 10:45:55.116303   69196 hlo_rematerialization.cc:3204] Can't reduce memory use below 58.52GiB (62833263003 bytes) by rematerialization; only reduced to 189.00GiB (202940106680 bytes), down from 189.00GiB (202940204984 bytes) originally
+E1121 10:45:55.474817   69196 pjrt_stream_executor_client.cc:2111] Execution of replica 0 failed: RESOURCE_EXHAUSTED: Failed to allocate request for 202.50GiB (217432721256B) on device ordinal 0
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/visualizations/make_data_lightcone_cube.py", line 499, in <module>
+    m.forward(eps)
+  File "/global/u1/c/cjacobus/LocalPM/diffpm/model.py", line 100, in forward
+    return self._m["forward"](eps, keep=keep, ic=ic, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/hyppm/lightcone/lightcone_hmc_mosaic.py", line 2464, in forward
+    dls[-1][1].copy_to_host_async()
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/global/u1/c/cjacobus/LocalPM/visualizations/make_data_lightcone_cube.py", line 471, in wrapped
+    MAPS = deposit(X, jax.lax.dynamic_slice(idx, (s0,), (NB,)), MAPS)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Failed to allocate request for 202.50GiB (217432721256B) on device ordinal 0
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.
+srun: error: nid008200: task 0: Exited with exit code 1
+srun: Terminating StepId=61743922.0

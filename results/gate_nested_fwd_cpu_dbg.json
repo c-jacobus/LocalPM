@@ -1,0 +1,33 @@
+{
+ "N": 64,
+ "off": 32,
+ "dx": 1.953125,
+ "internal_ir": false,
+ "ic_ir": 2,
+ "spectrum": "camb_quijote_fiducial_pb_bao3_ir2_ks0250",
+ "mean_inner": 0.9999999942372406,
+ "mean_ref": 1.0784062578334352,
+ "profile": [
+  {
+   "d_lo_mpc": 0.0,
+   "d_hi_mpc": 15.625,
+   "rel_rms": 1.3222032327663786,
+   "one_minus_r": 0.9230274631090696,
+   "mean_ratio_minus_1": -0.10212723572338989
+  },
+  {
+   "d_lo_mpc": 15.625,
+   "d_hi_mpc": 31.25,
+   "rel_rms": 1.1630937248981423,
+   "one_minus_r": 0.6793569785761294,
+   "mean_ratio_minus_1": -0.04505253750366911
+  },
+  {
+   "d_lo_mpc": 31.25,
+   "d_hi_mpc": 62.5,
+   "rel_rms": 1.074184457963827,
+   "one_minus_r": 0.5813920253253029,
+   "mean_ratio_minus_1": 0.030263601464949552
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+[vis] rank 0/4: 135 of 539 (tile, copy) evaluations (loads [135, 135, 134, 135])
+[vis] rank 1/4: 135 of 539 (tile, copy) evaluations (loads [135, 135, 134, 135])
+[vis] forward 544.6 s; {'evals': 135, 'cells': 102443940, 't_fwd': 183.06476664543152, 't_slice': 111.9333860874176}
+[vis] rank 1 wrote /pscratch/sd/c/cjacobus/hyppm_runs/visualizations/lightcone_sphere_part01.npz
+[vis] rank 3/4: 135 of 539 (tile, copy) evaluations (loads [135, 135, 134, 135])
+[vis] forward 522.9 s; {'evals': 135, 'cells': 106578208, 't_fwd': 199.88777112960815, 't_slice': 124.81215238571167}
+[vis] rank 3 wrote /pscratch/sd/c/cjacobus/hyppm_runs/visualizations/lightcone_sphere_part03.npz
+/pscratch/sd/c/cjacobus/hyppm_runs/visualizations/lightcone_sphere_part01.npz
+/pscratch/sd/c/cjacobus/hyppm_runs/visualizations/lightcone_sphere_part02.npz
+/pscratch/sd/c/cjacobus/hyppm_runs/visualizations/lightcone_sphere_part03.npz
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/visualizations/make_data_lightcone_sphere.py", line 146, in <module>
+    merge()
+  File "/global/u1/c/cjacobus/LocalPM/visualizations/make_data_lightcone_sphere.py", line 126, in merge
+    calib = json.loads(Path(meta["calib_path"].item()).read_text()) if "calib_path" in meta else {}
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pscratch/sd/c/cjacobus/conda-envs/LagrangianCA/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/global/u1/c/cjacobus/LocalPM/visualizations/data/lightcone_sphere_calib_rank0.json'

@@ -1,0 +1,23 @@
+=== 21:24:21 ours: 64 GPUs, 4^3 tiles of C = 512, on 16 nodes
+[5gpc r10] pass 2: forward 5.6 s, gradient 7.8 s; galaxy std 1.7353, finite True
+[5gpc r30] pass 2: forward 5.6 s, gradient 7.8 s; galaxy std 1.7421, finite True
+[5gpc r61] pass 2: forward 5.6 s, gradient 7.8 s; galaxy std 1.4532, finite True
+[5gpc r14] pass 2: forward 5.6 s, gradient 7.8 s; galaxy std 1.4596, finite True
+[5gpc r43] pass 2: forward 5.6 s, gradient 7.8 s; galaxy std 1.7329, finite True
+[5gpc r53] pass 2: forward 5.6 s, gradient 7.8 s; galaxy std 1.7320, finite True
+[5gpc r26] pass 2: forward 5.6 s, gradient 7.8 s; galaxy std 2.2117, finite True
+[5gpc r19] pass 2: forward 5.6 s, gradient 7.8 s; galaxy std 1.4576, finite True
+[5gpc r47] pass 2: forward 5.6 s, gradient 7.8 s; galaxy std 1.4489, finite True
+[5gpc r63] pass 2: forward 5.6 s, gradient 7.8 s; galaxy std 1.2364, finite True
+[5gpc r12] pass 2: forward 5.6 s, gradient 7.8 s; galaxy std 1.2401, finite True
+[5gpc r6] pass 2: forward 5.6 s, gradient 7.8 s; galaxy std 1.7382, finite True
+[5gpc r57] pass 2: forward 5.6 s, gradient 7.8 s; galaxy std 1.7447, finite True
+[5gpc r62] pass 2: forward 5.6 s, gradient 7.8 s; galaxy std 1.4651, finite True
+[5gpc r16] pass 2: forward 5.6 s, gradient 7.8 s; galaxy std 1.4455, finite True
+[5gpc r4] pass 2: forward 5.6 s, gradient 7.8 s; galaxy std 1.4490, finite True
+[5gpc r28] pass 2: forward 5.6 s, gradient 7.8 s; galaxy std 1.4509, finite True
+[5gpc r37] pass 2: forward 5.6 s, gradient 7.8 s; galaxy std 2.2008, finite True
+[5gpc r31] pass 2: forward 5.6 s, gradient 7.8 s; galaxy std 1.4514, finite True
+[5gpc r17] pass 2: forward 5.6 s, gradient 7.8 s; galaxy std 1.7384, finite True
+   max over ranks pass 2: forward 5.6 gradient 7.9
+=== 21:29:44 exit

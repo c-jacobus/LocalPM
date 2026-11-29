@@ -1,0 +1,37 @@
+=== 13:34:15 jaxpm core 384 nstep 64 on 16 GPUs
+[sphere jaxpm w11] tile 512^3: finite True, rms displacement 10.05 Mpc/h (z = 0: expect ~5-7)
+[sphere jaxpm w6] tile 512^3: finite True, rms displacement 10.05 Mpc/h (z = 0: expect ~5-7)
+[sphere jaxpm w7] tile 512^3: finite True, rms displacement 10.05 Mpc/h (z = 0: expect ~5-7)
+[sphere jaxpm w4] tile 512^3: finite True, rms displacement 10.05 Mpc/h (z = 0: expect ~5-7)
+[sphere jaxpm w5] tile 512^3: finite True, rms displacement 10.05 Mpc/h (z = 0: expect ~5-7)
+[sphere jaxpm w8] tile 512^3: finite True, rms displacement 10.05 Mpc/h (z = 0: expect ~5-7)
+[sphere jaxpm w9] tile 512^3: finite True, rms displacement 10.05 Mpc/h (z = 0: expect ~5-7)
+[sphere jaxpm w10] tile 512^3: finite True, rms displacement 10.05 Mpc/h (z = 0: expect ~5-7)
+[sphere jaxpm w14] tile 512^3: finite True, rms displacement 10.05 Mpc/h (z = 0: expect ~5-7)
+[sphere jaxpm w15] tile 512^3: finite True, rms displacement 10.05 Mpc/h (z = 0: expect ~5-7)
+[sphere jaxpm w13] tile 512^3: finite True, rms displacement 10.05 Mpc/h (z = 0: expect ~5-7)
+[sphere jaxpm w12] tile 512^3: finite True, rms displacement 10.05 Mpc/h (z = 0: expect ~5-7)
+[sphere jaxpm w0] tile 512^3: finite True, rms displacement 10.05 Mpc/h (z = 0: expect ~5-7)
+[sphere jaxpm w3] tile 512^3: finite True, rms displacement 10.05 Mpc/h (z = 0: expect ~5-7)
+[sphere jaxpm w2] tile 512^3: finite True, rms displacement 10.05 Mpc/h (z = 0: expect ~5-7)
+[sphere jaxpm w1] tile 512^3: finite True, rms displacement 10.05 Mpc/h (z = 0: expect ~5-7)
+[sphere jaxpm w11] done: 105 tiles in 1758 s
+[sphere jaxpm w8] done: 105 tiles in 1760 s
+[sphere jaxpm w10] done: 105 tiles in 1760 s
+[sphere jaxpm w15] done: 105 tiles in 1760 s
+[sphere jaxpm w12] done: 105 tiles in 1760 s
+[sphere jaxpm w9] done: 105 tiles in 1761 s
+[sphere jaxpm w14] done: 105 tiles in 1761 s
+[sphere jaxpm w13] done: 105 tiles in 1762 s
+[sphere jaxpm w5] done: 106 tiles in 1776 s
+[sphere jaxpm w4] done: 106 tiles in 1776 s
+[sphere jaxpm w7] done: 106 tiles in 1777 s
+[sphere jaxpm w6] done: 106 tiles in 1777 s
+[sphere jaxpm w2] done: 106 tiles in 1777 s
+[sphere jaxpm w1] done: 106 tiles in 1778 s
+[sphere jaxpm w0] done: 106 tiles in 1779 s
+[sphere jaxpm w3] done: 106 tiles in 1779 s
+DISCO-DJ  core 512 tile 640^3, 8 steps: 720 / 720 tiles on 8 GPUs, 1663 GPU-s = 0.462 GPU-h warm (forward 1634 + LS 29); wall 324 s
+JaxPM     core 384 tile 512^3, 64 steps: 1688 / 1688 tiles on 16 GPUs, 26955 GPU-s = 7.488 GPU-h warm (forward 26905 + LS 50); wall 1779 s
+pmwd      core 384 tile 512^3, 16 steps: 1688 / 1688 tiles on 16 GPUs, 4166 GPU-s = 1.157 GPU-h warm (forward 4106 + LS 60); wall 380 s
+=== 14:04:00 exit

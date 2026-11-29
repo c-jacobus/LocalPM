@@ -232,7 +232,7 @@ def forward(eps, prog, conv=None):
 
 def transpose(shape, ct, prog, conv=None):
     """the explicit transpose: cotangents dict(delta=, psi=) (any subset of prog's outputs) -> g_eps of `shape`."""
-    conv = conv or sc.conv1d_fast
+    conv = conv or sc.conv1d_fast_T
     hal, ops = prog["hal"], prog["ops"]
     G = {}
     if "delta" in prog["outs"] and ct.get("delta") is not None:

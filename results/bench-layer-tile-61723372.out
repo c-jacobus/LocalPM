@@ -1,0 +1,134 @@
+=== 00:53:02 arm mpipl (LH_TRANSPORT=mpi LH_PAINT_LOCAL=1)
+[ic] global coarse stages split over 25 GPU(s) (LH_IC_GSPLIT=auto)
+[ic] global coarse stages split over 25 GPU(s) (LH_IC_GSPLIT=auto)
+[5gpc r0] pass 0: forward 114.3 s
+[5gpc r12] pass 0: forward 114.4 s
+[5gpc r0] pass 0: forward 114.3 s, gradient 151.5 s; galaxy std 1.3315, finite True
+[5gpc r12] pass 0: forward 114.4 s, gradient 151.4 s; galaxy std 2.0634, finite True
+[5gpc r0] pass 1: forward 15.1 s
+[r0] [prof] forward pass 1 total 14.9s
+[r0] [prof]   f.solve                       3.6s   24.1%  (n=1)
+[r0] [prof]   f.fold                        2.4s   16.2%  (n=1)
+[r0] [prof]   f.lc                          2.0s   13.6%  (n=1)
+[r0] [prof]   ic.coarse1                    1.6s   10.6%  (n=1)
+[r0] [prof]   ic.coarse2                    1.5s    9.8%  (n=1)
+[r0] [prof]   f.unfold                      1.0s    6.8%  (n=1)
+[r0] [prof]   f.icwin                       0.8s    5.2%  (n=2)
+[r0] [prof]   ic.pass1                      0.8s    5.1%  (n=1)
+[r0] [prof]   f.lp                          0.6s    4.1%  (n=1)
+[r0] [prof]   ic.p2kern                     0.5s    3.4%  (n=1)
+[r0] [prof]   f.own_dL                      0.1s    0.5%  (n=1)
+[r0] [prof]   ic.finish                     0.1s    0.4%  (n=1)
+[5gpc r12] pass 1: forward 15.3 s
+[r12] [prof] forward pass 1 total 15.1s
+[r12] [prof]   f.solve                       3.6s   23.7%  (n=1)
+[r12] [prof]   f.lc                          2.5s   16.3%  (n=1)
+[r12] [prof]   f.fold                        2.2s   14.7%  (n=1)
+[r12] [prof]   ic.coarse1                    1.6s   10.8%  (n=1)
+[r12] [prof]   ic.coarse2                    1.4s    9.3%  (n=1)
+[r12] [prof]   f.unfold                      1.1s    7.4%  (n=1)
+[r12] [prof]   f.icwin                       0.8s    5.1%  (n=2)
+[r12] [prof]   ic.pass1                      0.7s    4.3%  (n=1)
+[r12] [prof]   f.lp                          0.6s    4.0%  (n=1)
+[r12] [prof]   ic.p2kern                     0.5s    3.3%  (n=1)
+[r12] [prof]   f.own_dL                      0.1s    0.5%  (n=1)
+[r12] [prof]   ic.finish                     0.1s    0.4%  (n=1)
+[r12] [prof] gradient pass 1 total 19.4s
+[r12] [prof]   b.solve                       5.1s   26.2%  (n=1)
+[r12] [prof]   b.split_pn                    4.4s   22.9%  (n=1)
+[r12] [prof]   ica.coarse1_b                 3.6s   18.8%  (n=1)
+[r12] [prof]   ica.coarse2_b                 2.2s   11.3%  (n=1)
+[r12] [prof]   ica.pass2_b                   1.2s    6.3%  (n=1)
+[r12] [prof]   b.fold                        0.9s    4.5%  (n=1)
+[r12] [prof]   b.unfold                      0.6s    2.9%  (n=1)
+[r12] [prof]   b.lp                          0.5s    2.4%  (n=1)
+[r12] [prof]   b.lc_bwd                      0.4s    1.9%  (n=1)
+[r12] [prof]   b.icwin                       0.2s    1.3%  (n=2)
+[r12] [prof]   b.toH                         0.1s    0.5%  (n=1)
+[r12] [prof]   ica.pass1_b                   0.1s    0.3%  (n=1)
+[r12] [prof]   ica.finish_b                  0.1s    0.3%  (n=1)
+[r0] [prof] gradient pass 1 total 19.8s
+[r0] [prof]   b.solve                       6.7s   34.1%  (n=1)
+[r0] [prof]   ica.coarse1_b                 3.6s   18.3%  (n=1)
+[r0] [prof]   b.split_pn                    3.2s   16.4%  (n=1)
+[r0] [prof]   ica.coarse2_b                 2.2s   11.1%  (n=1)
+[r0] [prof]   ica.pass2_b                   1.2s    6.2%  (n=1)
+[r0] [prof]   b.fold                        1.0s    4.9%  (n=1)
+[r0] [prof]   b.lp                          0.5s    2.3%  (n=1)
+[r0] [prof]   b.unfold                      0.4s    2.1%  (n=1)
+[r0] [prof]   b.lc_bwd                      0.3s    1.4%  (n=1)
+[r0] [prof]   b.icwin                       0.3s    1.3%  (n=2)
+[r0] [prof]   b.toH                         0.1s    0.5%  (n=1)
+[r0] [prof]   ica.pass1_b                   0.1s    0.3%  (n=1)
+[r0] [prof]   ica.finish_b                  0.1s    0.3%  (n=1)
+[5gpc r12] pass 1: forward 15.3 s, gradient 19.4 s; galaxy std 2.0634, finite True
+[5gpc r0] pass 1: forward 15.1 s, gradient 19.8 s; galaxy std 1.3315, finite True
+   max over ranks pass 1: forward 15.7 gradient 19.8
+=== 01:01:24 arm mpipllr (LH_TRANSPORT=mpi LH_PAINT_LOCAL=1 LH_LR_FRAME=1)
+[ic] global coarse stages split over 25 GPU(s) (LH_IC_GSPLIT=auto)
+[ic] global coarse stages split over 25 GPU(s) (LH_IC_GSPLIT=auto)
+[5gpc r12] pass 0: forward 58.8 s
+[5gpc r0] pass 0: forward 59.2 s
+[5gpc r12] pass 0: forward 58.8 s, gradient 82.4 s; galaxy std 2.0634, finite True
+[5gpc r0] pass 0: forward 59.2 s, gradient 82.1 s; galaxy std 1.3315, finite True
+[5gpc r0] pass 1: forward 11.6 s
+[r0] [prof] forward pass 1 total 11.4s
+[r0] [prof]   f.fold                        2.5s   21.6%  (n=1)
+[r0] [prof]   f.lc                          2.0s   17.8%  (n=1)
+[r0] [prof]   ic.coarse1                    1.6s   14.5%  (n=1)
+[r0] [prof]   ic.coarse2                    1.4s   12.4%  (n=1)
+[r0] [prof]   f.unfold                      1.1s   10.0%  (n=1)
+[r0] [prof]   f.icwin                       0.7s    6.2%  (n=2)
+[r0] [prof]   ic.pass1                      0.6s    5.7%  (n=1)
+[r0] [prof]   ic.p2kern                     0.5s    4.4%  (n=1)
+[r0] [prof]   f.lp                          0.5s    4.2%  (n=1)
+[r0] [prof]   f.solve                       0.2s    1.7%  (n=1)
+[r0] [prof]   f.own_dL                      0.1s    0.6%  (n=1)
+[r0] [prof]   ic.finish                     0.1s    0.5%  (n=1)
+[5gpc r12] pass 1: forward 11.7 s
+[r12] [prof] forward pass 1 total 11.5s
+[r12] [prof]   f.lc                          2.5s   21.3%  (n=1)
+[r12] [prof]   f.fold                        2.2s   19.1%  (n=1)
+[r12] [prof]   ic.coarse1                    1.6s   14.3%  (n=1)
+[r12] [prof]   ic.coarse2                    1.4s   12.2%  (n=1)
+[r12] [prof]   f.unfold                      1.0s    8.5%  (n=1)
+[r12] [prof]   ic.pass1                      0.8s    7.0%  (n=1)
+[r12] [prof]   f.icwin                       0.7s    6.0%  (n=2)
+[r12] [prof]   ic.p2kern                     0.5s    4.3%  (n=1)
+[r12] [prof]   f.lp                          0.5s    4.2%  (n=1)
+[r12] [prof]   f.solve                       0.2s    1.7%  (n=1)
+[r12] [prof]   f.own_dL                      0.1s    0.6%  (n=1)
+[r12] [prof]   ic.finish                     0.1s    0.5%  (n=1)
+[r12] [prof] gradient pass 1 total 15.2s
+[r12] [prof]   b.split_pn                    4.4s   29.2%  (n=1)
+[r12] [prof]   ica.coarse1_b                 3.6s   23.7%  (n=1)
+[r12] [prof]   ica.coarse2_b                 2.2s   14.3%  (n=1)
+[r12] [prof]   ica.pass2_b                   1.2s    8.1%  (n=1)
+[r12] [prof]   b.solve                       1.2s    8.0%  (n=1)
+[r12] [prof]   b.fold                        0.9s    6.0%  (n=1)
+[r12] [prof]   b.lp                          0.5s    3.0%  (n=1)
+[r12] [prof]   b.unfold                      0.4s    2.8%  (n=1)
+[r12] [prof]   b.lc_bwd                      0.4s    2.4%  (n=1)
+[r12] [prof]   b.toH                         0.1s    0.6%  (n=1)
+[r12] [prof]   ica.pass1_b                   0.1s    0.4%  (n=1)
+[r12] [prof]   ica.finish_b                  0.1s    0.4%  (n=1)
+[r12] [prof]   b.icwin                       0.1s    0.4%  (n=2)
+[r0] [prof] gradient pass 1 total 15.4s
+[r0] [prof]   ica.coarse1_b                 3.6s   23.3%  (n=1)
+[r0] [prof]   b.split_pn                    3.2s   21.1%  (n=1)
+[r0] [prof]   b.solve                       2.7s   17.4%  (n=1)
+[r0] [prof]   ica.coarse2_b                 2.2s   14.1%  (n=1)
+[r0] [prof]   ica.pass2_b                   1.2s    7.9%  (n=1)
+[r0] [prof]   b.fold                        1.0s    6.2%  (n=1)
+[r0] [prof]   b.lp                          0.5s    3.0%  (n=1)
+[r0] [prof]   b.unfold                      0.4s    2.7%  (n=1)
+[r0] [prof]   b.lc_bwd                      0.3s    1.8%  (n=1)
+[r0] [prof]   b.toH                         0.1s    0.6%  (n=1)
+[r0] [prof]   ica.pass1_b                   0.1s    0.4%  (n=1)
+[r0] [prof]   ica.finish_b                  0.1s    0.4%  (n=1)
+[r0] [prof]   b.icwin                       0.1s    0.3%  (n=2)
+[r0] [prof]   b.pre_ic_adjoint              0.1s    0.3%  (n=1)
+[5gpc r12] pass 1: forward 11.7 s, gradient 15.2 s; galaxy std 2.0634, finite True
+[5gpc r0] pass 1: forward 11.6 s, gradient 15.4 s; galaxy std 1.3315, finite True
+   max over ranks pass 1: forward 12.0 gradient 15.5
+=== 01:05:36 exit

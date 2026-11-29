@@ -1,0 +1,87 @@
+[rss] 11:04:34 0.0 GiB
+[rss] 11:04:44 7.7 GiB
+[build] short-range force mesh dx / 1 (LH_MF=1)
+[rss] 11:04:54 9.8 GiB
+[rss] 11:05:05 10.3 GiB
+[build] force convf: far field 26 Gaussians on 6 levels of the 152^3 window, short range multilevel on 576^3; transpose dot-product tests rel 1.1e-07 (field), 5.8e-07 (B_k)
+[build] chunk force convf; long-range source deposits order 2; PGD off
+[build] prior domain (2560, 2560, 512) cells = [5000. 5000. 1000.] Mpc/h; active 5x5x1 chunks of 512 (+16) at chunk offset (0,0,0); long-range source on 25 windows of 544^3; OPEN tile: 16-cell 2LPT ghost layer, mesh 576^3
+[build] long range: chunk-LOCAL Dirichlet solves with LPT BCs on 195^3 coarse windows (191^3 interior; 21 cells = 164 Mpc/h beyond the 152^3 potential window), no global solve; WARNING: windows exceed the periodic box along [2] (they wrap)
+[rss] 11:05:15 17.0 GiB
+[rss] 11:05:25 27.3 GiB
+[rss] 11:05:35 27.5 GiB
+[rss] 11:05:45 27.9 GiB
+[rss] 11:05:55 27.9 GiB
+[rss] 11:06:05 27.9 GiB
+[rss] 11:06:15 27.9 GiB
+[rss] 11:06:25 27.9 GiB
+[rss] 11:06:35 28.0 GiB
+[rss] 11:06:45 28.0 GiB
+[rss] 11:06:55 28.0 GiB
+[rss] 11:07:05 28.1 GiB
+[rss] 11:07:15 28.4 GiB
+[rss] 11:07:25 28.4 GiB
+[rss] 11:07:35 28.4 GiB
+[rss] 11:07:45 28.4 GiB
+[build] memory layout at MF 1: lean (cache parked, 3-call backward) -- plans (GiB) fwd 30.8, bwd 51.4 | split 13.9 / 45.9 / 26.1; resident layout needs 276.3, lean 52.4 (incl. inputs 4.5, other caches 218.4, margin 2.0) vs device 78.4
+[build] device-resident mode: lite (GPU 80 GiB); serial paint levels True, prefix recompute True; lightcone cache parked on the host True
+[diffpm] 512 per Gpc/h (dx 1.95312), mesh 1x, 8 steps from a = 0.1, tile 512 + 16 buffer + 16 ghost, tracer none, IC stage in the model; prior domain (2560, 2560, 512)
+[vis] rank 0/1: 4 of 4 (tile, copy) evaluations over 4 copies (0 pure 2LPT; loads [4])
+[rss] 11:07:55 42.1 GiB
+[rss] 11:08:05 43.4 GiB
+[rss] 11:08:16 42.1 GiB
+[rss] 11:08:26 42.1 GiB
+[rss] 11:08:36 42.1 GiB
+[rss] 11:08:46 59.3 GiB
+[rss] 11:08:56 78.8 GiB
+[rss] 11:09:06 95.4 GiB
+[rss] 11:09:16 112.6 GiB
+[rss] 11:09:27 130.4 GiB
+[rss] 11:09:37 149.0 GiB
+[rss] 11:09:47 163.6 GiB
+[rss] 11:09:58 163.6 GiB
+[rss] 11:10:08 163.7 GiB
+[rss] 11:10:18 163.7 GiB
+[rss] 11:10:28 163.7 GiB
+[rss] 11:10:38 183.1 GiB
+[probe] tile start: host RSS 189.2 GiB; P1 (1, 191102976, 3) device
+[probe] lpt displacements: host RSS 189.2 GiB; P1 (1, 191102976, 3) device
+[probe] lpt cross: host RSS 189.2 GiB; P1 (1, 191102976, 3) device
+[rss] 11:10:49 189.3 GiB
+[rss] 11:10:59 189.7 GiB
+[rss] 11:11:09 189.7 GiB
+[rss] 11:11:19 189.7 GiB
+[probe] orig: host RSS 189.7 GiB; P1 (1, 191102976, 3) device
+[vis]   engine miss count 0, uncrossed by geometry 0
+[rss] 11:11:29 189.7 GiB
+[vis] tile 1/25 (0, 0, 0) copy (0, 0, 0): 310258 cells sliced, 0.000 of particles on 2LPT; fwd 43.5 s, slice 9.0 s
+[probe] tile start: host RSS 192.4 GiB; P1 (1, 191102976, 3) device
+[probe] tile start: host RSS 196.3 GiB; P1 (1, 191102976, 3) device
+[rss] 11:11:39 198.9 GiB
+[probe] tile start: host RSS 198.9 GiB; P1 (1, 191102976, 3) device
+[probe] tile start: host RSS 201.4 GiB; P1 (1, 191102976, 3) device
+[probe] lpt displacements: host RSS 201.4 GiB; P1 (1, 191102976, 3) device
+[probe] lpt cross: host RSS 201.6 GiB; P1 (1, 191102976, 3) device
+[probe] orig: host RSS 203.8 GiB; P1 (1, 191102976, 3) device
+[vis]   engine miss count 0, uncrossed by geometry 0
+[vis] tile 5/25 (0, 4, 0) copy (0, -1, 0): 409777 cells sliced, 0.000 of particles on 2LPT; fwd 2.9 s, slice 5.0 s
+[rss] 11:11:49 198.7 GiB
+[probe] tile start: host RSS 198.7 GiB; P1 (1, 191102976, 3) device
+[probe] tile start: host RSS 201.3 GiB; P1 (1, 191102976, 3) device
+[probe] tile start: host RSS 203.8 GiB; P1 (1, 191102976, 3) device
+[probe] tile start: host RSS 206.3 GiB; P1 (1, 191102976, 3) device
+[probe] tile start: host RSS 208.9 GiB; P1 (1, 191102976, 3) device
+[probe] tile start: host RSS 211.6 GiB; P1 (1, 191102976, 3) device
+[probe] tile start: host RSS 214.3 GiB; P1 (1, 191102976, 3) device
+[probe] tile start: host RSS 217.1 GiB; P1 (1, 191102976, 3) device
+[probe] tile start: host RSS 219.8 GiB; P1 (1, 191102976, 3) device
+[2026-11-20T19:12:05.851] error: Detected 1 oom_kill event in StepId=61678613.0. Some of the step tasks have been OOM Killed.
+srun: error: nid008241: task 0: Out Of Memory
+srun: Terminating StepId=61678613.0
+Traceback (most recent call last):
+  File "/global/u1/c/cjacobus/LocalPM/visualizations/make_data_lightcone_cube.py", line 175, in <module>
+    merge()
+  File "/global/u1/c/cjacobus/LocalPM/visualizations/make_data_lightcone_cube.py", line 129, in merge
+    assert parts, "no partial maps"
+           ^^^^^
+AssertionError: no partial maps

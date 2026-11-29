@@ -1,0 +1,9 @@
+name, memory.total [MiB]
+NVIDIA A100-SXM4-80GB, 81920 MiB
+NVIDIA A100-SXM4-80GB, 81920 MiB
+NVIDIA A100-SXM4-80GB, 81920 MiB
+NVIDIA A100-SXM4-80GB, 81920 MiB
+               total        used        free      shared  buff/cache   available
+Mem:             251          21         236           0           1         229
+=== tier 3 Sat Nov 28 12:31:26 PM PST 2026
+[2026-11-28T21:01:26.286] error: *** JOB 62171947 ON nid008369 CANCELLED AT 2026-11-28T21:01:26 DUE TO TIME LIMIT ***

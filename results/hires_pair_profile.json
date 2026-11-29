@@ -1,0 +1,30 @@
+{
+ "a0.5_np16": {
+  "n": 160989184,
+  "cell_mpc": 0.390625,
+  "nc": 307,
+  "occ_mean": 5.563928913371513,
+  "occ_max": 16972,
+  "occ_p99": 108.0,
+  "occ_p999": 622.0,
+  "candidates_per_particle": 3276.0718773753147,
+  "frac_candidates_from_top1pct_cells": 0.8834974418843516,
+  "t_kernel_fwd": 19.211966037750244,
+  "t_kernel_fwd_plus_vjp": 24.303990125656128,
+  "candidates_per_s": 27452273089.993496
+ },
+ "a1_np32": {
+  "n": 160989184,
+  "cell_mpc": 0.390625,
+  "nc": 324,
+  "occ_mean": 4.733274248693646,
+  "occ_max": 36597,
+  "occ_p99": 138.0,
+  "occ_p999": 1080.0,
+  "candidates_per_particle": 11616.39942631177,
+  "frac_candidates_from_top1pct_cells": 0.9598746677559247,
+  "t_kernel_fwd": 131.89600443840027,
+  "t_kernel_fwd_plus_vjp": 158.0051908493042,
+  "candidates_per_s": 14178705963.253075
+ }
+}

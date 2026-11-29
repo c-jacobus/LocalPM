@@ -1,0 +1,29 @@
+[snap_n256_b8_g16 fold] rep 2: forward 1.24s gradient 1.99s
+[snap_n256_b8_g16 fold] saved /pscratch/sd/c/cjacobus/hyppm_runs/speed_gate/paintlocal_snap_n256_b8_g16_ref.npz
+[snap_n256_b12 fold] rep 2: forward 1.25s gradient 2.00s
+[snap_n256_b12 fold] saved /pscratch/sd/c/cjacobus/hyppm_runs/speed_gate/paintlocal_snap_n256_b12_ref.npz
+[snap_n256_b16 fold] rep 2: forward 1.30s gradient 2.11s
+[snap_n256_b16 fold] saved /pscratch/sd/c/cjacobus/hyppm_runs/speed_gate/paintlocal_snap_n256_b16_ref.npz
+[snap_n256_b16_g16 fold] rep 2: forward 1.40s gradient 2.39s
+[snap_n256_b16_g16 fold] saved /pscratch/sd/c/cjacobus/hyppm_runs/speed_gate/paintlocal_snap_n256_b16_g16_ref.npz
+[snap_n256_b8_g16 local] rep 2: forward 1.23s gradient 1.99s
+[snap_n256_b8_g16 local] g: max rel 9.71e-02  rms rel 6.66e-03  max |P-1| 2.02e-03  max 1-r 1.68e-03
+[snap_n256_b8_g16 local] m: max rel 7.33e-04  rms rel 1.79e-04  max |P-1| 2.90e-04  max 1-r 3.06e-07
+[snap_n256_b8_g16 local] ge: max rel 2.60e-01  rms rel 2.39e-02  max |P-1| 1.54e-03  max 1-r 5.91e-04
+[snap_n256_b8_g16 local] forward 1.24 -> 1.23s; gradient 1.99 -> 1.99s
+[snap_n256_b12 local] rep 2: forward 1.24s gradient 1.99s
+[snap_n256_b12 local] g: max rel 9.51e-02  rms rel 6.69e-03  max |P-1| 1.84e-03  max 1-r 1.69e-03
+[snap_n256_b12 local] m: max rel 2.73e-03  rms rel 4.72e-04  max |P-1| 9.41e-04  max 1-r 1.13e-06
+[snap_n256_b12 local] ge: max rel 2.64e-01  rms rel 2.39e-02  max |P-1| 1.40e-03  max 1-r 5.90e-04
+[snap_n256_b12 local] forward 1.25 -> 1.24s; gradient 2.00 -> 1.99s
+[snap_n256_b16 local] rep 2: forward 1.31s gradient 2.12s
+[snap_n256_b16 local] g: max rel 9.76e-02  rms rel 6.64e-03  max |P-1| 2.02e-03  max 1-r 1.68e-03
+[snap_n256_b16 local] m: max rel 7.49e-04  rms rel 1.83e-04  max |P-1| 1.66e-04  max 1-r 3.63e-07
+[snap_n256_b16 local] ge: max rel 2.69e-01  rms rel 2.39e-02  max |P-1| 1.54e-03  max 1-r 5.85e-04
+[snap_n256_b16 local] forward 1.30 -> 1.31s; gradient 2.11 -> 2.12s
+[snap_n256_b16_g16 local] rep 2: forward 1.40s gradient 2.38s
+[snap_n256_b16_g16 local] g: max rel 9.75e-02  rms rel 6.64e-03  max |P-1| 2.07e-03  max 1-r 1.68e-03
+[snap_n256_b16_g16 local] m: max rel 6.08e-04  rms rel 1.39e-04  max |P-1| 4.76e-05  max 1-r 2.32e-07
+[snap_n256_b16_g16 local] ge: max rel 2.69e-01  rms rel 2.39e-02  max |P-1| 1.60e-03  max 1-r 5.83e-04
+[snap_n256_b16_g16 local] forward 1.40 -> 1.40s; gradient 2.39 -> 2.38s
+=== 21:19:34 done

@@ -1,0 +1,8 @@
+job 61817969 node nid008400 Sun Nov 22 09:38:17 PM PST 2026: RES 128 run k2_aba3000_kh seed 1000 data /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_sbi_dm128/sim_03000.npz chains 4
+[k2 env] OM_NBAR 1.4253787794192483 OM_NOISE_K2 3.2150015360105613 kernel lap_lap2 s8 power 0 moves from trajectory 300
+response MAPs: 7 of 7  (Sun Nov 22 09:38:20 PM PST 2026)
+c0 100 trajectories
+c1 100 trajectories
+c2 100 trajectories
+c3 100 trajectories
+done Sun Nov 22 11:31:33 PM PST 2026
