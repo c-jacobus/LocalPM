@@ -1,19 +1,19 @@
 # Transfer bundle: tracer field-level sampling at n = 1e-3 (for a run outside Perlmutter)
 
-Made 2026-12-05 from `/pscratch/sd/c/cjacobus/hyppm_runs` on Perlmutter. The tree under `hyppm_runs/` mirrors that directory; `jh128_logs/` holds the
+Made 2026-12-05 from `/pscratch/sd/c/cjacobus/hyppm_runs` on Perlmutter. The tree under `scratch_runs/` mirrors that directory (named `scratch_runs` here because the repository ignores `hyppm_runs/`; copy its contents INTO your `hyppm_runs/`); `jh128_logs/` holds the
 launchers that live in `hyppm_runs/jh128_logs/` (not otherwise in git). Context: `documentation/SAMPLING_RESULTS.md` sections 9.183 - 9.186.
 
 ## Contents
 
 | path | what |
 |---|---|
-| `hyppm_runs/omega_fisher_per128_b500_dm_mf2_pyrL2.npy` | DM-only phase-mass preconditioner (`OM_FISHER`); needed to import `cosmo3_muse.py` in any mode |
-| `hyppm_runs/cosmo3_sbi_jh128/s0_small_128.npy` | expansion-point field (`MU_J_S0` of `cosmo3_jh_dm_mf2w5_L2_env.sh`); not in the request, but the environment file points at it |
-| `hyppm_runs/cosmo3_muse_trc_cal_n1e3/jhmc/` | phase masses at n 1e-3, b 0.3, GAUSSIAN likelihood (cal.json, cal2.json) |
-| `hyppm_runs/cosmo3_muse_trp_calL{2,3}/jhmc/` | phase masses at n 1e-3 with the POISSON likelihood, levels 2 / 3 -- the CURRENT default's masses (truth-free anneal uses both) |
-| `hyppm_runs/cosmo3_muse_trc_cal/jhmc/` | masses at n 0.05 (b 0.5, Gaussian): used by the n 0.05 Fisher |
-| `hyppm_runs/cosmo3_muse_trc_fish_{n1e3,b03,n5e3,n3e4}_s1000/jhmc/` | Gauss-Newton tracer Fisher at n 1e-3 / 5e-2 / 5e-3 / 3e-4: `fisher_gn.json` + the masses used. The PCG solves (`fishpart_*.npz`, `resp_*.npy`, 268 MB per density) are NOT included -- only needed to redo the assembly |
-| `hyppm_runs/cosmo3_muse_trc_PPn3_s100{0..3}/jhmc/` | truth-started Poisson-pair chains at n 1e-3 (210-230 trajectories each): `chain_c0.json`, resume state `state_c0.npz`, masses |
+| `scratch_runs/omega_fisher_per128_b500_dm_mf2_pyrL2.npy` | DM-only phase-mass preconditioner (`OM_FISHER`); needed to import `cosmo3_muse.py` in any mode |
+| `scratch_runs/cosmo3_sbi_jh128/s0_small_128.npy` | expansion-point field (`MU_J_S0` of `cosmo3_jh_dm_mf2w5_L2_env.sh`); not in the request, but the environment file points at it |
+| `scratch_runs/cosmo3_muse_trc_cal_n1e3/jhmc/` | phase masses at n 1e-3, b 0.3, GAUSSIAN likelihood (cal.json, cal2.json) |
+| `scratch_runs/cosmo3_muse_trp_calL{2,3}/jhmc/` | phase masses at n 1e-3 with the POISSON likelihood, levels 2 / 3 -- the CURRENT default's masses (truth-free anneal uses both) |
+| `scratch_runs/cosmo3_muse_trc_cal/jhmc/` | masses at n 0.05 (b 0.5, Gaussian): used by the n 0.05 Fisher |
+| `scratch_runs/cosmo3_muse_trc_fish_{n1e3,b03,n5e3,n3e4}_s1000/jhmc/` | Gauss-Newton tracer Fisher at n 1e-3 / 5e-2 / 5e-3 / 3e-4: `fisher_gn.json` + the masses used. The PCG solves (`fishpart_*.npz`, `resp_*.npy`, 268 MB per density) are NOT included -- only needed to redo the assembly |
+| `scratch_runs/cosmo3_muse_trc_PPn3_s100{0..3}/jhmc/` | truth-started Poisson-pair chains at n 1e-3 (210-230 trajectories each): `chain_c0.json`, resume state `state_c0.npz`, masses |
 | `jh128_logs/tr_cal.sh`, `tr_cal2.sh`, `tr_cal_lev.sh` | mass calibration (Gaussian; second stage only; Poisson per level) |
 | `jh128_logs/reach.sh` | launcher used for the Fisher response solves (`MU_J_RESP=<j>`) and assembly (`MU_J_FISH=1`) |
 | `jh128_logs/inv_chain.sh` | truth-started chain |
