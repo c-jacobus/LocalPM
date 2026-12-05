@@ -8840,3 +8840,41 @@ width (0.0147 / 0.0082 / 0.0261): unconverged, truth-started. Acceptance 0.55-0.
 **n = 0.05 is not a survey density** (advisor, 2026-12-04: 10-100x too dense; it was this file's own choice for a "dense" tracer, 9.183). Queued at
 n = 1e-3 (shot noise 1000, ~4 tracers per 15.6 Mpc/h cell, n P ~ 10 / 5 at k 0.1 / 0.2): `slurm/cosmo3_tracer_n1e3.sbatch` (job 62649458) = masses
 `trc_cal_n1e3`, Gauss-Newton Fisher `trc_fish_n1e3_s1000` (Gaussian noise approximation), Poisson-pair chains `trc_PPn3_s<seed>`. Results: 9.186.
+
+### 9.186 The tracer at survey density: n = 1e-3, Poisson pair = the DEFAULT (2026-12-04/05; user: "from now on target 10^-3 and the Poisson pair unless stated otherwise")
+
+`cosmo3_jh_tracer_env.sh` defaults are now n 1e-3, b 0.3 SAMPLED in the fixed box [0, 0.7] (`TR_BBOX`; no longer centred on the truth), raw Poisson counts +
+the Poisson block-count likelihood (`TR_POISLIK=1`), level `TR_LEV` (2). Old cases: `TR_NBAR=0.05 TR_POISLIK=0 [TR_POISSON=1]`. Node nid200280.
+
+**Gauss-Newton Fisher by density** (b 0.3 free, level 2, self-mock 1000 at the truth, Gaussian noise 1 / n, 150 its, FDE 3e-5; `trc_fish_{b03,n5e3,n1e3,n3e4}_s1000`,
+masses `trc_cal`, `trc_cal_n{5e3,1e3,3e4}`; `plot_cosmo3_tracer_nbar_corner.py` -> `figures/cosmo3_tracer_nbar_fisher_corner.png`, `results/cosmo3_tracer_nbar_fisher.json`):
+
+| n | per 15.6 cell | F_marg eig (y) | sd Om / s8 / h / b (bias free) | s8, bias held |
+|---|---|---|---|---|
+| 5e-2 | 191 | 0.020 / 0.199 / 1.65 / 22.3 | 0.0156 / 0.0082 / 0.0243 / 0.0070 | 0.0055 |
+| 5e-3 | 19 | 0.013 / 0.147 / 1.11 / 13.8 | 0.0175 / 0.0097 / 0.0273 / 0.0095 | 0.0062 |
+| 1e-3 | 3.8 | 0.010 / 0.111 / 0.61 / 7.40 | 0.0204 / 0.0128 / 0.0320 / 0.0142 | 0.0078 |
+| 3e-4 | 1.1 | 0.007 / 0.077 / 0.32 / 4.00 | 0.0250 / 0.0176 / 0.0395 / 0.0213 | 0.0102 |
+
+H_tt (fixed phases) scales with n (2906 -> 58 at 1e-3); the marginal Fisher falls only 2-3x: the widths are the phase degeneracy, not shot noise. Om / h are the same
+with the bias held; s8 degrades through the s8-b degeneracy. Softest eigenvalue below the method's resolution at every n (lower bounds); Gaussian noise is a rough
+approximation at 1-4 tracers per cell.
+
+**Truth-started chains at n 1e-3** (mocks 1000-1003, L 8, masses `trc_cal_n1e3`, burn 30; `figures/cosmo3_tracer_n1e3_pairs_corner.png`): eps adapts to 0.06-0.125
+(0.02-0.03 at n 0.05), acceptance 0.66-0.75, rms step per trajectory 0.008 / 0.006 / 0.007 / 0.004 (n 0.05: 0.002 / 0.002 / 0.002 / 0.0003).
+* Poisson pair `trc_PPn3` (180-200 per chain): mean - truth -0.0009 +- 0.0106 / -0.0033 +- 0.0078 / -0.0047 +- 0.0162 / +0.0031 +- 0.0055; chain sd 0.0166 / 0.0089 /
+  0.0192 / 0.0092 (60-80% of the forecast width); tau 5-25 (short chains). Single mocks up to 0.05 off in h (mock 1000).
+* Gaussian pair `trc_GGn3` (90-110 per chain, stopped at the new default): -0.0109 +- 0.0074 / -0.0126 +- 0.0056 / -0.0107 +- 0.0118 / +0.0191 +- 0.0066: 2-3 sigma along
+  s8-b, not shrinking. Not settled by four short chains.
+
+**Calibration of the default.** Noise: no free parameter; ABSOLUTE check at the truth of mock 1000 (`pois_report`, printed by jcal and by truth starts): Pearson chi^2 /
+cell 1.0000 at level 3 (30.6 per cell), 1.0215 at level 2 (3.82 per cell, 12% empty; ~2.5 sigma high, cause not confirmed -- the mock clips 1.1e-3 of fine cells), total
+count 125281 vs 125000. Masses with the Poisson likelihood: `trp_calL3`, `trp_calL2` (`tr_cal_lev.sh`): band curvature 268.9 / 68.8 / 26.6 / 13.1 / 7.0 at k 0.015 ..
+0.113 at level 2 (Gaussian likelihood at the same n: 457.5 / 120.5 / 47.8 / 25.1 / 13.2), 64.4 / 24.9 / 12.1 / 6.0 / 3.0 at level 3.
+
+**Truth-free chains.** New in `cosmo3_muse.py`: the pyramid anneal's levels under the Poisson likelihood (block cells 2^l), `MU_J_BOXSTART=<frac>` (theta drawn in the
+central fraction of the flat box, carried to it as a P(k) start is; there is no tracer P(k) posterior). Launcher `jh128_logs/tr_free.sh` (anneal 3:40:50,2:50:inf,
+`MU_J_START=temper`, box fraction 0.25, L 8, eps max 0.15), `slurm/cosmo3_trp_free_1node.sbatch`: jobs 62673446-53 = mocks 1000-1003 x 4 chains, one continuation each
+(`trpf_s<mock>`). Preview on the node (`trpf_pre_s1000`, 55 trajectories): ramp |dH| <~ 2, U 1.048e6 -> 7.33e5, theta released at trajectory 40 with conditional Hessian
+eig ~0 / 0.2-0.4 / 0.7 / 10.6, then wanders widely at level 3 (Om 0.26-0.35, s8 0.72-0.85, b 0.28-0.40) at |dH| < 1.5 -- no run-away of the kind the compressed smoke test
+showed (s8 0.93, b 0.05 after a 4-trajectory ramp). Cleared: the K2 matter jobs (k2t_self*, k2p, k2L, k2lev).

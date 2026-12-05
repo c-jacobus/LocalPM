@@ -7,10 +7,14 @@
 # No P(k) prior / P(k) start draws here (those samples belong to the DM-only K2 likelihood): flat prior in the box.
 source /global/u1/c/cjacobus/LocalPM/investigations/cosmo3_jh_dm_mf2w5_L2_env.sh
 unset MU_J_PKPOST MU_J_PKPRIOR OM_NOISE_K2
-export TR_B=${TR_B:-0.5} TR_NBAR=${TR_NBAR:-0.05}
+# DEFAULTS since 2026-12-04 (user: "from now on target 10^-3 and the Poisson pair unless stated otherwise"; SAMPLING_RESULTS 9.186): n = 1e-3, b = 0.3 SAMPLED in a fixed
+# box TR_BBOX (not centred on the truth), raw Poisson counts + the Poisson block-count likelihood. The old set-up: TR_NBAR=0.05 TR_POISLIK=0 [TR_POISSON=1] [TR_FREE=0].
+# TR_LEV = the likelihood level (default 2 = 15.6 Mpc/h cells). The Gauss-Newton Fisher (MU_J_RESP / MU_J_FISH) is Gaussian: run it with TR_POISLIK=0.
+export TR_B=${TR_B:-0.3} TR_NBAR=${TR_NBAR:-0.001} TR_FREE=${TR_FREE:-1} TR_POISLIK=${TR_POISLIK:-1} TR_BBOX=${TR_BBOX:-0.0,0.7}
+[ -n "${TR_LEV:-}" ] && export OM_LIK_GPYR=$TR_LEV
 export OM_NBAR=$TR_NBAR MU_P0=0.14302696453119998,3.0366466285505247,0.6736,$TR_B,0,0,0
 if [ "${TR_FREE:-0}" = 1 ]; then
-  export MU_FREE=0,1,2,3 MU_J_SD=0.0017,0.02,0.006,0.02 MU_J_BOX="0.115,2.6,0.56,$(python -c "print($TR_B - 0.4)");0.175,3.5,0.80,$(python -c "print($TR_B + 0.4)")"
+  export MU_FREE=0,1,2,3 MU_J_SD=0.0017,0.02,0.006,0.02 MU_J_BOX="0.115,2.6,0.56,${TR_BBOX%,*};0.175,3.5,0.80,${TR_BBOX#*,}"
 else
   export MU_FREE=0,1,2
 fi

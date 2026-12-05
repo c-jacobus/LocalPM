@@ -169,13 +169,45 @@ if MODE in ("runc", "mapstudy", "rune", "pkfisher", "himp", "fdconv", "jmap", "j
 
     _S8POW = float(os.environ.get("OM_MODEL_CORR_S8POW", 0.0)); _S8CAL = float(os.environ.get("OM_MODEL_CORR_S8CAL", 0.8079))   # the kernel's calibration cosmology: Abacus c000
 
-    _POISLIK = os.environ.get("MU_J_POISLIK") == "1"; _PB = 2 ** int(os.environ.get("OM_LIK_GPYR", 0)); _PLAM = (float(os.environ.get("MU_J_POISSON", 0.0)) / M.RES ** 3) * _PB ** 3   # expected counts per block cell at mean density
+    _POISLIK = os.environ.get("MU_J_POISLIK") == "1"; _PB = 2 ** int(os.environ.get("OM_LIK_GPYR", 0)); _PLAM1 = float(os.environ.get("MU_J_POISSON", 0.0)) / M.RES ** 3   # expected counts per FINE cell at mean density
+    def _pois_blk(G, c, d, pb):                        # 9.185: block means over pb^3 fine cells of the model (floored) and of d = counts / (n V_fine); expected counts per block
+        F_ = SPF(G, jnp.zeros(M.SHAPE)); m_ = -F_[1] + jnp.tensordot(c, F_[0], 1); nb_ = M.RES // pb; blk = lambda x: x.reshape(nb_, pb, nb_, pb, nb_, pb).mean(axis=(1, 3, 5))
+        lb_ = _PLAM1 * pb ** 3; return lb_ * jnp.maximum(blk(m_), 1e-4), lb_ * blk(d)
+
+    def _pois_nll(G, c, d, pb):
+        if _BMARG:
+            return _pois_bmarg(G, c, d, pb)[0]
+                               # POISSON likelihood of the tracer COUNTS in block cells (independent Poisson variables: block SUMS, not the pyramid's
+        lam_, n_ = _pois_blk(G, c, d, pb); return jnp.sum(lam_ - n_ * jnp.log(lam_))   # overlapping 1-2-1 blur); the mock is MU_J_POISSON_RAW=1
+
+    _BMARG = os.environ.get("MU_J_POISBMARG") == "1"; _BM0 = float(os.environ.get("MU_J_POISBMARG_B0", 0.35))
+
+    def _pois_bmarg(G, c, d, pb):                      # 9.187 (user: "bias term ... marginalized analytically"): the linear bias b = c[0] INTEGRATED OUT of the Poisson likelihood
+        # under a flat prior, by Laplace: lambda(b) = a + b g per block (a = the constant channel + the other channels, g = the delta_L channel), l(b) = sum(lambda - N ln lambda)
+        # is convex in b and, with ~3e4 cells, Gaussian to high accuracy: -ln int db e^{-l} = l(b^) + 1/2 ln l''(b^) (+ const). b^ by Newton from the box centre (no truth),
+        # iterations under stop_gradient + ONE differentiable Newton step (its derivative is the implicit-function one at convergence). c[0] is ignored. -> (U, b^)
+        F_ = SPF(G, jnp.zeros(M.SHAPE)); nb_ = M.RES // pb; blk = lambda x: x.reshape(nb_, pb, nb_, pb, nb_, pb).mean(axis=(1, 3, 5)); lb_ = _PLAM1 * pb ** 3
+        a_ = lb_ * blk(-F_[1] + jnp.tensordot(c[1:], F_[0][1:], 1)); g_ = lb_ * blk(F_[0][0]); n_ = lb_ * blk(d); lam = lambda b_: jnp.maximum(a_ + b_ * g_, 1e-4 * lb_)
+        d1 = lambda b_: jnp.sum(g_ * (1.0 - n_ / lam(b_))); d2 = lambda b_: jnp.sum(g_ * g_ * n_ / lam(b_) ** 2)
+        a0_, g0_, n0_ = [jax.lax.stop_gradient(x_) for x_ in (a_, g_, n_)]; l0 = lambda b_: jnp.maximum(a0_ + b_ * g0_, 1e-4 * lb_); bh = jnp.asarray(_BM0)
+        for _ in range(8):
+            bh = jnp.clip(bh - jnp.sum(g0_ * (1.0 - n0_ / l0(bh))) / jnp.sum(g0_ * g0_ * n0_ / l0(bh) ** 2), -0.5, 2.0)
+        bh = bh - d1(bh) / d2(bh); lm = lam(bh); return jnp.sum(lm - n_ * jnp.log(lm)) + 0.5 * jnp.log(d2(bh)), bh
+
+    def pois_report(s, p, d, tag=""):                  # 9.186 ABSOLUTE check of the noise model at a state: Pearson chi^2 per block cell (1 for Poisson counts about the model),
+        Sv, vf, tb = PK(p); G = GCH(s, Sv, vf, tb)      # mean count per cell, the deviance per cell, per level
+        for l_ in sorted({int(os.environ.get("OM_LIK_GPYR", 0)), 3, 2}):
+            lam_, n_ = [onp.asarray(x) for x in _pois_blk(G, p[3:3 + NCO], d, 2 ** l_)]; dev = 2 * (onp.where(n_ > 0, n_ * onp.log(onp.maximum(n_, 1e-300) / lam_), 0.0) - (n_ - lam_))
+            log(f"[pois{tag}] level {l_} ({lam_.size} cells of {M.DX * 2 ** l_:.1f} Mpc/h): counts per cell mean {n_.mean():.3f} (model {lam_.mean():.3f}), empty cells {float((n_ == 0).mean()):.3f}; Pearson chi^2 / cell {float(((n_ - lam_) ** 2 / lam_).mean()):.4f}, deviance / cell {float(dev.mean()):.4f}; total count {n_.sum():.0f} vs model {lam_.sum():.0f}; floored model cells {float((lam_ <= 1.0001e-4 * _PLAM1 * 8 ** l_).mean()):.2e}")
+
+    @jax.jit
+    def BHAT(s, p, d):
+        Sv, vf, tb = PK(p); return _pois_bmarg(GCH(s, Sv, vf, tb), p[3:3 + NCO], d, 2 ** int(os.environ.get("OM_LIK_GPYR", 0)))[1]
+
     def Uc(s, p, d, Tk):
         th, c = p[:3], p[3:3 + NCO]; Sv, vf, tb = PK(p); G = GCH(s, Sv, vf, tb)
-        if _POISLIK:                                   # 9.185: POISSON likelihood of the tracer COUNTS in block cells of 2^l fine cells (independent Poisson variables:
-            F_ = SPF(G, jnp.zeros(M.SHAPE)); m_ = -F_[1] + jnp.tensordot(c, F_[0], 1); nb_ = M.RES // _PB   # block SUMS, not the pyramid's overlapping 1-2-1 blur), mean = n V_cell x the
-            blk = lambda x: x.reshape(nb_, _PB, nb_, _PB, nb_, _PB).mean(axis=(1, 3, 5))                     # model's block mean; d = counts / (n V_fine) at the fine cells (MU_J_POISSON_RAW=1)
-            lam_ = _PLAM * jnp.maximum(blk(m_), 1e-4); return 0.5 * jnp.sum(s * s) + jnp.sum(lam_ - _PLAM * blk(d) * jnp.log(lam_))
+        if _POISLIK:
+            return 0.5 * jnp.sum(s * s) + _pois_nll(G, c, d, _PB)
         if NT_ is not None and os.environ.get("MU_J_NOISE") == "tabg":
             Tk = Tk / NT_["rk"]
         if PYR and _S8POW:                             # 9.174: the held field-correction kernel scaled with the cosmology, a(theta) = a_cal (sigma_8(theta) / sigma_8,cal)^p
@@ -535,6 +567,8 @@ if MODE in ("runc", "mapstudy", "rune", "pkfisher", "himp", "fdconv", "jmap", "j
                 if levs not in PYR_VG:
                     def _U(s_, p_, d_, w_):
                         Sv_, vf_, tb_ = PK(p_); G_ = GCH(s_, Sv_, vf_, tb_)
+                        if _POISLIK:                   # 9.186: the anneal's levels under the Poisson likelihood = block cells of 2^l fine cells
+                            return 0.5 * jnp.sum(s_ * s_) + sum(w_[i_] * _pois_nll(G_, p_[3:3 + NCO], d_, 2 ** l_) for i_, l_ in enumerate(levs))
                         return 0.5 * jnp.sum(s_ * s_) + sum(w_[i_] * 0.5 * M.BIAS_NORMAL_LEV(G_, d_, l_)[2] for i_, l_ in enumerate(levs))
                     PYR_VG[levs] = jax.jit(jax.value_and_grad(_U, argnums=(0, 1)))
                 return PYR_VG[levs]
@@ -634,6 +668,9 @@ if MODE in ("runc", "mapstudy", "rune", "pkfisher", "himp", "fdconv", "jmap", "j
         rng = onp.random.default_rng(int(os.environ.get("MU_J_SEED", 0))); tag = os.environ.get("MU_J_TAG", "a")
         white = lambda: jnp.asarray(rng.standard_normal(M.SHAPE))
         y = onp.array([float(v) for v in os.environ["MU_J_Y0"].split(",")]) if os.environ.get("MU_J_Y0") else onp.zeros(NF)
+        if os.environ.get("MU_J_BOXSTART"):             # 9.186 truth-free start without a P(k) posterior: theta drawn uniformly in the central fraction MU_J_BOXSTART of the
+            _u = onp.random.default_rng(int(os.environ.get("MU_J_SEED", 0)) * 7919 + 13).uniform(-1.0, 1.0, NF)   # flat prior box (centre + frac x half-width x U(-1, 1)), by MU_J_SEED;
+            YPK = (0.5 * (JLO + JHI) + float(os.environ["MU_J_BOXSTART"]) * 0.5 * (JHI - JLO) * _u - p0[FREE]) / SDT; log(f"[jhmc] BOX start (truth-free): free parameters {onp.round(p0[FREE] + SDT * YPK, 4)}")   # carried to it as a P(k) start is
         if os.environ.get("MU_J_PKSTART") == "1":
             # 9.161 (option 3): theta starts at a draw of the SAME data's P(k)-only posterior (MU_J_PKPOST, cosmo3_dm_pk_baseline.py samples; truth-free;
             # used for the start and the scales only, never added to the target), the draw picked by MU_J_SEED
@@ -715,6 +752,8 @@ if MODE in ("runc", "mapstudy", "rune", "pkfisher", "himp", "fdconv", "jmap", "j
             lam1, u1 = power(lambda v_: iKh(v_ / Bx), lambda v_: iKh(v_) / Bx, "local mass")
             onp.savez(JD / "local.npz", B=onp.asarray(Bx), w=onp.asarray(w_loc)); log(f"[jstiff] lambda_max k-mass {lam0:.1f} -> local mass {lam1:.1f}; B range {float(Bx.min()):.3f}-{float(Bx.max()):.3f}")
             sys.exit(0)
+        if _POISLIK and (MODE == "jcal" or os.environ.get("MU_J_START", "truth") == "truth"):
+            pois_report(field(y, r), jnp.asarray(pfull(y)), d)
         if MODE == "jcal":                             # 9.108: measured masses at the start state: per-band phase curvature (HVP Rayleigh, gradient
             EPSD = 3e-3; nr = float(jnp.linalg.norm(field(y, r)))   # differences at the CIC plateau, 9.107) and the theta CONDITIONAL Hessian at fixed r
             def gsd(v_):
@@ -756,9 +795,21 @@ if MODE in ("runc", "mapstudy", "rune", "pkfisher", "himp", "fdconv", "jmap", "j
             if os.environ.get("MU_J_CAL_STATE") and f"Hy_{ARM}" in out_ and f"Hy_{ARM}_warm" not in out_:
                 out_[f"Hy_{ARM}_warm"] = out_[f"Hy_{ARM}"]
             out_[f"Hy_{ARM}"] = Hy.tolist(); fo.write_text(json.dumps(out_, indent=1)); sys.exit(0)
+        # 9.187 (user: "step along this direction with calibrated weight"): MU_J_MY_FISH=<fisher_gn.json> -> the theta mass = the calibrated MARGINAL Fisher (phases
+        # integrated out; y units) instead of the conditional Hessian floored at 5% of its largest eigenvalue (which weighs the sigma_8 - bias valley and the ridge with
+        # the fixed-phase curvature's floor). 3 free parameters: the bias-held block (MU_J_MY_FISH_B=held) or the bias-marginalised Schur complement (=marg).
+        # Eigenvalues floored at the ABSOLUTE MU_J_MY_FLOOR (0.08 in y units: at 0.016 the first trajectory at eps 0.058 gave dH +1614 --
+        # the fixed-phase curvature along the softest marginal direction is ~100x its marginal one, so its frequency is ~sqrt(H / M)). Never re-measured.
+        _MYF = None
+        if os.environ.get("MU_J_MY_FISH"):
+            _zf = json.loads(Path(os.environ["MU_J_MY_FISH"]).read_text()); _Ff = onp.array(_zf["F_marg"]); assert onp.allclose(_zf["sd_y"][:NF], SDT[:NF]), "MU_J_MY_FISH: the Fisher's y units differ from MU_J_SD"
+            if NF == 3 and _Ff.shape[0] == 4:
+                _Ff = onp.linalg.inv(onp.linalg.inv(_Ff)[:3, :3]) if os.environ.get("MU_J_MY_FISH_B", "marg") == "marg" else _Ff[:3, :3]
+            _wf, _Vf = onp.linalg.eigh(_Ff[:NF, :NF]); _MYF = _Vf @ onp.diag(onp.maximum(_wf, float(os.environ.get("MU_J_MY_FLOOR", 0.08)))) @ _Vf.T
+            log(f"[jhmc] theta mass = the calibrated marginal Fisher {os.environ['MU_J_MY_FISH']}: eig {onp.round(_wf, 4)} -> mass eig {onp.round(onp.linalg.eigvalsh(_MYF), 4)}")
         My = onp.eye(NF)
         if CAL and f"Hy_{ARM}" in CAL and os.environ.get("MU_J_MY", "1") == "1":   # dense theta mass = this arm's conditional Hessian
-            Hy_ = onp.asarray(CAL[f"Hy_{ARM}"])[:NF, :NF]; w_, V_ = onp.linalg.eigh(Hy_); My = V_ @ onp.diag(onp.maximum(w_, 0.05 * w_.max())) @ V_.T
+            Hy_ = onp.asarray(CAL[f"Hy_{ARM}"])[:NF, :NF]; w_, V_ = onp.linalg.eigh(Hy_); My = _MYF if _MYF is not None else V_ @ onp.diag(onp.maximum(w_, 0.05 * w_.max())) @ V_.T
         CYPK = None
         if os.environ.get("MU_J_PKPOST"):
             # 9.161 (option 3): the P(k)-only posterior covariance of the same data, in y units. MU_J_MY_PK=1: each eigen-direction of the conditional
@@ -771,9 +822,12 @@ if MODE in ("runc", "mapstudy", "rune", "pkfisher", "himp", "fdconv", "jmap", "j
                     w_, V_ = onp.linalg.eigh(onp.asarray(CAL[f"Hy_{ARM}"])[:NF, :NF]); fl_ = onp.array([V_[:, i_] @ _P @ V_[:, i_] for i_ in range(NF)])
                 My = V_ @ onp.diag(onp.maximum(w_, fl_)) @ V_.T
                 log(f"[jhmc] theta mass from the conditional Hessian floored by the P(k) precision: Hessian eigenvalues {onp.round(w_, 2)}, P(k) precision along them {onp.round(fl_, 3)} -> mass eigenvalues {onp.round(onp.maximum(w_, fl_), 3)}")
+        if _MYF is not None:
+            My = _MYF
         LMy = onp.linalg.cholesky(My); iMy = onp.linalg.inv(My)
         NTM = int(os.environ.get("MU_J_TMOVE", 0))
-        PKST = os.environ.get("MU_J_PKSTART") == "1"
+        NBM = int(os.environ.get("MU_J_BMOVE", 0)) if (1 in FREE and 3 in FREE) else 0; BMS = [float(os.environ.get("MU_J_BMOVE_SD", 0.03))]; BMN = [0]; _IA, _IB = (FREE.index(1), FREE.index(3)) if NBM else (0, 0)
+        PKST = os.environ.get("MU_J_PKSTART") == "1" or bool(os.environ.get("MU_J_BOXSTART"))
         if NTM or PKST:
             # 9.161 (option 2): NTM cosmology-only Metropolis moves after every trajectory. Proposal: y' = y + dy and the field rescaled mode by mode so that
             # the linear density of the data-dominated modes is unchanged, s' = Gm s, Gm_k = (S_k(theta) / S_k(theta'))^a_k, a_k = 1 - 1/c_k (c = the measured
@@ -937,14 +991,14 @@ if MODE in ("runc", "mapstudy", "rune", "pkfisher", "himp", "fdconv", "jmap", "j
                     _e = onp.eye(NF)[k_] * 0.05; _gp, _gm = UG(y + _e, r)[1], UG(y - _e, r)[1]
                     # at the edge of the prior box the probe leaves it: that direction keeps a unit entry
                     _Hy[:, k_] = (_gp - _gm) / 0.1 if (_gp is not None and _gm is not None) else onp.eye(NF)[k_]
-                _Hy = 0.5 * (_Hy + _Hy.T); w_, V_ = onp.linalg.eigh(_Hy); My = V_ @ onp.diag(onp.maximum(w_, 0.05 * w_.max())) @ V_.T; LMy = onp.linalg.cholesky(My); iMy = onp.linalg.inv(My); iMy_full = iMy
+                _Hy = 0.5 * (_Hy + _Hy.T); w_, V_ = onp.linalg.eigh(_Hy); My = _MYF if _MYF is not None else V_ @ onp.diag(onp.maximum(w_, 0.05 * w_.max())) @ V_.T; LMy = onp.linalg.cholesky(My); iMy = onp.linalg.inv(My); iMy_full = iMy
                 log(f"[jhmc] {tag}: theta mass re-measured at the resumed state: conditional Hessian eig {onp.round(w_, 2)} (diag {onp.round(onp.diag(_Hy), 2)}); mass eig {onp.round(onp.linalg.eigvalsh(My), 2)}")
         if os.environ.get("MU_J_HY_START") == "1" and T0 == 0:
             # 9.163: the theta mass from the conditional Hessian at the START state (an equilibrium state when MU_J_START=truth on a self-mock)
             _Hy = onp.zeros((NF, NF))
             for k_ in range(NF):
                 _e = onp.eye(NF)[k_] * 0.05; _Hy[:, k_] = (UG(y + _e, r)[1] - UG(y - _e, r)[1]) / 0.1
-            _Hy = 0.5 * (_Hy + _Hy.T); w_, V_ = onp.linalg.eigh(_Hy); My = V_ @ onp.diag(onp.maximum(w_, 0.05 * w_.max())) @ V_.T; LMy = onp.linalg.cholesky(My); iMy = onp.linalg.inv(My); iMy_full = iMy
+            _Hy = 0.5 * (_Hy + _Hy.T); w_, V_ = onp.linalg.eigh(_Hy); My = _MYF if _MYF is not None else V_ @ onp.diag(onp.maximum(w_, 0.05 * w_.max())) @ V_.T; LMy = onp.linalg.cholesky(My); iMy = onp.linalg.inv(My); iMy_full = iMy
             log(f"[jhmc] {tag}: theta mass measured at the start state: conditional Hessian eig {onp.round(w_, 2)} (diag {onp.round(onp.diag(_Hy), 2)})")
         if os.environ.get("MU_J_LSCAN"):
             # 9.182: how smooth is the force along a trajectory-like LINE? f(t) = g(x + t v) . v on a fine grid of trajectory time t (spacing far below
@@ -1158,7 +1212,7 @@ if MODE in ("runc", "mapstudy", "rune", "pkfisher", "himp", "fdconv", "jmap", "j
                 for k_ in range(NF):
                     _e = onp.eye(NF)[k_] * 0.05; _gp, _gm = UG(y + _e, r)[1], UG(y - _e, r)[1]
                     _Hy[:, k_] = (_gp - _gm) / 0.1 if (_gp is not None and _gm is not None) else onp.eye(NF)[k_]
-                _Hy = 0.5 * (_Hy + _Hy.T); w_, V_ = onp.linalg.eigh(_Hy); My = V_ @ onp.diag(onp.maximum(w_, 0.05 * w_.max())) @ V_.T
+                _Hy = 0.5 * (_Hy + _Hy.T); w_, V_ = onp.linalg.eigh(_Hy); My = _MYF if _MYF is not None else V_ @ onp.diag(onp.maximum(w_, 0.05 * w_.max())) @ V_.T
                 LMy = onp.linalg.cholesky(My); iMy_full = onp.linalg.inv(My); iMy = iMy_full; My_ = My
                 log(f"[jhmc] {tag}: theta released at trajectory {t_} (beta {BETA:.3g}{', pyramid weights ' + str(PYR_W) if PYRS else ''}): mass from the conditional Hessian here, eig {onp.round(w_, 2)}")
             if os.environ.get("MU_J_DRAG") and not (PYRS and PYR_RAMP) and t_ >= TFZ:
@@ -1279,8 +1333,29 @@ if MODE in ("runc", "mapstudy", "rune", "pkfisher", "himp", "fdconv", "jmap", "j
                     if TMN[kd] <= int(os.environ.get("MU_J_TMOVE_ADAPT", 400)):
                         # diminishing adaptation of the proposal scale toward 30% acceptance, frozen after MU_J_TMOVE_ADAPT moves of each kind
                         TMS[kd] *= float(onp.exp((float(a2) - 0.3) / onp.sqrt(TMN[kd])))
+            if _BMARG and _POISLIK:                     # the marginalised bias: record its conditional mode b^ in the bias slot of the record
+                _bh = float(BHAT(sv, jnp.asarray(pfull(y)), d))
+            bm_ = None
+            if NBM and t_ >= TFZ and not PYR_RAMP:
+                # 9.187 BIAS-AMPLITUDE move (MU_J_BMOVE per trajectory): the tracer's linear amplitude is (1 + b) sqrt(A) x the phases, so at FIXED field s the pair
+                # (ln A, b) is degenerate along u = ln A + 2 ln(1 + b) = const (broken only by the nonlinear terms): the leapfrog crosses it in ~30-40 trajectories.
+                # Proposal: b' = b + N(0, BMS), ln A' = ln A - 2 ln((1 + b') / (1 + b)), s unchanged (r' compensates the expansion point's shift). A random walk in b
+                # at fixed u: the map (ln A, b) -> (u, b) has unit Jacobian, so the proposal is symmetric and the acceptance is exp(-dU) inside the flat box.
+                bm_ = [0, NBM]
+                for m_ in range(NBM):
+                    q1_ = pfull(y); b2 = q1_[FREE[_IB]] + BMS[0] * rng.standard_normal(); a2 = False; BMN[0] += 1
+                    if b2 > -0.9:
+                        y2 = y.copy(); y2[_IB] = (b2 - p0[FREE[_IB]]) / SDT[_IB]; y2[_IA] = (q1_[FREE[_IA]] - 2.0 * onp.log((1.0 + b2) / (1.0 + q1_[FREE[_IB]])) - p0[FREE[_IA]]) / SDT[_IA]; q2_ = pfull(y2)
+                        if not (onp.any(q2_[FREE] < JLO) or onp.any(q2_[FREE] > JHI)):
+                            r2 = r + field(y, r) - field(y2, r); u2, gy2, gs2, sv2 = UG(y2, r2)
+                            if onp.isfinite(u2) and onp.log(rng.random()) < u - u2:
+                                y, r, u, gy, gs, sv = y2, r2, u2, gy2, gs2, sv2; a2 = True; bm_[0] += 1
+                    if BMN[0] <= 400:
+                        BMS[0] *= float(onp.exp((float(a2) - 0.3) / onp.sqrt(BMN[0])))
             q = pfull(y); dv = derived(q[:3]); T_ = temp(sv, gs) if t_ % 5 == 0 else None
-            rec.append(dict(t=t_, acc=bool(acc), dH=float(dH) if onp.isfinite(dH) else None, eps=float(e_), U=float(u), L=int(NLt), p=q.tolist(), Om=dv[0], s8=dv[1], h=dv[2], T=T_, beta=BETA, pyr=({str(k_): v_ for k_, v_ in PYR_W.items()} if PYRS else None), tm=tm_, tms=(list(TMS) if NTM else None)))
+            if _BMARG and _POISLIK:
+                q = onp.array(q); q[3] = _bh
+            rec.append(dict(t=t_, bm=bm_, bms=(BMS[0] if NBM else None), acc=bool(acc), dH=float(dH) if onp.isfinite(dH) else None, eps=float(e_), U=float(u), L=int(NLt), p=q.tolist(), Om=dv[0], s8=dv[1], h=dv[2], T=T_, beta=BETA, pyr=({str(k_): v_ for k_, v_ in PYR_W.items()} if PYRS else None), tm=tm_, tms=(list(TMS) if NTM else None)))
             _tlast = time.time() - t1
             if SNAP:
                 _a, _b = _slices(field(y, r), q); onp.savez(SNAPD / f"snap_{t_:05d}.npz", dL=_a, dm=_b, p=q, Om=dv[0], s8=dv[1], h=dv[2], U=float(u), acc=bool(acc))
