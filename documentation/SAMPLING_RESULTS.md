@@ -8430,3 +8430,413 @@ node check above used `XFZ=0`.
 estimate). The node check k2x_here1000 (continuation of k2_self1000, 24-27 trajectories before the node ended) shows the same band powers as the source
 states: k 0.15-0.2 0.87-0.90, k 0.2-0.3 0.94-0.99, k < 0.05 0.78-0.80 against the true field's 0.96 (the low-k modes are data-held, r 0.997: their
 whitened amplitude is low because theta sits at ln A +0.3 / omega_m -0.03 -- the same offset seen from the phase side).
+
+### 9.176 (2026-11-30) Status figures: P(k) and field-level estimates against their Fisher forecasts (K2 noise, 15.6 Mpc/h)
+
+`investigations/plot_cosmo3_k2_status.py` (CPU) -> `figures/cosmo3_k2_widths_vs_fisher.{png,pdf}`, `figures/cosmo3_k2_corner_selfmock1000.{png,pdf}`,
+`results/cosmo3_k2_status.json`. New inputs: the P(k) Fisher under the K2 noise (`PKB_TAG=mf2k2 PKB_FISHER=1` fit -> `results/cosmo3_dm_pk_fisher_mf2k2.json`:
+sd 0.0301 / 0.00875 / 0.0507 in Omega_m / sigma_8 / h; the 9 mocks' posterior sd 0.0273 / 0.0088 / 0.0447, pull rms 0.82 / 1.18 / 0.86 -- P(k) is calibrated
+and at its Fisher bound), and a Gauss-Newton FIELD-LEVEL Fisher with the phases marginalised (`cosmo3_muse.py` `MU_J_RESP` per parameter, then
+`MU_J_FISH=1`: F = H_tt - H_ts H_ss^-1 H_st, PCG for H_ss^-1 H_st, at the truth of self-mocks 1000 / 1004 / 1006; `$R/cosmo3_muse_jdm2w_fishK2_s*/jhmc/
+fisher_gn{,_cg40}.json`). H_tt (eig 52-55 / 1150-1260 / 9200-10050 in y) is the conditional curvature the sampler measures; the coupling term cancels
+99-99.9% of it. **The field Fisher is NOT converged:** 40 PCG iterations (residual 1%) give sd 0.0035 / 0.0019 / 0.0064 (mocks 1000, 1004; 1006 3x wider);
+at 120 iterations (0.1-0.3%) the eigenvalues of F fall 7-50x (mock 1000: 0.385 / 7.6 / 59 -> 0.089 / 0.57 / 7.7) and two of three mocks lose positive
+definiteness (FD Hessian-vector products not exactly symmetric at a 99.9% cancellation). Mock 1000 at 120 iterations: sd 0.0113 / 0.0042 / 0.0151 =
+0.38 / 0.48 / 0.30 of the P(k) Fisher. Since an unconverged PCG solve makes F too LARGE, every field Fisher width here is a LOWER bound; it has not stopped
+growing. Truth-started chains (rms over 8 seeds / sqrt 2 at trajectory 150, also a lower bound, still growing): 0.0035 / 0.0039 / 0.0121. The fixed-phase
+Fisher (phases held at the truth) is 30-100x tighter (0.00033 / 0.00016 / 0.00056) -- it is not a forecast for the marginal. Reading: the field level
+tightens sigma_8 by at most ~2x and Omega_m / h by at most ~3x over P(k) at this resolution and noise, the gain is along a direction whose marginal Fisher
+is nearly singular (the 9.175 ridge), and the truth-free chains' offsets (-1 to -4 sigma_P(k) in sigma_8) are outside both the P(k) posterior's and the
+truth-started chains' spread: unconverged chains, not information.
+
+### 9.177 (2026-11-30) Tempered phase burn-in: the start problem solved, the 9.175 continuations replaced
+
+User: "how can we improve their convergence or get them into the truth basin early?" ... "go ahead, replace the queued runs once the test passes".
+`cosmo3_muse.py jhmc`, opt-in: `MU_J_BETA=b0:T` (U = 1/2 |s|^2 + beta U_lik, beta = b0^(1 - t/T), phase mass 1 + beta (c - 1), theta priors untempered),
+`MU_J_START=temper` (the Wiener CR at the starting beta), `MU_J_REFLECT` (reflecting theta box walls, default on with tempering; ELASTIC in the kinetic
+metric, p' = p - 2 v_k / (M^-1)_kk e_k), `MU_J_EPS_MAX`, theta mass re-measured at release (t = MU_J_TFREEZE), `rec["beta"]`. Tests on self-mock 1000 on the
+interactive node (`$PSCRATCH/hyppm_runs/jh128_logs/tdiag.sh`, runs k2t_d*, k2t_f*, k2t_e*):
+* Tempering theta TOGETHER with the phases is wrong: at small beta the phases are prior-like and the tempered likelihood rewards LOW AMPLITUDE (at fixed
+  beta = 1e-3 theta ran to Omega_m 0.22 / sigma_8 0.72, the omega_m box edge, in 5 trajectories). Theta is therefore HELD (at its P(k)-posterior draw)
+  through the ramp and released at beta = 1 -- tempering of the phases only.
+* Two plumbing bugs found on the way: hitting the omega_m box edge (0.115; 11% of mock 1000's P(k) posterior lies below 0.118) -> dH = inf for every
+  trajectory; a first velocity-flip reflection through the dense, near-degenerate theta mass changed K_theta by +410 at one crossing (per-step trace,
+  `MU_J_TRACE=1 MU_J_INT=leapfrog`); the elastic reflection fixes it. Step-size adaptation at small beta grew the step to 0.22 (10x the beta = 1 scale)
+  and every trajectory after the ramp diverged: capped (0.035) and adapted 60 trajectories past the ramp.
+* Result, ramps of 40 / 60 / 100 trajectories: phase power per mode at k 0.15-0.2 / 0.2-0.3 = 0.99 / 1.01 (40, at release), 0.89 / 1.04 (60, 35 past
+  release), 0.93 / 1.02 (100, at release), against 0.75 / 0.53 for the 9.174 start at trajectory 70 and 0.85-0.89 / 0.93-0.98 after 700. After release
+  (60-ramp): U 1.0658-1.0661e6 = the equilibrium value within 35 trajectories, acceptance normal apart from the first few trajectories before the theta
+  mass re-measure was added; sigma_8 0.806 -> 0.816 in 35 trajectories (truth 0.808; P(k) start draw 0.806) -- no collapse to 0.78-0.79. Theta then
+  still has to cross the 9.175 ridge from the P(k) draw (~1 sigma_P(k) ~ 3 sigma_field away): this fixes the start, not the slow ridge.
+* Submitted (replacing the 30 k2x jobs, cancelled unrun): `slurm/cosmo3_k2x_1node.sbatch` with XSTART=temper, MU_J_BETA=0.001:300, XFZ=300 (theta held
+  for the ramp), XWARM=360, MU_J_EPS_MAX=0.035; 6 chained 4-h jobs per run, `results/cosmo3_k2t_campaign_jobs.tsv`: k2t_self1000 / 1001 / 1002, k2t_aba3001,
+  k2t_aba3000 (held kernel). Read with `cosmo3_jdm_phase_bands.py k2t_self1000 --seed 1000` (k 0.15-0.2 must be ~1 at release) and the status script
+  (only beta = 1 trajectories after release count).
+
+### 9.178 (2026-12-01) Smoothing-scale audit on the self-mocks: no level is biased; the cost is mixing, and it grows with resolution
+
+User: "audit the impact of the smoothing scale on these offsets. Ideally for the self-mock DM-only we should need zero smoothing or at least the pyramid
+likelihood definition". Same fine-level noise at every level (the L2 K2 model: OM_NBAR 1.4254, OM_NOISE_K2 3.215; the mocks are drawn with it, so each
+level's pyramid likelihood is the exact likelihood of its coarse data); level 0 = no smoothing (3.9 Mpc/h cells; `MU_LIK=pyr OM_LIK_GPYR=0` runs: A = 1).
+Launchers `$PSCRATCH/hyppm_runs/jh128_logs/{jscore_lev.sh, cal_lev.sh}`, envs `investigations/cosmo3_jh_dm_lev{0,1,3}_audit_env.sh`.
+
+(a) Fixed-phase score at the truth, 8 self-mocks (`results/cosmo3_jscore_jscore_lev{0..3}_fixedN.json`): chi^2 / cell 1.0003 / 1.0023 / 1.0062 / 1.0009 at
+L0 / L1 / L2 / L3; the Newton shift at fixed phases in its own sd has mean within +-0.5 and rms 0.6-1.1 at every level -- NO level is biased at the truth,
+level 0 included. The conditional (fixed-phase) curvature grows ~2-3x per level toward L0 (weakest eigenvalue 17 / 56 / 131 / 292 in y; fixed-phase sd
+0.020 / 0.011 / 0.0073 / 0.0049 of the P(k) sd in Omega_m, L3 -> L0).
+
+(b) Truth-started chains, 4 seeds per level at L0 / L1 / L3 (masses measured per level at the truth, `cosmo3_muse_jdm2w_calLev*`; 3 chains per GPU, only
+40 trajectories each before the node ended) against the 8-seed L2 run of 9.175: no drift at any level (second-half mean offsets within 1.1 se; L0's h at
+trajectories 0-14 +0.0019 = 4.9 se, back to 0.9 se after). Mixing at matched trajectory (t 25-40), rms over seeds / sqrt 2 in (Omega_m, sigma_8, h):
+L0 0.0007 / 0.0006 / 0.0018, L1 0.0015 / 0.0016 / 0.0046, L2 0.0022 / 0.0018 / 0.0062, L3 0.0076 / 0.0038 / 0.030 (= 0.25 / 0.43 / 0.60 of the P(k) sd);
+per-trajectory theta step 0.00035 / 0.00061 / 0.0010 / 0.0017 in Omega_m: ~1.7x smaller per finer level.
+
+Reading: the truth-free offsets are not a smoothing artefact; for self-mocks any level, level 0 included, is a valid likelihood. What the level changes is
+the information and, with it, the sampler's stiffness: level 0 moves theta ~3x slower per trajectory than level 2, and its posterior width (not yet
+measured: these chains are still spreading at every level) is at most a few times narrower. Not settled by 40 trajectories: whether finer levels need
+MORE trajectories per posterior width. Proposed next (not run): a coarse-to-fine homotopy (L3 -> L2 -> L1 -> L0, theta and phases carried across, each
+stage a consistent likelihood -- unlike the beta tempering of 9.177, which biases theta at small beta); L3 already spreads over 25-60% of the P(k) sd in
+40 trajectories, so the coarse stage reaches the truth basin quickly and each finer stage starts near its own posterior.
+
+### 9.179 (2026-12-02) Pyramid anneal sampler: built; level 3 from the prior works, the mixed hand-over failed and was replaced; tests queued
+
+User: "Build and test the pryamid anneal sampler". `cosmo3_muse.py jhmc` `MU_J_PYR="l:ramp:hold,..."` (levels coarse -> fine), `MU_J_PYR_CAL="l:dir,..."`
+(per-level cal.json / cal2.json; levels 0 / 1 / 3 measured in 9.178, level 2 = k2_self1000), `MU_J_PYR_B0` (1e-3), `MU_J_PYR_MIX`; `omega_hmc_open.
+BIAS_NORMAL_LEV` (the pyramid likelihood at an explicit level; one compiled value-and-gradient per set of active levels, the forward shared); phase mass
+1 + sum_l w_l (c_l - 1); theta HELD in every ramp, free in every hold, mass re-measured at each release; `rec["pyr"]`. DM-only self-mocks, no kernel.
+Start: no MAP at all -- `MU_J_NOMAP=1 MU_J_START=temper` = a prior draw at weight b0, theta at a (half-offset) P(k)-posterior draw. Launchers
+`$PSCRATCH/hyppm_runs/jh128_logs/tpyr.sh`, `slurm/cosmo3_k2p_1node.sbatch`. Also fixed: the cosmology move's map exponent a_k was built from the TEMPERED
+phase mass (a ~ 0.007: inert moves in MU_J_BETA runs); it now uses the beta = 1 / sampling-level mass (efficiency only; the queued k2t runs pick it up).
+
+Test 1, self-mock 1000, 4 truth-free chains on an 80 GB node, "3:40:50,2:50:hold" with the first hand-over rule (w_3 = 1 - beta, w_2 = beta):
+* Level 3 (ramp 40 from the prior, hold 50): dH < ~2, nearly all accepted; at the end sigma_8 0.808 / 0.810 / 0.812 / 0.809 (truth 0.8079; no collapse),
+  Omega_m 0.306 / 0.302 / 0.282 / 0.307, h 0.669 / 0.695 / 0.710 / 0.638 from starts at h 0.62-0.69; phase power 1.00-1.05 at k > 0.1, 0.74-0.82 / 0.85-0.92
+  in the two lowest bands (r with the true phases 0.98 / 0.88 / 0.35 at k < 0.05 / 0.05-0.1 / 0.1-0.15: level 3 holds k < 0.1).
+* Hand-over to level 2: FAILED. U rose to 1.19-1.23e6 mid-ramp and was 1.14-1.18e6 at release (equilibrium 1.065e6); theta then ran to sigma_8 0.94-1.04,
+  Omega_m 0.37-0.39 in 60 trajectories (phase power 0.5-0.75 at k < 0.2, 1.2-1.9 at 0.2-0.4).
+Test 2 (cause): a SINGLE-stage level-2 anneal from the prior, ramp 65, b0 = 1e-3 against 1e-6, 2 chains each. Both end the ramp near equilibrium -- b0 1e-3:
+U 1.0697e6, phase power 0.97 / 0.89-0.92 / 1.02 at k 0.1-0.15 / 0.15-0.2 / 0.2-0.3; b0 1e-6: U 1.078-1.081e6, 0.90-0.93 / 0.82-0.85 / 1.05 (six decades in
+65 trajectories is the faster ramp per decade: worse). After release sigma_8 stays 0.805-0.819. So the first reading ("b0 too large: the new level snaps
+on at once") was WRONG; a ramp of the level alone from the prior is fine at b0 1e-3. What differs in the hand-over is the coarse level kept at weight
+1 - beta: its shell-averaged curvature stays in the phase mass (c_3 = 1460 / 430 / 90 at k 0.11 / 0.14 / 0.16, from the few aliased combinations level 3
+constrains), so the directions level 2 must fit are ~30x too heavy: U_lik,2 fell only 5x by beta 0.06 where the single-stage ramp falls 50x by 0.04.
+**Hand-over now (default): the finer level is ramped ALONE from b0, theta held; the coarse stage hands over the cosmology, not the phases.** NOT YET RUN.
+Queued (4-hour jobs, each with one continuation): 62480945 -> 62480947 `k2p_self1000` "3:40:50,2:65:hold" (nyx_g); 62480949 -> 62480951 `k2p1_self1000`
+"2:65:hold" (cusp_g; the single-stage control: is the level-3 stage worth its 90 trajectories?). Read with the status script's columns per chain and
+`cosmo3_jdm_phase_bands.py k2p_self1000 --seed 1000`. Open: the level-3 stage's value is the cosmology it hands over (sigma_8 on the truth, h moved
+0.62 -> 0.67); whether that survives the level-2 ramp and shortens the ridge crossing is what the two queued runs compare.
+
+#### 9.179.1 Corrected hand-over, run (2026-12-03, node nid200361, self-mock 1000, 2 chains per arm, matched starting cosmologies)
+
+Runs `k2pn_a` (`MU_J_PYR=3:40:50,2:65:1000000`, level-2 sampling from t 155) and `k2pn_b` (`2:65:1000000`, sampling from t 65); 280-297 trajectories each.
+
+* **The corrected hand-over (finer level ramped ALONE, theta held) works.** U at release 1.0685-1.073e6, 1.066-1.068e6 25 trajectories later (equilibrium
+  1.065e6; the mixed hand-over ended 1e5 above and the cosmology ran away). No runaway, acceptance 0.69-0.73 in both arms.
+* **The level-3 stage buys nothing.** Last 40 trajectories, (Omega_m, sigma_8, h), truth (0.3152, 0.8079, 0.6736):
+
+  | chain | start theta | mean | offset / P(k) sd | offset / truth-started spread |
+  |---|---|---|---|---|
+  | a c0 (L3 -> L2) | 0.3207 0.8056 0.6237 | 0.2989 0.8194 0.7360 | -0.6 +1.3 +1.4 | -4.7 +2.9 +5.2 |
+  | a c2 (L3 -> L2) | 0.2850 0.8039 0.6884 | 0.2930 0.8222 0.7400 | -0.8 +1.6 +1.5 | -6.3 +3.7 +5.5 |
+  | b c0 (L2 only)  | 0.3207 0.8056 0.6237 | 0.3006 0.8146 0.7179 | -0.5 +0.8 +1.0 | -4.2 +1.7 +3.7 |
+  | b c2 (L2 only)  | 0.2850 0.8039 0.6884 | 0.2812 0.8146 0.7414 | -1.2 +0.8 +1.5 | -9.7 +1.7 +5.6 |
+
+  The single-stage arm is at least as close at the same wall time, with 90 more sampling trajectories. Default = the single-stage level-2 anneal from the
+  prior (no MAP). sigma_8 0.815-0.822: the old 0.78-0.79 collapse is gone, but all four chains sit on the SAME side (Omega_m low, h high, sigma_8 high), i.e.
+  displaced along the ridge by 4-10 truth-started spreads; within-window sd is 0.001-0.002 / 0.002 / 0.004-0.005. Two chains per arm: no seed-averaged claim.
+* **The remaining k 0.15-0.2 "power deficit" is NOT disequilibrium -- it is the ridge position.** Whitened power per mode in bands 0.05-0.1 / 0.1-0.15 /
+  0.15-0.2: truth 1.069 / 1.008 / 0.970, truth-free states 1.03-1.07 / 0.956-0.974 / 0.883-0.903, i.e. ratio ~1.0 / 0.95-0.97 / 0.91-0.93. Linear theory
+  (CAMB) P_truth / P_chain at each chain's own (Omega_m, sigma_8, h): 1.00-1.02 / 0.95-0.97 / 0.93-0.96. The whitened field is delta / sqrt(P_theta): a chain
+  at Omega_m low / h high has more linear power at k > 0.1, so its constrained modes carry less whitened power. Four-state decomposition agrees with a
+  calibrated conditional posterior: scatter about the truth-free mean 0.161 = truth - mean power 0.157 at 0.15-0.2 (0.034 = 0.033 at 0.1-0.15).
+  **Consequence for the diagnostic: `cosmo3_jdm_phase_bands.py` reads 1 at equilibrium only AT THE TRUE COSMOLOGY; compare against P_truth / P_theta of the
+  chain's own theta before calling a band out of equilibrium.** The 0.2-0.3 band (prior-dominated, r 0.33) reads 1.00-1.01 in every chain.
+* Caveat on the truth-started chains as a reference: at t 340 `invK2_s1000` still correlates with the truth at 0.977 / 0.738 in k 0.15-0.2 / 0.2-0.3, where
+  independent posterior draws give 0.83 / 0.33. Their phases have not left the truth, so their theta spread (the "truth-started spread" above) is a LOWER
+  bound on the posterior width; offsets in those units overstate the tension.
+
+Status: the start problem is solved (anneal from the prior, no MAP, healthy in ~65 trajectories); what is left is the ridge walk alone, in which theta and
+the k 0.1-0.2 phase amplitude move together. Batch tests 62480945 / 47 (`k2p_self1000`) and 62480949 / 51 (`k2p1_self1000`), 4 chains each, still queued.
+
+### 9.180 Accelerating the ridge: the PHASES are the slow part (2026-12-03; debug-queue tests, self-mock 1000, level 2, K2 noise)
+
+Question (user): accelerate the stepping along the degenerate direction and its coupling to the phase amplitude; is conjugate gradient relevant? All tests
+resume from the equilibrated level-2 states of 9.179.1 (`k2pn_b` c0 / c2, `k2pn_a` c0 / c2 at t 280-297). Launchers `slurm/cosmo3_k2{r,d,l}_debug.sbatch`,
+`slurm/cosmo3_k2L_1node.sbatch`; diagnostic `investigations/cosmo3_jdm_phase_mobility.py` (CPU).
+
+**(a) Fixed response coordinates s = r + sum_j y_j x_j (x_j = H_ss^-1 (-H_s,yj), Gauss-Newton PCG, 120 its at the TRUTH state; `MU_J_RESP_LOAD` on a
+`MU_J_NOMAP` run, states converted) -- NEGATIVE.** Conditional theta Hessian eigenvalues (y units) measured at the resumed state in each arm's coordinates:
+plain 19 / 101 / 250; CG response 38 / 1003 / 9156 (c0) and 24 / 220 / 265 (c2); one-step response M^-1 (-H_s,yj) (no CG; cosine 0.06-0.10 with the CG
+one) 3808 / 1.2e5 / 1.3e6. theta step per trajectory over 17 trajectories: no arm above the control. A response solved at one state does not soften theta at
+another (the 9.175 reach records say the same: c = 1.3 on the ridge axis at its own state, 54 at another). CG gives the best LOCAL direction (reach 0.88 y vs
+0.2 y at fixed phases) but it is state-specific; no fixed linear coordinate can carry it. Do not retry fixed response coordinates / response-MAP shifts.
+
+**(b) Drag move (`MU_J_DRAG=scale:n[:count[:eps]]`, new, exact): theta carried along a prescribed smoothstep path over n leapfrog steps of the phases alone,
+accepted on the work -- NEGATIVE, and it measures the friction.** 32 moves: work ~ 11 |dy|^2 at n = 144 and ~3x that at n = 48 (same dy 0.61: 13.2 at 48, 4.0
+at 144; dy 1.84 at 144: 40.9), i.e. W ~ gamma dy^2 / n with gamma ~ 1600 steps per y^2; accepted 2 / 32 (|dy| 0.14, 0.18). W ~ 1 / n is friction, not a
+ballistic cost: a 3 y move needs ~14,000 steps, the same as the plain chain's diffusion (Einstein relation). No cosmology-side protocol beats the rate at which
+the phases rearrange.
+
+**(c) The constrained phases are ~100x wider than their mass and take > 1000 trajectories at L = 24.** One chain against itself 17 trajectories (410 steps)
+later, against two independent chains (posterior scatter; equals chain x truth, so the posterior is calibrated):
+
+| k band | phase mass (mean curvature) | 1 - r, 17 trajectories | 1 - r, independent chains | mass x variance | trajectories to decorrelate (random walk) |
+|---|---|---|---|---|---|
+| 0.05-0.10 | 11333 | 0.0001 | 0.0074 | 84 | ~1280 |
+| 0.10-0.15 | 3036 | 0.0004 | 0.033 | 100 | ~1300 |
+| 0.15-0.20 | 808 | 0.0019 | 0.17 | 140 | ~1520 |
+| 0.20-0.25 | 197 | 0.0076 | 0.49 | 96 | ~1100 |
+| 0.25-0.30 | 43 | 0.033 | 0.77 | 33 | ~400 |
+| 0.30-0.40 | 6 | 0.25 | 0.95 | 6 | ~64 |
+
+The measured shell curvature (the runbook's Fisher mass) is the MEAN eigenvalue; the marginal variance is the mean INVERSE eigenvalue. Level 2 has 32^3 =
+32768 data cells against ~33,000 Fourier degrees of freedom below k 0.25 alone and a non-linear forward (cell sigma 1.6), so within a shell a minority of
+stiff directions carries the curvature and most directions are soft; the stiff subspace turns with the state (why (a) fails). The cosmology moves only as
+fast as these phases: this is the "ridge". The PCG solves show the same conditioning (120 its to 1e-3: kappa ~ 1e3).
+
+**(d) Trajectory length, judged on the phases (one chain per arm, equal wall time, ~650-930 steps; fraction of the equilibrium 1 - r reached, bands below
+k 0.25):** L 24: 0.021-0.029 (37 trajectories, acc 0.84); L 96: 0.046-0.081 (9, acc 0.56); L 192: 0.032-0.042 (3, acc 0.33); L 384: 0.090-0.148 (2, one
+accepted). One accepted ~380-step trajectory moved the k 0.15-0.2 band by 0.018, against 1.1e-4 per accepted 24-step trajectory: 60% of the ballistic L^2
+law. So the soft directions move BALLISTICALLY for at least ~400 steps, and per gradient long trajectories gain ~2x (L 96) to ~5x (L 384) even at the
+unadjusted step (dH +2..+3: eps 0.018 is too large for them). The 9.175 statement "long trajectories (192 / 768) move theta no further per gradient" looked
+at theta only, over a few trajectories; theta oscillates in its conditional well and follows the phases. Small numbers: one chain per arm, 2-9 trajectories.
+
+Follow-up queued: `k2L256` (L 256, eps 0.014, 4 chains from the four states; debug jobs 62521772-74) and `k2L768` (L 768, eps 0.012; cusp_g 62521775 / 76).
+If ballistic motion holds to ~1000-2000 steps, the constrained phases (and with them theta) decorrelate in a few trajectories, ~10x fewer gradients than now.
+
+Queue hygiene the same day: cancelled `k2p_self1000` (62480945 / 47: answered in 9.179.1) and the Abacus tempered runs `k2t_aba3000 / 3001` (62322529-40:
+on hold until self-mocks recover the truth; start superseded). Kept: `k2t_self100{0,1,2}`, `k2p1_self1000`.
+
+#### 9.180.1 Long trajectories on the node (2026-12-03, nid001473 shared with two other sessions' HMF runs: no wall-time numbers): phases yes, cosmology NO
+
+`k2L256` (L 256 jittered, eps 0.014) and `k2L768` (L 768, eps 0.012), chains c0 / c1 from the states `k2pn_b` c0 / c2 (t 280).
+
+| run | trajectories (accepted) | steps | fraction of the equilibrium 1 - r, k 0.05-0.1 / 0.1-0.15 / 0.15-0.2 / 0.2-0.25 | theta net move (y) | theta rms step per trajectory (y) |
+|---|---|---|---|---|---|
+| L 24 (`k2l_24`) | 37 (31) | 846 | 0.022 / 0.024 / 0.021 / 0.029 | -4.1 +4.2 -2.4 | 0.51 0.59 0.46 |
+| L 256 c0 | 9 (3) | 2559 | 0.092 / 0.133 / 0.139 / 0.196 | -1.6 +1.6 -2.0 | 0.56 0.62 0.50 |
+| L 256 c1 | 9 (3) | 2486 | 0.089 / 0.127 / 0.134 / 0.194 | +1.1 -1.3 -0.4 | 0.37 0.46 0.34 |
+| L 768 c0 | 4 (2) | 2936 | 0.226 / 0.354 / 0.428 / 0.590 | -0.1 +0.2 -0.3 | 0.25 0.47 0.38 |
+| L 768 c1 | 3 (2) | 2318 | 0.225 / 0.349 / 0.430 / 0.587 | -1.0 +1.2 -1.0 | 0.35 0.59 0.68 |
+
+* **Hypothesis "the phases move ballistically": CONFIRMED to ~1000 steps.** Two accepted ~700-1000-step trajectories carry the constrained phases 23-59% of
+  the way to an independent posterior draw, identically in both chains; L 24 needs ~8-10x the gradients for the same (0.022-0.029 per 846 steps).
+* **Hypothesis "the cosmology follows the phases": REFUTED (my statement in 9.180 (c) / (d) is withdrawn).** theta's rms step per trajectory is ~0.5 y at
+  every L, and the whitened band powers (the variable tied to theta, 9.179.1) did not change while the phases went half way to independence (k 0.15-0.2:
+  0.883 -> 0.916, 0.903 -> 0.915). theta's displacement follows the NUMBER OF TRAJECTORIES (each = a momentum refresh + 8 cosmology-only moves), not the
+  gradients and not the phase displacement: 37 short trajectories moved it 4 y, 3-4 long ones 0.3-1.7 y. The ridge is one COLLECTIVE coordinate (theta
+  with the k-dependent amplitude of ~3e4 constrained modes); generic phase motion is orthogonal to it.
+* Energy errors of long trajectories: dH +1.2 .. +3.7 (mostly positive), acc 0.33-0.5 at L 256 and 0.5-0.67 at L 768, and NOT smaller at eps 0.012-0.014
+  than at 0.018, nor larger at 768 than at 256 steps: not the leapfrog's eps^2 error. Cause open (candidates: single-precision gradient noise, the eps jitter).
+* Use: long trajectories for the PHASE posterior (maps, phase statistics); they do nothing for theta. Next test: the opposite limit, many SHORT
+  trajectories (L 3 / 6 / 12 / 24, `slurm/cosmo3_k2s_debug.sbatch`, job 62540471), judged on theta's displacement along the ridge at equal cost.
+
+Allocation: `nyx_g` reached 0 node hours on 2026-12-03 (sbatch refuses; the queued nyx_g jobs `k2t_self1000`, `k2t_self1002` show InvalidQOS). New jobs on `cusp_g`.
+
+### 9.181 Short trajectories, the energy error's order, and the field Fisher at 15.6 / 7.8 / 3.9 Mpc/h (2026-12-03, node nid200293, account cusp_g)
+
+**Short trajectories (`k2s_{3,6,12,24}`, one chain per arm, debug job).** theta's rms step is ~0.5-1 y per trajectory at every L (it is carried by
+the 8 cosmology-only moves and the momentum refresh, not by the phase motion), so short trajectories give more ridge displacement per wall time:
+L 3 covered a range of 10.6 y in 54 trajectories, L 24 4.0 y in 17. One chain per arm: indicative, not a rate.
+
+**The energy error is FIRST order in the step (kinked force), not a gradient defect.**
+* Same momenta, same trajectory time, long trajectories (`k2e_*`): dH -0.28 / +0.40 / +0.58 at eps 0.0127 / 0.0063 / 0.0032 (L 256 / 512 / 1024);
+  a frozen-theta arm drifts too (+1.05). float64 throughout (OM_F32 unset).
+* Fixed trajectory time 0.41, several trajectories each (`k2f_*`, `MU_J_HTRACE`), rms dH:
+
+  | eps | L | trajectories | rms dH | rms max abs(H - H0) on the path |
+  |---|---|---|---|---|
+  | 0.0128 | 32 | 16 | 0.52 | 0.55 |
+  | 0.0064 | 64 | 9 | 0.22 | 0.26 |
+  | 0.0032 | 128 | 5 | 0.097 | 0.13 |
+  | 0.0016 | 256 | 2 | 0.061 | 0.089 |
+
+  Halving eps halves the error (a smooth force gives a quarter). The single matched-momenta triple above did not show this because one trajectory's dH
+  is one draw of a zero-mean walk.
+* Gradient check (`MU_J_GCHK=1`, `k2g`): U's central difference vs g . v agrees to 1e-7 .. 3e-6 along the velocity, +-1e-5 .. 4e-5 along the low-k
+  velocity, and -4e-5 .. -7e-5 along (gradient - r) at steps 0.09 .. 0.009 (71.890 .. 71.892 vs 71.895), not shrinking with the step. The forward's only
+  hand-written adjoint (`nbody_rev`, OM_REVERSIBLE) is OFF in these runs. Read: the gradient is the derivative of U to a few 1e-5; the residual is the
+  size expected of CIC kinks inside the difference interval. Not a non-conservative force at a level that explains dH.
+* Candidate cause: CIC (order 2) assignment in the N-body and the paint -- a force whose derivative jumps when a particle crosses a cell face. Test with
+  `OM_WORDER_NB` / `OM_WORDER_PAINT` = 3 (`k2w_tt_*` both TSC, `k2w_ct_*` paint only), L 32 at eps 0.0128: see 9.181.1 for the counts; the first pass
+  (4 and 11 trajectories: 0.75 and 0.32 against CIC's 0.52 from 16) decides nothing.
+
+**Field Fisher per smoothing (`jdm2w_fishJ{2,1,0}_s1000`, self-mock 1000 at the truth, level-2 K2 noise model at every level).**
+* The 9.176 recipe applied J v by a central difference with step 1e-3 abs(s). That biases rhs . x by 0.35% (5744 vs 5764 at 20 iterations; steps 1e-4 /
+  1e-5 / 1e-6 give 5764.4 / 5763.5 / 5775.1 -- 1e-6 is roundoff-limited), and F_marg = H_tt - H_ts H_ss^-1 H_st is a > 99.9% cancellation. New switch
+  `MU_J_RESP_FDE` (used 3e-5), 150 iterations; `MU_J_RESP_JVP=1` (exact forward mode) is refused by JAX (custom_vjp on the call path) and does nothing useful.
+* Result (y units; residual 4e-4 .. 1.6e-3; rhs . x still rising by ~3e-4 .. 5e-4 of itself per 30 iterations at the end):
+
+  | level (cell) | eig H_tt | eig F_marg | sd (Om, s8, h), phases fixed | sd, field Fisher alone | sd, field Fisher + P(k) prior |
+  |---|---|---|---|---|---|
+  | 2 (15.6) | 55 / 1259 / 10051 | 0.029 / 0.49 / 7.72 | 0.00034 / 0.00016 / 0.00056 | 0.0114 / 0.0044 / 0.0209 | 0.0103 / 0.0039 / 0.0181 |
+  | 1 (7.8) | 131 / 4063 / 25942 | -0.10 / 1.44 / 41.7 | 0.00022 / 0.00010 / 0.00037 | indefinite | 0.0053 / 0.0040 / 0.0155 |
+  | 0 (3.9, none) | 292 / 10918 / 60401 | -0.16 / 1.87 / 137.9 | 0.00015 / 0.00006 / 0.00025 | indefinite | 0.0054 / 0.0042 / 0.0072 |
+
+  P(k): Fisher sd 0.0301 / 0.0087 / 0.0507, posterior (mock 1000) 0.0249 / 0.0083 / 0.0382.
+* What is and is not resolved. The two stiff eigenvalues grow with resolution (7.7 -> 42 -> 138; 0.49 -> 1.4 -> 1.9): real gain. The SOFT eigenvalue (the
+  ridge axis) is not measured at any level: it is 0.03 at level 2 (was 0.089 with the biased step: a 3x change from a 0.35% correction) and negative at
+  levels 1 / 0, i.e. below this method's resolution (~ +-0.2 from CG truncation alone, which can only push it UP; a negative value needs another error --
+  the remaining difference error in H v or the polarisation H_tt). Honest statement: along the ridge the field likelihood's Gauss-Newton information is
+  consistent with zero at every smoothing; the ridge is bounded by the cosmology prior (the chains' P(k) posterior), not by the field. The 9.176 level-2
+  width of h (0.0151) was therefore too narrow; with the corrected step it is 0.0209 alone.
+* "Field Fisher + P(k) prior" = (F_marg with its negative eigenvalue set to zero + the inverse covariance of the mock's P(k) posterior)^-1: the Laplace
+  forecast of what the field chains sample. Plotted centred on the truth in `figures/cosmo3_k2_corner_selfmock1000_lev{2,1,0}.png`
+  (`investigations/plot_cosmo3_k2_corner_levels.py`, numbers in `results/cosmo3_k2_corner_levels.json`).
+* The level-2 truth-started chain (300 trajectories) has sd 0.0023 / 0.0022 / 0.0067: 3-4x NARROWER than the forecast in Om and h. A chain narrower than
+  a (lower-bound-on-width) Fisher is an unmixed chain: it has not explored the ridge. Same reading for the 20 + trajectories at levels 1 / 0.
+
+### 9.182 The first-order energy error = JUMPS of the HMC force at cell crossings of the CIC assignment (2026-12-03)
+
+`MU_J_LSCAN="dt:n:lines"` (cosmo3_muse.py): f(t) = g(x + t v) . v on a line v = M^-1 p at spacing 0.0008 of trajectory time (1/16 of the leapfrog step),
+97 points; rms of the second difference f(t + d) - 2 f(t) + f(t - d) against the lag d. Smooth force: d^2 (x4 per doubling); kinks: d^1.5; jumps: d^0.5
+(x1.41). State: `k2pn_b` c0, trajectory 280, level 2, K2 noise. Two phase lines per arm (they agree to 10%).
+
+| lag | CIC paint + CIC N-body | TSC paint + CIC N-body | TSC paint + TSC N-body |
+|---|---|---|---|
+| 0.0008 | 0.0366 | 0.0069 | 0.00051 |
+| 0.0016 | 0.0501 | 0.0099 | 0.00201 |
+| 0.0032 | 0.0798 | 0.0163 | 0.00797 |
+| 0.0064 | 0.122 | 0.0426 | 0.0317 |
+| 0.0128 | 0.252 | 0.161 | 0.125 |
+| 0.0256 | 1.00 | 0.589 | 0.486 |
+
+* CIC everywhere (production): x1.4-1.6 per doubling up to d = 0.0064 = jumps, up to half the production step. TSC paint: jump part 5x smaller.
+  TSC in both (`OM_WORDER_NB=3 OM_WORDER_PAINT=3`): exactly x4 per doubling at every lag = a smooth force.
+* Mechanism. The HMC force is the gradient of the likelihood THROUGH the assignment. CIC weights are piecewise linear, their derivative piecewise constant:
+  d chi^2 / dx jumps whenever a particle crosses a paint-cell face (the dominant part). The N-body's CIC deposit + gather give an acceleration with kinks,
+  so the final positions have kinks as functions of the phases and the likelihood gradient jumps again (the remaining fifth). TSC (C1 weights) at BOTH places
+  removes both. U itself is consistent: the Simpson integral of g . v along the line = U(end) - U(0) to 5e-5 of 6100.
+* The cosmology coordinates see the same roughness (theta lines: x1.2-1.8 per doubling, both CIC arms), but freezing theta does not change the energy
+  error: frozen-theta rms dH 0.38 +- 0.10 (L 32, 7 trajectories) and 0.23 +- 0.06 (L 64, 7) against 0.52 +- 0.09 and 0.22 +- 0.05 unfrozen. Not the theta
+  integrator.
+* HMC arms on the CIC-equilibrated state, L 32, eps 0.0128: CIC 0.52 +- 0.09 (16), TSC paint 0.28 +- 0.05 (15), TSC both 0.57 +- 0.15 (7, mean -0.28: the
+  state is not in equilibrium under that model). The step-size scan under TSC-both from a state equilibrated there is still owed.
+* Cost / consequences: TSC in the N-body took 2.3x the line-scan wall time (1311 vs 529-580 s, shared GPUs); changing either order changes the model, so the
+  noise calibration, the masses and the P(k) baseline must be redone at the new orders. CORRECTION to 9.181: "CIC gives a continuous force" is true of the
+  N-body acceleration, not of the likelihood gradient.
+
+#### 9.181.1 TSC assignment and the level-1 / level-0 chains (same evening)
+
+* Energy error with TSC, L 32 at eps 0.0128, rms dH: CIC everywhere 0.52 (16 trajectories); TSC paint + CIC N-body 0.27 (16); TSC in both 0.53 (8).
+  Not a clean confirmation of the cell-crossing explanation: the paint-only arm is 2x lower (about 2.5 sigma at these counts), the both-TSC arm is not
+  lower at all. The first-order scaling stands; its source is still open (next: the same arms at two step sizes with >= 30 trajectories each, and the
+  potential-FoG / operator thresholds as other kinked terms).
+* Chains on mock 1000 (GPUs shared with the energy arms: ~140 s per trajectory): truth-started level 1 60 trajectories, mean - truth
+  (-0.0020, +0.0032, -0.0012), sd (0.0011, 0.0015, 0.0028); level 0 70 trajectories, (+0.0003, +0.0009, -0.0023), sd (0.0005, 0.0007, 0.0014). Both 5-10x
+  narrower than the forecast (0.0053 / 0.0040 / 0.0155 and 0.0054 / 0.0042 / 0.0072): unmixed, no posterior width to quote. The truth-free anneals
+  (`k2pL1`, `k2pL0`) were still in their ramp (t ~50, theta held). All four continue in `slurm/cosmo3_k2lev_1node.sbatch` (jobs 62574411 -> 62574412,
+  cusp_g); rerun `plot_cosmo3_k2_corner_levels.py` afterwards (a chain too narrow to contour is left off the figure and reported in the JSON).
+
+### 9.183 A dense linear-Lagrangian-bias tracer as the data (user, 2026-12-03): set-up, Abacus tracer, first chains (too short for posteriors)
+
+Idea: replace delta_m (whose "noise" is calibrated forward-model error, K2) by a Poisson tracer with weights 1 + b delta_L(q): real, white, known noise;
+model error a small correction. Set-up: `investigations/cosmo3_jh_tracer_env.sh` (TR_B 0.5, TR_NBAR 0.05, TR_FREE, TR_POISSON) = HEFT channels 0 + b x
+channel 1 in real space (MU_DM=1), white noise 1 / n, level 2, 2x mesh, flat cosmology prior (no tracer P(k) baseline yet). b free = sampled with theta
+(flat +-0.4). Masses `trc_cal` (`jh128_logs/tr_cal.sh`): phase curvature 3.6x below the DM K2 one at every k (K2 noise already rises with k: at k 0.1 it is
+~ n 0.15). Absolute check at start-up: sigma_8(delta_L) 0.8037 vs 0.8071, mock skew 11.8.
+
+**Abacus tracer (`cosmo3_tracer_prep.py`, box 3000, z 0.2 subsample A, PIDs -> Lagrangian lattice; rms |x - q| 8.78 Mpc/h):** 6 248 062 tracers kept with
+probability ~ 1 + 0.5 delta_L(q) (the model's own smoothed operator at the true phases; 1.7% negative weights clipped). vs the forward at the true phases,
+same b: residual power 19.95 / 20.39 / 20.07 / 20.17 / 19.62 / 18.99 at k 0-0.05 .. 0.25-0.3 = the shot noise 20.01; dense limit (all particles weighted;
+model error alone) 2.84 / 2.28 / 2.14 / 2.31 / 2.76 / 3.39; P_data / P_model 0.987-0.990 at every k (unexplained 1% amplitude); r 0.9997 -> 0.9955.
+TRAP hit on the way: `cosmo3_sbi_score.P0` carries the galaxy run's c_delta2 / c_s2 / c_lap -- zero them (first comparison read 0.80 in power).
+
+**First chains (truth-started, node shared until 20:27; 10-40 trajectories: NOT posteriors).** eps adapts to 0.021-0.032 (DM K2: ~0.012); acceptance 0.62-0.82.
+rms theta step per trajectory, bias held: (0.0017-0.0028, 0.0019-0.0029, 0.0017-0.0030) in (Om, s8, h) against the DM K2 chain's (0.0010, 0.0007, 0.0025);
+bias FREE: (0.0006-0.0008, 0.0008-0.0012, 0.0005-0.0008) -- the four-parameter chains move LESS (theta moves / mass not tuned for the b direction: to check).
+Means - truth after 10-40 trajectories are start transients, not results. Continuation: `slurm/cosmo3_tracer_1node.sbatch` (job 62577359, cusp_g).
+Open: tracer P(k) baseline; Quijote (256^3 / 1 Gpc/h set-up + tracer from its snapshot, ID mapping exists in quijote_hr_matched_forward.py); Poisson mock's
+noise passes the grid's CIC window while the likelihood assumes white.
+
+### 9.184 Tracer: Poisson chains, the clipped-weight bias, Fisher forecast (2026-12-03 night, node nid200261)
+
+**Two code fixes.** (1) With b free and no P(k) samples the cosmology-only move proposed b steps too; its map compensates only the linear spectrum, so the
+move's scale collapsed (0.1 against 0.3-0.7) and the 4-parameter chains moved LESS. Now the move leaves b to the leapfrog (`MU_J_TMOVE_BIAS=1` restores).
+(2) The Gauss-Newton response / Fisher code's model Jacobian `_mf` was the fixed channel alone (d model / d b = 0 exactly): now + c . G (no change for DM-only).
+
+**Gauss-Newton field Fisher of the tracer** (`trc_fish_s1000`, b 0.5, n 0.05, level 2, self-mock 1000 at the truth, 150 its, FDE 3e-5, residual 7e-4 .. 3.4e-3):
+eig F_marg 0.016 / 0.24 / 1.70 / 19.1 (4 x 4); bias-held block 0.016 / 0.248 / 4.68. sd (Om, s8, h[, b]) without any cosmology prior:
+
+| | Om | s8 | h | b |
+|---|---|---|---|---|
+| matter directly, K2 noise (9.181) | 0.0114 | 0.0044 | 0.0209 | |
+| tracer, bias held | 0.0145 | 0.0056 | 0.0261 | |
+| tracer, bias free | 0.0147 | 0.0082 | 0.0261 | 0.0077 |
+
+Lower bounds on the widths: rhs . x still rose by 0.13 (j 0) over the last 30 iterations against a soft eigenvalue of 0.016 -- the ridge is unresolved again.
+
+**A POSTERIOR BIAS from clipped weights at b = 0.5.** Truth-started Poisson chains (4 mocks x held / free) all drifted within ~10 trajectories to
+Om +0.014 +- 0.003, s8 -0.006 +- 0.001, h -0.015 +- 0.004 (held, 4 seeds, 20-40 trajectories; free: +0.016 / -0.006 / -0.021); the Abacus tracer chain the
+same; Gaussian-noise chains of the same mock stayed. Diagnostic arms (held, seeds 1000 / 1001): A = Poisson noise left white (`MU_J_POISSON_NOWIN=1`): drifts;
+B = windowed noise with the window in the likelihood (`OM_NOISE_K2 = -1/6`): drifts; C = b 0.3: stays (Om 0.309-0.313 / 0.316-0.321 after 6-9 trajectories).
+Cause: with b = 0.5 the weight 1 + b delta_L is negative for 1.7% of the particles (model field negative in voids); the Poisson mock and the particle
+thinning CLIP it at zero, the model does not. The same clipping was the unexplained 1% amplitude deficit of the Abacus tracer: at b = 0.3 (2e-4 clipped)
+P_data / P_model of the dense limit is 1.0009 / 1.0008 / 0.9987 / 0.9974 / 0.9962 / 0.9970 (was 0.985-0.987), model error 0.9-2.6 (Mpc/h)^3 against shot 20.
+RULE: a tracer with linear weights needs b sigma(delta_L,smoothed) small enough that 1 + b delta_L > 0 essentially everywhere (here sigma 0.946: b <= 0.3),
+or a positive weight function in BOTH mock and model. All b = 0.5 Poisson / Abacus chains (trc_ph / pf / ah3000 / af3000) are biased mocks: do not use.
+
+Relaunched at b 0.3: Poisson self-mocks 1000-1003 held (`trc_pC_s*`) / free (`trc_pD_s*`), Abacus 3000 (`cosmo3_sbi_tr128_b03`, `trc_aC3000` / `trc_aD3000`);
+summary `investigations/cosmo3_tracer_chain_summary.py` -> `results/cosmo3_tracer_chain_summary.json`; continuation job 62593265.
+
+#### 9.184.1 The b = 0.3 chains after one node (25-65 trajectories each, burn 15; NOT converged: tau from so few samples is an underestimate)
+
+| arm | seeds | mean - truth (Om, s8, h[, b]) +- seed scatter / sqrt N | rms step per trajectory | eps |
+|---|---|---|---|---|
+| Poisson self-mock, bias held | 4 | -0.0050 +- 0.0046, -0.0055 +- 0.0014, +0.0013 +- 0.0034 | 0.0020 / 0.0022 / 0.0023 | 0.027 |
+| Poisson self-mock, bias free | 4 | -0.0072 +- 0.0034, -0.0063 +- 0.0014, +0.0024 +- 0.0041, b -0.0021 +- 0.0019 | 0.0016 / 0.0021 / 0.0016, b 0.0007 | 0.03-0.05 |
+| Abacus 3000 tracer, bias held | 1 | -0.0063, -0.0120, +0.0032 | 0.0024 / 0.0021 / 0.0028 | 0.028 |
+| Abacus 3000 tracer, bias free | 1 | -0.0007, -0.0087, +0.0047, b -0.0047 | 0.0016 / 0.0023 / 0.0018 | 0.031 |
+| matter only, K2 (reference, 145-325 traj.) | 8 | -0.0008 +- 0.0016, +0.0010 +- 0.0010, +0.0024 +- 0.0037 | 0.0010 / 0.0007 / 0.0027 | ~0.012 |
+
+* The Om-up / h-down drift of b = 0.5 is gone (Om, h offsets within ~1-2 seed errors). A sigma_8 offset of -0.006 remains in every tracer arm (4 sigma of the
+  seed scatter held and free; -0.009 .. -0.012 on Abacus); the Gaussian-noise b = 0.5 chain `trc_gh` showed -0.005 too, so it is probably not Poisson-specific.
+  ~1 Fisher width (0.0056 held). Cause open: candidates = the flat prior on a skewed ridge (posterior mean != truth), d / mean(d) normalisation, the remaining
+  heteroscedasticity. Needs the long chains + a Gaussian-noise b = 0.3 control.
+* Movement: per trajectory Om 2x and sigma_8 3x the DM-K2 chains', h equal; step 2-4x larger. Freeing b costs ~20-30% of the theta step (the fixed move).
+
+#### 9.184.2 Bias-free tracer chains after a second node (2026-12-04; b 0.3, Poisson, truth-started, 280-330 trajectories for mocks 1000-1002, 80 for 1003)
+
+* DRIFT, still going: Om falls steadily in every chain (0.315 -> 0.283-0.302 over ~300 trajectories; Abacus 0.314 -> 0.294 over 190). 4 mocks, burn 30:
+  mean - truth Om -0.0137 +- 0.0026, s8 -0.0072 +- 0.0007, h -0.0015 +- 0.0083, b -0.0040 +- 0.0029 (seed scatter / sqrt N). Abacus free: -0.0124 / -0.0059 /
+  +0.0071 / b -0.0105. ~1 Gauss-Newton Fisher width in Om and s8 (0.0147, 0.0082). Bias-held chains (20-30 trajectories only): s8 -0.0066 +- 0.0011.
+  => the b = 0.3 tracer set-up is still biased low in Om and s8 (not the clipping; cause open: flat prior on the ridge / Poisson heteroscedastic noise under a
+  Gaussian white likelihood / data normalisation). Owed: Gaussian-noise b = 0.3 control on the same mocks.
+* Movement vs the DM K2 chains (same analysis): rms step per trajectory 0.0016 / 0.0022 / 0.0017 vs 0.0010 / 0.0007 / 0.0027; rms displacement over 20
+  trajectories 0.0056 / 0.0037 / 0.0062 vs 0.0025 / 0.0023 / 0.0072; as a fraction of the Fisher width 0.38 / 0.45 / 0.24 vs 0.22 / 0.52 / 0.34. tau 20-40
+  trajectories in both (too short to trust). A tracer trajectory costs 70-80 s on its own GPU (DM: ~26 s, not re-timed): no net gain per wall time.
+  L = 8 (mock 1002) moves theta as far per trajectory as L = 24. The DM truth-started chains use eps ~0.02, not 0.012 (that was the truth-free anneal chains).
+* Matter Fisher at level 3 (31.2 Mpc/h; `jdm2w_fishJ3_s1000`): eig 0.010 / 0.132 / 1.69; sd alone 0.0288 / 0.0138 / 0.0427 (wider than the P(k) posterior
+  0.0249 / 0.0083 / 0.0382); + P(k) prior 0.0181 / 0.0071 / 0.0282. Four-level overlay `figures/cosmo3_fisher_levels_corner.png`
+  (`plot_cosmo3_fisher_levels_corner.py`); tracer vs matter Fisher `figures/cosmo3_tracer_fisher_corner.png`; Fisher vs chains
+  `figures/cosmo3_tracer_vs_matter_fisher_chains_corner.png`.
+
+### 9.185 Controls of the tracer bias: matched noise / likelihood pairs (2026-12-04; user: "Run control tests on gaussian noise + gaussian likelihood and poisson noise with poisson likelihood")
+
+Set-up as 9.184.2 (b 0.3 sampled, n 0.05, level 2, truth-started, self-mocks 1000-1003, flat box), 8-step trajectories, masses from `trc_cal` (b 0.5,
+Gaussian) for both arms; node nid200320, 210-240 trajectories per chain.
+* `trc_GG_s<seed>`: Gaussian white noise at 1 / n + the Gaussian pyramid likelihood (`TR_POISSON=0`).
+* `trc_PP_s<seed>`: NEW exact Poisson pair (`TR_POISLIK=1` -> `MU_J_POISSON_RAW=1 MU_J_POISLIK=1` in `cosmo3_muse.py`): mock = raw Poisson counts with mean
+  n V_fine x max(model, 0) (no CIC window, no mean renormalisation; 1.1e-3 of fine cells clipped), likelihood = Poisson of the counts in BLOCK cells of 4^3
+  fine cells (15.6 Mpc/h; block sums, not the pyramid's overlapping 1-2-1 cells, so the counts are independent), U = |s|^2 / 2 + sum (lambda - N ln lambda).
+  Curvature in theta at the truth ~half the Gaussian one's (largest eigenvalue 1491 vs 2906).
+
+Mean - truth over the 4 mocks +- scatter / 2, trajectories 30 on, (Om, s8, h, b):
+
+| arm | Om | s8 | h | b |
+|---|---|---|---|---|
+| GG (180-190 per chain) | -0.0025 +- 0.0032 | -0.0016 +- 0.0012 | -0.0026 +- 0.0033 | +0.0007 +- 0.0007 |
+| PP (200-210 per chain) | +0.0008 +- 0.0035 | +0.0011 +- 0.0010 | -0.0050 +- 0.0015 | -0.0002 +- 0.0007 |
+| 9.184.2 pD: Poisson counts (windowed, renormalised) + Gaussian likelihood | -0.0137 +- 0.0026 | -0.0072 +- 0.0007 | -0.0015 +- 0.0083 | -0.0040 +- 0.0029 |
+
+By window (30-70 / 70-110 / 110-200 / 200 on): GG Om +0.0011 / -0.0043 / -0.0037, s8 -0.0013 / -0.0019 / -0.0013; PP Om +0.0041 / +0.0026 / -0.0010 /
+-0.0004, s8 +0.0003 / +0.0016 / +0.0005 / +0.0027, h -0.0062 / -0.0078 / -0.0027 / -0.0060; pD Om -0.0085 / -0.0136 / -0.0145 / -0.0194, s8 -0.0058 / -0.0038 /
+-0.0071 / -0.0077. **Both matched pairs stay at the truth (s8 to ~0.001 where the mismatched pair is -0.007 at 10 sigma and Om keeps falling): the 9.184.2
+bias is the Gaussian constant-variance likelihood on Poisson counts** (not separated from it: pD's mock also had the CIC window on the noise and the mean
+renormalisation). Open: PP h -0.005 at 3.3 x the seed scatter (0.2 of the forecast width; not shrinking in the last window) -- candidates: the clipped
+0.1% of cells, slow ridge wander common to the seeds' shared start; needs longer chains. Chain sd (0.005 / 0.003 / 0.006) is still ~1/3 of the forecast
+width (0.0147 / 0.0082 / 0.0261): unconverged, truth-started. Acceptance 0.55-0.78.
+
+**n = 0.05 is not a survey density** (advisor, 2026-12-04: 10-100x too dense; it was this file's own choice for a "dense" tracer, 9.183). Queued at
+n = 1e-3 (shot noise 1000, ~4 tracers per 15.6 Mpc/h cell, n P ~ 10 / 5 at k 0.1 / 0.2): `slurm/cosmo3_tracer_n1e3.sbatch` (job 62649458) = masses
+`trc_cal_n1e3`, Gauss-Newton Fisher `trc_fish_n1e3_s1000` (Gaussian noise approximation), Poisson-pair chains `trc_PPn3_s<seed>`. Results: 9.186.

@@ -1,0 +1,9 @@
+job 62322517 node nid008325 Thu Dec  3 07:55:20 AM PST 2026: run k2t_self1001 from k2_self1001 seed 1001 data self-mock L 24 freeze 300
+81920 MiB
+[k2 env] OM_NBAR 1.4253787794192483 OM_NOISE_K2 3.2150015360105613 kernel none s8 power 0 moves from trajectory 300
+[k2 env] P(k) posterior samples /pscratch/sd/c/cjacobus/hyppm_runs/cosmo3_dm_pk_baseline_mf2k2/samples_1001.npz; P(k) prior inflation 1; move map v0
+c0 219 trajectories
+c1 226 trajectories
+c2 226 trajectories
+c3 231 trajectories
+done Thu Dec  3 11:46:44 AM PST 2026

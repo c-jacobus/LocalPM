@@ -1189,6 +1189,8 @@ def make_model(p0):
     if BIAS_MARG:
         BIAS_POST = jax.jit(bias_post)
         BIAS_NORMAL = jax.jit(lambda G, d: bias_normal(*split_fixed(G, d), GPYR))   # over the FREE coefficients (OM_BM_FIX)
+        global BIAS_NORMAL_LEV                     # 9.179: the same at an explicit pyramid level (untraced helper: used inside the caller's jit), for the
+        BIAS_NORMAL_LEV = lambda G, d, lev: bias_normal(*split_fixed(G, d), lev)   # pyramid anneal's level-weighted likelihood (cosmo3_muse.py MU_J_PYR)
         if os.environ.get("OM_MODEL_TC") or os.environ.get("OM_MODEL_CORR"):
             BIAS_NORMAL = jax.jit(lambda G, d: (lambda Gf_, df_: bias_normal(Gf_, df_, GPYR, mfix=d - df_))(*split_fixed(G, d)))
             global BIAS_NORMAL_SC

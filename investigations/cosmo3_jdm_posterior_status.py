@@ -21,8 +21,8 @@ if "--old" in a:
     SETS = OLD
 elif "--k2" not in a:                                  # default since 9.175: the upgraded runs (P(k) prior + P(k)-draw starts); --k2 = the 9.174 runs
     T_ = [0.3152, 0.8079, 0.6736]; PKDIR = "cosmo3_dm_pk_baseline_mf2k2"
-    SETS = [("k2x_here1000", "k2x_here1000", T_, "samples_1000.npz"), ("k2x_self1000", "k2x_self1000", T_, "samples_1000.npz"), ("k2x_self1001", "k2x_self1001", T_, "samples_1001.npz"), ("k2x_self1002", "k2x_self1002", T_, "samples_1002.npz"),
-            ("k2x_aba3001", "k2x_aba3001", [0.3152, 0.808, 0.6736], "samples_aba_3001.npz"), ("k2x_aba3000", "k2x_aba3000", [0.3152, 0.808, 0.6736], "samples_aba_3000.npz")]
+    SETS = [("k2t_self1000", "k2t_self1000", T_, "samples_1000.npz"), ("k2t_self1001", "k2t_self1001", T_, "samples_1001.npz"), ("k2t_self1002", "k2t_self1002", T_, "samples_1002.npz"),
+            ("k2t_aba3001", "k2t_aba3001", [0.3152, 0.808, 0.6736], "samples_aba_3001.npz"), ("k2t_aba3000", "k2t_aba3000", [0.3152, 0.808, 0.6736], "samples_aba_3000.npz")]
 
 
 def tau(x):
