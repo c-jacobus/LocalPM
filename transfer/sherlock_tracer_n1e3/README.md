@@ -13,7 +13,7 @@ launchers that live in `hyppm_runs/jh128_logs/` (not otherwise in git). Context:
 | `scratch_runs/cosmo3_muse_trp_calL{2,3}/jhmc/` | phase masses at n 1e-3 with the POISSON likelihood, levels 2 / 3 -- the CURRENT default's masses (truth-free anneal uses both) |
 | `scratch_runs/cosmo3_muse_trc_cal/jhmc/` | masses at n 0.05 (b 0.5, Gaussian): used by the n 0.05 Fisher |
 | `scratch_runs/cosmo3_muse_trc_fish_{n1e3,b03,n5e3,n3e4}_s1000/jhmc/` | Gauss-Newton tracer Fisher at n 1e-3 / 5e-2 / 5e-3 / 3e-4: `fisher_gn.json` + the masses used. The PCG solves (`fishpart_*.npz`, `resp_*.npy`, 268 MB per density) are NOT included -- only needed to redo the assembly |
-| `scratch_runs/cosmo3_muse_trc_PPn3_s100{0..3}/jhmc/` | truth-started Poisson-pair chains at n 1e-3 (210-230 trajectories each): `chain_c0.json`, resume state `state_c0.npz`, masses |
+| `scratch_runs/cosmo3_muse_trc_PPn3_s100{0..3}/jhmc/` | truth-started Poisson-pair chains at n 1e-3 (210-230 trajectories each): `chain_c0.json` and masses. The resume states `state_c0.npz` (16.8 MB each) are NOT in git (the repository ignores arrays; ask if you need them to resume) |
 | `jh128_logs/tr_cal.sh`, `tr_cal2.sh`, `tr_cal_lev.sh` | mass calibration (Gaussian; second stage only; Poisson per level) |
 | `jh128_logs/reach.sh` | launcher used for the Fisher response solves (`MU_J_RESP=<j>`) and assembly (`MU_J_FISH=1`) |
 | `jh128_logs/inv_chain.sh` | truth-started chain |
